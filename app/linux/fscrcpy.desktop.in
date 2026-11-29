@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=@APP_DISPLAY_NAME@
-Name[en]=Fscrcpy
-Comment=跨设备控制与文件工作台
-Comment[en]=Control your devices and transfer files
+Name[zh]=@APP_DISPLAY_NAME_ZH@
+Comment=Control Android devices and transfer files
+Comment[zh]=控制安卓设备并传输文件
 Exec=@BINARY_NAME@
 Icon=@APPLICATION_ID@
 Categories=Utility;

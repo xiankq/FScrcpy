@@ -18,8 +18,34 @@ import 'package:scrcpy_connect/widgets/devices/device_access.dart';
 import 'package:scrcpy_connect/widgets/devices/device_identity.dart';
 import 'package:scrcpy_connect/widgets/devices/device_status.dart';
 
-/// 行尾按钮放不下时改到副标题下方的行宽（按文字缩放折算）。
-const _stackedActionWidth = 250.0;
+/// 设备名旁至少要留的宽度（按文字缩放折算）。
+const _minTitleWidth = 96.0;
+
+/// 行内除设备名和按钮文字外的固定宽度：行左右内边距、设备块、设备块与名称的间距、
+/// 名称与按钮的间距、按钮左右内边距（与 [AppListRow] 和 [AppButtonSize.section] 一致）。
+const _rowChromeWidth =
+    2 * DesignTokens.componentListRowPadding +
+    DesignTokens.componentDeviceTileSize +
+    DesignTokens.componentListRowGap +
+    DesignTokens.spacingXs +
+    2 * DesignTokens.componentChipPadding;
+
+double _textWidth(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  TextScaler scaler,
+) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textScaler: scaler,
+    textDirection: Directionality.of(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
 
 /// 设备列表行（Ardot 列表行「前导=设备 · 按钮」37:841）：52 点设备块、设备名、
 /// 状态 · 连接方式，行尾为区块尺寸次要按钮。放在设备分组卡片内，分屏选中时铺 `primary-container`。
@@ -166,6 +192,15 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
     }
     final identity = DeviceIdentity(device: current, compact: compact);
     final subtitle = Text(detail == null ? status : '$status · $detail');
+    final name = deviceName(current);
+    final actionLabel = switch (current.status) {
+      .connected => context.l10n.devicesOpenScreen,
+      _ when starting.value && !inProgress => context.l10n.devicesConnecting,
+      .failed => context.l10n.devicesRetry,
+      .unauthorized => context.l10n.devicesReauthorizeAction,
+      _ when inProgress || waiting => context.l10n.devicesStopConnectionAction,
+      _ => context.l10n.devicesConnect,
+    };
     final action = AppButton(
       size: AppButtonSize.section,
       onPressed: pending.value || starting.value && !inProgress
@@ -175,15 +210,7 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
           : inProgress || waiting
           ? stop
           : connect,
-      label: switch (current.status) {
-        .connected => context.l10n.devicesOpenScreen,
-        _ when starting.value && !inProgress => context.l10n.devicesConnecting,
-        .failed => context.l10n.devicesRetry,
-        .unauthorized => context.l10n.devicesReauthorizeAction,
-        _ when inProgress || waiting =>
-          context.l10n.devicesStopConnectionAction,
-        _ => context.l10n.devicesConnect,
-      },
+      label: actionLabel,
     );
 
     return Semantics(
@@ -198,13 +225,25 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
           color: selected ? colors.primaryContainer : colors.card.withAlpha(0),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final scale = MediaQuery.textScalerOf(context).scale(1);
+              // 按钮放在行尾时设备名剩下的宽度；放不下名称里最长的一段或低于下限时，
+              // 按钮改到副标题下方，免得设备名被拆成逐字换行（英文按钮文字更长）。
+              final scaler = MediaQuery.textScalerOf(context);
+              final type = AppTypography.of(context);
+              final titleWidth =
+                  constraints.maxWidth -
+                  _rowChromeWidth -
+                  _textWidth(context, actionLabel, type.label, scaler);
+              final longestWord = name
+                  .split(RegExp(r'\s+'))
+                  .map((word) => _textWidth(context, word, type.body, scaler))
+                  .fold(0.0, (a, b) => a > b ? a : b);
               final stacked =
-                  constraints.maxWidth / scale < _stackedActionWidth;
+                  titleWidth < scaler.scale(_minTitleWidth) ||
+                  titleWidth < longestWord;
               return AppListRow(
                 selected: selected,
                 leading: identity,
-                title: Text(deviceName(current)),
+                title: Text(name),
                 titleMaxLines: 2,
                 subtitle: stacked
                     ? Column(
