@@ -462,7 +462,8 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
   }
 
   /// 取消 CLI 不确认服务器在途建连已退出；本客户端拒绝全部新连接与设备解析，须关闭原服务器。
-  /// 官方服务器不报告握手进度，[onAuthorizationRequested] 不会被调用。
+  /// 手机尚未授权本机时，官方服务器返回 `failed to authenticate`：此时调用
+  /// [onAuthorizationRequested]，并在 [timeout] 内等手机授权。
   @override
   Future<AdbDevice> connect(
     String address, {
@@ -508,6 +509,8 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
         stop.check();
         var issued = false;
         var confirmed = false;
+        var awaitingApproval = false;
+        final elapsed = Stopwatch()..start();
         try {
           await _withCommand<void>(
             ['connect', target],
@@ -521,6 +524,13 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
                 await _serverApi.confirmServerCommand(commandId);
                 confirmed = true;
                 throw AdbException('connect_failed', message);
+              }
+              if (message.startsWith('failed to authenticate to ')) {
+                // 服务器已建立传输并向手机提交公钥，正等手机点「允许」；这是确定结果。
+                await _serverApi.confirmServerCommand(commandId);
+                confirmed = true;
+                awaitingApproval = true;
+                return;
               }
               if (result.exitCode != 0 ||
                   (!message.startsWith('connected to ') &&
@@ -558,6 +568,12 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
           _checkGeneration(slot, generation);
           _checkConnectionAdmission();
           stop.check();
+          if (awaitingApproval) {
+            onAuthorizationRequested?.call();
+            await _awaitAuthorization(target, elapsed, timeout, stop);
+            _checkGeneration(slot, generation);
+            _checkConnectionAdmission();
+          }
         } catch (error, stack) {
           if (issued && !confirmed) slot.connectResultUnknown = true;
           try {
@@ -572,6 +588,34 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
         return _open(slot, generation, cancellation: stop);
       });
     });
+  }
+
+  /// 等手机授权已建立的传输；到 [timeout] 仍未授权按 `auth_failed` 结束，传输由调用方回收。
+  Future<void> _awaitAuthorization(
+    String serial,
+    Stopwatch elapsed,
+    Duration timeout,
+    AdbCancellation stop,
+  ) async {
+    while (true) {
+      // 只读传输状态：解析设备会等本次建连完成，在这里调用会互相等待。
+      final transports = await this.transports(
+        timeout: const Duration(seconds: 10),
+        cancellation: stop,
+      );
+      stop.check();
+      final state = transports
+          .where((transport) => transport.serial == serial)
+          .firstOrNull
+          ?.state;
+      if (state == 'device') return;
+      if (state == null) throw const AdbException('connect_failed');
+      if (elapsed.elapsed >= timeout) {
+        throw const AdbException('auth_failed');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      stop.check();
+    }
   }
 
   /// 官方 server 的 `host:connect` 同步执行建连，返回这些前缀时没有创建或保留传输。
