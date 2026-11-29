@@ -253,14 +253,6 @@ void desktop_window_dispose(gpointer data) {
   delete self;
 }
 
-gboolean app_prefers_chinese() {
-  return g_str_has_prefix(g_get_language_names()[0], "zh");
-}
-
-const char* app_display_name() {
-  return app_prefers_chinese() ? APP_DISPLAY_NAME_ZH : APP_DISPLAY_NAME;
-}
-
 // title_bar 为 true 时由 Flutter 绘制标题栏，只用于主窗口。
 void register_desktop_window(FlView* view, bool title_bar) {
   auto* window = GTK_WINDOW(gtk_widget_get_toplevel(GTK_WIDGET(view)));
@@ -301,6 +293,14 @@ void register_desktop_window(FlView* view, bool title_bar) {
 }
 
 }  // namespace
+
+gboolean app_prefers_chinese() {
+  return g_str_has_prefix(g_get_language_names()[0], "zh");
+}
+
+const char* app_display_name() {
+  return app_prefers_chinese() ? APP_DISPLAY_NAME_ZH : APP_DISPLAY_NAME;
+}
 
 // 收到 Flutter 首帧时调用。
 static void first_frame_cb(MyApplication* self, FlView* view) {
