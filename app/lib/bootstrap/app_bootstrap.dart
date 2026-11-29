@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:hooks_riverpod/misc.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:scrcpy_connect/core/platform/app_data_directory.dart';
 import 'package:scrcpy_connect/bootstrap/app_composition.dart';
 import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
 import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
@@ -45,7 +45,7 @@ void _recordCleanupFailure(DiagnosticLog? log, String stage, Object error) {
 }
 
 Future<AppBootstrap> _createSession(DiagnosticLog? diagnostics) async {
-  final directory = await getApplicationSupportDirectory();
+  final directory = await appDataDirectory();
   await directory.create(recursive: true);
   final session = await AppBootstrap.initialize(
     dataDirectory: await directory.resolveSymbolicLinks(),
