@@ -61,7 +61,7 @@ Maintainer: Interconnect contributors
 Section: utils
 Priority: optional
 Depends: libc6 (>= 2.39), libgtk-3-0t64 | libgtk-3-0, libepoxy0, libdrm2, libva2, libva-drm2, libstdc++6{adb_deb_deps}
-Recommends: android-sdk-platform-tools-common
+Recommends: android-sdk-platform-tools-common, libayatana-appindicator3-1
 Description: Cross-device Android control and file workspace
 """)
         deb = work / "interconnect.deb"
@@ -82,7 +82,9 @@ Version: {version}
 Release: 1
 Summary: Cross-device Android control and file workspace
 License: See repository LICENSE
-{adb_rpm_deps}%description
+{adb_rpm_deps}# 托盘图标运行时按需加载；缺少时关闭主窗口直接退出。
+Recommends: libayatana-appindicator-gtk3
+%description
 Control Android devices and transfer files.
 %install
 mkdir -p "%{{buildroot}}"

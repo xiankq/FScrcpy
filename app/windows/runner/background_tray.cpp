@@ -44,8 +44,11 @@ void AddIcon(HWND window) {
   auto data = IconData(window);
   data.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP | NIF_SHOWTIP;
   data.uCallbackMessage = kTrayMessage;
-  LoadIconMetric(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_APP_ICON),
-                 LIM_SMALL, &data.hIcon);
+  // LoadIconMetric 只在 comctl32 v6 里有；运行器清单没有声明 v6，用 LoadImage。
+  data.hIcon = static_cast<HICON>(LoadImageW(
+      GetModuleHandle(nullptr), MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+      GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON),
+      LR_DEFAULTCOLOR));
   wcscpy_s(data.szTip, L"\u90bb\u63a5");
   Shell_NotifyIconW(NIM_ADD, &data);
   data.uVersion = NOTIFYICON_VERSION_4;

@@ -42,8 +42,9 @@ gboolean hide_on_close(GtkWidget* widget, GdkEvent*, gpointer data) {
 }
 
 void* open_library() {
-  for (const char* name :
-       {"libayatana-appindicator3.so.1", "libappindicator3.so.1"}) {
+  static const char* const kNames[] = {"libayatana-appindicator3.so.1",
+                                       "libappindicator3.so.1"};
+  for (const char* name : kNames) {
     if (void* library = dlopen(name, RTLD_NOW | RTLD_LOCAL)) return library;
   }
   return nullptr;
