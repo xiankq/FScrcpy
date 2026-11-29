@@ -13,7 +13,7 @@
 | --- | --- |
 | Android | WindowManager 提供尺寸和折叠特征，是否分割窗格依据 `FoldingFeature.isSeparating`。每个画面打开为独立 Activity，在系统最近任务里显示设备名和画面名。平板能否打开浮窗由系统桌面窗口模式决定，初始尺寸按手机画面比例请求。系统以全屏显示时，仍使用同一个独立 Activity |
 | iOS 与 iPadOS | 窗口尺寸和安全区来自 Scene。iPad 通过 UIKit Scene 打开独立窗口，窗口呈现和尺寸由系统决定。iPhone，以及无法创建独立 Scene 的 iPad，使用应用内全屏控制页。iPhone Duo 通过 `foldable` 取得外屏、内屏和折叠保留区 |
-| macOS、Windows、Linux | 手机屏幕和每个独立应用画面都打开为独立系统窗口，使用 Flutter 3.50 官方（实验性）的单引擎多窗口能力，与主窗口共用连接和会话。窗口按手机屏幕比例打开并保持比例；读不到屏幕尺寸时先按默认竖屏大小打开，收到首帧后调整。系统不支持多窗口时改用应用内窗口切换。macOS 的 Flutter 读屏桥只服务主窗口，画面窗口不提供读屏树。标题栏见[桌面窗口标题栏](../design.md#桌面窗口标题栏) |
+| macOS、Windows、Linux | 手机屏幕和每个独立应用画面都打开为独立系统窗口，使用 Flutter 3.50 官方（实验性）的单引擎多窗口能力，与主窗口共用连接和会话。窗口按手机屏幕比例打开并保持比例，初始大小不超过主窗口所在屏幕短边的 3/4（新窗口的位置由系统决定，留出任务栏和错开摆放的余量）；读不到屏幕尺寸时先按默认竖屏大小打开，收到首帧后调整。系统不支持多窗口时改用应用内窗口切换。macOS 的 Flutter 读屏桥只服务主窗口，画面窗口不提供读屏树。标题栏见[桌面窗口标题栏](../design.md#桌面窗口标题栏) |
 | HarmonyOS | 只有 Flutter 侧的布局接口，原生宿主还没接入。接入时：`windowSizeChange` 更新尺寸，`windowStatusChange` 更新窗口模式，`foldStatusChange` 触发重新读取姿态。API 12+ 可用 `FoldSplitContainer` |
 
 - 各平台把可用边界、安全区、保留区、姿态和窗口模式汇总为 `WindowEnvironment` 交给布局使用。半折时的安全窗格见 [iPhone Duo 专项](../design.md#iphone-duo-专项)。

@@ -25,6 +25,8 @@ final class DesktopRemoteWindow
     with WindowControllerDelegate, WidgetsBindingObserver {
   // Flutter 3.50 的 macOS 嵌入层把所有窗口的读屏树都交给主窗口，子窗口的节点会被拒收
   // 并刷错误日志。macOS 上子窗口不提供读屏树，主窗口的读屏不受影响。
+  static const _maxScreenShare = .75;
+
   static bool get sharesAccessibilityTree => Platform.isMacOS;
 
   DesktopRemoteWindow(
@@ -34,7 +36,7 @@ final class DesktopRemoteWindow
     required this.destroyed,
     required Size? screenSize,
   }) : _aspectRatio = screenSize?.aspectRatio {
-    const portrait = Size(460, 780);
+    final portrait = _initialBounds(const Size(460, 780));
     final aspect = _aspectRatio;
     final size = aspect == null
         ? portrait
@@ -74,6 +76,21 @@ final class DesktopRemoteWindow
   void activate() {
     if (controller.isMinimized) controller.setMinimized(false);
     controller.activate();
+  }
+
+  /// 新窗口不能指定位置，系统会把它错开摆放；窗口最多占主窗口所在屏幕的 3/4，
+  /// 免得下沿压到任务栏或伸出屏幕。
+  static Size _initialBounds(Size preferred) {
+    final dispatcher = WidgetsBinding.instance.platformDispatcher;
+    final view = dispatcher.implicitView ?? dispatcher.views.firstOrNull;
+    if (view == null) return preferred;
+    final display = view.display.size / view.display.devicePixelRatio;
+    final limit = math.min(display.width, display.height) * _maxScreenShare;
+    if (limit <= 0) return preferred;
+    return Size(
+      math.min(preferred.width, limit),
+      math.min(preferred.height, limit),
+    );
   }
 
   Size _fitScreen(Size bounds) {
