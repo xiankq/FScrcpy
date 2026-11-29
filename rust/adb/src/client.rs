@@ -52,6 +52,29 @@ pub struct ConnectOptions {
     /// 该端点的 STLS 是可选还是强制。
     pub tls_policy: TlsPolicy,
     pub operations: OperationOptions,
+    /// 握手向被控设备提交主控公钥（设备开始显示授权弹窗）时发出信号。
+    pub authorization_prompt: AuthorizationPrompt,
+}
+
+/// 单次握手的「等待用户在被控设备上确认」信号。克隆共享同一信号，只会从未发出变为已发出。
+#[derive(Debug, Clone, Default)]
+pub struct AuthorizationPrompt(CancellationToken);
+
+impl AuthorizationPrompt {
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// 已提交公钥；不表示用户已经允许或拒绝。
+    pub fn is_shown(&self) -> bool {
+        self.0.is_cancelled()
+    }
+    /// 等到公钥已提交。握手未走到授权一步时永不完成，调用方需同时等待握手结束。
+    pub async fn shown(&self) {
+        self.0.cancelled().await
+    }
+    fn signal(&self) {
+        self.0.cancel()
+    }
 }
 
 /// 传输安全策略，独立于 TLS 提供者是否已配置。
@@ -75,6 +98,7 @@ impl Default for ConnectOptions {
             tls: None,
             tls_policy: TlsPolicy::Optional,
             operations: OperationOptions::default(),
+            authorization_prompt: AuthorizationPrompt::default(),
         }
     }
 }
@@ -481,6 +505,9 @@ impl Client {
         };
         let mut transport: Box<dyn Transport> = Box::new(transport);
         let operation_options = options.operations.clone();
+        // 已向被控设备提交公钥后，adbd 只在用户点「允许」后才回复 CNXN；拒绝或未处理都不回包。
+        let offered_public_key = Arc::new(AtomicBool::new(false));
+        let offered = offered_public_key.clone();
         let (transport, info, handshake) = bounded(
             operation_options.timeout,
             &operation_options.cancellation,
@@ -567,6 +594,7 @@ impl Client {
                                 )
                             } else if options.request_authorization {
                                 // 旧 adbd 在启动中 framework 就绪后会重发 TOKEN；仅重新提供同一显式授权密钥，外层期限与取消仍限制重试。
+                                offered.store(true, Ordering::Release);
                                 Frame::new(
                                     protocol::AUTH,
                                     3,
@@ -576,7 +604,11 @@ impl Client {
                             } else {
                                 return Err(Error::AuthorizationRequired);
                             };
+                            let offers_key = response.arg0 == 3;
                             response.write(&mut transport).await?;
+                            if offers_key {
+                                options.authorization_prompt.signal();
+                            }
                         }
                         protocol::STLS => {
                             if upgraded
@@ -607,7 +639,15 @@ impl Client {
                 }
             },
         )
-        .await?;
+        .await
+        .map_err(|error| match error {
+            // 期限内没有收到 CNXN 表示手机上没有允许这把密钥，而不是链路超时；
+            // 调用方据此提示用户重新发起，下一次握手会在新的 CNXN 上再次提交公钥。
+            Error::Timeout if offered_public_key.load(Ordering::Acquire) => {
+                Error::AuthorizationRequired
+            }
+            error => error,
+        })?;
         Self::from_negotiated_transport_with_security(
             transport,
             info,

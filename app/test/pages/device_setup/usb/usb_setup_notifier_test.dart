@@ -8,6 +8,7 @@ import 'package:scrcpy_connect/core/devices/device_reader.dart';
 import 'package:scrcpy_connect/core/devices/device_setup.dart';
 import 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
 import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
 import 'package:scrcpy_connect/pages/device_setup/usb/usb_setup_notifier.dart';
@@ -124,6 +125,50 @@ void main() {
     expect(container.read(other).result!.deviceId, 'device');
   });
 
+  // 防回归：手机上点了「拒绝」后只显示通用失败，用户不知道重试时要在手机上点「允许」。
+  test('手机未允许调试时显示待授权状态，重新检查发起新的握手尝试', () async {
+    final first = actions.check();
+    setup.calls.single.result.completeError(
+      const RequestFailure('auth_failed', 'device authorization is required'),
+    );
+    await first;
+    final denied = container.read(provider);
+    expect(denied.phase, UsbSetupPhase.authorizationRequired);
+    expect(denied.hasPendingAttempt, isFalse);
+    expect(denied.message, contains('允许'));
+    final retry = actions.check();
+    expect(setup.calls, hasLength(2));
+    expect(setup.calls.last.id, isNot(setup.calls.first.id));
+    expect(container.read(provider).phase, UsbSetupPhase.checking);
+    setup.calls.last.result.complete(_connected('device'));
+    await retry;
+    expect(container.read(provider).phase, UsbSetupPhase.completed);
+  });
+
+  // 防回归：手机已弹出授权提示后页面仍只说「正在检查」，点了拒绝要等 60 秒超时才能重试。
+  test('手机显示授权提示时进入等待允许，重新检查立即结束原握手并以同一目标重试', () async {
+    final first = actions.check(serial: 'phone');
+    setup.calls.single.prompt!();
+    final waiting = container.read(provider);
+    expect(waiting.phase, UsbSetupPhase.awaitingApproval);
+    expect(waiting.hasPendingAttempt, isTrue);
+    final restart = actions.restart();
+    expect(management.cancellations.single.id, setup.calls.first.id);
+    management.cancellations.single.result.complete();
+    setup.calls.first.result.completeError(
+      const RequestFailure('cancelled', 'cancelled'),
+    );
+    await first;
+    await container.pump();
+    expect(setup.calls, hasLength(2));
+    expect(setup.calls.last.id, isNot(setup.calls.first.id));
+    expect(setup.calls.last.serial, 'phone');
+    expect(container.read(provider).phase, UsbSetupPhase.checking);
+    setup.calls.last.result.complete(_connected('device'));
+    await restart;
+    expect(container.read(provider).phase, UsbSetupPhase.completed);
+  });
+
   test('执行回收失败仍保留已连接事实和原清理责任', () async {
     final check = actions.check(serial: 'device');
     setup.calls.single.result.completeError(
@@ -153,7 +198,15 @@ UsbSetupResult _connected(String id) => UsbSetupResult.connected(
 );
 
 final class _Setup implements DeviceSetup {
-  final calls = <({String id, Completer<UsbSetupResult> result})>[];
+  final calls =
+      <
+        ({
+          String id,
+          String? serial,
+          void Function()? prompt,
+          Completer<UsbSetupResult> result,
+        })
+      >[];
   @override
   Future<UsbSetupResult> connectUsb({
     String? deviceId,
@@ -162,9 +215,15 @@ final class _Setup implements DeviceSetup {
     String? usbDeviceId,
     bool connect = false,
     SetupIdentity? identity,
+    void Function()? onAuthorizationRequested,
   }) {
     final result = Completer<UsbSetupResult>();
-    calls.add((id: attemptId!, result: result));
+    calls.add((
+      id: attemptId!,
+      serial: serial,
+      prompt: onAuthorizationRequested,
+      result: result,
+    ));
     return result.future;
   }
 

@@ -8,6 +8,7 @@ abstract final class AppIcons {
   static const back = LucideIcons.chevronLeft;
   static const forward = LucideIcons.chevronRight;
   static const close = LucideIcons.x;
+  static const confirm = LucideIcons.check;
   static const add = LucideIcons.plus;
   static const search = LucideIcons.search;
   static const refresh = LucideIcons.refreshCw;
@@ -64,10 +65,10 @@ abstract final class DesignTokens {
   static const colorDisabledDark = Color(0x61f6f6ff);
   static const colorDockPlatter = Color(0xd9d9e2ff);
   static const colorDockPlatterDark = Color(0xd9000d2a);
-  static const colorError = Color(0xffba1a1a);
-  static const colorErrorContainer = Color(0xffffdad6);
+  static const colorError = Color(0xffe0301e);
+  static const colorErrorContainer = Color(0xffffe3df);
   static const colorErrorContainerDark = Color(0xff93000a);
-  static const colorErrorDark = Color(0xffffb4ab);
+  static const colorErrorDark = Color(0xffff6b5f);
   static const colorGlassClear = Color(0x1fffffff);
   static const colorGlassFill = Color(0x21000000);
   static const colorGlassFillDark = Color(0x21ffffff);
@@ -119,10 +120,10 @@ abstract final class DesignTokens {
   static const colorTextSecondary = Color(0xff424654);
   static const colorTextSecondaryDark = Color(0xffc2c6d6);
   static const colorViewport = Color(0xff000000);
-  static const colorWarning = Color(0xff8b5000);
-  static const colorWarningContainer = Color(0xffffdcbe);
+  static const colorWarning = Color(0xffc26a00);
+  static const colorWarningContainer = Color(0xffffe9cf);
   static const colorWarningContainerDark = Color(0xff59422c);
-  static const colorWarningDark = Color(0xffffb870);
+  static const colorWarningDark = Color(0xffffb340);
   static const componentAlertActionsGap = 8.0;
   static const componentAlertActionsHeight = 48.0;
   static const componentAlertActionsPadding = 16.0;
@@ -147,7 +148,7 @@ abstract final class DesignTokens {
   static const componentBarButtonSize = 44.0;
   static const componentBarGlyphSize = 24.0;
   static const componentButtonDestructiveBackgroundColor = Color(0xfff0edf0);
-  static const componentButtonDestructiveTextColor = Color(0xffba1a1a);
+  static const componentButtonDestructiveTextColor = Color(0xffe0301e);
   static const componentButtonDestructiveTypography = TextStyle(
     fontSize: 15.0,
     fontWeight: FontWeight.w600,
@@ -325,7 +326,7 @@ abstract final class DesignTokens {
   static const componentIconTileTransferBackgroundColor = Color(0xfff57529);
   static const componentIconTileUtilityBackgroundColor = Color(0xff8799ac);
   static const componentInputBackgroundColor = Color(0xffe4e2e5);
-  static const componentInputErrorTextColor = Color(0xffba1a1a);
+  static const componentInputErrorTextColor = Color(0xffe0301e);
   static const componentInputErrorTypography = TextStyle(
     fontSize: 13.0,
     fontWeight: FontWeight.w400,
@@ -501,7 +502,7 @@ abstract final class DesignTokens {
   static const componentTabletHeight = 834.0;
   static const componentTabletWidth = 1194.0;
   static const componentTagBackgroundColor = Color(0xfff0edf0);
-  static const componentTagErrorBackgroundColor = Color(0xffffdad6);
+  static const componentTagErrorBackgroundColor = Color(0xffffe3df);
   static const componentTagErrorTextColor = Color(0xff93000a);
   static const componentTagPadding = 6.0;
   static const componentTagRounded = 8.0;
@@ -514,7 +515,7 @@ abstract final class DesignTokens {
     height: 1.3333333333333333,
     letterSpacing: null,
   );
-  static const componentTagWarningBackgroundColor = Color(0xffffdcbe);
+  static const componentTagWarningBackgroundColor = Color(0xffffe9cf);
   static const componentTagWarningTextColor = Color(0xff693c00);
   static const componentThumbnailBackgroundColor = Color(0xfff0edf0);
   static const componentThumbnailRounded = 8.0;

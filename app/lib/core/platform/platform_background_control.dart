@@ -43,12 +43,16 @@ final class PlatformBackgroundControl implements BackgroundControl {
         title: Platform.isIOS
             ? 'iOS 后台限制'
             : Platform.isMacOS || Platform.isWindows || Platform.isLinux
-            ? '应用运行时保持连接'
+            ? '关闭窗口后继续运行'
             : '后台运行状态未知',
         reason: Platform.isIOS
             ? '离开应用后，连接、传输和提醒可能暂停。请回到应用查看进度。'
-            : Platform.isMacOS || Platform.isWindows || Platform.isLinux
-            ? '退出应用或电脑休眠时，连接和传输可能暂停。再次打开应用可查看进度。'
+            : Platform.isMacOS
+            ? '关闭主窗口后，邻接留在菜单栏继续保持连接和传输。从菜单栏选「退出邻接」或按 ⌘Q 才会结束。电脑睡眠时连接可能暂停。'
+            : Platform.isWindows
+            ? '关闭主窗口后，邻接留在任务栏通知区域继续保持连接和传输。从托盘图标菜单选「退出邻接」才会结束。电脑睡眠时连接可能暂停。'
+            : Platform.isLinux
+            ? '关闭主窗口后，邻接留在系统托盘继续保持连接和传输。从托盘菜单选「退出邻接」才会结束。看不到托盘图标时，再次打开邻接即可回到主窗口；系统缺少 AppIndicator 组件时，关闭主窗口会直接退出。'
             : '暂时无法确认后台能否保持连接。请让应用留在前台。',
       );
     }

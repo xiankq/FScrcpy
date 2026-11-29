@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/empty_illustration.dart';
+export 'package:scrcpy_connect/widgets/empty_illustration.dart' show EmptyScene;
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
@@ -181,12 +183,8 @@ class FeatureIcon extends StatelessWidget {
   }
 }
 
-/// Ardot 空态 37:799：柔形 116、圆角 28，图形 64。
-const _emptyShapeSize = 116.0;
-const _emptyGlyphSize = 64.0;
-
-/// 空态：居中略偏上（纵向 40%），最宽 320；`primary-container` 柔形上放 64 点
-/// `primary` 线形图形，下方 16 为 `headline` 标题、8 为说明、24 为动作。
+/// 空态：居中略偏上（纵向 40%），最宽 320；上方为按 [scene] 动作的 [EmptyIllustration]，
+/// 下方 16 为 `headline` 标题、8 为说明、24 为动作。
 class EmptyContent extends StatelessWidget {
   const EmptyContent({
     super.key,
@@ -194,8 +192,12 @@ class EmptyContent extends StatelessWidget {
     required this.title,
     this.message,
     this.action,
+    this.scene = EmptyScene.float,
   });
   final IconData icon;
+
+  /// 插画在停稳后的动作，见 [EmptyScene]。
+  final EmptyScene scene;
   final String title;
   final String? message;
   final Widget? action;
@@ -219,26 +221,7 @@ class EmptyContent extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ExcludeSemantics(
-                  child: SizedBox.square(
-                    dimension: _emptyShapeSize,
-                    child: DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: colors.primaryContainer,
-                        shape: const RoundedSuperellipseBorder(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(DesignTokens.roundedXxl),
-                          ),
-                        ),
-                      ),
-                      child: Icon(
-                        icon,
-                        size: _emptyGlyphSize,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
-                ),
+                EmptyIllustration(icon: icon, scene: scene),
                 const SizedBox(height: DesignTokens.spacingLg),
                 Text(title, style: type.headline, textAlign: TextAlign.center),
                 if (message != null && message!.isNotEmpty) ...[

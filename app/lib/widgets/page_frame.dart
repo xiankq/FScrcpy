@@ -4,10 +4,12 @@ import 'package:scrcpy_connect/router/navigation.dart';
 import 'package:scrcpy_connect/widgets/page_chrome.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show Drag;
+import 'package:flutter/physics.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:go_router/go_router.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
@@ -70,8 +72,17 @@ class PageFrame extends StatefulWidget {
   State<PageFrame> createState() => _PageFrameState();
 }
 
-class _PageFrameState extends State<PageFrame> {
+class _PageFrameState extends State<PageFrame>
+    with SingleTickerProviderStateMixin {
   bool _searchOpen = false;
+
+  /// 搜索展开进度：0 为页头，1 为搜索框。弹簧驱动，可在途中反向。
+  late final AnimationController _searchMotion = AnimationController.unbounded(
+    vsync: this,
+  )..addListener(() => setState(() {}));
+  final _searchButtonKey = GlobalKey(debugLabel: '页头搜索按钮');
+  final _toolbarKey = GlobalKey(debugLabel: '页头');
+  Rect? _searchOrigin;
   final _searchFocus = FocusNode(debugLabel: '页头搜索');
   final _searchButtonFocus = FocusNode(debugLabel: '打开搜索');
   ScrollableState? _contentScrollable;
@@ -104,14 +115,43 @@ class _PageFrameState extends State<PageFrame> {
   @override
   void dispose() {
     _headerDrag?.cancel();
+    _searchMotion.dispose();
     _searchFocus.dispose();
     _searchButtonFocus.dispose();
     super.dispose();
   }
 
+  void _animateSearch(double target) {
+    if (GlassMaterial.reduceMotion(context)) {
+      _searchMotion.value = target;
+      return;
+    }
+    _searchMotion.animateWith(
+      SpringSimulation(
+        _searchSpring,
+        _searchMotion.value,
+        target,
+        _searchMotion.velocity,
+        // 弹簧在容差内就停；不贴到终点时收起后残留一层玻璃盖住搜索按钮。
+        snapToEnd: true,
+      ),
+    );
+  }
+
   void _openSearch() {
     if (widget.search == null || _searchOpen) return;
+    final button = _searchButtonKey.currentContext?.findRenderObject();
+    final host = _toolbarKey.currentContext?.findRenderObject();
+    _searchOrigin =
+        button is RenderBox &&
+            host is RenderBox &&
+            button.hasSize &&
+            button.attached &&
+            host.attached
+        ? button.localToGlobal(Offset.zero, ancestor: host) & button.size
+        : null;
     setState(() => _searchOpen = true);
+    _animateSearch(1);
     _searchFocus.requestFocus();
   }
 
@@ -119,7 +159,11 @@ class _PageFrameState extends State<PageFrame> {
     _searchFocus.unfocus();
     widget.search?.controller.clear();
     setState(() => _searchOpen = false);
-    _searchButtonFocus.requestFocus();
+    _animateSearch(0);
+    // 页头在本帧重建后才重新可聚焦。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_searchOpen) _searchButtonFocus.requestFocus();
+    });
   }
 
   int _headerLines(BuildContext context, BoxConstraints constraints) =>
@@ -187,12 +231,16 @@ class _PageFrameState extends State<PageFrame> {
       final verticalBar = workspaceToolbar ? null : platformBar;
       final search = widget.search;
       final searching = search != null && _searchOpen;
+      final searchProgress = search == null
+          ? 0.0
+          : _searchMotion.value.clamp(0.0, 1.0).toDouble();
+      final searchVisible = search != null && (searching || searchProgress > 0);
       final bodyStyle = AppTypography.of(context).body;
       final searchHeight = math.max(
         DesignTokens.componentSearchFieldHeight,
         MediaQuery.textScalerOf(context).scale(bodyStyle.fontSize!) *
                 (bodyStyle.height ?? 1) +
-            2 * DesignTokens.spacingMd,
+            2 * DesignTokens.spacingSm,
       );
       final toolbarHeight = math.max(
         _toolbarHeight(
@@ -211,16 +259,41 @@ class _PageFrameState extends State<PageFrame> {
             overflow: TextOverflow.ellipsis,
             style: titleStyle,
           );
-      final title = search == null
-          ? null
-          : _SearchTitle(
-              searching: searching,
-              title: headerTitle,
-              search: search,
-              focus: _searchFocus,
-              onClose: _closeSearch,
-              height: searchHeight,
-            );
+      // 页头与搜索层始终是同一结构，开合搜索不重建页头按钮，焦点与快捷键保持有效。
+      // AppBar 自己让出状态栏，搜索层要扣掉同一段，胶囊才落在页头那一行。
+      Widget withSearch(Widget toolbar, {double inset = 0}) {
+        final hide = (searchProgress * 2.5).clamp(0.0, 1.0).toDouble();
+        final hidden = searching;
+        return Stack(
+          key: _toolbarKey,
+          children: [
+            IgnorePointer(
+              ignoring: hidden,
+              child: ExcludeSemantics(
+                excluding: hidden,
+                child: ExcludeFocus(
+                  excluding: hidden,
+                  child: Opacity(opacity: 1 - hide, child: toolbar),
+                ),
+              ),
+            ),
+            if (searchVisible)
+              Positioned.fill(
+                child: _SearchMorph(
+                  progress: searchProgress,
+                  origin: _searchOrigin,
+                  search: search,
+                  focus: _searchFocus,
+                  onClose: _closeSearch,
+                  height: searchHeight,
+                  inset: inset,
+                  interactive: searching,
+                ),
+              ),
+          ],
+        );
+      }
+
       final safe = MediaQuery.paddingOf(context);
       final extraTop = verticalBar == null
           ? 0.0
@@ -246,14 +319,12 @@ class _PageFrameState extends State<PageFrame> {
       );
       final backLabel = MaterialLocalizations.of(context).backButtonTooltip;
       final onBack = widget.onBack ?? () => closePage<void>(context);
-      final actions = searching
-          ? const <Widget>[]
-          : widget.actions ?? const <Widget>[];
+      final actions = widget.actions ?? const <Widget>[];
       final groupSearch =
           widget.groupHorizontalActions &&
           actions.isNotEmpty &&
           verticalBar == null;
-      final searchButton = search == null || searching
+      final searchButton = search == null
           ? null
           : groupSearch
           ? GlassActionIcon(
@@ -274,12 +345,15 @@ class _PageFrameState extends State<PageFrame> {
                 icon: const Icon(AppIcons.search),
               ),
             );
-      final trailingAction = searching ? null : widget.trailingAction;
+      final keyedSearchButton = searchButton == null
+          ? null
+          : KeyedSubtree(key: _searchButtonKey, child: searchButton);
+      final trailingAction = widget.trailingAction;
       final actionGroups = [
         if (groupSearch)
-          GlassToolbarGroup(children: [?searchButton, ...actions])
+          GlassToolbarGroup(children: [?keyedSearchButton, ...actions])
         else ...[
-          ?searchButton,
+          ?keyedSearchButton,
           if (widget.groupHorizontalActions && actions.length > 1)
             GlassToolbarGroup(children: actions)
           else
@@ -331,7 +405,7 @@ class _PageFrameState extends State<PageFrame> {
                       ),
                 ),
               ),
-        title: title ?? headerTitle,
+        title: headerTitle,
         actions: [
           if (verticalBar == null && horizontalActions != null)
             Padding(
@@ -394,7 +468,10 @@ class _PageFrameState extends State<PageFrame> {
                               ? extraSide
                               : 0,
                         ),
-                        child: appBar,
+                        child: withSearch(
+                          appBar,
+                          inset: MediaQuery.paddingOf(context).top,
+                        ),
                       ),
                     ),
                   ),
@@ -419,17 +496,19 @@ class _PageFrameState extends State<PageFrame> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (workspaceToolbar)
-                    _WorkspaceToolbar(
-                      title: widget.title,
-                      titleContent: title ?? widget.titleContent,
-                      titleStyle: _titleStyle(context),
-                      leading: searching ? null : widget.leading,
-                      actions: horizontalActions,
-                      actionMargin: actionMargin,
-                      trailingAction: trailingAction,
-                      onBack: onBack,
-                      hasBack: hasBack && !searching,
-                      draggableTitle: !searching,
+                    withSearch(
+                      _WorkspaceToolbar(
+                        title: widget.title,
+                        titleContent: widget.titleContent,
+                        titleStyle: _titleStyle(context),
+                        leading: searching ? null : widget.leading,
+                        actions: horizontalActions,
+                        actionMargin: actionMargin,
+                        trailingAction: trailingAction,
+                        onBack: onBack,
+                        hasBack: hasBack && !searching,
+                        draggableTitle: !searching,
+                      ),
                     ),
                   Expanded(
                     child: Align(
@@ -558,150 +637,192 @@ class _PageFrameState extends State<PageFrame> {
   );
 }
 
-class _SearchTitle extends StatelessWidget {
-  const _SearchTitle({
-    required this.searching,
-    required this.title,
+/// 页头搜索的液态展开（库的搜索型标签栏同款弹簧）：搜索按钮的玻璃圆变成搜索胶囊，
+/// 关闭键从胶囊尾端分离成独立玻璃圆；两者在同一玻璃层里融合，静止时各自独立。
+class _SearchMorph extends StatelessWidget {
+  const _SearchMorph({
+    required this.progress,
+    required this.origin,
     required this.search,
     required this.focus,
     required this.onClose,
     required this.height,
+    required this.inset,
+    required this.interactive,
   });
 
-  final bool searching;
-  final Widget title;
+  final double progress;
+  final Rect? origin;
   final PageSearch search;
   final FocusNode focus;
   final VoidCallback onClose;
   final double height;
 
+  /// 层顶部被状态栏占去的高度；目标位置在其下方的页头行里居中。
+  final double inset;
+  final bool interactive;
+
   @override
-  Widget build(BuildContext context) {
-    const fieldKey = ValueKey('page-search-field');
-    final reduced = GlassMaterial.reduceMotion(context);
-    final colors = AppColors.of(context);
-    final type = AppTypography.of(context);
-    final focusColor = colors.primary;
-    final fieldBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(height / 2),
-      borderSide: BorderSide.none,
-    );
-    final alignment = AlignmentDirectional.centerStart.resolve(
-      Directionality.of(context),
-    );
-    return AnimatedSwitcher(
-      duration: reduced ? Duration.zero : panelOpenDuration,
-      reverseDuration: reduced ? Duration.zero : panelCloseDuration,
-      switchInCurve: panelCurve,
-      switchOutCurve: Curves.easeIn,
-      layoutBuilder: (current, previous) => Stack(
-        alignment: alignment,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final colors = AppColors.of(context);
+      final type = AppTypography.of(context);
+      final size = constraints.biggest;
+      const button = DesignTokens.componentBarButtonSize;
+      const margin = DesignTokens.spacingSm;
+      final top = inset + (size.height - inset - math.max(height, button)) / 2;
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      final closeTarget = Rect.fromLTWH(
+        rtl ? margin : size.width - margin - button,
+        top + (math.max(height, button) - button) / 2,
+        button,
+        button,
+      );
+      final fieldTarget = Rect.fromLTRB(
+        rtl ? closeTarget.right + margin : DesignTokens.spacingLg,
+        top + (math.max(height, button) - height) / 2,
+        rtl ? size.width - DesignTokens.spacingLg : closeTarget.left - margin,
+        top + (math.max(height, button) + height) / 2,
+      );
+      final start = origin ?? closeTarget;
+      final t = progress;
+      final field = Rect.lerp(start, fieldTarget, t)!;
+      final close = Rect.lerp(start, closeTarget, t)!;
+      // 内容在形状基本成形后出现。
+      final contentOpacity = ((t - .45) / .55).clamp(0.0, 1.0).toDouble();
+      final opaque = opaqueGlass(context);
+      Widget surface(Rect rect, {required bool circle, required Widget child}) {
+        final shape = circle
+            ? const liquid.LiquidOval()
+            : liquid.LiquidRoundedSuperellipse(borderRadius: rect.height / 2);
+        return Positioned.fromRect(
+          rect: rect,
+          child: opaque
+              ? DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: glassSolidColor(context),
+                    shape: circle
+                        ? const CircleBorder()
+                        : const StadiumBorder(),
+                    shadows: glassShadows(context),
+                  ),
+                  child: child,
+                )
+              : liquid.AdaptiveGlass.grouped(
+                  shape: shape,
+                  quality: GlassMaterial.quality(context),
+                  child: child,
+                ),
+        );
+      }
+
+      final stack = Stack(
+        clipBehavior: Clip.none,
         children: [
-          for (final child in previous)
-            Positioned.fill(
-              child: Align(
-                alignment: alignment,
-                child: IgnorePointer(
-                  child: ExcludeFocus(child: ExcludeSemantics(child: child)),
+          surface(
+            field,
+            circle: false,
+            child: Opacity(
+              opacity: contentOpacity,
+              child: IgnorePointer(
+                ignoring: !interactive,
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: DesignTokens.componentSearchFieldPadding,
+                    ),
+                    Icon(
+                      AppIcons.search,
+                      size: DesignTokens.componentSectionGlyphSize,
+                      color: colors.textSecondary,
+                    ),
+                    const SizedBox(width: DesignTokens.spacingSm),
+                    Expanded(
+                      child: TextField(
+                        key: const ValueKey('page-search-field'),
+                        controller: search.controller,
+                        focusNode: focus,
+                        style: type.body,
+                        textInputAction: TextInputAction.search,
+                        textAlignVertical: TextAlignVertical.center,
+                        cursorColor: colors.primary,
+                        decoration: InputDecoration(
+                          hintText: search.hint,
+                          hintStyle: type.body.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                          isDense: true,
+                          border: InputBorder.none,
+                          // 主题的聚焦描边会补到未设置的字段上；玻璃胶囊本身就是输入框外形。
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          constraints: const BoxConstraints(),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    ),
+                    ValueListenableBuilder(
+                      valueListenable: search.controller,
+                      builder: (context, value, _) => value.text.isEmpty
+                          ? const SizedBox(width: DesignTokens.spacingSm)
+                          : IconButton(
+                              tooltip: '清除搜索',
+                              onPressed: search.controller.clear,
+                              icon: const Icon(LucideIcons.circleX),
+                              iconSize: DesignTokens.componentSectionGlyphSize,
+                              color: colors.textSecondary,
+                            ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ?current,
-        ],
-      ),
-      transitionBuilder: (child, animation) {
-        final fade = FadeTransition(opacity: animation, child: child);
-        if (child.key != fieldKey || reduced) return fade;
-        return AnimatedBuilder(
-          animation: animation,
-          child: fade,
-          builder: (context, child) => ClipRect(
-            clipBehavior: animation.isCompleted ? Clip.none : Clip.hardEdge,
-            child: Align(
-              alignment: alignment,
-              widthFactor: .82 + .18 * animation.value,
-              child: child,
+          ),
+          surface(
+            close,
+            circle: true,
+            child: Opacity(
+              opacity: contentOpacity,
+              child: IgnorePointer(
+                ignoring: !interactive,
+                child: Semantics(
+                  button: true,
+                  label: '关闭搜索',
+                  onTap: interactive ? onClose : null,
+                  excludeSemantics: true,
+                  child: IconButton(
+                    tooltip: '关闭搜索',
+                    onPressed: onClose,
+                    icon: const Icon(AppIcons.close),
+                    iconSize: DesignTokens.componentBarGlyphSize,
+                    color: colors.text,
+                  ),
+                ),
+              ),
             ),
           ),
-        );
-      },
-      child: searching
-          ? Row(
-              key: fieldKey,
-              spacing: DesignTokens.spacingSm,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: search.controller,
-                    focusNode: focus,
-                    style: type.body,
-                    textInputAction: TextInputAction.search,
-                    cursorColor: focusColor,
-                    decoration: InputDecoration(
-                      hintText: search.hint,
-                      hintStyle: type.body.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                      isDense: true,
-                      constraints: BoxConstraints(minHeight: height),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: DesignTokens.spacingXs,
-                        vertical: DesignTokens.spacingXs,
-                      ),
-                      filled: true,
-                      fillColor: colors.inset,
-                      border: fieldBorder,
-                      focusedBorder: fieldBorder.copyWith(
-                        borderSide: BorderSide(
-                          color: focusColor,
-                          width: DesignTokens.componentControlFocusSize,
-                        ),
-                      ),
-                      // 搜索框 `search-field`：起始 20 点搜索图形，尾部清除按钮。
-                      prefixIcon: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          start: DesignTokens.componentSearchFieldPadding,
-                          end: DesignTokens.spacingSm,
-                        ),
-                        child: Icon(
-                          AppIcons.search,
-                          size: DesignTokens.componentSectionGlyphSize,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      prefixIconConstraints: const BoxConstraints(),
-                      suffixIcon: ValueListenableBuilder(
-                        valueListenable: search.controller,
-                        builder: (context, value, _) => value.text.isEmpty
-                            ? const SizedBox.shrink()
-                            : GlassActionIcon(
-                                icon: const Icon(AppIcons.close),
-                                tooltip: '清除搜索',
-                                color: colors.textSecondary,
-                                iconSize:
-                                    DesignTokens.componentSectionGlyphSize,
-                                onPressed: search.controller.clear,
-                              ),
-                      ),
-                      suffixIconConstraints: const BoxConstraints(),
-                    ),
-                  ),
-                ),
-                Tooltip(
-                  message: '关闭搜索',
-                  excludeFromSemantics: true,
-                  child: GlassToolbarIconButton(
-                    icon: const Icon(AppIcons.close),
-                    semanticLabel: '关闭搜索',
-                    onPressed: onClose,
-                  ),
-                ),
-              ],
-            )
-          : KeyedSubtree(key: const ValueKey('page-heading'), child: title),
-    );
-  }
+        ],
+      );
+      return opaque
+          ? stack
+          : liquid.AdaptiveLiquidGlassLayer(
+              settings: Glass.optics(brightness: Theme.of(context).brightness),
+              quality: GlassMaterial.quality(context),
+              blendAmount: _searchBlend * (1 - t) + _searchRestBlend * t,
+              clipBehavior: Clip.none,
+              child: stack,
+            );
+    },
+  );
 }
+
+/// 搜索展开弹簧：与库的搜索型标签栏一致（质量 1、刚度 350、阻尼 30）。
+const _searchSpring = SpringDescription(mass: 1, stiffness: 350, damping: 30);
+
+/// 展开途中胶囊与关闭键的融合半径；静止时保留少量融合，两形状相邻处仍有液态衔接。
+const _searchBlend = 18.0;
+const _searchRestBlend = 4.0;
 
 /// Carries page identity and actions within the workspace.
 class _WorkspaceToolbar extends StatelessWidget {

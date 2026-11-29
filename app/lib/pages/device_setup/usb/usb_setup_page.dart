@@ -147,6 +147,7 @@ class UsbSetupPage extends HookConsumerWidget {
         onPressed:
             onUseWireless ??
             () => const WirelessGuideRoute().pushReplacement(context),
+        icon: LucideIcons.keyRound,
         label: '切到配对码',
       ),
     );
@@ -157,29 +158,46 @@ class UsbSetupPage extends HookConsumerWidget {
   };
   final detected = devices.isNotEmpty || state.result is UsbConnected;
   final checking = state.phase == .checking;
+  final denied = state.phase == .authorizationRequired;
+  final approving = state.phase == .awaitingApproval;
   final inspected = state.result is UsbSelectionRequired;
   final primary = AppButton(
     role: AppButtonRole.primary,
     expand: true,
-    onPressed: state.hasPendingAttempt ? null : () => check(),
+    // 等待手机允许时随时可以重新检查：立即结束本次握手，手机会再次弹出授权提示。
+    onPressed: approving
+        ? actions.restart
+        : state.hasPendingAttempt
+        ? null
+        : () => check(),
+    icon: AppIcons.refresh,
     label: switch (state.phase) {
       .checking => '正在检查…',
+      .awaitingApproval => '重新检查',
       .cancelling => '正在取消…',
       .cleanupRequired => '等待清理完成',
-      _ => inspected ? '重新检查' : '检查连接',
+      _ => inspected || denied ? '重新检查' : '检查连接',
     },
   );
   final children = <Widget>[
     UsbStatusCard(
-      title: checking
+      title: approving
+          ? '请在手机上点「允许」'
+          : checking
           ? '正在检查 USB'
+          : denied
+          ? '手机上未允许 USB 调试'
           : detected
           ? '已检测到 USB 设备'
           : inspected
           ? '未检测到 USB 设备'
           : '连接手机',
-      message: checking
+      message: approving
+          ? '手机正在显示「允许 USB 调试吗？」。点了拒绝或没看到提示时，点「重新检查」。'
+          : checking
           ? '如果本机或手机弹出授权提示，请点按允许。'
+          : denied
+          ? '重新检查后，手机会再次弹出授权提示。'
           : detected
           ? '选择下方设备，继续 USB 授权。'
           : inspected

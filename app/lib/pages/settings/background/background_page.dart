@@ -2,7 +2,13 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:scrcpy_connect/core/platform/background_control.dart';
 import 'package:scrcpy_connect/core/platform/background_status_provider.dart';
+import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
+import 'package:scrcpy_connect/core/platform/system_settings.dart';
+import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
@@ -15,19 +21,67 @@ import 'package:scrcpy_connect/widgets/system_notifications.dart';
 
 import '../widgets/settings_row.dart';
 
+/// 后台运行详情：显示系统给出的后台状态，并把用户直接带到要改的系统设置页。
+/// 从这里离开去改电池或自启动设置后，回到前台时重新检查，并在用户开着「后台保持」时自动重新开启。
 class BackgroundPage extends HookConsumerWidget {
   const BackgroundPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final background = ref.watch(backgroundStatusProvider);
+    final keepAlive = ref.watch(
+      preferencesProvider.select((state) => state.values.backgroundKeepAlive),
+    );
+    final settings = ref.watch(systemSettingsProvider);
     final alerts = useSystemNotifications(context, ref);
     useStream(alerts.changes);
     final status = alerts.status;
+    // 只有从本页打开电池或自启动设置后回来，才自动重新开启后台保持。
+    final returningFromSettings = useRef(false);
+    final restarting = useValueNotifier(false);
+    useListenable(restarting);
 
-    void refresh() {
-      ref.invalidate(backgroundStatusProvider);
+    Future<void> restart() async {
+      if (restarting.value) return;
+      restarting.value = true;
+      try {
+        // 保存偏好会以用户操作的身份重新申请后台保持，同时清除之前的停止记录。
+        await ref
+            .read(preferencesProvider.notifier)
+            .update(PreferenceChanges(backgroundKeepAlive: true));
+        ref.invalidate(backgroundStatusProvider);
+      } catch (error) {
+        if (context.mounted) {
+          feedback(
+            context,
+            failureMessage(error, fallback: '无法重新开启后台保持。请重试。'),
+            tone: BannerTone.error,
+          );
+        }
+      } finally {
+        if (context.mounted) restarting.value = false;
+      }
+    }
+
+    Future<void> refresh() async {
       alerts.refreshStatus();
+      ref.invalidate(backgroundStatusProvider);
+      if (!returningFromSettings.value) return;
+      returningFromSettings.value = false;
+      final BackgroundStatus next;
+      try {
+        next = await ref.read(backgroundStatusProvider.future);
+      } catch (_) {
+        // 读取失败由状态行显示「无法读取后台运行状态」，用户可点按重试。
+        return;
+      }
+      if (!context.mounted) return;
+      if (ref.read(preferencesProvider).values.backgroundKeepAlive &&
+          next.supported &&
+          !next.running &&
+          next.connectionRequested != true) {
+        await restart();
+      }
     }
 
     useEffect(() {
@@ -35,6 +89,66 @@ class BackgroundPage extends HookConsumerWidget {
       return listener.dispose;
     }, [alerts]);
 
+    Future<void> openSettings(SystemSettingsPage page) async {
+      try {
+        final opened = await settings.open(page);
+        if (!context.mounted) return;
+        if (opened) {
+          returningFromSettings.value = true;
+        } else {
+          feedback(context, '无法打开这个系统设置页。请在系统设置里找到邻接后修改。');
+        }
+      } catch (error) {
+        if (context.mounted) {
+          feedback(
+            context,
+            failureMessage(error, fallback: '无法打开这个系统设置页。请在系统设置里找到邻接后修改。'),
+            tone: BannerTone.error,
+          );
+        }
+      }
+    }
+
+    Future<void> allowNotifications() async {
+      final permission = await alerts.ensurePermission(.notification);
+      if (!context.mounted) return;
+      switch (permission) {
+        case .granted:
+          // 已允许时点按进入系统通知设置，查看各渠道的开关。
+          if (!await alerts.openSettings() && context.mounted) {
+            feedback(context, '暂时无法打开系统通知设置。');
+          }
+        case .needsSettings:
+          if (!await confirm(
+                context,
+                '系统没有允许通知',
+                '在系统设置里允许邻接发送通知。回到邻接后会自动重新检查。',
+                action: '去设置',
+              ) ||
+              !context.mounted) {
+            return;
+          }
+          if (!await alerts.openSettings() && context.mounted) {
+            feedback(context, '暂时无法打开系统通知设置。');
+          }
+        case .unavailable:
+          feedback(
+            context,
+            alerts.status.reason.isEmpty
+                ? '这台设备暂时无法显示系统提醒。'
+                : alerts.status.reason,
+          );
+      }
+    }
+
+    final data = background.value;
+    final stopped =
+        data != null &&
+        data.supported &&
+        keepAlive &&
+        !data.running &&
+        data.connectionRequested != true;
+    final battery = data?.batteryRestricted;
     return PageFrame(
       title: '后台运行',
       actions: [
@@ -49,7 +163,7 @@ class BackgroundPage extends HookConsumerWidget {
         children: [
           SettingsGroup(
             children: [
-              if (background.value case final data?)
+              if (data != null)
                 SettingsRow(
                   icon: LucideIcons.shieldCheck,
                   color: data.supported
@@ -64,8 +178,44 @@ class BackgroundPage extends HookConsumerWidget {
                   title: background.hasError ? '无法读取后台运行状态' : '正在检查后台运行',
                   onTap: background.hasError ? refresh : null,
                 ),
+              if (stopped)
+                SettingsRow(
+                  icon: AppIcons.refresh,
+                  color: FunctionTone.connection,
+                  title: restarting.value ? '正在重新开启…' : '重新开启后台保持',
+                  onTap: restarting.value ? null : restart,
+                ),
             ],
           ),
+          if (data != null && data.supported && battery != null) ...[
+            const SectionTitle('系统限制'),
+            SettingsGroup(
+              children: [
+                SettingsRow(
+                  icon: LucideIcons.batteryWarning,
+                  color: FunctionTone.utility,
+                  title: '电池使用',
+                  subtitle: battery
+                      ? '受限制时，系统可能在后台结束连接。点按后选择「无限制」或「允许」。'
+                      : null,
+                  subtitleMaxLines: 4,
+                  value: battery ? '受限制' : '无限制',
+                  onTap: battery && settings.canOpen(.batteryOptimization)
+                      ? () => openSettings(.batteryOptimization)
+                      : null,
+                ),
+                if (data.autostartSettings && settings.canOpen(.autostart))
+                  SettingsRow(
+                    icon: LucideIcons.power,
+                    color: FunctionTone.utility,
+                    title: '自启动',
+                    subtitle: '在系统列表里允许邻接自启动，系统结束后台后才能恢复连接。',
+                    subtitleMaxLines: 4,
+                    onTap: () => openSettings(.autostart),
+                  ),
+              ],
+            ),
+          ],
           const SectionTitle('系统提醒'),
           SettingsGroup(
             children: [
@@ -78,13 +228,7 @@ class BackgroundPage extends HookConsumerWidget {
                   false => '未允许',
                   null => null,
                 },
-                onTap: status.canOpenSettings
-                    ? () async {
-                        if (!await alerts.openSettings() && context.mounted) {
-                          feedback(context, '暂时无法打开系统通知设置。');
-                        }
-                      }
-                    : null,
+                onTap: status.canOpenSettings ? allowNotifications : null,
               ),
             ],
           ),

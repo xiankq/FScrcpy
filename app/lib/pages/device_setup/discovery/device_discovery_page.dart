@@ -58,6 +58,8 @@ class DeviceDiscoveryPage extends ConsumerWidget {
                 children: [
                   EmptyContent(
                     icon: AppIcons.connectionDiscovery,
+
+                    scene: EmptyScene.pulse,
                     title: '未发现设备',
                     message: '检查手机无线调试与网络后重新查找。',
                     action: AppButton(

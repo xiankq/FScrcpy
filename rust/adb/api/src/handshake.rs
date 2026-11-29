@@ -16,6 +16,8 @@ pub(super) struct Registration {
 pub(super) struct State {
     stop: CancellationToken,
     finished: CancellationToken,
+    /// 本次握手已向被控设备提交公钥、等待用户在设备上确认。
+    prompt: interop_adb::AuthorizationPrompt,
 }
 
 struct Guard {
@@ -45,6 +47,7 @@ fn register(state: &mut MobileAdbRegistry, started: bool) -> Result<(String, Arc
     let handshake = Arc::new(State {
         stop: CancellationToken::new(),
         finished: CancellationToken::new(),
+        prompt: interop_adb::AuthorizationPrompt::new(),
     });
     state.handshakes.insert(
         id.clone(),
@@ -230,6 +233,7 @@ pub(super) fn create_server(lease: &str) -> Result<String, AdbServerError> {
             state: Arc::new(State {
                 stop,
                 finished: CancellationToken::new(),
+                prompt: interop_adb::AuthorizationPrompt::new(),
             }),
             started: false,
             owner: Some(owner),
@@ -410,6 +414,37 @@ fn revoke(entry: &Registration) {
     entry.state.stop.cancel();
     if !entry.started {
         entry.state.finished.cancel();
+    }
+}
+
+/// 交给连接选项的授权信号；匿名握手没有调用方可以观察，返回独立信号。
+pub(super) fn authorization_prompt(id: Option<&str>) -> interop_adb::AuthorizationPrompt {
+    id.and_then(|id| {
+        registry()
+            .lock()
+            .expect("adb registry")
+            .handshakes
+            .get(id)
+            .map(|entry| entry.state.prompt.clone())
+    })
+    .unwrap_or_default()
+}
+
+/// 等到握手提交公钥（true）或握手结束、句柄不存在（false）。
+pub(super) async fn wait_authorization(id: &str) -> bool {
+    let Some(handshake) = registry()
+        .lock()
+        .expect("adb registry")
+        .handshakes
+        .get(id)
+        .map(|entry| entry.state.clone())
+    else {
+        return false;
+    };
+    tokio::select! {
+        biased;
+        _ = handshake.prompt.shown() => true,
+        _ = handshake.finished.cancelled() => handshake.prompt.is_shown(),
     }
 }
 

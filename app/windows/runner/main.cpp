@@ -2,11 +2,17 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include "background_tray.h"
 #include "flutter_window.h"
 #include "utils.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  // 已在运行（可能只在托盘里）时，让那个实例显示主窗口，自己不再启动。
+  if (ActivateRunningInstance()) {
+    return EXIT_SUCCESS;
+  }
+
   // 存在控制台时附着；通过调试器运行时创建控制台。
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
     CreateAndAttachConsole();
@@ -29,6 +35,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
+  InstallBackgroundTray(window.GetHandle());
 
   ::MSG msg;
   while (::GetMessage(&msg, nullptr, 0, 0)) {

@@ -3,6 +3,7 @@ project(runner LANGUAGES CXX)
 
 # 定义应用目标；修改名称须改顶层 CMakeLists.txt 的 BINARY_NAME，否则 flutter run 失效。新源文件在此加入。
 add_executable(${BINARY_NAME} WIN32
+  "background_tray.cpp"
   "desktop_window_chrome.cpp"
   "flutter_window.cpp"
   "main.cpp"

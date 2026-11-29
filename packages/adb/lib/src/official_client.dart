@@ -457,6 +457,7 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
   }
 
   /// 取消 CLI 不确认服务器在途建连已退出；本客户端拒绝全部新连接与设备解析，须关闭原服务器。
+  /// 官方服务器不报告握手进度，[onAuthorizationRequested] 不会被调用。
   @override
   Future<AdbDevice> connect(
     String address, {
@@ -465,6 +466,7 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
     Duration timeout = const Duration(seconds: 15),
     AdbConnectOptions? directOptions,
     AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
   }) async {
     if (directOptions != null) {
       throw const AdbException('official_adb_controls_connection_options');

@@ -139,6 +139,23 @@ class SystemNotifications {
     return refreshStatus();
   }
 
+  /// 需要时申请权限。系统拒绝后不再弹框（Android 第二次拒绝后、Apple 首次拒绝后），
+  /// 此时返回 [AlertPermission.needsSettings]，由页面提供「去设置」。
+  Future<AlertPermission> ensurePermission(SystemNotificationKind kind) async {
+    var next = await refreshStatus();
+    if (next.permissionGranted != true && next.canRequest) {
+      next = await requestPermission();
+    }
+    final channel = switch (kind) {
+      .notification => next.notificationChannelEnabled,
+      .call => next.callChannelEnabled,
+    };
+    if (next.supported && next.permissionGranted == true && channel != false) {
+      return .granted;
+    }
+    return next.canOpenSettings ? .needsSettings : .unavailable;
+  }
+
   Future<bool> openSettings() async {
     await initialize();
     if (_disposed || !_current()) return false;

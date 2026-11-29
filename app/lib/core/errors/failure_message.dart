@@ -24,6 +24,10 @@ String failureMessage(Object? error, {required String fallback}) {
     LocalFileException(:final code) => code.name,
     _ => null,
   };
+  // 主控平台通道报出的拒绝是本机系统拒绝；其余 permission_denied 都是读写某个文件位置被拒绝。
+  if (code == 'permission_denied' && error is PlatformException) {
+    return '本机系统没有允许邻接这样做。请在系统弹窗或系统设置里允许后再试。';
+  }
   return failureCodeMessage(code, fallback: fallback);
 }
 
@@ -35,6 +39,7 @@ String failureCodeMessage(String? code, {required String fallback}) =>
       'stale_connection' => '手机连接已断开。重新连接后再试。',
       'connection_changed' => '手机连接已变化。请确认当前连接的手机后再试。',
       'device_identity_mismatch' => '连接到了另一台手机。请检查连接的是哪台手机。',
+      'self_device' => '这台手机就是正在运行邻接的手机，不能连接自己。请连接另一部手机。',
       'missing_share' => '这次分享已结束。请回原应用重新分享。',
       'share_importing' => '正在读取分享内容，请稍候。',
       'share_empty_selection' => '请选择要发送的文件或文字。',
@@ -64,7 +69,11 @@ String failureCodeMessage(String? code, {required String fallback}) =>
       'share_cache_full' => '临时文件空间不足。请前往设置清理媒体暂存后再试。',
       'cache_evicted' || 'cache_unavailable' => '临时文件已不可用。请从手机重新取回。',
       'atomic_save_unavailable' => '当前位置无法完成原件的安全保存。请检查本机暂存位置后重试。',
-      'permission_denied' => '系统没有允许这项操作。请检查相关权限后再试。',
+      'permission_denied' => '没有权限访问这个位置。请换一个位置后再试。',
+      // 伴生程序在被控手机上调用系统接口被拒绝。
+      'device_permission_denied' => '手机系统拒绝了这项操作。请解锁手机后再试，或在手机画面里直接操作。',
+      'activity_start_rejected' => '手机没有打开这个界面。请解锁手机后再试，或在手机画面里直接打开。',
+      'phone_app_unavailable' => '手机上没有可以打开的电话应用。请在手机画面里处理。',
       'storage_version' => '本机数据来自较新版本。更新应用后再试。',
       'expired' => '这次请求已过期。请重新开始。',
       'usb_unsupported' => '本机无法通过 USB 添加手机。请选择其他连接方式。',

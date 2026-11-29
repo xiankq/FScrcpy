@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/core/control/models/video_session.dart';
 import 'package:scrcpy_connect/core/control/remote_control.dart';
 import 'package:scrcpy_connect/core/control/video_display.dart';
 import 'package:scrcpy_connect/core/control/video_quality.dart';
+import 'package:scrcpy_connect/core/control/video_quality_policy.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/media/device_audio_service.dart';
@@ -45,7 +46,14 @@ class MediaCapture {
     VideoQualityPatch patch,
   ) async {
     await _preferences.read();
-    final quality = await _sessions.selectVideoQuality(deviceId, patch);
+    // 清晰度和帧率上限是本机偏好，未连接手机也能保存；只有换编码格式或编码器才需核对手机清单。
+    final quality = patch.codec == null && patch.encoder == null
+        ? VideoQualityPolicy.resolveQuality(
+            _preferences.settings,
+            deviceId,
+            patch,
+          )
+        : await _sessions.selectVideoQuality(deviceId, patch);
     await _preferences.saveDeviceQuality(deviceId, quality.preferences);
     return quality;
   }

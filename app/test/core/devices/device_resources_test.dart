@@ -27,8 +27,11 @@ import 'package:scrcpy_connect/core/files/file_resources.dart';
 import 'package:scrcpy_connect/core/lifecycle/app_lifecycle.dart';
 import 'package:scrcpy_connect/core/lifecycle/app_lifetime.dart';
 import 'package:scrcpy_connect/core/media/media_playback.dart';
+import 'package:scrcpy_connect/core/platform/background_control.dart';
 import 'package:scrcpy_connect/core/platform/background_policy.dart';
+import 'package:scrcpy_connect/core/identity/models/identity_selection.dart';
 import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
+import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/core/recovery/state_recovery.dart';
 import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
 import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
@@ -84,6 +87,109 @@ void main() {
     expect(client.disconnected, ['connection-0']);
     expect(client.identityQueries, 2);
     expect(client.connects, 2);
+  });
+
+  // 防回归：手机已显示授权弹窗时页面仍只转圈，用户直到 60 秒超时才知道要在手机上点「允许」。
+  test('IP 连接在手机显示授权弹窗时投影为等待允许，失败后不残留该状态', () async {
+    final resources = await _resources();
+    final client = _PromptingClient();
+    final devices = _promptingDevices(resources, client);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    final connecting = devices.connectDevice(record.id);
+    await _settle(() => client.dials.isNotEmpty);
+    expect(
+      devices.readDevice(record.id).status,
+      DeviceConnectionStatus.connecting,
+    );
+    client.dials.single.prompt!();
+    expect(
+      devices.readDevice(record.id).status,
+      DeviceConnectionStatus.authorizing,
+    );
+    client.dials.single.result.completeError(
+      const AdbException('auth_failed', 'device authorization is required'),
+    );
+    await expectLater(
+      connecting,
+      throwsA(
+        isA<RequestFailure>().having((e) => e.code, 'code', 'auth_failed'),
+      ),
+    );
+    expect(
+      devices.readDevice(record.id).status,
+      DeviceConnectionStatus.unauthorized,
+    );
+  });
+
+  // 防回归：后台自动重连会在撤销了密钥的手机上弹出授权框。
+  test('自动重连不请求授权，密钥被撤销时停止自动尝试，手动重试才请求授权', () async {
+    final resources = await _resources();
+    final client = _PromptingClient();
+    final devices = _promptingDevices(resources, client);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await resources.records.setAutoReconnect(record.id, true);
+    devices.setReconnectOwner('owner', true);
+    final automatic = devices.connectAutomatically(
+      record.id,
+      'auto-1',
+      'owner',
+    );
+    await _settle(() => client.dials.isNotEmpty);
+    client.dials.single.result.completeError(
+      const AdbException('auth_failed', 'device authorization is required'),
+    );
+    await expectLater(automatic, throwsA(isA<RequestFailure>()));
+    final stopped = devices.readDevice(record.id);
+    expect(stopped.status, DeviceConnectionStatus.unauthorized);
+    expect(stopped.autoReconnect, isFalse);
+
+    final manual = devices.connectDevice(record.id);
+    await _settle(() => client.dials.length == 2);
+    client.dials.last.result.completeError(
+      const AdbException('auth_failed', 'device authorization is required'),
+    );
+    await expectLater(manual, throwsA(isA<RequestFailure>()));
+    expect(client.dials.map((dial) => dial.authorize), [false, true]);
+  });
+
+  // 防回归：首次 USB 连接失败或被拒后，每次重新检查都会多留下一条「Android 设备」。
+  test('首次 USB 连接失败不留下新建记录，重试成功后只有一条设备', () async {
+    final resources = await _resources();
+    final api = _WirelessFacts();
+    final client = _WirelessClient(api);
+    addTearDown(client.services.close);
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+    );
+    addTearDown(devices.close);
+    Future<DeviceConnectionReceipt> attempt(
+      Future<AdbDevice> Function() open,
+    ) async => devices.admitSetupCandidate(
+      identity: await resources.identities.prepareSetup(),
+      transport: DeviceTransport.usb,
+      open: (_, _) => open(),
+    );
+
+    for (final code in ['auth_failed', 'cancelled']) {
+      await expectLater(
+        attempt(() async => throw AdbException(code)),
+        throwsA(isA<RequestFailure>().having((e) => e.code, 'code', code)),
+      );
+      expect(devices.readDevices(), isEmpty);
+    }
+    final connected = await attempt(() => client.connect('usb'));
+
+    expect(devices.readDevices().map((device) => device.id), [
+      connected.deviceId,
+    ]);
   });
 
   test('空操作、元数据导入和离线查询只创建所用能力，不创建伴生、观察、清单部署或配对', () async {
@@ -214,6 +320,48 @@ void main() {
     expect(sequenceReads, 1);
     expect(settingsReads, 1);
     _expectUnused(resources, devicesUsed: true, reconnectUsed: true);
+  });
+
+  // 防回归：Android 宿主记住了上次被划掉（系统停止）的后台状态，每次启动都在内存里停止自动重连，
+  // 记录仍保留连接意图，列表一直显示「等待重连」却从不发起连接。
+  test('后台保持曾被系统停止时，重开应用后仍按连接意图自动重连', () async {
+    var dialed = false;
+    final resources = await _resources(
+      readEventSequence: () => 0,
+      readBackgroundKeepAlive: () => true,
+      onDevicesChanged: (_) {},
+      clientForIdentity: (_) {
+        dialed = true;
+        throw const RequestFailure('connection_refused', '手机暂时不可达');
+      },
+    );
+    final saved = await resources.devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await resources.records.setAutoReconnect(saved.id, true);
+    final lifecycle = await _lifecycle(
+      resources,
+      () async {},
+      background: const _StoppedBackground(),
+      recovery: StateRecovery(
+        read: (_) async => RuntimeSnapshot(
+          sequence: 0,
+          devices: resources.devices.readDevices(),
+          settings: Preferences(backgroundKeepAlive: true),
+        ),
+        emit: resources.handleRecovery,
+        isDisposed: () => false,
+      ),
+    );
+    addTearDown(lifecycle.dispose);
+
+    await lifecycle.activate();
+    await lifecycle.setVisible(true);
+
+    for (var turn = 0; turn < 50 && !dialed; turn++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(dialed, isTrue);
   });
 
   test('延迟创建的配对流程直接遵守当前恢复屏障，不依赖创建前收到事件', () async {
@@ -527,8 +675,10 @@ void main() {
 
 Future<AppLifecycle> _lifecycle(
   DeviceResources resources,
-  Future<void> Function() closeHost,
-) async {
+  Future<void> Function() closeHost, {
+  BackgroundControl? background,
+  StateRecovery? recovery,
+}) async {
   final directory = resources.identities.directory;
   final settings = AppSettings(
     preferences: await AppSettings.prepare(directory),
@@ -566,7 +716,8 @@ Future<AppLifecycle> _lifecycle(
   addTearDown(files.close);
   final media = MediaPlayback(
     captures: () => throw StateError('退出不应创建捕获能力'),
-    readCapturedAudio: () async => throw StateError('退出不应读取捕获音源'),
+    readCapturedAudio: () async =>
+        recovery == null ? throw StateError('退出不应读取捕获音源') : const [],
     readSnapshot: () async => throw StateError('退出不应恢复业务状态'),
     readSettings: settings.read,
     platform: _UnusedAudioPlatform(),
@@ -583,16 +734,18 @@ Future<AppLifecycle> _lifecycle(
     readCaptures: () => null,
     files: files,
     events: events,
-    stateRecovery: StateRecovery(
-      read: (_) async => throw StateError('退出不应发起恢复'),
-      emit: (_) {},
-      isDisposed: () => false,
-    ),
+    stateRecovery:
+        recovery ??
+        StateRecovery(
+          read: (_) async => throw StateError('退出不应发起恢复'),
+          emit: (_) {},
+          isDisposed: () => false,
+        ),
     preferences: settings,
     platformEvents: null,
     readVisible: null,
     background: BackgroundPolicy(
-      platform: null,
+      platform: background,
       audioPolicy: (_) async {},
       onEvent: (_) {},
       isDisposed: () => false,
@@ -645,6 +798,7 @@ Future<DeviceResources> _resources({
   bool Function()? readBackgroundKeepAlive,
   Uint8List? scrcpyServerBytes,
   void Function(DeviceListChanged)? onDevicesChanged,
+  FutureOr<AdbClient> Function(IdentitySelection)? clientForIdentity,
 }) async {
   final temporary = await Directory.systemTemp.createTemp('device-resources-');
   final directory = Directory(await temporary.resolveSymbolicLinks());
@@ -654,7 +808,8 @@ Future<DeviceResources> _resources({
     identities: _Identities(),
     recoverConnections: () async {},
     drainConnections: () async {},
-    clientForIdentity: (_) => throw StateError('此流程不应创建 SDK 客户端'),
+    clientForIdentity:
+        clientForIdentity ?? (_) => throw StateError('此流程不应创建 SDK 客户端'),
     releaseIdentityClient: (_) async => throw StateError('没有候选客户端需要释放'),
     displays: DisplayRecovery(timeout: const Duration(seconds: 1)),
     companionBytes: Uint8List(0),
@@ -745,6 +900,7 @@ final class _WirelessClient implements AdbClient {
     Duration timeout = const Duration(seconds: 15),
     AdbConnectOptions? directOptions,
     AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
   }) async => AdbDevice(
     id: 'connection-${connects++}',
     serial: 'phone',
@@ -767,7 +923,9 @@ final class _WirelessClient implements AdbClient {
     yield AdbShellEvent(
       .stdout,
       Uint8List.fromList(
-        utf8.encode('phone\x00phone\x00Phone\x0014\x0034\x00\x00'),
+        utf8.encode(
+          'phone\x00phone\x00Phone\x0014\x0034\x00\x00remote-boot\x00',
+        ),
       ),
     );
     yield AdbShellEvent(.exit, Uint8List(0), exitCode: 0);
@@ -850,4 +1008,80 @@ class _UnusedAudioPlatform implements AudioPlatform {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('退出不应创建平台播放器');
+}
+
+final class _StoppedBackground implements BackgroundControl {
+  const _StoppedBackground();
+  static const _status = BackgroundStatus(
+    supported: true,
+    stopped: true,
+    stopReason: BackgroundStopReason.system,
+  );
+  @override
+  Future<BackgroundStatus> readBackgroundStatus() async => _status;
+  @override
+  Future<BackgroundStatus> requestBackground({
+    required bool enabled,
+    bool automatic = false,
+    bool askNotificationPermission = false,
+  }) async => _status;
+}
+
+Future<void> _settle(bool Function() done) async {
+  for (var turn = 0; turn < 50 && !done(); turn++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+  expect(done(), isTrue);
+}
+
+DeviceService _promptingDevices(
+  DeviceResources resources,
+  _PromptingClient client,
+) {
+  final devices = DeviceService(
+    records: resources.records,
+    identities: resources.identities,
+    clientForIdentity: (_) => client,
+    prepareConnection: (_, _, _, _) async {},
+    stopActivities: (_, _) async {},
+  );
+  addTearDown(devices.close);
+  return devices;
+}
+
+/// 只在 ADB 边界替换：记录是否请求授权，并由测试决定何时提示与结束握手。
+final class _PromptingClient implements AdbClient {
+  final dials =
+      <
+        ({bool authorize, void Function()? prompt, Completer<AdbDevice> result})
+      >[];
+  @override
+  final capabilities = const AdbCapabilities(
+    officialServer: false,
+    suppressAuthorizationPrompt: true,
+    forceTlsWithoutMdns: true,
+    androidUsbFd: false,
+  );
+  @override
+  Future<AdbDevice> connect(
+    String address, {
+    bool requireTls = false,
+    bool authorize = true,
+    Duration timeout = const Duration(seconds: 15),
+    AdbConnectOptions? directOptions,
+    AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
+  }) {
+    final result = Completer<AdbDevice>();
+    dials.add((
+      authorize: authorize,
+      prompt: onAuthorizationRequested,
+      result: result,
+    ));
+    return result.future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('不应调用其他连接能力：${invocation.memberName}');
 }

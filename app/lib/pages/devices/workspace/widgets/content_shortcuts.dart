@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
@@ -85,7 +86,7 @@ class ContentShortcuts extends StatelessWidget {
                     child: Semantics(
                       button: true,
                       label: label,
-                      child: Tooltip(
+                      child: AppTooltip(
                         excludeFromSemantics: true,
                         message: label,
                         child: InkWell(

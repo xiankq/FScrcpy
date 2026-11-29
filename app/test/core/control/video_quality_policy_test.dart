@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scrcpy_connect/core/control/video_quality.dart';
 import 'package:scrcpy_connect/core/control/video_quality_policy.dart';
 import 'package:scrcpy_connect/core/control/virtual_display_policy.dart';
+import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 import 'package:scrcpy_connect/core/settings/preference_codec.dart';
 import 'package:scrcpy_connect/core/settings/preference_schema.dart';
@@ -54,5 +55,28 @@ void main() {
     expect(selected.maxSize, 720);
     expect(resized.maxFps, 30);
     expect(VideoQualityPolicy.resolveQuality(settings, 'other').maxFps, 60);
+  });
+
+  // 防回归：帧率上限曾只接受 1–120，选「原画」（不限帧率）会被校验拒绝。
+  test('帧率原画可保存、还原，并以 0（不限）交给画面启动', () {
+    final selected = VideoQualityPolicy.resolveQuality(
+      Preferences(),
+      'device',
+      const VideoQualityPatch(maxFps: 0),
+    );
+    final encoded = PreferenceCodec.encodeQuality(selected.preferences);
+    PreferenceSchema(defaults: const {}).validate(encoded);
+    final settings = Preferences(
+      deviceQuality: {'device': PreferenceCodec.decodeQuality(encoded)},
+    );
+    expect(VideoQualityPolicy.resolveQuality(settings, 'device').maxFps, 0);
+    expect(
+      () => VideoQualityPolicy.resolveQuality(
+        settings,
+        'device',
+        const VideoQualityPatch(maxFps: -1),
+      ),
+      throwsA(isA<RequestFailure>()),
+    );
   });
 }

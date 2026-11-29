@@ -1676,6 +1676,12 @@ pub async fn adb_scoped_connection_claim(
     .await
 }
 
+/// 等到这次握手向被控设备提交主控公钥（设备正在显示授权弹窗）时返回 true；
+/// 握手先结束或句柄已关闭时返回 false。只用于提示，不代表授权结果。
+pub async fn adb_handshake_wait_authorization(handshake_id: String) -> bool {
+    handshake::wait_authorization(&handshake_id).await
+}
+
 /// 只发出取消信号；成功不表示握手、身份磁盘任务或 socket 已释放。
 pub async fn adb_handshake_cancel(handshake_id: String) -> Result<(), AdbConnectionError> {
     handshake::cancel(&handshake_id);
@@ -1930,6 +1936,7 @@ async fn connect_tcp(
     // 全部纯校验先完成，非法参数不能创建密钥、目录或接触端点。
     let mut options = connection_options(requested, authorize, timeout_ms)?;
     let result_handshake = handshake_id.clone();
+    let prompt = handshake::authorization_prompt(handshake_id.as_deref());
     handshake::run_connection(handshake_id, move |stop| async move {
         options.operations.cancellation = stop.clone();
         let identity = connection_identity(&identity_path, &stop).await?;
@@ -1937,6 +1944,7 @@ async fn connect_tcp(
             .map_err(AdbConnectionError::from)?;
         options.identity = Some(identity);
         options.tls = Some(tls);
+        options.authorization_prompt = prompt;
         options.tls_policy = if require_tls {
             TlsPolicy::Required
         } else {
@@ -1977,6 +1985,7 @@ pub async fn adb_connect_usb_fd(
             .try_clone_to_owned()
             .map_err(|error| AdbConnectionError::from(interop_adb::Error::from(error)))?;
         let result_handshake = handshake_id.clone();
+        options.authorization_prompt = handshake::authorization_prompt(handshake_id.as_deref());
         handshake::run_connection(handshake_id, move |stop| async move {
             options.operations.cancellation = stop.clone();
             options.identity = Some(connection_identity(&identity_path, &stop).await?);

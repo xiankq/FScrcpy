@@ -184,6 +184,8 @@ class ReceiveContentPage extends HookConsumerWidget {
                 title: title,
                 child: const EmptyContent(
                   icon: LucideIcons.fileWarning,
+
+                  scene: EmptyScene.alert,
                   title: '原文件归属需要核对',
                   message: '当前记录不是这次取回的本机暂存。请返回原设备重新选择。',
                 ),
@@ -247,6 +249,7 @@ class ReceiveContentPage extends HookConsumerWidget {
                     role: AppButtonRole.primary,
                     expand: true,
                     onPressed: openTransfer,
+                    icon: LucideIcons.arrowUpDown,
                     label: '查看本次传输',
                   )
                 : null;

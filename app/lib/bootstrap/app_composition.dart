@@ -40,6 +40,7 @@ import 'package:scrcpy_connect/core/media/media_playback.dart';
 import 'package:scrcpy_connect/core/media/platform_audio.dart';
 import 'package:scrcpy_connect/core/platform/app_info.dart';
 import 'package:scrcpy_connect/core/platform/background_policy.dart';
+import 'package:scrcpy_connect/core/platform/models/background_event.dart';
 import 'package:scrcpy_connect/core/platform/native_host.dart';
 import 'package:scrcpy_connect/core/platform/platform_background_control.dart';
 import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
@@ -141,7 +142,13 @@ final class AppComposition {
     audioPolicy: (enabled) async {
       await _media.policy(enabled);
     },
-    onEvent: _events.emitEvent,
+    onEvent: (event) {
+      // 后台服务被停止时，隐藏界面后不再自动重连；重新开启后台保持后恢复。
+      if (event case BackgroundChanged(:final status)) {
+        _connections.reconnections.setBackgroundHeld(!status.stopped);
+      }
+      _events.emitEvent(event);
+    },
     isDisposed: () => _isDisposed,
   );
 
@@ -167,6 +174,7 @@ final class AppComposition {
     handleShare: _files.receiveShare,
     handleAudio: _media.handlePlatformEvent,
     stopMedia: _media.stopForHost,
+    handleBackground: (status) => _background.hostChanged(status),
   );
   late final RuntimeEvents _events = RuntimeEvents(
     acceptState: ({required sequence, required telemetry}) =>

@@ -159,7 +159,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('page-search-open')));
     await tester.pumpAndSettle();
     final editor = find.byType(EditableText);
-    expect(find.text('设备'), findsNothing);
+    expect(find.text('设备').hitTestable(), findsNothing);
     expect(tester.widget<EditableText>(editor).focusNode.hasFocus, isTrue);
     await tester.enterText(editor, 'Redmi');
     await tester.pumpAndSettle();
@@ -189,6 +189,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(editor, findsNothing);
+    expect(find.text('设备').hitTestable(), findsOneWidget);
   });
 
   testWidgets('首次添加在设备页显示完整靠近插画及通栏动作', (tester) async {
@@ -219,9 +220,25 @@ void main() {
     expect(find.text('设备'), findsOneWidget);
     final editor = tester.state<EditableTextState>(finder);
     await tester.pumpAndSettle();
-    expect(find.text('设备'), findsNothing);
+    expect(find.text('设备').hitTestable(), findsNothing);
     expect(tester.state<EditableTextState>(finder), same(editor));
     expect(tester.widget<EditableText>(finder).focusNode.hasFocus, isTrue);
+
+    // 收起弹簧落到终点后整层搜索玻璃移除，不残留在搜索按钮上。
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('关闭搜索'));
+    } finally {
+      semantics.dispose();
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(EditableText), findsNothing);
+    expect(find.text('设备').hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('page-search-open')).hitTestable(),
+      findsOneWidget,
+    );
   });
 
   testWidgets('工作台读取当前连接的电量，并刷新实际充电状态', (tester) async {

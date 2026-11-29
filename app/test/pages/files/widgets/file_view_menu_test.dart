@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/core/files/file_search.dart';
@@ -10,7 +10,6 @@ import 'package:scrcpy_connect/widgets/file_browser.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_action_bar.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
 
 void main() {
   testWidgets('file glass menus honor opaque accessibility fallback', (
@@ -46,8 +45,7 @@ void main() {
 
     await tester.tap(find.text('视图与排序'));
     await tester.pumpAndSettle();
-    expect(find.byType(Glass), findsOneWidget);
-    expect(find.byType(AdaptiveGlass), findsNothing);
+    expect(find.text('修改时间'), findsOneWidget);
     await tester.tap(find.text('大小'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('file-search-type-field')));
@@ -107,15 +105,25 @@ void main() {
       ),
     );
     final trigger = find.text('视图与排序');
-    final bar = tester.getRect(find.byType(Glass));
     await tester.tap(trigger);
     await tester.pumpAndSettle();
     expect(find.text('修改时间'), findsOneWidget);
-    final panel = tester.getRect(find.byType(Glass).last);
-    expect(panel.bottom, lessThan(bar.top));
+    // 面板从按钮向上液态展开，内容在按钮上方。
+    expect(
+      tester.getRect(find.text('宫格')).bottom,
+      lessThan(tester.getRect(trigger).top),
+    );
     await tester.tap(find.text('大小'));
     await tester.pumpAndSettle();
     expect(sort, FileSortKey.size);
+    expect(find.text('修改时间'), findsNothing);
+
+    // 桌面键盘：打开后焦点进入面板，Esc 收起。
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(find.text('修改时间'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
     expect(find.text('修改时间'), findsNothing);
 
     tester.view.physicalSize = const Size(320, 580);

@@ -16,9 +16,9 @@ pub mod usb;
 pub mod wireless;
 
 pub use client::{
-    AdbReader, AdbStream, AdbWriter, Client, ConnectOptions, ConnectionSecurity, DeviceInfo,
-    HandshakeKind, OpenProbeFacts, OpenProbeLayer, OpenProbeOutcome, OperationOptions, TlsPolicy,
-    Transport,
+    AdbReader, AdbStream, AdbWriter, AuthorizationPrompt, Client, ConnectOptions,
+    ConnectionSecurity, DeviceInfo, HandshakeKind, OpenProbeFacts, OpenProbeLayer,
+    OpenProbeOutcome, OperationOptions, TlsPolicy, Transport,
 };
 pub use error::{Error, Result};
 pub use identity::Identity;

@@ -209,7 +209,6 @@ class AppUpdatesPage extends HookConsumerWidget {
               ActionRow(
                 icon: LucideIcons.fileText,
                 title: '开源许可',
-                value: 'Lucide、FFmpeg 等',
                 onTap: () => showLicensePage(
                   context: context,
                   applicationName: '邻接 Interconnect',
@@ -396,7 +395,6 @@ class _UpdatePrompt extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: _wideDialogWidth),
       clipBehavior: Clip.none,
       child: Glass(
-        variant: GlassVariant.alert,
         radius: DesignTokens.componentAlertRounded,
         padding: const EdgeInsets.all(DesignTokens.spacingXxl),
         child: Row(
@@ -460,6 +458,7 @@ class _UpdatePrompt extends StatelessWidget {
                           role: AppButtonRole.primary,
                           expand: true,
                           onPressed: open,
+                          icon: LucideIcons.externalLink,
                           label: '前往发布渠道',
                         ),
                       ),

@@ -3,6 +3,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'background_status.freezed.dart';
 part 'background_status.g.dart';
 
+/// 谁停止了后台保持：用户在系统通知里停止，或系统结束了服务／进程。
+enum BackgroundStopReason { user, system }
+
 @freezed
 abstract class BackgroundStatus with _$BackgroundStatus {
   // Freezed 将构造器上的序列化选项转给生成类。
@@ -13,6 +16,13 @@ abstract class BackgroundStatus with _$BackgroundStatus {
     @Default(false) bool canRequest,
     @Default(false) bool running,
     @Default(false) bool stopped,
+    BackgroundStopReason? stopReason,
+
+    /// 电池优化或「限制后台」生效；null 表示宿主没有这项事实。
+    bool? batteryRestricted,
+
+    /// 宿主能直接打开厂商的自启动管理页。
+    @Default(false) bool autostartSettings,
     bool? connectionRequested,
     bool? audioRequested,
     bool? mediaPlaybackReady,

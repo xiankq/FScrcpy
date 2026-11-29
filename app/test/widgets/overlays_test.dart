@@ -63,44 +63,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('长内容抽屉先停在低处，拖动标题栏升高，继续下拉关闭', (tester) async {
+  testWidgets('抽屉标题栏左侧关闭不返回结果，右侧确认返回草稿', (tester) async {
+    String? result = 'untouched';
     await tester.pumpWidget(
-      _host((context) {
-        showAppModalSheet<void>(
+      _host((context) async {
+        result = await showAppModalSheet<String>(
           context: context,
-          builder: (context) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SheetHeader(title: '选择'),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [for (var i = 0; i < 40; i++) Text('选项 $i')],
-                ),
-              ),
-            ],
+          builder: (context) => SheetHeader(
+            title: '日志筛选',
+            confirmLabel: '应用筛选',
+            onConfirm: () => Navigator.pop(context, '草稿'),
           ),
         );
       }),
     );
     await tester.tap(find.text('打开'));
     await tester.pumpAndSettle();
-    final compact = tester.getSize(find.byType(BottomSheet)).height;
+    final close = tester.getCenter(find.bySemanticsLabel('关闭'));
+    final title = tester.getCenter(find.text('日志筛选'));
+    final confirm = tester.getCenter(find.bySemanticsLabel('应用筛选'));
+    expect(close.dx, lessThan(title.dx));
+    expect(confirm.dx, greaterThan(title.dx));
 
-    await tester.drag(find.text('选择'), const Offset(0, -300));
+    await tester.tap(find.bySemanticsLabel('关闭'));
     await tester.pumpAndSettle();
-    expect(
-      tester.getSize(find.byType(BottomSheet)).height,
-      greaterThan(compact),
-    );
+    expect(result, isNull);
 
-    await tester.drag(find.text('选择'), const Offset(0, 300));
+    await tester.tap(find.text('打开'));
     await tester.pumpAndSettle();
-    expect(tester.getSize(find.byType(BottomSheet)).height, compact);
-
-    await tester.drag(find.text('选择'), const Offset(0, 400));
+    await tester.tap(find.bySemanticsLabel('应用筛选'));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(result, '草稿');
     expect(tester.takeException(), isNull);
   });
 
@@ -157,7 +150,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('系统减少动态独立开启时内容抽屉不滑动', (tester) async {
+  testWidgets('分支页面里打开的抽屉推到根导航器，盖住底部导航', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ConnectTokens.theme(Brightness.light),
+        home: Scaffold(
+          body: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (context) => TextButton(
+                onPressed: () => showAppModalSheet<void>(
+                  context: context,
+                  builder: (context) => const Text('抽屉内容'),
+                ),
+                child: const Text('打开'),
+              ),
+            ),
+          ),
+          bottomNavigationBar: const SizedBox(height: 80, child: Text('底部导航')),
+        ),
+      ),
+    );
+    await tester.tap(find.text('打开'));
+    await tester.pumpAndSettle();
+    final root = tester.state<NavigatorState>(find.byType(Navigator).first);
+    expect(Navigator.of(tester.element(find.text('抽屉内容'))), same(root));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('系统减少动态时抽屉直接停在终点，下拉仍可关闭', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       _host((context) {
         showAppModalSheet<void>(
@@ -169,14 +195,22 @@ void main() {
       }, reduceMotion: true),
     );
     await tester.tap(find.text('打开'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1));
-    final initial = tester.getTopLeft(find.byType(BottomSheet));
+    // 打开前先不可见地量一次内容高度；抽屉在随后的帧出现。
+    final shown = find.text('检查范围').hitTestable();
+    for (var i = 0; i < 5 && shown.evaluate().isEmpty; i++) {
+      await tester.pump();
+    }
+    final initial = tester.getTopLeft(shown);
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.byType(BottomSheet)), initial);
-    await tester.drag(find.byType(BottomSheet), const Offset(0, 500));
+    expect(tester.getTopLeft(shown), initial);
+    final drag = await tester.startGesture(tester.getCenter(find.text('检查范围')));
+    for (var i = 0; i < 20; i++) {
+      await drag.moveBy(const Offset(0, 30));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await drag.up();
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.text('检查范围'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

@@ -114,6 +114,7 @@ final class DeviceActions
     String? usbDeviceId,
     bool connect = false,
     SetupIdentity? identity,
+    void Function()? onAuthorizationRequested,
   }) => _setupAction(
     'devices.usb',
     () => _setup().connectUsb(
@@ -123,6 +124,7 @@ final class DeviceActions
       usbDeviceId: usbDeviceId,
       connect: connect,
       identity: identity,
+      onAuthorizationRequested: onAuthorizationRequested,
     ),
     deviceId: deviceId,
     attemptId: attemptId,

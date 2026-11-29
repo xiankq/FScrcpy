@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:scrcpy_connect/core/devices/connection_validation.dart';
 import 'package:scrcpy_connect/core/devices/device_connection_control.dart';
 import 'package:scrcpy_connect/core/devices/device_setup.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
+import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
+import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/pages/device_setup/connection/connection_attempt_notifier.dart';
 import 'package:scrcpy_connect/pages/device_setup/connection/models/connection_attempt_request.dart';
 import 'package:scrcpy_connect/pages/device_setup/connection/widgets/connection_address_fields.dart';
@@ -90,6 +93,18 @@ class ConnectionFormPage extends HookConsumerWidget {
     final provider = connectionAttemptProvider(scope: scope);
     final flow = ref.watch(provider);
     final actions = ref.read(provider.notifier);
+    // 手机正在显示授权提示：由设备投影给出，页面只读取本次尝试所属的设备。
+    final awaitingApproval =
+        flow.busy &&
+        ref.watch(
+          deviceListProvider.select(
+            (list) => list.devices.any(
+              (device) =>
+                  device.id == flow.deviceId &&
+                  device.status == DeviceConnectionStatus.authorizing,
+            ),
+          ),
+        );
     final selectedTransport = useState(transport ?? ConnectionTransport.tcp);
     final effectiveTransport = completingPairing.value || tlsLocked.value
         ? ConnectionTransport.tls
@@ -289,6 +304,7 @@ class ConnectionFormPage extends HookConsumerWidget {
         role: AppButtonRole.primary,
         expand: true,
         onPressed: flow.busy ? null : submit,
+        icon: LucideIcons.link,
         label: pairing ? '配对并连接' : '连接设备',
       ),
     };
@@ -419,6 +435,8 @@ class ConnectionFormPage extends HookConsumerWidget {
             Positioned.fill(
               child: ConnectionAttemptStatus(
                 busy: flow.busy,
+                awaitingApproval: awaitingApproval,
+                onRestart: actions.restart,
                 checking: flow.checking,
                 cancelling: flow.cancelling,
                 failure: flow.failure,
@@ -484,7 +502,7 @@ class _ConnectionHelpPage extends StatelessWidget {
         '配对码连接帮助',
         [
           '在手机上开启开发者选项和无线调试。',
-          '选择“使用配对码配对设备”。在邻接填写配对窗口中的地址、端口和六位配对码。',
+          '选择「使用配对码配对设备」。在邻接填写配对窗口中的地址、端口和六位配对码。',
           '保持两台设备在同一可达网络，直到连接完成。',
         ],
       ),
@@ -492,7 +510,7 @@ class _ConnectionHelpPage extends StatelessWidget {
         '扫码连接帮助',
         [
           '在手机上打开开发者选项里的无线调试。',
-          '选择“使用二维码配对设备”，扫描邻接显示的二维码。',
+          '选择「使用二维码配对设备」，扫描邻接显示的二维码。',
           '保持无线调试页面打开，直到设备出现在工作台。',
         ],
       ),

@@ -42,6 +42,12 @@ class NotificationsPage extends HookConsumerWidget {
         !alertStatus.supported ||
         alertStatus.permissionGranted != true ||
         alertStatus.notificationChannelEnabled == false;
+    // 被带去系统设置后，回到前台时重新读取权限，按钮按新状态显示或隐藏。
+    useEffect(() {
+      final listener = AppLifecycleListener(onResume: alerts.refreshStatus);
+      return listener.dispose;
+    }, [alerts]);
+
     Future<void> enableAlerts() async {
       if (enablingAlerts.value) return;
       enablingAlerts.value = true;
@@ -50,23 +56,26 @@ class NotificationsPage extends HookConsumerWidget {
         await ref
             .read(preferencesProvider.notifier)
             .update(PreferenceChanges(notificationAlerts: true));
-        var status = await alerts.refreshStatus();
-        final requested = status.permissionGranted != true && status.canRequest;
-        if (requested) {
-          status = await alerts.requestPermission();
-        }
+        final permission = await alerts.ensurePermission(.notification);
         if (!context.mounted) return;
-        if (status.supported &&
-            status.permissionGranted == true &&
-            status.notificationChannelEnabled != false) {
-          feedback(context, '系统通知提醒已开启');
-        } else if (!requested && status.canOpenSettings) {
-          final opened = await alerts.openSettings();
-          if (context.mounted) {
-            feedback(context, opened ? '请在系统设置中允许通知提醒' : '无法打开系统通知设置');
-          }
-        } else {
-          feedback(context, status.reason.isEmpty ? '系统提醒尚未获准' : status.reason);
+        switch (permission) {
+          case .granted:
+            feedback(context, '系统通知提醒已开启');
+          case .needsSettings:
+            if (await confirm(
+                  context,
+                  '系统没有允许提醒',
+                  '在系统设置里允许邻接发送通知。回到邻接后会自动重新检查。',
+                  action: '去设置',
+                ) &&
+                context.mounted &&
+                !await alerts.openSettings() &&
+                context.mounted) {
+              feedback(context, '无法打开系统通知设置');
+            }
+          case .unavailable:
+            final reason = alerts.status.reason;
+            feedback(context, reason.isEmpty ? '系统提醒尚未获准' : reason);
         }
       } catch (error) {
         if (context.mounted) {
@@ -90,6 +99,7 @@ class NotificationsPage extends HookConsumerWidget {
               role: AppButtonRole.secondaryOnPage,
               expand: true,
               onPressed: enablingAlerts.value ? null : enableAlerts,
+              icon: LucideIcons.bell,
               label: enablingAlerts.value ? '正在检查通知权限…' : '开启系统提醒',
             ),
           ),
@@ -296,6 +306,8 @@ class NotificationsPage extends HookConsumerWidget {
             return emptyWithHeader(
               EmptyContent(
                 icon: LucideIcons.bellOff,
+
+                scene: EmptyScene.alert,
                 title: switch (state) {
                   .needsSetup => '通知访问需要设置',
                   .stopped => '通知观察已停止',
@@ -327,6 +339,8 @@ class NotificationsPage extends HookConsumerWidget {
             return emptyWithHeader(
               EmptyContent(
                 icon: LucideIcons.bell,
+
+                scene: EmptyScene.sway,
                 title: '没有当前通知',
                 message: '这里只显示仍有效的通知，不建立长期通知档案。',
                 action: AppButton(

@@ -209,6 +209,12 @@ final class DeviceResources {
         readBackgroundKeepAlive: readBackgroundKeepAlive,
       ),
       policy: _connectionPolicy,
+      onFailure: (error) => diagnostics?.record(
+        DiagnosticArea.connection,
+        'reconnect.paused',
+        level: LogLevel.warning,
+        fields: {'errorType': error.runtimeType.toString()},
+      ),
     );
   }
 

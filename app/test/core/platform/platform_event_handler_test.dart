@@ -10,6 +10,10 @@ import 'package:scrcpy_connect/core/devices/models/connections_stopped.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/core/events/models/app_event.dart';
 import 'package:scrcpy_connect/core/platform/platform_event_handler.dart';
+import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/platform/background_policy.dart';
+import 'package:scrcpy_connect/core/platform/models/background_event.dart';
+import 'package:scrcpy_connect/core/platform/models/background_status.dart';
 import 'package:scrcpy_connect/core/media/audio_platform.dart';
 
 void main() {
@@ -47,6 +51,7 @@ void main() {
         },
         handleAudio: (_) async => fail('停止宿主不伪造声音平台事件'),
         handleShare: (_) async => fail('停止连接不能进入分享接收'),
+        handleBackground: (_) => fail('停止连接不伪造后台状态'),
       );
       final result = handler.handle(const {'type': 'connections.stopped'});
       var settled = false;
@@ -94,6 +99,7 @@ void main() {
       handleShare: (data) async => shares.add(data),
       handleAudio: (event) async => audio.add(event),
       stopMedia: () async => fail('未收到停止消息'),
+      handleBackground: (_) => fail('未收到后台状态'),
     );
     const share = {
       'type': 'share.platform.pending',
@@ -134,6 +140,68 @@ void main() {
     expect(shares, hasLength(1));
     expect(audio, hasLength(1));
     expect(published, isEmpty);
+  });
+
+  // 防回归：系统结束前台服务后，原生 background.changed 没有进入 Dart，
+  // 重连服务以为后台仍在保持，隐藏界面后继续重连。
+  test('宿主报告后台服务被系统结束时，立即以 BackgroundChanged 发布真实状态', () async {
+    final reconnections = DeviceReconnectService(
+      host: _Host(),
+      policy: const ConnectionPolicy(),
+    );
+    addTearDown(reconnections.dispose);
+    final background = <BackgroundEvent>[];
+    final policy = BackgroundPolicy(
+      platform: null,
+      audioPolicy: (_) async {},
+      onEvent: background.add,
+      isDisposed: () => false,
+    );
+    final handler = PlatformEventHandler(
+      reconnections: reconnections,
+      isDisposed: () => false,
+      stopConnections: () async => fail('后台状态不是停止连接'),
+      emit: (_) => fail('后台状态经 BackgroundPolicy 发布'),
+      handleShare: (_) async => fail('后台状态不是分享'),
+      handleAudio: (_) async => fail('后台状态不是声音事件'),
+      stopMedia: () async => fail('后台状态不是停止连接'),
+      handleBackground: policy.hostChanged,
+    );
+
+    await handler.handle(const {
+      'type': 'background.changed',
+      'data': <Object?, Object?>{
+        'supported': true,
+        'running': false,
+        'stopped': true,
+        'stopReason': 'system',
+      },
+    });
+
+    expect(
+      background.single,
+      isA<BackgroundChanged>()
+          .having((event) => event.status.stopped, 'stopped', isTrue)
+          .having(
+            (event) => event.status.stopReason,
+            'stopReason',
+            BackgroundStopReason.system,
+          ),
+    );
+    await expectLater(
+      handler.handle(const {
+        'type': 'background.changed',
+        'data': {'stopReason': 'killed'},
+      }),
+      throwsA(
+        isA<RequestFailure>().having(
+          (error) => error.code,
+          'code',
+          'background_status_invalid',
+        ),
+      ),
+    );
+    expect(background, hasLength(1));
   });
 }
 

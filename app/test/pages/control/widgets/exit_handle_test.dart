@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/pages/control/widgets/exit_handle.dart';
@@ -33,7 +34,15 @@ void main() {
     await tester.tap(handle);
     await tester.pumpAndSettle();
     expect(panel, findsOneWidget);
-    expect(handle, findsNothing);
+    // 面板由把手液态展开：把手仍在树中但不可见。
+    expect(
+      tester
+          .widgetList<Opacity>(
+            find.ancestor(of: handle, matching: find.byType(Opacity)),
+          )
+          .any((opacity) => opacity.opacity == 0),
+      isTrue,
+    );
     for (final action in ['设备声音', '熄屏', '键盘']) {
       expect(find.text(action), findsOneWidget);
     }
@@ -50,5 +59,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(panel, findsNothing);
     expect(handle, findsOneWidget);
+
+    // 完全收起后还能再次展开；桌面按 Esc 收起。
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(handle);
+      await tester.pumpAndSettle();
+      expect(panel, findsOneWidget, reason: '第 ${i + 2} 次展开');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(panel, findsNothing);
+    }
   });
 }

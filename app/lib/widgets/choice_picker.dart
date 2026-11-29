@@ -2,7 +2,6 @@ import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/adaptive_window.dart';
 import 'package:scrcpy_connect/widgets/choice_row.dart';
 import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/overlays.dart';
@@ -14,19 +13,7 @@ Future<T?> showChoicePicker<T>({
   required String Function(T) label,
   required bool Function(T) isSelected,
   String? Function(T)? disabledReason,
-  Offset? anchorPoint,
 }) {
-  final window = windowEnvironmentOf(context);
-  final width = window.width - window.insets.left - window.insets.right;
-  final centered =
-      window.isDesktopWindow ||
-      WindowEnvironment.sizeClassFor(width) != WindowSizeClass.compact;
-  final object = context.findRenderObject();
-  final position =
-      anchorPoint ??
-      (object is RenderBox && object.hasSize
-          ? object.localToGlobal(object.size.center(Offset.zero))
-          : null);
   final rows = options.map((option) {
     final reason = disabledReason?.call(option);
     return Builder(
@@ -41,28 +28,28 @@ Future<T?> showChoicePicker<T>({
       ),
     );
   }).toList();
-  // 单选弹层：标题栏 + 一张分组卡片，当前项行尾为 primary 对勾（Ardot 37:1361 / 37:1398）。
-  Widget content(BuildContext context) {
-    return SafeArea(
+  // 单选弹层：居中标题 + 左侧关闭键，点选一项即生效并关闭，不需要确认键。
+  return showAppModalSheet<T>(
+    context: context,
+    fittedHeight:
+        SheetHeader.height +
+        DesignTokens.spacingSm +
+        rows.length * DesignTokens.componentListRowHeight +
+        DesignTokens.spacingXxl,
+    builder: (context) => SafeArea(
       top: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetHeader(
-            title: title,
-            trailing: TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('取消'),
-            ),
-          ),
+          SheetHeader(title: title),
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
+              padding: const EdgeInsets.fromLTRB(
                 DesignTokens.componentSheetPadding,
                 DesignTokens.spacingSm,
                 DesignTokens.componentSheetPadding,
-                centered ? DesignTokens.spacingLg : _sheetBottomPadding,
+                DesignTokens.spacingLg,
               ),
               child: SettingsGroup(
                 separatorIndent: DesignTokens.componentListRowPadding,
@@ -72,41 +59,9 @@ Future<T?> showChoicePicker<T>({
           ),
         ],
       ),
-    );
-  }
-
-  return centered
-      ? showAppDialog<T>(
-          context: context,
-          anchorPoint: position,
-          builder: (context) => Dialog(
-            backgroundColor: AppColors.of(context).page,
-            elevation: 0,
-            insetPadding: const EdgeInsets.all(DesignTokens.spacingXxl),
-            constraints: const BoxConstraints(
-              maxWidth: DesignTokens.componentFormSheetWidth,
-            ),
-            shape: const RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.all(
-                Radius.circular(DesignTokens.componentFormSheetRounded),
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.only(top: DesignTokens.spacingSm),
-              child: content(context),
-            ),
-          ),
-        )
-      : showAppModalSheet<T>(
-          context: context,
-          anchorPoint: position,
-          builder: content,
-        );
+    ),
+  );
 }
-
-/// Ardot「单选弹层 / 抽屉」37:1361 下内距 40。
-const _sheetBottomPadding = DesignTokens.spacingJumbo;
 
 /// The trigger stays in its form while the selection gets a modal route.
 class ChoiceField extends StatefulWidget {

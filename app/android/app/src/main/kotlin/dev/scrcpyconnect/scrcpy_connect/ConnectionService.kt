@@ -38,7 +38,7 @@ class ConnectionService : Service() {
                     null
                 }
                 if (exit != null && exit.timestamp > preferences.getLong("exit-seen", 0)) {
-                    if (exit.reason == ApplicationExitInfo.REASON_USER_REQUESTED) stopped = "system"
+                    if (exit.reason == ApplicationExitInfo.REASON_USER_REQUESTED) stopped = BackgroundKeepAliveState.SYSTEM
                     preferences.edit().putLong("exit-seen", exit.timestamp).putString("stopped", stopped).apply()
                 }
             }
@@ -102,6 +102,7 @@ class ConnectionService : Service() {
             val owner = state(context)
             val allowed = Build.VERSION.SDK_INT < 33 ||
                 context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            val batteryRestricted = SystemSettingsPages.batteryRestricted(context)
             val title = when {
                 owner.running -> "设备活动正在保持"
                 owner.stoppedReason != null -> "设备活动后台已停止"
@@ -109,20 +110,26 @@ class ConnectionService : Service() {
                 owner.requested -> "正在启动设备活动后台"
                 else -> "后台保持尚未启动"
             }
+            // 操作入口由「后台运行」页按下方字段提供，这里只说明发生了什么。
             val reason = when {
-                owner.stoppedReason == "user" -> "你已停止后台连接。可在设置中重新开启。"
-                owner.stoppedReason == "system" -> "系统已停止后台连接。可在设置中重新开启。"
-                owner.failure != null -> "系统暂时无法让应用在后台保持连接。请让应用留在前台。"
-                !allowed -> "在系统设置中允许连接通知。"
+                owner.stoppedReason == BackgroundKeepAliveState.USER -> "你在系统通知里停止了设备活动。"
+                owner.stoppedReason == BackgroundKeepAliveState.SYSTEM && batteryRestricted -> "系统结束了后台连接，回到邻接时会重新开启。邻接的电池使用受限制，系统可能再次结束它。"
+                owner.stoppedReason == BackgroundKeepAliveState.SYSTEM -> "系统结束了后台连接，回到邻接时会重新开启。"
+                owner.failure != null -> "系统暂时不允许应用在后台保持连接。"
+                owner.running && batteryRestricted -> "后台连接已开启，但电池使用受限制，系统可能在后台结束它。"
                 owner.running -> "应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。"
                 owner.requested -> "正在等待系统允许应用在后台保持连接。"
                 else -> "后台保持已关闭。离开应用后，连接可能中断。"
             }
-            return mapOf("supported" to true, "running" to owner.running,
+            val status = mutableMapOf<String, Any>("supported" to true, "running" to owner.running,
                 "connectionRequested" to owner.requested, "audioRequested" to audioRequested,
                 "mediaPlaybackReady" to mediaPlaybackReady, "notificationPermission" to allowed,
                 "canRequest" to (!allowed || !owner.running), "stopped" to (owner.stoppedReason != null),
+                "batteryRestricted" to batteryRestricted,
+                "autostartSettings" to SystemSettingsPages.autostartAvailable(context),
                 "title" to title, "reason" to reason)
+            owner.stoppedReason?.let { status["stopReason"] = it }
+            return status
         }
 
         private fun changed(context: Context) {
@@ -153,7 +160,7 @@ class ConnectionService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == STOP) {
-            state(this).stop("user")
+            state(this).stop(BackgroundKeepAliveState.USER)
             ProcessFlutterHost.stopRequested(applicationContext)
             stopSelf()
         } else if (connectionRequested && !state(this).stopping) {

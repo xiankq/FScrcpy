@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
@@ -18,7 +19,6 @@ import 'package:scrcpy_connect/widgets/dialogs.dart';
 import 'package:scrcpy_connect/widgets/devices/device_status.dart';
 import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 
 class DeviceManagementPage extends ConsumerWidget {
@@ -152,27 +152,28 @@ class DeviceManagementPage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: DesignTokens.componentListSectionGap),
-          SettingsGroup(
-            children: [
-              AppListRow(
-                title: Text(online ? '断开设备连接' : '停止连接'),
-                destructive: true,
-                enabled: canStop,
-                onTap: !canStop
-                    ? null
-                    : () => stopDeviceConnection(context, ref, current),
-              ),
-              AppListRow(
-                title: const Text('移除设备'),
-                destructive: true,
-                onTap: () async {
-                  if (await removeSavedDevice(context, ref, current) &&
-                      context.mounted) {
-                    goDevices(context);
-                  }
-                },
-              ),
-            ],
+          // 危险动作：页面上的通栏胶囊，图形在前、文字居中（design.md「按钮」）。
+          AppButton(
+            role: AppButtonRole.destructiveOnPage,
+            expand: true,
+            icon: LucideIcons.unplug,
+            label: online ? '断开设备连接' : '停止连接',
+            onPressed: !canStop
+                ? null
+                : () => stopDeviceConnection(context, ref, current),
+          ),
+          const SizedBox(height: DesignTokens.spacingMd),
+          AppButton(
+            role: AppButtonRole.destructiveOnPage,
+            expand: true,
+            icon: AppIcons.delete,
+            label: '移除设备',
+            onPressed: () async {
+              if (await removeSavedDevice(context, ref, current) &&
+                  context.mounted) {
+                goDevices(context);
+              }
+            },
           ),
         ],
       ),

@@ -47,6 +47,7 @@ class ConnectionAttemptNotifier extends _$ConnectionAttemptNotifier {
     final owner = _owner;
     if (!_current(owner) || owner.attempt != null || !state.canSubmit) return;
     owner.revision++;
+    owner.request = request;
     final attempt = owner.attempt = _ConnectionAttempt(
       'connection-${DateTime.now().microsecondsSinceEpoch}-${identityHashCode(owner)}-${owner.next++}',
     );
@@ -224,6 +225,26 @@ class ConnectionAttemptNotifier extends _$ConnectionAttemptNotifier {
     }
   }
 
+  /// 手机上点了拒绝或没看到授权提示时，结束本次握手并立即用同一请求重新发起，
+  /// 新的握手会再次向手机提交公钥，不必等到超时。
+  Future<void> restart() async {
+    final owner = _owner;
+    final request = owner.request;
+    final deviceId = state.deviceId;
+    if (request == null || !await cancel() || !_current(owner)) return;
+    // 首次连接已保存的记录沿用原记录，重新发起不能再添加一条设备。
+    await submit(switch (request) {
+      ConnectDeviceRequest(:final endpoint, :final configure, deviceId: null)
+          when deviceId != null =>
+        ConnectionAttemptRequest.connect(
+          endpoint: endpoint,
+          deviceId: deviceId,
+          configure: configure,
+        ),
+      _ => request,
+    });
+  }
+
   Future<bool> reset() async {
     final owner = _owner;
     if (!await cancel() || !_current(owner) || owner.attempt != null) {
@@ -296,6 +317,7 @@ final class _ConnectionAttemptOwner {
   final DeviceSetup setup;
   final DeviceManagement management;
   final DeviceConnectionControl connections;
+  ConnectionAttemptRequest? request;
   _ConnectionAttempt? attempt;
   int revision = 0, next = 0;
   bool disposed = false;

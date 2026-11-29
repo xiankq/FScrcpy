@@ -128,6 +128,29 @@ void main() {
     expect(timers.active, isEmpty);
   });
 
+  // 防回归：后台保持偏好开着但系统已结束后台服务时，界面隐藏后仍在没有服务保护的进程里重连。
+  test('后台服务已停止时隐藏界面暂停重连，服务恢复或回到前台后继续', () async {
+    final host = _Host(
+      DeviceReconnectSnapshot(
+        sequence: 1,
+        devices: [_device('network')],
+        backgroundKeepAlive: true,
+      ),
+    );
+    final timers = _Timers();
+    final service = _service(host, timers);
+    service.setBackgroundHeld(false);
+    await service.start();
+    await _pump();
+    expect(timers.active, hasLength(1));
+    service.setVisible(false);
+    await _pump();
+    expect(timers.active, isEmpty);
+    service.setBackgroundHeld(true);
+    await _pump();
+    expect(timers.active, hasLength(1));
+  });
+
   test('宿主停止约束新发现记录，手动连接只恢复目标设备的意图', () async {
     final host = _Host(_snapshot(1, [_device('existing')]));
     final timers = _Timers();
@@ -183,6 +206,32 @@ void main() {
     expect(timers.active.single.delay, Duration.zero);
   });
 
+  // 防回归：读取设备快照失败一次后自动重连就永久停住，列表停在「等待重连」且没有任何记录。
+  test('快照读取失败时报告原因并按退避重新读取，成功后恢复自动重连', () async {
+    final host = _Host(_snapshot(1, [_device('network')]));
+    final timers = _Timers();
+    final failures = <Object>[];
+    final service = _service(host, timers, onFailure: failures.add);
+    await service.start();
+    await _pump();
+    timers.active.single.fire();
+    await _pump();
+    host.read = () async => throw StateError('snapshot unavailable');
+    host.attempts.single.done.completeError(StateError('connection refused'));
+    await _pump();
+    expect(failures, [isA<StateError>()]);
+    final resync = timers.active.single;
+    expect(resync.delay, const ConnectionPolicy().reconnectInitialDelay);
+
+    host.read = null;
+    host.snapshot = _snapshot(2, [_device('network')]);
+    resync.fire();
+    await _pump();
+    timers.active.single.fire();
+    await _pump();
+    expect(host.attempts, hasLength(2));
+  });
+
   test('退出等待原租约释放，退出后的事件和刷新不再启动连接', () async {
     final host = _Host(_snapshot(1, [_device('network')]));
     final released = Completer<void>();
@@ -213,12 +262,14 @@ DeviceReconnectService _service(
   _Host host,
   _Timers timers, {
   ConnectionPolicy policy = const ConnectionPolicy(),
+  void Function(Object error)? onFailure,
 }) {
   final service = DeviceReconnectService(
     host: host,
     policy: policy,
     schedule: timers.schedule,
     ownerPrefix: 'test',
+    onFailure: onFailure,
   );
   addTearDown(() async {
     await service.dispose();

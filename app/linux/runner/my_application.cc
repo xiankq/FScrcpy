@@ -2,12 +2,15 @@
 
 #include <flutter_linux/flutter_linux.h>
 
+#include "background_tray.h"
 #include "flutter/generated_plugin_registrant.h"
 #include <desktop_multi_window/desktop_multi_window_plugin.h>
 
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  // 主窗口；再次启动应用时显示它，而不是再开一个进程。
+  GtkWindow* window;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -299,14 +302,24 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 // 实现 GApplication::activate。
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+  if (self->window != nullptr) {
+    // 主窗口可能已关到托盘里；再次打开应用时显示它。
+    gtk_widget_show(GTK_WIDGET(self->window));
+    gtk_window_present(self->window);
+    return;
+  }
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
+  self->window = window;
+  g_object_add_weak_pointer(G_OBJECT(window),
+                            reinterpret_cast<gpointer*>(&self->window));
 
   gtk_window_set_default_size(window, 1280, 720);
   g_autofree gchar* executable = g_file_read_link("/proc/self/exe", nullptr);
+  g_autofree gchar* icons = nullptr;
   if (executable != nullptr) {
     g_autofree gchar* directory = g_path_get_dirname(executable);
-    g_autofree gchar* icons = g_build_filename(directory, "share", "icons", nullptr);
+    icons = g_build_filename(directory, "share", "icons", nullptr);
     gtk_icon_theme_append_search_path(gtk_icon_theme_get_default(), icons);
   }
   gtk_window_set_default_icon_name(APPLICATION_ID);
@@ -326,6 +339,7 @@ static void my_application_activate(GApplication* application) {
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
   gtk_widget_show(GTK_WIDGET(view));
   register_desktop_window(view, true);
+  install_background_tray(application, window, icons);
 
   // Flutter 开始绘制后显示窗口；视图必须先实现，才能开始渲染。
   g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
@@ -385,7 +399,9 @@ MyApplication* my_application_new() {
   g_set_prgname(APPLICATION_ID);
   g_set_application_name(APP_DISPLAY_NAME);
 
+  // 唯一实例：再次启动时由已运行的进程收到 activate 并显示主窗口，然后新进程退出。
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",
-                                     G_APPLICATION_NON_UNIQUE, nullptr));
+                                     static_cast<GApplicationFlags>(0),
+                                     nullptr));
 }

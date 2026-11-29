@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/app_startup.dart';
 import 'package:scrcpy_connect/bootstrap/app_bootstrap.dart';
 import 'package:scrcpy_connect/core/diagnostics/app_diagnostics.dart';
@@ -30,7 +31,10 @@ Future<void> main([List<String> args = const []]) async {
     // This message has no application session or provider dependencies.
     // ignore: riverpod_lint/missing_provider_scope
     runApp(
-      const MaterialApp(
+      MaterialApp(
+        locale: appLocale,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: Scaffold(body: Center(child: Text('请在主窗口的「远控窗口」中继续。'))),
       ),
     );

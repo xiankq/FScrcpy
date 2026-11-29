@@ -157,7 +157,6 @@ Future<AppOpenMode?> _chooseMode(
       menuWidth: DesignTokens.componentMenuWidth,
       borderRadius: DesignTokens.componentMenuRounded,
       rowBorderRadius: DesignTokens.componentMenuItemRounded,
-      settings: GlassMaterial.settings(context, variant: GlassVariant.menu),
       quality: GlassMaterial.quality(context),
       barrierColor: colors.scrim,
       actions: [
@@ -190,7 +189,8 @@ Future<AppOpenMode?> _chooseMode(
     );
   }
 
-  Widget actions(BuildContext context) => Column(
+  // 抽屉的关闭由标题栏 ✕ 承担；居中弹窗保留文字「取消」。
+  Widget actions(BuildContext context, {bool cancel = true}) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: DesignTokens.spacingSm,
@@ -199,6 +199,7 @@ Future<AppOpenMode?> _chooseMode(
         role: AppButtonRole.primary,
         expand: true,
         onPressed: () => Navigator.pop(context, AppOpenMode.phone),
+        icon: AppIcons.navigationDevices,
         label: phone,
       ),
       AppButton(
@@ -206,6 +207,7 @@ Future<AppOpenMode?> _chooseMode(
         onPressed: windowAvailable
             ? () => Navigator.pop(context, AppOpenMode.window)
             : null,
+        icon: LucideIcons.panelsTopLeft,
         label: window,
       ),
       if (!windowAvailable)
@@ -213,12 +215,13 @@ Future<AppOpenMode?> _chooseMode(
           '此设备当前不支持独立应用画面',
           style: type.footnote.copyWith(color: colors.textSecondary),
         ),
-      AppButton(
-        role: AppButtonRole.text,
-        expand: true,
-        onPressed: () => Navigator.pop(context),
-        label: '取消',
-      ),
+      if (cancel)
+        AppButton(
+          role: AppButtonRole.text,
+          expand: true,
+          onPressed: () => Navigator.pop(context),
+          label: '取消',
+        ),
     ],
   );
   final environment = windowEnvironmentOf(context);
@@ -242,26 +245,34 @@ Future<AppOpenMode?> _chooseMode(
           builder: (context) => SafeArea(
             top: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                DesignTokens.componentSheetPadding,
-                0,
-                DesignTokens.componentSheetPadding,
-                DesignTokens.componentSheetPadding,
-              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(appName, style: type.title3),
-                  const SizedBox(height: DesignTokens.spacingXxs),
-                  Text(
-                    device,
-                    style: type.subheadline.copyWith(
-                      color: colors.textSecondary,
+                  SheetHeader(title: appName),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.componentSheetPadding,
+                      0,
+                      DesignTokens.componentSheetPadding,
+                      DesignTokens.componentSheetPadding,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          device,
+                          textAlign: TextAlign.center,
+                          style: type.subheadline.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: DesignTokens.spacingLg),
+                        actions(context, cancel: false),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: DesignTokens.spacingLg),
-                  actions(context),
                 ],
               ),
             ),

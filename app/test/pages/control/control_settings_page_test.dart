@@ -4,129 +4,211 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/core/control/control_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/control/video_quality_provider.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
+import 'package:scrcpy_connect/core/settings/models/preferences_state.dart';
 import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
 import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/settings/settings_management.dart';
 import 'package:scrcpy_connect/pages/control/settings/control_settings_page.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:scrcpy_connect/widgets/choice_row.dart';
 
 import '../../support/fixed_state.dart';
 
+const _device = DeviceSnapshot(id: 'phone');
+
 void main() {
-  testWidgets('窄屏大字下改帧率只保存帧率上限，取消不保存，清晰度保持原档位', (tester) async {
-    tester.view
-      ..physicalSize = const Size(320, 800)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    const device = DeviceSnapshot(id: 'phone');
+  // 防回归：清晰度和帧率曾整块依赖读取手机，未连接时只显示「请先连接手机」。
+  testWidgets('未连接手机时仍按本机偏好显示清晰度和帧率，并可改为帧率原画', (tester) async {
     final quality = _Quality();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          recoveryStateProvider.overrideWith(FixedRecovery.new),
-          preferencesProvider.overrideWith(FixedPreferences.new),
-          settingsManagementProvider.overrideWithValue(_Settings()),
-          videoQualityControlProvider.overrideWithValue(quality),
-          videoQualityProvider(deviceId: device.id)
-              .overrideWith((_) => quality.readVideoQualityOptions(device.id)),
-        ],
-        child: MaterialApp(
-          theme: ConnectTokens.theme(Brightness.dark),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: const TextScaler.linear(2),
-              disableAnimations: true,
-            ),
-            child: child!,
-          ),
-          home: const ControlSettingsPage(device: device),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pump(tester, quality, options: Future.error(_offline));
 
-    final rateRow = find.text('帧率上限');
-    await tester.scrollUntilVisible(
-      rateRow,
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(tester.element(rateRow), alignment: 0.5);
-    await tester.pumpAndSettle();
-    expect(find.text('90 FPS'), findsOneWidget);
-    await tester.tap(rateRow);
-    await tester.pumpAndSettle();
-    expect(find.text('30 FPS'), findsOneWidget);
+    expect(find.text('720P（均衡）'), findsOneWidget);
     expect(find.text('60 FPS'), findsOneWidget);
-    final selected = find.widgetWithText(ListTile, '90 FPS').last;
-    expect(tester.widget<ListTile>(selected).selected, isTrue);
+    expect(find.textContaining('请先连接手机'), findsNothing);
 
-    await tester.tap(find.text('取消'));
-    await tester.pumpAndSettle();
-    expect(quality.changes, isEmpty);
+    await _open(tester, '帧率上限');
+    expect(
+      tester
+          .widgetList<ChoiceRow<int>>(find.byType(ChoiceRow<int>))
+          .map((row) => row.value),
+      [30, 60, 90, 120, 0],
+    );
+    await _choose(tester, '原画');
 
-    await tester.tap(rateRow);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('30 FPS'));
-    await tester.pumpAndSettle();
+    expect(quality.changes, [const VideoQualityPatch(maxFps: 0)]);
+    expect(find.text('原画'), findsOneWidget);
+    expect(find.text('60 FPS'), findsNothing);
+  });
 
-    expect(quality.changes, [(device.id, const VideoQualityPatch(maxFps: 30))]);
-    expect(find.text('30 FPS'), findsOneWidget);
-    expect(find.text('90 FPS'), findsNothing);
+  testWidgets('已保存的非标准帧率列出并选中，改帧率只提交帧率，清晰度保持原档位', (tester) async {
+    final quality = _Quality();
+    await _pump(
+      tester,
+      quality,
+      saved: const VideoQualityPreferences(maxSize: 1280, maxFps: 50),
+      options: Future.value(_options(available: false)),
+    );
+
     expect(find.text('1280P'), findsOneWidget);
+    expect(find.text('50 FPS'), findsOneWidget);
+    // 手机暂不支持当前格式只显示提示，不禁用清晰度和帧率。
+    expect(find.text('手机无法使用当前的画面格式，画面可能打不开。'), findsOneWidget);
 
-    final clarityRow = find.text('清晰度');
-    await Scrollable.ensureVisible(tester.element(clarityRow), alignment: 0.5);
-    await tester.pumpAndSettle();
-    await tester.tap(clarityRow);
-    await tester.pumpAndSettle();
-    final currentSize = find.widgetWithText(ListTile, '1280P').last;
-    expect(tester.widget<ListTile>(currentSize).selected, isTrue);
-    await tester.tap(find.text('取消'));
-    await tester.pumpAndSettle();
-    expect(quality.changes, hasLength(1));
+    await _open(tester, '帧率上限');
+    final rows = tester.widgetList<ChoiceRow<int>>(find.byType(ChoiceRow<int>));
+    expect(rows.map((row) => row.value), [30, 50, 60, 90, 120, 0]);
+    expect(rows.where((row) => row.selected).single.value, 50);
+    await _choose(tester, '30 FPS');
+
+    expect(quality.changes, [const VideoQualityPatch(maxFps: 30)]);
+    expect(find.text('30 FPS'), findsOneWidget);
+    expect(find.text('1280P'), findsOneWidget);
   });
 }
 
-class _Quality implements VideoQualityControl {
-  final changes = <(String, VideoQualityPatch)>[];
-  var current = const VideoQuality(
+const _offline = RequestFailure('disconnected', '这台设备当前没有可用连接。');
+
+Future<void> _pump(
+  WidgetTester tester,
+  _Quality quality, {
+  VideoQualityPreferences? saved,
+  required Future<VideoQualityOptions> options,
+}) async {
+  tester.view
+    ..physicalSize = const Size(320, 800)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  // 错误 Future 在被页面读取前不能成为未处理异常。
+  options.ignore();
+  final container = ProviderContainer(
+    overrides: [
+      recoveryStateProvider.overrideWith(FixedRecovery.new),
+      preferencesProvider.overrideWith(
+        () =>
+            _SavedPreferences(Preferences(deviceQuality: {_device.id: ?saved})),
+      ),
+      settingsManagementProvider.overrideWithValue(_Settings()),
+      videoQualityControlProvider.overrideWithValue(quality),
+      videoQualityProvider(deviceId: _device.id).overrideWith((_) => options),
+    ],
+  );
+  addTearDown(container.dispose);
+  quality.save = (patch) {
+    final preferences = container.read(preferencesProvider.notifier);
+    (preferences as _SavedPreferences).saveQuality(_device.id, patch);
+  };
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: ConnectTokens.theme(Brightness.dark),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(2),
+            disableAnimations: true,
+          ),
+          child: child!,
+        ),
+        home: const ControlSettingsPage(device: _device),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _open(WidgetTester tester, String title) async {
+  final row = find.text(title);
+  await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _choose(WidgetTester tester, String label) async {
+  final row = find.widgetWithText(ChoiceRow<int>, label);
+  await Scrollable.ensureVisible(tester.element(row));
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
+VideoQualityOptions _options({required bool available}) => VideoQualityOptions(
+  current: const VideoQuality(
     maxSize: 1280,
-    maxFps: 90,
+    maxFps: 50,
     bitRate: 4000000,
     codec: VideoCodec.h264,
-  );
+  ),
+  codecs: [
+    VideoCodecOption(
+      codec: VideoCodec.h264,
+      encoders: [
+        if (available) const VideoEncoder(codec: VideoCodec.h264, name: 'h264'),
+      ],
+      decoder: const VideoDecoderCapability(
+        codec: VideoCodec.h264,
+        evidence: VideoDecoderEvidence.verified,
+        canAttempt: true,
+        reason: '',
+      ),
+    ),
+  ],
+  activeSessions: const [],
+);
+
+/// 宿主保存画质后会发布新偏好；这里直接更新偏好状态代替宿主事件。
+class _SavedPreferences extends PreferencesNotifier {
+  _SavedPreferences(this._initial);
+  final Preferences _initial;
 
   @override
-  Future<VideoQualityOptions> readVideoQualityOptions(String deviceId) async =>
-      VideoQualityOptions(
-        current: current,
-        codecs: const [
-          VideoCodecOption(
-            codec: VideoCodec.h264,
-            encoders: [VideoEncoder(codec: VideoCodec.h264, name: 'h264')],
-            decoder: VideoDecoderCapability(
-              codec: VideoCodec.h264,
-              evidence: VideoDecoderEvidence.verified,
-              canAttempt: true,
-              reason: '',
+  PreferencesState build() => PreferencesState(values: _initial);
+
+  void saveQuality(String deviceId, VideoQualityPatch patch) {
+    final values = state.values;
+    final saved =
+        values.deviceQuality[deviceId] ?? const VideoQualityPreferences();
+    state = PreferencesState(
+      values: values.copyWith(
+        deviceQuality: {
+          ...values.deviceQuality,
+          deviceId: saved.merge(
+            VideoQualityPreferences(
+              maxSize: patch.maxSize,
+              maxFps: patch.maxFps,
             ),
           ),
-        ],
-        activeSessions: [],
-      );
+        },
+      ),
+    );
+  }
+}
+
+class _Quality implements VideoQualityControl {
+  final changes = <VideoQualityPatch>[];
+  void Function(VideoQualityPatch)? save;
+
+  @override
+  Future<VideoQualityOptions> readVideoQualityOptions(String deviceId) =>
+      throw StateError('页面只能通过 provider 读取手机画面选项');
 
   @override
   Future<VideoQualityApplication> changeVideoQuality(
     String deviceId,
     VideoQualityPatch patch,
   ) async {
-    changes.add((deviceId, patch));
-    current = current.copyWith(maxFps: patch.maxFps!);
-    return VideoQualityApplication(
-      current: current,
+    changes.add(patch);
+    save!(patch);
+    return const VideoQualityApplication(
+      current: VideoQuality(
+        maxSize: 720,
+        maxFps: 60,
+        bitRate: 4000000,
+        codec: VideoCodec.h264,
+      ),
       appliedToAll: true,
       appliedSessions: [],
       failures: [],

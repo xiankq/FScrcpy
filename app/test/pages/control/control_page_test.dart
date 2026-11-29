@@ -21,6 +21,8 @@ import 'package:scrcpy_connect/core/devices/device_apps.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/devices/current_device_notifier.dart';
 import 'package:scrcpy_connect/core/devices/device_inspection.dart';
+import 'package:scrcpy_connect/core/devices/device_management.dart';
+import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/devices/device_reader.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
@@ -560,6 +562,55 @@ void main() {
     await events.close();
     expect(tester.takeException(), isNull);
   });
+  // 防回归：新画面点亮失败曾让打开直接失败，规格要求点亮失败不阻止打开画面。
+  testWidgets('新画面点亮失败时仍打开画面，并提示无法确认屏幕已点亮', (tester) async {
+    final videos = _Videos();
+    final wakes = <String>[];
+    final container = ProviderContainer(
+      overrides: [
+        ..._overrides(
+          _Session(const [_device], const DevicePreferences()),
+          videos,
+        ),
+        deviceWakeProvider.overrideWithValue(_FailingWake(wakes)),
+      ],
+    );
+    final views = _views(videos, const Stream.empty());
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: RemoteViewsScope(
+            views: views,
+            child: const ControlPage(device: _device),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(wakes, ['device']);
+    expect(videos.starts, 1);
+    expect(find.byType(SnackBar), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    views.dispose();
+    container.dispose();
+  });
+}
+
+class _FailingWake implements DeviceWake {
+  _FailingWake(this.wakes);
+  final List<String> wakes;
+  @override
+  Future<DeviceWakeReceipt> wakeDevice(String id, {String? connectionId}) {
+    wakes.add(id);
+    throw const RequestFailure('wake_failed', '设备拒绝执行唤醒命令。');
+  }
 }
 
 List<Override> _overrides(
@@ -618,18 +669,21 @@ VideoOutputReceipt _output() => const VideoOutputReceipt(
 );
 
 class _Session implements AppSession {
-  _Session([List<DeviceSnapshot> records = const [_device]])
-    : devices = _Devices(records),
-      initialState = AppState(
-        devices: records,
-        loading: false,
-        settings: Preferences(
-          deviceSettings: {
-            for (final device in records)
-              device.id: const DevicePreferences(wakeOnConnect: false),
-          },
-        ),
-      );
+  _Session([
+    List<DeviceSnapshot> records = const [_device],
+    DevicePreferences preferences = const DevicePreferences(
+      wakeOnConnect: false,
+    ),
+  ]) : devices = _Devices(records),
+       initialState = AppState(
+         devices: records,
+         loading: false,
+         settings: Preferences(
+           deviceSettings: {
+             for (final device in records) device.id: preferences,
+           },
+         ),
+       );
 
   @override
   final AppState initialState;

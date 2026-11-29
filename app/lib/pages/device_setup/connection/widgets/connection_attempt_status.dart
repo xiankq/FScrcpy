@@ -33,10 +33,18 @@ class ConnectionAttemptStatus extends StatelessWidget {
     required this.onEdit,
     required this.onRetry,
     required this.onRecheck,
+    this.onRestart,
+    this.awaitingApproval = false,
     this.failure,
   });
 
   final bool busy, checking, cancelling, paired, pairing, legacyTcp;
+
+  /// 手机正在显示授权提示，等用户点「允许」。
+  final bool awaitingApproval;
+
+  /// 结束本次握手并立即重新发起，让手机再次显示授权提示。
+  final VoidCallback? onRestart;
   final String address;
   final SetupIssue? failure;
   final VoidCallback onCancel, onEdit, onRetry, onRecheck;
@@ -48,44 +56,53 @@ class ConnectionAttemptStatus extends StatelessWidget {
     final code = failure?.code ?? '';
     final identityMismatch =
         code == 'device_identity_mismatch' || code == 'identity_mismatch';
+    // 连到了运行本应用的这部手机：重试也还是自己，只能返回修改目标。
+    final selfDevice = code == 'self_device';
     final needsCheck =
         code.contains('unknown') ||
         code.contains('unconfirmed') ||
         code == 'configuration_unverified';
     final pending = busy || checking || cancelling;
+    final approving = busy && awaitingApproval && !cancelling;
     final title = cancelling
         ? '正在取消连接'
+        : approving
+        ? '请在手机上点「允许」'
         : pending
         ? '正在连接'
         : needsCheck
         ? '请检查连接'
         : '连接失败';
-    final subtitle = switch ((
-      pending,
-      checking,
-      cancelling,
-      pairing,
-      identityMismatch,
-      needsCheck,
-    )) {
-      (true, _, true, _, _, _) => '正在结束本次连接尝试',
-      (true, true, _, _, _, _) => '正在核对手机的连接状态',
-      (true, _, _, true, _, _) => '正在配对并查找手机的连接地址',
-      (true, _, _, _, _, _) => '正在与手机建立连接',
-      (_, _, _, _, true, _) => '设备身份不一致',
-      (_, _, _, _, _, true) => '暂时无法确认手机是否已连接。',
-      _ => connectionFailureMessage(
-        RequestFailure(code, failure?.message ?? ''),
-        pairing: pairing && !paired,
-        legacyTcp: legacyTcp,
-      ),
-    };
-    final stage = pending
+    final subtitle = approving
+        ? '手机正在显示调试授权提示。点「允许」后继续连接；点了拒绝或没看到提示时，点「重新检查」。'
+        : switch ((
+            pending,
+            checking,
+            cancelling,
+            pairing,
+            identityMismatch,
+            needsCheck,
+          )) {
+            (true, _, true, _, _, _) => '正在结束本次连接尝试',
+            (true, true, _, _, _, _) => '正在核对手机的连接状态',
+            (true, _, _, true, _, _) => '正在配对并查找手机的连接地址',
+            (true, _, _, _, _, _) => '正在与手机建立连接',
+            (_, _, _, _, true, _) => '设备身份不一致',
+            (_, _, _, _, _, true) => '暂时无法确认手机是否已连接。',
+            _ => connectionFailureMessage(
+              RequestFailure(code, failure?.message ?? ''),
+              pairing: pairing && !paired,
+              legacyTcp: legacyTcp,
+            ),
+          };
+    final stage = approving
+        ? _DiagramStage.attention
+        : pending
         ? _DiagramStage.connecting
         : identityMismatch || needsCheck
         ? _DiagramStage.attention
         : _DiagramStage.failed;
-    final retry = !pending && !identityMismatch && !paired;
+    final retry = !pending && !identityMismatch && !selfDevice && !paired;
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) > _stackedButtonsScale;
     final primary = AppButton(
@@ -106,15 +123,46 @@ class ConnectionAttemptStatus extends StatelessWidget {
       role: AppButtonRole.secondaryOnPage,
       expand: true,
       onPressed: onEdit,
+      icon: LucideIcons.pencil,
       label: '返回修改',
     );
-    final Widget actions = pending
-        ? AppButton(
-            role: AppButtonRole.secondaryOnPage,
-            expand: true,
-            onPressed: cancelling ? null : onCancel,
-            label: '取消连接',
-          )
+    final cancel = AppButton(
+      role: AppButtonRole.secondaryOnPage,
+      expand: true,
+      onPressed: cancelling ? null : onCancel,
+      icon: LucideIcons.x,
+      label: '取消连接',
+    );
+    final restart = AppButton(
+      role: AppButtonRole.primary,
+      expand: true,
+      onPressed: onRestart,
+      icon: AppIcons.refresh,
+      label: '重新检查',
+    );
+    final Widget actions = approving && onRestart != null
+        ? stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    restart,
+                    const SizedBox(
+                      height: DesignTokens.componentAlertActionsGap,
+                    ),
+                    cancel,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: cancel),
+                    const SizedBox(
+                      width: DesignTokens.componentAlertActionsGap,
+                    ),
+                    Expanded(child: restart),
+                  ],
+                )
+        : pending
+        ? cancel
         : !retry
         ? primary
         : stacked

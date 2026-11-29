@@ -196,7 +196,7 @@ bool _qualityValue(String key, Object? value) => switch (key) {
             value.length <= 256 &&
             RegExp(r'^[a-zA-Z0-9._-]+$').hasMatch(value)),
   'maxSize' => value is int && (value == 0 || value >= 320 && value <= 4096),
-  'maxFps' => value is int && value >= 1 && value <= 120,
+  'maxFps' => value is int && value >= 0 && value <= 120,
   'videoBitRate' => value is int && value >= 500000 && value <= 50000000,
   _ => false,
 };

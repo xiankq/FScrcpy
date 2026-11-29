@@ -176,6 +176,7 @@ class ConnectSegmentedControl<T> extends StatelessWidget {
     this.icons,
     this.onPage = false,
     this.onGlass = false,
+    this.compact = false,
   }) : assert(icons == null || icons.length == options.length),
        assert(!(onPage && onGlass));
 
@@ -193,6 +194,9 @@ class ConnectSegmentedControl<T> extends StatelessWidget {
   /// 玻璃回退为实体浮层面时取浮层面的下一层。
   final bool onGlass;
 
+  /// 行尾用的紧凑分段：区块高 36，标签 `footnote`，与行尾按钮同高。
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -203,9 +207,11 @@ class ConnectSegmentedControl<T> extends StatelessWidget {
     final count = options.length;
     const inner = DesignTokens.componentSegmentedPadding;
     final minItemHeight =
-        (icons == null
-            ? DesignTokens.componentSegmentedHeight
-            : _iconSegmentedHeight) -
+        (icons != null
+            ? _iconSegmentedHeight
+            : compact
+            ? DesignTokens.componentSectionButtonSize
+            : DesignTokens.componentSegmentedHeight) -
         2 * inner;
     return DecoratedBox(
       decoration: ShapeDecoration(
@@ -259,6 +265,7 @@ class ConnectSegmentedControl<T> extends StatelessWidget {
                       colors: colors,
                       type: type,
                       reduce: reduce,
+                      compact: compact,
                     ),
                   ),
               ],
@@ -281,8 +288,10 @@ class _Segment extends StatelessWidget {
     required this.colors,
     required this.type,
     required this.reduce,
+    this.compact = false,
   });
 
+  final bool compact;
   final String label;
   final SegmentIcon? icon;
   final bool selected;
@@ -300,7 +309,12 @@ class _Segment extends StatelessWidget {
         : selected
         ? colors.onPrimary
         : colors.textSecondary;
-    final style = selected
+    final style = compact
+        ? type.footnote.copyWith(
+            color: foreground,
+            fontWeight: selected ? type.label.fontWeight : null,
+          )
+        : selected
         ? type.label.copyWith(color: foreground)
         : type.subheadline.copyWith(color: foreground);
     final text = AnimatedDefaultTextStyle(
@@ -325,11 +339,15 @@ class _Segment extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DesignTokens.spacingXs,
+            padding: EdgeInsets.symmetric(
+              horizontal: compact
+                  ? DesignTokens.spacingSm
+                  : DesignTokens.spacingXs,
               vertical: DesignTokens.spacingXxs,
             ),
+            // 高度只取内容与 minHeight：放进行尾等有界高度的槽时不撑满。
             child: Center(
+              heightFactor: 1,
               child: icon == null
                   ? text
                   : Column(

@@ -91,8 +91,10 @@ class DiagnosticLog {
     final log = DiagnosticLog._(directory, maxFileBytes, fileCount);
     try {
       await directory.create(recursive: true);
-      log._recent.addAll((await log._read()).takeLast(recentLimit));
-      await log._repairTail();
+      await log._locked(() async {
+        log._recent.addAll((await log._read()).takeLast(recentLimit));
+        await log._repairTail();
+      });
     } on FileSystemException catch (error) {
       log.storageError = error.runtimeType.toString();
     }
@@ -168,13 +170,15 @@ class DiagnosticLog {
     if (batch.isEmpty) return;
     try {
       await _directory.create(recursive: true);
-      for (final record in batch) {
-        final bytes = utf8.encode('${jsonEncode(record.toJson())}\n');
-        final file = _file(0);
-        final size = await _length(file);
-        if (size + bytes.length > maxFileBytes) await _rotate();
-        await file.writeAsBytes(bytes, mode: FileMode.append, flush: true);
-      }
+      await _locked(() async {
+        for (final record in batch) {
+          final bytes = utf8.encode('${jsonEncode(record.toJson())}\n');
+          final file = _file(0);
+          final size = await _length(file);
+          if (size + bytes.length > maxFileBytes) await _rotate();
+          await file.writeAsBytes(bytes, mode: FileMode.append, flush: true);
+        }
+      });
       storageError = null;
     } on FileSystemException catch (error) {
       storageError = error.runtimeType.toString();
@@ -183,6 +187,19 @@ class DiagnosticLog {
   }
 
   File _file(int index) => File(p.join(_directory.path, 'events.$index.jsonl'));
+
+  /// 同一数据目录可能同时有两个进程在写（例如开发版和安装版并存）。
+  /// 追加写会先定位到末尾再写，没有跨进程互斥时会互相覆盖半行，所以读写和轮换都持有文件锁。
+  Future<T> _locked<T>(Future<T> Function() operation) async {
+    final handle = await File(p.join(_directory.path, 'events.lock'))
+        .open(mode: FileMode.append);
+    try {
+      await handle.lock(FileLock.blockingExclusive);
+      return await operation();
+    } finally {
+      await handle.close();
+    }
+  }
 
   Future<int> _length(File file) async {
     final type = await FileSystemEntity.type(file.path, followLinks: false);
@@ -278,7 +295,7 @@ class DiagnosticLog {
   Future<Uint8List> export() async {
     return _serial(() async {
       await _writePending();
-      final records = storageError == null ? await _read() : recent;
+      final records = storageError == null ? await _locked(_read) : recent;
       return Uint8List.fromList(
         utf8.encode(
           '${records.map((r) => jsonEncode(r.toJson())).join('\n')}\n',
@@ -289,10 +306,12 @@ class DiagnosticLog {
 
   Future<void> clear() async {
     await _serial(() async {
-      for (var index = 0; index < fileCount; index++) {
-        final file = _file(index);
-        if (await _length(file) > 0) await file.delete();
-      }
+      await _locked(() async {
+        for (var index = 0; index < fileCount; index++) {
+          final file = _file(index);
+          if (await _length(file) > 0) await file.delete();
+        }
+      });
       _pending.clear();
       _recent.clear();
       historyIncomplete = false;

@@ -11,7 +11,14 @@ import 'package:scrcpy_connect/router/models/remote_control_intent.dart';
 import 'package:scrcpy_connect/router/models/remote_launch_intent.dart';
 import 'package:scrcpy_connect/router/desktop_remote_window.dart';
 import 'package:scrcpy_connect/core/platform/desktop_window.dart';
+import 'package:scrcpy_connect/core/control/control_capabilities_provider.dart';
+import 'package:scrcpy_connect/core/control/last_screen_sleep.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
+import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
+import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
+import 'package:scrcpy_connect/widgets/dialogs.dart' show appSnackBar;
+import 'package:scrcpy_connect/widgets/remote_failure.dart';
 import 'package:scrcpy_connect/core/platform/platform_window_host.dart';
 import 'package:scrcpy_connect/core/platform/window_host_provider.dart';
 import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
@@ -111,13 +118,16 @@ class RemoteWindowsState extends State<RemoteWindows>
             .firstOrNull;
         if (pane == null) return;
         final window = pane.mobile!;
-        window.rendererDestroyed();
         remove(pane);
-        try {
-          await window.stop();
-        } on RequestFailure catch (failure) {
-          if (failure.code != 'session_not_found') rethrow;
-        }
+        // 用户在系统里关闭窗口（最近任务划掉、窗口关闭键）同样是明确关闭画面。
+        await closeScreen(pane.target, () async {
+          window.rendererDestroyed();
+          try {
+            await window.stop();
+          } on RequestFailure catch (failure) {
+            if (failure.code != 'session_not_found') rethrow;
+          }
+        });
       });
     }
     if (widget.desktopWindow) WidgetsBinding.instance.addObserver(this);
@@ -227,8 +237,12 @@ class RemoteWindowsState extends State<RemoteWindows>
             title: created.title,
             screenSize: screenSize,
             close: () => unawaited(_close(created)),
+            // 系统直接销毁窗口时走与关闭键相同的关闭流程；页面已卸载时只移除窗口。
             destroyed: () {
-              if (identical(created.desktop, window)) remove(created);
+              if (identical(created.desktop, window) &&
+                  _windows[created.target] == created) {
+                unawaited(_close(created));
+              }
             },
           );
           created.desktop = window;
@@ -283,7 +297,11 @@ class RemoteWindowsState extends State<RemoteWindows>
         );
         created.mobile = native;
         created.close = ({bool movingToPhone = false}) async {
-          await native.stop();
+          if (movingToPhone) {
+            await native.stop();
+          } else {
+            await closeScreen(target, native.stop);
+          }
           remove(created);
           await host.close(native.id);
           return true;
@@ -368,6 +386,51 @@ class RemoteWindowsState extends State<RemoteWindows>
     pane.mobile?.dispose();
     pane.mobile = null;
     WidgetsBinding.instance.addPostFrameCallback((_) => pane.dispose());
+  }
+
+  /// 不经过控制页的关闭（系统关闭或工作台关闭独立系统窗口）与页面内「关闭画面」
+  /// 共用 [LastScreenSleep]：先判断是否为最后画面并发送休眠键，再停止会话。
+  /// 熄屏失败不阻止停止，只在工作台提示；停止失败原样抛出。
+  Future<void> closeScreen(
+    RemoteWindowTarget target,
+    Future<void> Function() stop,
+  ) async {
+    Object? sleepFailure;
+    if (mounted) {
+      final providers = ProviderScope.containerOf(context, listen: false);
+      final wanted =
+          providers
+                  .read(preferencesProvider)
+                  .values
+                  .deviceSettings[target.deviceId]
+                  ?.lockOnClose ==
+              true &&
+          !providers.read(recoveryStateProvider).reconciliationPending;
+      if (wanted) {
+        try {
+          await LastScreenSleep(
+            control: providers.read(remoteControlProvider),
+            videos: providers.read(videoSessionsProvider),
+          ).sleepIfLast(
+            target.deviceId,
+            (session) => session.packageName == target.packageName,
+          );
+        } on RequestFailure catch (failure) {
+          sleepFailure = failure;
+        }
+      }
+    }
+    try {
+      await stop();
+    } finally {
+      if (sleepFailure != null && mounted) {
+        workbenchMessenger?.showSnackBar(
+          appSnackBar(
+            remoteFailure(sleepFailure, fallback: '暂时无法确认手机是否已熄屏。请先查看手机。'),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _close(RemoteWindowPane pane) async {
@@ -722,92 +785,100 @@ Future<Object?> _chooseRemoteWindow(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.7,
         ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            const horizontal = DesignTokens.componentSheetPadding;
-            final width = constraints.maxWidth - horizontal * 2;
-            final columns = (width / _appCellWidth).floor().clamp(1, 6);
-            return ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                horizontal,
-                DesignTokens.spacingSm,
-                horizontal,
-                horizontal,
-              ),
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text('远控窗口', style: AppTypography.of(context).title3),
-                ),
-                if (workbench != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppButton(
-                      role: AppButtonRole.text,
-                      size: AppButtonSize.section,
-                      icon: LucideIcons.layoutDashboard,
-                      label: '返回工作台',
-                      onPressed: () => Navigator.pop(context, workbench),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SheetHeader(title: '远控窗口'),
+            Flexible(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  const horizontal = DesignTokens.componentSheetPadding;
+                  final width = constraints.maxWidth - horizontal * 2;
+                  final columns = (width / _appCellWidth).floor().clamp(1, 6);
+                  return ListView(
+                    shrinkWrap: true,
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      horizontal,
+                      DesignTokens.spacingSm,
+                      horizontal,
+                      horizontal,
                     ),
-                  ),
-                if (showSingle)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: AppButton(
-                      role: AppButtonRole.text,
-                      size: AppButtonSize.section,
-                      icon: LucideIcons.square,
-                      label: '仅显示当前画面',
-                      onPressed: () => Navigator.pop(context, false),
-                    ),
-                  ),
-                for (final group in groups.values) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: DesignTokens.spacingLg,
-                      bottom: DesignTokens.spacingSm,
-                    ),
-                    child: Text(
-                      group
-                              .map((entry) => entry.deviceLabel)
-                              .nonNulls
-                              .firstOrNull ??
-                          '正在读取设备',
-                      style: AppTypography.of(context).headline
-                          .copyWith(color: AppColors.of(context).textSecondary),
-                    ),
-                  ),
-                  Wrap(
-                    runSpacing: DesignTokens.spacingSm,
                     children: [
-                      for (final entry in [
-                        ...group.where(
-                          (entry) => entry.target.packageName == null,
-                        ),
-                        ...group.where(
-                          (entry) => entry.target.packageName != null,
-                        ),
-                      ])
-                        SizedBox(
-                          width: width / columns,
-                          child: _RemoteWindowTile(
-                            key: ValueKey(entry.target),
-                            target: entry.target,
-                            appName: entry.appName,
-                            selected: entry.selected,
-                            onOpen: () => Navigator.pop(context, entry.value),
-                            onPair: entry.pair == null
-                                ? null
-                                : () => Navigator.pop(context, entry.pair),
+                      if (workbench != null)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: AppButton(
+                            role: AppButtonRole.text,
+                            size: AppButtonSize.section,
+                            icon: LucideIcons.layoutDashboard,
+                            label: '返回工作台',
+                            onPressed: () => Navigator.pop(context, workbench),
                           ),
                         ),
+                      if (showSingle)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: AppButton(
+                            role: AppButtonRole.text,
+                            size: AppButtonSize.section,
+                            icon: LucideIcons.square,
+                            label: '仅显示当前画面',
+                            onPressed: () => Navigator.pop(context, false),
+                          ),
+                        ),
+                      for (final group in groups.values) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: DesignTokens.spacingLg,
+                            bottom: DesignTokens.spacingSm,
+                          ),
+                          child: Text(
+                            group
+                                    .map((entry) => entry.deviceLabel)
+                                    .nonNulls
+                                    .firstOrNull ??
+                                '正在读取设备',
+                            style: AppTypography.of(context).headline.copyWith(
+                              color: AppColors.of(context).textSecondary,
+                            ),
+                          ),
+                        ),
+                        Wrap(
+                          runSpacing: DesignTokens.spacingSm,
+                          children: [
+                            for (final entry in [
+                              ...group.where(
+                                (entry) => entry.target.packageName == null,
+                              ),
+                              ...group.where(
+                                (entry) => entry.target.packageName != null,
+                              ),
+                            ])
+                              SizedBox(
+                                width: width / columns,
+                                child: _RemoteWindowTile(
+                                  key: ValueKey(entry.target),
+                                  target: entry.target,
+                                  appName: entry.appName,
+                                  selected: entry.selected,
+                                  onOpen: () =>
+                                      Navigator.pop(context, entry.value),
+                                  onPair: entry.pair == null
+                                      ? null
+                                      : () =>
+                                            Navigator.pop(context, entry.pair),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
-                  ),
-                ],
-              ],
-            );
-          },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     ),

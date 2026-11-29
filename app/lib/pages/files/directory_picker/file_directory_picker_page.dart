@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:scrcpy_connect/widgets/content_arrival.dart';
@@ -46,6 +47,7 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
     return PageFrame(
       title: '选择目标目录',
       bottom: AppButton(
+        icon: LucideIcons.folderCheck,
         label: '使用此目录',
         role: AppButtonRole.primary,
         expand: true,

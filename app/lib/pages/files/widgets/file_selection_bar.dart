@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/file_browser.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_action_bar.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
 
 class FileSelectionBar extends StatelessWidget {
@@ -20,7 +22,7 @@ class FileSelectionBar extends StatelessWidget {
     required this.onToggleView,
   });
 
-  final MenuController menuController;
+  final liquid.GlassMenuController menuController;
   final String directory;
   final VoidCallback? onRetrieve, onDelete, onRename;
   final String retrieveReason, deleteReason;
@@ -35,14 +37,24 @@ class FileSelectionBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // 说明浮在滚动内容上方，放进玻璃胶囊才不与底下的列表文字叠在一起。
         Padding(
-          padding: const EdgeInsets.only(bottom: DesignTokens.spacingMd),
-          child: Text(
-            '当前目录 · $directory',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: type.captionEmphasis.copyWith(color: colors.textSecondary),
+          padding: const EdgeInsets.only(bottom: DesignTokens.spacingSm),
+          child: Center(
+            child: Glass(
+              radius: DesignTokens.roundedFull,
+              padding: const EdgeInsets.symmetric(
+                horizontal: DesignTokens.spacingMd,
+                vertical: DesignTokens.spacingXs,
+              ),
+              child: Text(
+                '当前目录 · $directory',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: type.captionEmphasis.copyWith(color: colors.text),
+              ),
+            ),
           ),
         ),
         GlassActionBar(

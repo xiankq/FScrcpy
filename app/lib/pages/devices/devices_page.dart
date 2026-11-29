@@ -15,7 +15,6 @@ import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
 import 'package:scrcpy_connect/widgets/device_labels.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
 import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
@@ -115,6 +114,8 @@ class DevicesPage extends HookConsumerWidget {
                           hasScrollBody: false,
                           child: EmptyContent(
                             icon: AppIcons.search,
+
+                            scene: EmptyScene.pulse,
                             title: '没有找到设备',
                             message: '试试其他名称或型号。',
                             action: AppButton(
@@ -144,23 +145,28 @@ class DevicesPage extends HookConsumerWidget {
                           ),
                         )
                       else if (devices.isNotEmpty)
+                        // 每台设备一张独立圆角卡片，卡片间距 12。
                         SliverPadding(
                           padding: contentPadding,
-                          sliver: SliverToBoxAdapter(
-                            child: SettingsGroup(
-                              separatorIndent: deviceRowSeparatorIndent,
-                              children: [
-                                for (final device in devices)
+                          sliver: SliverList.separated(
+                            itemCount: devices.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: DesignTokens.spacingMd),
+                            itemBuilder: (context, index) {
+                              final device = devices[index];
+                              return SettingsGroup(
+                                key: ValueKey(device.id),
+                                children: [
                                   DeviceCard(
-                                    key: ValueKey(device.id),
                                     device: device,
                                     selected: split && device.id == currentId,
                                     onOpen: split
                                         ? () => selection.value = device.id
                                         : null,
                                   ),
-                              ],
-                            ),
+                                ],
+                              );
+                            },
                           ),
                         ),
                       const SliverToBoxAdapter(

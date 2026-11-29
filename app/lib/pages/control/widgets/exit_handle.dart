@@ -5,12 +5,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_press_feedback.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
+import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 
 class ExitHandle extends StatefulWidget {
   const ExitHandle({
@@ -64,10 +66,6 @@ const _gripSize = Size(2, 24);
 
 /// 工具面板宽 288、内容高约 354（Ardot「远控 / 工具面板」37:1161）。
 const _panelWidth = 288.0;
-const _panelHeight = 354.0;
-
-/// 面板展开时相对把手的上移量，让把手落在设备信息与第一行工具之间。
-const _panelLift = 72.0;
 
 Rect _dragBoundsFor(Size viewport, MediaQueryData media) {
   final padding = media.padding;
@@ -97,16 +95,12 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
       AnimationController.unbounded(vsync: this)..addListener(() {
         setState(() => offset = Offset(animation.value, offset.dy));
       });
-  late final AnimationController panel = AnimationController(
-    vsync: this,
-    duration: panelOpenDuration,
-    reverseDuration: panelCloseDuration,
-  );
-  late final panelProgress = panel.drive(CurveTween(curve: panelCurve));
+
+  /// 工具面板由库的 GlassPopover 从把手液态展开，收起时缩回把手。
+  final popover = liquid.GlassPopoverController();
   Rect dragBounds = Rect.zero;
   Offset offset = Offset.zero;
   bool initialized = false;
-  bool expanded = false;
   bool dragging = false;
   bool right = true;
   bool get docked => !dragging && !animation.isAnimating;
@@ -139,24 +133,10 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
 
   void openPanel() {
     animation.stop();
-    setState(() => expanded = true);
-    if (reduceMotionOf(context)) {
-      panel.value = 1;
-    } else {
-      panel.forward();
-    }
+    popover.open();
   }
 
-  void closePanel() {
-    setState(() => expanded = false);
-    if (reduceMotionOf(context)) {
-      panel.value = 0;
-    } else {
-      panel.reverse().whenComplete(() {
-        if (mounted) setState(() {});
-      });
-    }
-  }
+  void closePanel() => popover.close();
 
   VoidCallback? closeThen(VoidCallback? callback) => callback == null
       ? null
@@ -168,7 +148,6 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
   @override
   void dispose() {
     animation.dispose();
-    panel.dispose();
     super.dispose();
   }
 
@@ -206,167 +185,188 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
         _panelWidth,
         math.max(0.0, rightEdge - dragBounds.left - 2 * DesignTokens.spacingMd),
       );
-      final panelLeft = viewport.width < 440
-          ? dragBounds.left + (rightEdge - dragBounds.left - panelWidth) / 2
-          : right
-          ? rightEdge - panelWidth - DesignTokens.spacingLg
-          : dragBounds.left + DesignTokens.spacingLg;
-      final panelTop = (dy - _panelLift)
-          .clamp(
-            dragBounds.top,
-            math.max(dragBounds.top, bottomEdge - _panelHeight),
-          )
-          .toDouble();
       final colors = AppColors.of(context);
 
+      final handleVisual = Align(
+        alignment: !docked
+            ? Alignment.center
+            : right
+            ? Alignment.centerRight
+            : Alignment.centerLeft,
+        child: Glass(
+          radius: DesignTokens.roundedFull,
+          circular: !docked,
+          child: SizedBox(
+            width: docked ? _peekWidth : _dragSize,
+            height: docked ? _hitHeight : _dragSize,
+            child: Center(
+              child: Container(
+                width: _gripSize.width,
+                height: _gripSize.height,
+                decoration: ShapeDecoration(
+                  color: colors.textSecondary,
+                  shape: const StadiumBorder(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
       return Stack(
         children: [
-          if (expanded)
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: closePanel,
-                excludeFromSemantics: true,
-              ),
-            ),
-          if (expanded || panel.value > 0)
-            Positioned(
-              left: panelLeft,
-              top: panelTop,
-              width: panelWidth,
-              child: IgnorePointer(
-                ignoring: !expanded,
-                child: ExcludeSemantics(
-                  excluding: !expanded,
-                  child: FadeTransition(
-                    opacity: panelProgress,
-                    child: SlideTransition(
-                      position: panelProgress.drive(
-                        Tween(
-                          begin: Offset(right ? .065 : -.065, 0),
-                          end: Offset.zero,
+          Positioned(
+            key: const ValueKey('remote-tool-handle-position'),
+            left: handleLeft,
+            top: dy,
+            width: docked ? _hitWidth : _hitExtent,
+            height: _hitHeight,
+            child: ReopenableGlassPopover(
+              controller: popover,
+              builder: (key, onClose) => liquid.GlassPopover(
+                key: key,
+                onClose: onClose,
+                controller: popover,
+                popoverWidth: panelWidth,
+                popoverBorderRadius: DesignTokens.roundedXxl,
+                alignment: right
+                    ? liquid.GlassMenuAlignment.centerRight
+                    : liquid.GlassMenuAlignment.centerLeft,
+                quality: opaqueGlass(context)
+                    ? liquid.GlassQuality.minimal
+                    : null,
+                triggerBuilder: (context, _) => Semantics(
+                  label:
+                      '展开画面工具，${widget.deviceLabel}，${widget.connectionLabel}',
+                  button: true,
+                  child: GestureDetector(
+                    key: const ValueKey('remote-tool-handle'),
+                    behavior: HitTestBehavior.opaque,
+                    dragStartBehavior: DragStartBehavior.down,
+                    onPanStart: (_) {
+                      animation.stop();
+                      setState(() {
+                        dragging = true;
+                        offset = Offset(dx, dy);
+                      });
+                    },
+                    onPanUpdate: (details) => setState(() {
+                      offset = Offset(
+                        (offset.dx + details.delta.dx).clamp(
+                          dragBounds.left,
+                          dragBounds.right,
                         ),
-                      ),
-                      child: ScaleTransition(
-                        alignment: Alignment(
-                          right ? 1 : -1,
-                          ((dy - panelTop) / _panelHeight * 2 - 1)
-                              .clamp(-1.0, 1.0)
-                              .toDouble(),
+                        (offset.dy + details.delta.dy).clamp(
+                          dragBounds.top,
+                          dragBounds.bottom,
                         ),
-                        scale: panelProgress.drive(Tween(begin: .91, end: 1.0)),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: bottomEdge - panelTop,
-                          ),
-                          child: Semantics(
-                            container: true,
-                            label:
-                                '画面工具，${widget.independent ? '独立应用' : '整机画面'}',
-                            child: Glass(
-                              key: const ValueKey('remote-tool-panel'),
-                              radius: DesignTokens.roundedXxl,
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.all(
-                                  DesignTokens.spacingMd,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  mainAxisSize: MainAxisSize.min,
-                                  spacing: DesignTokens.spacingSm,
+                      );
+                    }),
+                    onPanEnd: (details) =>
+                        settle(details.velocity.pixelsPerSecond.dx),
+                    onPanCancel: () {
+                      if (dragging) settle();
+                    },
+                    onTap: openPanel,
+                    child: handleVisual,
+                  ),
+                ),
+                contentBuilder: (context, close) => EscapeToClose(
+                  onClose: close,
+                  autofocus: true,
+                  child: ConstrainedBox(
+                    key: const ValueKey('remote-tool-panel'),
+                    constraints: BoxConstraints(
+                      maxHeight: bottomEdge - dragBounds.top,
+                    ),
+                    child: Semantics(
+                      container: true,
+                      label: '画面工具，${widget.independent ? '独立应用' : '整机画面'}',
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(DesignTokens.spacingMd),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: DesignTokens.spacingSm,
+                          children: [
+                            _PanelHeader(
+                              deviceLabel: widget.deviceLabel,
+                              connectionLabel: widget.connectionLabel,
+                              onCollapse: closePanel,
+                            ),
+                            LayoutBuilder(
+                              builder: (context, limits) {
+                                final tileWidth =
+                                    limits.maxWidth /
+                                    (limits.maxWidth < 192 ? 2 : 3);
+                                return Wrap(
                                   children: [
-                                    _PanelHeader(
-                                      deviceLabel: widget.deviceLabel,
-                                      connectionLabel: widget.connectionLabel,
-                                      onCollapse: closePanel,
-                                    ),
-                                    LayoutBuilder(
-                                      builder: (context, limits) {
-                                        final tileWidth =
-                                            limits.maxWidth /
-                                            (limits.maxWidth < 192 ? 2 : 3);
-                                        return Wrap(
-                                          children: [
-                                            for (final action in [
-                                              widget.soundControl ??
-                                                  const RemoteToolAction(
-                                                    icon: LucideIcons.volume2,
-                                                    label: '设备声音',
-                                                  ),
-                                              RemoteToolAction(
-                                                icon: LucideIcons.moon,
-                                                label: '熄屏',
-                                                onPressed: closeThen(
-                                                  widget.onSleep,
-                                                ),
-                                              ),
-                                              RemoteToolAction(
-                                                icon: LucideIcons.camera,
-                                                label: '截图',
-                                                onPressed: closeThen(
-                                                  widget.onScreenshot,
-                                                ),
-                                              ),
-                                              if (!widget.independent)
-                                                RemoteToolAction(
-                                                  icon: LucideIcons.appWindow,
-                                                  label: '转换为独立应用',
-                                                  onPressed: closeThen(
-                                                    widget.onConvert,
-                                                  ),
-                                                ),
-                                              if (widget.independent)
-                                                RemoteToolAction(
-                                                  icon: LucideIcons.smartphone,
-                                                  label: '移回手机屏幕',
-                                                  onPressed: closeThen(
-                                                    widget.onMoveToPhone,
-                                                  ),
-                                                ),
-                                              RemoteToolAction(
-                                                icon: LucideIcons.keyboard,
-                                                label: '键盘',
-                                                onPressed: closeThen(
-                                                  widget.onKeyboard,
-                                                ),
-                                              ),
-                                              RemoteToolAction(
-                                                icon: LucideIcons.rotateCw,
-                                                label: '旋转',
-                                                onPressed: closeThen(
-                                                  widget.onRotate,
-                                                ),
-                                              ),
-                                              if (widget.onSwitchWindow != null)
-                                                RemoteToolAction(
-                                                  icon: LucideIcons.layoutGrid,
-                                                  label: '切换窗口',
-                                                  onPressed: closeThen(
-                                                    widget.onSwitchWindow,
-                                                  ),
-                                                ),
-                                            ])
-                                              SizedBox(
-                                                width: tileWidth,
-                                                child: action,
-                                              ),
-                                          ],
-                                        );
-                                      },
-                                    ),
-                                    // 「关闭画面」（Ardot 37:1174）。
-                                    AppButton(
-                                      role: AppButtonRole.destructiveOnGlass,
-                                      expand: true,
-                                      label: '关闭画面',
-                                      onPressed: closeThen(widget.onExit),
-                                    ),
+                                    for (final action in [
+                                      widget.soundControl ??
+                                          const RemoteToolAction(
+                                            icon: LucideIcons.volume2,
+                                            label: '设备声音',
+                                          ),
+                                      RemoteToolAction(
+                                        icon: LucideIcons.moon,
+                                        label: '熄屏',
+                                        onPressed: closeThen(widget.onSleep),
+                                      ),
+                                      RemoteToolAction(
+                                        icon: LucideIcons.camera,
+                                        label: '截图',
+                                        onPressed: closeThen(
+                                          widget.onScreenshot,
+                                        ),
+                                      ),
+                                      if (!widget.independent)
+                                        RemoteToolAction(
+                                          icon: LucideIcons.appWindow,
+                                          label: '转换为独立应用',
+                                          onPressed: closeThen(
+                                            widget.onConvert,
+                                          ),
+                                        ),
+                                      if (widget.independent)
+                                        RemoteToolAction(
+                                          icon: LucideIcons.smartphone,
+                                          label: '移回手机屏幕',
+                                          onPressed: closeThen(
+                                            widget.onMoveToPhone,
+                                          ),
+                                        ),
+                                      RemoteToolAction(
+                                        icon: LucideIcons.keyboard,
+                                        label: '键盘',
+                                        onPressed: closeThen(widget.onKeyboard),
+                                      ),
+                                      RemoteToolAction(
+                                        icon: LucideIcons.rotateCw,
+                                        label: '旋转',
+                                        onPressed: closeThen(widget.onRotate),
+                                      ),
+                                      if (widget.onSwitchWindow != null)
+                                        RemoteToolAction(
+                                          icon: LucideIcons.layoutGrid,
+                                          label: '切换窗口',
+                                          onPressed: closeThen(
+                                            widget.onSwitchWindow,
+                                          ),
+                                        ),
+                                    ])
+                                      SizedBox(width: tileWidth, child: action),
                                   ],
-                                ),
-                              ),
+                                );
+                              },
                             ),
-                          ),
+                            // 「关闭画面」（Ardot 37:1174）。
+                            AppButton(
+                              role: AppButtonRole.destructiveOnGlass,
+                              expand: true,
+                              icon: LucideIcons.power,
+                              label: '关闭画面',
+                              onPressed: closeThen(widget.onExit),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -374,75 +374,7 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                 ),
               ),
             ),
-          if (!expanded)
-            Positioned(
-              key: const ValueKey('remote-tool-handle-position'),
-              left: handleLeft,
-              top: dy,
-              width: docked ? _hitWidth : _hitExtent,
-              height: _hitHeight,
-              child: Semantics(
-                label: '展开画面工具，${widget.deviceLabel}，${widget.connectionLabel}',
-                button: true,
-                child: GestureDetector(
-                  key: const ValueKey('remote-tool-handle'),
-                  behavior: HitTestBehavior.opaque,
-                  dragStartBehavior: DragStartBehavior.down,
-                  onPanStart: (_) {
-                    animation.stop();
-                    setState(() {
-                      dragging = true;
-                      offset = Offset(dx, dy);
-                    });
-                  },
-                  onPanUpdate: (details) => setState(() {
-                    offset = Offset(
-                      (offset.dx + details.delta.dx).clamp(
-                        dragBounds.left,
-                        dragBounds.right,
-                      ),
-                      (offset.dy + details.delta.dy).clamp(
-                        dragBounds.top,
-                        dragBounds.bottom,
-                      ),
-                    );
-                  }),
-                  onPanEnd: (details) =>
-                      settle(details.velocity.pixelsPerSecond.dx),
-                  onPanCancel: () {
-                    if (dragging) settle();
-                  },
-                  onTap: openPanel,
-                  child: Align(
-                    alignment: !docked
-                        ? Alignment.center
-                        : right
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: GlassPressFeedback(
-                      child: Glass(
-                        radius: DesignTokens.roundedFull,
-                        circular: !docked,
-                        child: SizedBox(
-                          width: docked ? _peekWidth : _dragSize,
-                          height: docked ? _hitHeight : _dragSize,
-                          child: Center(
-                            child: Container(
-                              width: _gripSize.width,
-                              height: _gripSize.height,
-                              decoration: ShapeDecoration(
-                                color: colors.textSecondary,
-                                shape: const StadiumBorder(),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          ),
         ],
       );
     },
@@ -576,6 +508,6 @@ class RemoteToolAction extends StatelessWidget {
     );
     return description == null
         ? action
-        : Tooltip(message: description!, child: action);
+        : AppTooltip(message: description!, child: action);
   }
 }

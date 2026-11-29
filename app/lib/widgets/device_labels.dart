@@ -6,7 +6,7 @@ String deviceName(DeviceSnapshot device) =>
 
 bool deviceConnectionInProgress(DeviceSnapshot device) =>
     switch (device.status) {
-      .connecting || .checking || .reconnecting => true,
+      .connecting || .checking || .reconnecting || .authorizing => true,
       _ => false,
     };
 
@@ -23,10 +23,13 @@ String deviceStatusText(DeviceSnapshot device) => switch (device.status) {
   .connecting => '正在连接',
   .reconnecting => '正在恢复连接',
   .paired => '已配对，尚未连接',
-  .unauthorized => '需要重新授权',
+  .unauthorized
+      when device.transport == .tls || device.transport == .wireless =>
+    '需要重新配对',
+  .unauthorized => '需要在手机上重新允许',
   .unknown => '尚未检查',
   .failed => '失败',
-  .authorizing => '状态待核验',
+  .authorizing => '请在手机上点「允许」',
 };
 
 String statusText(String status) => switch (status) {

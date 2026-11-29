@@ -4,6 +4,8 @@ import 'package:scrcpy_connect/core/devices/models/connections_stopped.dart';
 import 'package:scrcpy_connect/core/events/models/app_event.dart';
 import 'package:scrcpy_connect/core/media/audio_platform.dart';
 import 'package:scrcpy_connect/core/media/platform_audio.dart';
+import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/platform/models/background_status.dart';
 
 /// 宿主事实不参与核心事件序列；同步撤销本地准入，再发布事件并交接异步清理。
 class PlatformEventHandler {
@@ -15,6 +17,7 @@ class PlatformEventHandler {
     required this.handleAudio,
     required this.stopMedia,
     required this.stopConnections,
+    required this.handleBackground,
   });
 
   final DeviceReconnectService reconnections;
@@ -24,6 +27,9 @@ class PlatformEventHandler {
   final Future<void> Function(AudioPlatformEvent) handleAudio;
   final Future<void> Function() stopMedia;
   final Future<void> Function() stopConnections;
+
+  /// 宿主前台服务的实际状态（启动、被系统结束、从通知停止）。
+  final void Function(BackgroundStatus) handleBackground;
 
   Future<void> handle(Map<String, dynamic> event) async {
     if (isDisposed()) return;
@@ -38,6 +44,22 @@ class PlatformEventHandler {
       );
       final media = Future<void>.sync(stopMedia);
       await Future.wait([stopped, published, media]);
+      return;
+    }
+    if (event['type'] == 'background.changed') {
+      final BackgroundStatus status;
+      try {
+        status = BackgroundStatus.fromJson(
+          Map<String, dynamic>.from(event['data'] as Map),
+        );
+      } on Object catch (_, stack) {
+        // 宿主回执不可信时交给事件管道的诊断处理，不用默认值冒充真实状态。
+        Error.throwWithStackTrace(
+          const RequestFailure('background_status_invalid', '未能核验系统后台状态。'),
+          stack,
+        );
+      }
+      handleBackground(status);
       return;
     }
     if (event['type'] == 'share.platform.pending') {

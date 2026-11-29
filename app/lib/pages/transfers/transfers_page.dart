@@ -177,6 +177,8 @@ class TransfersPage extends HookConsumerWidget {
                   hasScrollBody: false,
                   child: EmptyContent(
                     icon: LucideIcons.inbox,
+
+                    scene: EmptyScene.transfer,
                     title: done ? '暂无已结束的传输' : '暂无正在传输的任务',
                     message: done ? '完成、失败或取消的任务会出现在这里。' : '发送和接收文件时，可在这里查看进度。',
                   ),

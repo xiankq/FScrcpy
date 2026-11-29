@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:adb/adb.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/devices/device_query.dart';
@@ -10,11 +12,27 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 final class DeviceProbe {
   const DeviceProbe();
 
+  /// 主控是 Android 时读取本机的 boot_id，用来识别连到自己；其他平台不会是被控手机。
+  static Future<String?> readHostBootId() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final value = (await File(
+        '/proc/sys/kernel/random/boot_id',
+      ).readAsString()).trim();
+      return value.isEmpty ? null : value;
+    } on FileSystemException {
+      // 系统不让读时无法识别本机，按普通设备继续连接。
+      return null;
+    }
+  }
+
   // 属性值使用独立 NUL 边界，不能让多行型号或异常输出改变后续身份字段的位置。
   static const _identityCommand = r'''for property in ro.serialno ro.boot.serialno ro.product.model ro.build.version.release ro.build.version.sdk persist.adb.tls_server.guid; do
 value=$(getprop "$property") || exit
 printf '%s\000' "$value"
-done''';
+done
+boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)
+printf '%s\000' "$boot"''';
 
   Future<DeviceFacts> readIdentity(
     DeviceConnection connection, {
@@ -30,7 +48,7 @@ done''';
     );
     cancellation?.check();
     final fields = text.split('\x00');
-    if (fields.length != 7 || fields.last.isNotEmpty) {
+    if (fields.length != 8 || fields.last.isNotEmpty) {
       throw const RequestFailure('invalid_data', '设备属性回执不完整或边界无效。');
     }
     final serial = _property(fields[0]);
@@ -43,6 +61,7 @@ done''';
       androidVersion: _property(fields[3]),
       apiLevel: api != null && api >= 0 && api <= 0xffffffff ? api : null,
       guid: _property(fields[5]),
+      bootId: _property(fields[6]),
     );
   }
 

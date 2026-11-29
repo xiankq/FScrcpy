@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
 import 'package:scrcpy_connect/pages/files/widgets/file_entry_tiles.dart';
 import 'package:scrcpy_connect/pages/files/widgets/file_kind_style.dart';
@@ -29,7 +30,7 @@ class FileSearchResultRow extends StatelessWidget {
     final kind = FileKind.classify(name: file.name, mime: file.mime);
     return Semantics(
       button: onTap != null,
-      child: Tooltip(
+      child: AppTooltip(
         message: path,
         child: AppListRow(
           leading: ListIconBadge(

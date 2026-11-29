@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -110,7 +111,7 @@ class CallsPage extends HookConsumerWidget {
                     title: '电话',
                     backgroundColor: DesignTokens.colorCallStage.withAlpha(0),
                     // 舞台上的返回键为 glass-clear（Ardot C4 37:1804），来源胶囊居中。
-                    leading: Tooltip(
+                    leading: AppTooltip(
                       message: backLabel,
                       excludeFromSemantics: true,
                       child: GlassToolbarIconButton(

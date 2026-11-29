@@ -10,7 +10,6 @@ import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
 import 'package:scrcpy_connect/core/diagnostics/diagnostic_log_provider.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/adaptive_window.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/chips.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart';
@@ -44,23 +43,11 @@ class RuntimeLogsPage extends HookConsumerWidget {
         .toList();
 
     Future<void> chooseFilters() async {
-      final window = windowEnvironmentOf(context);
-      final centered =
-          window.isDesktopWindow ||
-          WindowEnvironment.sizeClassFor(
-                window.width - window.insets.left - window.insets.right,
-              ) !=
-              WindowSizeClass.compact;
       final draft = _LogFilters(filters.value);
-      final result = centered
-          ? await showAppDialog<_Filters>(
-              context: context,
-              builder: (_) => Dialog(child: draft),
-            )
-          : await showAppModalSheet<_Filters>(
-              context: context,
-              builder: (_) => draft,
-            );
+      final result = await showAppModalSheet<_Filters>(
+        context: context,
+        builder: (_) => draft,
+      );
       if (result != null && context.mounted) filters.value = result;
     }
 
@@ -287,12 +274,9 @@ class _LogFilters extends HookWidget {
           children: [
             SheetHeader(
               title: '日志筛选',
-              trailing: AppButton(
-                role: AppButtonRole.text,
-                size: AppButtonSize.section,
-                onPressed: () => Navigator.pop(context),
-                label: '取消',
-              ),
+              confirmLabel: '应用筛选',
+              onConfirm: () =>
+                  Navigator.pop<_Filters>(context, (level.value, area.value)),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(
@@ -336,16 +320,6 @@ class _LogFilters extends HookWidget {
                           onPressed: () => area.value = option,
                         ),
                     ],
-                  ),
-                  const SizedBox(height: DesignTokens.spacingXxl),
-                  AppButton(
-                    role: AppButtonRole.primary,
-                    expand: true,
-                    onPressed: () => Navigator.pop<_Filters>(context, (
-                      level.value,
-                      area.value,
-                    )),
-                    label: '应用筛选',
                   ),
                 ],
               ),

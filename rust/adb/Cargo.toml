@@ -40,4 +40,4 @@ ruzstd = { version = "0.9.1", default-features = false, features = ["std", "hash
 nusb = { version = "0.2.9", default-features = false, features = ["tokio"], optional = true }
 
 [dev-dependencies]
-tokio = { version = "1.54.1", features = ["full"] }
+tokio = { version = "1.54.1", features = ["full", "test-util"] }

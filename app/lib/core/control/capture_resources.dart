@@ -226,13 +226,15 @@ final class CaptureResources {
 
   void handleApplicationEvent(RuntimeEvent event) {
     if (_closed || isDisposed() || event.data is! SettingsChanged) return;
-    if (_wake case final wake?) {
-      observeCleanup(
-        wake.settingsChanged(
-          _records.current.devices.map((record) => record.id),
-        ),
-      );
-    }
+    final devices = _records.current.devices.map((record) => record.id);
+    // 「保持手机唤醒」立即作用于已打开的窗口：首次开启时也要创建执行者，不能等下一次开关窗口。
+    final needsWake = devices.any(
+      (id) =>
+          _preferences.settings.deviceSettings[id]?.stayAwake == true &&
+          (_sessions?.hasAudioOwner(id) ?? false),
+    );
+    final wake = _wake ?? (needsWake ? keepAwake : null);
+    if (wake != null) observeCleanup(wake.settingsChanged(devices));
   }
 
   Future<void> stopForConnection(
