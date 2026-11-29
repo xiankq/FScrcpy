@@ -171,6 +171,8 @@ class BackgroundPage extends HookConsumerWidget {
                       : FunctionTone.utility,
                   title: data.title,
                   subtitle: data.reason,
+                  // 平台说明要完整显示（桌面会写到托盘怎么退出）。
+                  subtitleMaxLines: 6,
                 )
               else
                 SettingsRow(
