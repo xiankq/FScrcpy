@@ -44,7 +44,7 @@ class AppearancePage extends HookConsumerWidget {
                 (Appearance.dark, '深色', LucideIcons.moon, FunctionTone.display),
                 (
                   Appearance.system,
-                  '跟随系统',
+                  '系统',
                   LucideIcons.monitor,
                   FunctionTone.display,
                 ),

@@ -166,6 +166,7 @@ final class _Devices
     String? usbDeviceId,
     bool connect = false,
     SetupIdentity? identity,
+    void Function()? onAuthorizationRequested,
   }) async {
     executed.add(attemptId!);
     return const UsbSetupResult.selectionRequired([]);

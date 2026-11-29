@@ -7,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/core/events/models/app_event.dart';
 import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
@@ -106,6 +107,9 @@ class _MobileRemoteAppState extends State<MobileRemoteApp> {
         ),
       );
       return MaterialApp(
+        locale: appLocale,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         key: ValueKey(_finished),
         theme: ConnectTokens.theme(Brightness.light),
         darkTheme: ConnectTokens.theme(Brightness.dark),
@@ -205,6 +209,9 @@ class _MobileRemotePresentation extends HookConsumerWidget {
       return null;
     }, [glassEffects]);
     return MaterialApp.router(
+      locale: appLocale,
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       title: '邻接',

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:scrcpy_connect/pages/gallery/preview/widgets/media_controls_protection.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
@@ -23,7 +24,7 @@ class MediaPreviewToolbar extends StatelessWidget {
     final side = liquid.GlassVerticalBar.maybeOf(context);
     final atLeft = side?.edge == liquid.GlassVerticalBarEdge.leading;
     final backLabel = MaterialLocalizations.of(context).backButtonTooltip;
-    final back = Tooltip(
+    final back = AppTooltip(
       message: backLabel,
       excludeFromSemantics: true,
       child: GlassToolbarIconButton(

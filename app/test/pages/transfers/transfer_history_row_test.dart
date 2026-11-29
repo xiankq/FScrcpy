@@ -48,8 +48,10 @@ void main() {
       ),
     );
     await tester.tap(find.bySemanticsLabel('传输操作'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    // 菜单由库逐帧液态展开，按帧推进。
+    for (var frame = 0; frame < 30; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
     await tester.tap(find.text('停止并移除…'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

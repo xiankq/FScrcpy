@@ -369,7 +369,14 @@ class _ControlPageState extends ConsumerState<ControlPage>
             !recoveringConnection &&
             displaySettings.values.wakeOnConnect != false) {
           // 准备新窗口时消耗唤醒意图，通用重试不重放缺少回执的请求。
-          await (newWindowWake ??= requestWake());
+          // 点亮失败不阻止打开画面，只在画面上提示原因。
+          await (newWindowWake ??= requestWake().catchError((Object failure) {
+            if (mounted) {
+              notices.show(
+                remoteFailure(failure, fallback: '暂时无法确认屏幕是否已点亮。请先查看手机。'),
+              );
+            }
+          }, test: (failure) => failure is RequestFailure));
         }
         return VideoSessionPlan(
           deviceId: widget.device.id,

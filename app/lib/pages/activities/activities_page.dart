@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -133,14 +134,14 @@ class ActivitiesPage extends HookConsumerWidget {
                         icon: LucideIcons.activity,
                         color: FunctionTone.connection,
                         title: activity.name,
-                        trailing: Tooltip(
+                        trailing: AppTooltip(
                           message: statusText(activity.status),
                           child: AppButton(
                             size: AppButtonSize.section,
                             onPressed: () async {
                               if (await confirm(
                                     context,
-                                    '停止“${activity.name}”？',
+                                    '停止「${activity.name}」？',
                                     activity.stopImpact,
                                     action: '停止活动',
                                   ) &&

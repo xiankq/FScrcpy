@@ -42,7 +42,9 @@ Future<void> startDeviceConnection(
   final connections = ref.read(deviceConnectionsProvider);
   if (device.transport == DeviceTransport.usb) {
     await UsbGuideRoute(deviceId: device.id).push<void>(context);
-  } else if (device.status == .unauthorized) {
+  } else if (device.status == .unauthorized &&
+      (device.transport == .tls || device.transport == .wireless)) {
+    // 无线调试的配对证书失效，只能重新配对；普通 TCP 重连会让手机重新弹出授权。
     await AddDeviceRoute(deviceId: device.id).push<void>(context);
   } else {
     try {

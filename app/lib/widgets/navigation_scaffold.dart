@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:foldable/foldable.dart';
 import 'package:go_router/go_router.dart';
@@ -12,15 +13,14 @@ import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_press_feedback.dart';
 import 'package:scrcpy_connect/widgets/adaptive_window.dart';
 import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
 
 /// 底部导航底边距取 21 与底部安全区中的较大值（designs/design.md「底部导航」）。
 const _dockBottomMargin = 21.0;
 
-/// 窄窗根页的底部导航（Ardot 底部导航 37:741）：glass-pill 胶囊高 62、三项各 86、
-/// 选中项为 `dock-platter` 托盘。iPhone Duo 竖栏时由库改为竖向胶囊（Ardot 41:1326）。
+/// 窄窗根页的底部导航（Ardot 底部导航 37:741）：库的 `GlassTabBar.bottom`，材质、选中镜片
+/// 与按压放大镜都用库的默认值；胶囊高 62、三项各 86。iPhone Duo 竖栏时由库改为竖向胶囊（Ardot 41:1326）。
 class NavigationScaffold extends HookConsumerWidget {
   const NavigationScaffold({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
@@ -66,14 +66,6 @@ class NavigationScaffold extends HookConsumerWidget {
           for (final destination in destinations)
             liquid.GlassTab(icon: Icon(destination.$1), label: destination.$2),
         ],
-        // 按住时托盘化为放大镜：各边外扩 8，内容放大 1.16 倍。
-        indicatorExpansion: liquidMotion
-            ? const EdgeInsets.all(DesignTokens.spacingSm)
-            : EdgeInsets.zero,
-        indicatorPinchStrength: liquidMotion ? 0.4 : 0,
-        magnification: liquidMotion
-            ? DesignTokens.componentGlassInteractionScale
-            : 1,
         selectedIndex: tab,
         onTabSelected: selectTab,
         horizontalPadding: 0,
@@ -90,22 +82,11 @@ class NavigationScaffold extends HookConsumerWidget {
         selectedLabelStyle: type.tabLabel.copyWith(
           fontWeight: type.captionEmphasis.fontWeight,
         ),
-        selectedIconColor: colors.onPrimaryContainer,
-        selectedLabelColor: colors.onPrimaryContainer,
-        unselectedIconColor: colors.textSecondary,
-        unselectedLabelColor: colors.textSecondary,
-        indicatorColor: colors.dockPlatter,
-        settings: GlassMaterial.settings(context, variant: GlassVariant.pill),
+        selectedIconColor: colors.primary,
+        selectedLabelColor: colors.primary,
+        unselectedIconColor: colors.text,
+        unselectedLabelColor: colors.text,
         quality: GlassMaterial.quality(context),
-        indicatorSettings: GlassMaterial.navigationIndicatorSettings(context),
-        pressScale: liquidMotion
-            ? GlassPressMetrics.scaleFor(
-                Size(DesignTokens.componentNavigationDockWidth, barHeight),
-              )
-            : 1,
-        interactionGlowColor: DesignTokens.colorGlassRim.withValues(
-          alpha: DesignTokens.componentGlassInteractionGlowIntensity,
-        ),
         interactionBehavior: liquidMotion
             ? liquid.GlassInteractionBehavior.full
             : opaque
@@ -114,18 +95,13 @@ class NavigationScaffold extends HookConsumerWidget {
       ),
     );
     if (verticalBar == null) {
-      // 库的横向胶囊即控件边界：在同一形状上叠加阴影与上下高光。
+      // 实体回退时补投影；包装层始终存在，切换透明度不重建导航。
       dock = DecoratedBox(
         decoration: ShapeDecoration(
           shape: const StadiumBorder(),
-          shadows: glassShadows(context, GlassVariant.pill, opaque: opaque),
+          shadows: opaque ? glassShadows(context) : const [],
         ),
-        child: GlassRim(
-          variant: GlassVariant.pill,
-          shape: const StadiumBorder(),
-          visible: !opaque,
-          child: dock,
-        ),
+        child: dock,
       );
     }
     final navigationBar = _duoEdgeAttachedBar(
@@ -562,7 +538,7 @@ class _NavigationDestination extends StatelessWidget {
     final shape = RoundedSuperellipseBorder(
       borderRadius: BorderRadius.all(Radius.circular(radius)),
     );
-    return Tooltip(
+    return AppTooltip(
       message: label,
       excludeFromSemantics: true,
       child: Semantics(

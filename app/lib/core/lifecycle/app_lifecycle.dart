@@ -48,9 +48,13 @@ final class AppLifecycle {
 
   Future<void> setVisible(bool visible) async {
     if (_disposed) return;
-    _connections.reconnections.setVisible(visible);
+    _connections.reconnections.setVisible(_reconnectWhileHidden || visible);
     if (!Platform.isAndroid) await _media.setVisible(visible);
   }
+
+  /// 桌面关闭主窗口后进程留在托盘或菜单栏继续运行，窗口不可见不影响自动重连。
+  static final _reconnectWhileHidden =
+      Platform.isMacOS || Platform.isWindows || Platform.isLinux;
 
   bool get _disposed => _lifetime.ended;
   bool get isDisposed => _disposed;
@@ -64,20 +68,16 @@ final class AppLifecycle {
     if (_readVisible case final readVisible?) {
       final visible = await readVisible();
       await _media.setVisible(visible);
-      _connections.reconnections.setVisible(visible);
+      _connections.reconnections.setVisible(_reconnectWhileHidden || visible);
       await _files.attachSharing();
     }
     // isolate 重启会丢失播放器及一次性媒体流；回收孤立捕获，不能接管未经核验的播放。
     await _media.retireUnownedAudio();
     final settings = await _preferences.read();
-    final backgroundStatus = await _background.apply(
-      settings.backgroundKeepAlive,
-      automatic: true,
-    );
-    // 恢复快照安排连接前先应用宿主的显式或系统停止状态，之后仍允许手动连接。
-    if (backgroundStatus?.stopped == true) {
-      _connections.reconnections.stopAutomaticConnections();
-    }
+    // 宿主的「已停止」只约束后台服务的自动启动，并会一直保留到用户在设置里重新开启。
+    // 不能据此停止自动重连：设备记录仍保留连接意图，列表会一直停在「等待重连」。
+    // 通知里的停止在发生时已由 connections.stopped 写进设备记录。
+    await _background.apply(settings.backgroundKeepAlive, automatic: true);
     // 由已挂载的应用视图报告可见性，首次报告前不安排自动重连。
     _connections.reconnections.setVisible(false);
     // 可信快照先建立屏幕偏好和旧连接身份，再允许第一次自动重连。

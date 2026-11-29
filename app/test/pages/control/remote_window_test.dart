@@ -412,10 +412,88 @@ void main() {
     await closing;
     expect(disposed, isTrue);
   });
+  // 防回归：熄屏曾要求关闭时可以发送输入，暂停或在后台的最后一个画面关闭后手机不熄屏。
+  test('关闭最后一个暂停的画面时，先向该会话发送休眠键再停止会话', () async {
+    final control = _RecordingControl();
+    final fixture = _Window(lockOnClose: true, control: control);
+    control.stops = () => fixture.videos.stops.length;
+    fixture.videos.starting = Future.value(_view(status: .paused));
+    await fixture.open();
+    fixture.videos.listed = [_view(status: .paused)];
+
+    final result = await fixture.window.close(() async {});
+
+    expect(result.lockFailure, isNull);
+    expect(control.sent, [
+      (223, ControlKeyAction.down, 0),
+      (223, ControlKeyAction.up, 0),
+    ]);
+    expect(fixture.videos.stops, [('session', false)]);
+  });
+
+  // 防回归：Android 每个系统窗口各有一个引擎，只看本引擎页面会把还开着手机屏幕时的关闭当成最后一个。
+  test('同一设备在其他窗口仍有画面时，关闭本画面不熄屏', () async {
+    final control = _RecordingControl();
+    final fixture = _Window(lockOnClose: true, control: control);
+    fixture.videos.starting = Future.value(_view());
+    await fixture.open();
+    final phone = _view(sessionId: 'phone', status: .paused);
+    fixture.videos.listed = [
+      _view(),
+      phone.copyWith(session: phone.session.copyWith(packageName: null)),
+    ];
+
+    final result = await fixture.window.close(() async {});
+
+    expect(result.lockFailure, isNull);
+    expect(control.sent, isEmpty);
+    expect(fixture.videos.stops, [('session', false)]);
+  });
+
+  // 防回归：桌面窗口被系统销毁时页面会在关闭途中卸载，熄屏曾因页面已卸载被跳过。
+  test('关闭途中页面卸载，仍先发送休眠键再停止会话', () async {
+    final control = _RecordingControl();
+    final fixture = _Window(lockOnClose: true, control: control);
+    control.stops = () => fixture.videos.stops.length;
+    fixture.videos.starting = Future.value(_view());
+    await fixture.open();
+    fixture.videos.listed = [_view()];
+    final releasing = Completer<void>();
+
+    final closing = fixture.window.close(() => releasing.future);
+    fixture.alive = false;
+    final disposed = fixture.window.dispose(() async {});
+    releasing.complete();
+    final result = await closing;
+    await disposed;
+
+    expect(result.lockFailure, isNull);
+    expect(control.sent, [
+      (223, ControlKeyAction.down, 0),
+      (223, ControlKeyAction.up, 0),
+    ]);
+    expect(fixture.videos.stops, [('session', false)]);
+  });
+}
+
+class _RecordingControl implements RemoteControl {
+  final sent = <(int, ControlKeyAction, int)>[];
+  int Function() stops = () => 0;
+
+  @override
+  Future<ControlReceipt> sendControl(
+    ControlTarget target,
+    ControlAction action,
+  ) async {
+    final key = action as ControlKey;
+    // 第三项记录发送时已停止的会话数，证明休眠键在停止之前送出。
+    sent.add((key.keyCode, key.action, stops()));
+    return const ControlReceipt.emptyText();
+  }
 }
 
 class _Window {
-  _Window() {
+  _Window({bool lockOnClose = false, RemoteControl? control}) {
     views = RemoteViews(
       videos: videos,
       audio: _Audio(),
@@ -428,13 +506,13 @@ class _Window {
       current: () => true,
     );
     window = RemoteWindow(
-      control: _Control(),
+      control: control ?? _Control(),
       videos: videos,
       inspection: _Inspection(),
       apps: _Apps(),
       connectionId: () => 'connection',
-      lockOnClose: () => false,
-      current: () => true,
+      lockOnClose: () => lockOnClose,
+      current: () => alive,
       deviceId: 'device',
       views: views,
     );
@@ -444,6 +522,7 @@ class _Window {
     });
   }
   final videos = _Videos();
+  bool alive = true;
   late final RemoteViews views;
   late final RemoteWindow window;
   int preparations = 0;

@@ -8,6 +8,7 @@ import 'package:scrcpy_connect/core/devices/device_apps.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/devices/models/device_record.dart';
 import 'package:scrcpy_connect/core/devices/scrcpy_server_queries.dart';
+import 'package:scrcpy_connect/utils/request_slots.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
 
@@ -148,6 +149,37 @@ final class DeviceAppsReader implements DeviceApps {
     int? userId,
     bool allowStart = true,
     AdbCancellation? cancellation,
+  }) async {
+    final slots = _iconSlots.putIfAbsent(
+      deviceId,
+      () => RequestSlots(_iconConcurrency),
+    );
+    try {
+      return await slots.run(
+        () => _readAppIcon(
+          deviceId,
+          packageName,
+          userId: userId,
+          allowStart: allowStart,
+          cancellation: cancellation,
+        ),
+        cancellation: cancellation,
+      );
+    } finally {
+      if (slots.idle) _iconSlots.remove(deviceId);
+    }
+  }
+
+  /// 宫格一次挂出几十个图标；排队后每台设备最多 [_iconConcurrency] 个在途，
+  /// 不占满伴生协议共用的在途请求上限（超出时其余读取都会被拒为 busy）。
+  final _iconSlots = <String, RequestSlots>{};
+
+  Future<DeviceAppIcon> _readAppIcon(
+    String deviceId,
+    String packageName, {
+    int? userId,
+    required bool allowStart,
+    AdbCancellation? cancellation,
   }) => _read(
     'apps.icon',
     deviceId,
@@ -227,3 +259,5 @@ final class DeviceAppsReader implements DeviceApps {
     ),
   };
 }
+
+const _iconConcurrency = 4;

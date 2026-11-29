@@ -1,5 +1,17 @@
 enum SystemNotificationKind { notification, call }
 
+/// 申请系统提醒权限的结果。
+enum AlertPermission {
+  /// 系统允许，且对应的提醒渠道没有被关闭。
+  granted,
+
+  /// 系统没有允许，也不会再弹出申请框；用户要在系统设置里打开。
+  needsSettings,
+
+  /// 这台主控不能显示系统提醒。
+  unavailable,
+}
+
 const systemNotificationIdMin = 100000;
 const systemNotificationIdMax = 199999;
 

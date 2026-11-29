@@ -28,7 +28,9 @@ class ConnectionFailureNote extends StatelessWidget {
 
 bool connectionAuthorizationRejected(Object? failure) =>
     failure is RequestFailure &&
-    (failure.code == 'authorization_required' ||
+    // 原生 ADB 以 auth_failed 报告手机未接受本机密钥（含 TLS 证书被拒）。
+    (failure.code == 'auth_failed' ||
+        failure.code == 'authorization_required' ||
         RegExp(
           r'received fatal alert: (CertificateRequired|BadCertificate|CertificateUnknown|UnknownCA)\b',
         ).hasMatch(failure.message));
@@ -38,8 +40,8 @@ String connectionFailureMessage(
   required bool pairing,
   required bool legacyTcp,
 }) {
-  if (!pairing && !legacyTcp && connectionAuthorizationRejected(failure)) {
-    return '手机未授权本机，请重新配对。';
+  if (!pairing && connectionAuthorizationRejected(failure)) {
+    return legacyTcp ? '手机上没有允许本机调试。点「重试连接」，再在手机弹窗里点「允许」。' : '手机未授权本机，请重新配对。';
   }
   if (failure is RequestFailure && failure.code == 'timeout') {
     return pairing

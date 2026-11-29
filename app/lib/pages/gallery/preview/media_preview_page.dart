@@ -62,6 +62,8 @@ class MediaPreviewPage extends HookConsumerWidget {
         : result.hasError
         ? EmptyContent(
             icon: LucideIcons.imageOff,
+
+            scene: EmptyScene.alert,
             title: '无法预览此内容',
             message: failureMessage(
               result.error,
@@ -99,6 +101,8 @@ class MediaPreviewPage extends HookConsumerWidget {
               if (source.isEmpty) {
                 return EmptyContent(
                   icon: LucideIcons.imageOff,
+
+                  scene: EmptyScene.alert,
                   title: '无法预览此格式',
                   message: '无法预览这种内容。可以保存原文件，或在手机上查看。',
                   action: AppButton(
@@ -137,6 +141,8 @@ class MediaPreviewPage extends HookConsumerWidget {
                   },
                   errorBuilder: (_, _, _) => EmptyContent(
                     icon: LucideIcons.imageOff,
+
+                    scene: EmptyScene.alert,
                     title: '无法读取这张图片',
                     action: AppButton(
                       label: '重新预览',

@@ -3,7 +3,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:scrcpy_connect/core/notifications/models/system_notice.dart';
 import 'package:scrcpy_connect/core/platform/background_status_provider.dart';
+import 'package:scrcpy_connect/core/platform/models/background_status.dart';
 import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
@@ -64,41 +66,49 @@ class SettingsPage extends HookConsumerWidget {
     Future<void> save(PreferenceChanges changes) =>
         ref.read(preferencesProvider.notifier).update(changes);
 
-    Future<void> setAlert(
-      bool enabled, {
-      required bool isCall,
-    }) => update(() async {
-      if (enabled) {
-        var status = await alerts.refreshStatus();
-        if (!context.mounted || !current()) return;
-        final requested = status.permissionGranted != true && status.canRequest;
-        if (requested) {
-          status = await alerts.requestPermission();
-          if (!context.mounted || !current()) return;
-        }
-        final channelEnabled = isCall
-            ? status.callChannelEnabled
-            : status.notificationChannelEnabled;
-        if (status.permissionGranted != true || channelEnabled == false) {
-          if (!requested && status.canOpenSettings) {
-            if (!await alerts.openSettings() && context.mounted && current()) {
-              feedback(context, '请在系统设置中允许提醒。');
+    // 用户打开提醒开关、被带去系统设置后，回到前台时再核对一次，允许了就替用户开启。
+    final pendingAlert = useRef<SystemNotificationKind?>(null);
+
+    Future<void> setAlert(bool enabled, {required bool isCall}) =>
+        update(() async {
+          final kind = isCall
+              ? SystemNotificationKind.call
+              : SystemNotificationKind.notification;
+          if (enabled) {
+            final permission = await alerts.ensurePermission(kind);
+            if (!context.mounted || !current()) return;
+            switch (permission) {
+              case .granted:
+                break;
+              case .needsSettings:
+                if (!await confirm(
+                      context,
+                      '系统没有允许提醒',
+                      '在系统设置里允许邻接发送通知。回到邻接后会自动开启这项提醒。',
+                      action: '去设置',
+                    ) ||
+                    !context.mounted ||
+                    !current()) {
+                  return;
+                }
+                if (await alerts.openSettings()) {
+                  pendingAlert.value = kind;
+                } else if (context.mounted && current()) {
+                  feedback(context, '暂时无法打开系统通知设置。');
+                }
+                return;
+              case .unavailable:
+                final reason = alerts.status.reason;
+                feedback(context, reason.isEmpty ? '系统暂未允许提醒。' : reason);
+                return;
             }
-          } else {
-            feedback(
-              context,
-              status.reason.isEmpty ? '系统暂未允许提醒。' : status.reason,
-            );
           }
-          return;
-        }
-      }
-      await save(
-        isCall
-            ? PreferenceChanges(callAlerts: enabled)
-            : PreferenceChanges(notificationAlerts: enabled),
-      );
-    });
+          await save(
+            isCall
+                ? PreferenceChanges(callAlerts: enabled)
+                : PreferenceChanges(notificationAlerts: enabled),
+          );
+        });
 
     Future<void> setBackground(bool enabled) => update(() async {
       final result = await controller.requestBackground(
@@ -116,20 +126,38 @@ class SettingsPage extends HookConsumerWidget {
 
     useEffect(() {
       final listener = AppLifecycleListener(
-        onResume: () {
+        onResume: () async {
           ref.invalidate(backgroundStatusProvider);
-          alerts.refreshStatus();
+          final kind = pendingAlert.value;
+          pendingAlert.value = null;
+          if (kind == null) {
+            alerts.refreshStatus();
+            return;
+          }
+          final status = await alerts.refreshStatus();
+          final channel = kind == .call
+              ? status.callChannelEnabled
+              : status.notificationChannelEnabled;
+          if (status.permissionGranted == true && channel != false) {
+            await setAlert(true, isCall: kind == .call);
+          }
         },
       );
       return listener.dispose;
-    }, [alerts]);
+    }, [alerts, owner, controller]);
 
     final enabled = !busy.value && preferences.error == null;
     final status = background.value;
     final alertStatus = alerts.status;
+    // 外观分段与标题同行；大字时放不下，移到行下方。
+    final inlineAppearance =
+        MediaQuery.textScalerOf(context)
+            .scale(DesignTokens.typographyBodyFontSize) <=
+        DesignTokens.typographyBodyFontSize * 1.3;
     final appearance = ConnectSegmentedControl<Appearance>(
+      compact: inlineAppearance,
       options: const [
-        (Appearance.system, '跟随系统'),
+        (Appearance.system, '系统'),
         (Appearance.light, '浅色'),
         (Appearance.dark, '深色'),
       ],
@@ -138,18 +166,23 @@ class SettingsPage extends HookConsumerWidget {
           ? (next) => update(() => save(PreferenceChanges(appearance: next)))
           : null,
     );
-    final platformEffects = platformGlassEffects(Theme.of(context).platform);
+    // 未选择过时使用本平台的默认档位，不单独提供「跟随平台」选项。
+    final effectiveGlass = settings.glassEffects == GlassEffects.automatic
+        ? platformGlassEffects(Theme.of(context).platform)
+        : settings.glassEffects;
     Future<void> chooseGlassEffects() async {
       final selected = await showChoicePicker<GlassEffects>(
         context: context,
         title: '液态玻璃',
-        options: GlassEffects.values,
-        label: (mode) => mode == GlassEffects.automatic
-            ? '跟随平台（${_glassEffectsLabel(platformEffects)}）'
-            : _glassEffectsLabel(mode),
-        isSelected: (mode) => settings.glassEffects == mode,
+        options: const [
+          GlassEffects.premium,
+          GlassEffects.standard,
+          GlassEffects.off,
+        ],
+        label: _glassEffectsLabel,
+        isSelected: (mode) => effectiveGlass == mode,
       );
-      if (selected == null || selected == settings.glassEffects || !current()) {
+      if (selected == null || selected == effectiveGlass || !current()) {
         return;
       }
       await update(() => save(PreferenceChanges(glassEffects: selected)));
@@ -171,38 +204,53 @@ class SettingsPage extends HookConsumerWidget {
           const SectionTitle('使用偏好', first: true),
           SettingsGroup(
             children: [
-              // 外观：行下方放分段控件，起点与标题对齐（Ardot S1 设置 2:1975）。
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SettingsRow(
-                    icon: LucideIcons.sun,
-                    color: FunctionTone.display,
-                    title: '外观',
-                  ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      tileRowSeparatorIndent,
-                      0,
-                      DesignTokens.componentListRowPadding,
-                      DesignTokens.spacingMd,
-                    ),
+              if (inlineAppearance)
+                SettingsRow(
+                  icon: LucideIcons.sun,
+                  color: FunctionTone.display,
+                  title: '外观',
+                  trailing: SizedBox(
+                    width: _appearanceSegmentsWidth,
                     child: appearance,
                   ),
-                ],
-              ),
+                )
+              else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SettingsRow(
+                      icon: LucideIcons.sun,
+                      color: FunctionTone.display,
+                      title: '外观',
+                    ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        tileRowSeparatorIndent,
+                        0,
+                        DesignTokens.componentListRowPadding,
+                        DesignTokens.spacingMd,
+                      ),
+                      child: appearance,
+                    ),
+                  ],
+                ),
               SettingsRow(
                 icon: LucideIcons.droplet,
                 color: FunctionTone.display,
                 title: '液态玻璃',
-                value: _glassEffectsLabel(settings.glassEffects),
+                value: _glassEffectsLabel(effectiveGlass),
                 onTap: enabled ? chooseGlassEffects : null,
               ),
               SettingsRow(
                 icon: LucideIcons.coffee,
                 title: '后台保持',
-                enabled: status?.supported != false,
-                value: status?.supported == false ? '不支持' : null,
+                enabled: status?.supported != false || _runsInTray(status),
+                // 桌面没有开关：关闭主窗口后进程留在托盘或菜单栏，一直保持。
+                value: status?.supported == false
+                    ? _runsInTray(status)
+                          ? '始终保持'
+                          : '不支持'
+                    : null,
                 trailing: status?.supported == false
                     ? null
                     : ConnectSwitch(
@@ -289,8 +337,13 @@ class SettingsPage extends HookConsumerWidget {
 }
 
 String _glassEffectsLabel(GlassEffects mode) => switch (mode) {
-  GlassEffects.automatic => '跟随平台',
-  GlassEffects.premium => '极致',
+  GlassEffects.automatic || GlassEffects.premium => '极致',
   GlassEffects.standard => '标准',
   GlassEffects.off => '关闭',
 };
+
+/// 行尾外观分段宽度：三个两字标签的紧凑分段。
+const _appearanceSegmentsWidth = 156.0;
+
+bool _runsInTray(BackgroundStatus? status) =>
+    const {'macos', 'windows', 'linux'}.contains(status?.platform);

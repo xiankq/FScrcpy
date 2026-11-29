@@ -257,10 +257,24 @@ final class NativeAdbClient implements AdbClient, AdbConnectionClaims {
     Future<AdbDevice> Function(String? id) open,
     AdbCancellation? cancellation, {
     NativeAdbConnectionAttempt? attempt,
+    void Function()? onAuthorizationRequested,
   }) => _trackAdmission(() {
     AdbDevice? allocated;
     final opening = _withHandshake(
       (id, stop) {
+        final prompts = api;
+        if (onAuthorizationRequested != null &&
+            id != null &&
+            prompts is NativeAdbAuthorizationPromptApi) {
+          // 只是进度提示：读取失败不影响握手结果，握手的成功、失败和清理仍由下方返回。
+          unawaited(
+            (prompts as NativeAdbAuthorizationPromptApi)
+                .waitHandshakeAuthorization(id)
+                .then<void>((shown) {
+                  if (shown && !stop.isCancelled) onAuthorizationRequested();
+                }, onError: (Object _, StackTrace _) {}),
+          );
+        }
         return _ownConnection(
           open(id).then((device) {
             allocated = device;
@@ -365,6 +379,7 @@ final class NativeAdbClient implements AdbClient, AdbConnectionClaims {
     Duration timeout = const Duration(seconds: 15),
     AdbConnectOptions? directOptions,
     AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
   }) {
     _check();
     final options = directOptions ?? const AdbConnectOptions();
@@ -381,6 +396,7 @@ final class NativeAdbClient implements AdbClient, AdbConnectionClaims {
         handshakeId: id,
       ),
       cancellation,
+      onAuthorizationRequested: onAuthorizationRequested,
     );
   }
 
@@ -413,6 +429,7 @@ final class NativeAdbClient implements AdbClient, AdbConnectionClaims {
   /// 同步取得本次 USB 握手的关闭权，先保留此句柄再等待 result。
   /// 失败后须重试同一 attempt.close，不能关闭共享客户端代替本次清理。
   /// [fd] 仍由平台所有；原始 UsbDeviceConnection 不能在本次回收确认前释放。
+  /// [onAuthorizationRequested] 在主控公钥已提交、手机正在显示授权弹窗时调用一次。
   NativeAdbConnectionAttempt beginUsbFdConnection(
     int fd,
     String serial, {
@@ -420,6 +437,7 @@ final class NativeAdbClient implements AdbClient, AdbConnectionClaims {
     Duration timeout = const Duration(seconds: 15),
     AdbConnectOptions options = const AdbConnectOptions(),
     AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
   }) {
     _check();
     options.validate();
@@ -442,6 +460,7 @@ final class NativeAdbClient implements AdbClient, AdbConnectionClaims {
         ),
         attempt._stop,
         attempt: attempt,
+        onAuthorizationRequested: onAuthorizationRequested,
       ),
       cancellation,
     );

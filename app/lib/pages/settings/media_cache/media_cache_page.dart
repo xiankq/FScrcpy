@@ -91,6 +91,8 @@ class MediaCachePage extends HookConsumerWidget {
         error: (error, _) => PageChromeBody(
           child: EmptyContent(
             icon: LucideIcons.circleAlert,
+
+            scene: EmptyScene.alert,
             title: '暂时无法读取媒体暂存',
             message: failureMessage(error, fallback: '无法读取媒体暂存。请重试。'),
             action: AppButton(

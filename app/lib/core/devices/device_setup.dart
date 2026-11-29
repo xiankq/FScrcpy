@@ -24,6 +24,8 @@ abstract interface class DeviceSetup {
     String? attemptId,
     SetupIdentity? identity,
   });
+
+  /// [onAuthorizationRequested] 在主控公钥已提交、手机正在显示 USB 调试授权提示时调用。
   Future<UsbSetupResult> connectUsb({
     String? deviceId,
     String? attemptId,
@@ -31,6 +33,7 @@ abstract interface class DeviceSetup {
     String? usbDeviceId,
     bool connect = false,
     SetupIdentity? identity,
+    void Function()? onAuthorizationRequested,
   });
   Future<WirelessReceipt> enableWireless(
     String deviceId,

@@ -20,6 +20,12 @@ class BackgroundPolicy {
     if (isDisposed()) throw const RequestFailure('disposed', '后台策略已关闭。');
   }
 
+  /// 宿主主动报告的服务状态（系统结束、从通知停止、服务已启动），与请求回执走同一个事件。
+  void hostChanged(BackgroundStatus status) {
+    if (isDisposed()) return;
+    onEvent(BackgroundChanged(status));
+  }
+
   Future<BackgroundStatus?> apply(
     bool enabled, {
     required bool automatic,

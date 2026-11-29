@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
 import 'package:scrcpy_connect/pages/devices/diagnostics/widgets/device_function_checks.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
@@ -14,6 +15,7 @@ import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
 import 'package:scrcpy_connect/widgets/list_row.dart';
 import 'package:scrcpy_connect/widgets/connection_content.dart';
+import 'package:scrcpy_connect/widgets/dialogs.dart';
 import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/page_chrome.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
@@ -31,6 +33,19 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
       revision: revision.value,
     );
     final query = ref.watch(provider);
+    final systemSettings = ref.watch(systemSettingsProvider);
+    // 从这里打开本地网络设置后，回到前台时自动重新检查一次。
+    final returningFromSettings = useRef(false);
+    useEffect(() {
+      final listener = AppLifecycleListener(
+        onResume: () {
+          if (!returningFromSettings.value) return;
+          returningFromSettings.value = false;
+          revision.value++;
+        },
+      );
+      return listener.dispose;
+    }, const []);
     // 连接诊断（Ardot H16 2:704）：连接检查、处理入口与功能检查分组，底部通栏「重新检查」。
     return PageFrame(
       title: '连接诊断',
@@ -39,6 +54,7 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
               role: AppButtonRole.primary,
               expand: true,
               onPressed: () => revision.value++,
+              icon: AppIcons.refresh,
               label: '重新检查',
             )
           : null,
@@ -56,6 +72,8 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
                 current.status == DeviceConnectionStatus.unauthorized;
             final usb = current.transport == DeviceTransport.usb;
             final reachable = data.tcpReachable;
+            final networkDenied =
+                !usb && data.networkError == 'permission_denied';
             final identity = data.identityPresent;
             final checks = <({String name, bool ok, String message})>[
               (
@@ -85,13 +103,17 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
                 )
               else
                 (
-                  name: reachable == true
+                  name: networkDenied
+                      ? '本机没有允许访问局域网'
+                      : reachable == true
                       ? '网络地址可达'
                       : reachable == false
                       ? '无法访问设备地址'
                       : '网络路径尚未检查',
                   ok: reachable == true,
-                  message: reachable == true
+                  message: networkDenied
+                      ? '在系统设置里允许邻接访问本地网络，再重新检查。'
+                      : reachable == true
                       ? '地址可达，仍需确认授权与连接。'
                       : reachable == false
                       ? '请确认两台设备连着同一 Wi-Fi，再核对手机上的地址和端口。'
@@ -139,6 +161,22 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
               const SizedBox(height: DesignTokens.componentListSectionGap),
               SettingsGroup(
                 children: [
+                  if (networkDenied && systemSettings.canOpen(.localNetwork))
+                    ActionRow(
+                      icon: LucideIcons.wifi,
+                      color: FunctionTone.connection,
+                      title: '打开本地网络设置',
+                      onTap: () async {
+                        if (await systemSettings.open(.localNetwork)) {
+                          returningFromSettings.value = true;
+                        } else if (context.mounted) {
+                          feedback(
+                            context,
+                            '无法打开系统设置。请在系统设置的隐私与安全性里允许邻接访问本地网络。',
+                          );
+                        }
+                      },
+                    ),
                   ActionRow(
                     icon: AppIcons.viewOptions,
                     color: FunctionTone.connection,

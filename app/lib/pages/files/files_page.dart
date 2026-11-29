@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:scrcpy_connect/widgets/content_arrival.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -66,7 +68,7 @@ class FilesPage extends HookConsumerWidget {
     final path = useState(initialPath);
     final selected = useState<Map<String, FileCatalogEntry>>({});
     final selecting = useState(false);
-    final selectionMenu = useMemoized(MenuController.new);
+    final selectionMenu = useMemoized(liquid.GlassMenuController.new);
     final sourceId = device.id;
     final directorySource = ref.watch(fileDirectoriesProvider);
     final ancestors = useMemoized(() => <String>[], [
@@ -335,7 +337,7 @@ class FilesPage extends HookConsumerWidget {
                 ? '文件'
                 : p.posix.basename(path.value),
             leading: selecting.value
-                ? Tooltip(
+                ? AppTooltip(
                     message: '退出选择',
                     child: GlassToolbarIconButton(
                       semanticLabel: '退出选择',
@@ -531,6 +533,8 @@ class FilesPage extends HookConsumerWidget {
                 ? PageChromeBody(
                     child: EmptyContent(
                       icon: LucideIcons.folderX,
+
+                      scene: EmptyScene.alert,
                       title: '无法读取这个目录',
                       message: failureMessage(
                         query.error,

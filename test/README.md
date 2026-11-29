@@ -41,7 +41,7 @@
 
 ## 怎么跑
 
-在仓库根目录运行。提交前跑 `./scripts/check.sh`，它会跑下表除最后一行外的全部命令，另外做生成一致性和格式检查。
+在仓库根目录运行。提交前跑 `./scripts/check.sh`，它会跑下表除最后两行外的全部命令，另外做生成一致性和格式检查。
 
 | 改了什么 | 命令 |
 | --- | --- |
@@ -52,6 +52,7 @@
 | 媒体库 Apple 构建脚本 | `python3 -m unittest discover -s packages/media_codec/test -p '*_test.py'` |
 | 发布脚本 | `python3 -m unittest discover -s test -p 'release_publish_test.py'` |
 | Rust | `cargo test --workspace`。身份测试用官方 ADB/OpenSSL 固定向量，核对公钥编码、PEM 往返和授权签名 |
+| Android 宿主（Kotlin） | `cd app/android && ./gradlew :app:testDebugUnitTest`，需要 Android 构建环境，`check.sh` 不跑 |
 | 手机端文件助手 | `cargo test --manifest-path rust/adb/device_fs_helper/Cargo.toml`，只能在 Linux 编译，`check.sh` 不跑 |
 
 macOS 的临时目录经过 `/var` 链接。单独跑涉及临时目录的测试前，先执行 `export TMPDIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)"`，和 `check.sh` 保持一致。

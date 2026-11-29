@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:scrcpy_connect/core/devices/connection_validation.dart';
@@ -101,6 +102,7 @@ class WirelessSetupPage extends HookConsumerWidget {
             onPressed: state.busy || state.loading || state.addresses.isEmpty
                 ? null
                 : submit,
+            icon: LucideIcons.arrowLeftRight,
             label: state.busy ? '正在切换…' : '切换并连接',
           ),
           if (state.busy && state.canCancel)
@@ -162,7 +164,6 @@ class WirelessSetupPage extends HookConsumerWidget {
                                   options: options.keys,
                                   label: (option) => options[option]!,
                                   isSelected: (option) => option == choice,
-                                  anchorPoint: anchor,
                                 );
                                 if (next != null && current()) {
                                   selected.value = next;

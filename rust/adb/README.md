@@ -32,6 +32,7 @@ assert_eq!(output.stdout, b"hello");
 
 ## 协议细节
 
+- 签名被拒且 `request_authorization` 为 true 时提交公钥，同时发出 `authorization_prompt`。手机点「拒绝」不回包；提交公钥后到期返回 `Error::AuthorizationRequired`，不是 `Timeout`。每次新的 `connect_*` 都从 CNXN 重新开始并再次提交公钥。
 - 收到的数据在被消费后才确认（ACK）。
 - 写入通过有界队列保持流内顺序。优先级不能越过已发出的帧或 ACK 额度。
 - `burst_mode` 默认关闭，只有双方都支持延迟 ACK 时才能开。

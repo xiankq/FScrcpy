@@ -29,6 +29,7 @@ class MetadataImportPreview extends HookWidget {
         expand: true,
         onPressed: () =>
             Navigator.pop(context, duplicate ? null : importGlobal.value),
+        icon: AppIcons.download,
         label: duplicate ? '完成' : '导入 ${preview.newRecords} 条记录',
       ),
       child: GroupedListView(
@@ -106,6 +107,10 @@ String _preferenceValue(Object? input, {required String key}) =>
       'premium' when key == 'glassEffects' => '极致',
       'standard' when key == 'glassEffects' => '标准',
       'off' when key == 'glassEffects' => '关闭',
+      // 与「画面与控制」一致：0 表示不限制，即「原画」。
+      0 when key == 'maxSize' || key == 'maxFps' => '原画',
+      final int size when key == 'maxSize' => '${size}P',
+      final int fps when key == 'maxFps' => '$fps FPS',
       true => '开启',
       false => '关闭',
       null => '自动',

@@ -221,6 +221,10 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "usb.authorize" -> authorizeUsb(call, result)
                 "background.status" -> result.success(backgroundStatus())
+                "settings.open" -> {
+                    val page = call.argument<String>("page") ?: throw IllegalArgumentException("Missing settings page")
+                    result.success(mapOf("opened" to SystemSettingsPages.open(this, page)))
+                }
                 "background.request" -> {
                     val enabled = call.argument<Boolean>("enabled") ?: true
                     if (enabled) {

@@ -155,6 +155,7 @@ class DocumentExportPage extends HookConsumerWidget {
           role: AppButtonRole.secondaryOnPage,
           expand: true,
           onPressed: operation.cancelling ? null : actions.cancel,
+          icon: LucideIcons.x,
           label: operation.cancelling ? '正在取消…' : '取消本次保存',
         ),
         if ((operation.operationId ?? operation.recordOperationId)
@@ -265,6 +266,7 @@ class DocumentExportPage extends HookConsumerWidget {
                     reviewedOperation.value = null;
                     actions.export(name, reviewed: reviewed);
                   },
+            icon: LucideIcons.save,
             label: result == null ? '选择系统位置并保存' : '重新选择系统位置',
           )
         : transferId == null
@@ -274,6 +276,7 @@ class DocumentExportPage extends HookConsumerWidget {
             expand: true,
             onPressed: () =>
                 TransferDetailsRoute(taskId: transferId!).push<void>(context),
+            icon: LucideIcons.arrowLeft,
             label: '返回传输',
           );
     return PageFrame(

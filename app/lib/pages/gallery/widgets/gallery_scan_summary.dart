@@ -84,6 +84,7 @@ class GalleryScanSummary extends StatelessWidget {
         ),
       if (scan.hasUpdate)
         AppButton(
+          icon: AppIcons.refresh,
           label: '更新照片',
           role: AppButtonRole.primary,
           size: AppButtonSize.section,
@@ -92,6 +93,7 @@ class GalleryScanSummary extends StatelessWidget {
         ),
       if (reading && scan.scanning)
         AppButton(
+          icon: LucideIcons.circleStop,
           label: scan.stopping ? '正在停止检查' : '停止检查',
           role: AppButtonRole.secondaryOnPage,
           size: AppButtonSize.section,
@@ -101,6 +103,7 @@ class GalleryScanSummary extends StatelessWidget {
       if (scan.error != null) ...[
         StateNote(scan.error!, icon: LucideIcons.circleAlert),
         AppButton(
+          icon: AppIcons.refresh,
           label: '刷新结果',
           role: AppButtonRole.secondaryOnPage,
           size: AppButtonSize.section,

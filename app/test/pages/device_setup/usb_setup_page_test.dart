@@ -49,6 +49,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('手机弹出授权提示后卡片提示点允许，重新检查可立即重发', (tester) async {
+    final setup = _Setup();
+    final management = _Management();
+    final container = ProviderContainer(
+      overrides: [
+        deviceSetupProvider.overrideWithValue(setup),
+        deviceManagementProvider.overrideWithValue(management),
+        deviceListProvider.overrideWith(FixedDeviceList.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(_page(container));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('检查连接'));
+    await tester.pump();
+    setup.attempts.single.prompt!();
+    await tester.pump();
+    expect(find.text('请在手机上点「允许」'), findsOneWidget);
+    await tester.tap(find.text('重新检查'));
+    await tester.pump();
+    expect(management.cancelled, [setup.attempts.first.id]);
+    setup.attempts.first.result.completeError(StateError('cancelled'));
+    await tester.pump();
+    expect(setup.attempts, hasLength(2));
+    setup.attempts.last.result.complete(
+      const UsbSetupResult.selectionRequired([]),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('替换能力后由原能力取消尝试，旧回执不写入新的页面流程', (tester) async {
     final previous = _Setup();
     final previousManagement = _Management();
@@ -108,7 +139,10 @@ Widget _page(ProviderContainer container) => UncontrolledProviderScope(
 );
 
 class _Setup implements DeviceSetup {
-  final attempts = <({String id, Completer<UsbSetupResult> result})>[];
+  final attempts =
+      <
+        ({String id, void Function()? prompt, Completer<UsbSetupResult> result})
+      >[];
   @override
   Future<UsbSetupResult> connectUsb({
     String? deviceId,
@@ -117,9 +151,14 @@ class _Setup implements DeviceSetup {
     String? usbDeviceId,
     bool connect = false,
     SetupIdentity? identity,
+    void Function()? onAuthorizationRequested,
   }) {
     final result = Completer<UsbSetupResult>();
-    attempts.add((id: attemptId!, result: result));
+    attempts.add((
+      id: attemptId!,
+      prompt: onAuthorizationRequested,
+      result: result,
+    ));
     return result.future;
   }
 

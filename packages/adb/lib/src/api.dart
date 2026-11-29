@@ -149,6 +149,8 @@ abstract interface class AdbClient {
   Future<List<AdbDevice>> devices();
 
   /// [directOptions] 仅适用于直连传输；官方服务器拒绝显式传入此参数，不能冒充已应用。
+  /// [onAuthorizationRequested] 在主控公钥已提交、被控设备正在显示授权弹窗时调用一次；
+  /// 不能观察握手进度的实现（官方服务器）从不调用。
   Future<AdbDevice> connect(
     String address, {
     bool requireTls = false,
@@ -156,6 +158,7 @@ abstract interface class AdbClient {
     Duration timeout = const Duration(seconds: 15),
     AdbConnectOptions? directOptions,
     AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
   });
   Future<void> disconnect(AdbDevice device);
 
@@ -262,6 +265,12 @@ abstract interface class NativeAdbHandshakeApi {
 
   /// 撤销未开始的准入，或等待在途握手退出；失败保留同句柄重试权。
   Future<void> closeHandshake(String handshakeId);
+}
+
+/// 握手进度提示：主控公钥已提交、被控设备正在显示授权弹窗。
+abstract interface class NativeAdbAuthorizationPromptApi {
+  /// 公钥已提交时返回 true；握手先结束或句柄已关闭时返回 false。只用于提示，不代表授权结果。
+  Future<bool> waitHandshakeAuthorization(String handshakeId);
 }
 
 /// 调用方提供的技术准入域事实；策略、设备记录和密钥路径仍由调用方保存。

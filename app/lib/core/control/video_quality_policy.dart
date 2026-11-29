@@ -3,6 +3,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 
 /// 原生执行器收到具体媒体参数前先解析产品选项；原生探测与会话准入仍保留独立核验。
+/// `maxSize` 与 `maxFps` 为 0 表示「原画」：不限制长边或帧率，按 scrcpy 的约定原样传给服务端。
 class VideoQualityPolicy {
   static void validateSettings(PreferenceChanges changes) {
     void validate(VideoQualityPreferences values) {
@@ -55,7 +56,7 @@ class VideoQualityPolicy {
     );
     if ((quality.maxSize != 0 && quality.maxSize < 320) ||
         quality.maxSize > 4096 ||
-        quality.maxFps < 1 ||
+        quality.maxFps < 0 ||
         quality.maxFps > 120 ||
         quality.bitRate < 500000 ||
         quality.bitRate > 50000000) {

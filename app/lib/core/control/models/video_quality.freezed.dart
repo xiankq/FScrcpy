@@ -1416,7 +1416,7 @@ $VideoDecoderCapabilityCopyWith<$Res> get decoder {
 /// @nodoc
 mixin _$VideoQualityOptions {
 
- VideoQuality get current; List<VideoCodecOption> get codecs; List<SessionActivity> get activeSessions; List<VideoQualityPreset> get presets; List<int> get maxSizes; List<int> get frameRates; List<int> get bitRates;
+ VideoQuality get current; List<VideoCodecOption> get codecs; List<SessionActivity> get activeSessions;
 /// Create a copy of VideoQualityOptions
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1428,20 +1428,20 @@ $VideoQualityOptionsCopyWith<VideoQualityOptions> get copyWith => _$VideoQuality
 @override
 bool operator ==(Object other) {
   final _this = this as VideoQualityOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoQualityOptions&&(identical(other.current, _this.current) || other.current == _this.current)&&const DeepCollectionEquality().equals(other.codecs, _this.codecs)&&const DeepCollectionEquality().equals(other.activeSessions, _this.activeSessions)&&const DeepCollectionEquality().equals(other.presets, _this.presets)&&const DeepCollectionEquality().equals(other.maxSizes, _this.maxSizes)&&const DeepCollectionEquality().equals(other.frameRates, _this.frameRates)&&const DeepCollectionEquality().equals(other.bitRates, _this.bitRates));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoQualityOptions&&(identical(other.current, _this.current) || other.current == _this.current)&&const DeepCollectionEquality().equals(other.codecs, _this.codecs)&&const DeepCollectionEquality().equals(other.activeSessions, _this.activeSessions));
 }
 
 
 @override
 int get hashCode {
   final _this = this as VideoQualityOptions;
-  return Object.hash(runtimeType,_this.current,const DeepCollectionEquality().hash(_this.codecs),const DeepCollectionEquality().hash(_this.activeSessions),const DeepCollectionEquality().hash(_this.presets),const DeepCollectionEquality().hash(_this.maxSizes),const DeepCollectionEquality().hash(_this.frameRates),const DeepCollectionEquality().hash(_this.bitRates));
+  return Object.hash(runtimeType,_this.current,const DeepCollectionEquality().hash(_this.codecs),const DeepCollectionEquality().hash(_this.activeSessions));
 }
 
 @override
 String toString() {
   final _this = this as VideoQualityOptions;
-  return 'VideoQualityOptions(current: ${_this.current}, codecs: ${_this.codecs}, activeSessions: ${_this.activeSessions}, presets: ${_this.presets}, maxSizes: ${_this.maxSizes}, frameRates: ${_this.frameRates}, bitRates: ${_this.bitRates})';
+  return 'VideoQualityOptions(current: ${_this.current}, codecs: ${_this.codecs}, activeSessions: ${_this.activeSessions})';
 }
 
 
@@ -1452,7 +1452,7 @@ abstract mixin class $VideoQualityOptionsCopyWith<$Res>  {
   factory $VideoQualityOptionsCopyWith(VideoQualityOptions value, $Res Function(VideoQualityOptions) _then) = _$VideoQualityOptionsCopyWithImpl;
 @useResult
 $Res call({
- VideoQuality current, List<VideoCodecOption> codecs, List<SessionActivity> activeSessions, List<VideoQualityPreset> presets, List<int> maxSizes, List<int> frameRates, List<int> bitRates
+ VideoQuality current, List<VideoCodecOption> codecs, List<SessionActivity> activeSessions
 });
 
 
@@ -1469,16 +1469,12 @@ class _$VideoQualityOptionsCopyWithImpl<$Res>
 
 /// Create a copy of VideoQualityOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? current = null,Object? codecs = null,Object? activeSessions = null,Object? presets = null,Object? maxSizes = null,Object? frameRates = null,Object? bitRates = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? current = null,Object? codecs = null,Object? activeSessions = null,}) {
   return _then(VideoQualityOptions(
 current: null == current ? _self.current : current // ignore: cast_nullable_to_non_nullable
 as VideoQuality,codecs: null == codecs ? _self.codecs : codecs // ignore: cast_nullable_to_non_nullable
 as List<VideoCodecOption>,activeSessions: null == activeSessions ? _self.activeSessions : activeSessions // ignore: cast_nullable_to_non_nullable
-as List<SessionActivity>,presets: null == presets ? _self.presets : presets // ignore: cast_nullable_to_non_nullable
-as List<VideoQualityPreset>,maxSizes: null == maxSizes ? _self.maxSizes : maxSizes // ignore: cast_nullable_to_non_nullable
-as List<int>,frameRates: null == frameRates ? _self.frameRates : frameRates // ignore: cast_nullable_to_non_nullable
-as List<int>,bitRates: null == bitRates ? _self.bitRates : bitRates // ignore: cast_nullable_to_non_nullable
-as List<int>,
+as List<SessionActivity>,
   ));
 }
 /// Create a copy of VideoQualityOptions
@@ -1572,10 +1568,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VideoQuality current,  List<VideoCodecOption> codecs,  List<SessionActivity> activeSessions,  List<VideoQualityPreset> presets,  List<int> maxSizes,  List<int> frameRates,  List<int> bitRates)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VideoQuality current,  List<VideoCodecOption> codecs,  List<SessionActivity> activeSessions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VideoQualityOptions() when $default != null:
-return $default(_that.current,_that.codecs,_that.activeSessions,_that.presets,_that.maxSizes,_that.frameRates,_that.bitRates);case _:
+return $default(_that.current,_that.codecs,_that.activeSessions);case _:
   return orElse();
 
 }
@@ -1593,10 +1589,10 @@ return $default(_that.current,_that.codecs,_that.activeSessions,_that.presets,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VideoQuality current,  List<VideoCodecOption> codecs,  List<SessionActivity> activeSessions,  List<VideoQualityPreset> presets,  List<int> maxSizes,  List<int> frameRates,  List<int> bitRates)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VideoQuality current,  List<VideoCodecOption> codecs,  List<SessionActivity> activeSessions)  $default,) {final _that = this;
 switch (_that) {
 case _VideoQualityOptions():
-return $default(_that.current,_that.codecs,_that.activeSessions,_that.presets,_that.maxSizes,_that.frameRates,_that.bitRates);case _:
+return $default(_that.current,_that.codecs,_that.activeSessions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1613,10 +1609,10 @@ return $default(_that.current,_that.codecs,_that.activeSessions,_that.presets,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VideoQuality current,  List<VideoCodecOption> codecs,  List<SessionActivity> activeSessions,  List<VideoQualityPreset> presets,  List<int> maxSizes,  List<int> frameRates,  List<int> bitRates)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VideoQuality current,  List<VideoCodecOption> codecs,  List<SessionActivity> activeSessions)?  $default,) {final _that = this;
 switch (_that) {
 case _VideoQualityOptions() when $default != null:
-return $default(_that.current,_that.codecs,_that.activeSessions,_that.presets,_that.maxSizes,_that.frameRates,_that.bitRates);case _:
+return $default(_that.current,_that.codecs,_that.activeSessions);case _:
   return null;
 
 }
@@ -1628,7 +1624,7 @@ return $default(_that.current,_that.codecs,_that.activeSessions,_that.presets,_t
 
 
 class _VideoQualityOptions implements VideoQualityOptions {
-  const _VideoQualityOptions({required this.current, required  List<VideoCodecOption> codecs, required  List<SessionActivity> activeSessions,  List<VideoQualityPreset> presets = const [VideoQualityPreset.smooth, VideoQualityPreset.balanced, VideoQualityPreset.clear],  List<int> maxSizes = const [720, 1080, 1280, 1920],  List<int> frameRates = const [30, 60],  List<int> bitRates = const [2000000, 4000000, 8000000, 12000000]}): _codecs = codecs,_activeSessions = activeSessions,_presets = presets,_maxSizes = maxSizes,_frameRates = frameRates,_bitRates = bitRates;
+  const _VideoQualityOptions({required this.current, required  List<VideoCodecOption> codecs, required  List<SessionActivity> activeSessions}): _codecs = codecs,_activeSessions = activeSessions;
   
 
 @override final  VideoQuality current;
@@ -1646,34 +1642,6 @@ class _VideoQualityOptions implements VideoQualityOptions {
   return EqualUnmodifiableListView(_activeSessions);
 }
 
- final  List<VideoQualityPreset> _presets;
-@override@JsonKey() List<VideoQualityPreset> get presets {
-  if (_presets is EqualUnmodifiableListView) return _presets;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_presets);
-}
-
- final  List<int> _maxSizes;
-@override@JsonKey() List<int> get maxSizes {
-  if (_maxSizes is EqualUnmodifiableListView) return _maxSizes;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_maxSizes);
-}
-
- final  List<int> _frameRates;
-@override@JsonKey() List<int> get frameRates {
-  if (_frameRates is EqualUnmodifiableListView) return _frameRates;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_frameRates);
-}
-
- final  List<int> _bitRates;
-@override@JsonKey() List<int> get bitRates {
-  if (_bitRates is EqualUnmodifiableListView) return _bitRates;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_bitRates);
-}
-
 
 /// Create a copy of VideoQualityOptions
 /// with the given fields replaced by the non-null parameter values.
@@ -1685,18 +1653,18 @@ _$VideoQualityOptionsCopyWith<_VideoQualityOptions> get copyWith => __$VideoQual
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoQualityOptions&&(identical(other.current, current) || other.current == current)&&const DeepCollectionEquality().equals(other.codecs, _codecs)&&const DeepCollectionEquality().equals(other.activeSessions, _activeSessions)&&const DeepCollectionEquality().equals(other.presets, _presets)&&const DeepCollectionEquality().equals(other.maxSizes, _maxSizes)&&const DeepCollectionEquality().equals(other.frameRates, _frameRates)&&const DeepCollectionEquality().equals(other.bitRates, _bitRates));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoQualityOptions&&(identical(other.current, current) || other.current == current)&&const DeepCollectionEquality().equals(other.codecs, _codecs)&&const DeepCollectionEquality().equals(other.activeSessions, _activeSessions));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,current,const DeepCollectionEquality().hash(_codecs),const DeepCollectionEquality().hash(_activeSessions),const DeepCollectionEquality().hash(_presets),const DeepCollectionEquality().hash(_maxSizes),const DeepCollectionEquality().hash(_frameRates),const DeepCollectionEquality().hash(_bitRates));
+    return Object.hash(runtimeType,current,const DeepCollectionEquality().hash(_codecs),const DeepCollectionEquality().hash(_activeSessions));
 }
 
 @override
 String toString() {
-    return 'VideoQualityOptions(current: $current, codecs: $codecs, activeSessions: $activeSessions, presets: $presets, maxSizes: $maxSizes, frameRates: $frameRates, bitRates: $bitRates)';
+    return 'VideoQualityOptions(current: $current, codecs: $codecs, activeSessions: $activeSessions)';
 }
 
 
@@ -1707,7 +1675,7 @@ abstract mixin class _$VideoQualityOptionsCopyWith<$Res> implements $VideoQualit
   factory _$VideoQualityOptionsCopyWith(_VideoQualityOptions value, $Res Function(_VideoQualityOptions) _then) = __$VideoQualityOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- VideoQuality current, List<VideoCodecOption> codecs, List<SessionActivity> activeSessions, List<VideoQualityPreset> presets, List<int> maxSizes, List<int> frameRates, List<int> bitRates
+ VideoQuality current, List<VideoCodecOption> codecs, List<SessionActivity> activeSessions
 });
 
 
@@ -1724,16 +1692,12 @@ class __$VideoQualityOptionsCopyWithImpl<$Res>
 
 /// Create a copy of VideoQualityOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? current = null,Object? codecs = null,Object? activeSessions = null,Object? presets = null,Object? maxSizes = null,Object? frameRates = null,Object? bitRates = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? current = null,Object? codecs = null,Object? activeSessions = null,}) {
   return _then(_VideoQualityOptions(
 current: null == current ? _self.current : current // ignore: cast_nullable_to_non_nullable
 as VideoQuality,codecs: null == codecs ? _self._codecs : codecs // ignore: cast_nullable_to_non_nullable
 as List<VideoCodecOption>,activeSessions: null == activeSessions ? _self._activeSessions : activeSessions // ignore: cast_nullable_to_non_nullable
-as List<SessionActivity>,presets: null == presets ? _self._presets : presets // ignore: cast_nullable_to_non_nullable
-as List<VideoQualityPreset>,maxSizes: null == maxSizes ? _self._maxSizes : maxSizes // ignore: cast_nullable_to_non_nullable
-as List<int>,frameRates: null == frameRates ? _self._frameRates : frameRates // ignore: cast_nullable_to_non_nullable
-as List<int>,bitRates: null == bitRates ? _self._bitRates : bitRates // ignore: cast_nullable_to_non_nullable
-as List<int>,
+as List<SessionActivity>,
   ));
 }
 

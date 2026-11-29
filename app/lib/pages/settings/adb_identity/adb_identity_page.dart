@@ -153,7 +153,7 @@ class AdbIdentityPage extends HookConsumerWidget {
               ),
             ],
           ),
-          const SectionFooter('手机“无线调试”中显示同一指纹时，说明授权来自本机。'),
+          const SectionFooter('手机「无线调试」中显示同一指纹时，说明授权来自本机。'),
           if (result.hasError)
             StateNote(
               failureMessage(result.error, fallback: '无法读取调试密钥。请重新打开此页。'),
@@ -230,6 +230,7 @@ class _PrivateKeyInput extends HookWidget {
       bottom: AppButton(
         role: AppButtonRole.primary,
         expand: true,
+        icon: LucideIcons.searchCheck,
         label: '核对替换影响',
         onPressed: loading.value
             ? null

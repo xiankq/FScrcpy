@@ -12,6 +12,7 @@ base class FrbNativeAdbApi
     implements
         NativeAdbApi,
         NativeAdbHandshakeApi,
+        NativeAdbAuthorizationPromptApi,
         NativeAdbAdmissionApi,
         NativeAdbConnectionApi,
         NativeAdbOpenProbeApi,
@@ -121,6 +122,9 @@ base class FrbNativeAdbApi
   @override
   Future<void> cancelHandshake(String handshakeId) =>
       _nativeCall(native.adbHandshakeCancel(handshakeId: handshakeId));
+  @override
+  Future<bool> waitHandshakeAuthorization(String handshakeId) =>
+      native.adbHandshakeWaitAuthorization(handshakeId: handshakeId);
   @override
   Future<void> closeHandshake(String handshakeId) =>
       _nativeCall(native.adbHandshakeClose(handshakeId: handshakeId));

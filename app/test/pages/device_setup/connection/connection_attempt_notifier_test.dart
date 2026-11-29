@@ -126,6 +126,32 @@ void main() {
     expect(container.read(provider).connectedDeviceId, 'saved');
   });
 
+  // 防回归：手机上点了拒绝后只能等 60 秒超时；重新检查要立即结束本次握手并沿用同一记录重新发起。
+  test('等待手机允许时重新检查立即结束原握手，并在原记录上重新连接', () async {
+    final submission = actions.submit(_connect);
+    management.saves.single.result.complete(const DeviceSnapshot(id: 'saved'));
+    await container.pump();
+    final first = connections.calls.single;
+    final restart = actions.restart();
+    expect(first.stop!.isCancelled, isTrue);
+    management.cancellations.single.result.complete();
+    first.result.completeError(const RequestFailure('cancelled', 'cancelled'));
+    await submission;
+    await container.pump();
+    expect(management.saves.last.id, 'saved');
+    management.saves.last.result.complete(const DeviceSnapshot(id: 'saved'));
+    await container.pump();
+    expect(connections.calls, hasLength(2));
+    expect(connections.calls.last.id, 'saved');
+    expect(connections.calls.last.attempt, isNot(first.attempt));
+    management.devices = [
+      const DeviceSnapshot(id: 'saved', status: .connected),
+    ];
+    connections.calls.last.result.complete(_connected('saved'));
+    await restart;
+    expect(container.read(provider).connectedDeviceId, 'saved');
+  });
+
   test('换源与离页撤销原执行，迟到连接回执不进入新页面', () async {
     final submission = actions.submit(_connect);
     management.saves.single.result.complete(const DeviceSnapshot(id: 'saved'));
@@ -280,6 +306,35 @@ void main() {
     expect(container.read(provider).deviceId, 'device');
     expect(container.read(provider).pairing, isNull);
     expect(container.read(provider).canSubmit, isFalse);
+  });
+
+  testWidgets('手机显示授权提示时说明要点允许，并可随时重新检查或取消', (tester) async {
+    var restarts = 0, cancels = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ConnectTokens.theme(Brightness.light),
+        home: ConnectionAttemptStatus(
+          busy: true,
+          checking: false,
+          cancelling: false,
+          paired: false,
+          pairing: false,
+          legacyTcp: true,
+          address: 'phone.local',
+          awaitingApproval: true,
+          onCancel: () => cancels++,
+          onEdit: () {},
+          onRetry: () => fail('等待允许期间不能当作失败重试'),
+          onRecheck: () => fail('等待允许期间不核对旧结果'),
+          onRestart: () => restarts++,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('请在手机上点「允许」'), findsOneWidget);
+    await tester.tap(find.text('重新检查'));
+    await tester.tap(find.text('取消连接'));
+    expect((restarts, cancels), (1, 1));
   });
 
   testWidgets('窄屏大字仍可读到连接检查说明并使用操作按钮', (tester) async {

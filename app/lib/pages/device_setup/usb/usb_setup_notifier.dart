@@ -37,6 +37,8 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
     if (!_current(owner) || owner.attempt != null) return;
     final attempt = owner.attempt = _UsbAttempt(
       'usb-${DateTime.now().microsecondsSinceEpoch}-${identityHashCode(owner)}-${owner.next++}',
+      serial: serial,
+      usbDeviceId: usbDeviceId,
     );
     state = const UsbSetupState(phase: .checking);
     bool accepts() =>
@@ -50,6 +52,11 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
         serial: serial,
         usbDeviceId: usbDeviceId,
         connect: serial != null || usbDeviceId != null,
+        onAuthorizationRequested: () {
+          if (accepts() && state.phase == .checking) {
+            state = state.copyWith(phase: .awaitingApproval, message: null);
+          }
+        },
       );
       if (!accepts()) return;
       if (deviceId != null &&
@@ -82,6 +89,13 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
               ? '上一次 USB 连接还没有完全结束。请先检查当前状态。'
               : '连接到了另一台手机。请检查 USB 线连接的是哪台手机。',
         );
+      } else if (error case RequestFailure(code: 'auth_failed')) {
+        // 本次握手已结束并释放 USB；重新检查会在新的 CNXN 上再次提交公钥，手机随之重新弹窗。
+        owner.attempt = null;
+        state = const UsbSetupState(
+          phase: .authorizationRequired,
+          message: '手机上没有允许 USB 调试。点「重新检查」，再在手机弹出的「允许 USB 调试吗？」里点「允许」。',
+        );
       } else {
         owner.attempt = null;
         state = UsbSetupState(
@@ -93,6 +107,21 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
         );
       }
     }
+  }
+
+  /// 手机上点了拒绝或没看到授权提示时，结束本次握手并立即对同一目标重新检查，
+  /// 新的握手会再次向手机提交公钥，不必等到超时。
+  Future<void> restart() async {
+    final owner = _owner;
+    final attempt = owner.attempt;
+    if (!_current(owner) ||
+        attempt == null ||
+        state.phase != .awaitingApproval) {
+      return;
+    }
+    await cancel();
+    if (!_current(owner) || owner.attempt != null) return;
+    await check(serial: attempt.serial, usbDeviceId: attempt.usbDeviceId);
   }
 
   Future<void> cancel() async {
@@ -149,8 +178,9 @@ final class _UsbSetupOwner {
 }
 
 final class _UsbAttempt {
-  _UsbAttempt(this.id);
+  _UsbAttempt(this.id, {this.serial, this.usbDeviceId});
   final String id;
+  final String? serial, usbDeviceId;
   bool accepting = true;
   Future<void>? cancellation;
 }

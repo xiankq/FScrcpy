@@ -139,7 +139,6 @@ class GalleryPage extends HookConsumerWidget {
                 chevron: true,
                 onTap: () => showAppModalSheet<void>(
                   context: context,
-                  isScrollControlled: true,
                   builder: (_) =>
                       GalleryScopeSheet(device: device, snapshot: snapshot),
                 ),

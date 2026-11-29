@@ -5,7 +5,6 @@ import 'package:scrcpy_connect/core/platform/window_environment.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/window_environment_scope.dart';
@@ -55,7 +54,7 @@ void main() {
           ),
         ),
       );
-      final surfaces = find.byType(Glass);
+      final surfaces = find.byType(liquid.GlassButtonGroup);
       expect(surfaces, findsNWidgets(2));
       for (final label in ['远控窗口', '添加设备']) {
         final action = find.byWidgetPredicate(
@@ -64,7 +63,6 @@ void main() {
         final surface = find.ancestor(of: action, matching: surfaces);
         expect(tester.getSize(surface), const Size.square(44));
         expect(tester.getSize(action), const Size.square(44));
-        expect(tester.widget<Glass>(surface).circular, isTrue);
         await tester.tap(action);
       }
       expect(
@@ -74,6 +72,46 @@ void main() {
       expect(tester.takeException(), isNull);
     }
     expect(tapped, ['远控窗口', '添加设备', '远控窗口', '添加设备']);
+  });
+
+  testWidgets('有状态栏时，展开的搜索胶囊落在页头那一行，与搜索按钮同一中线、同高', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.padding = const FakeViewPadding(top: 47);
+    tester.view.viewPadding = const FakeViewPadding(top: 47);
+    addTearDown(tester.view.reset);
+    final query = TextEditingController();
+    addTearDown(query.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ConnectTokens.theme(Brightness.light),
+        home: PageFrame(
+          root: true,
+          title: '设备',
+          search: (controller: query, hint: '搜索设备'),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    final button = find.byKey(const ValueKey('page-search-open'));
+    final buttonRect = tester.getRect(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    final field = tester.getRect(
+      find
+          .ancestor(
+            of: find.byType(EditableText),
+            matching: find.byType(Positioned),
+          )
+          .first,
+    );
+    expect(
+      field.center.dy,
+      moreOrLessEquals(buttonRect.center.dy, epsilon: 0.5),
+    );
+    expect(field.height, buttonRect.height);
+    expect(field.top, greaterThanOrEqualTo(47));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('明确成组的传输页动作横排共用胶囊，竖栏分别显示圆面', (tester) async {
@@ -98,10 +136,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(theme: ConnectTokens.theme(Brightness.light), home: page),
     );
-    final surface = find.byType(Glass);
+    final surface = find.byType(liquid.GlassButtonGroup);
     expect(surface, findsOneWidget);
     expect(tester.getSize(surface), const Size(88, 44));
-    expect(tester.widget<Glass>(surface).circular, isFalse);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -119,7 +156,6 @@ void main() {
     expect(surface, findsNWidgets(2));
     for (final part in [surface.first, surface.last]) {
       expect(tester.getSize(part), const Size.square(44));
-      expect(tester.widget<Glass>(part).circular, isTrue);
     }
   });
 

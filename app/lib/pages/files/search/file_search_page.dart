@@ -202,6 +202,8 @@ class FileSearchPage extends HookConsumerWidget {
                     hasScrollBody: false,
                     child: EmptyContent(
                       icon: AppIcons.search,
+
+                      scene: EmptyScene.pulse,
                       title: '在手机文件中查找',
                       message: '按文件名查找，也可选择类型。搜索只读取名称，结果会随可访问范围检查逐步出现。',
                     ),
@@ -357,7 +359,7 @@ String _dirtyLine(FileSearchSnapshot? result) {
   final previous = result?.query.trim() ?? '';
   return previous.isEmpty
       ? '条件已修改。以下是上次条件的结果，点击搜索更新。'
-      : '条件已修改。以下仍为“$previous”的结果，点击搜索更新。';
+      : '条件已修改。以下仍为「$previous」的结果，点击搜索更新。';
 }
 
 String _currentDirectoryLine(String path) {

@@ -71,6 +71,12 @@ class MainFlutterWindow: NSWindow {
     super.awakeFromNib()
   }
 
+  // 红色关闭键和 ⌘W 只隐藏主窗口，应用留在菜单栏继续保持连接；
+  // 从菜单栏、Dock 菜单或 ⌘Q 退出才结束。
+  override func close() {
+    orderOut(nil)
+  }
+
   deinit {
     platformMethods?.setMethodCallHandler(nil)
     visualPreferences?.dispose()

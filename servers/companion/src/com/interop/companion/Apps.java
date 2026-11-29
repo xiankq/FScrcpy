@@ -2,6 +2,7 @@ package com.interop.companion;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -44,13 +45,32 @@ final class Apps {
         }
     }
 
+    /**
+     * 以 shell 身份启动 Activity。Context.startActivity 会把系统上下文的基础包名 android 当作调用方，
+     * AMS 核对包名与 UID 2000 不符后抛出 SecurityException，所以直接调用 ActivityManager 并传入 shell 包名。
+     */
+    static void startActivity(Intent intent, int user) throws Exception {
+        Object manager = Main.service("activity", "android.app.IActivityManager");
+        Object result;
+        try {
+            result = Main.invoke(manager, "startActivityAsUserWithFeature", null, "com.android.shell", null, intent,
+                null, null, null, 0, 0, null, null, user);
+        } catch (NoSuchMethodException beforeApi30) {
+            result = Main.invoke(manager, "startActivityAsUser", null, "com.android.shell", intent,
+                null, null, null, 0, 0, null, null, user);
+        }
+        // ActivityManager 的启动结果：非负表示已启动或已带到前台，负数是系统拒绝的原因码。
+        int code = (Integer) result;
+        if (code < 0) throw new Main.Failure("activity_start_rejected", "ActivityManager rejected the start request: " + code);
+    }
+
     private static void requireTaskAccess(Context context) throws Exception {
         if (context.checkPermission("android.permission.REAL_GET_TASKS", Process.myPid(), Process.myUid()) == PackageManager.PERMISSION_GRANTED) return;
         // AOSP 仅允许特权 UID 使用旧 GET_TASKS；缺少此检查时，getRunningTasks 会静默只返回 shell/home，不能据此展示空列表。
         //
         if (context.checkPermission("android.permission.GET_TASKS", Process.myPid(), Process.myUid()) == PackageManager.PERMISSION_GRANTED
             && Boolean.TRUE.equals(Main.invoke(Main.service("package", "android.content.pm.IPackageManager"), "isUidPrivileged", Process.myUid()))) return;
-        throw new Main.Failure("permission_denied", "The shell identity cannot enumerate application tasks");
+        throw new Main.Failure("device_permission_denied", "The shell identity cannot enumerate application tasks");
     }
 
     @SuppressWarnings("deprecation")

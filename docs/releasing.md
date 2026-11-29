@@ -67,6 +67,7 @@ Windows、Linux 和 macOS 的下载包都已内置 ADB。
 - Windows：选和系统架构一致的安装器或便携 ZIP。安装向导里可以选择创建桌面快捷方式。便携版要解压整个目录，再运行 `Interconnect.exe`。
 - Linux：Debian、Ubuntu 系列用 DEB，Fedora 系列用 RPM。AppImage 加上执行权限后直接打开；系统没有 FUSE 时，在命令前加 `APPIMAGE_EXTRACT_AND_RUN=1`，或者解压 tar.gz 后运行 `bundle/interconnect`。
   - 构建基线是 Ubuntu 24.04。AppImage 和 tar.gz 依赖系统里的 GTK 3 和媒体相关库；ARM64 还依赖 libusb 1.0 和 zlib。
+  - 托盘图标用系统的 libayatana-appindicator3（DEB 和 RPM 列为推荐依赖）。系统里没有它时没有托盘，关闭主窗口直接退出。
   - USB 连接需要系统允许当前用户访问手机；做不到时改用无线连接。
 - macOS：在「关于本机」查看芯片。Apple 芯片选 `arm64`，Intel 处理器选 `x64`。
 

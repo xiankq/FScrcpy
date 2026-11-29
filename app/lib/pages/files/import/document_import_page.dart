@@ -24,6 +24,7 @@ import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 
 class DocumentImportPage extends HookConsumerWidget {
   const DocumentImportPage({
@@ -152,7 +153,7 @@ class DocumentImportPage extends HookConsumerWidget {
               backgroundColor: folderKindColor,
             ),
             title: Text(destinationLabel),
-            subtitle: Tooltip(
+            subtitle: AppTooltip(
               message: destination,
               child: Text(destinationScope),
             ),
@@ -235,7 +236,7 @@ class DocumentImportPage extends HookConsumerWidget {
                       if (!await confirm(
                             context,
                             '发送此文件夹？',
-                            '将“$name”发送到 ${deviceName(device)} 的 $target。同名内容逐项确认，不会自动覆盖。',
+                            '将「$name」发送到 ${deviceName(device)} 的 $target。同名内容逐项确认，不会自动覆盖。',
                             action: '确认发送',
                           ) ||
                           (!context.mounted || !ownsScope())) {

@@ -141,12 +141,20 @@ class DeviceConnectionService implements DeviceSetup {
     String? usbDeviceId,
     bool connect = false,
     SetupIdentity? identity,
+    void Function()? onAuthorizationRequested,
   }) async => _start(
     deviceId: deviceId,
     attemptId: attemptId,
     identity: identity,
     usbRequested: true,
-    action: (flow) => _usb(flow, identity, serial, usbDeviceId, connect),
+    action: (flow) => _usb(
+      flow,
+      identity,
+      serial,
+      usbDeviceId,
+      connect,
+      onAuthorizationRequested,
+    ),
   ).result;
 
   @override
@@ -552,8 +560,13 @@ class DeviceConnectionService implements DeviceSetup {
     String? requestedSerial,
     String? usbDeviceId,
     bool connect,
+    void Function()? onAuthorizationRequested,
   ) async {
     await _identity(flow, identity);
+    void prompted() {
+      if (!flow.cancelled && !flow.settled) onAuthorizationRequested?.call();
+    }
+
     final authorized = flow.usbAccess = authorizeUsb == null
         ? null
         : await authorizeUsb!(
@@ -658,6 +671,7 @@ class DeviceConnectionService implements DeviceSetup {
             timeout: policy.connectTimeout,
             options: policy.directConnectOptions(burstMode: _burstMode()),
             cancellation: stop,
+            onAuthorizationRequested: prompted,
           );
           final device = await attempt.result;
           // 返回设备后由 DeviceConnectionPool 持有平台连接，失败候选也按同一退休流程回收。
@@ -669,6 +683,7 @@ class DeviceConnectionService implements DeviceSetup {
           authorize: policy.requestAuthorization,
           timeout: policy.connectTimeout,
           cancellation: stop,
+          onAuthorizationRequested: prompted,
         );
       },
     );

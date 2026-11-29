@@ -8,7 +8,6 @@ const contentArrivalDuration = Duration(milliseconds: 200);
 const shortTransitionDuration = Duration(milliseconds: 200);
 const regularTransitionDuration = Duration(milliseconds: 300);
 const pressReleaseDuration = Duration(milliseconds: 250);
-const pressDelay = Duration(milliseconds: 150);
 
 /// 标准曲线 (0.2, 0, 0, 1)。
 const standardCurve = Cubic(0.2, 0, 0, 1);

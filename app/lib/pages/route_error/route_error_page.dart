@@ -22,6 +22,8 @@ class RouteErrorPage extends StatelessWidget {
       child: PageChromeBody(
         child: EmptyContent(
           icon: LucideIcons.fileQuestionMark,
+
+          scene: EmptyScene.alert,
           title: '这项内容当前不可用',
           message: message,
           action: Column(

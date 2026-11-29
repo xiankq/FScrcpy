@@ -245,6 +245,74 @@ void main() {
     await events.close();
     await sink.activationsController.close();
   });
+  // 防回归：Android 拒绝两次、Apple 拒绝一次后系统不再弹申请框，canRequest 仍为 true；
+  // 以前页面只显示原因文字，用户找不到去设置的入口。
+  test('申请后仍未允许时要求去系统设置，渠道被关时同样处理', () async {
+    const denied = SystemNotificationStatus(
+      supported: true,
+      permissionGranted: false,
+      canRequest: true,
+      canOpenSettings: true,
+    );
+    final cases =
+        <
+          (
+            String,
+            SystemNotificationStatus,
+            SystemNotificationStatus?,
+            SystemNotificationKind,
+            AlertPermission,
+          )
+        >[
+          (
+            '申请后允许',
+            denied,
+            const SystemNotificationStatus(
+              supported: true,
+              permissionGranted: true,
+            ),
+            .notification,
+            .granted,
+          ),
+          ('申请后仍拒绝', denied, null, .notification, .needsSettings),
+          (
+            '来电渠道被关',
+            const SystemNotificationStatus(
+              supported: true,
+              permissionGranted: true,
+              callChannelEnabled: false,
+              canOpenSettings: true,
+            ),
+            null,
+            .call,
+            .needsSettings,
+          ),
+          (
+            '平台不支持',
+            const SystemNotificationStatus(),
+            null,
+            .notification,
+            .unavailable,
+          ),
+        ];
+    for (final (name, before, after, kind, expected) in cases) {
+      final sink = _Sink()
+        ..current = before
+        ..afterRequest = after;
+      final notifications = SystemNotifications(
+        events: const Stream.empty(),
+        readSnapshot: () => snapshot,
+        current: () => true,
+        sink: sink,
+      );
+
+      final result = await notifications.ensurePermission(kind);
+
+      expect(result, expected, reason: name);
+      notifications.dispose();
+      await sink.activationsController.close();
+    }
+  });
 }
 
 RuntimeEvent observing() => RuntimeEvent(
@@ -287,6 +355,11 @@ class _Sink implements SystemNotificationSink {
   Completer<void>? initializing;
   Completer<void>? showing;
   Completer<SystemNotificationStatus>? statusResult;
+  SystemNotificationStatus current = const SystemNotificationStatus(
+    supported: true,
+    permissionGranted: true,
+  );
+  SystemNotificationStatus? afterRequest;
   int permissions = 0, statusReads = 0;
   @override
   Stream<String> get activations => activationsController.stream;
@@ -298,16 +371,13 @@ class _Sink implements SystemNotificationSink {
   @override
   Future<SystemNotificationStatus> status() async {
     statusReads++;
-    return statusResult?.future ??
-        const SystemNotificationStatus(
-          supported: true,
-          permissionGranted: true,
-        );
+    return statusResult?.future ?? current;
   }
 
   @override
   Future<SystemNotificationStatus> requestPermission() async {
     permissions++;
+    current = afterRequest ?? current;
     return status();
   }
 

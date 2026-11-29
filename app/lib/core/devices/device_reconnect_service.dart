@@ -27,11 +27,17 @@ class DeviceReconnectService {
     required this.policy,
     ReconnectTimer? schedule,
     String? ownerPrefix,
+    this.onFailure,
   }) : _schedule = schedule ?? Timer.new,
        _ownerPrefix = ownerPrefix ?? _randomOwner();
 
   final DeviceReconnectHost host;
   final ConnectionPolicy policy;
+
+  /// 读取设备快照或取得重连租约失败；调度暂停，并按退避自动重新读取。
+  final void Function(Object error)? onFailure;
+  Timer? _resync;
+  int _resyncFailures = 0;
   final ReconnectTimer _schedule;
   final String _ownerPrefix;
   final _devices = <String, DeviceSnapshot>{};
@@ -40,7 +46,7 @@ class DeviceReconnectService {
   bool _hostStopped = false;
   final _manuallyResumed = <String>{};
   final _commands = <String, int>{};
-  bool _backgroundKeepAlive = false;
+  bool _backgroundKeepAlive = false, _backgroundHeld = true;
   Future<void> _ownership = Future<void>.value();
   Future<void>? _starting, _refreshing;
   var _refreshInterrupted = Completer<void>();
@@ -148,6 +154,14 @@ class DeviceReconnectService {
     _sync();
   }
 
+  /// 宿主的后台保持是否真的在生效。偏好开着但服务已被停止时，隐藏界面后不重连：
+  /// 进程随时可能被系统结束，回到前台后再恢复。
+  void setBackgroundHeld(bool held) {
+    if (_disposed || _backgroundHeld == held) return;
+    _backgroundHeld = held;
+    _sync();
+  }
+
   /// 系统 Task Manager 或显式停止也约束附着期间的快照，不能因新发现设备 ID 而撤销。
   void stopAutomaticConnections() {
     _hostStopped = true;
@@ -194,9 +208,9 @@ class DeviceReconnectService {
           // 刷新开始后也可能进入核验；仅释放命令收尾，原刷新仍由 _refreshing 持有。
           final interrupted = _refreshInterrupted.future;
           await Future.any([refresh(), interrupted]);
-        } catch (_) {
-          // 恢复失败不能准入新的自动尝试。
-          _uncertain = true;
+        } catch (error) {
+          // 恢复失败不能准入新的自动尝试，由退避重读恢复。
+          _paused(error);
         }
       }
       if (affected && id != null) {
@@ -218,7 +232,7 @@ class DeviceReconnectService {
       !_uncertain &&
       _pauses == 0 &&
       policy.reconnectEnabled &&
-      (_visible || _backgroundKeepAlive);
+      (_visible || _backgroundKeepAlive && _backgroundHeld);
 
   bool _eligible(String id, DeviceSnapshot? device) =>
       !_stopped.contains(id) &&
@@ -291,11 +305,8 @@ class DeviceReconnectService {
       if (_disposed || _owner != owner || !_allowed) return;
       try {
         await host.setOwner(owner, true);
-      } catch (_) {
-        if (_owner == owner) {
-          _uncertain = true;
-          _sync();
-        }
+      } catch (error) {
+        if (_owner == owner) _paused(error);
         return;
       }
       if (!_disposed && _owner == owner && _allowed) {
@@ -345,8 +356,8 @@ class DeviceReconnectService {
     work.running = false;
     try {
       await refresh();
-    } catch (_) {
-      _uncertain = true;
+    } catch (error) {
+      _paused(error);
     }
     if (_disposed || !identical(_work[id], work) || _owner != owner) return;
     _work.remove(id);
@@ -354,6 +365,25 @@ class DeviceReconnectService {
       _scheduleAttempt(id, work.failures + 1);
     }
     _sync();
+  }
+
+  /// 设备事实读不到时暂停调度；报告原因后按退避重读，读到可信快照即恢复。
+  void _paused(Object error) {
+    if (_disposed) return;
+    _uncertain = true;
+    _sync();
+    onFailure?.call(error);
+    if (_resync?.isActive == true) return;
+    _resync = _schedule(_delay(++_resyncFailures), () {
+      _resync = null;
+      if (_disposed) return;
+      _quiet(
+        refresh().then<void>(
+          (_) => _resyncFailures = 0,
+          onError: (Object error, StackTrace _) => _paused(error),
+        ),
+      );
+    });
   }
 
   Duration _delay(int failures) {
@@ -377,6 +407,7 @@ class DeviceReconnectService {
   Future<void> dispose() async {
     if (_disposed) return _ownership;
     _disposed = true;
+    _resync?.cancel();
     if (!_refreshInterrupted.isCompleted) _refreshInterrupted.complete();
     _sync();
     try {

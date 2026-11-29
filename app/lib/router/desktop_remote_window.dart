@@ -9,6 +9,7 @@ import 'dart:ui' show ViewFocusEvent, ViewFocusState;
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/platform/window_environment.dart';
 import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
 import 'package:scrcpy_connect/widgets/window_environment_scope.dart';
@@ -227,6 +228,9 @@ class _DesktopRemoteWindowViewState extends State<DesktopRemoteWindowView>
           final visible = !controller.isDestroyed && !controller.isMinimized;
           final focused = visible && (_focused ?? controller.isActivated);
           return MaterialApp(
+            locale: appLocale,
+            supportedLocales: appSupportedLocales,
+            localizationsDelegates: appLocalizationsDelegates,
             debugShowCheckedModeBanner: false,
             theme: theme,
             builder: (context, _) => DesktopWindowInsets(

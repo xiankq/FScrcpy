@@ -6,9 +6,14 @@ const check = process.argv.slice(2).includes('--check');
 const root = new URL('../../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
 const source = await read('designs/assets/app-icon.svg');
-const paths = [...source.matchAll(/<path fill="(#[0-9A-F]{6})" d="([^"]+)"\/>/g)]
-  .map(([, color, data]) => ({color, data}));
-if (paths.length !== 2) throw new Error('Expected two filled shapes in the logo');
+// 标记由两条镂空轮廓（屏幕、手机，描边）和一枚实心点缀组成；描边宽度取自 #mark 组。
+const strokeWidth = Number(source.match(/<g id="mark"[^>]*stroke-width="(\d+)"/)?.[1]);
+const paths = [...source.matchAll(/<path (fill|stroke)="(#[0-9A-F]{6})" d="([^"]+)"\/>/g)]
+  .map(([, kind, color, data]) => ({kind, color, data}));
+if (!strokeWidth || paths.length !== 3 ||
+    paths.filter(path => path.kind === 'stroke').length !== 2) {
+  throw new Error('Expected two outlined shapes and one filled accent in the logo');
+}
 
 const outputs = new Map();
 const android = 'app/android/app/src/main/res';
@@ -21,7 +26,9 @@ ${source.replace(/^<svg[^>]*>\n|<\/svg>\n?$/g, '').trimEnd()}
 </g>`);
 const alternate = (tile, colors) => svg(
   `<rect width="1024" height="1024" fill="${tile}"/>` +
-  paths.map(({data}, i) => `<path fill="${colors[i]}" d="${data}"/>`).join(''),
+  `<g fill="none" stroke-width="${strokeWidth}" stroke-linejoin="round">` +
+  paths.map(({kind, data}, i) => `<path ${kind}="${colors[i]}" d="${data}"/>`).join('') +
+  '</g>',
 );
 const desktop = roundTile(40, 213);
 
@@ -33,7 +40,9 @@ function vector({ scale, color, legacy = false }) {
   return `<!-- Generated from designs/assets/app-icon.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
 ${layer}    <group android:translateX="${offset}" android:translateY="${offset}" android:scaleX="${scale}" android:scaleY="${scale}">
-${paths.map(path => `        <path android:fillColor="${color ?? path.color}" android:pathData="${path.data}" />`).join('\n')}
+${paths.map(path => path.kind === 'stroke'
+    ? `        <path android:strokeColor="${color ?? path.color}" android:strokeWidth="${strokeWidth}" android:strokeLineJoin="round" android:pathData="${path.data}" />`
+    : `        <path android:fillColor="${color ?? path.color}" android:pathData="${path.data}" />`).join('\n')}
     </group>
 </vector>
 `;
@@ -52,8 +61,8 @@ async function png(mark, size, opaque = false) {
 
 const iosSheets = {
   'Icon-App-1024x1024@1x.png': source,
-  'Icon-App-Dark.png': alternate('#131315', ['#5C91FF', '#D9E2FF']),
-  'Icon-App-Tinted.png': alternate('#252525', ['#FFFFFF', '#C7C7C7']),
+  'Icon-App-Dark.png': alternate('#131315', ['#5C91FF', '#5C91FF', '#78DC77']),
+  'Icon-App-Tinted.png': alternate('#252525', ['#FFFFFF', '#FFFFFF', '#C7C7C7']),
 };
 for (const [file, mark] of Object.entries(iosSheets)) {
   outputs.set(`${ios}/${file}`, await png(mark, 1024, true));

@@ -5,7 +5,6 @@ import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/core/gallery/gallery_scanner.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/device_labels.dart';
 import 'package:scrcpy_connect/widgets/overlays.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
@@ -25,11 +24,15 @@ class GalleryScopeSheet extends StatelessWidget {
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
     return SafeArea(
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * .8,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .8,
+        ),
         child: Padding(
           padding: const EdgeInsets.only(bottom: DesignTokens.spacingLg),
+          // 高度随内容，抽屉中档贴合说明长度；关闭由标题栏 ✕ 承担。
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SheetHeader(title: '本次检查范围'),
@@ -43,9 +46,10 @@ class GalleryScopeSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: DesignTokens.spacingSm),
-              Expanded(
+              Flexible(
                 child: CustomScrollView(
                   primary: false,
+                  shrinkWrap: true,
                   slivers: [
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(
@@ -96,17 +100,6 @@ class GalleryScopeSheet extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: DesignTokens.spacingSm),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: DesignTokens.componentSheetPadding,
-                ),
-                child: AppButton(
-                  label: '关闭范围',
-                  expand: true,
-                  onPressed: () => Navigator.pop(context),
                 ),
               ),
             ],

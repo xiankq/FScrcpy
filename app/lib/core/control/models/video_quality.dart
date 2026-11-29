@@ -93,15 +93,6 @@ abstract class VideoQualityOptions with _$VideoQualityOptions {
     required VideoQuality current,
     required List<VideoCodecOption> codecs,
     required List<SessionActivity> activeSessions,
-    @Default([
-      VideoQualityPreset.smooth,
-      VideoQualityPreset.balanced,
-      VideoQualityPreset.clear,
-    ])
-    List<VideoQualityPreset> presets,
-    @Default([720, 1080, 1280, 1920]) List<int> maxSizes,
-    @Default([30, 60]) List<int> frameRates,
-    @Default([2000000, 4000000, 8000000, 12000000]) List<int> bitRates,
   }) = _VideoQualityOptions;
 }
 

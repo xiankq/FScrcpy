@@ -327,7 +327,7 @@ public final class Main {
         } catch(Exception e) {
             Exception cause=e instanceof InvocationTargetException && e.getCause() instanceof Exception?(Exception)e.getCause():e;
             callUiError=error(cause);
-            throw new Failure(cause instanceof SecurityException?"permission_denied":"call_ui_unavailable","手机未接受打开系统通话界面的请求："+callUiError);
+            throw new Failure(cause instanceof SecurityException?"device_permission_denied":"call_ui_unavailable","手机未接受打开系统通话界面的请求："+callUiError);
         }
         callUiError=null;
         return new JSONObject().put("target","currentSystemCall").put("status","acceptedBySystem")
@@ -347,7 +347,7 @@ public final class Main {
         if(current.getPackageManager().resolveActivity(intent,PackageManager.MATCH_DEFAULT_ONLY)==null)
             throw new Failure("phone_app_unavailable","手机未提供可打开的电话应用，请在手机上继续处理。");
         user.require();
-        current.startActivity(intent);
+        Apps.startActivity(intent,user.require());
         user.require();
         return new JSONObject().put("target","phoneApp").put("acceptedBySystem",true)
             .put("uiVisible",JSONObject.NULL).put("callControlled",false);
@@ -397,7 +397,7 @@ public final class Main {
                 worker.submit(()-> {
                     JSONObject response=new JSONObject().put("requestId",request.getString("requestId"));
                     try {response.put("result",execute(request));}
-                    catch(Exception e) {String code=e instanceof Failure?((Failure)e).code:e instanceof PendingIntent.CanceledException?"notification_expired":e instanceof SecurityException?"permission_denied":"companion_error";response.put("error",new JSONObject().put("code",code).put("message",error(e)));}
+                    catch(Exception e) {String code=e instanceof Failure?((Failure)e).code:e instanceof PendingIntent.CanceledException?"notification_expired":e instanceof SecurityException?"device_permission_denied":"companion_error";response.put("error",new JSONObject().put("code",code).put("message",error(e)));}
                     send(response);return null;
                 }).get();
             }

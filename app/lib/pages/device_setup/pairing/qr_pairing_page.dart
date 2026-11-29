@@ -161,7 +161,7 @@ class QrPairingPage extends HookConsumerWidget {
     if (hasQr) ...[
       const SizedBox(height: DesignTokens.spacingMd),
       Text(
-        '在手机的无线调试中选择“使用二维码配对设备”，扫描此二维码。',
+        '在手机的无线调试中选择「使用二维码配对设备」，扫描此二维码。',
         style: type.subheadline.copyWith(color: colors.textSecondary),
       ),
     ],
@@ -214,6 +214,7 @@ class QrPairingPage extends HookConsumerWidget {
     role: AppButtonRole.primary,
     expand: true,
     onPressed: state.busy ? null : generate,
+    icon: AppIcons.refresh,
     label: '重新生成',
   );
   return (

@@ -53,6 +53,8 @@ class AsyncContent<T extends Object> extends StatelessWidget {
       return PageChromeBody(
         child: EmptyContent(
           icon: LucideIcons.circleAlert,
+
+          scene: EmptyScene.alert,
           title: emptyTitle,
           message: error == null
               ? ''

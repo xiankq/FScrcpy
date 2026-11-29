@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/media/models/video_output.dart';
 import 'package:scrcpy_connect/core/media/models/video_playback_resumed.dart';
 import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
 
+import 'package:scrcpy_connect/core/control/last_screen_sleep.dart';
 import 'package:scrcpy_connect/core/control/remote_control.dart';
 import 'package:scrcpy_connect/core/control/models/video_session.dart';
 import 'package:scrcpy_connect/core/devices/device_apps.dart';
@@ -483,15 +484,15 @@ class RemoteWindow {
     presentation.leave();
     final owned = _view;
     final id = presentation.sessionId;
-    final captureGeneration = presentation.session?.session.captureGeneration;
+    // 暂停、被遮挡或在后台的画面仍是活跃画面，关闭时同样按偏好熄屏；
+    // 不要求此刻可以发送输入，捕获是否仍在运行由会话所有者的清单判断。
     final lock =
         !movingToPhone &&
         owned?.isCurrent == true &&
-        presentation.controlAvailable &&
         !presentation.stateUnverified &&
         isCurrent &&
         _lockOnClose();
-    final lastPage = _releaseControlPage?.call() == true;
+    _releaseControlPage?.call();
     _releaseControlPage = null;
     Object? lockFailure;
     try {
@@ -499,20 +500,14 @@ class RemoteWindow {
         final releases = releaseInputs();
         presentation.revokeControl();
         await releases;
-        if (lock &&
-            isCurrent &&
-            lastPage &&
-            !views.hasControlPages(deviceId) &&
-            owned!.ownsBinding) {
+        // 用户已明确关闭：桌面窗口被系统销毁导致页面先卸载时，仍完成熄屏与停止。
+        if (lock && owned!.ownsBinding) {
           try {
-            for (final action in [ControlKeyAction.down, ControlKeyAction.up]) {
-              await control.sendControl(
-                ControlTarget(
-                  sessionId: id,
-                  captureGeneration: captureGeneration,
-                ),
-                ControlAction.key(223, action: action),
-              );
+            if (!views.hasControlPages(deviceId)) {
+              await LastScreenSleep(
+                control: control,
+                videos: videos,
+              ).sleepIfLast(deviceId, (session) => session.sessionId == id);
             }
           } catch (failure) {
             lockFailure = failure;

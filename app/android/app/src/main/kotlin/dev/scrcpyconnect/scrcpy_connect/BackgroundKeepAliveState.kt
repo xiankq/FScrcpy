@@ -18,11 +18,14 @@ internal class BackgroundKeepAliveState(
     var failure: String? = null
         private set
 
-    /** 返回 false 表示明确停止后抑制了自动请求。 */
+    /**
+     * 返回 false 表示用户从系统通知停止后抑制了自动请求。
+     * 系统结束（含小米从最近任务划掉、强行停止）不是用户的停止意图：进入应用时的自动请求会重新开启。
+     */
     fun request(value: Boolean, automatic: Boolean): Boolean {
         enabled = value
-        if (value && automatic && stoppedReason != null) return false
-        if (!automatic) {
+        if (value && automatic && stoppedReason == USER) return false
+        if (!automatic || value && stoppedReason == SYSTEM) {
             stoppedReason = null
             persistStop(null)
         }
@@ -53,9 +56,14 @@ internal class BackgroundKeepAliveState(
         running = false
         stopping = false
         if (requested && !replacement) {
-            stop("system")
+            stop(SYSTEM)
             onSystemStop()
         }
         return replacement
+    }
+
+    companion object {
+        const val USER = "user"
+        const val SYSTEM = "system"
     }
 }

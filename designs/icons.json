@@ -2,6 +2,7 @@
   "back": "chevron-left",
   "forward": "chevron-right",
   "close": "x",
+  "confirm": "check",
   "add": "plus",
   "search": "search",
   "refresh": "refresh-cw",

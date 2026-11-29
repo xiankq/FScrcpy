@@ -57,6 +57,7 @@ final class DeviceService
     required Future<void> Function(String, DeviceConnection) stopActivities,
     this.policy = const ConnectionPolicy(),
     this.probe = const DeviceProbe(),
+    this.hostBootId = DeviceProbe.readHostBootId,
     this.reconnectionCandidates,
     bool Function()? burstMode,
     DateTime Function()? now,
@@ -88,6 +89,9 @@ final class DeviceService
   prepareConnection;
   final ConnectionPolicy policy;
   final DeviceProbe probe;
+
+  /// 本机 boot_id；与被控手机相同说明连到了自己。
+  final Future<String?> Function() hostBootId;
   final DeviceReconnectionCandidates? reconnectionCandidates;
   final void Function(DeviceListChanged)? onChanged;
 
@@ -111,6 +115,9 @@ final class DeviceService
         ({String deviceId, Future<void> Function() retry})
       >.identity();
   final _connecting = <String, int>{};
+
+  /// 本次尝试已向手机提交公钥、手机正在等用户点「允许」；只在内存里，不写入记录。
+  final _awaitingApproval = <String, int>{};
   final _endpointWrites = <String, int>{};
   final _officialEndpoints = _OfficialEndpoints();
   final _pending = <Future<Object?>>{};
@@ -283,28 +290,52 @@ final class DeviceService
               cancellation: cancellation,
             ),
           )).id;
-      if (epoch != _connectionEpoch) {
-        _fail('cancelled', '本次设置连接已被宿主停止。');
+      try {
+        if (epoch != _connectionEpoch) {
+          _fail('cancelled', '本次设置连接已被宿主停止。');
+        }
+        return await _connect(
+          id,
+          cancellation,
+          configure: true,
+          attemptId: attemptId,
+          setup: _SetupCandidate(
+            identity: identity,
+            client: client,
+            open: open,
+            transport: transport,
+            address: address,
+            port: port,
+            guid: guid,
+            checkCandidate: checkCandidate,
+            releasePlatformResources: releasePlatformResources,
+            requireKnownSerial: !_setupCreated.contains(id),
+          ),
+        );
+      } catch (error, stack) {
+        // 本次新建、从未连上的 USB 记录没有序列号，下次检查无法认回它；保留只会让
+        // 每次失败或重试多出一条「Android 设备」。连接回收未确认时保留记录供原所有者重试。
+        if (deviceId == null &&
+            _setupCreated.contains(id) &&
+            current(id) == null &&
+            _connectionErrorCode(error) != 'connection_cleanup_unconfirmed') {
+          try {
+            await _discardSetupRecord(id);
+          } catch (_) {
+            // 移除失败时记录留在列表里显示为离线，用户可以手动移除；不覆盖原失败。
+          }
+        }
+        Error.throwWithStackTrace(error, stack);
       }
-      return _connect(
-        id,
-        cancellation,
-        configure: true,
-        attemptId: attemptId,
-        setup: _SetupCandidate(
-          identity: identity,
-          client: client,
-          open: open,
-          transport: transport,
-          address: address,
-          port: port,
-          guid: guid,
-          checkCandidate: checkCandidate,
-          releasePlatformResources: releasePlatformResources,
-          requireKnownSerial: !_setupCreated.contains(id),
-        ),
-      );
     }());
+  }
+
+  /// 不推进连接代次：同时进行的「取消本次连接」仍按原代次完成，不被这次清理替换。
+  Future<void> _discardSetupRecord(String id) async {
+    _setupCreated.remove(id);
+    if (records.current.find(id) != null) await records.remove(id);
+    await identities.forgetDevice(id);
+    _changed();
   }
 
   /// 只有显式监听转换流程可清除 TLS/GUID 并提交明文端点。
@@ -411,12 +442,17 @@ final class DeviceService
   DeviceSnapshot _snapshot(DeviceRecord record) {
     final connection = current(record.id);
     final facts = _facts[connection];
-    final status =
+    final approving =
         connection == null &&
-            (record.status == 'connected' ||
-                !_connecting.containsKey(record.id) &&
-                    (record.status == 'connecting' ||
-                        record.status == 'authorizing'))
+        _awaitingApproval[record.id] != null &&
+        _awaitingApproval[record.id] == _connecting[record.id];
+    final status = approving
+        ? DeviceConnectionStatus.authorizing
+        : connection == null &&
+              (record.status == 'connected' ||
+                  !_connecting.containsKey(record.id) &&
+                      (record.status == 'connecting' ||
+                          record.status == 'authorizing'))
         ? DeviceConnectionStatus.offline
         : DeviceConnectionStatus.values.byName(record.status);
     return DeviceSnapshot.fromRecord(
@@ -913,7 +949,13 @@ final class DeviceService
                   requireTls:
                       candidates.target.transport == DeviceTransport.tls ||
                       candidates.target.guid != null,
-                  authorize: policy.requestAuthorization,
+                  // 自动重连不能在手机上弹出授权：密钥被撤销时以 auth_failed 结束，
+                  // 由用户手动重试时再请求授权。官方 server 无法只复用已授权连接而不提交
+                  // 公钥（见 interop-adb README），对它关闭授权会让断网后的重连永远失败。
+                  authorize:
+                      policy.requestAuthorization &&
+                      !(automatic &&
+                          client.capabilities.suppressAuthorizationPrompt),
                   timeout: discover
                       ? policy.endpointTimeout
                       : policy.connectTimeout,
@@ -921,6 +963,11 @@ final class DeviceService
                       ? null
                       : policy.directConnectOptions(burstMode: _burstMode()),
                   cancellation: stop,
+                  onAuthorizationRequested: () {
+                    if (_closed || _connecting[id] != generation) return;
+                    _awaitingApproval[id] = generation;
+                    _changed();
+                  },
                 ),
         );
         if (client.capabilities.officialServer &&
@@ -939,6 +986,7 @@ final class DeviceService
           cancellation: stop,
           timeout: policy.probeTimeout,
         );
+        observed.assertNotHost(await hostBootId());
         observed.assertMatches(
           saved,
           requireKnownSerial: setup?.requireKnownSerial ?? configure,
@@ -1125,11 +1173,14 @@ final class DeviceService
       _facts[candidate] = verifiedFacts!;
       _published[id] = candidate;
       _setupCreated.remove(id);
+      if (_awaitingApproval[id] == generation) _awaitingApproval.remove(id);
       onConnected?.call(id, candidate);
       _changed();
       _check(id, generation, cancellation);
       return _connected(id, candidate);
     } catch (error, stack) {
+      // 失败投影不能继续显示「等待手机允许」。
+      if (_awaitingApproval[id] == generation) _awaitingApproval.remove(id);
       Object? cleanupFailure;
       StackTrace? cleanupStack;
       if (candidate != null) {
@@ -1186,6 +1237,7 @@ final class DeviceService
       if (_connecting[id] == generation) {
         _connecting.remove(id);
       }
+      if (_awaitingApproval[id] == generation) _awaitingApproval.remove(id);
       releaseDialing?.call();
       if (alias != null && _operations[alias] == id) {
         _operations.remove(alias);
@@ -1205,16 +1257,21 @@ final class DeviceService
     final drain = _connections.disconnect(id);
     final projection = () async {
       if (records.current.find(id) != null) {
-        await records.update(
-          id,
-          (record) => _generations[id] == generation
-              ? record.copyWith(
-                  status: 'offline',
-                  autoReconnect: false,
-                  reason: null,
-                )
-              : record,
-        );
+        try {
+          await records.update(
+            id,
+            (record) => _generations[id] == generation
+                ? record.copyWith(
+                    status: 'offline',
+                    autoReconnect: false,
+                    reason: null,
+                  )
+                : record,
+          );
+        } on DeviceRecordsFailure catch (error) {
+          // 失败的首次设置可能同时移除了自己新建的记录；记录已不存在即已停止。
+          if (error.code != 'not_found') rethrow;
+        }
       }
       _changed();
     }();

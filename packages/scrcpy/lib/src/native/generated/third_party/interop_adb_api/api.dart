@@ -286,6 +286,13 @@ Future<AdbDeviceInfo> adbScopedConnectionClaim({
   handshakeId: handshakeId,
 );
 
+/// 等到这次握手向被控设备提交主控公钥（设备正在显示授权弹窗）时返回 true；
+/// 握手先结束或句柄已关闭时返回 false。只用于提示，不代表授权结果。
+Future<bool> adbHandshakeWaitAuthorization({required String handshakeId}) =>
+    ScrcpyRustLib.instance.api.interopAdbApiApiAdbHandshakeWaitAuthorization(
+      handshakeId: handshakeId,
+    );
+
 /// 只发出取消信号；成功不表示握手、身份磁盘任务或 socket 已释放。
 Future<void> adbHandshakeCancel({required String handshakeId}) => ScrcpyRustLib
     .instance
