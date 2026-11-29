@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/files/file_failure.dart';
 import 'package:scrcpy_connect/core/files/file_mutations.dart';
 import 'package:scrcpy_connect/core/files/file_paths.dart';
 import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 一次用户变更固定一条设备连接，持有在途及迟到批次直至真正释放。
 final class FileMutationService implements FileMutations {
@@ -42,21 +43,27 @@ final class FileMutationService implements FileMutations {
         sources.any(
           (source) => source.expected?.identity?.isNotEmpty != true,
         )) {
-      throw const FileFailure('source_changed', '缺少所选文件的身份，请重新选择。');
+      throw FileFailure(
+        'source_changed',
+        l10n.coreMutationSelectionIdentityMissing,
+      );
     }
-    if (_closed) throw const FileFailure('closed', '文件变更已关闭。');
+    if (_closed) throw FileFailure('closed', l10n.coreMutationClosed);
     if (_deviceStops.containsKey(device) ||
         _operations.any(
           (job) => job.device == device && job.cancellation.isCancelled,
         )) {
-      throw const FileFailure('mutation_cleanup_unconfirmed', '此设备的旧变更尚未确认释放。');
+      throw FileFailure(
+        'mutation_cleanup_unconfirmed',
+        l10n.coreMutationPreviousUnreleased,
+      );
     }
     final execution = _executor;
     if (execution is! FileMutationExecutor) {
-      throw const FileFailure('unsupported', '执行器不能固定文件变更所属的连接。');
+      throw FileFailure('unsupported', l10n.coreMutationExecutorUnsupported);
     }
     if (sources.isEmpty || sources.length > 1000) {
-      throw const FileFailure('invalid_argument', '文件选择必须为1至1000项。');
+      throw FileFailure('invalid_argument', l10n.coreMutationSelectionCount);
     }
     final selected = [
       for (final (:path, :expected) in sources)
@@ -90,7 +97,7 @@ final class FileMutationService implements FileMutations {
         job.cancellation.cancel();
         throw FileFailure(
           'mutation_cleanup_unconfirmed',
-          '文件变更结果不能重放，资源尚未确认释放：$error',
+          l10n.coreMutationResultNotReplayable(error),
         );
       } finally {
         job.finished.complete();
@@ -137,7 +144,7 @@ final class FileMutationService implements FileMutations {
     } catch (error) {
       throw FileFailure(
         'mutation_cleanup_unconfirmed',
-        '文件变更仍在清理，请重试停止：$error',
+        l10n.coreMutationStillCleaning(error),
       );
     }
     await job.finished.future;

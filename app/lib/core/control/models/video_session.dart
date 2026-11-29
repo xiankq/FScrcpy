@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/core/control/models/video_capture.dart';
 import 'package:scrcpy_connect/core/control/models/video_display_size.dart';
 import 'package:scrcpy_connect/core/control/models/video_quality.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 part 'video_session.freezed.dart';
 
@@ -120,7 +121,10 @@ abstract class VideoSessionSnapshot with _$VideoSessionSnapshot {
         codec == null ||
         w == null ||
         h == null) {
-      throw const RequestFailure('media_not_ready', '窗口尚未交付精确视频捕获。');
+      throw RequestFailure(
+        'media_not_ready',
+        l10n.sysControlVideoCaptureNotReady,
+      );
     }
     return VideoCapture(
       sessionId: sessionId,

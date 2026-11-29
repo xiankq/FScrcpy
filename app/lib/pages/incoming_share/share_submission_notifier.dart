@@ -12,6 +12,7 @@ import 'package:scrcpy_connect/core/files/file_directories.dart';
 import 'package:scrcpy_connect/core/files/file_paths.dart';
 import 'package:scrcpy_connect/core/files/file_transfers.dart';
 import 'package:scrcpy_connect/core/files/incoming_shares.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/files/share_inbox_notifier.dart';
 
 import 'models/share_submission_state.dart';
@@ -76,7 +77,7 @@ class ShareSubmissionNotifier extends _$ShareSubmissionNotifier {
     } catch (error) {
       if (_current(owner)) {
         state = state.copyWith(
-          error: failureMessage(error, fallback: '暂时无法关闭这次分享。请稍后重试。'),
+          error: failureMessage(error, fallback: l10n.pagesShareCancelFailed),
         );
       }
     } finally {
@@ -97,18 +98,21 @@ class ShareSubmissionNotifier extends _$ShareSubmissionNotifier {
     try {
       final share = _pending();
       if (share == null) {
-        throw const RequestFailure('missing_share', '这次分享已处理，请重新从系统分享。');
+        throw RequestFailure('missing_share', l10n.pagesShareAlreadyHandled);
       }
       if ({
         IncomingShareStatus.starting,
         IncomingShareStatus.importing,
       }.contains(share.status)) {
-        throw const RequestFailure('share_importing', '分享内容还未准备完成。');
+        throw RequestFailure('share_importing', l10n.pagesShareImporting);
       }
       final push = includeFiles && share.files.isNotEmpty && !state.pushed;
       final copy = includeText && share.text.isNotEmpty && !state.copied;
       if (!push && !copy && !state.pushed && !state.copied) {
-        throw const RequestFailure('share_empty_selection', '请选择要发送的内容。');
+        throw RequestFailure(
+          'share_empty_selection',
+          l10n.pagesShareEmptySelection,
+        );
       }
       final readiness = deviceId == null
           ? null
@@ -116,12 +120,15 @@ class ShareSubmissionNotifier extends _$ShareSubmissionNotifier {
       bool admitted() {
         if (!_current(owner)) return false;
         if (_pending() == null) {
-          throw const RequestFailure('missing_share', '这次分享已处理，请重新从系统分享。');
+          throw RequestFailure('missing_share', l10n.pagesShareAlreadyHandled);
         }
         if (deviceId == null ||
             readiness?.ready != true ||
             ref.read(deviceReadinessProvider(deviceId)) != readiness) {
-          throw const RequestFailure('connection_changed', '设备连接已变化，请重新核对目标。');
+          throw RequestFailure(
+            'connection_changed',
+            l10n.pagesShareConnectionChanged,
+          );
         }
         return true;
       }
@@ -137,7 +144,10 @@ class ShareSubmissionNotifier extends _$ShareSubmissionNotifier {
         owner.directoryRead = null;
         if (!admitted()) return;
         if (result.deviceId != deviceId || result.path != path) {
-          throw const RequestFailure('missing_directory', '目标设备或目录无法核验，请重新选择。');
+          throw RequestFailure(
+            'missing_directory',
+            l10n.pagesShareDirectoryUnverified,
+          );
         }
         await owner.transfers.startTransfer(
           FileTransferPlan(
@@ -175,8 +185,8 @@ class ShareSubmissionNotifier extends _$ShareSubmissionNotifier {
           error: failureMessage(
             error,
             fallback: sendingText
-                ? '未能把文字复制到手机。请检查手机连接后重试。'
-                : '无法发送这次分享。请检查手机连接后重试。',
+                ? l10n.pagesShareCopyTextFailed
+                : l10n.pagesShareSendFailed,
           ),
         );
       }

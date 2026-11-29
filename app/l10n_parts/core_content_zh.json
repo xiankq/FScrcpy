@@ -1,0 +1,758 @@
+{
+  "coreFilesExecutorClosed": "文件执行器已经关闭准入。",
+  "coreFilesConnectionRevoked": "原连接已撤销文件执行准入。",
+  "coreFilesStagingReleaseUnconfirmed": "未取得原暂存句柄的完整释放回执。",
+  "coreFilesMetadataMissing": "未取得文件元数据。",
+  "coreFilesDirectoryOverLimit": "目录结果超过请求上限。",
+  "coreFilesStagingHandleOpen": "此暂存路径仍有未释放的描述符。",
+  "coreFilesSourceSnapshotMismatch": "源文件与选择快照不同或无法按原精度核验。",
+  "coreFilesTransferByteReceiptMissing": "传输结束但缺少最终字节回执。",
+  "coreFilesTransferHandleMissing": "传输完成但缺少精确暂存句柄。",
+  "coreFilesSourceSnapshotMissing": "未取得源文件快照。",
+  "coreFilesLocalPathNotAbsolute": "本机路径必须为绝对路径。",
+  "coreFilesMkdirConflict": "创建目录时出现同名目标。",
+  "coreFilesUnsupportedChange": "不支持的文件变更。",
+  "coreFilesStagingHandleExpired": "暂存句柄已失效，不能重新按路径打开。",
+  "coreFilesReceiptMissingCheckTarget": "没有取得文件操作回执，请核对目标。",
+  "coreFilesChangesSequential": "同一批文件变更必须逐项执行。",
+  "coreFilesSelectionIdentityMissing": "缺少所选文件的身份，请重新选择。",
+  "coreFilesChangeReceiptMissing": "未取得变更回执，请核对目标，不会自动重放。",
+  "coreFilesChangeCleanupUnconfirmed": "文件变更资源尚未确认释放：{error}",
+  "@coreFilesChangeCleanupUnconfirmed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreFilesExecutionStopped": "文件执行已停止。",
+  "coreFilesExecutionNotExited": "文件执行尚未实际退出：{error}",
+  "@coreFilesExecutionNotExited": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreFilesPreviewReadStopped": "预览读取已停止。",
+  "coreDocumentLastSaveUnreadable": "无法读取上次保存结果。请先查看保存位置。",
+  "coreDocumentSaveUnconfirmed": "暂时无法确认文件是否已保存。请先查看保存位置。",
+  "coreDocumentPreviousSelectionInUse": "上次选择的文件仍在使用。请稍后再试。",
+  "coreDocumentImportFailed": "无法导入所选内容。请重新选择文件。",
+  "coreDocumentCancelUnconfirmed": "暂时无法确认是否已取消。请先检查操作结果。",
+  "coreFilesTaskCancelled": "文件任务已取消。",
+  "coreCatalogClosed": "文件浏览已关闭。",
+  "coreCatalogInvalidPaging": "分页或排序参数无效。",
+  "coreCatalogSearchQueryRequired": "请输入最多256字节的文件名或选择文件类型。",
+  "coreCatalogSearchLimit": "搜索或扫描数量已达到上限。",
+  "coreCatalogSearchIdInvalid": "搜索标识无效。",
+  "coreCatalogSearchScopeMismatch": "搜索属于另一个目录范围。",
+  "coreCatalogSearchRootNotFolder": "搜索根路径不是目录。",
+  "coreCatalogFolderOverLimit": "目录超过4096项。",
+  "coreCatalogInvalidFileName": "文件名不能表示为有效文字。",
+  "coreCatalogDepthLimit": "已达到32层目录深度。",
+  "coreCatalogSearchExpired": "搜索记录已过期。",
+  "coreCatalogSearchDeviceMismatch": "搜索属于另一台设备。",
+  "coreCatalogInvalidPage": "分页参数无效。",
+  "coreDeliveryRecordInvalid": "保存记录格式或内容无效，原文件保留。",
+  "coreDeliveryLocalOriginal": "本机原件",
+  "coreDeliveryPhoneOriginal": "取回的手机原件",
+  "coreDeliverySystemSaveRunning": "系统保存仍在执行",
+  "coreDeliverySystemSaveUnchecked": "系统保存结果待核对，原件继续保留",
+  "coreDeliveryRecordNotFound": "找不到本次保存记录。",
+  "coreDeliveryReceiptMismatch": "保存回执不属于当前操作。",
+  "coreDeliveryAlreadyFinished": "已有保存终态，请核对目标内容。",
+  "coreDeliveryBusy": "此内容正在保存，请等待结果。",
+  "coreDeliveryAlreadySaved": "此内容已经保存。",
+  "coreDeliveryReviewRequired": "请先核对上次目标，再明确重新保存。",
+  "coreDeliveryOperationReused": "重新保存需要新的操作标识。",
+  "coreDeliveryCapacity": "保存记录已满，请保留当前缓存。",
+  "coreDeliveryRecordOverCapacity": "保存记录超出容量，原文件保留。",
+  "coreDeliveryFieldInvalid": "缺少或无效的保存字段：{field}",
+  "@coreDeliveryFieldInvalid": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDeliveryKindInvalid": "保存类型无效。",
+  "coreDeliveryStatusInvalid": "保存结果状态无效。",
+  "coreDeliveryNameInvalid": "保存结果名称无效。",
+  "coreDeliveryCountInvalid": "保存结果计数无效。",
+  "coreDeliveryErrorFieldInvalid": "保存错误字段无效。",
+  "coreDeliveryResultNotObject": "保存结果必须是对象。",
+  "coreDeliveryFlagInvalid": "保存结果标记无效。",
+  "coreDeliveryErrorsInvalid": "保存错误明细无效。",
+  "coreDeliveryErrorNotObject": "保存错误明细必须是对象。",
+  "coreDeliveryDesktopOriginalsOnly": "此桌面入口仅支持保存本机原件。",
+  "coreDeliveryDesktopNoImportSource": "此桌面入口没有托管的导入来源。",
+  "coreDeliveryDesktopBusy": "上次桌面保存尚未结束或未确认清理。",
+  "coreDeliveryOriginalInvalid": "原件类型或名称无效。",
+  "coreDeliveryNoLocalLocation": "系统没有返回本机保存位置。",
+  "coreDeliveryLocationInsideOriginal": "保存位置不能位于本机原件内部。",
+  "coreDeliveryOriginalKindChanged": "原件类型已变化，未写入目标。",
+  "coreDeliveryDesktopCopyCloseUnconfirmed": "桌面复制资源尚未确认关闭：{error}",
+  "@coreDeliveryDesktopCopyCloseUnconfirmed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreDeliverySaveCancelledKept": "已取消保存，已有内容保留。",
+  "coreDocumentConflictUnresolved": "未确认同名项目处理方式。",
+  "coreDeliveryTreeLimit": "原件超过目录、深度或路径上限，请分批处理。",
+  "coreDeliveryUnsafeName": "目录包含无法安全交付的名称。",
+  "coreDeliveryByteLimit": "原件超过本次系统保存上限，请分批处理。",
+  "coreDeliveryStorageFull": "所选位置可用空间不足或无法核验，未写入文件。",
+  "coreDeliverySymlinksNotSaved": "符号链接及特殊文件不会保存。",
+  "coreDeliveryOriginalChangedDuringCopy": "复制期间原件发生变化，请核对已保存内容。",
+  "coreDeliveryInvalidAbsoluteLocation": "请选择有效的绝对文件位置。",
+  "coreDeliveryDesktopCancelled": "已取消本次桌面保存。",
+  "coreFilesDirectoryOwnerUnverified": "目录结果归属无法核验，请重新检查。",
+  "coreDocumentCacheRootNotFolder": "文档暂存根不是普通目录。",
+  "coreDocumentCacheLegacyOverBudget": "旧文档暂存超过核验预算。",
+  "coreDocumentCacheFullKept": "文档暂存已满，已有来源保留。",
+  "coreDocumentCacheFull": "文档暂存已满。",
+  "coreDocumentSourceIdInvalid": "文档来源标识无效。",
+  "coreDocumentCacheNoContent": "未产生文档暂存内容。",
+  "coreDocumentCacheOverTotal": "文档暂存超过总容量，未发布来源保留待收尾。",
+  "coreDocumentSourceUnavailable": "文档来源尚未完成或已归还。",
+  "coreDocumentSourceOwnerMixed": "请分别提交不同归属的暂存来源。",
+  "coreDocumentServiceClosing": "文档服务正在关闭。",
+  "coreDocumentPlatformTakeoverPending": "平台文档资源尚未完成接管。",
+  "coreDocumentSystemSaveUnsupported": "此平台尚不支持系统位置保存。",
+  "coreDocumentRecoveryUnconfirmed": "文档平台接管尚未确认，请重试恢复；不会继续读取缓存。",
+  "coreDocumentPlatformGenerationInvalid": "文档平台代次无效。",
+  "coreDocumentPlatformGenerationUnconfirmed": "文档平台尚未确认新代次。",
+  "coreDocumentNoLocalStaging": "系统没有提供本机暂存位置。",
+  "coreDocumentResourceNameInvalid": "文档资源名称无效。",
+  "coreDocumentScreenshotsLocationInvalid": "截图库位置无效。",
+  "coreDocumentNameUnsafe": "文档名称包含不安全的路径字符。",
+  "coreDocumentPageClosed": "页面已关闭。",
+  "coreDocumentBusy": "已有文件选择或复制正在进行，请先完成或取消。",
+  "coreDocumentOperationIdReused": "请使用新的文件操作标识。",
+  "coreDocumentPlatformNotTakenOver": "文档平台尚未接管。",
+  "coreDocumentSourceKindMismatch": "源类型与所选保存方式不一致。",
+  "coreDocumentNoLocation": "系统没有返回文档位置。",
+  "coreDocumentNoReadable": "系统没有返回可读取的文档。",
+  "coreDocumentSelectionLimit": "最多选择 1000 个文件，请分批导入。",
+  "coreDocumentChooseReadableFolder": "请选择可读取的普通文档目录。",
+  "coreDocumentSelectedFiles": "所选文件",
+  "coreDocumentPickerReturnedFolder": "文件选择器返回了目录，请使用发送本机文件夹。",
+  "coreDocumentSelectedFileNumber": "所选文件 {number}",
+  "@coreDocumentSelectedFileNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "coreDocumentProviderCannotCreate": "所选提供方目录没有新建能力；本机暂存已保留。",
+  "coreDocumentProviderTimeout": "系统文档提供方未及时响应；请核对已完成内容。",
+  "coreDocumentPlatformReleaseUnconfirmed": "平台文档资源未确认释放。",
+  "coreDocumentOperationReleaseUnconfirmed": "文档操作尚未确认释放，请重试关闭；不会重新复制。",
+  "coreDocumentPlatformCancelUnconfirmed": "平台文档取消未确认。",
+  "coreDocumentProviderTreeLimit": "提供方目录超过项目上限，请分批处理。",
+  "coreDocumentProviderLoading": "文档提供方尚未完成目录加载，请稍后重新选择。",
+  "coreDocumentProviderPagingIncomplete": "提供方没有完成目录分页。",
+  "coreDocumentStreamReleased": "系统文档流已释放，无法确认本次完成。",
+  "coreDocumentStreamCloseUnconfirmed": "系统文档流关闭未确认，请核对已完成内容；不会自动重试。",
+  "coreDocumentProviderCycle": "提供方重复返回同一文档，未继续递归。",
+  "coreDocumentVirtualSkipped": "虚拟文档未自动转换或下载。",
+  "coreDocumentProviderDuplicateName": "提供方返回同名项目，未合并或覆盖。",
+  "coreDocumentFolderChangedDuringCopy": "目录在复制期间发生变化；快照未完整确认。",
+  "coreDocumentLocalStagingFull": "本机暂存空间不足，未下载此文件。",
+  "coreDocumentSourceChangedDuringCopy": "源文件在复制期间发生变化；未提交暂存文件。",
+  "coreDocumentSaveCancelledKept": "已取消保存；已完成内容保留。",
+  "coreDocumentTargetCreateChanged": "目标目录的新建能力已变化。",
+  "coreDocumentCreateUncertain": "文档创建结果尚不确定，请核对目标目录；不会自动重试。",
+  "coreDocumentProviderReturnedExisting": "提供方返回已有文档、不同类型或修改了名称；未写入内容，请核对空项目。",
+  "coreDocumentCreateNameRace": "创建期间出现同名竞争；未写入内容，请核对空项目。",
+  "coreDocumentSourceReplacedAfterScan": "源项目在遍历后被替换，未读取替换内容。",
+  "coreDocumentSourceFolderChangedBeforeScan": "源目录在遍历前发生变化。",
+  "coreDocumentUnknownName": "未知名称",
+  "coreDocumentSourceItemChanged": "源项目在目录快照后发生变化。",
+  "coreDocumentSymlinksNotFollowed": "符号链接和特殊文件不会自动跟随。",
+  "coreDocumentSourceFolderChangedDuringSave": "源目录在保存期间发生变化，已保存项目保留。",
+  "coreDocumentSourceKindChanged": "源文件类型已变化，未跟随符号链接。",
+  "coreDocumentTargetNotEmpty": "目标不是刚创建的空文档，未覆盖已有内容。",
+  "coreDocumentProviderNoWrite": "提供方没有声明写入能力；本机暂存已保留。",
+  "coreDocumentSourceChangedDuringSave": "源文件在保存期间变化，目标可能包含部分内容。",
+  "coreDocumentLengthMismatch": "提供方返回保存长度不一致，请核对目标；本机暂存已保留。",
+  "coreDocumentOperationCancelled": "操作已取消。",
+  "coreDocumentCopyTimeout": "系统文档复制超过十分钟；已完成内容保留，请分批处理。",
+  "coreDocumentTreeLimit": "目录超过项目上限，请分批处理。",
+  "coreDocumentTreeDepthLimit": "目录超过项目、深度或路径上限，请分批处理。",
+  "coreFileOpsCleanupUnconfirmed": "文件执行资源尚未确认释放：{cause}",
+  "@coreFileOpsCleanupUnconfirmed": {
+    "placeholders": {
+      "cause": {
+        "type": "String"
+      }
+    }
+  },
+  "coreExportStopped": "系统保存已停止。",
+  "coreExportOperationReused": "请使用新的系统保存操作标识。",
+  "coreExportReceiptMissing": "系统保存结果尚未可靠记录，请重新核验。",
+  "coreMutationSelectionIdentityMissing": "缺少所选文件的身份，请重新选择。",
+  "coreMutationClosed": "文件变更已关闭。",
+  "coreMutationPreviousUnreleased": "此设备的旧变更尚未确认释放。",
+  "coreMutationExecutorUnsupported": "执行器不能固定文件变更所属的连接。",
+  "coreMutationSelectionCount": "文件选择必须为1至1000项。",
+  "coreMutationResultNotReplayable": "文件变更结果不能重放，资源尚未确认释放：{error}",
+  "@coreMutationResultNotReplayable": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreMutationStillCleaning": "文件变更仍在清理，请重试停止：{error}",
+  "@coreMutationStillCleaning": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreShareHostUnsupported": "此宿主不支持接收系统分享。",
+  "coreFileOpsConnectionClosed": "连接界面已关闭。",
+  "coreFileOpsDeviceRequired": "请指定设备。",
+  "coreTransferRequired": "请指定传输任务。",
+  "coreFileOpsStateVerifying": "正在重新核验设备状态，完成后再操作。",
+  "coreFileOpsInvalidName": "名称无效。",
+  "coreFileOpsInvalidDevicePath": "设备路径无效。",
+  "coreShareSourceOwnerNotConfigured": "来源所有者尚未配置。",
+  "coreFileOpsClosed": "文件能力已关闭。",
+  "coreFileOpsSearchOwnerUnverified": "搜索归属无法核验，请重新搜索。",
+  "coreFileOpsSearchStartFailed": "无法开始搜索。请检查手机连接后重试。",
+  "coreFileOpsSearchResultOwnerUnverified": "搜索结果归属无法核验，未显示其他范围的内容。",
+  "coreFileOpsSearchContinueFailed": "无法继续搜索。请检查手机连接后再试。",
+  "coreFileOpsSearchStopUnconfirmed": "暂时无法确认搜索是否已停止。请先刷新结果。",
+  "coreFileOpsAwaitingLocation": "此任务仍在等待位置选择。",
+  "coreShareStagingRootInvalid": "暂存根名称无效。",
+  "coreShareFolderIsLinkOrFile": "分享目录不能是链接或文件。",
+  "coreShareFolderRedirected": "分享目录跳转到了其他位置。",
+  "coreShareOwnerReplaced": "分享所有者已被后继接管。",
+  "coreShareIdInvalidOrExists": "分享标识无效或已存在。",
+  "coreShareStagingBusy": "分享暂存已满或有待核对来源；已有任务不会被删除。",
+  "coreShareTextTooLong": "分享文字或类型过长。",
+  "coreShareFolderOccupied": "分享标识的目录已被其他内容占用。",
+  "coreShareImportEnded": "分享导入已结束。",
+  "coreShareTooManyFiles": "分享文件数超限。",
+  "coreShareFileRecordInvalid": "分享文件记录无效。",
+  "coreShareFileReplaced": "分享文件已被替换或大小不符。",
+  "coreShareExceedsStaging": "分享内容超过暂存容量。",
+  "coreShareStillCopying": "分享仍在复制；必须先等待原生 scope 排空。",
+  "coreShareImportIncomplete": "分享文件尚未完成导入。",
+  "coreShareLeasesFull": "分享租约已满。",
+  "coreShareBatchIdInvalid": "发布批次标识无效。",
+  "coreSharePushOnly": "分享来源只能发送到设备。",
+  "coreShareSubmitAll": "请完整提交本次分享文件。",
+  "coreShareSubmissionMismatch": "本次分享已经使用其他传输参数。",
+  "coreShareSubmissionPending": "分享已有任务或提交结果待核对，不会重复发布。",
+  "coreShareSubmissionPendingNoReset": "已有提交仍待核对，不能重置。",
+  "coreShareLeaseMissing": "分享租约不存在。",
+  "coreShareReceiptMismatch": "分享任务回执与绑定不一致。",
+  "coreShareImportInterrupted": "上次分享导入已中断，请重新分享。",
+  "coreShareSourceGone": "分享来源已不存在。",
+  "coreShareLimitsInvalid": "分享容量配置无效。",
+  "coreShareTakeoverUnconfirmed": "分享资源接管尚未确认，请重试；不会继续读取或清理来源。",
+  "coreShareStagingUnavailable": "系统未提供可信分享暂存位置。",
+  "coreShareGenerationUnconfirmed": "分享平台尚未确认新代次。",
+  "coreShareServiceClosed": "分享来源服务已关闭。",
+  "coreShareIntakeStopped": "分享导入已停止准入。",
+  "coreShareImportCancelled": "分享导入已取消。",
+  "coreSharePlatformUnconfirmed": "分享平台尚未确认本次操作，请重试。",
+  "coreShareQueueInvalid": "分享队列格式无效。",
+  "coreShareStopping": "此分享正在停止或移除。",
+  "coreShareQueueFull": "分享导入队列已满，请稍后重试。",
+  "coreShareSourceLimit": "一次最多分享32个来源。",
+  "coreShareDescriptorInvalid": "系统来源描述符无效。",
+  "coreShareStagingSpaceLow": "无法确认暂存目录剩余空间，或剩余空间不足。",
+  "coreShareImportTimeout": "分享导入超时。",
+  "coreShareOpenCancelUnconfirmed": "分享打开尚未确认取消。",
+  "coreShareDescriptorUnreleased": "分享原始描述符尚未确认释放。",
+  "coreShareHandoffUnconfirmed": "分享交接回执尚未确认。",
+  "coreShareIdInvalid": "分享标识无效。",
+  "coreShareBeingStopped": "此分享正在停止。",
+  "coreShareQueuedCancelled": "排队分享已取消。",
+  "coreShareDefaultFileName": "共享文件",
+  "coreShareStorageCommitUnconfirmed": "分享存储提交未确认；请排空任务并重新打开，当前所有者禁止继续写入。",
+  "coreShareStorageCleanupUnconfirmed": "分享存储提交或清理未确认；原始来源保留，禁止继续写入。",
+  "coreShareRootReplaced": "分享根目录已被替换为链接或其他类型。",
+  "coreShareLeaseFolderIsLink": "分享租约目录不能是链接。",
+  "coreShareSourceFolderReplaced": "分享来源目录已被替换。",
+  "coreShareStagingTreeLimit": "暂存目录超过核验预算，已有来源保留。",
+  "coreShareStagingFull": "暂存已达到总容量，已有来源保留。",
+  "coreShareStagingUnverifiable": "暂存包含链接或无法核验的来源。",
+  "coreShareStagingPathNotAbsolute": "暂存来源必须为绝对路径。",
+  "coreTransferLogTailIncomplete": "任务日志尾部不完整，原文件保留。",
+  "coreTransferLogSequenceInvalid": "任务日志序号或版本无效。",
+  "coreTransferIdentityInvalid": "任务身份或尝试代际无效。",
+  "coreTransferLegacyVersionUnsupported": "旧任务存储版本不受支持。",
+  "coreTransferLegacyIdInvalid": "旧任务身份无效或重复。",
+  "coreTransferLegacyCheckpointMissing": "旧任务日志缺少检查点或尾部不完整。",
+  "coreTransferLegacyLogGap": "旧任务日志不连续。",
+  "coreTransferLegacyLogMissing": "旧任务日志缺少记录。",
+  "coreTransferLegacyIdMismatch": "旧任务日志身份不一致。",
+  "coreTransferLegacyOverridesNewer": "旧代际覆盖较新的任务记录。",
+  "coreTransferRecordUnrecoverable": "任务记录无法恢复：{error}",
+  "@coreTransferRecordUnrecoverable": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreTransferLogWriteFailed": "日志写入曾失败，禁止继续执行文件任务。",
+  "coreShareLeaseExecutorNotConfigured": "分享来源租约执行器尚未配置。",
+  "coreTransferCacheLeasesPending": "尚有未确认缓存租约，不能卸除缓存所有者。",
+  "coreTransferReceiptMissing": "上次提交或取消未取得回执，请核对目标；不会自动重试。",
+  "coreTransferRuntimeClosed": "文件运行时已关闭。",
+  "coreTransferPreviousStopping": "此设备的旧传输正在停止或等待清理。",
+  "coreTransferNotFound": "传输任务不存在。",
+  "coreTransferCleanupReceiptUnknown": "上次执行的清理回执未知；当前所有者没有原句柄，不能确认取消成功。",
+  "coreTransferResourcesUnreleasedDetail": "原传输资源尚未确认释放：{failure}",
+  "@coreTransferResourcesUnreleasedDetail": {
+    "placeholders": {
+      "failure": {
+        "type": "String"
+      }
+    }
+  },
+  "coreTransferFirstBatchBudgetUnreleased": "首次批次预算尚未确认释放：{error}",
+  "@coreTransferFirstBatchBudgetUnreleased": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreTransferBatchBusy": "此批次正在变更或清理，请等待其完成。",
+  "coreTransferBatchBudgetUnreleased": "批次准入预算尚未确认释放：{error}",
+  "@coreTransferBatchBudgetUnreleased": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreTransferBatchNotFound": "批任务不存在。",
+  "coreTransferPullResultPending": "原件取回结果待核对",
+  "coreTransferInUse": "预览、传输或准备仍在使用",
+  "coreTransferSelectionInvalid": "传输选择或冲突策略无效。",
+  "coreTransferPrivateCacheNotConfigured": "私有缓存执行器尚未配置。",
+  "coreTransferPublishNeedsNewBatch": "发布必须使用尚未创建的独立批次。",
+  "coreTransferTreeLimit": "选择超过10000项、64层或16MiB路径上限。",
+  "coreTransferDuplicateDestination": "任务不能重复写入同一目标。",
+  "coreTransferSourceNotAbsolute": "源必须为本机绝对路径。",
+  "coreTransferDestinationNotAbsolute": "目标必须为本机绝对路径。",
+  "coreTransferFolderTooLarge": "选中目录超过条目上限。",
+  "coreTransferUnsafeFileName": "目录包含无法安全表示的文件名。",
+  "coreTransferCancelled": "文件任务已取消。",
+  "coreTransferResourcesUnreleased": "文件执行资源尚未确认释放。",
+  "coreTransferSourceIdentityMissing": "原来源身份缺失，需重新选择。",
+  "coreTransferSourceChanged": "源文件与选择时不同，需重新选择。",
+  "coreTransferDestinationParentChanged": "目标父目录已变化，不能沿链接或特殊文件写入。",
+  "coreTransferConflictAsk": "目标存在，请选择冲突处理方式。",
+  "coreTransferCantReplace": "不能替换目录、链接或特殊文件。",
+  "coreTransferNoFreeName": "无法找到空闲目标名称。",
+  "coreTransferCleanupFailed": "清理失败：{error}",
+  "@coreTransferCleanupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreTransferExecutionAndCleanupFailed": "执行失败：{failure}；清理失败：{error}",
+  "@coreTransferExecutionAndCleanupFailed": {
+    "placeholders": {
+      "failure": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreTransferRestartUnreleased": "原传输资源尚未确认释放，不能重放任务。",
+  "coreTransferRestartUnsafe": "此任务不能安全重试，请核对结果或重新选择。",
+  "coreTransferRemoveUnreleased": "原传输资源尚未确认释放，不能移除任务。",
+  "coreTransferStopBatchFirst": "请先停止整批任务。",
+  "coreTransferHoldPrivateCacheOnly": "仅可持有取回到私有缓存的传输。",
+  "coreTransferCacheCleared": "缓存已清理。",
+  "coreFileOpsDocumentServiceClosing": "文档服务正在关闭。",
+  "coreFileOpsSystemDocumentUnsupported": "此平台尚不支持此系统文档操作，请使用系统文件分享并在接收应用核对。",
+  "coreTransferReceiptWrongTask": "传输回执不属于当前任务。",
+  "coreFileOpsSelectionReadFailed": "无法读取所选位置。",
+  "coreTransferPlanPathsRequired": "传输来源和目标必须为路径。",
+  "coreSharePlatformNoticeInvalid": "平台分享通知格式无效。",
+  "coreFileOpsProviderDocumentInvalid": "系统文档提供方返回了无效的文档数据，未将其视为空目录。",
+  "coreAudioOutputOwnerMissing": "缺少声音输出所有者。",
+  "coreAudioIdentityInvalid": "声音身份无效。",
+  "coreAudioOutputWrongDevice": "声音输出不属于这台设备。",
+  "coreAudioPreviousOutputNotReleased": "原声音输出尚未确认释放，请先重试停止。",
+  "coreAudioOutputLimitReached": "声音输出数量已达上限。",
+  "coreAudioInputNotNativeSource": "声音输入不是有效的原生数据源。",
+  "coreAudioPlayerInputFailed": "声音播放器报告媒体输入失败。",
+  "coreAudioPlayerEventsInterrupted": "声音播放器事件连接已中断。",
+  "coreAudioPlayerFormatUnsupported": "播放器没有返回所需的 48kHz 双声道 PCM。",
+  "coreAudioInputClosedBeforeConfirmed": "声音输入已结束，尚未完成播放确认。",
+  "coreAudioUpdatesTooFrequent": "声音状态更新过于频繁，请稍后再试。",
+  "coreAudioVolumeOutOfRange": "音量必须在 0 到 1 之间。",
+  "coreAudioBackgroundNotConfirmed": "系统尚未确认媒体后台运行资格。",
+  "coreAudioFocusNotGranted": "系统没有确认新的声音焦点，尚未开始播放。",
+  "coreAudioFocusLeaseNotReleased": "声音焦点租约尚未确认释放，请重试关闭。",
+  "coreAudioFocusRequestPending": "原声音焦点申请尚未结束，请重试关闭。",
+  "coreAudioBackgroundRequestPending": "原后台声音请求尚未确认结束，请重试关闭。",
+  "coreAudioForegroundServiceNotConfirmed": "系统尚未确认媒体前台服务，声音不会在后台播放。",
+  "coreAudioOutputNotReleased": "声音输出尚未确认释放，请重试关闭。",
+  "coreAudioOutputEnded": "声音输出已结束。",
+  "coreAudioPlaybackNotVerified": "尚未取得完整的真实声音播放证据。",
+  "coreAudioOutputNotConfirmed": "声音输出尚未完成确认。",
+  "coreAudioOperationEnded": "此声音操作已结束。",
+  "coreAudioNativeSourceMissing": "缺少有效的原生声音源。",
+  "coreAudioDeviceIdMissing": "缺少有效的设备标识。",
+  "coreAudioVolumeOrMuteInvalid": "音量或静音状态无效。",
+  "coreAudioCaptureNotReady": "设备音频捕获尚未就绪。",
+  "coreAudioPlayerStateNotConfirmed": "播放器尚未确认实际声音状态。",
+  "coreAudioRequiresAndroid11": "设备声音采集需要 Android 11 或更新版本。",
+  "coreAudioConnectionReplaced": "设备连接已替换，请先排空旧音源。",
+  "coreAudioSourceConnecting": "这台设备的音源正在连接。",
+  "coreAudioCaptureEventsEnded": "声音捕获事件连接已结束。",
+  "coreAudioCaptureNoPcm": "音频捕获尚未返回实际 PCM 来源。",
+  "coreAudioDeviceSourceEnded": "此设备音源已结束。",
+  "coreAudioGenerationInvalid": "声音输出代次无效。",
+  "coreAudioSourceOwnerClosed": "音源所有者已关闭。",
+  "coreAudioPlayerNotReady": "音频播放器尚未就绪。",
+  "coreAudioNativeSourceInvalid": "原生音频来源格式或地址无效。",
+  "coreAudioNativeOutputNotConfirmed": "原生音频输出尚未确认实际播放数据。",
+  "coreAudioSessionRequired": "请先打开这台设备的远控画面或应用窗口。",
+  "coreAudioSourceRequired": "请先连接这台设备的音源。",
+  "coreAudioSourceReconnected": "设备音源已重新连接。",
+  "coreMediaConnectionViewClosed": "连接界面已关闭。",
+  "coreMediaScreenIdentityInvalid": "画面身份无效。",
+  "coreMediaStateVerifying": "正在重新核验设备状态，完成后再操作。",
+  "coreMediaAudioSourceIdentityInvalid": "声音来源身份无效。",
+  "coreMediaRecoveryEnded": "状态恢复已结束。",
+  "coreVideoDecoderUnavailable": "本机尚未提供 {codec} 解码器，请选择其他视频编码。",
+  "@coreVideoDecoderUnavailable": {
+    "placeholders": {
+      "codec": {
+        "type": "String"
+      }
+    }
+  },
+  "coreMediaOwnerClosed": "媒体所有者已关闭。",
+  "coreVideoSessionEndedUnexpectedly": "被控端的画面连接意外结束，请重新打开。",
+  "coreVideoOpenStopped": "已停止本次打开，不会重新启动画面。",
+  "coreAudioStopped": "已停止本次声音，不会重新启动。",
+  "coreVideoStopped": "已停止本次画面，不会重新启动。",
+  "coreMediaStartNotFinished": "原媒体启动尚未确认结束，请重试关闭。",
+  "coreAudioSystemOperationIncomplete": "系统声音操作未完成。",
+  "coreVideoOutputSessionMismatch": "视频输出与现有会话不一致。",
+  "coreVideoOutputLimitReached": "视频输出数量已达上限。",
+  "coreVideoInputCodecMismatch": "媒体输入类型或实际编码与视频输出不一致。",
+  "coreVideoInputEnded": "视频输入已结束。",
+  "coreVideoPlayerEventsInterrupted": "视频播放器事件连接已中断或数据无效。",
+  "coreVideoPlayerInvalidTexture": "播放器返回无效的视频尺寸或纹理。",
+  "coreVideoInputWrongDevice": "新视频输入不属于当前设备。",
+  "coreVideoInputExpired": "新视频输入归属已经过期。",
+  "coreVideoReconfigurePending": "请等待当前重配置，或提供更新的画面版本。",
+  "coreVideoUpdatesTooFrequent": "视频状态操作过于频繁，请稍后再试。",
+  "coreVideoAdjusting": "画面正在连续调整，请稍后重试。",
+  "coreVideoReadingFrame": "正在读取当前画面，请稍后再试。",
+  "coreVideoNoFrame": "当前没有可保存的画面。",
+  "coreVideoScreenshotFolderNotReady": "截图目录尚未准备好。",
+  "coreVideoFrameReadFailed": "未能读取实际视频帧。",
+  "coreVideoCodecVerified": "本进程已取得该编码的实际解码帧。",
+  "coreVideoCodecUnverified": "需打开实际视频流后确认本机解码能力。",
+  "coreVideoOutputNotReleased": "视频输出尚未确认释放，请沿原所有者重试。",
+  "coreVideoPrepareTimedOut": "视频准备超过时限，已有画面保持不变。",
+  "coreVideoOutputInitFailed": "本机视频输出未能初始化或完成操作。",
+  "coreVideoOutputTimedOut": "视频输出未在时限内确认。",
+  "coreVideoOutputFailed": "视频输出未能完成，请检查实际媒体输入。",
+  "coreVideoOutputEnded": "该视频输出已结束。",
+  "coreVideoOperationEnded": "此视频操作已结束，不会恢复旧画面。",
+  "coreVideoSourceIdentityInvalid": "视频源身份无效。",
+  "coreVideoVersionInvalid": "视频版本无效。",
+  "coreVideoNativeSourceMissing": "缺少有效的原生视频源。",
+  "coreVideoCodecUnknown": "未知视频编码。",
+  "coreVideoScreenshotEncodeFailed": "截图编码未完成。",
+  "coreVideoSessionMissing": "缺少控制会话。",
+  "coreVideoOpenScreenFirst": "请先打开这台设备的实时画面。",
+  "coreVideoSessionAmbiguous": "这台设备有多个控制会话，请选择具体画面。",
+  "coreVideoDeviceIdMissing": "缺少设备标识。",
+  "coreVideoOpenCancelled": "本次画面打开已取消。",
+  "coreVideoSettingsCancelled": "设备画面设置已取消。",
+  "coreVideoSettingsSavedConnectionChanged": "设置已保存，设备连接已变化，当前画面未重建。",
+  "coreVideoCurrentScreen": "当前画面",
+  "coreVideoSettingsSavedUnverified": "画面设置已保存，当前画面状态未能核实，请重试应用。",
+  "coreVideoRebuildWrongScreen": "重建回执不属于当前设备画面。",
+  "coreVideoSettingsSaved": "画面设置已保存。",
+  "coreVideoSettingsApplied": "当前画面与后续画面已使用此设置。",
+  "coreVideoSettingsPartlyApplied": "画面设置已保存，部分当前画面尚未应用。",
+  "coreVideoRemoteInputEnded": "远端视频输入已结束。",
+  "coreVideoRecoveryFailed": "画面恢复失败，请重新打开：{error}",
+  "@coreVideoRecoveryFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreVideoAppLaunchUncertain": "应用可能已在手机上打开，请先核对本次记录。",
+  "coreVideoWindowClosed": "远控窗口已经关闭。",
+  "coreCompanionAdmissionStopped": "互联服务已停止准入。",
+  "coreCompanionStartupTimedOut": "互联服务启动超时。",
+  "coreCompanionStartupOutputTooLarge": "启动输出超过限制。",
+  "coreCompanionStartupIdMissing": "启动标识缺失。",
+  "coreCompanionNoStartupReceipt": "互联服务未返回启动回执。",
+  "coreCompanionUploadIncomplete": "互联服务上传不完整。",
+  "coreCompanionUploadCloseUnconfirmed": "上传会话关闭未确认：{error}",
+  "@coreCompanionUploadCloseUnconfirmed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreCompanionProcessEnded": "服务进程已结束。",
+  "coreCompanionDisconnected": "互联服务已断开。",
+  "coreCompanionProtocolMismatch": "互联服务协议或 shell 身份不匹配。",
+  "coreCompanionErrorReceiptInvalid": "互联服务错误回执无效。",
+  "coreCompanionResultReceiptMissing": "互联服务结果回执缺失。",
+  "coreCompanionEventsTooSlow": "互联服务事件消费过慢，需要重新核验。",
+  "coreCompanionMessageTypeInvalid": "互联服务消息类型无效。",
+  "coreCompanionNotStarted": "互联服务尚未启动。",
+  "coreCompanionTooManyRequests": "互联服务在途请求已达上限。",
+  "coreCompanionRequestTooLarge": "互联服务请求超过限制。",
+  "coreCompanionWriteIncomplete": "互联服务写入未完成。",
+  "coreCompanionActionResultUnknown": "动作已发出，结果未确认，不会自动重试。",
+  "coreCompanionRequestIncomplete": "互联服务请求未完成：{code}。",
+  "@coreCompanionRequestIncomplete": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "coreCompanionStartupClosed": "互联服务启动已被关闭。",
+  "coreCompanionChildNotExited": "互联服务子进程尚未确认退出。",
+  "coreCompanionMediaChildNotExited": "媒体子进程未确认退出，保留原认证通道供重试：{error}",
+  "@coreCompanionMediaChildNotExited": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreCompanionProcessIdentityMissing": "未收到精确进程身份，不能确认远端退出。",
+  "coreCompanionDeploymentNotRemoved": "部署路径未确认删除。",
+  "coreCompanionPhoneTasksNotExited": "尚未确认手机上的后台服务或媒体任务已退出，请检查设备连接后重试。",
+  "coreCompanionMessageTooLarge": "互联服务消息超过限制。",
+  "coreCompanionMessageTruncated": "互联服务消息在帧结束前中断。",
+  "coreCompanionInvalidJson": "互联服务返回了无效 JSON 对象。",
+  "coreCompanionRemoteCheckFailed": "远端检查失败：{exitCode}。",
+  "@coreCompanionRemoteCheckFailed": {
+    "placeholders": {
+      "exitCode": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreCompanionRemoteCheckOutputTooLarge": "远端检查输出超过限制。",
+  "coreCompanionIdentityUnconfirmed": "原互联服务身份未能确认，未继续清理。",
+  "coreCompanionExitUnconfirmed": "尚未确认原互联服务退出。",
+  "coreCompanionFilesNotRemoved": "互联服务部署文件尚未确认删除。",
+  "coreCompanionRecoveryPathConflict": "原互联服务部署路径的恢复身份冲突。",
+  "coreCompanionRecoverySerialMismatch": "候选设备序列号与原互联服务恢复身份不符。",
+  "coreCompanionRecoveryLockNotFile": "互联服务恢复锁不是普通文件。",
+  "coreCompanionRecoveryIoUnconfirmed": "互联服务恢复记录读写未确认，保留原清理责任。",
+  "coreCompanionRecoveryRecordNotFile": "互联服务恢复记录不是普通文件，原路径已保留。",
+  "coreCompanionRecoveryRecordTooLarge": "互联服务恢复记录超过容量。",
+  "coreCompanionRecoveryRecordVersionInvalid": "互联服务恢复记录格式或版本无效，原文件已保留。",
+  "coreCompanionRecoveryTooManyEntries": "互联服务恢复条目超过容量。",
+  "coreCompanionRecoveryEntryInvalid": "互联服务恢复条目格式无效，原文件已保留。",
+  "coreCompanionRecoveryIdentityFormatInvalid": "互联服务恢复部署身份格式无效。",
+  "coreCompanionRecoveryDuplicatePath": "互联服务恢复部署路径重复。",
+  "coreCompanionRecoveryRecordCorrupt": "互联服务恢复记录损坏，原文件已保留。",
+  "coreCompanionRecoveryIdentityInvalid": "互联服务恢复部署身份无效，原文件已保留。",
+  "coreCompanionRecoveryDeviceIdentityInvalid": "互联服务恢复设备身份无效。",
+  "coreCompanionNoConnection": "这台设备当前没有可用连接。",
+  "coreCompanionConnectionChanged": "互联服务所属连接已变化。",
+  "coreCompanionCleanupIdentityMissing": "缺少原设备身份，不能移交互联服务清理。",
+  "coreCompanionConnectionAdmissionStopped": "设备连接已停止准入。",
+  "coreCompanionNotEstablished": "当前连接尚未建立互联服务。",
+  "coreCompanionDeviceConnectionChanged": "设备连接已变化。",
+  "coreCompanionEnded": "互联服务已结束。",
+  "coreCompanionDeployCleanupFailed": "部署失败且精确资源尚未关闭：{cleanup}",
+  "@coreCompanionDeployCleanupFailed": {
+    "placeholders": {
+      "cleanup": {
+        "type": "Object"
+      }
+    }
+  },
+  "coreCompanionFailed": "被控互联服务失败。",
+  "coreCompanionMediaDeploymentUnreachable": "原媒体任务的精确部署已不可访问，无法确认远端任务退出。",
+  "coreCompanionReceiptNotObject": "互联回执不是对象。",
+  "coreCompanionOwnerClosed": "互联服务所有者已关闭。",
+  "coreCacheConfigUnconfirmed": "无法确认媒体缓存配置是否已提交，请恢复存储后重新打开缓存。",
+  "coreCacheOwnershipCorrupt": "媒体缓存所有权记录损坏。",
+  "coreCacheConfigNotFile": "缓存配置不是普通文件。",
+  "coreCacheOwnerClosed": "应用缓存所有者已关闭。",
+  "coreCacheDirectoryLocked": "已登记的原件缓存目录不能被另一目录替换。",
+  "coreCacheKeepRegisteredOnly": "只能保留已登记媒体缓存中的内容。",
+  "coreCacheEvicted": "此媒体缓存已经清理，请重新取回。",
+  "coreCacheKeepFileOrFolderOnly": "只能保留普通文件或目录。",
+  "coreCacheKeepPathCount": "缓存保留路径必须为 1 至 2000 项。",
+  "coreCacheLeaseLimit": "缓存租约达到上限。",
+  "coreCacheTargetOutside": "目标不属于已登记缓存目录。",
+  "coreCacheTargetBusy": "目标缓存正被其他操作使用，请使用新的取回位置。",
+  "coreCacheBudgetOverlap": "写入预算不能重复覆盖同一路径或其子树。",
+  "coreCacheLeaseIdInvalid": "缓存租约标识必须为 UUID。",
+  "coreCacheBudgetPositive": "缓存预算必须为正整数。",
+  "coreCacheOutgoingOnly": "仅可登记应用缓存中的 outgoing 目录，不能登记应用根目录。",
+  "coreCacheKeepPathOutside": "保留路径不属于受管缓存目录。",
+  "coreCacheSourceUnverified": "来源暂不可核验",
+  "coreCacheSharedInUse": "接收文件的应用可能还在使用，暂时保留该文件",
+  "coreCacheInUse": "预览、传输或准备仍在使用",
+  "coreCacheShareNoReceipt": "系统分享尚无可靠的读取完成回执，已分享的缓存会继续保留。",
+  "coreCacheShareRecordsFull": "媒体分享保留记录已满，请先保留当前原件。",
+  "coreCachePathAbsolute": "缓存路径必须是不含相对分量的绝对路径。",
+  "coreCachePathNoLinks": "缓存路径不能经过符号链接或普通文件。",
+  "coreCacheBytesNonNegative": "缓存字节数必须为非负整数。",
+  "coreCacheOwnershipTooLarge": "媒体缓存所有权记录过大。",
+  "coreContentLeft": "已离开本次内容。",
+  "coreContentDeviceIdInvalid": "设备标识无效。",
+  "coreContentCacheOwnerClosed": "媒体缓存所有者已关闭。",
+  "coreThumbnailSizeRange": "缩略图尺寸必须在 64–512 之间。",
+  "coreContentRequestLimit": "这台设备正在处理的媒体请求已达到上限。",
+  "coreContentOperationEnded": "此媒体操作已结束或取消，请使用新的操作标识。",
+  "coreContentOperationIdLimit": "媒体操作标识已达到本次附着上限。",
+  "coreContentPreviewUnsupported": "文件执行器不支持精确预览生命周期。",
+  "coreContentPreviewNotFile": "预览源必须是普通文件。",
+  "coreContentPreviewChanged": "预览源文件发生变化，请重新打开。",
+  "coreContentPreviewBytesMismatch": "预览传输字节数不一致。",
+  "coreContentPreviewTypeUnknown": "此路径的媒体类型尚未识别，不能自动下载原内容作为缩略图。",
+  "coreThumbnailSourceChanged": "生成期间媒体源或缩略图类型发生变化。",
+  "coreThumbnailSourceChangedRetry": "媒体源已经变化，请重新获取缩略图。",
+  "coreContentMetadataLimit": "媒体缓存元数据超过上限。",
+  "coreContentOperationIdUuid": "媒体操作标识必须是 UUID。",
+  "coreContentRequestTimeout": "媒体请求超过有界等待时间。",
+  "coreThumbnailJobsClosed": "媒体任务所有者已关闭。",
+  "coreThumbnailJobInvalid": "媒体类型或尺寸无效。",
+  "coreThumbnailJobEnded": "媒体操作已结束或取消，请使用新的标识。",
+  "coreThumbnailJobLimit": "这台设备正在处理的媒体任务已达到上限。",
+  "coreThumbnailJobAdmissionStopped": "原连接已停止媒体任务准入。",
+  "coreThumbnailJobTimeout": "媒体任务超过有界等待期限。",
+  "coreThumbnailJobCancelled": "媒体任务已取消，不再发布本次结果。",
+  "coreThumbnailJobConnectionChanged": "媒体任务所属连接已变化。",
+  "coreThumbnailRemoteExitUnconfirmed": "远端媒体进程尚未确认退出。",
+  "coreThumbnailStopUnverified": "媒体任务的远端退出或原请求收尾尚未核验，请重试停止。",
+  "coreThumbnailJobStopped": "媒体任务已停止，不再发布结果。",
+  "coreThumbnailJobDeviceInvalid": "媒体任务设备标识无效。",
+  "coreThumbnailQueueFull": "缩略图等待队列已满，请稍后重试。",
+  "coreThumbnailRequestCancelled": "缩略图请求已取消。",
+  "coreCacheKeepPathInvalid": "媒体缓存保留路径无效。",
+  "coreCacheBytesOverCapacity": "缓存字节数超过容量。",
+  "coreThumbnailTooLarge": "缩略图数据超过大小限制。",
+  "coreThumbnailSizeOutOfRange": "缩略图尺寸超过请求范围。",
+  "coreThumbnailDataMissing": "缩略图数据缺失或超过大小限制。",
+  "coreThumbnailEncodingInvalid": "缩略图编码无效。",
+  "coreThumbnailMismatch": "缩略图摘要、大小或尺寸不一致。",
+  "coreThumbnailJpegInvalid": "缩略图 JPEG 结构或尺寸无效。",
+  "coreThumbnailSourceMetadataInvalid": "缩略图源元数据无效。",
+  "coreThumbnailSourceTimeInvalid": "缩略图源时间精度无效。",
+  "coreGalleryReadFailed": "无法读取手机相册。请检查手机连接后重试。",
+  "coreGalleryDataAfterEnd": "设备命令在终态后继续返回数据。",
+  "coreGalleryReadInterrupted": "读取相册在完成前中断。",
+  "coreGalleryNoMedia": "手机媒体库没有返回照片和视频。",
+  "coreActivitiesAndroidDevice": "Android 设备",
+  "coreActivitiesConnection": "设备连接",
+  "coreActivitiesConnectionStopImpact": "断开这台设备，并停止它的控制会话和传输任务；其他设备不受影响。",
+  "coreActivitiesSessionStopImpact": "仅关闭这个控制会话，手机应用任务交回设备，不会强停应用。",
+  "coreActivitiesObservation": "通知与来电观察",
+  "coreActivitiesObservationStopImpact": "仅停止这台设备的通知与来电观察。",
+  "coreActivitiesAudio": "设备声音",
+  "coreActivitiesAudioStopImpact": "仅停止这台设备的这一代音源；设备连接及其他活动保持运行。",
+  "coreActivitiesTransferStopImpact": "仅取消这一项传输；已完成的文件不回滚。",
+  "coreActivitiesBusy": "应用状态持续变化，尚未取得完整活动列表，请重试。",
+  "coreActivitiesAudioSourceRequired": "请指定这一代音源。",
+  "coreActivitiesAudioSourceEnded": "这代音源已结束。",
+  "coreActivitiesAppClosed": "应用已关闭。",
+  "coreActivitiesInvalidTarget": "活动身份无效。",
+  "coreClipboardVerifyingPaused": "正在核验设备状态，剪贴板同步已暂停。",
+  "coreClipboardWriteUnverified": "本机剪贴板写入尚未核验一致，已暂停自动同步；请核对系统粘贴权限后重试。",
+  "coreClipboardPhoneLocked": "设备已锁定，请在原手机上解锁后重新核对。",
+  "coreClipboardPhoneDenied": "设备系统暂不允许访问剪贴板，请在原手机上处理。",
+  "coreClipboardNotText": "设备当前是非文字剪贴板，未自动同步。",
+  "coreClipboardLocalDenied": "本机系统暂不允许访问剪贴板。",
+  "coreClipboardCheckTimeout": "剪贴板核对超时，请主动确认两端内容。",
+  "coreClipboardSyncIncomplete": "剪贴板同步未完成，请主动核对两端内容。",
+  "coreRecoverySnapshotBusy": "应用状态持续变化，尚未取得完整快照，请重试。",
+  "coreRecoveryClosed": "状态恢复所有者已关闭。",
+  "coreRecoveryVerifying": "正在重新核验设备状态，完成后再操作。",
+  "coreRecoveryEnded": "状态恢复已结束。",
+  "coreRecoverySnapshotStale": "状态快照版本已过期。",
+  "coreRecoveryBusy": "状态持续变化，尚未完成核验，请重试。",
+  "coreRecoverySnapshotNoVersion": "状态快照缺少有效版本。",
+  "coreRecoverySnapshotMediaInvalid": "状态快照包含无效或重复的媒体标识。",
+  "coreLifecycleConnectionViewClosed": "连接界面已关闭。",
+  "coreQueryClosed": "查询已关闭。",
+  "coreCacheSpaceUnknown": "需要 {size}，当前无法核验本机可用空间，请检查存储后重试。",
+  "@coreCacheSpaceUnknown": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "coreCacheBudgetExceeded": "需要 {size}，当前可用 {available}。{advice}受保护原件会继续保留。",
+  "@coreCacheBudgetExceeded": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "advice": {
+        "type": "String"
+      }
+    }
+  },
+  "coreCacheBudgetReclaimable": "可清理 {size} 的可回收暂存，或减少选择后重试。",
+  "@coreCacheBudgetReclaimable": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "coreCacheBudgetNothingReclaimable": "当前没有可清理项目；可减少选择、在原手机打开，或使用已有的其他传输方式。",
+  "coreCacheSpaceChanged": "需要 {size}，当前可用 {available}。暂存空间已变化，请减少选择或在手机上打开。",
+  "@coreCacheSpaceChanged": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "coreContentReleaseUnconfirmed": "媒体执行或缓存保护尚未确认释放：{error}",
+  "@coreContentReleaseUnconfirmed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  }
+}

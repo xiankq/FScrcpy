@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
 import 'package:scrcpy_connect/pages/apps/widgets/phone_app_icon.dart';
 import 'package:scrcpy_connect/router/navigation.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart';
@@ -53,13 +54,16 @@ class NotificationCard extends HookConsumerWidget {
           );
           if (!context.mounted || !isCurrent()) return;
           if (!result.located) {
-            feedback(context, '找不到这条通知的原内容。你可以打开手机屏幕查看。');
+            feedback(context, context.l10n.pagesNotificationOriginalMissing);
           }
         } catch (error) {
           if (!context.mounted || !isCurrent()) return;
           feedback(
             context,
-            failureMessage(error, fallback: '无法在手机上打开这条通知。请解锁手机后再试。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.pagesNotificationOpenOnPhoneFailed,
+            ),
           );
           if (error is! RequestFailure ||
               error.code != 'authentication_required') {
@@ -89,9 +93,9 @@ class NotificationCard extends HookConsumerWidget {
     final timeLabel = posted == null
         ? null
         : elapsed != null && !elapsed.isNegative && elapsed.inMinutes < 1
-        ? '现在'
+        ? context.l10n.pagesNow
         : elapsed != null && !elapsed.isNegative && elapsed.inHours < 1
-        ? '${elapsed.inMinutes}分钟前'
+        ? context.l10n.pagesMinutesAgo(elapsed.inMinutes)
         : time;
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
@@ -119,7 +123,9 @@ class NotificationCard extends HookConsumerWidget {
             spacing: DesignTokens.spacingMd,
             children: [
               Semantics(
-                label: appName.isEmpty ? '手机通知' : appName,
+                label: appName.isEmpty
+                    ? context.l10n.pagesPhoneNotification
+                    : appName,
                 child: packageName.isNotEmpty
                     ? PhoneAppIcon(
                         size: notificationAppIconSize,
@@ -142,7 +148,9 @@ class NotificationCard extends HookConsumerWidget {
                   spacing: DesignTokens.spacingXs,
                   children: [
                     Text(
-                      notification.title.isEmpty ? '手机通知' : notification.title,
+                      notification.title.isEmpty
+                          ? context.l10n.pagesPhoneNotification
+                          : notification.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: type.headline,
@@ -177,8 +185,10 @@ class NotificationCard extends HookConsumerWidget {
                         timeLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        semanticsLabel:
-                            '收到于 ${localizations.formatFullDate(posted!)} $time',
+                        semanticsLabel: context.l10n.pagesReceivedAt(
+                          localizations.formatFullDate(posted!),
+                          time!,
+                        ),
                         style: type.footnote.copyWith(
                           color: colors.textSecondary,
                         ),
@@ -186,7 +196,7 @@ class NotificationCard extends HookConsumerWidget {
                     if (notification.canDismiss == true)
                       SolidIconButton(
                         compact: true,
-                        tooltip: '清除通知',
+                        tooltip: context.l10n.pagesClearNotificationTooltip,
                         onPressed: clearing ? null : onClear,
                         icon: AppIcons.close,
                       ),

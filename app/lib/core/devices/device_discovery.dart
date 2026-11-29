@@ -6,6 +6,7 @@ import 'package:adb/adb.dart';
 import 'package:multicast_dns/multicast_dns.dart';
 import 'package:scrcpy_connect/core/devices/models/adb_discovery_endpoint.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 有界发现、候选有效期和 socket 的唯一所有者；不写设备记录或授予信任。
 /// 每轮使用新客户端，避免库的缓存命中阻止刷新发送实际查询。
@@ -73,22 +74,28 @@ final class DeviceDiscovery {
     String? pairingInstance,
   }) {
     if (_closed) {
-      return Future.error(const RequestFailure('disposed', '发现所有者已关闭。'));
+      return Future.error(
+        RequestFailure('disposed', l10n.sysDeviceDiscoveryOwnerClosed),
+      );
     }
     if (pairingInstance != null &&
         (pairingInstance.isEmpty ||
             pairingInstance.length > 255 ||
             pairingInstance.contains(RegExp(r'[\r\n\x00]')))) {
-      return Future.error(const RequestFailure('invalid_argument', '配对服务名无效。'));
+      return Future.error(
+        RequestFailure('invalid_argument', l10n.sysDevicePairingServiceInvalid),
+      );
     }
     for (final old in _operations) {
-      old.stop(const RequestFailure('cancelled', '已被后继发现请求取代。'));
+      old.stop(RequestFailure('cancelled', l10n.sysDeviceDiscoverySuperseded));
     }
     final operation = _DiscoveryScan();
     _latest = operation;
     _operations.add(operation);
     final unregister = cancellation?.onCancel(
-      () => operation.stop(const RequestFailure('cancelled', '本次发现已取消。')),
+      () => operation.stop(
+        RequestFailure('cancelled', l10n.sysDeviceDiscoveryCancelled),
+      ),
     );
     final result = _tail.then((_) => _run(operation, pairingInstance));
     _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
@@ -156,11 +163,11 @@ final class DeviceDiscovery {
       if (clients.isEmpty) {
         throw RequestFailure(
           'discovery_unavailable',
-          '无法打开多播发现：${startupErrors.firstOrNull}',
+          l10n.sysDeviceDiscoveryOpenFailed('${startupErrors.firstOrNull}'),
         );
       }
       if (operation.windowEnded) {
-        throw const RequestFailure('timeout', '多播发现启动超时。');
+        throw RequestFailure('timeout', l10n.sysDeviceDiscoveryStartTimeout);
       }
       final queue = Queue<Future<void> Function()>();
       final running = <Future<void>>{};
@@ -212,7 +219,10 @@ final class DeviceDiscovery {
           return;
         }
         if (!services.contains(fullname) && services.length >= maxServices) {
-          throw const RequestFailure('discovery_limit', '发现服务超过本次查询上限。');
+          throw RequestFailure(
+            'discovery_limit',
+            l10n.sysDeviceDiscoveryServiceLimit,
+          );
         }
         services.add(fullname);
         if (!queried.add((client, fullname))) return;
@@ -251,7 +261,7 @@ final class DeviceDiscovery {
       await _cleanup(operation);
       operation.check();
       if (_closed || !identical(_latest, operation)) {
-        throw const RequestFailure('cancelled', '本次发现已结束或被后继取代。');
+        throw RequestFailure('cancelled', l10n.sysDeviceDiscoveryEnded);
       }
       _expire();
       // 一轮完整服务解析替换该服务的旧地址；无回答只能由 TTL 失效，不能假定离线。
@@ -282,7 +292,10 @@ final class DeviceDiscovery {
         );
       }
       if (retained.length > maxEndpoints) {
-        throw const RequestFailure('discovery_limit', '有效发现缓存超过端点上限。');
+        throw RequestFailure(
+          'discovery_limit',
+          l10n.sysDeviceDiscoveryCacheLimit,
+        );
       }
       _endpoints
         ..clear()
@@ -336,7 +349,10 @@ final class DeviceDiscovery {
         final hostname = _canonical(srv.target);
         if (!targets.add('$hostname:${srv.port}')) return;
         if (targets.length > 8) {
-          throw const RequestFailure('discovery_limit', '服务目标数量超过上限。');
+          throw RequestFailure(
+            'discovery_limit',
+            l10n.sysDeviceDiscoveryTargetLimit,
+          );
         }
         for (final query in [
           ResourceRecordQuery.addressIPv4(hostname),
@@ -377,7 +393,10 @@ final class DeviceDiscovery {
               }
               if (!found.containsKey(endpoint.key) &&
                   found.length >= maxEndpoints) {
-                throw const RequestFailure('discovery_limit', '发现端点超过本次查询上限。');
+                throw RequestFailure(
+                  'discovery_limit',
+                  l10n.sysDeviceDiscoveryEndpointLimit,
+                );
               }
               found[endpoint.key] = endpoint;
             }).catchError((Object error, StackTrace stack) {
@@ -411,7 +430,10 @@ final class DeviceDiscovery {
             }
             try {
               if (++count > 1024) {
-                throw const RequestFailure('discovery_limit', '发现响应超过本次查询上限。');
+                throw RequestFailure(
+                  'discovery_limit',
+                  l10n.sysDeviceDiscoveryResponseLimit,
+                );
               }
               accept(record);
             } catch (error, stack) {
@@ -472,7 +494,7 @@ final class DeviceDiscovery {
     if (failure != null) {
       throw RequestFailure(
         'discovery_cleanup_unconfirmed',
-        '发现资源尚未确认释放：$failure',
+        l10n.sysDeviceDiscoveryCleanupPending(failure),
       );
     }
     _operations.remove(operation);
@@ -483,7 +505,9 @@ final class DeviceDiscovery {
     _closed = true;
     _latest = null;
     for (final operation in _operations) {
-      operation.stop(const RequestFailure('cancelled', '发现所有者已关闭。'));
+      operation.stop(
+        RequestFailure('cancelled', l10n.sysDeviceDiscoveryOwnerClosed),
+      );
     }
     final closing = () async {
       await _tail;

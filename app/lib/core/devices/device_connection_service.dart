@@ -15,6 +15,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/identity/adb_identity_service.dart';
 import 'package:scrcpy_connect/core/identity/models/identity_selection.dart';
 import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 产品设置流程的唯一所有者；直接调用 Dart 能力并等待真实执行结束。
 /// 配对信任、监听切换与连接交付是三个独立事实，取消不能抹去已发生的前两项。
@@ -180,20 +181,23 @@ class DeviceConnectionService implements DeviceSetup {
     required Future<T> Function(_SetupFlow) action,
   }) {
     if (_disposed) {
-      throw const RequestFailure('disposed', '连接协调器已释放。');
+      throw RequestFailure(
+        'disposed',
+        l10n.sysDeviceConnectionCoordinatorReleased,
+      );
     }
     policy.validate();
     if (attemptId != null &&
         (attemptId.isEmpty ||
             attemptId.length > 256 ||
             attemptId.contains(RegExp(r'[\x00-\x1f]')))) {
-      throw const RequestFailure('invalid_argument', '连接尝试标识无效。');
+      throw RequestFailure('invalid_argument', l10n.sysDeviceAttemptIdInvalid);
     }
     if (deviceId != null && !validDeviceId(deviceId)) {
-      throw const RequestFailure('invalid_device_id', '设备记录标识无效。');
+      throw RequestFailure('invalid_device_id', l10n.sysDeviceRecordIdInvalid);
     }
     if (cancellation?.isCancelled == true) {
-      throw const RequestFailure('cancelled', '本次连接流程已停止。');
+      throw RequestFailure('cancelled', l10n.sysDeviceConnectFlowStopped);
     }
     final attempt =
         attemptId ?? 'setup-${_now().microsecondsSinceEpoch}-${_next++}';
@@ -265,7 +269,7 @@ class DeviceConnectionService implements DeviceSetup {
           Error.throwWithStackTrace(
             DeviceSetupFailure(
               'setup_cleanup_unconfirmed',
-              '连接流程的资源尚未确认释放：$error',
+              l10n.sysDeviceConnectFlowCleanupPending(error),
               receipt: flow.receipt,
               cause: error,
             ),
@@ -361,7 +365,10 @@ class DeviceConnectionService implements DeviceSetup {
     address = validateDeviceAddress(address);
     port = _port(port);
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-      throw const RequestFailure('invalid_pairing_code', '请输入六位配对码。');
+      throw RequestFailure(
+        'invalid_pairing_code',
+        l10n.sysDevicePairingCodeSixDigits,
+      );
     }
     await _identity(flow, identity);
     final client = await _client(flow);
@@ -477,9 +484,9 @@ class DeviceConnectionService implements DeviceSetup {
               cancellation: flow.stop,
               checkCandidate: () {
                 if (!discovery.isCurrent(candidate)) {
-                  throw const RequestFailure(
+                  throw RequestFailure(
                     'discovery_changed',
-                    '发现端点已变化，请重新核验。',
+                    l10n.sysDeviceDiscoveryChanged,
                   );
                 }
               },
@@ -583,14 +590,17 @@ class DeviceConnectionService implements DeviceSetup {
     if (usbSerial != null &&
         (usbSerial.length > 256 ||
             usbSerial.contains(RegExp(r'[\x00-\x1f]')))) {
-      throw const RequestFailure('invalid_argument', 'USB 候选序列号无效。');
+      throw RequestFailure('invalid_argument', l10n.sysDeviceUsbSerialInvalid);
     }
     String? selector;
     final fd = authorized?.fd;
     if (fd == null) {
       final client = await _client(flow);
       if (client is! AdbTransportDiscovery) {
-        throw const RequestFailure('usb_unsupported', '当前平台没有 USB 传输枚举能力。');
+        throw RequestFailure(
+          'usb_unsupported',
+          l10n.sysDeviceUsbEnumUnsupported,
+        );
       }
       final attached = (await (client as AdbTransportDiscovery).transports(
         timeout: policy.discoveryTimeout,
@@ -625,16 +635,16 @@ class DeviceConnectionService implements DeviceSetup {
           .where((record) => record.serial == serial)
           .toList();
       if (matches.length > 1) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'usb_selection_required',
-          '多条记录匹配 USB 序列号，请明确选择原设备。',
+          l10n.sysDeviceUsbSelectionRequired,
         );
       }
       if (matches.length == 1) {
         if (identity is DedicatedSetupIdentity) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'identity_read_only',
-            '此 USB 设备已有记录，请在原记录中管理其授权身份。',
+            l10n.sysDeviceUsbIdentityReadOnly,
           );
         }
         // 枚举序列号只选择待核验记录；最终仍由原连接所有者探测真实 serial。
@@ -659,9 +669,9 @@ class DeviceConnectionService implements DeviceSetup {
       open: (client, stop) async {
         if (fd != null) {
           if (client is! NativeAdbClient || !client.capabilities.androidUsbFd) {
-            throw const RequestFailure(
+            throw RequestFailure(
               'usb_unsupported',
-              '当前主控不支持 Android USB 授权描述符。',
+              l10n.sysDeviceUsbDescriptorUnsupported,
             );
           }
           final attempt = flow.usbAttempt = client.beginUsbFdConnection(
@@ -699,7 +709,7 @@ class DeviceConnectionService implements DeviceSetup {
   }) async {
     final id = flow.deviceId;
     if (id == null) {
-      throw const RequestFailure('invalid_argument', '缺少设备标识。');
+      throw RequestFailure('invalid_argument', l10n.sysDeviceIdMissing);
     }
     await _identity(flow);
     final original = devices.requireConnection(id);
@@ -708,7 +718,10 @@ class DeviceConnectionService implements DeviceSetup {
     );
     _check(flow);
     if (facts.connectionId != connectionId) {
-      throw const RequestFailure('stale_connection', '目标设备连接已变化，请重新获取地址。');
+      throw RequestFailure(
+        'stale_connection',
+        l10n.sysDeviceTargetChangedRefetch,
+      );
     }
     final network = await devices.readNetwork(
       id,
@@ -720,18 +733,21 @@ class DeviceConnectionService implements DeviceSetup {
         facts.closed ||
         facts.connectionId == null ||
         network.connectionId != facts.connectionId) {
-      throw const RequestFailure('stale_connection', '目标设备连接已变化，请重新获取地址。');
+      throw RequestFailure(
+        'stale_connection',
+        l10n.sysDeviceTargetChangedRefetch,
+      );
     }
     address = validateDeviceAddress(address);
     final addresses = network.value.addresses;
     if (!addresses.any((item) => item.address == address)) {
-      throw const RequestFailure('address_changed', '目标设备网络地址已变化，请重新选择。');
+      throw RequestFailure('address_changed', l10n.sysDeviceAddressChanged);
     }
     final serial = devices.records.current.find(id)?.serial;
     if (serial == null || serial.isEmpty) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'device_identity_unverified',
-        '缺少原设备实际序列号，不能转换连接。',
+        l10n.sysDeviceSerialMissing,
       );
     }
     port = _port(port);
@@ -748,9 +764,9 @@ class DeviceConnectionService implements DeviceSetup {
         );
         if (utf8.decode(response, allowMalformed: false).trim() !=
             'restarting in TCP mode port: $port') {
-          throw const RequestFailure(
+          throw RequestFailure(
             'wireless_setup_failed',
-            '设备未确认在指定端口开启 IP 连接。',
+            l10n.sysDeviceWirelessSetupFailed,
           );
         }
         flow.receipt = WirelessReceipt(
@@ -805,7 +821,7 @@ class DeviceConnectionService implements DeviceSetup {
           rethrow;
         }
         if (!_now().isBefore(deadline)) {
-          throw const RequestFailure('timeout', 'IP 监听已开启，但目标尚未连接，请核对地址和端口。');
+          throw RequestFailure('timeout', l10n.sysDeviceTcpListenTimeout);
         }
       }
       await _pause(flow, policy.tcpipRetryInterval);
@@ -834,10 +850,10 @@ class DeviceConnectionService implements DeviceSetup {
   void _check(_SetupFlow flow) {
     if (!_now().isBefore(flow.deadline)) _cancel(flow, expired: true);
     if (flow.expired) {
-      throw const RequestFailure('expired', '本次连接流程已到期。');
+      throw RequestFailure('expired', l10n.sysDeviceConnectFlowExpired);
     }
     if (_disposed || flow.cancelled) {
-      throw const RequestFailure('cancelled', '本次连接流程已停止。');
+      throw RequestFailure('cancelled', l10n.sysDeviceConnectFlowStopped);
     }
   }
 
@@ -930,7 +946,7 @@ String _endpoint(String address, int port) =>
     address.contains(':') ? '[$address]:$port' : '$address:$port';
 int _port(Object? value) {
   if (value is! int || value < 1 || value > 65535) {
-    throw const RequestFailure('invalid_port', '端口必须为 1 到 65535。');
+    throw RequestFailure('invalid_port', l10n.sysDevicePortMustBeInRange);
   }
   return value;
 }

@@ -8,7 +8,7 @@ import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 GlassEffects platformGlassEffects(TargetPlatform platform) =>
     switch (platform) {
       TargetPlatform.iOS || TargetPlatform.macOS => GlassEffects.premium,
-      TargetPlatform.windows => GlassEffects.off,
+      TargetPlatform.windows || TargetPlatform.linux => GlassEffects.off,
       _ => GlassEffects.standard,
     };
 

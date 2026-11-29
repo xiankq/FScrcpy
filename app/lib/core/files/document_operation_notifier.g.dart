@@ -66,7 +66,7 @@ final class DocumentOperationNotifierProvider
 }
 
 String _$documentOperationNotifierHash() =>
-    r'09ba5363e2ebf082ae4242631a7bdc11beec72e7';
+    r'd84af0cb1318114eb7889f326f9376cb7c5933a0';
 
 /// 导入与系统保存共用的提交、取消和记录回读；视图负责打开选择器。
 

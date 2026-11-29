@@ -1,10 +1,10 @@
 <p align="right">简体中文 · <a href="README.en.md">English</a></p>
 
-# 邻接 · Interconnect
+# 安卓互联 · Fscrcpy
 
-![邻接：在电脑和平板上，直接看见并操作身边的 Android 手机](docs/assets/readme/hero-zh.jpg)
+![安卓互联：在电脑和平板上，直接看见并操作身边的 Android 手机](docs/assets/readme/hero-zh.jpg)
 
-邻接让你在电脑、平板或另一部手机上，直接看见并操作身边的 Android 手机。用 USB 或无线调试连上之后，可以打开手机屏幕、管理文件、浏览相册、收发文件。手机上不需要安装任何 App，用的是 Android 自带的调试授权。
+安卓互联让你在电脑、平板或另一部手机上，直接看见并操作身边的 Android 手机。用 USB 或无线调试连上之后，可以打开手机屏幕、管理文件、浏览相册、收发文件。手机上不需要安装任何 App，用的是 Android 自带的调试授权。
 
 ![手机屏幕，开在电脑上](docs/assets/readme/screen-zh.jpg)
 
@@ -25,8 +25,8 @@
 
 | 平台 | 选哪个文件 |
 | --- | --- |
-| Windows | x64 或 ARM64 的安装器 `.exe`；不想安装就下载 `.zip`，完整解压后运行 `Interconnect.exe` |
-| macOS | Apple 芯片或 Intel 的 `.dmg`，把「邻接」拖进「应用程序」。预览版未经 Apple 公证，首次打开需要在「系统设置 › 隐私与安全性」里允许 |
+| Windows | x64 或 ARM64 的安装器 `.exe`；不想安装就下载 `.zip`，完整解压后运行 `Fscrcpy.exe` |
+| macOS | Apple 芯片或 Intel 的 `.dmg`，把「安卓互联」拖进「应用程序」。预览版未经 Apple 公证，首次打开需要在「系统设置 › 隐私与安全性」里允许 |
 | Linux | x64 或 ARM64 的 AppImage、DEB、RPM 或 tar.gz |
 | Android | 按 CPU 架构选 APK；不确定就下载 `android-universal.apk` |
 | iOS / iPadOS | 预览版只能在 Apple 芯片 Mac 的模拟器里运行；真机安装需要自行签名 |
@@ -37,7 +37,7 @@
 
 1. 在被控的 Android 手机上打开「开发者选项」。
 2. 用 USB 连接就打开「USB 调试」；无线连接就打开「无线调试」。
-3. 在邻接里点「添加设备」，按提示插线、扫码或输入配对码。
+3. 在安卓互联里点「添加设备」，按提示插线、扫码或输入配对码。
 4. 手机弹出授权提示时，只授权你信任的电脑。
 
 连接、配对、重连的区别见[设备连接](designs/prod/device-connection.md)。

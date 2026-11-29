@@ -8,6 +8,7 @@ import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
 import 'package:scrcpy_connect/pages/gallery/widgets/gallery_media_tile.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 日期组头（Ardot F6 2:1429）：`headline` + `text-secondary`，左右 16，上 16、下 8；
 /// 缩略图通栏排列。
@@ -84,8 +85,17 @@ class GalleryDateGrid extends HookWidget {
                       header: true,
                       child: Text(
                         day == null
-                            ? '日期未知'
-                            : '${day.year == year ? '' : '${day.year} 年 '}${day.month} 月 ${day.day} 日',
+                            ? context.l10n.galleryDateUnknown
+                            : day.year == year
+                            ? context.l10n.galleryDate(
+                                '${day.month}',
+                                '${day.day}',
+                              )
+                            : context.l10n.galleryDateWithYear(
+                                '${day.year}',
+                                '${day.month}',
+                                '${day.day}',
+                              ),
                         style: AppTypography.of(context).headline.copyWith(
                           color: AppColors.of(context).textSecondary,
                         ),

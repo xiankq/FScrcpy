@@ -1,6 +1,6 @@
 #include "../../../apple/AppIdentity.xcconfig"
 
-PRODUCT_NAME = Interconnect
+PRODUCT_NAME = Fscrcpy
 
 // 应用信息中显示的版权文字
 PRODUCT_COPYRIGHT = Copyright © 2026 dev.scrcpyconnect. All rights reserved.

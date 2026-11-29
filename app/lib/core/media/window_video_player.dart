@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/core/media/models/video_pixels.dart';
 import 'package:scrcpy_connect/core/media/models/video_texture.dart';
 import 'package:scrcpy_connect/core/media/video_player.dart';
 import 'package:scrcpy_connect/core/platform/window_isolate_port.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// Decoding and texture registration must use the child engine's messenger.
 final class WindowVideoPlayers {
@@ -69,7 +70,7 @@ final class WindowVideoPlayer implements VideoPlayer {
       (_id, source, _events.sendPort),
     ),
     rendererDestroyed.then<VideoTexture>((_) {
-      throw const RequestFailure('window_unavailable', '远控窗口已经关闭。');
+      throw RequestFailure('window_unavailable', l10n.coreVideoWindowClosed);
     }),
   ]);
 

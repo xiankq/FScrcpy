@@ -2,6 +2,8 @@ import 'package:scrcpy_connect/core/identity/adb_private_key_file_failure.dart';
 
 import 'dart:convert';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 const maxAdbPrivateKeyBytes = 32 * 1024;
 
 String normalizeAdbPrivateKeyPem(String input) => input
@@ -15,38 +17,40 @@ String? validateAdbPrivateKeyPem(String? input) {
   final raw = input ?? '';
   if (raw.length > maxAdbPrivateKeyBytes ||
       utf8.encode(raw).length > maxAdbPrivateKeyBytes) {
-    return '私钥不能超过 32 KiB';
+    return l10n.sysIdentityKeyTooLarge;
   }
   final text = normalizeAdbPrivateKeyPem(raw);
-  if (text.isEmpty) return '请输入 PEM 私钥';
+  if (text.isEmpty) return l10n.sysIdentityEnterPem;
   if (text.contains('ENCRYPTED PRIVATE KEY') ||
       text.contains('Proc-Type: 4,ENCRYPTED')) {
-    return '不支持加密私钥，请使用未加密的 PEM 私钥';
+    return l10n.sysIdentityEncryptedKey;
   }
-  if (text.contains('PUBLIC KEY-----')) return '需要 PEM 私钥，不能使用公钥';
+  if (text.contains('PUBLIC KEY-----')) return l10n.sysIdentityPublicKeyGiven;
   final match = RegExp(
     r'^-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY)-----\n([A-Za-z0-9+/= \t\n]+)\n-----END \1-----$',
   ).firstMatch(text);
-  if (match == null) return 'PEM 私钥格式无效';
+  if (match == null) return l10n.sysIdentityPemInvalid;
   final payload = match.group(2)!.replaceAll(RegExp(r'[ \t\n]'), '');
   if (payload.isEmpty ||
       !RegExp(
         r'^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$',
       ).hasMatch(payload)) {
-    return 'PEM 私钥格式无效';
+    return l10n.sysIdentityPemInvalid;
   }
   try {
     final bytes = base64.decode(payload);
-    if (bytes.isEmpty || base64.encode(bytes) != payload) return 'PEM 私钥格式无效';
+    if (bytes.isEmpty || base64.encode(bytes) != payload) {
+      return l10n.sysIdentityPemInvalid;
+    }
   } on FormatException {
-    return 'PEM 私钥格式无效';
+    return l10n.sysIdentityPemInvalid;
   }
   return null;
 }
 
 String decodeAdbPrivateKeyFile(List<int> bytes) {
   if (bytes.length > maxAdbPrivateKeyBytes) {
-    throw const AdbPrivateKeyFileFailure('私钥文件不能超过 32 KiB。');
+    throw AdbPrivateKeyFileFailure(l10n.sysIdentityKeyFileTooLarge);
   }
   try {
     final text = utf8.decode(bytes);
@@ -57,6 +61,6 @@ String decodeAdbPrivateKeyFile(List<int> bytes) {
     }
     return normalizeAdbPrivateKeyPem(text);
   } on FormatException {
-    throw const AdbPrivateKeyFileFailure('无法读取这个密钥文件。请选择 PEM 格式的私钥文件。');
+    throw AdbPrivateKeyFileFailure(l10n.sysIdentityKeyFileUnreadable);
   }
 }

@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 final _defaultPreferences = Preferences();
 final preferenceDefaults = Map<String, Object?>.unmodifiable({
   'appearance': _defaultPreferences.appearance.name,
+  'language': _defaultPreferences.language.name,
   'glassEffects': _defaultPreferences.glassEffects.name,
   'backgroundKeepAlive': _defaultPreferences.backgroundKeepAlive,
   'notificationAlerts': _defaultPreferences.notificationAlerts,
@@ -59,13 +61,14 @@ final class PreferenceSchema {
 
   Map<String, Object?> validate(Object? value) {
     if (value is! Map || value.keys.any((key) => key is! String)) {
-      throw const PreferenceFailure('invalid_argument', '设置必须是对象。');
+      throw PreferenceFailure('invalid_argument', l10n.sysSettingsMustBeObject);
     }
     final values = Map<String, Object?>.from(value);
     for (final entry in values.entries) {
       final key = entry.key, value = entry.value;
       final valid = switch (key) {
         'appearance' => const ['light', 'dark', 'system'].contains(value),
+        'language' => AppLanguage.values.any((item) => item.name == value),
         'glassEffects' => GlassEffects.values.any((mode) => mode.name == value),
         'backgroundKeepAlive' ||
         'notificationAlerts' ||
@@ -85,7 +88,11 @@ final class PreferenceSchema {
         _ => qualityKeys.contains(key) && _qualityValue(key, value),
       };
       if (!valid) {
-        throw PreferenceFailure('invalid_argument', '设置值无效：$key', {'key': key});
+        throw PreferenceFailure(
+          'invalid_argument',
+          l10n.sysSettingsInvalidValue(key),
+          {'key': key},
+        );
       }
     }
     return _copy(values);
@@ -98,10 +105,13 @@ final class PreferenceSchema {
 
   Map<String, Object?> migrateLegacy(Object? value, {required int version}) {
     if (version != 1 && version != 2 && version != 3) {
-      throw const PreferenceFailure('storage_version', '设备记录版本较新，请更新应用。');
+      throw PreferenceFailure('storage_version', l10n.sysSettingsRecordsNewer);
     }
     if (value is! Map || value.keys.any((key) => key is! String)) {
-      throw const PreferenceFailure('preferences_corrupt', '旧设置记录损坏。');
+      throw PreferenceFailure(
+        'preferences_corrupt',
+        l10n.sysSettingsLegacyCorrupt,
+      );
     }
     final migrated = _copy(Map<String, Object?>.from(value));
     for (final key in _retired) {
@@ -133,7 +143,10 @@ final class PreferenceSchema {
 
   Map<String, Object?> importSettings(Object? value) {
     if (value is! Map || value.keys.any((key) => key is! String)) {
-      throw const PreferenceFailure('invalid_argument', '迁移偏好必须是对象。');
+      throw PreferenceFailure(
+        'invalid_argument',
+        l10n.sysSettingsMigrationMustBeObject,
+      );
     }
     final imported = _copy(Map<String, Object?>.from(value));
     for (final key in {

@@ -25,6 +25,7 @@ import 'package:scrcpy_connect/widgets/documents/system_file_share_form.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_action_bar.dart';
 import 'package:scrcpy_connect/widgets/media_cache_blocker.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class MediaPreviewPage extends HookConsumerWidget {
   const MediaPreviewPage({super.key, required this.device, required this.file});
@@ -64,10 +65,10 @@ class MediaPreviewPage extends HookConsumerWidget {
             icon: LucideIcons.imageOff,
 
             scene: EmptyScene.alert,
-            title: '无法预览此内容',
+            title: context.l10n.galleryPreviewFailed,
             message: failureMessage(
               result.error,
-              fallback: '无法打开预览。请检查手机连接，也可以尝试保存原文件。',
+              fallback: context.l10n.galleryPreviewOpenFailed,
             ),
             action: Column(
               mainAxisSize: MainAxisSize.min,
@@ -75,18 +76,18 @@ class MediaPreviewPage extends HookConsumerWidget {
                 if (isMediaCacheAdmissionFailure(result.error))
                   const MediaCacheBlocker(),
                 AppButton(
-                  label: '重新预览',
+                  label: context.l10n.galleryPreviewAgain,
                   role: AppButtonRole.primary,
                   onPressed: () => retry.value++,
                 ),
                 const SizedBox(height: DesignTokens.spacingSm),
                 AppButton(
-                  label: '取回文件',
+                  label: context.l10n.galleryRetrieveFile,
                   role: AppButtonRole.text,
                   onPressed: retrieve,
                 ),
                 AppButton(
-                  label: '在手机上查看',
+                  label: context.l10n.galleryViewOnPhone,
                   role: AppButtonRole.text,
                   onPressed: () =>
                       openRemoteRoute(context, deviceId: device.id),
@@ -103,10 +104,10 @@ class MediaPreviewPage extends HookConsumerWidget {
                   icon: LucideIcons.imageOff,
 
                   scene: EmptyScene.alert,
-                  title: '无法预览此格式',
-                  message: '无法预览这种内容。可以保存原文件，或在手机上查看。',
+                  title: context.l10n.galleryFormatUnsupported,
+                  message: context.l10n.galleryFormatUnsupportedMessage,
                   action: AppButton(
-                    label: '取回文件',
+                    label: context.l10n.galleryRetrieveFile,
                     role: AppButtonRole.primary,
                     onPressed: retrieve,
                   ),
@@ -143,9 +144,9 @@ class MediaPreviewPage extends HookConsumerWidget {
                     icon: LucideIcons.imageOff,
 
                     scene: EmptyScene.alert,
-                    title: '无法读取这张图片',
+                    title: context.l10n.galleryImageReadFailed,
                     action: AppButton(
-                      label: '重新预览',
+                      label: context.l10n.galleryPreviewAgain,
                       role: AppButtonRole.primary,
                       onPressed: () => retry.value++,
                     ),
@@ -161,16 +162,18 @@ class MediaPreviewPage extends HookConsumerWidget {
         result.hasError ||
         mediaSource.isEmpty;
     final actions = <(String, IconData, VoidCallback)>[
-      ('取回原件', AppIcons.download, retrieve),
+      (context.l10n.galleryRetrieveOriginal, AppIcons.download, retrieve),
       if (supportsSystemFileShare)
         (
-          '分享',
+          context.l10n.galleryShare,
           AppIcons.share,
           () => retrieveFile(context, ref, device, file, share: true),
         ),
       if (!reserveChrome)
         (
-          originalSize.value ? '适合屏幕' : '原尺寸',
+          originalSize.value
+              ? context.l10n.galleryFitScreen
+              : context.l10n.galleryActualSize,
           originalSize.value ? AppIcons.fitScreen : AppIcons.originalSize,
           () => originalSize.value = !originalSize.value,
         ),

@@ -1,3 +1,5 @@
+import 'package:scrcpy_connect/styles/locale.dart';
+
 import 'dart:async';
 
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
@@ -188,7 +190,10 @@ class DeviceAudioViewCoordinator {
     final failures = {
       ..._audioFailures.values,
       for (final failure in _audioStopFailures.values)
-        failureMessage(failure.error, fallback: '暂时无法确认手机声音是否已停止。请先检查声音状态。'),
+        failureMessage(
+          failure.error,
+          fallback: l10n.commonAudioStopUnconfirmed,
+        ),
     };
     _onError(failures.isEmpty ? null : failures.toSet().join('\n'));
   }
@@ -287,7 +292,7 @@ class DeviceAudioViewCoordinator {
       _publishAudioFailures();
     } catch (error) {
       if (_current(generation) && !_readSnapshot().reconciliationPending) {
-        _onError(failureMessage(error, fallback: '手机声音无法播放。请检查手机连接后重试。'));
+        _onError(failureMessage(error, fallback: l10n.commonAudioPlayFailed));
       }
     }
   }
@@ -319,7 +324,7 @@ class DeviceAudioViewCoordinator {
       if (_wantsDeviceAudio(device, generation, epoch)) {
         _audioFailures[device] = failureMessage(
           error,
-          fallback: '手机声音无法播放。请检查手机连接后重试。',
+          fallback: l10n.commonAudioPlayFailed,
         );
       }
     }

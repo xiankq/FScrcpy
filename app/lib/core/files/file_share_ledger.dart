@@ -17,6 +17,7 @@ import 'package:scrcpy_connect/core/files/models/shared_source_file.dart';
 import 'package:scrcpy_connect/core/files/models/share_inbox_event.dart';
 import 'package:scrcpy_connect/core/files/share_limits.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/files/file_share_storage.dart'
     show ShareStoreCommit;
@@ -60,15 +61,17 @@ final class FileShareLedger implements FilePublicationLeases {
   }) async {
     _validateLimits(limits);
     final cache = Directory(await cacheDirectory.resolveSymbolicLinks());
-    if (!_safeDisk(directoryName)) _bad('暂存根名称无效。');
+    if (!_safeDisk(directoryName)) _bad(l10n.coreShareStagingRootInvalid);
     final root = Directory(p.join(cache.path, directoryName));
     final type = await FileSystemEntity.type(root.path, followLinks: false);
     if (type != FileSystemEntityType.notFound &&
         type != FileSystemEntityType.directory) {
-      _bad('分享目录不能是链接或文件。');
+      _bad(l10n.coreShareFolderIsLinkOrFile);
     }
     await root.create();
-    if (await root.resolveSymbolicLinks() != root.path) _bad('分享目录跳转到了其他位置。');
+    if (await root.resolveSymbolicLinks() != root.path) {
+      _bad(l10n.coreShareFolderRedirected);
+    }
     final store = FileShareLedger._(
       root,
       limits,
@@ -90,7 +93,7 @@ final class FileShareLedger implements FilePublicationLeases {
     final previous = _queues[root.path] ?? Future<void>.value();
     final result = previous.then((_) async {
       if (!opening && !identical(_owners[root.path]?.target, this)) {
-        throw const FileFailure('share_owner_replaced', '分享所有者已被后继接管。');
+        throw FileFailure('share_owner_replaced', l10n.coreShareOwnerReplaced);
       }
       return action();
     });
@@ -170,17 +173,19 @@ final class FileShareLedger implements FilePublicationLeases {
       _exclusive(() => _reserve(id, text, mime));
   Future<void> _reserve(String id, String? text, String? mime) async {
     _storage.writable();
-    if (!_validId(id) || _batches.containsKey(id)) _bad('分享标识无效或已存在。');
+    if (!_validId(id) || _batches.containsKey(id)) {
+      _bad(l10n.coreShareIdInvalidOrExists);
+    }
     if (_uncertain ||
         _batches.values.where((b) => b.visible == true).length >=
             limits.pending ||
         _batches.length + _unknownBatches >= limits.batches ||
         _retainedBytes >= limits.totalBytes) {
-      throw const FileFailure('share_cache_busy', '分享暂存已满或有待核对来源；已有任务不会被删除。');
+      throw FileFailure('share_cache_busy', l10n.coreShareStagingBusy);
     }
     if (text != null && text.runes.length > 1048576 ||
         mime != null && utf8.encode(mime).length > 256) {
-      _bad('分享文字或类型过长。');
+      _bad(l10n.coreShareTextTooLong);
     }
     final batch = ShareBatchRecord(
       id: id,
@@ -192,7 +197,7 @@ final class FileShareLedger implements FilePublicationLeases {
     final directory = Directory(p.join(root.path, id));
     if (await FileSystemEntity.type(directory.path, followLinks: false) !=
         FileSystemEntityType.notFound) {
-      _bad('分享标识的目录已被其他内容占用。');
+      _bad(l10n.coreShareFolderOccupied);
     }
     await _storage.persist(() async {
       await _storage.assertRoot();
@@ -207,7 +212,7 @@ final class FileShareLedger implements FilePublicationLeases {
     _storage.writable();
     final batch = _requireBatch(id);
     if (batch.status != ShareBatchStatus.importing || batch.visible != true) {
-      throw const FileFailure('cancelled', '分享导入已结束。');
+      throw FileFailure('cancelled', l10n.coreShareImportEnded);
     }
     return max(
       0,
@@ -222,7 +227,7 @@ final class FileShareLedger implements FilePublicationLeases {
       if (old.status != ShareBatchStatus.importing || !old.visible) {
         return;
       }
-      if (captured.length > limits.sources) _bad('分享文件数超限。');
+      if (captured.length > limits.sources) _bad(l10n.coreShareTooManyFiles);
       final unique = <String>{};
       var bytes = 0;
       for (final file in captured) {
@@ -230,7 +235,7 @@ final class FileShareLedger implements FilePublicationLeases {
             !unique.add(file.diskName) ||
             file.size < 0 ||
             file.size > limits.fileBytes) {
-          _bad('分享文件记录无效。');
+          _bad(l10n.coreShareFileRecordInvalid);
         }
         final path = p.join(root.path, id, file.diskName);
         await _storage.directory(id);
@@ -244,13 +249,13 @@ final class FileShareLedger implements FilePublicationLeases {
                     : FileSystemEntityType.file) ||
             file.directory && !_directories ||
             size != file.size) {
-          _bad('分享文件已被替换或大小不符。');
+          _bad(l10n.coreShareFileReplaced);
         }
         bytes += file.size;
       }
       if (bytes > limits.batchBytes ||
           _retainedBytes - old.bytes + bytes > limits.totalBytes) {
-        throw const FileFailure('share_byte_limit', '分享内容超过暂存容量。');
+        throw FileFailure('share_byte_limit', l10n.coreShareExceedsStaging);
       }
       final batch = old.copyWith(status: .ready, bytes: bytes, files: captured);
       await _storage.persist(
@@ -288,10 +293,7 @@ final class FileShareLedger implements FilePublicationLeases {
     );
     if (!active) return;
     if (_beforeRemove == null) {
-      throw const FileFailure(
-        'share_import_active',
-        '分享仍在复制；必须先等待原生 scope 排空。',
-      );
+      throw FileFailure('share_import_active', l10n.coreShareStillCopying);
     }
     // 不持有账本队列：复制的 finally 可能需要回写 fail。
     await _beforeRemove(id);
@@ -344,10 +346,10 @@ final class FileShareLedger implements FilePublicationLeases {
     if (existing != null) return;
     final batch = _requireBatch(id);
     if (batch.status != ShareBatchStatus.ready || batch.files.isEmpty) {
-      _bad('分享文件尚未完成导入。');
+      _bad(l10n.coreShareImportIncomplete);
     }
     if (_leases.length >= limits.leases) {
-      throw const FileFailure('share_cache_busy', '分享租约已满。');
+      throw FileFailure('share_cache_busy', l10n.coreShareLeasesFull);
     }
     final lease = ShareLeaseRecord(id: const Uuid().v4(), shareId: id);
     await _saveLease(lease);
@@ -384,8 +386,10 @@ final class FileShareLedger implements FilePublicationLeases {
     String? publicationId,
   }) => _exclusive(() async {
     _storage.writable();
-    if (!_validId(transferId)) _bad('发布批次标识无效。');
-    if (plan.direction != FileTransferDirection.push) _bad('分享来源只能发送到设备。');
+    if (!_validId(transferId)) _bad(l10n.coreShareBatchIdInvalid);
+    if (plan.direction != FileTransferDirection.push) {
+      _bad(l10n.coreSharePushOnly);
+    }
     final allowed = _paths(_requireBatch(share)).toSet();
     final items = plan.items;
     if ((!_directories && items.length != allowed.length) ||
@@ -400,7 +404,7 @@ final class FileShareLedger implements FilePublicationLeases {
                 ),
               )
             : !items.map((item) => item.source).toSet().containsAll(allowed))) {
-      _bad('请完整提交本次分享文件。');
+      _bad(l10n.coreShareSubmitAll);
     }
     await _retain(share);
     final old = _leases.values.firstWhere((l) => l.shareId == share);
@@ -412,15 +416,18 @@ final class FileShareLedger implements FilePublicationLeases {
       'destinationScope': plan.destination.name,
     });
     if (old.request != null && old.request != fingerprint) {
-      throw const FileFailure('share_submission_mismatch', '本次分享已经使用其他传输参数。');
+      throw FileFailure(
+        'share_submission_mismatch',
+        l10n.coreShareSubmissionMismatch,
+      );
     }
     if (old.receipt != null) {
       return old.receipt;
     }
     if (old.transferId != null || old.publication != null) {
-      throw const FileFailure(
+      throw FileFailure(
         'share_submission_unknown',
-        '分享已有任务或提交结果待核对，不会重复发布。',
+        l10n.coreShareSubmissionPending,
       );
     }
     await _saveLease(
@@ -445,9 +452,9 @@ final class FileShareLedger implements FilePublicationLeases {
             if (lease == null) return;
             if (lease.receipt != null ||
                 lease.publication != SharePublicationStatus.publishing) {
-              throw const FileFailure(
+              throw FileFailure(
                 'share_submission_unknown',
-                '已有提交仍待核对，不能重置。',
+                l10n.coreShareSubmissionPendingNoReset,
               );
             }
             await _saveLease(lease.reset());
@@ -462,14 +469,14 @@ final class FileShareLedger implements FilePublicationLeases {
   Future<void> _finished(String share, FilePublicationReceipt? receipt) async {
     final lease =
         _leases.values.where((l) => l.shareId == share).firstOrNull ??
-        (throw const FileFailure('share_source_invalid', '分享租约不存在。'));
+        (throw FileFailure('share_source_invalid', l10n.coreShareLeaseMissing));
     ShareLeaseRecord next;
     if (receipt == null) {
       next = lease.copyWith(publication: .unknown);
     } else {
       final id = receipt.batchId;
       if (!_validId(id) || lease.transferId != null && lease.transferId != id) {
-        _bad('分享任务回执与绑定不一致。');
+        _bad(l10n.coreShareReceiptMismatch);
       }
       next = lease.copyWith(
         transferId: id,
@@ -731,7 +738,7 @@ final class FileShareLedger implements FilePublicationLeases {
         continue;
       }
       // open 的调用方已先排空旧 scope；这里只收尾已中断的业务日志。
-      await _fail(batch.id, '上次分享导入已中断，请重新分享。');
+      await _fail(batch.id, l10n.coreShareImportInterrupted);
     }
   }
 
@@ -814,7 +821,7 @@ final class FileShareLedger implements FilePublicationLeases {
 
   ShareBatchRecord _requireBatch(String id) =>
       _batches[id] ??
-      (throw const FileFailure('share_source_invalid', '分享来源已不存在。'));
+      (throw FileFailure('share_source_invalid', l10n.coreShareSourceGone));
 }
 
 Never _bad(String message) =>
@@ -850,6 +857,6 @@ void _validateLimits(ShareLimits limits) {
       limits.pathsPerReference <= 0 ||
       limits.totalPaths <= 0 ||
       limits.minimumFreeBytes < 0) {
-    throw const FileFailure('invalid_share_limits', '分享容量配置无效。');
+    throw FileFailure('invalid_share_limits', l10n.coreShareLimitsInvalid);
   }
 }

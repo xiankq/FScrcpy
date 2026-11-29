@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 先封存旧 USB 准入，再由宿主排空 SDK，最后确认平台原始描述符实际回收。
 /// 同一对象的失败重试保持原候选；不会按 ready 跳过恢复或用超时丢弃在途调用。
@@ -40,7 +41,7 @@ final class UsbRecovery {
       if (environment['ownerReady'] is! bool ||
           environment['ownerReady'] == true && previous == null ||
           previous != null && !_validLease(previous)) {
-        _unconfirmed('USB 平台没有提供有效的原权限事实。');
+        _unconfirmed(l10n.sysUsbNoPermissionFacts);
       }
       _expectedLease = previous as String?;
       final random = Random.secure();
@@ -60,7 +61,7 @@ final class UsbRecovery {
     if (response['begun'] != true ||
         response['ownerReady'] is! bool ||
         response['ownerLeaseId'] != _candidate) {
-      _unconfirmed('USB 平台尚未确认旧准入已封存。');
+      _unconfirmed(l10n.sysUsbOldAccessUnsealed);
     }
     _begun = true;
   }
@@ -81,7 +82,7 @@ final class UsbRecovery {
     if (response['completed'] != true ||
         response['ownerReady'] != true ||
         response['ownerLeaseId'] != _candidate) {
-      _unconfirmed('USB 原始资源回收尚未确认，请使用原候选重试。');
+      _unconfirmed(l10n.sysUsbReclaimUnconfirmed);
     }
     _completed = true;
   }
@@ -93,13 +94,13 @@ final class UsbRecovery {
     try {
       final response = await _channel.invokeMethod<Object?>(command, params);
       if (response is! Map<Object?, Object?>) {
-        _unconfirmed('USB 平台没有返回恢复回执。');
+        _unconfirmed(l10n.sysUsbNoRecoveryReceipt);
       }
       return Map<String, dynamic>.from(response);
     } on PlatformException catch (error) {
       throw RequestFailure(
         error.code,
-        error.message ?? 'USB 资源恢复尚未确认。',
+        error.message ?? l10n.sysUsbRecoveryUnconfirmed,
         error.details,
       );
     }

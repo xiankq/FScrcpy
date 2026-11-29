@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/companion/companion_exception.dart';
 import 'package:scrcpy_connect/core/companion/models/companion_deployment_identity.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/utils/shell_quote.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 Future<String> companionShell(
   DeviceConnection connection,
@@ -24,12 +25,15 @@ Future<String> companionShell(
       if (event.exitCode != null && event.exitCode != 0) {
         throw CompanionException(
           'remote_process_error',
-          '远端检查失败：${event.exitCode}。',
+          l10n.coreCompanionRemoteCheckFailed(event.exitCode!),
         );
       }
     } else {
       if (output.length + event.bytes.length > 8192) {
-        throw const CompanionException('output_limit', '远端检查输出超过限制。');
+        throw CompanionException(
+          'output_limit',
+          l10n.coreCompanionRemoteCheckOutputTooLarge,
+        );
       }
       output.add(event.bytes);
     }
@@ -63,7 +67,10 @@ Future<void> stopCompanionProcess(
     return;
   }
   if (!signal.startsWith('released:') && signal.trim() != 'signalled') {
-    throw const CompanionException('process_identity', '原互联服务身份未能确认，未继续清理。');
+    throw CompanionException(
+      'process_identity',
+      l10n.coreCompanionIdentityUnconfirmed,
+    );
   }
   final exited = await companionShell(
     connection,
@@ -71,7 +78,10 @@ Future<void> stopCompanionProcess(
     timeout: timeout,
   );
   if (!exited.startsWith('released:')) {
-    throw const CompanionException('cleanup_unconfirmed', '尚未确认原互联服务退出。');
+    throw CompanionException(
+      'cleanup_unconfirmed',
+      l10n.coreCompanionExitUnconfirmed,
+    );
   }
 }
 
@@ -88,7 +98,10 @@ Future<void> cleanupCompanionDeployment(
     timeout: timeout,
   );
   if (removed.trim() != 'removed') {
-    throw const CompanionException('cleanup_unconfirmed', '互联服务部署文件尚未确认删除。');
+    throw CompanionException(
+      'cleanup_unconfirmed',
+      l10n.coreCompanionFilesNotRemoved,
+    );
   }
 }
 

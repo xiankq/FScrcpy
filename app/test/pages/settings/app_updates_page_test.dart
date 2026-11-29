@@ -86,7 +86,7 @@ Future<void> _showUpdates(
       overrides: [
         appInfoReaderProvider.overrideWithValue(
           () async => const AppInfo(
-            appName: '邻接',
+            appName: '安卓互联',
             packageName: 'dev.scrcpyconnect.scrcpyConnect',
             version: '0.1.0',
             buildNumber: '5',

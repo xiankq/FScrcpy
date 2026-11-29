@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart
 import 'package:scrcpy_connect/core/platform/system_settings.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
@@ -54,7 +55,10 @@ class BackgroundPage extends HookConsumerWidget {
         if (context.mounted) {
           feedback(
             context,
-            failureMessage(error, fallback: '无法重新开启后台保持。请重试。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.settingsRestartKeepAliveFailed,
+            ),
             tone: BannerTone.error,
           );
         }
@@ -96,13 +100,16 @@ class BackgroundPage extends HookConsumerWidget {
         if (opened) {
           returningFromSettings.value = true;
         } else {
-          feedback(context, '无法打开这个系统设置页。请在系统设置里找到邻接后修改。');
+          feedback(context, context.l10n.settingsOpenSystemPageFailed);
         }
       } catch (error) {
         if (context.mounted) {
           feedback(
             context,
-            failureMessage(error, fallback: '无法打开这个系统设置页。请在系统设置里找到邻接后修改。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.settingsOpenSystemPageFailed,
+            ),
             tone: BannerTone.error,
           );
         }
@@ -116,26 +123,32 @@ class BackgroundPage extends HookConsumerWidget {
         case .granted:
           // 已允许时点按进入系统通知设置，查看各渠道的开关。
           if (!await alerts.openSettings() && context.mounted) {
-            feedback(context, '暂时无法打开系统通知设置。');
+            feedback(
+              context,
+              context.l10n.settingsOpenNotificationSettingsFailed,
+            );
           }
         case .needsSettings:
           if (!await confirm(
                 context,
-                '系统没有允许通知',
-                '在系统设置里允许邻接发送通知。回到邻接后会自动重新检查。',
-                action: '去设置',
+                context.l10n.settingsNotificationsNotAllowedTitle,
+                context.l10n.settingsNotificationsNotAllowedMessage,
+                action: context.l10n.settingsOpenSettingsAction,
               ) ||
               !context.mounted) {
             return;
           }
           if (!await alerts.openSettings() && context.mounted) {
-            feedback(context, '暂时无法打开系统通知设置。');
+            feedback(
+              context,
+              context.l10n.settingsOpenNotificationSettingsFailed,
+            );
           }
         case .unavailable:
           feedback(
             context,
             alerts.status.reason.isEmpty
-                ? '这台设备暂时无法显示系统提醒。'
+                ? context.l10n.settingsSystemAlertsUnavailable
                 : alerts.status.reason,
           );
       }
@@ -150,10 +163,10 @@ class BackgroundPage extends HookConsumerWidget {
         data.connectionRequested != true;
     final battery = data?.batteryRestricted;
     return PageFrame(
-      title: '后台运行',
+      title: context.l10n.settingsBackgroundRunTitle,
       actions: [
         GlassActionIcon(
-          tooltip: '重新检查',
+          tooltip: context.l10n.settingsRecheckTooltip,
           icon: const Icon(AppIcons.refresh),
           onPressed: refresh,
         ),
@@ -177,31 +190,37 @@ class BackgroundPage extends HookConsumerWidget {
               else
                 SettingsRow(
                   icon: LucideIcons.shieldCheck,
-                  title: background.hasError ? '无法读取后台运行状态' : '正在检查后台运行',
+                  title: background.hasError
+                      ? context.l10n.settingsBackgroundStatusUnreadable
+                      : context.l10n.settingsCheckingBackground,
                   onTap: background.hasError ? refresh : null,
                 ),
               if (stopped)
                 SettingsRow(
                   icon: AppIcons.refresh,
                   color: FunctionTone.connection,
-                  title: restarting.value ? '正在重新开启…' : '重新开启后台保持',
+                  title: restarting.value
+                      ? context.l10n.settingsRestarting
+                      : context.l10n.settingsRestartKeepAlive,
                   onTap: restarting.value ? null : restart,
                 ),
             ],
           ),
           if (data != null && data.supported && battery != null) ...[
-            const SectionTitle('系统限制'),
+            SectionTitle(context.l10n.settingsSystemLimitsSection),
             SettingsGroup(
               children: [
                 SettingsRow(
                   icon: LucideIcons.batteryWarning,
                   color: FunctionTone.utility,
-                  title: '电池使用',
+                  title: context.l10n.settingsBatteryUsageTitle,
                   subtitle: battery
-                      ? '受限制时，系统可能在后台结束连接。点按后选择「无限制」或「允许」。'
+                      ? context.l10n.settingsBatteryRestrictedHint
                       : null,
                   subtitleMaxLines: 4,
-                  value: battery ? '受限制' : '无限制',
+                  value: battery
+                      ? context.l10n.settingsRestricted
+                      : context.l10n.settingsUnrestricted,
                   onTap: battery && settings.canOpen(.batteryOptimization)
                       ? () => openSettings(.batteryOptimization)
                       : null,
@@ -210,24 +229,25 @@ class BackgroundPage extends HookConsumerWidget {
                   SettingsRow(
                     icon: LucideIcons.power,
                     color: FunctionTone.utility,
-                    title: '自启动',
-                    subtitle: '在系统列表里允许邻接自启动，系统结束后台后才能恢复连接。',
+                    title: context.l10n.settingsAutostartTitle,
+                    subtitle: context.l10n.settingsAutostartHint,
                     subtitleMaxLines: 4,
                     onTap: () => openSettings(.autostart),
                   ),
               ],
             ),
           ],
-          const SectionTitle('系统提醒'),
+          SectionTitle(context.l10n.settingsSystemAlertsSection),
           SettingsGroup(
             children: [
               SettingsRow(
                 icon: LucideIcons.bell,
                 color: FunctionTone.notification,
-                title: '通知与来电权限',
+                title: context.l10n.settingsAlertPermissionTitle,
                 value: switch (status.permissionGranted) {
-                  true => '已允许',
-                  false => '未允许',
+                  true => context.l10n.settingsAllowed,
+                  false => context.l10n.settingsNotAllowed,
+
                   null => null,
                 },
                 onTap: status.canOpenSettings ? allowNotifications : null,

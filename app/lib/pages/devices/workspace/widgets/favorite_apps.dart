@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_apps.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
@@ -47,7 +48,7 @@ class FavoriteApps extends ConsumerWidget {
     final online = device.status == .connected;
     Future<void> edit() async {
       if (favorites.isEmpty && !online) {
-        feedback(context, '连接设备后可添加常用应用。');
+        feedback(context, context.l10n.devicesFavoritesNeedConnection);
         return;
       }
       final next = await Navigator.of(context).push<List<FavoriteDeviceApp>>(
@@ -67,7 +68,7 @@ class FavoriteApps extends ConsumerWidget {
     }
 
     return WorkspaceAppGrid(
-      title: '常用应用',
+      title: context.l10n.devicesFavoriteApps,
       deviceId: device.id,
       apps: [
         for (final app in favorites)
@@ -81,16 +82,16 @@ class FavoriteApps extends ConsumerWidget {
         if (online) {
           openPhoneApp(context, ref, device, app, source: source);
         } else {
-          feedback(context, '无法打开，请先连接设备。');
+          feedback(context, context.l10n.devicesOpenUnavailableOffline);
         }
       },
       empty: AppButton(
         size: AppButtonSize.section,
         icon: AppIcons.add,
-        label: '添加常用应用',
+        label: context.l10n.devicesAddFavoriteApps,
         onPressed: edit,
       ),
-      actionLabel: favorites.isEmpty ? null : '编辑',
+      actionLabel: favorites.isEmpty ? null : context.l10n.devicesEdit,
       onAction: edit,
     );
   }
@@ -122,13 +123,13 @@ class _EditFavorites extends HookConsumerWidget {
 
     final count = apps.value.length;
     return PageFrame(
-      title: '管理常用应用',
+      title: context.l10n.devicesManageFavoriteApps,
       onBack: () => Navigator.pop(context),
       bottom: AppButton(
         role: AppButtonRole.primary,
         expand: true,
         onPressed: () => Navigator.pop(context, apps.value),
-        label: '完成',
+        label: context.l10n.devicesDone,
       ),
       child: CustomScrollView(
         slivers: [
@@ -146,10 +147,14 @@ class _EditFavorites extends HookConsumerWidget {
                   key: ValueKey((app.packageName, app.userId)),
                   customSemanticsActions: {
                     if (index > 0)
-                      const CustomSemanticsAction(label: '上移'): () =>
+                      CustomSemanticsAction(
+                        label: context.l10n.devicesMoveUp,
+                      ): () =>
                           reorder(index, index - 1),
                     if (index + 1 < count)
-                      const CustomSemanticsAction(label: '下移'): () =>
+                      CustomSemanticsAction(
+                        label: context.l10n.devicesMoveDown,
+                      ): () =>
                           reorder(index, index + 1),
                   },
                   child: _GroupSlice(
@@ -174,12 +179,12 @@ class _EditFavorites extends HookConsumerWidget {
             ),
           ),
           if (count > 0)
-            const SliverPadding(
-              padding: EdgeInsets.symmetric(
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(
                 horizontal: DesignTokens.componentPagePadding,
               ),
               sliver: SliverToBoxAdapter(
-                child: SectionFooter('按住把手拖动排序；读屏可用上移、下移调整。'),
+                child: SectionFooter(context.l10n.devicesReorderHint),
               ),
             ),
           SliverPadding(
@@ -194,8 +199,8 @@ class _EditFavorites extends HookConsumerWidget {
                 children: [
                   ActionRow(
                     icon: AppIcons.add,
-                    title: '选择应用',
-                    value: '已选 $count 个',
+                    title: context.l10n.devicesChooseApps,
+                    value: context.l10n.devicesSelectedCount(count),
                     enabled: online,
                     onTap: online
                         ? () async {
@@ -236,13 +241,13 @@ class _ChooseApps extends HookConsumerWidget {
     final provider = installedDeviceAppsProvider(deviceId);
     final result = ref.watch(provider);
     return PageFrame(
-      title: '选择常用应用',
+      title: context.l10n.devicesChooseFavoriteApps,
       onBack: () => Navigator.pop(context),
       bottom: AppButton(
         role: AppButtonRole.primary,
         expand: true,
         onPressed: () => Navigator.pop(context, selected.value),
-        label: '完成',
+        label: context.l10n.devicesDone,
       ),
       child: AsyncContent<List<DeviceApp>>(
         loadingPlaceholder: const GroupedListView(
@@ -265,7 +270,7 @@ class _ChooseApps extends HookConsumerWidget {
         data: result.value,
         error: result.error,
         onRefresh: () => ref.invalidate(provider),
-        emptyTitle: '暂时无法读取应用',
+        emptyTitle: context.l10n.devicesAppsUnavailable,
         builder: (context, apps) => ListView.builder(
           padding:
               const EdgeInsets.symmetric(

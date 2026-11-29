@@ -12,7 +12,7 @@ void main() {
     expect(platformGlassEffects(TargetPlatform.macOS), GlassEffects.premium);
     expect(platformGlassEffects(TargetPlatform.iOS), GlassEffects.premium);
     expect(platformGlassEffects(TargetPlatform.windows), GlassEffects.off);
-    expect(platformGlassEffects(TargetPlatform.linux), GlassEffects.standard);
+    expect(platformGlassEffects(TargetPlatform.linux), GlassEffects.off);
     expect(platformGlassEffects(TargetPlatform.android), GlassEffects.standard);
     expect(PreferenceCodec.decode({}).glassEffects, GlassEffects.automatic);
     for (final mode in GlassEffects.values) {

@@ -1,6 +1,7 @@
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/platform/background_control.dart';
 import 'package:scrcpy_connect/core/platform/models/background_event.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 独立于设备媒体输出应用全局偏好；原生宿主持有前台服务生命周期及显式停止状态。
 class BackgroundPolicy {
@@ -17,7 +18,9 @@ class BackgroundPolicy {
   final bool Function() isDisposed;
 
   void _checkOpen() {
-    if (isDisposed()) throw const RequestFailure('disposed', '后台策略已关闭。');
+    if (isDisposed()) {
+      throw RequestFailure('disposed', l10n.sysPlatformBackgroundPolicyClosed);
+    }
   }
 
   /// 宿主主动报告的服务状态（系统结束、从通知停止、服务已启动），与请求回执走同一个事件。

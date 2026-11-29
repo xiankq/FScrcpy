@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/device_labels.dart';
 import 'package:scrcpy_connect/widgets/devices/device_identity.dart';
@@ -30,7 +31,9 @@ class ShareDeviceCard extends StatelessWidget {
         onTap: onTap,
         leading: DeviceIdentity(device: device),
         title: Text(deviceName(device)),
-        subtitle: Text('已连接 · ${deviceTransportLabel(device)}'),
+        subtitle: Text(
+          context.l10n.pagesShareConnectedVia(deviceTransportLabel(device)),
+        ),
         subtitleMaxLines: 1,
         trailing: SelectionMark(selected: selected),
       ),

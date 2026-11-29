@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -11,6 +12,7 @@ import 'package:scrcpy_connect/core/companion/models/companion_config.dart';
 import 'package:scrcpy_connect/core/companion/models/companion_deployment_identity.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/utils/shell_quote.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/companion/companion_process.dart'
     show cleanupCompanionDeployment;
@@ -103,7 +105,9 @@ final class CompanionClient {
   }
 
   void _check() {
-    if (_closed) throw const CompanionException('closed', '互联服务已停止准入。');
+    if (_closed) {
+      throw CompanionException('closed', l10n.coreCompanionAdmissionStopped);
+    }
     if (_failure case final failure?) throw failure;
   }
 
@@ -120,7 +124,9 @@ final class CompanionClient {
     final unsubscribe = cancellation?.onCancel(_lifetime.cancel);
     final deadline = Timer(
       config.startupTimeout,
-      () => _fault(const CompanionException('timeout', '互联服务启动超时。')),
+      () => _fault(
+        CompanionException('timeout', l10n.coreCompanionStartupTimedOut),
+      ),
     );
     try {
       final socketName = 'interop-companion-${_randomHex(16)}';
@@ -150,14 +156,20 @@ final class CompanionClient {
         final bytes = _shellLines!.current;
         startupBytes += bytes.length + 1;
         if (startupBytes > 8192) {
-          throw const CompanionException('companion_startup', '启动输出超过限制。');
+          throw CompanionException(
+            'companion_startup',
+            l10n.coreCompanionStartupOutputTooLarge,
+          );
         }
         final line = utf8.decode(bytes);
         if (_identity == null) {
           final match = RegExp(r'^__INTEROP_PID__([0-9]+):([0-9]+)$')
               .firstMatch(line);
           if (match == null) {
-            throw const CompanionException('process_identity', '启动标识缺失。');
+            throw CompanionException(
+              'process_identity',
+              l10n.coreCompanionStartupIdMissing,
+            );
           }
           _identity = CompanionDeploymentIdentity(
             pid: int.parse(match[1]!),
@@ -170,7 +182,10 @@ final class CompanionClient {
         }
       }
       if (!ready) {
-        throw const CompanionException('companion_startup', '互联服务未返回启动回执。');
+        throw CompanionException(
+          'companion_startup',
+          l10n.coreCompanionNoStartupReceipt,
+        );
       }
       _shellDrain = _drainShell();
       _check();
@@ -219,7 +234,10 @@ final class CompanionClient {
           if (event.done) transferred = event.transferred;
         }
         if (transferred != _serverBytes.length) {
-          throw const CompanionException('server_integrity', '互联服务上传不完整。');
+          throw CompanionException(
+            'server_integrity',
+            l10n.coreCompanionUploadIncomplete,
+          );
         }
       }();
       // 读写并行，立即观察读取错误；原错误仍由下面的 await 呈现。
@@ -238,7 +256,10 @@ final class CompanionClient {
         await session.close();
       } catch (error) {
         // 关闭失败仍保留原 session；后续 close 只重试此精确操作。
-        throw CompanionException('cleanup_unconfirmed', '上传会话关闭未确认：$error');
+        throw CompanionException(
+          'cleanup_unconfirmed',
+          l10n.coreCompanionUploadCloseUnconfirmed(error),
+        );
       }
       await _uploadCompletion;
       _upload = null;
@@ -261,7 +282,9 @@ final class CompanionClient {
         /* 启动后日志不持久保留。 */
       }
       if (!_lifetime.isCancelled) {
-        _fault(const CompanionException('disconnected', '服务进程已结束。'));
+        _fault(
+          CompanionException('disconnected', l10n.coreCompanionProcessEnded),
+        );
       }
     } catch (error) {
       if (!_lifetime.isCancelled) _fault(error);
@@ -274,10 +297,16 @@ final class CompanionClient {
         _socket!.events.map((event) => event.bytes),
         maximumBytes: config.maximumMessageBytes,
       )) {
-        _receive(_companionMessage(frame));
+        _receive(
+          frame.length < _isolateDecodeBytes
+              ? _companionMessage(frame)
+              : await _companionMessageInBackground(frame),
+        );
       }
       if (!_lifetime.isCancelled) {
-        _fault(const CompanionException('disconnected', '互联服务已断开。'));
+        _fault(
+          CompanionException('disconnected', l10n.coreCompanionDisconnected),
+        );
       }
     } catch (error) {
       if (!_lifetime.isCancelled) _fault(error);
@@ -291,9 +320,9 @@ final class CompanionClient {
           message['uid'] is! int ||
           message['protocol'] != 1 ||
           message['uid'] != 2000) {
-        throw const CompanionException(
+        throw CompanionException(
           'protocol_error',
-          '互联服务协议或 shell 身份不匹配。',
+          l10n.coreCompanionProtocolMismatch,
         );
       }
       _ready.complete(message);
@@ -310,7 +339,10 @@ final class CompanionClient {
       if (message['error'] case final Map<Object?, Object?> error) {
         final code = error['code'], reason = error['message'];
         if (code is! String || reason is! String) {
-          throw const CompanionException('protocol_error', '互联服务错误回执无效。');
+          throw CompanionException(
+            'protocol_error',
+            l10n.coreCompanionErrorReceiptInvalid,
+          );
         }
         // 远端媒体错误在回收后发送；唯一保留未知存活事实的错误是此代码。
         final mediaReaped =
@@ -341,21 +373,30 @@ final class CompanionClient {
         }
         if (request != null) _finish(request, result: message['result']);
       } else {
-        throw const CompanionException('protocol_error', '互联服务结果回执缺失。');
+        throw CompanionException(
+          'protocol_error',
+          l10n.coreCompanionResultReceiptMissing,
+        );
       }
     } else if (message['event'] is String) {
       if (_closed) return;
       if (!_events.hasListener) return;
       if (_eventsPaused) {
         if (_queuedEvents.length >= config.maximumQueuedEvents) {
-          throw const CompanionException('event_limit', '互联服务事件消费过慢，需要重新核验。');
+          throw CompanionException(
+            'event_limit',
+            l10n.coreCompanionEventsTooSlow,
+          );
         }
         _queuedEvents.add(message);
       } else {
         _events.add(message);
       }
     } else {
-      throw const CompanionException('protocol_error', '互联服务消息类型无效。');
+      throw CompanionException(
+        'protocol_error',
+        l10n.coreCompanionMessageTypeInvalid,
+      );
     }
   }
 
@@ -379,7 +420,9 @@ final class CompanionClient {
     AdbCancellation? cancellation,
   }) {
     _check();
-    if (!_started) throw const CompanionException('not_started', '互联服务尚未启动。');
+    if (!_started) {
+      throw CompanionException('not_started', l10n.coreCompanionNotStarted);
+    }
     return _request(command, parameters, mutation, cancellation);
   }
 
@@ -395,14 +438,17 @@ final class CompanionClient {
       throw ArgumentError('无效命令。');
     }
     if (_pending.length >= config.maximumPendingRequests) {
-      throw const CompanionException('busy', '互联服务在途请求已达上限。');
+      throw CompanionException('busy', l10n.coreCompanionTooManyRequests);
     }
     final id = _randomHex(16);
     final bytes = utf8.encode(
       jsonEncode({...parameters, 'command': command, 'requestId': id}),
     );
     if (bytes.length > config.maximumMessageBytes) {
-      throw const CompanionException('input_limit', '互联服务请求超过限制。');
+      throw CompanionException(
+        'input_limit',
+        l10n.coreCompanionRequestTooLarge,
+      );
     }
     final request = _Request(id, Uint8List.fromList([...bytes, 10]), mutation);
     final operation = parameters['operationId'];
@@ -414,7 +460,9 @@ final class CompanionClient {
       final incompleteWrite = request.sent && !request.written;
       _abandon(request, 'timeout');
       if (incompleteWrite) {
-        _fault(const CompanionException('timeout', '互联服务写入未完成。'));
+        _fault(
+          CompanionException('timeout', l10n.coreCompanionWriteIncomplete),
+        );
       }
     });
     final write = _writeTail.then((_) async {
@@ -470,8 +518,8 @@ final class CompanionClient {
     error: CompanionException(
       request.sent && request.mutation ? 'result_unknown' : code,
       request.sent && request.mutation
-          ? '动作已发出，结果未确认，不会自动重试。'
-          : '互联服务请求未完成：$code。',
+          ? l10n.coreCompanionActionResultUnknown
+          : l10n.coreCompanionRequestIncomplete(code),
     ),
   );
   void _fault(Object error) {
@@ -500,7 +548,7 @@ final class CompanionClient {
   Future<void> _close() async {
     // start 尚在等待时必须先取消，随后仍等待真实迟到返回并保留其资源。
     if (!_started) {
-      _fault(const CompanionException('closed', '互联服务启动已被关闭。'));
+      _fault(CompanionException('closed', l10n.coreCompanionStartupClosed));
     }
     await _starting?.then<void>((_) {}, onError: (Object _) {});
     Object? failure;
@@ -530,9 +578,9 @@ final class CompanionClient {
           allowClosing: true,
         );
         if (result is! Map<Object?, Object?> || result['reaped'] != true) {
-          throw const CompanionException(
+          throw CompanionException(
             'cleanup_unconfirmed',
-            '互联服务子进程尚未确认退出。',
+            l10n.coreCompanionChildNotExited,
           );
         }
         _mediaOperations.clear();
@@ -542,7 +590,7 @@ final class CompanionClient {
           // 有效失败回执或未损坏通道上的超时不能夺走下一次确认机会。
           throw CompanionException(
             'cleanup_unconfirmed',
-            '媒体子进程未确认退出，保留原认证通道供重试：$error',
+            l10n.coreCompanionMediaChildNotExited(error),
           );
         }
         // 通道实际失效后仍继续核验主进程；下方单独保留子进程未知事实。
@@ -596,9 +644,9 @@ final class CompanionClient {
         await release(() async {
           // 未取得进程身份时，仅能确认上传路径删除，不能假称 Java 已经退出。
           if (_launchIssued) {
-            throw const CompanionException(
+            throw CompanionException(
               'cleanup_unconfirmed',
-              '未收到精确进程身份，不能确认远端退出。',
+              l10n.coreCompanionProcessIdentityMissing,
             );
           }
           final result = await companionShell(
@@ -607,7 +655,10 @@ final class CompanionClient {
             timeout: config.cleanupTimeout,
           );
           if (result.trim() != 'removed') {
-            throw const CompanionException('cleanup_unconfirmed', '部署路径未确认删除。');
+            throw CompanionException(
+              'cleanup_unconfirmed',
+              l10n.coreCompanionDeploymentNotRemoved,
+            );
           }
           _jar = null;
         });
@@ -615,9 +666,9 @@ final class CompanionClient {
     }
     if (_mediaMayExist ||
         _detached && (_launchIssued || _jar != null) && _identity == null) {
-      failure ??= const CompanionException(
+      failure ??= CompanionException(
         'cleanup_unconfirmed',
-        '尚未确认手机上的后台服务或媒体任务已退出，请检查设备连接后重试。',
+        l10n.coreCompanionPhoneTasksNotExited,
       );
       trace ??= StackTrace.current;
     }
@@ -644,21 +695,38 @@ Stream<Uint8List> _companionLines(
     for (var index = 0; index < chunk.length; index++) {
       if (chunk[index] != 10) continue;
       if (pending.length + index - start > maximumBytes) {
-        throw const CompanionException('protocol_error', '互联服务消息超过限制。');
+        throw CompanionException(
+          'protocol_error',
+          l10n.coreCompanionMessageTooLarge,
+        );
       }
       pending.add(chunk.sublist(start, index));
       yield pending.takeBytes();
       start = index + 1;
     }
     if (pending.length + chunk.length - start > maximumBytes) {
-      throw const CompanionException('protocol_error', '互联服务消息超过限制。');
+      throw CompanionException(
+        'protocol_error',
+        l10n.coreCompanionMessageTooLarge,
+      );
     }
     pending.add(chunk.sublist(start));
   }
   if (pending.isNotEmpty) {
-    throw const CompanionException('protocol_error', '互联服务消息在帧结束前中断。');
+    throw CompanionException(
+      'protocol_error',
+      l10n.coreCompanionMessageTruncated,
+    );
   }
 }
+
+/// 应用图标等大回执（Base64 图片可达数百 KB）在后台 isolate 解析，不占界面线程的帧时间。
+/// 小消息解析很快，起 isolate 反而更慢。
+const _isolateDecodeBytes = 64 * 1024;
+
+// 顶层函数：闭包只捕获 frame，不会把客户端状态带进 isolate 消息。
+Future<Map<String, Object?>> _companionMessageInBackground(Uint8List frame) =>
+    Isolate.run(() => _companionMessage(frame));
 
 Map<String, Object?> _companionMessage(Uint8List frame) {
   try {
@@ -666,6 +734,6 @@ Map<String, Object?> _companionMessage(Uint8List frame) {
     if (value is! Map<String, dynamic>) throw const FormatException();
     return Map<String, Object?>.unmodifiable(value);
   } on FormatException {
-    throw const CompanionException('protocol_error', '互联服务返回了无效 JSON 对象。');
+    throw CompanionException('protocol_error', l10n.coreCompanionInvalidJson);
   }
 }

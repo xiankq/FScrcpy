@@ -33,6 +33,7 @@ import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
 import 'package:scrcpy_connect/widgets/section_title.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class TransferDetailsPage extends HookConsumerWidget {
   const TransferDetailsPage({
@@ -46,7 +47,12 @@ class TransferDetailsPage extends HookConsumerWidget {
   final FileTransferSnapshot task;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final devices = ref.watch(deviceListProvider).devices;
+    // 传输记录只显示自己那台设备的名称。
+    final devices = [
+      ?ref.watch(
+        deviceListProvider.select((state) => state.device(task.deviceId)),
+      ),
+    ];
     final provider = transferDetailsProvider(task.id);
     final query = ref.watch(provider);
     final source = ref.watch(fileTransfersProvider);
@@ -69,13 +75,19 @@ class TransferDetailsPage extends HookConsumerWidget {
         return AppButton(
           role: AppButtonRole.destructiveOnPage,
           expand: true,
-          label: batch ? '停止剩余文件' : '停止传输',
+          label: batch
+              ? context.l10n.transfersStopRemaining
+              : context.l10n.transfersStop,
           onPressed: () async {
             if (await confirm(
                   context,
-                  batch ? '取消剩余未完成项？' : '取消未完成的传输？',
-                  '已完成内容会保留。未完成的临时项将按实际情况清理，不会作为完整文件保存。',
-                  action: batch ? '取消剩余项' : '取消传输',
+                  batch
+                      ? context.l10n.transfersCancelRemainingTitle
+                      : context.l10n.transfersCancelTitle,
+                  context.l10n.transfersCancelMessage,
+                  action: batch
+                      ? context.l10n.transfersCancelRemaining
+                      : context.l10n.transfersCancel,
                 ) &&
                 context.mounted) {
               await performAction(
@@ -95,15 +107,15 @@ class TransferDetailsPage extends HookConsumerWidget {
         return AppButton(
           role: AppButtonRole.primary,
           expand: true,
-          label: '重新传输',
+          label: context.l10n.transfersRetry,
           onPressed: !settled
               ? null
               : () async {
                   if (await confirm(
                         context,
-                        '从头重新传输？',
-                        '本次将从 0 开始，并重新检查来源与目标。来源已经变化时，需要重新确认，已有内容不会作为续传进度。',
-                        action: '重新传输',
+                        context.l10n.transfersRetryTitle,
+                        context.l10n.transfersRetryMessage,
+                        action: context.l10n.transfersRetry,
                       ) &&
                       context.mounted) {
                     await performAction(
@@ -121,11 +133,13 @@ class TransferDetailsPage extends HookConsumerWidget {
     return PageFrame(
       pane: pane,
       onBack: onBack,
-      title: standaloneConflict ? '同名文件' : '传输详情',
+      title: standaloneConflict
+          ? context.l10n.transfersSameName
+          : context.l10n.transfersDetailsTitle,
       actions: [
         GlassActionIcon(
           onPressed: refresh,
-          tooltip: '重新检查结果',
+          tooltip: context.l10n.transfersRecheck,
           icon: const Icon(AppIcons.refresh),
         ),
       ],
@@ -138,7 +152,7 @@ class TransferDetailsPage extends HookConsumerWidget {
         data: query.value,
         error: query.error,
         onRefresh: refresh,
-        emptyTitle: '暂时无法读取传输结果',
+        emptyTitle: context.l10n.transfersResultReadFailed,
         builder: (context, data) {
           final current = transferView(devices, data);
           final rawItems = current.items;
@@ -157,8 +171,9 @@ class TransferDetailsPage extends HookConsumerWidget {
               : null;
           final visibleItems = batch ? items : const <FileTransferSnapshot>[];
           final remoteDevice = current.direction == .push
-              ? (current.destinationLabel ?? '设备')
-              : (current.sourceLabel ?? '设备');
+              ? (current.destinationLabel ??
+                    context.l10n.transfersDeviceFallback)
+              : (current.sourceLabel ?? context.l10n.transfersDeviceFallback);
           return HookConsumer(
             key: ValueKey((source, task.id)),
             builder: (context, ref, _) {
@@ -191,17 +206,22 @@ class TransferDetailsPage extends HookConsumerWidget {
                   : '';
               final stage = status == .running
                   ? current.direction == .pull
-                        ? '正在取回原件'
-                        : '正在发送'
+                        ? context.l10n.transfersRetrievingOriginal
+                        : context.l10n.transfersSending
                   : statusText(status.name);
               final issue = transferStatusHasIssue(status);
               final showPercent = progress != null && status != .conflict;
+              final route =
+                  current.direction == .pull &&
+                      current.destinationScope == .privateCache
+                  ? context.l10n.transfersToLocalStaging(remoteDevice)
+                  : transferListDirection(current, remoteDevice);
               final summaryCard = TransferTaskCard(
                 thumbnail: TransferThumbnail(task: current, group: batch),
                 title: current.name,
-                direction:
-                    '${current.direction == .push ? '发送' : '取回'} · '
-                    '${current.direction == .pull && current.destinationScope == .privateCache ? '$remoteDevice → 本机暂存' : transferListDirection(current, remoteDevice)}',
+                direction: current.direction == .push
+                    ? context.l10n.transfersDirectionSend(route)
+                    : context.l10n.transfersDirectionRetrieve(route),
                 status: showPercent
                     ? TransferPercent(progress)
                     : StatusTag(
@@ -239,18 +259,20 @@ class TransferDetailsPage extends HookConsumerWidget {
                       summaryCard,
                       if (current.kind == .directory &&
                           current.status == .finalizing)
-                        const StateNote('已建好文件夹，正在检查里边的文件。'),
+                        StateNote(context.l10n.transfersFolderCreatedChecking),
                       if ((current.exportReason ?? '').isNotEmpty &&
                           !current.canExport)
-                        const StateNote('这个文件暂时无法保存。请先查看传输结果。'),
+                        StateNote(context.l10n.transfersCantSave),
                       if (cacheLease.hasError)
                         StateNote(
                           failureMessage(
                             cacheLease.error,
-                            fallback: '临时文件已不可用。请从手机重新取回后再保存或分享。',
+                            fallback: context
+                                .l10n
+                                .transfersTempFileUnavailableSaveShare,
                           ),
                         ),
-                      const SectionTitle('本次文件'),
+                      SectionTitle(context.l10n.transfersThisFile),
                       if (!batch) ...[
                         SettingsGroup(
                           children: [
@@ -269,12 +291,14 @@ class TransferDetailsPage extends HookConsumerWidget {
                           ],
                         ),
                         if (path.isNotEmpty) ...[
-                          const SectionTitle('位置'),
+                          SectionTitle(context.l10n.transfersLocation),
                           SettingsGroup(
                             children: [
                               AppListRow(
                                 title: Text(
-                                  current.direction == .push ? '手机目录' : '来源',
+                                  current.direction == .push
+                                      ? context.l10n.transfersPhoneFolder
+                                      : context.l10n.transfersSource,
                                 ),
                                 value: current.kind == .directory
                                     ? path
@@ -310,13 +334,13 @@ class TransferDetailsPage extends HookConsumerWidget {
                       .interrupted,
                       .cancelled,
                     ].contains(status))
-                  const StateNote(
-                    '请在列表里打开还没传完的项目，逐项检查后再重试。',
+                  StateNote(
+                    context.l10n.transfersCheckUnfinished,
                     icon: LucideIcons.info,
                   ),
                 if (batch && status == .completedWithSkips)
-                  const StateNote(
-                    '有些链接或特殊文件无法复制，已跳过。请查看每项结果。',
+                  StateNote(
+                    context.l10n.transfersSkippedSpecial,
                     icon: LucideIcons.info,
                   ),
                 const SizedBox(height: DesignTokens.spacingLg),

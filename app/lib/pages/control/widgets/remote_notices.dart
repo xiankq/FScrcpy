@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
 import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart' show appSnackBar;
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 提示的去重、排队和可见性由远控视图持有；会话只提供当前状态。
 final class RemoteNotices {
@@ -51,7 +52,7 @@ final class RemoteNotices {
     final key = (error.code, error.reason);
     if (_errorKey == key) return;
     _errorKey = key;
-    _pending = '暂时无法确认手机是否会保持亮屏。请先查看手机。';
+    _pending = l10n.controlKeepAwakeUnconfirmed;
     flush();
   }
 

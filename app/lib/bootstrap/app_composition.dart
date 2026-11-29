@@ -26,7 +26,7 @@ import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/files/file_document_platform.dart';
 import 'package:scrcpy_connect/core/files/file_resources.dart';
 import 'package:scrcpy_connect/core/files/file_share_service.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_scanner_provider.dart';
+import 'package:scrcpy_connect/core/gallery/gallery_library_provider.dart';
 import 'package:scrcpy_connect/core/identity/identity_management_provider.dart';
 import 'package:scrcpy_connect/core/lifecycle/app_lifecycle.dart';
 import 'package:scrcpy_connect/core/lifecycle/app_lifetime.dart';
@@ -372,7 +372,7 @@ final class AppComposition {
     fileTransfersProvider.overrideWith((ref) => _files.operations),
     incomingSharesProvider.overrideWith((ref) => _files.operations),
     systemDocumentsProvider.overrideWith((ref) => _files.documents),
-    galleryScannerProvider.overrideWith((ref) => _files.operations),
+    galleryLibraryProvider.overrideWith((ref) => _files.operations),
     deviceAppsProvider.overrideWith((ref) => _connections.apps),
     deviceWakeProvider.overrideWith((ref) => _connections.operations),
     appInfoReaderProvider.overrideWith(

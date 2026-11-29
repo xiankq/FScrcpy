@@ -38,33 +38,33 @@ def main(bundle, prefix, arch, version):
         if arch == "arm64" else ""
     )
     prefix.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="interconnect-linux-", dir=prefix.parent) as temp:
+    with tempfile.TemporaryDirectory(prefix="fscrcpy-linux-", dir=prefix.parent) as temp:
         work = Path(temp)
         root = work / "root"
-        app = root / "opt/interconnect"
+        app = root / "opt/fscrcpy"
         with stage("Linux package/desktop metadata"):
             shutil.copytree(bundle, app, symlinks=True)
             shutil.copytree(app / "share", root / "usr/share")
             subprocess.run(["appstreamcli", "validate", "--no-net",
                             root / f"usr/share/metainfo/{APP_ID}.metainfo.xml"], check=True)
-        command = root / "usr/bin/interconnect"
+        command = root / "usr/bin/fscrcpy"
         command.parent.mkdir()
         # 相对链接同时适用于系统安装与 AppImage 解包运行。
-        command.symlink_to("../../opt/interconnect/interconnect")
+        command.symlink_to("../../opt/fscrcpy/fscrcpy")
 
         control = root / "DEBIAN/control"
         control.parent.mkdir()
-        control.write_text(f"""Package: interconnect
+        control.write_text(f"""Package: fscrcpy
 Version: {version}
 Architecture: {deb_arch}
-Maintainer: Interconnect contributors
+Maintainer: Fscrcpy contributors
 Section: utils
 Priority: optional
 Depends: libc6 (>= 2.39), libgtk-3-0t64 | libgtk-3-0, libepoxy0, libdrm2, libva2, libva-drm2, libstdc++6{adb_deb_deps}
 Recommends: android-sdk-platform-tools-common, libayatana-appindicator3-1
 Description: Cross-device Android control and file workspace
 """)
-        deb = work / "interconnect.deb"
+        deb = work / "fscrcpy.deb"
         with stage("Linux package/DEB"):
             subprocess.run(["dpkg-deb", "-Zzstd", "-z3", "--root-owner-group",
                             "--build", root, deb], check=True)
@@ -73,11 +73,11 @@ Description: Cross-device Android control and file workspace
 
         rpm_top = work / "rpm"
         rpm_top.mkdir()
-        spec = work / "interconnect.spec"
+        spec = work / "fscrcpy.spec"
         spec.write_text(f"""%global __os_install_post %{{nil}}
-%global __provides_exclude_from ^/opt/interconnect/platform-tools/.*$
-%global __requires_exclude_from ^/opt/interconnect/platform-tools/.*$
-Name: interconnect
+%global __provides_exclude_from ^/opt/fscrcpy/platform-tools/.*$
+%global __requires_exclude_from ^/opt/fscrcpy/platform-tools/.*$
+Name: fscrcpy
 Version: {version}
 Release: 1
 Summary: Cross-device Android control and file workspace
@@ -90,8 +90,8 @@ Control Android devices and transfer files.
 mkdir -p "%{{buildroot}}"
 cp -a "{root}/." "%{{buildroot}}/"
 %files
-/opt/interconnect
-/usr/bin/interconnect
+/opt/fscrcpy
+/usr/bin/fscrcpy
 /usr/share/applications/{APP_ID}.desktop
 /usr/share/icons/hicolor/scalable/apps/{APP_ID}.svg
 /usr/share/metainfo/{APP_ID}.metainfo.xml
@@ -116,7 +116,7 @@ cp -a "{root}/." "%{{buildroot}}/"
         launch.write_text(
             '#!/bin/sh\nset -eu\n'
             'app_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\n'
-            'exec "$app_dir/opt/interconnect/interconnect" "$@"\n'
+            'exec "$app_dir/opt/fscrcpy/fscrcpy" "$@"\n'
         )
         launch.chmod(0o755)
         tool, runtime = work / "appimagetool", work / "runtime"
@@ -127,11 +127,11 @@ cp -a "{root}/." "%{{buildroot}}/"
             download(f"https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-{machine}",
                      runtime, RUNTIME_SHA256[machine])
             tool.chmod(0o755)
-        image = work / "Interconnect.AppImage"
+        image = work / "Fscrcpy.AppImage"
         env = dict(os.environ, ARCH=machine, APPIMAGE_EXTRACT_AND_RUN="1")
         with stage("Linux package/AppImage"):
             subprocess.run([tool, "--runtime-file", runtime, root, image], env=env, check=True)
-            bundled_adb = "opt/interconnect/platform-tools/adb"
+            bundled_adb = "opt/fscrcpy/platform-tools/adb"
             subprocess.run(["unsquashfs", "-offset", str(runtime.stat().st_size),
                             image, "AppRun", bundled_adb], cwd=work, stdout=subprocess.DEVNULL,
                            check=True)

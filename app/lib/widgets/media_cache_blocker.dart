@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
 import 'package:scrcpy_connect/widgets/overlays.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 bool isMediaCacheAdmissionFailure(Object? error) {
   final code = switch (error) {
@@ -47,9 +48,9 @@ class MediaCacheBlocker extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (status.isLoading) const ContentLoadingIndicator(),
-        if (status.hasError) const StateNote('暂时无法查看哪些文件可以清理。请检查本机存储空间后再试。'),
+        if (status.hasError) StateNote(context.l10n.commonCacheStatusFailed),
         if (status.hasValue && reclaimable == 0)
-          const StateNote('目前没有可清理的临时文件。正在使用的文件会保留。'),
+          StateNote(context.l10n.commonCacheNothingToClean),
         if (reclaimable > 0)
           OutlinedButton(
             onPressed: busy.value
@@ -57,9 +58,9 @@ class MediaCacheBlocker extends HookConsumerWidget {
                 : () async {
                     if (!await confirm(
                           context,
-                          '清理可回收暂存？',
-                          '会清理本机已用完的临时文件。正在使用的文件和手机上的原文件会保留。',
-                          action: '清理暂存',
+                          context.l10n.commonCacheCleanTitle,
+                          context.l10n.commonCacheCleanMessage,
+                          action: context.l10n.commonCacheCleanConfirm,
                         ) ||
                         (!context.mounted || !ownsScope())) {
                       return;
@@ -68,26 +69,32 @@ class MediaCacheBlocker extends HookConsumerWidget {
                     try {
                       final deleted = await cache.clear();
                       if ((!context.mounted || !ownsScope())) return;
-                      outcome.value = '已释放 ${bytes(deleted)}。你可以重试，或减少选择的文件数。';
+                      outcome.value = context.l10n.commonCacheFreed(
+                        bytes(deleted),
+                      );
                       ref.invalidate(cacheStatusProvider);
                     } catch (error) {
                       if (ownsScope()) {
                         outcome.value = failureMessage(
                           error,
-                          fallback: '无法清理临时文件。请关闭正在使用的文件后再试。',
+                          fallback: context.l10n.commonCacheCleanFailed,
                         );
                       }
                     } finally {
                       if (ownsScope()) busy.value = false;
                     }
                   },
-            child: Text(busy.value ? '正在清理…' : '清理可回收暂存'),
+            child: Text(
+              busy.value
+                  ? context.l10n.commonCacheCleaning
+                  : context.l10n.commonCacheCleanAction,
+            ),
           ),
         if (outcome.value != null) StateNote(outcome.value!),
         if (onReduceSelection != null)
           TextButton(
             onPressed: busy.value ? null : onReduceSelection,
-            child: const Text('返回减少选择'),
+            child: Text(context.l10n.commonCacheReduceSelection),
           ),
       ],
     );
@@ -102,12 +109,17 @@ Future<void> showMediaCacheAdmissionFailure(
 }) => showAppDialog<void>(
   context: context,
   builder: (context) => AppAlertDialog(
-    title: const Text('暂时无法准备原件'),
+    title: Text(context.l10n.commonCachePrepareFailedTitle),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(failureMessage(error, fallback: '无法准备临时文件。请检查本机存储空间。')),
+          Text(
+            failureMessage(
+              error,
+              fallback: context.l10n.commonCachePrepareFailed,
+            ),
+          ),
           MediaCacheBlocker(
             onReduceSelection: canReduceSelection
                 ? () => Navigator.pop(context)
@@ -123,11 +135,11 @@ Future<void> showMediaCacheAdmissionFailure(
             Navigator.pop(context);
             onOpenPhone();
           },
-          child: const Text('在手机上处理'),
+          child: Text(context.l10n.commonHandleOnPhone),
         ),
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('返回'),
+        child: Text(context.l10n.commonBack),
       ),
     ],
   ),

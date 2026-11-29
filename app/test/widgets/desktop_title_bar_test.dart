@@ -42,7 +42,7 @@ void main() {
         home: Align(
           alignment: Alignment.topCenter,
           child: DesktopTitleBar(
-            title: '邻接',
+            title: '安卓互联',
             maximized: maximized,
             controls: controls,
           ),
@@ -61,7 +61,7 @@ void main() {
     expect(controls.calls, ['minimize', 'toggleMaximized', 'close']);
     controls.calls.clear();
 
-    await tester.drag(find.text('邻接'), const Offset(60, 0));
+    await tester.drag(find.text('安卓互联'), const Offset(60, 0));
     await tester.pump(kDoubleTapTimeout);
     expect(controls.calls, ['startMove']);
     controls.calls.clear();
@@ -120,7 +120,7 @@ void main() {
       Widget app() => MaterialApp(
         theme: ConnectTokens.theme(Brightness.light),
         builder: (context, child) =>
-            DesktopWindowFrame(title: '邻接', child: child!),
+            DesktopWindowFrame(title: '安卓互联', child: child!),
         home: Builder(
           builder: (context) => SizedBox.expand(
             key: content,

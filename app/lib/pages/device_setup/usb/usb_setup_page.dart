@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_setup.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/platform/platform_channels.dart';
@@ -49,7 +50,7 @@ class UsbSetupPage extends HookConsumerWidget {
       return SliverList.list(children: [content.body, ?content.primary]);
     }
     return PageFrame(
-      title: '添加设备',
+      title: context.l10n.setupAddDevice,
       bottom: content.primary,
       child: ConnectionContent(
         child: CustomScrollView(
@@ -127,7 +128,7 @@ class UsbSetupPage extends HookConsumerWidget {
   if (usbSupported == null) {
     return (
       body: Text(
-        '正在检查本机 USB 能力…',
+        context.l10n.setupUsbCheckingSupport,
         textAlign: TextAlign.center,
         style: type.subheadline.copyWith(color: colors.textSecondary),
       ),
@@ -136,9 +137,9 @@ class UsbSetupPage extends HookConsumerWidget {
   }
   if (!usbSupported) {
     return (
-      body: const UsbStatusCard(
-        title: '本机不支持 USB 连接',
-        message: '可以通过无线调试连接手机。',
+      body: UsbStatusCard(
+        title: context.l10n.setupUsbUnsupportedTitle,
+        message: context.l10n.setupUsbUnsupportedMessage,
         status: UsbStatus.unsupported,
       ),
       primary: AppButton(
@@ -148,7 +149,7 @@ class UsbSetupPage extends HookConsumerWidget {
             onUseWireless ??
             () => const WirelessGuideRoute().pushReplacement(context),
         icon: LucideIcons.keyRound,
-        label: '切到配对码',
+        label: context.l10n.setupSwitchToPairingCode,
       ),
     );
   }
@@ -172,37 +173,40 @@ class UsbSetupPage extends HookConsumerWidget {
         : () => check(),
     icon: AppIcons.refresh,
     label: switch (state.phase) {
-      .checking => '正在检查…',
-      .awaitingApproval => '重新检查',
-      .cancelling => '正在取消…',
-      .cleanupRequired => '等待清理完成',
-      _ => inspected || denied ? '重新检查' : '检查连接',
+      .checking => context.l10n.setupChecking,
+      .awaitingApproval => context.l10n.setupRecheck,
+      .cancelling => context.l10n.setupCancelling,
+      .cleanupRequired => context.l10n.setupWaitingCleanup,
+      _ =>
+        inspected || denied
+            ? context.l10n.setupRecheck
+            : context.l10n.setupCheckConnectionAction,
     },
   );
   final children = <Widget>[
     UsbStatusCard(
       title: approving
-          ? '请在手机上点「允许」'
+          ? context.l10n.setupTapAllowOnPhone
           : checking
-          ? '正在检查 USB'
+          ? context.l10n.setupUsbChecking
           : denied
-          ? '手机上未允许 USB 调试'
+          ? context.l10n.setupUsbDenied
           : detected
-          ? '已检测到 USB 设备'
+          ? context.l10n.setupUsbDetected
           : inspected
-          ? '未检测到 USB 设备'
-          : '连接手机',
+          ? context.l10n.setupUsbNotDetected
+          : context.l10n.setupConnectPhone,
       message: approving
-          ? '手机正在显示「允许 USB 调试吗？」。点了拒绝或没看到提示时，点「重新检查」。'
+          ? context.l10n.setupUsbApprovalMessage
           : checking
-          ? '如果本机或手机弹出授权提示，请点按允许。'
+          ? context.l10n.setupUsbCheckingMessage
           : denied
-          ? '重新检查后，手机会再次弹出授权提示。'
+          ? context.l10n.setupUsbDeniedMessage
           : detected
-          ? '选择下方设备，继续 USB 授权。'
+          ? context.l10n.setupUsbDetectedMessage
           : inspected
-          ? '检查数据线和手机的 USB 调试，再重新检查。'
-          : '用支持数据传输的 USB 线连接手机。',
+          ? context.l10n.setupUsbNotDetectedMessage
+          : context.l10n.setupUsbIdleMessage,
       status: checking
           ? UsbStatus.checking
           : detected
@@ -216,9 +220,9 @@ class UsbSetupPage extends HookConsumerWidget {
           role: AppButtonRole.text,
           onPressed: state.phase == .cancelling ? null : actions.cancel,
           label: switch (state.phase) {
-            .cancelling => '正在取消…',
-            .cleanupRequired => '重试取消',
-            _ => '取消本次检查',
+            .cancelling => context.l10n.setupCancelling,
+            .cleanupRequired => context.l10n.setupRetryCancel,
+            _ => context.l10n.setupCancelCheck,
           },
         ),
       ),
@@ -245,7 +249,7 @@ class UsbSetupPage extends HookConsumerWidget {
               }
             }
           },
-          label: '改用无线连接',
+          label: context.l10n.setupUseWireless,
         ),
       ),
   ];
@@ -268,7 +272,7 @@ class UsbSetupPage extends HookConsumerWidget {
                       ? device.name!
                       : device.serial.isNotEmpty
                       ? device.serial
-                      : 'USB 设备 ${index + 1}',
+                      : context.l10n.setupUsbDeviceNumbered(index + 1),
                 ),
                 chevron: true,
                 onTap: device.device?.status == .connected

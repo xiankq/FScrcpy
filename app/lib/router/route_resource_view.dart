@@ -2,6 +2,7 @@ import 'package:scrcpy_connect/widgets/content_arrival.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:scrcpy_connect/pages/route_error/route_error_page.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 主题或事件重建时保留同一次查询及其页面。
 class RouteResourceView<T extends Object> extends StatefulWidget {
@@ -45,7 +46,7 @@ class _RouteResourceViewState<T extends Object>
         child = RouteErrorPage(
           message: failureMessage(
             snapshot.error,
-            fallback: '无法打开此页面。请返回上一页后重试。',
+            fallback: context.l10n.routerPageOpenFailed,
           ),
           onRetry: () => setState(() => resource = widget.load()),
         );

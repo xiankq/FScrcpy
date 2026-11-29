@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show Size;
 
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 在此解析设备偏好，原生执行层只接收具体像素。
 class RemoteDisplaySettings {
@@ -10,13 +11,13 @@ class RemoteDisplaySettings {
 
   String get mode => values.remoteAspectRatio?.wire ?? 'original';
   String get label => switch (mode) {
-    'auto' => '自动适应',
+    'auto' => l10n.sysControlRatioAuto,
     '9:16' => '9:16',
     '3:4' => '3:4',
     '1:1' => '1:1',
     '16:9' => '16:9',
     'custom' => values.remoteCustomRatio ?? '9:16',
-    _ => '原始比例',
+    _ => l10n.sysControlRatioOriginal,
   };
 
   static double? parseRatio(String text) {

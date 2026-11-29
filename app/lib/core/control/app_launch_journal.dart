@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:scrcpy_connect/core/control/app_launch_permit.dart';
 import 'package:scrcpy_connect/core/control/models/app_launch_record.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 单次打开的准入；调用方在实际交给控制队列前认领，取消后不能再次认领。
 ///
@@ -69,15 +70,15 @@ final class AppLaunchJournal {
     final result = (_queues[key] ?? Future<void>.value()).then((_) {
       if (!opening) {
         if (!identical(_owners[key]?.target, this)) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'app_open_owner_replaced',
-            '应用打开记录已被后继接管。',
+            l10n.sysControlAppOpenOwnerReplaced,
           );
         }
         if (_uncertain) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'app_open_storage_unknown',
-            '应用打开记录提交结果未知，请重新打开核验，不要重放打开请求。',
+            l10n.sysControlAppOpenStorageUnknown,
           );
         }
       }
@@ -154,7 +155,7 @@ final class AppLaunchJournal {
       }),
     );
     if (bytes.length > _maximumBytes) {
-      throw const RequestFailure('app_open_capacity', '应用打开记录已满，请先核对并关闭待处理记录。');
+      throw RequestFailure('app_open_capacity', l10n.sysControlAppOpenCapacity);
     }
     final temporary = File('${file.path}.${_random.nextInt(1 << 32)}.tmp');
     var created = false;
@@ -184,7 +185,7 @@ final class AppLaunchJournal {
       }
       throw RequestFailure(
         'app_open_storage_unknown',
-        '应用打开记录未能确认保存，请重新打开核验。',
+        l10n.sysControlAppOpenSaveUnconfirmed,
         {
           'cause': '$error',
           if (cleanupError != null) 'cleanupError': '$cleanupError',
@@ -229,7 +230,7 @@ final class AppLaunchJournal {
     _decode(operationId, record.toJson());
     _available(deviceId, packageName);
     if (_records.containsKey(operationId)) {
-      throw const RequestFailure('app_open_conflict', '这次打开意图已经处理。');
+      throw RequestFailure('app_open_conflict', l10n.sysControlAppOpenHandled);
     }
     final next = Map<String, AppLaunchRecord>.of(_records);
     if (next.length >= _maximumRecords) {
@@ -239,9 +240,9 @@ final class AppLaunchJournal {
               .toList()
             ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
       if (closed.isEmpty) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'app_open_capacity',
-          '应用打开记录已满，请先核对并关闭待处理记录。',
+          l10n.sysControlAppOpenCapacity,
         );
       }
       next.remove(closed.first.operationId);
@@ -259,11 +260,14 @@ final class AppLaunchJournal {
       _exclusive(() async {
         final previous = _records[operationId];
         if (previous == null) {
-          throw const RequestFailure('app_open_not_found', '找不到这次应用打开记录。');
+          throw RequestFailure(
+            'app_open_not_found',
+            l10n.sysControlAppOpenNotFound,
+          );
         }
         if (previous.status == AppLaunchStatus.closed ||
             previous.status == AppLaunchStatus.unknown && failureCode == null) {
-          throw const RequestFailure('cancelled', '这次打开已关闭或需要核对，不接受迟到结果。');
+          throw RequestFailure('cancelled', l10n.sysControlAppOpenClosed);
         }
         if (failureCode != null) _permits[operationId]?.cancel();
         final status = failureCode != null
@@ -291,7 +295,10 @@ final class AppLaunchJournal {
         final previous = _records[operationId];
         if (previous == null) return false;
         if (deviceId != null && previous.deviceId != deviceId) {
-          throw const RequestFailure('invalid_argument', '应用打开记录不属于所选设备。');
+          throw RequestFailure(
+            'invalid_argument',
+            l10n.sysControlAppOpenWrongDevice,
+          );
         }
         _permits.remove(operationId)?.cancel();
         if (previous.status == AppLaunchStatus.closed) return true;
@@ -319,9 +326,9 @@ final class AppLaunchJournal {
   );
 }
 
-Never _invalid() => throw const RequestFailure(
+Never _invalid() => throw RequestFailure(
   'app_open_storage_invalid',
-  '应用打开记录内容或版本无效，原文件已保留。',
+  l10n.sysControlAppOpenStorageInvalid,
 );
 
 AppLaunchRecord _decode(Object? key, Object? value) {

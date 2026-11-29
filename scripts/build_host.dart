@@ -15,9 +15,9 @@ import 'src/packaging.dart';
 import 'src/repository_tooling.dart';
 
 final root = repositoryRoot();
-const macApplication = 'Interconnect.app';
-const windowsExecutable = 'Interconnect.exe';
-const linuxExecutable = 'interconnect';
+const macApplication = 'Fscrcpy.app';
+const windowsExecutable = 'Fscrcpy.exe';
+const linuxExecutable = 'fscrcpy';
 const linuxApplicationId = 'dev.scrcpyconnect.scrcpy_connect';
 
 int peMachine(File path) {
@@ -301,7 +301,7 @@ Future<void> verifyApple(
   final info = jsonDecode(result.stdout as String) as Map<String, dynamic>;
   final name = info['CFBundleExecutable'] as String;
   if (info['CFBundleIdentifier'] != 'dev.scrcpyconnect.scrcpyConnect' ||
-      info['CFBundleDisplayName'] != '邻接') {
+      info['CFBundleDisplayName'] != '安卓互联') {
     throw StateError('Unexpected $platform application identity');
   }
   if (platform == 'macos') {
@@ -526,7 +526,7 @@ Future<void> main(List<String> arguments) async {
     if (!verifyOnly) {
       log.begin('build $platform $arch');
       final appleConfig = platform == 'macos' || simulator
-          ? Directory.systemTemp.createTempSync('interconnect-arch-')
+          ? Directory.systemTemp.createTempSync('fscrcpy-arch-')
           : null;
       try {
         final config = appleConfig == null

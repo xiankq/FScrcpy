@@ -20,6 +20,8 @@ import 'transfer_task_card.dart';
 
 import '../models/transfer_history_entry.dart';
 
+import 'package:scrcpy_connect/styles/locale.dart';
+
 bool transferHistoryActive(FileTransferSnapshot row) =>
     row.canCancel || row.status.isActive;
 
@@ -71,7 +73,7 @@ class TransferHistoryRow extends HookConsumerWidget {
         .devices
         .where((d) => d.id == task.deviceId);
     final name = devices.isEmpty
-        ? (task.deviceName ?? '设备')
+        ? (task.deviceName ?? context.l10n.transfersDeviceFallback)
         : deviceName(devices.first);
     final direction = transferListDirection(task, name);
 
@@ -81,13 +83,18 @@ class TransferHistoryRow extends HookConsumerWidget {
           task.direction == .pull && task.destinationScope == .privateCache;
       if (!await confirm(
             context,
-            active ? '停止并移除这项传输？' : '移除传输记录？',
             active
-                ? '先停止正在进行的传输，再移除记录。已完成部分和文件会保留。'
-                      '${unsaved ? '未保存的暂存内容将无法从此处保存。' : ''}'
-                : '仅移除这条记录，不会删除已保存文件。'
-                      '${unsaved ? '未保存的暂存内容将无法从此处保存。' : ''}',
-            action: active ? '停止并移除' : '移除记录',
+                ? context.l10n.transfersStopRemoveTitle
+                : context.l10n.transfersRemoveTitle,
+            switch ((active, unsaved)) {
+              (true, true) => context.l10n.transfersStopRemoveMessageUnsaved,
+              (true, false) => context.l10n.transfersStopRemoveMessage,
+              (false, true) => context.l10n.transfersRemoveMessageUnsaved,
+              (false, false) => context.l10n.transfersRemoveMessage,
+            },
+            action: active
+                ? context.l10n.transfersStopRemove
+                : context.l10n.transfersRemove,
             danger: true,
           ) ||
           (!context.mounted || !ownsScope())) {
@@ -115,7 +122,7 @@ class TransferHistoryRow extends HookConsumerWidget {
           }
           if ((!context.mounted || !ownsScope())) return;
           if (!stopped) {
-            feedback(context, '正在停止，结束后可移除记录。');
+            feedback(context, context.l10n.transfersStoppingThenRemove);
             return;
           }
         }
@@ -125,7 +132,7 @@ class TransferHistoryRow extends HookConsumerWidget {
         if (context.mounted && ownsScope()) {
           feedback(
             context,
-            failureMessage(error, fallback: '无法更新这条传输。请先查看它的当前状态。'),
+            failureMessage(error, fallback: context.l10n.transfersUpdateFailed),
           );
         }
       } finally {
@@ -139,11 +146,11 @@ class TransferHistoryRow extends HookConsumerWidget {
     final terminal = transferHistoryFinished(row);
     final issue = transferStatusHasIssue(task.status);
     final stage = busy.value
-        ? '正在停止…'
+        ? context.l10n.transfersStopping
         : task.errorCode == 'result_unknown' || task.cleanupPending
-        ? '结果待确认'
+        ? context.l10n.transfersResultUnknown
         : task.status == .conflict
-        ? '待处理'
+        ? context.l10n.transfersPending
         : statusText(task.status.name);
     final tone = issue
         ? StatusTagTone.error
@@ -171,14 +178,18 @@ class TransferHistoryRow extends HookConsumerWidget {
       onTap: onOpen,
       thumbnail: TransferThumbnail(task: task, group: group),
       title: task.name,
-      direction: '${task.direction == .push ? '发送' : '取回'} · $direction',
+      direction: task.direction == .push
+          ? context.l10n.transfersDirectionSend(direction)
+          : context.l10n.transfersDirectionRetrieve(direction),
       status: showPercent
           ? TransferPercent(progress)
           : StatusTag(stage, tone: tone),
       showProgress: progressVisible,
       progress: progress,
       detail: task.status == .conflict
-          ? (task.direction == .push ? '手机中已有同名文件' : '本机已有同名文件')
+          ? (task.direction == .push
+                ? context.l10n.transfersConflictOnPhone
+                : context.l10n.transfersConflictLocal)
           : issue
           ? transferStatusDescription(task)
           : amount,
@@ -195,15 +206,17 @@ class TransferHistoryRow extends HookConsumerWidget {
             )
           : GlassMenuButton(
               icon: const Icon(AppIcons.more),
-              tooltip: '传输操作',
+              tooltip: context.l10n.transfersActions,
               actions: [
                 GlassMenuAction(
-                  label: '查看详情',
+                  label: context.l10n.transfersViewDetails,
                   icon: const Icon(LucideIcons.info),
                   onPressed: onOpen,
                 ),
                 GlassMenuAction(
-                  label: active ? '停止并移除…' : '移除记录',
+                  label: active
+                      ? context.l10n.transfersStopRemoveEllipsis
+                      : context.l10n.transfersRemove,
                   icon: const Icon(AppIcons.delete),
                   destructive: true,
                   onPressed: remove,

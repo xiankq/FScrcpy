@@ -21,6 +21,7 @@ import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
 import 'package:scrcpy_connect/widgets/page_chrome.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class FileDirectoryPickerPage extends HookConsumerWidget {
   const FileDirectoryPickerPage({
@@ -45,10 +46,10 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
     Future<void> refresh() => ref.read(provider.notifier).refresh();
 
     return PageFrame(
-      title: '选择目标目录',
+      title: context.l10n.filesChooseTargetFolder,
       bottom: AppButton(
         icon: LucideIcons.folderCheck,
-        label: '使用此目录',
+        label: context.l10n.filesUseThisFolder,
         role: AppButtonRole.primary,
         expand: true,
         onPressed: query.verified
@@ -71,18 +72,20 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
                     onSelected: (next) => path.value = next,
                   ),
                   if (query.data != null && query.error != null) ...[
-                    const StateNote('无法核验当前目录。请刷新后再选择。'),
+                    StateNote(context.l10n.filesCantVerifyFolder),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: AppButton(
-                        label: '刷新目录',
+                        label: context.l10n.filesRefreshFolder,
                         role: AppButtonRole.secondaryOnPage,
                         size: AppButtonSize.section,
                         onPressed: refresh,
                       ),
                     ),
                   ],
-                  SectionTitle('${fileDirectoryLabel(path.value)} 中的文件夹'),
+                  SectionTitle(
+                    context.l10n.filesFoldersIn(fileDirectoryLabel(path.value)),
+                  ),
                 ],
               ),
             ),
@@ -104,8 +107,10 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
                             .where((entry) => entry.isDirectory)
                             .toList();
                         if (directories.isEmpty) {
-                          return const SliverToBoxAdapter(
-                            child: SectionFooter('此目录没有子文件夹'),
+                          return SliverToBoxAdapter(
+                            child: SectionFooter(
+                              context.l10n.filesNoSubfolders,
+                            ),
                           );
                         }
                         return SliverList.builder(
@@ -145,8 +150,8 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
                       data: query.data,
                       error: query.error,
                       onRefresh: refresh,
-                      emptyTitle: '无法读取这个文件夹',
-                      failure: '请检查手机连接后重试。',
+                      emptyTitle: context.l10n.filesFolderReadFailedTitle,
+                      failure: context.l10n.filesCheckConnectionRetry,
                       loadingPlaceholder: const Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: DesignTokens.componentPagePadding,
@@ -164,7 +169,9 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
               horizontal: DesignTokens.componentPagePadding,
             ),
             sliver: SliverToBoxAdapter(
-              child: SectionFooter('文件将发送到 $label · ${path.value}'),
+              child: SectionFooter(
+                context.l10n.filesWillSendTo(label, path.value),
+              ),
             ),
           ),
           const PageChromeBottomSliver(),

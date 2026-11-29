@@ -1,5 +1,6 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/connection_validation.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
@@ -42,7 +43,9 @@ class ConnectionAddressFields extends HookWidget {
     final addressField = AppTextField(
       focusNode: focus.address,
       controller: address,
-      label: pairing ? '手机地址' : 'IP 地址或主机名',
+      label: pairing
+          ? context.l10n.setupPhoneAddress
+          : context.l10n.setupIpOrHost,
       validator: validateAddress,
       enabled: enabled,
       hintText: '192.168.1.8',
@@ -52,7 +55,9 @@ class ConnectionAddressFields extends HookWidget {
     final portField = AppTextField(
       focusNode: focus.port,
       controller: port,
-      label: pairing ? '配对端口' : '连接端口',
+      label: pairing
+          ? context.l10n.setupPairingPort
+          : context.l10n.setupConnectionPort,
       validator: validatePort,
       enabled: enabled,
       keyboardType: TextInputType.number,
@@ -87,22 +92,22 @@ class ConnectionAddressFields extends HookWidget {
           AppTextField(
             focusNode: focus.pairingCode,
             controller: pairingCode,
-            label: '六位配对码',
+            label: context.l10n.setupPairingCodeLabel,
             enabled: enabled,
             keyboardType: TextInputType.number,
             maxLength: 6,
             validator: (value) => RegExp(r'^\d{6}$').hasMatch(value ?? '')
                 ? null
-                : '请输入手机上显示的 6 位配对码',
+                : context.l10n.setupPairingCodeInvalid,
           ),
         ],
         const SizedBox(height: DesignTokens.spacingLg),
         Text(
           pairing
-              ? '在手机的无线调试中选择「使用配对码配对」。'
+              ? context.l10n.setupPairingCodeHint
               : legacyTcp
-              ? '仅连接已授权的手机。请输入当前连接地址，并在可信网络使用。'
-              : '使用手机无线调试主页面的连接地址和端口。',
+              ? context.l10n.setupLegacyTcpHint
+              : context.l10n.setupWirelessHint,
           style: type.subheadline.copyWith(color: colors.textSecondary),
         ),
       ],

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:scrcpy_connect/core/content/models/thumbnail_source.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 已核验大小、摘要及尺寸的 JPEG；字节不会与协议回执共享可变存储。
 final class ThumbnailImage {
@@ -23,12 +24,15 @@ final class ThumbnailImage {
     required int maxSize,
   }) {
     if (jpeg.length > maxBytes) {
-      throw const RequestFailure('invalid_thumbnail', '缩略图数据超过大小限制。');
+      throw RequestFailure('invalid_thumbnail', l10n.coreThumbnailTooLarge);
     }
     final bytes = Uint8List.fromList(jpeg).asUnmodifiableView();
     final (:width, :height) = readDimensions(bytes);
     if (width > maxSize || height > maxSize) {
-      throw const RequestFailure('invalid_thumbnail', '缩略图尺寸超过请求范围。');
+      throw RequestFailure(
+        'invalid_thumbnail',
+        l10n.coreThumbnailSizeOutOfRange,
+      );
     }
     return ThumbnailImage._(
       source: source,
@@ -45,24 +49,27 @@ final class ThumbnailImage {
   }) {
     final source = ThumbnailSource.fromJson(response['sourceStamp']);
     if (response['thumbnail'] != true || response['mime'] != 'image/jpeg') {
-      throw const RequestFailure('source_changed', '生成期间媒体源或缩略图类型发生变化。');
+      throw RequestFailure('source_changed', l10n.coreThumbnailSourceChanged);
     }
     final encoded = response['data'];
     if (encoded is! String || encoded.length > ((maxBytes + 2) ~/ 3) * 4) {
-      throw const RequestFailure('invalid_thumbnail', '缩略图数据缺失或超过大小限制。');
+      throw RequestFailure('invalid_thumbnail', l10n.coreThumbnailDataMissing);
     }
     final Uint8List jpeg;
     try {
       jpeg = base64Decode(encoded);
     } on FormatException {
-      throw const RequestFailure('invalid_thumbnail', '缩略图编码无效。');
+      throw RequestFailure(
+        'invalid_thumbnail',
+        l10n.coreThumbnailEncodingInvalid,
+      );
     }
     final image = ThumbnailImage(source: source, jpeg: jpeg, maxSize: maxSize);
     if (response['sha256'] != image.digest ||
         response['jpegBytes'] != image.jpeg.length ||
         response['width'] != image.width ||
         response['height'] != image.height) {
-      throw const RequestFailure('invalid_thumbnail', '缩略图摘要、大小或尺寸不一致。');
+      throw RequestFailure('invalid_thumbnail', l10n.coreThumbnailMismatch);
     }
     return image;
   }
@@ -73,7 +80,10 @@ final class ThumbnailImage {
   final int width, height;
 
   static ({int width, int height}) readDimensions(List<int> bytes) {
-    const invalid = RequestFailure('invalid_thumbnail', '缩略图 JPEG 结构或尺寸无效。');
+    final invalid = RequestFailure(
+      'invalid_thumbnail',
+      l10n.coreThumbnailJpegInvalid,
+    );
     if (bytes.length < 4 ||
         bytes[0] != 255 ||
         bytes[1] != 216 ||

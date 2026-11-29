@@ -1,4 +1,5 @@
 import 'package:scrcpy_connect/core/files/file_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 平台分享入口交付的不可变通知；来源仍由对应平台租约持有。
 final class PlatformShareNotice {
@@ -47,4 +48,5 @@ final class PlatformShareNotice {
   final List<String> errors;
 }
 
-Never _invalid() => throw const FileFailure('invalid_share', '平台分享通知格式无效。');
+Never _invalid() =>
+    throw FileFailure('invalid_share', l10n.coreSharePlatformNoticeInvalid);

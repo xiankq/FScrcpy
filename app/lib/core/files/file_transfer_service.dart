@@ -25,6 +25,7 @@ import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
 import 'package:scrcpy_connect/core/files/models/file_transfer_summary.dart';
 import 'package:scrcpy_connect/core/files/models/file_transfer_event.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 持有传输任务、日志、来源租约与精确执行回收；目录快照和文件变更各自独立。
 class FileTransferService implements FileTransfers {
@@ -101,7 +102,10 @@ class FileTransferService implements FileTransfers {
     );
     final retained = _leaseHandoffs[owner._directoryKey] ?? const [];
     if (retained.isNotEmpty && cache == null) {
-      throw const FileFailure('cache_owner_changed', '尚有未确认缓存租约，不能卸除缓存所有者。');
+      throw FileFailure(
+        'cache_owner_changed',
+        l10n.coreTransferCacheLeasesPending,
+      );
     }
     for (final previous in retained) {
       if (identical(cache, previous.owner)) {
@@ -130,7 +134,9 @@ class FileTransferService implements FileTransfers {
           errorCode: uncertain ? 'result_unknown' : task.record.errorCode,
           partialDestinationPossible:
               uncertain || task.record.partialDestinationPossible,
-          error: uncertain ? '上次提交或取消未取得回执，请核对目标；不会自动重试。' : task.record.error,
+          error: uncertain
+              ? l10n.coreTransferReceiptMissing
+              : task.record.error,
         );
         await owner._save(task);
       }
@@ -207,7 +213,7 @@ class FileTransferService implements FileTransfers {
   }
 
   void _check() {
-    if (_closed) throw const FileFailure('closed', '文件运行时已关闭。');
+    if (_closed) throw FileFailure('closed', l10n.coreTransferRuntimeClosed);
   }
 
   _TransferBatch _batchState(String batch, {String? device}) {
@@ -252,7 +258,7 @@ class FileTransferService implements FileTransfers {
                   preparation.device == device &&
                   preparation.cancellation.isCancelled,
             )) {
-      throw const FileFailure('transfer_active', '此设备的旧传输正在停止或等待清理。');
+      throw FileFailure('transfer_active', l10n.coreTransferPreviousStopping);
     }
   }
 
@@ -476,7 +482,7 @@ class FileTransferService implements FileTransfers {
   @override
   Future<FileTransferSnapshot> readTransfer(String id) async {
     final task = _tasks[id];
-    if (task == null) throw const FileFailure('not_found', '传输任务不存在。');
+    if (task == null) throw FileFailure('not_found', l10n.coreTransferNotFound);
     return _snapshot(task).copyWith(
       items:
           _tasks.values
@@ -527,9 +533,9 @@ class FileTransferService implements FileTransfers {
       final cleanup = _transferCleanups[task.record.id];
       if (cleanup == null) {
         if (requireRecoverable && task.record.cleanupPending == true) {
-          failure ??= const FileFailure(
+          failure ??= FileFailure(
             'result_unknown',
-            '上次执行的清理回执未知；当前所有者没有原句柄，不能确认取消成功。',
+            l10n.coreTransferCleanupReceiptUnknown,
           );
           failureStack ??= StackTrace.current;
         }
@@ -588,7 +594,10 @@ class FileTransferService implements FileTransfers {
             : (execution: cleanup.executionFailure, cleanup: failure),
       );
       await _save(task);
-      throw FileFailure('file_cleanup_unconfirmed', '原传输资源尚未确认释放：$failure');
+      throw FileFailure(
+        'file_cleanup_unconfirmed',
+        l10n.coreTransferResourcesUnreleasedDetail('$failure'),
+      );
     }
     // 只恢复当时已经明确的结果；提交回执未知不会因 close 成功变为取消成功。
     final outcome = cleanup.outcome!;
@@ -650,7 +659,7 @@ class FileTransferService implements FileTransfers {
           } catch (error) {
             throw FileFailure(
               'file_cleanup_unconfirmed',
-              '首次批次预算尚未确认释放：$error',
+              l10n.coreTransferFirstBatchBudgetUnreleased(error),
             );
           }
           preparation.lease = null;
@@ -676,7 +685,7 @@ class FileTransferService implements FileTransfers {
     if (lifecycle.stopping > 0 ||
         lifecycle.edit != null ||
         lifecycle.releasing != null) {
-      throw const FileFailure('transfer_active', '此批次正在变更或清理，请等待其完成。');
+      throw FileFailure('transfer_active', l10n.coreTransferBatchBusy);
     }
     final edit = _BatchEdit(kind);
     lifecycle.edit = edit;
@@ -695,7 +704,7 @@ class FileTransferService implements FileTransfers {
           (lifecycle.stopping > 0 ||
               lifecycle.edit != null ||
               lifecycle.releasing != null)) {
-        throw const FileFailure('transfer_active', '此批次正在变更或清理，请等待其完成。');
+        throw FileFailure('transfer_active', l10n.coreTransferBatchBusy);
       }
     }
     return {for (final batch in batches) batch: _beginBatchEdit(batch, kind)};
@@ -710,7 +719,7 @@ class FileTransferService implements FileTransfers {
             } catch (error) {
               throw FileFailure(
                 'file_cleanup_unconfirmed',
-                '批次准入预算尚未确认释放：$error',
+                l10n.coreTransferBatchBudgetUnreleased(error),
               );
             }
             final state = _batchStates[batch];
@@ -842,7 +851,9 @@ class FileTransferService implements FileTransfers {
     final tasks = _tasks.values
         .where((t) => t.record.batchId == batch)
         .toList();
-    if (tasks.isEmpty) throw const FileFailure('not_found', '批任务不存在。');
+    if (tasks.isEmpty) {
+      throw FileFailure('not_found', l10n.coreTransferBatchNotFound);
+    }
     await _cancelTasks(tasks);
   }
 
@@ -861,8 +872,8 @@ class FileTransferService implements FileTransfers {
           reason:
               task.record.errorCode == 'result_unknown' ||
                   task.record.partialDestinationPossible == true
-              ? '原件取回结果待核对'
-              : '预览、传输或准备仍在使用',
+              ? l10n.coreTransferPullResultPending
+              : l10n.coreTransferInUse,
         ),
   ];
 
@@ -890,11 +901,14 @@ class FileTransferService implements FileTransfers {
     final destinationScope = plan.destination;
     _checkTransferAdmission(device);
     if (selections.isEmpty || selections.length > 1000) {
-      throw const FileFailure('invalid_argument', '传输选择或冲突策略无效。');
+      throw FileFailure('invalid_argument', l10n.coreTransferSelectionInvalid);
     }
     if (plan.destination == FileTransferDestination.privateCache &&
         cache == null) {
-      throw const FileFailure('cache_unavailable', '私有缓存执行器尚未配置。');
+      throw FileFailure(
+        'cache_unavailable',
+        l10n.coreTransferPrivateCacheNotConfigured,
+      );
     }
     if (publicationBatchId != null &&
         (shareId == null ||
@@ -902,7 +916,10 @@ class FileTransferService implements FileTransfers {
             _tasks.values.any(
               (task) => task.record.batchId == publicationBatchId,
             ))) {
-      throw const FileFailure('invalid_argument', '发布必须使用尚未创建的独立批次。');
+      throw FileFailure(
+        'invalid_argument',
+        l10n.coreTransferPublishNeedsNewBatch,
+      );
     }
     final batch = publicationBatchId ?? const Uuid().v4(),
         token = FileCancellation();
@@ -919,10 +936,13 @@ class FileTransferService implements FileTransfers {
       if (selected.length + pending.length >= 10000 ||
           depth > 64 ||
           bytes > 16 * 1024 * 1024 - pathBytes) {
-        throw const FileFailure('tree_limit', '选择超过10000项、64层或16MiB路径上限。');
+        throw FileFailure('tree_limit', l10n.coreTransferTreeLimit);
       }
       if (!destinations.add(destination)) {
-        throw const FileFailure('duplicate_destination', '任务不能重复写入同一目标。');
+        throw FileFailure(
+          'duplicate_destination',
+          l10n.coreTransferDuplicateDestination,
+        );
       }
       pathBytes += bytes;
       pending.add((
@@ -937,13 +957,16 @@ class FileTransferService implements FileTransfers {
       final source = item.source, destination = item.destination;
       if (push) {
         if (!p.isAbsolute(source)) {
-          throw const FileFailure('invalid_path', '源必须为本机绝对路径。');
+          throw FileFailure('invalid_path', l10n.coreTransferSourceNotAbsolute);
         }
         FilePaths.remote(destination);
       } else {
         FilePaths.remote(source);
         if (!p.isAbsolute(destination)) {
-          throw const FileFailure('invalid_path', '目标必须为本机绝对路径。');
+          throw FileFailure(
+            'invalid_path',
+            l10n.coreTransferDestinationNotAbsolute,
+          );
         }
       }
       enqueue(source, destination, null, 0);
@@ -1015,13 +1038,16 @@ class FileTransferService implements FileTransfers {
             cancellation: token,
           );
           if (children.truncated || children.entries.length > remaining) {
-            throw const FileFailure('tree_limit', '选中目录超过条目上限。');
+            throw FileFailure('tree_limit', l10n.coreTransferFolderTooLarge);
           }
           for (final child in children.entries) {
             final name = child.pathName;
             if (name == null || child.error != null) {
               throw child.error ??
-                  const FileFailure('invalid_filename', '目录包含无法安全表示的文件名。');
+                  FileFailure(
+                    'invalid_filename',
+                    l10n.coreTransferUnsafeFileName,
+                  );
             }
             enqueue(
               push ? p.join(source, name) : p.posix.join(source, name),
@@ -1255,10 +1281,10 @@ class FileTransferService implements FileTransfers {
     if (cleanup.outcome == null) {
       // 提交前取消且原资源真正排空后，可以确认取消；提交阶段继续保留未知结果。
       if (cancellation.isCancelled && task.record.saveMode != 'committing') {
-        cleanup.outcome = const FileTransferOutcome(
+        cleanup.outcome = FileTransferOutcome(
           status: FileTransferStatus.cancelled,
           errorCode: 'cancelled',
-          error: '文件任务已取消。',
+          error: l10n.coreTransferCancelled,
           partialDestinationPossible: false,
         );
       } else {
@@ -1279,7 +1305,10 @@ class FileTransferService implements FileTransfers {
         }
       }
     }
-    _markCleanupPending(task, task.record.error ?? '文件执行资源尚未确认释放。');
+    _markCleanupPending(
+      task,
+      task.record.error ?? l10n.coreTransferResourcesUnreleased,
+    );
   }
 
   Future<FileStamp?> _destination(
@@ -1314,7 +1343,10 @@ class FileTransferService implements FileTransfers {
     }
     final expected = task.record.sourceStamp;
     if (expected == null) {
-      throw const FileFailure('source_changed', '原来源身份缺失，需重新选择。');
+      throw FileFailure(
+        'source_changed',
+        l10n.coreTransferSourceIdentityMissing,
+      );
     }
     if (await executor.stat(
           device,
@@ -1324,7 +1356,7 @@ class FileTransferService implements FileTransfers {
           cancellation: token,
         ) !=
         expected) {
-      throw const FileFailure('source_changed', '源文件与选择时不同，需重新选择。');
+      throw FileFailure('source_changed', l10n.coreTransferSourceChanged);
     }
     var ancestor = parent;
     for (var depth = 0; ancestor != null && depth < 64; depth++) {
@@ -1335,7 +1367,10 @@ class FileTransferService implements FileTransfers {
         cancellation: token,
       );
       if (!state.isDirectory) {
-        throw const FileFailure('source_changed', '目标父目录已变化，不能沿链接或特殊文件写入。');
+        throw FileFailure(
+          'source_changed',
+          l10n.coreTransferDestinationParentChanged,
+        );
       }
       ancestor = _tasks[ancestor.record.parentId];
     }
@@ -1349,10 +1384,10 @@ class FileTransferService implements FileTransfers {
           await _save(task);
           return;
         case FileTransferConflict.ask:
-          throw const FileFailure('conflict', '目标存在，请选择冲突处理方式。');
+          throw FileFailure('conflict', l10n.coreTransferConflictAsk);
         case FileTransferConflict.replace:
           if (expected.isDirectory || !existing.isFile) {
-            throw const FileFailure('conflict', '不能替换目录、链接或特殊文件。');
+            throw FileFailure('conflict', l10n.coreTransferCantReplace);
           }
         case FileTransferConflict.keepBoth:
           final original = task.record.destination;
@@ -1371,7 +1406,9 @@ class FileTransferService implements FileTransfers {
               break;
             }
           }
-          if (!found) throw const FileFailure('conflict', '无法找到空闲目标名称。');
+          if (!found) {
+            throw FileFailure('conflict', l10n.coreTransferNoFreeName);
+          }
           if (expected.isDirectory) {
             final replacement = task.record.destination;
             final context = push ? p.posix : p.context;
@@ -1495,7 +1532,12 @@ class FileTransferService implements FileTransfers {
             }
             throw FileFailure(
               'file_cleanup_unconfirmed',
-              '${executionFailure == null ? '' : '执行失败：$executionFailure；'}清理失败：$error',
+              executionFailure == null
+                  ? l10n.coreTransferCleanupFailed(error)
+                  : l10n.coreTransferExecutionAndCleanupFailed(
+                      '$executionFailure',
+                      error,
+                    ),
             );
           }
         }
@@ -1541,7 +1583,7 @@ class FileTransferService implements FileTransfers {
 
   Future<void> _cancelTask(String id) async {
     final task = _tasks[id];
-    if (task == null) throw const FileFailure('not_found', '传输任务不存在。');
+    if (task == null) throw FileFailure('not_found', l10n.coreTransferNotFound);
     await _cancelTasks(_subtree([task]));
   }
 
@@ -1572,14 +1614,17 @@ class FileTransferService implements FileTransfers {
   }) async {
     _check();
     final task = _tasks[id];
-    if (task == null) throw const FileFailure('not_found', '传输任务不存在。');
+    if (task == null) throw FileFailure('not_found', l10n.coreTransferNotFound);
     _checkTransferAdmission(task.record.deviceId);
     if (task.record.cleanupPending == true) {
-      throw const FileFailure('restart_unavailable', '原传输资源尚未确认释放，不能重放任务。');
+      throw FileFailure(
+        'restart_unavailable',
+        l10n.coreTransferRestartUnreleased,
+      );
     }
     if (task.record.status != FileTransferStatus.conflict &&
         (!restart || !_projection(task).canRestart)) {
-      throw const FileFailure('restart_unavailable', '此任务不能安全重试，请核对结果或重新选择。');
+      throw FileFailure('restart_unavailable', l10n.coreTransferRestartUnsafe);
     }
     final selectedPolicy = policy ?? task.record.policy;
     final batch = task.record.batchId;
@@ -1669,16 +1714,16 @@ class FileTransferService implements FileTransfers {
             (t.record.cleanupPending == true ||
                 _transferCleanups.containsKey(t.record.id)),
       )) {
-        throw const FileFailure(
+        throw FileFailure(
           'file_cleanup_unconfirmed',
-          '原传输资源尚未确认释放，不能移除任务。',
+          l10n.coreTransferRemoveUnreleased,
         );
       }
       if (_tasks.values.any(
         (t) =>
             batches.contains(t.record.batchId) && !_terminal(t.record.status),
       )) {
-        throw const FileFailure('transfer_active', '请先停止整批任务。');
+        throw FileFailure('transfer_active', l10n.coreTransferStopBatchFirst);
       }
       await _writes;
       await _journal.removeMany(ids.toList());
@@ -1775,10 +1820,13 @@ class FileTransferService implements FileTransfers {
         task.record.direction != FileTransferDirection.pull ||
         task.record.destinationScope != FileTransferDestination.privateCache ||
         cache == null) {
-      throw const FileFailure('invalid_argument', '仅可持有取回到私有缓存的传输。');
+      throw FileFailure(
+        'invalid_argument',
+        l10n.coreTransferHoldPrivateCacheOnly,
+      );
     }
     if (_projection(task).cacheEvicted) {
-      throw const FileFailure('cache_evicted', '缓存已清理。');
+      throw FileFailure('cache_evicted', l10n.coreTransferCacheCleared);
     }
     return cache!.reserve([
       FileCacheReservation(task.record.destination, 0),

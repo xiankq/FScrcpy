@@ -1,8 +1,13 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'preferences.freezed.dart';
 
 enum Appearance { light, dark, system }
+
+/// 界面语言。`system` 跟随系统：中文系统用简体中文，其他语言用英文。
+enum AppLanguage { system, zh, en }
 
 enum GlassEffects { automatic, premium, standard, off }
 
@@ -39,7 +44,8 @@ class VideoQualityPreferences with _$VideoQualityPreferences {
     this.videoEncoder,
   });
 
-  static const defaults = VideoQualityPreferences(
+  /// 手机和平板屏幕小，720P 已足够清楚且省流量与电量。
+  static const mobileDefaults = VideoQualityPreferences(
     qualityPreset: (name: 'balanced'),
     maxSize: 720,
     maxFps: 60,
@@ -47,6 +53,24 @@ class VideoQualityPreferences with _$VideoQualityPreferences {
     videoCodec: VideoCodec.h264,
     videoEncoder: (name: null),
   );
+
+  /// 桌面窗口大、多为高分屏，720P 放大后发糊，默认 1080P 并给足码率。
+  static const desktopDefaults = VideoQualityPreferences(
+    qualityPreset: (name: 'clear'),
+    maxSize: 1080,
+    maxFps: 60,
+    videoBitRate: 8000000,
+    videoCodec: VideoCodec.h264,
+    videoEncoder: (name: null),
+  );
+
+  static VideoQualityPreferences get defaults =>
+      switch (defaultTargetPlatform) {
+        TargetPlatform.macOS ||
+        TargetPlatform.windows ||
+        TargetPlatform.linux => desktopDefaults,
+        _ => mobileDefaults,
+      };
 
   final ({String? name})? qualityPreset;
   final int? maxSize;
@@ -105,6 +129,7 @@ class DevicePreferences with _$DevicePreferences {
 class Preferences with _$Preferences {
   Preferences({
     this.appearance = Appearance.system,
+    this.language = AppLanguage.system,
     this.glassEffects = GlassEffects.automatic,
     this.backgroundKeepAlive = true,
     this.notificationAlerts = false,
@@ -113,11 +138,12 @@ class Preferences with _$Preferences {
     this.fileViewMode = FileViewMode.grid,
     this.fileSortKey = FileSortKey.name,
     this.fileSortAscending = true,
-    this.quality = VideoQualityPreferences.defaults,
+    VideoQualityPreferences? quality,
     Map<String, DevicePreferences> deviceSettings = const {},
     Map<String, Map<String, AppOpenMode>> appOpenModes = const {},
     Map<String, VideoQualityPreferences> deviceQuality = const {},
-  }) : deviceSettings = Map.unmodifiable(deviceSettings),
+  }) : quality = quality ?? VideoQualityPreferences.defaults,
+       deviceSettings = Map.unmodifiable(deviceSettings),
        appOpenModes = Map.unmodifiable({
          for (final entry in appOpenModes.entries)
            entry.key: Map<String, AppOpenMode>.unmodifiable(entry.value),
@@ -125,6 +151,7 @@ class Preferences with _$Preferences {
        deviceQuality = Map.unmodifiable(deviceQuality);
 
   final Appearance appearance;
+  final AppLanguage language;
   final GlassEffects glassEffects;
   final bool backgroundKeepAlive;
   final bool notificationAlerts;
@@ -140,6 +167,7 @@ class Preferences with _$Preferences {
 
   Preferences apply(PreferenceChanges patch) => copyWith(
     appearance: patch.appearance ?? appearance,
+    language: patch.language ?? language,
     glassEffects: patch.glassEffects ?? glassEffects,
     backgroundKeepAlive: patch.backgroundKeepAlive ?? backgroundKeepAlive,
     notificationAlerts: patch.notificationAlerts ?? notificationAlerts,
@@ -160,6 +188,7 @@ class Preferences with _$Preferences {
 class PreferenceChanges with _$PreferenceChanges {
   PreferenceChanges({
     this.appearance,
+    this.language,
     this.glassEffects,
     this.backgroundKeepAlive,
     this.notificationAlerts,
@@ -186,6 +215,7 @@ class PreferenceChanges with _$PreferenceChanges {
            : Map.unmodifiable(deviceQuality);
 
   final Appearance? appearance;
+  final AppLanguage? language;
   final GlassEffects? glassEffects;
   final bool? backgroundKeepAlive;
   final bool? notificationAlerts;

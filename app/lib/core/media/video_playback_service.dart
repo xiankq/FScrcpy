@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/core/control/models/video_session.dart';
 import 'package:scrcpy_connect/core/control/remote_control.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/media/models/video_output.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 协调本地呈现与核心转发状态；官方服务在本地呈现暂停时仍继续捕获。
 class VideoPlaybackService {
@@ -30,24 +31,27 @@ class VideoPlaybackService {
     var id = target.sessionId;
     if (id == null || id.isEmpty) {
       if (target.deviceId == null || target.deviceId!.isEmpty) {
-        throw const RequestFailure('session_required', '缺少控制会话。');
+        throw RequestFailure('session_required', l10n.coreVideoSessionMissing);
       }
       final matches = await sessionsForDevice(target.deviceId!);
       if (matches.isEmpty) {
-        throw const RequestFailure('session_required', '请先打开这台设备的实时画面。');
+        throw RequestFailure('session_required', l10n.coreVideoOpenScreenFirst);
       }
       if (matches.length > 1) {
-        throw const RequestFailure('ambiguous_session', '这台设备有多个控制会话，请选择具体画面。');
+        throw RequestFailure(
+          'ambiguous_session',
+          l10n.coreVideoSessionAmbiguous,
+        );
       }
       id = matches.single.sessionId;
     }
     if (id.isEmpty) {
-      throw const RequestFailure('session_required', '缺少控制会话。');
+      throw RequestFailure('session_required', l10n.coreVideoSessionMissing);
     }
     final session = id;
     final count = _queued[session] ?? 0;
     if (count >= 8) {
-      throw const RequestFailure('renderer_busy', '视频状态操作过于频繁，请稍后再试。');
+      throw RequestFailure('renderer_busy', l10n.coreVideoUpdatesTooFrequent);
     }
     _queued[session] = count + 1;
     final operation = (_tails[session] ?? Future<void>.value()).then((_) async {

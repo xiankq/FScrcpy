@@ -138,6 +138,11 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
         '${failure == null ? '' : ' 本机回收结果：$failure'}',
   );
 
+  /// 某次建连结果未知后，本客户端不再接受新连接；调用方须关闭原服务器、换新宿主。
+  bool get connectionAdmissionClosed =>
+      serverInfo.transportStateUnknown ||
+      _connections.values.any((slot) => slot.connectResultUnknown);
+
   void _checkConnectionAdmission() {
     // target 的 IP、主机名和 mDNS 别名不能证明资源独立；未知状态覆盖本客户端全部新准入。
     if (serverInfo.transportStateUnknown ||
@@ -511,6 +516,12 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
               final message = utf8
                   .decode(result.stdout, allowMalformed: true)
                   .trim();
+              if (_definiteConnectFailure(message)) {
+                // 服务器同步完成了这次建连并明确拒绝，没有留下传输；确认后不污染服务器状态。
+                await _serverApi.confirmServerCommand(commandId);
+                confirmed = true;
+                throw AdbException('connect_failed', message);
+              }
               if (result.exitCode != 0 ||
                   (!message.startsWith('connected to ') &&
                       !message.startsWith('already connected to '))) {
@@ -562,6 +573,14 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
       });
     });
   }
+
+  /// 官方 server 的 `host:connect` 同步执行建连，返回这些前缀时没有创建或保留传输。
+  /// 超时、被取消或输出无法识别时仍按结果未知处理。
+  static bool _definiteConnectFailure(String message) =>
+      message.startsWith('failed to connect to ') ||
+      message.startsWith('cannot connect to ') ||
+      message.startsWith('unable to connect to ') ||
+      message.startsWith('failed to resolve host');
 
   Future<String> _tlsService(
     String address,

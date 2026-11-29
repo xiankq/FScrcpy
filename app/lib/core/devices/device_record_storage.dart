@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/core/devices/models/device_record.dart';
 import 'package:scrcpy_connect/core/devices/models/device_records_import.dart';
 import 'package:scrcpy_connect/core/devices/models/device_records_snapshot.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/devices/models/device_record.dart'
     show DeviceRecord, DeviceTransport, DeviceRecordsFailure;
@@ -140,7 +141,10 @@ final class DeviceRecordStorage {
       final original = _requireDevice(saved, id);
       final next = DeviceRecord.fromJson(change(original).toJson());
       if (next.id != id) {
-        throw const DeviceRecordsFailure('invalid_device_id', '更新不能改变设备标识。');
+        throw DeviceRecordsFailure(
+          'invalid_device_id',
+          l10n.sysDeviceUpdateCantChangeId,
+        );
       }
       updated = next;
       return _snapshot(
@@ -291,16 +295,16 @@ final class DeviceRecordStorage {
 
   void _checkImportCapacity(DeviceRecordsSnapshot saved, int count) {
     if (saved.devices.length + count > _maximumDevices) {
-      throw const DeviceRecordsFailure(
+      throw DeviceRecordsFailure(
         'records_too_large',
-        '新增记录后会超过设备容量，请先整理本机记录。',
+        l10n.sysDeviceRecordsCapacityExceeded,
       );
     }
     // 回执不能静默淘汰，否则再次选择旧文件会追加相同记录。
     if (saved.imports.length >= _maximumImports) {
-      throw const DeviceRecordsFailure(
+      throw DeviceRecordsFailure(
         'import_history_full',
-        '导入记录已达到本机容量，无法安全追加新文件。',
+        l10n.sysDeviceImportHistoryFull,
       );
     }
   }
@@ -308,9 +312,9 @@ final class DeviceRecordStorage {
   String _allocateId(Set<String> existing) {
     final id = _idFactory();
     if (!validDeviceId(id) || existing.contains(id)) {
-      throw const DeviceRecordsFailure(
+      throw DeviceRecordsFailure(
         'invalid_device_id',
-        '设备标识工厂返回了无效或重复标识。',
+        l10n.sysDeviceIdFactoryInvalid,
       );
     }
     return id;
@@ -327,41 +331,62 @@ final class DeviceRecordStorage {
   });
   Future<DeviceRecordsSnapshot> _requiredRead() async =>
       (await _read())?.snapshot ??
-      (throw const DeviceRecordsFailure(
+      (throw DeviceRecordsFailure(
         'records_missing',
-        '设备记录文件已消失，请核对本机存储。',
+        l10n.sysDeviceRecordsFileMissing,
       ));
   Future<({DeviceRecordsSnapshot snapshot, int version})?> _read() async {
     try {
       if (await file.length() > _maximumBytes) {
-        throw const DeviceRecordsFailure('records_too_large', '设备记录超过容量。');
+        throw DeviceRecordsFailure(
+          'records_too_large',
+          l10n.sysDeviceRecordsTooLarge,
+        );
       }
       final bytes = await file.readAsBytes();
       if (bytes.length > _maximumBytes) {
-        throw const DeviceRecordsFailure('records_too_large', '设备记录超过容量。');
+        throw DeviceRecordsFailure(
+          'records_too_large',
+          l10n.sysDeviceRecordsTooLarge,
+        );
       }
       final document = recordObject(jsonDecode(utf8.decode(bytes)));
       final version = document['version'];
       if (version is int && version > 3) {
-        throw const DeviceRecordsFailure('storage_version', '设备记录版本较新，请更新应用。');
+        throw DeviceRecordsFailure(
+          'storage_version',
+          l10n.sysDeviceRecordsVersionNewer,
+        );
       }
       if (version is! int || version != 1 && version != 2 && version != 3) {
-        throw const DeviceRecordsFailure('records_corrupt', '设备记录版本无效，原文件已保留。');
+        throw DeviceRecordsFailure(
+          'records_corrupt',
+          l10n.sysDeviceRecordsVersionInvalid,
+        );
       }
       final devices = document['devices'];
       if (devices is! List) {
-        throw const DeviceRecordsFailure('records_corrupt', '设备列表损坏，原文件已保留。');
+        throw DeviceRecordsFailure(
+          'records_corrupt',
+          l10n.sysDeviceListCorrupt,
+        );
       }
       final fingerprint = document['identityFingerprint'];
       if (fingerprint is! String) {
-        throw const DeviceRecordsFailure('records_corrupt', '设备身份元数据损坏。');
+        throw DeviceRecordsFailure(
+          'records_corrupt',
+          l10n.sysDeviceIdentityMetadataCorrupt,
+        );
       }
       if (fingerprint.isNotEmpty) _fingerprint(fingerprint);
       final fingerprints = recordObject(
         document['deviceIdentityFingerprints'] ?? <String, Object?>{},
       ).map((key, value) => MapEntry(key, _fingerprint(value)));
       if (version == 3 && document['imports'] is! Map) {
-        throw const DeviceRecordsFailure('records_corrupt', '导入账本缺失，原文件已保留。');
+        throw DeviceRecordsFailure(
+          'records_corrupt',
+          l10n.sysDeviceImportLedgerMissing,
+        );
       }
       final settings = document['settings'] == null
           ? <String, Object?>{}
@@ -380,7 +405,10 @@ final class DeviceRecordStorage {
     } on PathNotFoundException {
       return null;
     } on FormatException {
-      throw const DeviceRecordsFailure('records_corrupt', '设备记录损坏，原文件已保留。');
+      throw DeviceRecordsFailure(
+        'records_corrupt',
+        l10n.sysDeviceRecordsCorrupt,
+      );
     }
   }
 
@@ -388,7 +416,10 @@ final class DeviceRecordStorage {
     _validateSnapshot(snapshot);
     final bytes = utf8.encode(jsonEncode(snapshot.toJson()));
     if (bytes.length > _maximumBytes) {
-      throw const DeviceRecordsFailure('records_too_large', '设备记录超过容量。');
+      throw DeviceRecordsFailure(
+        'records_too_large',
+        l10n.sysDeviceRecordsTooLarge,
+      );
     }
     final temporary = File.fromUri(
       directory.uri.resolve('.devices-$pid-${_random.nextInt(0x7fffffff)}.tmp'),
@@ -445,7 +476,7 @@ final class DeviceRecordStorage {
 
 DeviceRecord _requireDevice(DeviceRecordsSnapshot snapshot, String id) =>
     snapshot.find(id) ??
-    (throw const DeviceRecordsFailure('not_found', '这台设备的本机记录已不存在。'));
+    (throw DeviceRecordsFailure('not_found', l10n.sysDeviceLocalRecordGone));
 DeviceRecordsSnapshot _snapshot(
   DeviceRecordsSnapshot saved, {
   Iterable<DeviceRecord>? devices,
@@ -477,7 +508,7 @@ DeviceRecordsSnapshot _reconcileIdentities(
         : device.copyWith(
             status: 'unauthorized',
             autoReconnect: false,
-            reason: '本机授权身份已改变，需要重新授权。',
+            reason: l10n.sysDeviceAuthIdentityChanged,
           );
   }),
 );
@@ -486,7 +517,10 @@ void _validateSnapshot(DeviceRecordsSnapshot snapshot) {
       snapshot.imports.keys.any(
         (key) => !RegExp(r'^[a-f0-9]{64}$').hasMatch(key),
       )) {
-    throw const DeviceRecordsFailure('records_corrupt', '导入账本无效，原文件已保留。');
+    throw DeviceRecordsFailure(
+      'records_corrupt',
+      l10n.sysDeviceImportLedgerInvalid,
+    );
   }
   for (final receipt in snapshot.imports.values) {
     DeviceImportReceipt.fromJson(receipt.toJson());
@@ -498,14 +532,20 @@ void _validateSnapshot(DeviceRecordsSnapshot snapshot) {
     _fingerprint(fingerprint);
   }
   if (snapshot.devices.length > _maximumDevices) {
-    throw const DeviceRecordsFailure('records_too_large', '设备记录数量超过容量。');
+    throw DeviceRecordsFailure(
+      'records_too_large',
+      l10n.sysDeviceRecordCountExceeded,
+    );
   }
   final ids = snapshot.devices.map((d) => d.id).toSet();
   if (ids.length != snapshot.devices.length ||
       snapshot.deviceIdentityFingerprints.keys.any(
         (key) => !ids.contains(key),
       )) {
-    throw const DeviceRecordsFailure('records_corrupt', '设备标识重复或身份绑定指向未知记录。');
+    throw DeviceRecordsFailure(
+      'records_corrupt',
+      l10n.sysDeviceRecordIdsInconsistent,
+    );
   }
   for (final device in snapshot.devices) {
     DeviceRecord.fromJson(device.toJson());
@@ -514,9 +554,9 @@ void _validateSnapshot(DeviceRecordsSnapshot snapshot) {
 
 String _fingerprint(Object? value) {
   if (value is! String || !RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(value)) {
-    throw const DeviceRecordsFailure(
+    throw DeviceRecordsFailure(
       'invalid_identity_fingerprint',
-      '授权身份指纹无效。',
+      l10n.sysDeviceIdentityFingerprintInvalid,
     );
   }
   return value;

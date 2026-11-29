@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/files/file_delivery.dart';
 import 'package:scrcpy_connect/core/files/system_documents.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// provider 可见写入前，先通过持久日志准入；请求保存的页面退出后仍记录完成结果。
 class FileExportService {
@@ -43,10 +44,13 @@ class FileExportService {
   }
 
   Future<DocumentOutcome> save(DocumentExportPlan request) async {
-    if (_closed) throw const RequestFailure('cancelled', '系统保存已停止。');
+    if (_closed) throw RequestFailure('cancelled', l10n.coreExportStopped);
     final operationId = request.operationId;
     if (operationId.isEmpty || _pending.containsKey(operationId)) {
-      throw const RequestFailure('delivery_operation_reused', '请使用新的系统保存操作标识。');
+      throw RequestFailure(
+        'delivery_operation_reused',
+        l10n.coreExportOperationReused,
+      );
     }
     final plan = FileDeliveryPlan(
       operationId: operationId,
@@ -109,9 +113,9 @@ class FileExportService {
       }
       final resultReceipt = receipt.result;
       if (resultReceipt == null) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'delivery_receipt_missing',
-          '系统保存结果尚未可靠记录，请重新核验。',
+          l10n.coreExportReceiptMissing,
         );
       }
       _onChanged?.call(source);

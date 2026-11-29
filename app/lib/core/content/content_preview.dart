@@ -17,6 +17,7 @@ import 'package:scrcpy_connect/core/files/file_failure.dart';
 import 'package:scrcpy_connect/core/files/models/file_kind.dart';
 import 'package:scrcpy_connect/core/files/file_paths.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/content/models/cached_content.dart';
 
@@ -92,12 +93,12 @@ final class ContentPreview implements ContentReader {
 
   void _checkDevice(String device) {
     if (device.isEmpty || device.contains('\u0000')) {
-      throw const RequestFailure('invalid_argument', '设备标识无效。');
+      throw RequestFailure('invalid_argument', l10n.coreContentDeviceIdInvalid);
     }
     if (_closed ||
         isDisposed?.call() == true ||
         _stoppingDevices.contains(device)) {
-      throw const RequestFailure('disposed', '媒体缓存所有者已关闭。');
+      throw RequestFailure('disposed', l10n.coreContentCacheOwnerClosed);
     }
   }
 
@@ -122,12 +123,12 @@ final class ContentPreview implements ContentReader {
     final thumbnail = operationId != null;
     if (thumbnail &&
         (thumbnailSize == null || thumbnailSize < 64 || thumbnailSize > 512)) {
-      throw const RequestFailure('invalid_argument', '缩略图尺寸必须在 64–512 之间。');
+      throw RequestFailure('invalid_argument', l10n.coreThumbnailSizeRange);
     }
     final operation = thumbnail ? _uuid(operationId) : _uuid(null);
     final key = '$device:$operation';
     if (_active.values.where((task) => task.device == device).length >= 16) {
-      throw const RequestFailure('busy', '这台设备正在处理的媒体请求已达到上限。');
+      throw RequestFailure('busy', l10n.coreContentRequestLimit);
     }
     _claim(key, false);
     final task = _Operation(device);
@@ -198,11 +199,11 @@ final class ContentPreview implements ContentReader {
     if (_seen.containsKey(key)) {
       throw RequestFailure(
         _seen[key]! ? 'cancelled' : 'operation_reused',
-        '此媒体操作已结束或取消，请使用新的操作标识。',
+        l10n.coreContentOperationEnded,
       );
     }
     if (_seen.length >= 65536) {
-      throw const RequestFailure('operation_limit', '媒体操作标识已达到本次附着上限。');
+      throw RequestFailure('operation_limit', l10n.coreContentOperationIdLimit);
     }
     _seen[key] = cancelled;
   }
@@ -285,7 +286,7 @@ final class ContentPreview implements ContentReader {
   ) async {
     final files = executor;
     if (files is! FileReadExecutor) {
-      throw const RequestFailure('unsupported', '文件执行器不支持精确预览生命周期。');
+      throw RequestFailure('unsupported', l10n.coreContentPreviewUnsupported);
     }
     final reader = await (files as FileReadExecutor).beginRead(
       device,
@@ -295,7 +296,7 @@ final class ContentPreview implements ContentReader {
     task.check();
     final source = await reader.stat(path);
     if (!source.isFile) {
-      throw const RequestFailure('not_a_file', '预览源必须是普通文件。');
+      throw RequestFailure('not_a_file', l10n.coreContentPreviewNotFile);
     }
     final key = _hash(utf8.encode('$device\u0000$path'));
     final version = _hash(utf8.encode(jsonEncode(source.toJson())));
@@ -364,10 +365,13 @@ final class ContentPreview implements ContentReader {
     task.check();
     final after = await reader.stat(path);
     if (count != source.size || after != source) {
-      throw const RequestFailure('source_changed', '预览源文件发生变化，请重新打开。');
+      throw RequestFailure('source_changed', l10n.coreContentPreviewChanged);
     }
     if (await temporary.length() != count) {
-      throw const RequestFailure('source_changed', '预览传输字节数不一致。');
+      throw RequestFailure(
+        'source_changed',
+        l10n.coreContentPreviewBytesMismatch,
+      );
     }
     final digest = (await sha256.bind(temporary.openRead()).first).toString();
     await reader.commit(temporary.path, target.path);
@@ -406,9 +410,9 @@ final class ContentPreview implements ContentReader {
         ? ThumbnailKind.video
         : null;
     if (kind == null) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'media_type_unknown',
-        '此路径的媒体类型尚未识别，不能自动下载原内容作为缩略图。',
+        l10n.coreContentPreviewTypeUnknown,
       );
     }
     ThumbnailJob request() => ThumbnailJob(
@@ -485,11 +489,14 @@ final class ContentPreview implements ContentReader {
     );
     final image = await _runJob(request(), task, jobs.render);
     if (image.source != source) {
-      throw const RequestFailure('source_changed', '生成期间媒体源或缩略图类型发生变化。');
+      throw RequestFailure('source_changed', l10n.coreThumbnailSourceChanged);
     }
     final after = await _runJob(request(), task, jobs.readSource);
     if (after != source) {
-      throw const RequestFailure('source_changed', '媒体源已经变化，请重新获取缩略图。');
+      throw RequestFailure(
+        'source_changed',
+        l10n.coreThumbnailSourceChangedRetry,
+      );
     }
     task.check();
     await directory.create(recursive: true);
@@ -576,7 +583,7 @@ final class ContentPreview implements ContentReader {
   ) async {
     final bytes = utf8.encode(jsonEncode(metadata));
     if (bytes.length > 4096) {
-      throw const RequestFailure('invalid_metadata', '媒体缓存元数据超过上限。');
+      throw RequestFailure('invalid_metadata', l10n.coreContentMetadataLimit);
     }
     final file = File(p.join(directory.path, '.${_uuid(null)}.metadata'));
     try {
@@ -607,7 +614,10 @@ final class ContentPreview implements ContentReader {
           !RegExp(
             r'^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$',
           ).hasMatch(value)) {
-        throw const RequestFailure('invalid_argument', '媒体操作标识必须是 UUID。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.coreContentOperationIdUuid,
+        );
       }
       return value.toLowerCase();
     }
@@ -640,7 +650,7 @@ final class _Operation {
     } catch (error) {
       throw RequestFailure(
         'media_cleanup_unconfirmed',
-        '媒体执行或缓存保护尚未确认释放：$error',
+        l10n.coreContentReleaseUnconfirmed(error),
       );
     }
   }
@@ -655,7 +665,7 @@ final class _Operation {
   void cancel() => token.cancel();
   void check() {
     if (timeout) {
-      throw const RequestFailure('media_timeout', '媒体请求超过有界等待时间。');
+      throw RequestFailure('media_timeout', l10n.coreContentRequestTimeout);
     }
     token.check();
   }

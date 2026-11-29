@@ -7,7 +7,7 @@
 : "${MACOS_NOTARY_ISSUER:?Missing API issuer ID}"
 umask 077
 macos_signing_dir="$(mktemp -d)"
-macos_keychain="$macos_signing_dir/interconnect.keychain-db"
+macos_keychain="$macos_signing_dir/fscrcpy.keychain-db"
 trap 'security delete-keychain "$macos_keychain" >/dev/null 2>&1 || true; rm -rf "$macos_signing_dir"' EXIT
 printf '%s' "$MACOS_CERTIFICATE_BASE64" | base64 --decode > "$macos_signing_dir/identity.p12"
 export MACOS_NOTARY_KEY_PATH="$macos_signing_dir/notary.p8"

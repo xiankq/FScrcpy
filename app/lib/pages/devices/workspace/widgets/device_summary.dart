@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/core/devices/models/device_battery.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
@@ -38,7 +39,9 @@ class DeviceSummary extends StatelessWidget {
     final status = battery?.status ?? DeviceBatteryStatus.unknown;
     final charging = status == .charging;
     final statusLabel = deviceBatteryStatusLabel(status);
-    final levelLabel = level == null ? '未获取电量' : '电量 $level%';
+    final levelLabel = level == null
+        ? context.l10n.devicesBatteryUnavailable
+        : context.l10n.devicesBatteryLevel(level);
     final batteryIcon = charging
         ? LucideIcons.batteryCharging
         : level == null
@@ -107,14 +110,17 @@ class DeviceSummary extends StatelessWidget {
                     emphasized: true,
                     accessibilityLabel: statusLabel == null
                         ? levelLabel
-                        : '$levelLabel，$statusLabel',
+                        : context.l10n.devicesBatteryAccessibility(
+                            levelLabel,
+                            statusLabel,
+                          ),
                     iconColor: charging ? colors.success : null,
                   ),
                   if (transport != null)
                     metric(
                       transport == .usb ? LucideIcons.usb : LucideIcons.wifi,
                       transport == .usb
-                          ? 'USB 调试'
+                          ? context.l10n.devicesUsbDebugging
                           : deviceTransportLabel(device),
                     ),
                 ],

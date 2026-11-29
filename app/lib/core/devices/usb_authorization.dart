@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:scrcpy_connect/core/devices/models/usb_authorization_request.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/devices/models/usb_authorization_request.dart';
 
@@ -18,7 +19,7 @@ final class UsbAuthorization {
 
   Future<UsbAccess> authorize(UsbAuthorizationRequest request) async {
     if (_disposed) {
-      throw const RequestFailure('cancelled', 'USB 授权已停止。');
+      throw RequestFailure('cancelled', l10n.sysLinkUsbAuthStopped);
     }
     final owned = _usbParams({
       'attemptId': request.attemptId,
@@ -30,17 +31,20 @@ final class UsbAuthorization {
     try {
       final permission = await _request('usb.authorize', owned);
       if (permission == null) {
-        throw const RequestFailure('cancelled', '尚未允许 USB 访问。');
+        throw RequestFailure('cancelled', l10n.sysLinkUsbAccessNotAllowed);
       }
       if (permission['ownerLeaseId'] != ownerLeaseId) {
-        throw const RequestFailure('usb_owner_mismatch', 'USB 授权回执不属于本次平台权限。');
+        throw RequestFailure(
+          'usb_owner_mismatch',
+          l10n.sysLinkUsbReceiptMismatch,
+        );
       }
       // 成功回执可能晚于取消或 dispose；仍交回精确 lease，由 setup 排空后释放。
       return UsbAccess._(this, request.attemptId, Map.unmodifiable(permission));
     } on PlatformException catch (error) {
       throw RequestFailure(
         error.code,
-        error.message ?? 'USB 访问未完成，请重新检查。',
+        error.message ?? l10n.sysLinkUsbAccessIncomplete,
         error.details,
       );
     }
@@ -52,7 +56,10 @@ final class UsbAuthorization {
         owner.length > 256 ||
         owner.trim().isEmpty ||
         owner.runes.any((code) => code < 32 || code >= 127 && code <= 159)) {
-      throw const RequestFailure('usb_owner_unavailable', '尚未完成本机 USB 资源恢复。');
+      throw RequestFailure(
+        'usb_owner_unavailable',
+        l10n.sysLinkUsbRecoveryPending,
+      );
     }
     return {...params, 'ownerLeaseId': owner};
   }
@@ -73,9 +80,9 @@ final class UsbAuthorization {
     if (response == null ||
         response[confirmation] != true ||
         response['ownerLeaseId'] != ownerLeaseId) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'usb_cleanup_unconfirmed',
-        'USB 平台尚未确认原资源已回收，请保留原权限与标识重试。',
+        l10n.sysLinkUsbCleanupUnconfirmed,
       );
     }
   }
@@ -95,7 +102,7 @@ final class UsbAccess {
 
   int get fd {
     if (_retired) {
-      throw const RequestFailure('cancelled', 'USB 描述符已停止交付。');
+      throw RequestFailure('cancelled', l10n.sysLinkUsbDescriptorStopped);
     }
     final descriptor = _receipt['fd'];
     final lease = _receipt['usbLeaseId'];
@@ -103,7 +110,10 @@ final class UsbAccess {
         descriptor < 0 ||
         lease is! String ||
         lease.isEmpty) {
-      throw const RequestFailure('invalid_argument', 'USB 描述符与平台租约必须同时有效交付。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.sysLinkUsbDescriptorLeaseRequired,
+      );
     }
     return descriptor;
   }
@@ -114,7 +124,7 @@ final class UsbAccess {
         (value is! String ||
             value.length > 256 ||
             value.contains(RegExp(r'[\x00-\x1f]')))) {
-      throw const RequestFailure('invalid_argument', 'USB 候选序列号无效。');
+      throw RequestFailure('invalid_argument', l10n.sysLinkUsbSerialInvalid);
     }
     return value as String?;
   }

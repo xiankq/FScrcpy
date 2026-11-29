@@ -13,6 +13,7 @@ import 'package:scrcpy_connect/core/platform/background_policy.dart';
 import 'package:scrcpy_connect/core/recovery/state_recovery.dart';
 import 'package:scrcpy_connect/core/settings/app_settings.dart';
 import 'package:scrcpy_connect/utils/ordered_disposal.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 协调应用启停、连接退休与有序关闭；依赖由 bootstrap 装配。
 final class AppLifecycle {
@@ -89,7 +90,7 @@ final class AppLifecycle {
 
   Future<void> reconcileState() async {
     if (_disposed) {
-      throw const RequestFailure('disposed', '连接界面已关闭。');
+      throw RequestFailure('disposed', l10n.coreLifecycleConnectionViewClosed);
     }
     final watch = Stopwatch()..start();
     try {

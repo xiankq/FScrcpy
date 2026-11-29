@@ -10,19 +10,19 @@ part of 'gallery_history_notifier.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 同一应用 scope 的已核验相册历史，最多保留八台设备。
+/// 同一应用 scope 里各设备上次看到的相册，最多保留八台设备。
 
 @ProviderFor(GalleryHistoryNotifier)
 final galleryHistoryProvider = GalleryHistoryNotifierProvider._();
 
-/// 同一应用 scope 的已核验相册历史，最多保留八台设备。
+/// 同一应用 scope 里各设备上次看到的相册，最多保留八台设备。
 final class GalleryHistoryNotifierProvider
     extends
         $NotifierProvider<
           GalleryHistoryNotifier,
           Map<String, GalleryHistoryEntry>
         > {
-  /// 同一应用 scope 的已核验相册历史，最多保留八台设备。
+  /// 同一应用 scope 里各设备上次看到的相册，最多保留八台设备。
   GalleryHistoryNotifierProvider._()
     : super(
         from: null,
@@ -53,9 +53,9 @@ final class GalleryHistoryNotifierProvider
 }
 
 String _$galleryHistoryNotifierHash() =>
-    r'ee47df06ce0a3903410ce750b76569f06a679204';
+    r'7b2f627bb2d9620c9687d498f399eefcb7d953b7';
 
-/// 同一应用 scope 的已核验相册历史，最多保留八台设备。
+/// 同一应用 scope 里各设备上次看到的相册，最多保留八台设备。
 
 abstract class _$GalleryHistoryNotifier
     extends $Notifier<Map<String, GalleryHistoryEntry>> {

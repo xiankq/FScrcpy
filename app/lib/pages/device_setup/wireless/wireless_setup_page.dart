@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/connection_validation.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
@@ -43,13 +44,15 @@ class WirelessSetupPage extends HookConsumerWidget {
         : state.addresses.length == 1
         ? state.addresses.single.address
         : null;
+    // useEffect 的首次执行在 initHook 里，不能在里面读取 inherited widget。
+    final changedNotice = context.l10n.setupAddressChanged;
     useEffect(() {
       Future.microtask(() {
         if (!current()) return;
         final addresses = ref.read(provider).addresses;
         if (addresses.any((item) => item.address == selected.value)) return;
         if (selected.value != null && !ref.read(provider).loading) {
-          selectionNotice.value = '目标设备的网络地址已变化，请重新选择。';
+          selectionNotice.value = changedNotice;
         }
         selected.value = addresses.length == 1
             ? addresses.single.address
@@ -78,9 +81,12 @@ class WirelessSetupPage extends HookConsumerWidget {
       try {
         final accepted = await confirmConnectionChange(
           context,
-          '切换并连接？',
-          '将在当前授权设备上开启 ${request.port} 端口，再连接 ${request.address}。当前连接、画面和活动将中断；此方式不使用无线调试加密，仅在可信网络使用。验证成功后才更新设备记录。',
-          action: '切换并连接',
+          context.l10n.setupSwitchConfirmTitle,
+          context.l10n.setupSwitchConfirmMessage(
+            '${request.port}',
+            request.address,
+          ),
+          action: context.l10n.setupSwitchAndConnect,
         );
         if (accepted && ownsConfirmation()) await actions.submit(request);
       } finally {
@@ -91,7 +97,7 @@ class WirelessSetupPage extends HookConsumerWidget {
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
     return PageFrame(
-      title: '转为 IP 连接',
+      title: context.l10n.setupSwitchToIpTitle,
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -103,7 +109,9 @@ class WirelessSetupPage extends HookConsumerWidget {
                 ? null
                 : submit,
             icon: LucideIcons.arrowLeftRight,
-            label: state.busy ? '正在切换…' : '切换并连接',
+            label: state.busy
+                ? context.l10n.setupSwitching
+                : context.l10n.setupSwitchAndConnect,
           ),
           if (state.busy && state.canCancel)
             AppButton(
@@ -112,9 +120,10 @@ class WirelessSetupPage extends HookConsumerWidget {
                   ? null
                   : actions.cancel,
               label: switch (state.phase) {
-                WirelessSetupPhase.cancelling => '正在取消…',
-                WirelessSetupPhase.cleanupRequired => '重试取消',
-                _ => '取消本次切换',
+                WirelessSetupPhase.cancelling => context.l10n.setupCancelling,
+                WirelessSetupPhase.cleanupRequired =>
+                  context.l10n.setupRetryCancel,
+                _ => context.l10n.setupCancelSwitch,
               },
             ),
         ],
@@ -140,7 +149,9 @@ class WirelessSetupPage extends HookConsumerWidget {
                   FormField<String>(
                     key: ValueKey(choice),
                     initialValue: choice,
-                    validator: (next) => next == null ? '请选择此设备当前的网络地址' : null,
+                    validator: (next) => next == null
+                        ? context.l10n.setupChooseAddressRequired
+                        : null,
                     builder: (field) {
                       final options = {
                         for (final candidate in state.addresses)
@@ -149,10 +160,12 @@ class WirelessSetupPage extends HookConsumerWidget {
                               : '${candidate.address} · ${candidate.interface}',
                       };
                       return ChoiceField(
-                        label: '目标设备网络地址',
+                        label: context.l10n.setupTargetAddress,
                         value:
                             options[choice] ??
-                            (options.isEmpty ? '暂无可用地址' : '选择网络地址'),
+                            (options.isEmpty
+                                ? context.l10n.setupNoAddresses
+                                : context.l10n.setupChooseAddress),
                         errorText: field.errorText,
                         onPressed:
                             state.busy || state.loading || options.isEmpty
@@ -160,7 +173,7 @@ class WirelessSetupPage extends HookConsumerWidget {
                             : (anchor) async {
                                 final next = await showChoicePicker<String>(
                                   context: field.context,
-                                  title: '目标设备网络地址',
+                                  title: context.l10n.setupTargetAddress,
                                   options: options.keys,
                                   label: (option) => options[option]!,
                                   isSelected: (option) => option == choice,
@@ -175,7 +188,7 @@ class WirelessSetupPage extends HookConsumerWidget {
                   if (!state.loading &&
                       state.error == null &&
                       state.addresses.isEmpty)
-                    const StateNote('此设备当前没有可用的网络地址。连接网络后重新获取。'),
+                    StateNote(context.l10n.setupNoAddressesNote),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: AppButton(
@@ -183,12 +196,14 @@ class WirelessSetupPage extends HookConsumerWidget {
                       onPressed: state.busy || state.loading
                           ? null
                           : actions.refresh,
-                      label: state.loading ? '正在获取…' : '重新获取地址',
+                      label: state.loading
+                          ? context.l10n.setupLoadingAddresses
+                          : context.l10n.setupRefreshAddresses,
                     ),
                   ),
                   const SizedBox(height: DesignTokens.spacingSm),
                   AppTextField(
-                    label: '连接端口',
+                    label: context.l10n.setupConnectionPort,
                     controller: port,
                     enabled: !state.busy,
                     keyboardType: TextInputType.number,
@@ -196,7 +211,7 @@ class WirelessSetupPage extends HookConsumerWidget {
                   ),
                   const SizedBox(height: DesignTokens.spacingLg),
                   Text(
-                    '切换将中断当前连接及活动。仅在可信网络使用。',
+                    context.l10n.setupSwitchWarning,
                     style: type.footnote.copyWith(color: colors.textSecondary),
                   ),
                   if (state.error != null) StateNote(state.error!),
@@ -205,7 +220,7 @@ class WirelessSetupPage extends HookConsumerWidget {
                       selectionNotice.value != state.notice)
                     StateNote(selectionNotice.value!),
                   if (state.phase == WirelessSetupPhase.completed)
-                    const StateNote('已转为 IP 连接'),
+                    StateNote(context.l10n.setupSwitchedToIp),
                 ],
               ),
             ),

@@ -63,7 +63,7 @@ final class UsbSetupNotifierProvider
   }
 }
 
-String _$usbSetupNotifierHash() => r'284f97a4b0c2579ada7ba744c84ca6d679978d95';
+String _$usbSetupNotifierHash() => r'3de570b6175c1cf3eded333ac273ff2091ecded3';
 
 /// 页面只负责确认与呈现；本次尝试的准入、取消和迟到回执由同一所有者管理。
 

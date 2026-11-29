@@ -17,7 +17,7 @@ export 'package:scrcpy_connect/widgets/window_pane_host.dart'
 /// Reads the current Flutter view rather than a device or screen singleton.
 WindowEnvironment windowEnvironmentOf(BuildContext context) {
   final override = windowEnvironmentOverrideOf(context);
-  final base = override ?? windowEnvironmentFromMedia(MediaQuery.of(context));
+  final base = override ?? windowEnvironmentFromView(context);
   return mergeFoldableWindowEnvironment(base, DuoMediaQuery.maybeOf(context));
 }
 

@@ -16,6 +16,7 @@ import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 文件标识卡（Ardot 37:2262）：圆角 28、内距 20、色块与文字间距 16；
 /// 前导为详情尺寸的文件格式色块（[FeatureIcon.detailSize]）。
@@ -38,18 +39,34 @@ class FileDetailsPage extends ConsumerWidget {
         ? name.split('.').last.toUpperCase()
         : '';
     final (type, icon) = switch (mime) {
-      _ when mime == 'application/pdf' => ('PDF 文件', LucideIcons.fileText),
+      _ when mime == 'application/pdf' => (
+        context.l10n.filesKindPdf,
+        LucideIcons.fileText,
+      ),
       _ when const {'ZIP', 'RAR', '7Z', 'GZ'}.contains(extension) => (
-        '压缩包',
+        context.l10n.filesKindArchive,
         LucideIcons.fileArchive,
       ),
       _ when mime.startsWith('video/') => (
-        extension.isEmpty ? '视频' : '$extension 视频',
+        extension.isEmpty
+            ? context.l10n.filesKindVideo
+            : context.l10n.filesKindVideoWithExtension(extension),
         LucideIcons.film,
       ),
-      _ when mime.startsWith('audio/') => ('音频', LucideIcons.music),
-      _ when mime.startsWith('image/') => ('图片', LucideIcons.image),
-      _ => (extension.isEmpty ? '文件' : '$extension 文件', LucideIcons.fileText),
+      _ when mime.startsWith('audio/') => (
+        context.l10n.filesKindAudio,
+        LucideIcons.music,
+      ),
+      _ when mime.startsWith('image/') => (
+        context.l10n.filesKindImage,
+        LucideIcons.image,
+      ),
+      _ => (
+        extension.isEmpty
+            ? context.l10n.filesKindFile
+            : context.l10n.filesKindFileWithExtension(extension),
+        LucideIcons.fileText,
+      ),
     };
     final colors = AppColors.of(context);
     final text = AppTypography.of(context);
@@ -72,11 +89,11 @@ class FileDetailsPage extends ConsumerWidget {
             alwaysUse24HourFormat: true,
           );
     return PageFrame(
-      title: '文件详情',
+      title: context.l10n.filesDetailsTitle,
       bottom: GlassActionBar(
         actions: [
           GlassActionBarButton(
-            label: '取回原文件',
+            label: context.l10n.filesRetrieveOriginal,
             icon: const Icon(AppIcons.download),
             onPressed: fileCanOpen(file)
                 ? () => retrieveFile(
@@ -90,7 +107,7 @@ class FileDetailsPage extends ConsumerWidget {
           ),
           if (supportsSystemFileShare)
             GlassActionBarButton(
-              label: '分享',
+              label: context.l10n.filesShare,
               icon: const Icon(AppIcons.share),
               onPressed: fileCanOpen(file)
                   ? () => retrieveFile(context, ref, device, file, share: true)
@@ -146,15 +163,19 @@ class FileDetailsPage extends ConsumerWidget {
             separatorIndent: DesignTokens.componentListRowPadding,
             children: [
               for (final (label, value) in [
-                if (file.size case final size?) ('大小', fileSizeLabel(size)),
+                if (file.size case final size?)
+                  (context.l10n.filesSize, fileSizeLabel(size)),
                 if (modified.isNotEmpty)
-                  ('修改时间', '${fileModifiedLabel(file)} $modified'),
-                ('来源设备', deviceName(device)),
+                  (
+                    context.l10n.filesModified,
+                    '${fileModifiedLabel(file)} $modified',
+                  ),
+                (context.l10n.filesSourceDevice, deviceName(device)),
               ])
                 AppListRow(title: Text(label), value: value),
               if (file.path case final path?)
                 AppListRow(
-                  title: const Text('文件位置'),
+                  title: Text(context.l10n.filesLocation),
                   subtitle: SelectableText(path),
                   subtitleMaxLines: 4,
                 ),

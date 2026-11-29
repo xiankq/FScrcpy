@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/models/device_setup_receipt.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
@@ -65,16 +66,16 @@ class ConnectionAttemptStatus extends StatelessWidget {
     final pending = busy || checking || cancelling;
     final approving = busy && awaitingApproval && !cancelling;
     final title = cancelling
-        ? '正在取消连接'
+        ? context.l10n.setupCancellingConnection
         : approving
-        ? '请在手机上点「允许」'
+        ? context.l10n.setupTapAllowOnPhone
         : pending
-        ? '正在连接'
+        ? context.l10n.setupConnecting
         : needsCheck
-        ? '请检查连接'
-        : '连接失败';
+        ? context.l10n.setupCheckConnection
+        : context.l10n.setupConnectionFailed;
     final subtitle = approving
-        ? '手机正在显示调试授权提示。点「允许」后继续连接；点了拒绝或没看到提示时，点「重新检查」。'
+        ? context.l10n.setupApprovalPrompt
         : switch ((
             pending,
             checking,
@@ -83,12 +84,12 @@ class ConnectionAttemptStatus extends StatelessWidget {
             identityMismatch,
             needsCheck,
           )) {
-            (true, _, true, _, _, _) => '正在结束本次连接尝试',
-            (true, true, _, _, _, _) => '正在核对手机的连接状态',
-            (true, _, _, true, _, _) => '正在配对并查找手机的连接地址',
-            (true, _, _, _, _, _) => '正在与手机建立连接',
-            (_, _, _, _, true, _) => '设备身份不一致',
-            (_, _, _, _, _, true) => '暂时无法确认手机是否已连接。',
+            (true, _, true, _, _, _) => context.l10n.setupEndingAttempt,
+            (true, true, _, _, _, _) => context.l10n.setupVerifyingConnection,
+            (true, _, _, true, _, _) => context.l10n.setupPairingAndLocating,
+            (true, _, _, _, _, _) => context.l10n.setupEstablishing,
+            (_, _, _, _, true, _) => context.l10n.setupIdentityMismatch,
+            (_, _, _, _, _, true) => context.l10n.setupConnectedUnconfirmed,
             _ => connectionFailureMessage(
               RequestFailure(code, failure?.message ?? ''),
               pairing: pairing && !paired,
@@ -115,30 +116,30 @@ class ConnectionAttemptStatus extends StatelessWidget {
           : onEdit,
       label: retry
           ? needsCheck
-                ? '重新检查'
-                : '重试连接'
-          : '返回修改',
+                ? context.l10n.setupRecheck
+                : context.l10n.setupRetryConnection
+          : context.l10n.setupGoBackEdit,
     );
     final edit = AppButton(
       role: AppButtonRole.secondaryOnPage,
       expand: true,
       onPressed: onEdit,
       icon: LucideIcons.pencil,
-      label: '返回修改',
+      label: context.l10n.setupGoBackEdit,
     );
     final cancel = AppButton(
       role: AppButtonRole.secondaryOnPage,
       expand: true,
       onPressed: cancelling ? null : onCancel,
       icon: LucideIcons.x,
-      label: '取消连接',
+      label: context.l10n.setupCancelConnection,
     );
     final restart = AppButton(
       role: AppButtonRole.primary,
       expand: true,
       onPressed: onRestart,
       icon: AppIcons.refresh,
-      label: '重新检查',
+      label: context.l10n.setupRecheck,
     );
     final Widget actions = approving && onRestart != null
         ? stacked
@@ -247,7 +248,7 @@ class ConnectionAttemptStatus extends StatelessWidget {
                                     height: DesignTokens.spacingSm,
                                   ),
                                   Text(
-                                    '这不是已保存的手机。请检查 IP 地址。',
+                                    context.l10n.setupNotSavedPhone,
                                     textAlign: TextAlign.center,
                                     style: type.subheadline.copyWith(
                                       color: colors.textSecondary,
@@ -390,7 +391,11 @@ class _ConnectionDiagram extends StatelessWidget {
             children: [
               SizedBox(
                 width: _hostSize,
-                child: Text('本机', style: label, textAlign: TextAlign.center),
+                child: Text(
+                  context.l10n.setupThisDevice,
+                  style: label,
+                  textAlign: TextAlign.center,
+                ),
               ),
               const SizedBox(
                 width:
@@ -401,7 +406,11 @@ class _ConnectionDiagram extends StatelessWidget {
               ),
               SizedBox(
                 width: _phoneWidth,
-                child: Text('手机', style: label, textAlign: TextAlign.center),
+                child: Text(
+                  context.l10n.setupPhone,
+                  style: label,
+                  textAlign: TextAlign.center,
+                ),
               ),
             ],
           ),

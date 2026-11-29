@@ -7,6 +7,7 @@ export 'package:scrcpy_connect/widgets/empty_illustration.dart' show EmptyScene;
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 不定进度：24 点 `primary` 环形指示器，淡色轨道上的弧线随转动伸缩
 /// （design.md「空态、加载与进度」，弧线节奏沿用 Prism ActivityIndicator）。
@@ -36,7 +37,7 @@ class ContentLoadingIndicator extends HookWidget {
       return null;
     }, [rotation, animate]);
     return Semantics(
-      label: '正在加载',
+      label: context.l10n.commonLoadingContent,
       child: Center(
         widthFactor: 1,
         heightFactor: 1,

@@ -1,4 +1,5 @@
 import 'package:scrcpy_connect/core/content/content_cache_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 const defaultMediaCacheBudget = 512 * 1024 * 1024;
 
@@ -23,11 +24,17 @@ final class CacheConfiguration {
         value['retainedShares'] is! List ||
         value['outgoingDirectory'] != null &&
             value['outgoingDirectory'] is! String) {
-      throw const ContentCacheFailure('cache_storage_invalid', '媒体缓存所有权记录损坏。');
+      throw ContentCacheFailure(
+        'cache_storage_invalid',
+        l10n.coreCacheOwnershipCorrupt,
+      );
     }
     final retained = value['retainedShares'] as List;
     if (retained.any((path) => path is! String)) {
-      throw const ContentCacheFailure('cache_storage_invalid', '媒体缓存保留路径无效。');
+      throw ContentCacheFailure(
+        'cache_storage_invalid',
+        l10n.coreCacheKeepPathInvalid,
+      );
     }
     return CacheConfiguration(
       budgetBytes: value['budgetBytes'] as int,

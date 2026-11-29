@@ -23,6 +23,7 @@ import 'package:scrcpy_connect/widgets/page_chrome.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/section_title.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class DocumentExportPage extends HookConsumerWidget {
   const DocumentExportPage({
@@ -34,20 +35,23 @@ class DocumentExportPage extends HookConsumerWidget {
     this.partial = false,
     this.title,
     this.onBack,
-    this.sourceLabel = '被控设备',
+    this.sourceLabel,
   });
   final String localPath;
   final String name;
   final String kind;
   final String? transferId;
   final bool partial;
-  final String sourceLabel;
+  final String? sourceLabel;
   final String? title;
   final VoidCallback? onBack;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final heading =
-        title ?? (!supportsSystemDocumentSave ? '系统分享原文件' : '保存到系统位置');
+        title ??
+        (!supportsSystemDocumentSave
+            ? context.l10n.transfersShareOriginalTitle
+            : context.l10n.transfersSaveToSystem);
     if (!supportsSystemDocumentSave) {
       return PageFrame(
         title: heading,
@@ -63,7 +67,7 @@ class DocumentExportPage extends HookConsumerWidget {
               name: name,
               kind: kind,
               transferId: transferId,
-              sourceLabel: sourceLabel,
+              sourceLabel: sourceLabel ?? context.l10n.transfersSourcePhone,
             ),
           ],
         ),
@@ -117,7 +121,7 @@ class DocumentExportPage extends HookConsumerWidget {
               ? StateNote(
                   failureMessage(
                     cacheLease.error,
-                    fallback: '临时文件已不可用。请从手机重新取回。',
+                    fallback: context.l10n.transfersTempFileUnavailable,
                   ),
                 )
               : const Center(child: ContentLoadingIndicator()),
@@ -135,28 +139,30 @@ class DocumentExportPage extends HookConsumerWidget {
       const SizedBox(height: DesignTokens.spacingLg),
       ContentPanel(
         child: FileDeliveryPath(
-          sourceLabel: sourceLabel,
+          sourceLabel: sourceLabel ?? context.l10n.transfersSourcePhone,
           staged: true,
           systemState: deliveryState,
         ),
       ),
       const SizedBox(height: DesignTokens.spacingLg),
       if (partial)
-        const StateNote(
-          '目前只取回了部分文件。保存前请检查还缺哪些文件。',
+        StateNote(
+          context.l10n.transfersPartialSaveCheck,
           icon: LucideIcons.circleAlert,
         ),
-      const SectionFooter('选择系统位置保存一份。只有系统确认写入完成后，才显示保存成功。本机暂存仍保留。'),
+      SectionFooter(context.l10n.transfersSaveFooter),
       const SizedBox(height: DesignTokens.spacingLg),
       if (waiting) ...[
         const ContentLoadingIndicator(),
-        const StateNote('正在等待系统选择或实际写入结果…'),
+        StateNote(context.l10n.transfersWaitingForSystemWrite),
         AppButton(
           role: AppButtonRole.secondaryOnPage,
           expand: true,
           onPressed: operation.cancelling ? null : actions.cancel,
           icon: LucideIcons.x,
-          label: operation.cancelling ? '正在取消…' : '取消本次保存',
+          label: operation.cancelling
+              ? context.l10n.transfersCancelling
+              : context.l10n.transfersCancelSave,
         ),
         if ((operation.operationId ?? operation.recordOperationId)
             case final owner?)
@@ -164,12 +170,12 @@ class DocumentExportPage extends HookConsumerWidget {
       ],
       if (operation.error != null)
         StateNote(operation.error!, icon: LucideIcons.circleAlert),
-      if (operation.refreshing) const StateNote('正在检查这份文件是否已保存…'),
+      if (operation.refreshing) StateNote(context.l10n.transfersCheckingSaved),
       if (!operation.loaded || status == 'pending' || unknown)
         AppButton(
           role: AppButtonRole.text,
           onPressed: operation.refreshing ? null : actions.refresh,
-          label: '检查保存结果',
+          label: context.l10n.transfersCheckSaveResult,
         ),
       if (result != null)
         ContentPanel(
@@ -177,35 +183,45 @@ class DocumentExportPage extends HookConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(switch (status) {
-                'saved' => '系统已确认保存',
+                'saved' => context.l10n.transfersSaveConfirmed,
                 'partial' =>
                   hasSavedContent
-                      ? '部分内容已保存，请核对'
+                      ? context.l10n.transfersSavePartialReview
                       : confirmedEmpty
-                      ? '本次未保存内容'
-                      : '保存未完成，请核对',
-                'cancelled' => '已取消选择位置',
-                'failed' => '本次保存未开始',
-                'pending' => '上次系统保存尚未结束',
-                _ => '还没有保存回执',
+                      ? context.l10n.transfersSaveNothing
+                      : context.l10n.transfersSaveIncomplete,
+                'cancelled' => context.l10n.transfersSaveCancelled,
+                'failed' => context.l10n.transfersSaveNotStarted,
+                'pending' => context.l10n.transfersSavePending,
+                _ => context.l10n.transfersSaveNoReceipt,
               }, style: type.headline),
               const SizedBox(height: DesignTokens.spacingXs),
               if (status == 'saved')
-                Text('如保存到了云盘，云端同步结果请在对应应用核对。', style: body),
+                Text(context.l10n.transfersCloudSyncNote, style: body),
               if ((result.name ?? '').isNotEmpty)
-                Text('系统名称：${(result.name ?? '')}', style: body),
+                Text(
+                  context.l10n.transfersSystemName(result.name ?? ''),
+                  style: body,
+                ),
               if (result.files != null && result.directories != null)
                 Text(
-                  '${result.files} 个文件 · ${result.directories} 个文件夹 · ${bytes(result.bytes)}',
+                  context.l10n.transfersContentSummary(
+                    result.files!,
+                    result.directories!,
+                    bytes(result.bytes),
+                  ),
                   style: body,
                 ),
               if ((result.skipped ?? 0) > 0)
-                Text('跳过 ${result.skipped} 项', style: body),
+                Text(
+                  context.l10n.transfersSkippedCount(result.skipped!),
+                  style: body,
+                ),
               if (status == 'partial' || unknown)
-                const StateNote('请先在系统文件应用核对实际内容，已有结果不会自动重复写入。'),
+                StateNote(context.l10n.transfersCheckBeforeRepeat),
               if (result.partialDestinationPossible == true &&
                   status != 'saved')
-                const StateNote('系统位置可能已留下部分内容。请在系统文件应用核对；本机暂存未被删除。'),
+                StateNote(context.l10n.transfersPartialDestination),
             ],
           ),
         ),
@@ -220,7 +236,7 @@ class DocumentExportPage extends HookConsumerWidget {
               onChanged: (v) => reviewedOperation.value = v
                   ? operation.recordOperationId
                   : null,
-              title: const Text('我已在系统文件应用核对，仍需重新保存'),
+              title: Text(context.l10n.transfersResaveConfirm),
             ),
           ],
         ),
@@ -235,9 +251,9 @@ class DocumentExportPage extends HookConsumerWidget {
               : () async {
                   if (!await confirm(
                         context,
-                        '再保存一份？',
-                        '已经保存过这份原件。继续会重新选择系统位置并保存额外副本，不会自动覆盖已有内容。',
-                        action: '选择新位置',
+                        context.l10n.transfersSaveAnotherTitle,
+                        context.l10n.transfersSaveAnotherMessage,
+                        action: context.l10n.transfersChooseNewLocation,
                       ) ||
                       !context.mounted ||
                       !currentOperation()) {
@@ -245,7 +261,7 @@ class DocumentExportPage extends HookConsumerWidget {
                   }
                   await actions.export(name, additionalCopy: true);
                 },
-          label: '再保存一份',
+          label: context.l10n.transfersSaveAnother,
         ),
       ],
       const SizedBox(height: DesignTokens.spacingLg),
@@ -267,7 +283,9 @@ class DocumentExportPage extends HookConsumerWidget {
                     actions.export(name, reviewed: reviewed);
                   },
             icon: LucideIcons.save,
-            label: result == null ? '选择系统位置并保存' : '重新选择系统位置',
+            label: result == null
+                ? context.l10n.transfersChooseAndSave
+                : context.l10n.transfersChooseLocationAgain,
           )
         : transferId == null
         ? null
@@ -277,7 +295,7 @@ class DocumentExportPage extends HookConsumerWidget {
             onPressed: () =>
                 TransferDetailsRoute(taskId: transferId!).push<void>(context),
             icon: LucideIcons.arrowLeft,
-            label: '返回传输',
+            label: context.l10n.transfersBackToTransfers,
           );
     return PageFrame(
       title: heading,
@@ -292,7 +310,7 @@ class DocumentExportPage extends HookConsumerWidget {
           if (errorIndex < errors.length) {
             final error = errors[errorIndex];
             return StateNote(
-              '${error.path.isEmpty ? '' : '${error.path}\n'}${failureCodeMessage(error.code, fallback: '暂时无法确认保存结果。请先查看保存位置。')}',
+              '${error.path.isEmpty ? '' : '${error.path}\n'}${failureCodeMessage(error.code, fallback: context.l10n.transfersSaveResultUnconfirmed)}',
               icon: LucideIcons.circleAlert,
             );
           }

@@ -7,25 +7,24 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/widgets/content_arrival.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
 import 'package:scrcpy_connect/core/gallery/gallery_history_notifier.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_scan_notifier.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_scanner_provider.dart';
+import 'package:scrcpy_connect/core/gallery/gallery_library_provider.dart';
+import 'package:scrcpy_connect/core/gallery/gallery_notifier.dart';
 import 'package:scrcpy_connect/pages/files/file_actions.dart';
 import 'package:scrcpy_connect/pages/gallery/widgets/gallery_date_grid.dart';
-import 'package:scrcpy_connect/pages/gallery/widgets/gallery_scan_summary.dart';
-import 'package:scrcpy_connect/pages/gallery/widgets/gallery_scope_sheet.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/router/navigation.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_action_bar.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
 import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
 import 'package:scrcpy_connect/widgets/page_chrome.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
+import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class GalleryPage extends HookConsumerWidget {
   const GalleryPage({super.key, required this.device});
@@ -34,7 +33,7 @@ class GalleryPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(galleryHistoryProvider.notifier);
-    final source = ref.watch(galleryScannerProvider);
+    final source = ref.watch(galleryLibraryProvider);
     final identity = (id: device.id, guid: device.guid, serial: device.serial);
     final selected = useMemoized(() => ValueNotifier<Set<String>>({}), [
       source,
@@ -64,127 +63,96 @@ class GalleryPage extends HookConsumerWidget {
       return () => scroll.removeListener(rememberOffset);
     }, [scroll]);
     final scope = useMemoized(Object.new, [source, identity]);
-    final provider = galleryScanProvider(device, scope: scope);
-    final scan = ref.watch(provider);
+    final provider = galleryProvider(device, scope: scope);
+    final gallery = ref.watch(provider);
     final actions = ref.read(provider.notifier);
-    final visible = useMemoized(() => ObjectRef(scan), [scope])..value = scan;
+    final visible = useMemoized(() => ObjectRef(gallery), [scope])
+      ..value = gallery;
     useEffect(() {
-      if (previous == null) scheduleMicrotask(actions.start);
+      // 每次进入都重新读一次媒体库；有上次的内容时先显示它，读完再替换。
+      scheduleMicrotask(actions.load);
       return () {
         final saved = visible.value;
-        if (saved.result case final result?) {
-          final offset = lastScrollOffset.value;
-          scheduleMicrotask(
-            () => history.save(
-              device,
-              result,
-              saved.items,
-              offset,
-              source: source,
-              pendingResult: saved.pendingResult,
-            ),
-          );
-        }
+        if (saved.items.isEmpty && !saved.loaded) return;
+        final offset = lastScrollOffset.value;
+        scheduleMicrotask(
+          () => history.save(
+            device,
+            saved.items,
+            offset,
+            loaded: saved.loaded,
+            source: source,
+          ),
+        );
       };
     }, [actions, history, source]);
-    final status = scan.result?.status;
-    final media = scan.items;
-    final reading =
-        scan.error == null && (scan.scanning || scan.result == null);
+    final media = gallery.items;
+    // 进页面还没开始读的那一帧也算首次加载，免得先闪出失败或空态。
+    final firstLoad =
+        media.isEmpty &&
+        gallery.error == null &&
+        (gallery.loading || !gallery.loaded);
     const gridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
       maxCrossAxisExtent: _maxThumbnailExtent,
       crossAxisSpacing: _thumbnailGap,
       mainAxisSpacing: _thumbnailGap,
     );
     Future<void> reload() async {
-      if (selected.value.isNotEmpty || scan.scanning) return;
-      await actions.start();
+      if (selected.value.isNotEmpty) return;
+      await actions.load();
     }
-
-    useEffect(() {
-      if (scan.canLoadMore && !scan.paging && scan.error == null) {
-        scheduleMicrotask(() {
-          if (context.mounted) actions.loadMore();
-        });
-      }
-      return null;
-    }, [actions, scan.result?.nextOffset, scan.paging, scan.error]);
 
     final selecting = selected.value.isNotEmpty;
     final chosen = media.where((file) => selected.value.contains(file.path));
     void closeSelection() => selected.value = {};
     final page = PageFrame(
-      title: selecting ? '已选择 ${chosen.length} 项' : '相册',
+      title: selecting
+          ? context.l10n.gallerySelectedCount(chosen.length)
+          : context.l10n.galleryTitle,
       leading: selecting
           ? GlassToolbarIconButton(
-              semanticLabel: '退出选择',
+              semanticLabel: context.l10n.galleryExitSelection,
               icon: const Icon(AppIcons.close),
               onPressed: closeSelection,
             )
           : null,
-      bottom: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (scan.result case final snapshot? when !selecting) ...[
-            ContentPanel(
-              padding: EdgeInsets.zero,
-              child: AppListRow(
-                title: Text(
-                  snapshot.total == media.length
-                      ? '共 ${media.length} 项'
-                      : '已显示 ${media.length} / ${snapshot.total} 项',
-                ),
-                value: '检查范围',
-                chevron: true,
-                onTap: () => showAppModalSheet<void>(
-                  context: context,
-                  builder: (_) =>
-                      GalleryScopeSheet(device: device, snapshot: snapshot),
-                ),
-              ),
+      bottom: GlassActionBar(
+        actions: [
+          if (selecting)
+            GlassActionBarButton(
+              label: context.l10n.galleryRetrieveOriginal,
+              icon: const Icon(AppIcons.download),
+              onPressed: chosen.isEmpty
+                  ? null
+                  : () => retrieveSelection(
+                      context,
+                      ref,
+                      device,
+                      chosen
+                          .map(
+                            (file) => (
+                              path: file.path,
+                              name: file.name,
+                              canOpen: file.canOpen,
+                            ),
+                          )
+                          .toList(),
+                    ),
+            )
+          else ...[
+            GlassActionBarButton(
+              label: context.l10n.galleryRefresh,
+              icon: const Icon(AppIcons.refresh),
+              onPressed: gallery.loading ? null : reload,
             ),
-            const SizedBox(height: DesignTokens.spacingMd),
+            GlassActionBarButton(
+              label: context.l10n.gallerySelect,
+              icon: const Icon(AppIcons.selectMode),
+              onPressed: media.isEmpty
+                  ? null
+                  : () => selected.value = {'__select__'},
+            ),
           ],
-          GlassActionBar(
-            actions: [
-              if (selecting)
-                GlassActionBarButton(
-                  label: '取回原件',
-                  icon: const Icon(AppIcons.download),
-                  onPressed: chosen.isEmpty
-                      ? null
-                      : () => retrieveSelection(
-                          context,
-                          ref,
-                          device,
-                          chosen
-                              .map(
-                                (file) => (
-                                  path: file.path,
-                                  name: file.name,
-                                  canOpen: file.canOpen,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                )
-              else ...[
-                GlassActionBarButton(
-                  label: '刷新',
-                  icon: const Icon(AppIcons.refresh),
-                  onPressed: scan.scanning ? null : reload,
-                ),
-                GlassActionBarButton(
-                  label: '选择',
-                  icon: const Icon(AppIcons.selectMode),
-                  onPressed: media.isEmpty
-                      ? null
-                      : () => selected.value = {'__select__'},
-                ),
-              ],
-            ],
-          ),
         ],
       ),
       child: RefreshIndicator(
@@ -195,11 +163,7 @@ class GalleryPage extends HookConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             const PageChromeSliver(),
-            if (reading ||
-                scan.showingPrevious ||
-                scan.hasUpdate ||
-                status != .completed ||
-                scan.error != null)
+            if (gallery.error case final error? when media.isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -209,21 +173,17 @@ class GalleryPage extends HookConsumerWidget {
                     DesignTokens.spacingSm,
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      GalleryScanSummary(
-                        scan: scan,
-                        reading: reading,
-                        onCancel: actions.cancel,
-                        onRefresh: actions.refresh,
-                        onRestart: reload,
-                        onUpdate: selected.value.isNotEmpty
-                            ? null
-                            : () {
-                                actions.applyUpdate();
-                                lastScrollOffset.value = 0;
-                                if (scroll.hasClients) scroll.jumpTo(0);
-                              },
+                      StateNote(error, icon: LucideIcons.circleAlert),
+                      const SizedBox(height: DesignTokens.spacingMd),
+                      AppButton(
+                        icon: AppIcons.refresh,
+                        label: context.l10n.galleryRetry,
+                        role: AppButtonRole.secondaryOnPage,
+                        size: AppButtonSize.section,
+                        expand: true,
+                        onPressed: reload,
                       ),
                     ],
                   ),
@@ -231,11 +191,11 @@ class GalleryPage extends HookConsumerWidget {
               ),
             ContentArrival(
               sliver: true,
-              state: (reading && media.isEmpty && !scan.showingPrevious),
-              waiting: reading && media.isEmpty && !scan.showingPrevious,
+              state: firstLoad,
+              waiting: firstLoad,
               child: SliverMainAxisGroup(
                 slivers: [
-                  if (media.isEmpty && reading && !scan.showingPrevious)
+                  if (firstLoad)
                     SliverPadding(
                       padding: const EdgeInsets.only(
                         top: DesignTokens.spacingLg,
@@ -258,24 +218,27 @@ class GalleryPage extends HookConsumerWidget {
                         ),
                       ),
                     )
-                  else if (media.isEmpty && !reading)
+                  else if (media.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
-                      child: EmptyContent(
-                        icon: LucideIcons.images,
-                        title: scan.result == null
-                            ? '相册检查未完成'
-                            : '已检查范围内没有可显示的内容',
-                        message: status == .completed
-                            ? '此范围没有识别到照片或视频；应用私有内容请在手机原应用中查看。'
-                            : '未读目录仍可能包含照片或视频，可重新检查或在手机上继续。',
-                        action: AppButton(
-                          label: '在手机上继续处理',
-                          role: AppButtonRole.primary,
-                          onPressed: () =>
-                              openRemoteRoute(context, deviceId: device.id),
+                      child: switch (gallery.error) {
+                        final error? => EmptyContent(
+                          icon: LucideIcons.imageOff,
+                          scene: EmptyScene.alert,
+                          title: context.l10n.galleryReadFailed,
+                          message: error,
+                          action: AppButton(
+                            label: context.l10n.galleryRetry,
+                            role: AppButtonRole.primary,
+                            onPressed: reload,
+                          ),
                         ),
-                      ),
+                        null => EmptyContent(
+                          icon: LucideIcons.images,
+                          title: context.l10n.galleryEmptyTitle,
+                          message: context.l10n.galleryEmptyMessage,
+                        ),
+                      },
                     ),
                   SliverPadding(
                     padding: EdgeInsets.zero,
@@ -310,9 +273,24 @@ class GalleryPage extends HookConsumerWidget {
                 ],
               ),
             ),
-            if (scan.paging)
+            if (gallery.loading && media.isNotEmpty && !gallery.loaded)
               const SliverToBoxAdapter(
-                child: Center(child: ContentLoadingIndicator()),
+                child: Padding(
+                  padding: EdgeInsets.only(top: DesignTokens.spacingLg),
+                  child: Center(child: ContentLoadingIndicator()),
+                ),
+              )
+            else if (gallery.loaded && media.isNotEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: DesignTokens.spacingLg),
+                  child: Text(
+                    _mediaCount(media),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.of(context).footnote
+                        .copyWith(color: AppColors.of(context).textSecondary),
+                  ),
+                ),
               ),
             const SliverToBoxAdapter(
               child: SizedBox(height: DesignTokens.spacingLg),
@@ -344,3 +322,17 @@ class GalleryPage extends HookConsumerWidget {
 /// 相册缩略格（Ardot 相册缩略格 37:2162）：手机三列、间距 2；宽窗口按最大边长增加列数。
 const _maxThumbnailExtent = 160.0;
 const _thumbnailGap = DesignTokens.spacingXxs;
+
+String _mediaCount(List<FileCatalogEntry> media) {
+  final videos = media.where((file) => file.mime.startsWith('video/')).length;
+  final photos = media.length - videos;
+  if (photos > 0 && videos > 0) {
+    return l10n.galleryPhotosAndVideos(
+      l10n.galleryPhotoCount(photos),
+      l10n.galleryVideoCount(videos),
+    );
+  }
+  if (photos > 0) return l10n.galleryPhotoCount(photos);
+  if (videos > 0) return l10n.galleryVideoCount(videos);
+  return '';
+}

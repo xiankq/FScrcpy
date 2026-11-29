@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
@@ -32,16 +33,16 @@ class ConnectionModeSelector extends StatelessWidget {
   final AddDeviceMode selected;
   final ValueChanged<AddDeviceMode> onChanged;
 
-  static const _tabs = [
+  static List<(AddDeviceMode, String, IconData, Color)> get _tabs => [
     (
       AddDeviceMode.pairing,
-      '配对码',
+      l10n.setupModePairingCode,
       AppIcons.connectionPairing,
       DesignTokens.colorAccentGreen,
     ),
     (
       AddDeviceMode.qr,
-      '扫码',
+      l10n.setupModeQr,
       AppIcons.connectionScan,
       DesignTokens.colorAccentPurple,
     ),
@@ -53,7 +54,7 @@ class ConnectionModeSelector extends StatelessWidget {
     ),
     (
       AddDeviceMode.ip,
-      'IP 连接',
+      l10n.setupModeIp,
       AppIcons.connectionIp,
       DesignTokens.colorAccentBlue,
     ),

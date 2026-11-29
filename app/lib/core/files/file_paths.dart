@@ -3,6 +3,7 @@ import 'package:scrcpy_connect/core/files/file_failure.dart';
 import 'dart:convert';
 
 import 'package:path/path.dart' as p;
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 被控 Android 路径与单项名称的共同不变量。
 abstract final class FilePaths {
@@ -12,7 +13,7 @@ abstract final class FilePaths {
         name == '..' ||
         name.contains('/') ||
         name.contains('\u0000')) {
-      throw const FileFailure('invalid_name', '名称无效。');
+      throw FileFailure('invalid_name', l10n.coreFileOpsInvalidName);
     }
     return name;
   }
@@ -22,7 +23,7 @@ abstract final class FilePaths {
         path.contains('\u0000') ||
         utf8.encode(path).length > 4096 ||
         path.split('/').contains('..')) {
-      throw const FileFailure('invalid_path', '设备路径无效。');
+      throw FileFailure('invalid_path', l10n.coreFileOpsInvalidDevicePath);
     }
     return p.posix.normalize(path);
   }

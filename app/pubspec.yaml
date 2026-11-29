@@ -1,7 +1,7 @@
 name: scrcpy_connect
-description: 邻接：通过 Rust ADB 使用另一台 Android 手机。
+description: 安卓互联：通过 Rust ADB 使用另一台 Android 手机。
 publish_to: none
-version: 0.1.0+6
+version: 0.1.0+7
 resolution: workspace
 environment:
   sdk: ^3.14.0
@@ -16,6 +16,9 @@ dependencies:
   open_filex: ^5.0.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   liquid_glass_widgets: ^1.19.0
   hooks_riverpod: ^3.5.0
   flutter_hooks: ^0.21.4
@@ -54,6 +57,7 @@ dev_dependencies:
   freezed: ^4.0.3
   json_serializable: ^6.15.2
 flutter:
+  generate: true
   config:
     enable-swift-package-manager: false
   assets:

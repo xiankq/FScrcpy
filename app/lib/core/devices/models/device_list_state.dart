@@ -13,4 +13,8 @@ class DeviceListState with _$DeviceListState {
   final List<DeviceSnapshot> devices;
   final bool loading;
   final String? error;
+
+  /// 只关心一台设备的页面用它做 `select`：其他设备变化、列表刷新状态变化时不重建。
+  DeviceSnapshot? device(String id) =>
+      devices.where((device) => device.id == id).firstOrNull;
 }

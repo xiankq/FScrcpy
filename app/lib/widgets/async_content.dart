@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/content_arrival.dart';
 import 'package:scrcpy_connect/widgets/page_chrome.dart';
 import 'package:scrcpy_connect/widgets/page_loader.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 读取过程保留已有内容；首次加载、失败及重试由视图呈现。
 class AsyncContent<T extends Object> extends StatelessWidget {
@@ -16,8 +17,8 @@ class AsyncContent<T extends Object> extends StatelessWidget {
     required this.error,
     required this.onRefresh,
     required this.builder,
-    this.emptyTitle = '暂时没有内容',
-    this.failure = '请稍后重试。',
+    this.emptyTitle,
+    this.failure,
     this.alternative,
     this.loadingPlaceholder,
   });
@@ -27,7 +28,7 @@ class AsyncContent<T extends Object> extends StatelessWidget {
   final Object? error;
   final VoidCallback onRefresh;
   final Widget Function(BuildContext, T) builder;
-  final String emptyTitle, failure;
+  final String? emptyTitle, failure;
   final Widget? alternative;
   final Widget? loadingPlaceholder;
 
@@ -55,10 +56,13 @@ class AsyncContent<T extends Object> extends StatelessWidget {
           icon: LucideIcons.circleAlert,
 
           scene: EmptyScene.alert,
-          title: emptyTitle,
+          title: emptyTitle ?? context.l10n.commonEmptyTitle,
           message: error == null
               ? ''
-              : failureMessage(error, fallback: failure),
+              : failureMessage(
+                  error,
+                  fallback: failure ?? context.l10n.commonTryAgainLater,
+                ),
           action: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: DesignTokens.spacingSm,
@@ -69,7 +73,7 @@ class AsyncContent<T extends Object> extends StatelessWidget {
                   AppIcons.refresh,
                   size: DesignTokens.componentBarGlyphSize,
                 ),
-                label: const Text('重试'),
+                label: Text(context.l10n.commonRetry),
               ),
               ?alternative,
             ],

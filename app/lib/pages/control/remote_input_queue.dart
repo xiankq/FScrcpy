@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:scrcpy_connect/core/control/remote_control.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 typedef RemoteInputDispatch = Future<void> Function(
   ControlAction action,
@@ -72,7 +73,7 @@ final class RemoteInputQueue {
     final limit = action.isRelease || capacity < 16 ? capacity : capacity ~/ 2;
     if (_pending.length >= limit) {
       return Future<void>.error(
-        const RequestFailure('control_busy', '操作太快了。请稍等片刻再试。'),
+        RequestFailure('control_busy', l10n.controlInputBusy),
       );
     }
     final waiter = Completer<void>();

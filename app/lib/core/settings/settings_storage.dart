@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:scrcpy_connect/core/settings/models/settings_snapshot.dart';
 import 'package:scrcpy_connect/core/settings/preference_codec.dart';
 import 'package:scrcpy_connect/core/settings/preference_schema.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 const _format = 'scrcpy-connect-preferences';
 const _maxBytes = 8 * 1024 * 1024;
@@ -43,7 +44,10 @@ final class SettingsStorage {
       try {
         final document = await _readJson(legacy);
         if (document is! Map || document['version'] is! int) {
-          throw const PreferenceFailure('preferences_corrupt', '旧设备记录格式无效。');
+          throw PreferenceFailure(
+            'preferences_corrupt',
+            l10n.sysSettingsLegacyRecordsInvalid,
+          );
         }
         values = schema.migrateLegacy(
           document.containsKey('settings')
@@ -64,9 +68,9 @@ final class SettingsStorage {
   Future<SettingsSnapshot> reload() => _exclusive(() async {
     final saved = await _read();
     if (saved == null) {
-      throw const PreferenceFailure(
+      throw PreferenceFailure(
         'preferences_missing',
-        '设置文件已消失，请重新检查本机存储。',
+        l10n.sysSettingsFileMissing,
       );
     }
     return _current = saved;
@@ -85,7 +89,10 @@ final class SettingsStorage {
     _checkRevision(expectedRevision);
     final defaults = schema.defaults;
     if (keys != null && keys.any((key) => !defaults.containsKey(key))) {
-      throw const PreferenceFailure('invalid_argument', '重置包含未知设置。');
+      throw PreferenceFailure(
+        'invalid_argument',
+        l10n.sysSettingsResetUnknownKey,
+      );
     }
     return _commit(
       (current) => keys == null
@@ -97,7 +104,10 @@ final class SettingsStorage {
 
   void _checkRevision(int? revision) {
     if (revision != null && revision < 1) {
-      throw const PreferenceFailure('invalid_argument', '设置版本无效。');
+      throw PreferenceFailure(
+        'invalid_argument',
+        l10n.sysSettingsVersionInvalid,
+      );
     }
   }
 
@@ -107,18 +117,19 @@ final class SettingsStorage {
   }) => _exclusive(() async {
     final saved = await _read();
     if (saved == null) {
-      throw const PreferenceFailure(
+      throw PreferenceFailure(
         'preferences_missing',
-        '设置文件已消失，请重新检查本机存储。',
+        l10n.sysSettingsFileMissing,
       );
     }
     final expected = expectedRevision ?? _current.revision;
     if (saved.revision != expected) {
       _current = saved;
-      throw PreferenceFailure('preferences_conflict', '设置已被其他操作更新，请重新检查。', {
-        'expectedRevision': expected,
-        'actualRevision': saved.revision,
-      });
+      throw PreferenceFailure(
+        'preferences_conflict',
+        l10n.sysSettingsConflict,
+        {'expectedRevision': expected, 'actualRevision': saved.revision},
+      );
     }
     final next = SettingsSnapshot(
       saved.revision + 1,
@@ -140,7 +151,10 @@ final class SettingsStorage {
         document['version'] != 1 ||
         document['revision'] is! int ||
         (document['revision'] as int) < 1) {
-      throw const PreferenceFailure('preferences_corrupt', '设置记录格式或版本无效。');
+      throw PreferenceFailure(
+        'preferences_corrupt',
+        l10n.sysSettingsRecordInvalid,
+      );
     }
     return SettingsSnapshot(
       document['revision'] as int,
@@ -160,7 +174,10 @@ final class SettingsStorage {
       }),
     );
     if (bytes.length > _maxBytes) {
-      throw const PreferenceFailure('preferences_too_large', '设置记录过大。');
+      throw PreferenceFailure(
+        'preferences_too_large',
+        l10n.sysSettingsRecordTooLarge,
+      );
     }
     final temporary = File.fromUri(
       directory.uri.resolve(
@@ -191,7 +208,7 @@ final class SettingsStorage {
         }
         throw PreferenceFailure(
           'preferences_write_unknown',
-          '设置提交结果未知，请重新读取后核对。',
+          l10n.sysSettingsWriteUnknown,
           {'revision': snapshot.revision, 'cause': error.osError?.errorCode},
         );
       }
@@ -230,15 +247,24 @@ final class SettingsStorage {
 
 Future<Object?> _readJson(File file) async {
   if (await file.length() > _maxBytes) {
-    throw const PreferenceFailure('preferences_too_large', '本机设置记录过大。');
+    throw PreferenceFailure(
+      'preferences_too_large',
+      l10n.sysSettingsLocalRecordTooLarge,
+    );
   }
   try {
     final bytes = await file.readAsBytes();
     if (bytes.length > _maxBytes) {
-      throw const PreferenceFailure('preferences_too_large', '本机设置记录过大。');
+      throw PreferenceFailure(
+        'preferences_too_large',
+        l10n.sysSettingsLocalRecordTooLarge,
+      );
     }
     return jsonDecode(utf8.decode(bytes));
   } on FormatException {
-    throw const PreferenceFailure('preferences_corrupt', '本机设置记录损坏，原文件已保留。');
+    throw PreferenceFailure(
+      'preferences_corrupt',
+      l10n.sysSettingsLocalRecordCorrupt,
+    );
   }
 }

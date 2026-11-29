@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/media/remote_audio.dart';
 import 'package:scrcpy_connect/core/media/models/device_audio_changed.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 产品设备音源所有者；页面租约、质量交接资格和本机播放器分别由调用方持有。
 /// 每台设备只有一份 output PCM，媒体内容直接经原生源 ABI 交给播放器。
@@ -42,7 +43,7 @@ final class DeviceAudioService {
 
   _DeviceAudioSource _select(DeviceAudioTarget target, {bool exact = false}) {
     if (target.deviceId.isEmpty) {
-      throw const RequestFailure('invalid_argument', '缺少有效的设备标识。');
+      throw RequestFailure('invalid_argument', l10n.coreAudioDeviceIdMissing);
     }
     _checkOpen();
     final entry = _current[target.deviceId];
@@ -69,7 +70,10 @@ final class DeviceAudioService {
     final entry = _select(target);
     final value = volume ?? entry.state.volume;
     if (!value.isFinite || value < 0 || value > 1) {
-      throw const RequestFailure('invalid_argument', '音量或静音状态无效。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.coreAudioVolumeOrMuteInvalid,
+      );
     }
     return AudioVolumeChange(
       target: DeviceAudioTarget(deviceId: entry.deviceId, sourceId: entry.id),
@@ -84,7 +88,7 @@ final class DeviceAudioService {
       exact: true,
     );
     if (entry.source == null) {
-      throw const RequestFailure('audio_not_ready', '设备音频捕获尚未就绪。');
+      throw RequestFailure('audio_not_ready', l10n.coreAudioCaptureNotReady);
     }
     entry.state = _applyReady(entry.state, receipt);
     _updated(entry);
@@ -108,10 +112,16 @@ final class DeviceAudioService {
       exact: true,
     );
     if (!receipt.applied) {
-      throw const RequestFailure('audio_not_applied', '播放器尚未确认实际声音状态。');
+      throw RequestFailure(
+        'audio_not_applied',
+        l10n.coreAudioPlayerStateNotConfirmed,
+      );
     }
     if (!receipt.volume.isFinite || receipt.volume < 0 || receipt.volume > 1) {
-      throw const RequestFailure('invalid_argument', '音量或静音状态无效。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.coreAudioVolumeOrMuteInvalid,
+      );
     }
     entry.state = entry.state.copyWith(
       volume: receipt.volume,
@@ -127,14 +137,20 @@ final class DeviceAudioService {
     final connection = requireConnection(deviceId);
     final level = apiLevel?.call(deviceId);
     if (level != null && level < 30) {
-      throw const RequestFailure('unsupported', '设备声音采集需要 Android 11 或更新版本。');
+      throw RequestFailure('unsupported', l10n.coreAudioRequiresAndroid11);
     }
     if (_current[deviceId] case final existing?) {
       if (!_sameConnection(existing.connection, connection)) {
-        throw const RequestFailure('source_changed', '设备连接已替换，请先排空旧音源。');
+        throw RequestFailure(
+          'source_changed',
+          l10n.coreAudioConnectionReplaced,
+        );
       }
       if (!existing.state.nativeAttached) {
-        throw const RequestFailure('audio_source_starting', '这台设备的音源正在连接。');
+        throw RequestFailure(
+          'audio_source_starting',
+          l10n.coreAudioSourceConnecting,
+        );
       }
       return Future.value(_snapshot(existing).copyWith(existing: true));
     }
@@ -197,7 +213,11 @@ final class DeviceAudioService {
         },
         onDone: () {
           if (!entry.retired) {
-            _retire(entry, error: true, reason: '声音捕获事件连接已结束。');
+            _retire(
+              entry,
+              error: true,
+              reason: l10n.coreAudioCaptureEventsEnded,
+            );
             _backgroundDrain(entry);
           }
         },
@@ -206,7 +226,7 @@ final class DeviceAudioService {
       _checkCurrent(entry);
       final source = info.audioSource;
       if (!info.audioEnabled || !info.mediaReady || source == null) {
-        throw const RequestFailure('audio_not_ready', '音频捕获尚未返回实际 PCM 来源。');
+        throw RequestFailure('audio_not_ready', l10n.coreAudioCaptureNoPcm);
       }
       _validateSource(source);
       entry.source = source;
@@ -236,7 +256,7 @@ final class DeviceAudioService {
       }
       Error.throwWithStackTrace(
         revoked
-            ? const RequestFailure('cancelled', '此设备音源已结束。')
+            ? RequestFailure('cancelled', l10n.coreAudioDeviceSourceEnded)
             : _applicationError(error),
         stack,
       );
@@ -279,7 +299,7 @@ final class DeviceAudioService {
     int generation = 1,
   }) async {
     if (generation <= 0) {
-      throw const RequestFailure('invalid_argument', '声音输出代次无效。');
+      throw RequestFailure('invalid_argument', l10n.coreAudioGenerationInvalid);
     }
     final entry = _current.values
         .where((entry) => entry.source?.sourceId == nativeSourceId)
@@ -421,14 +441,14 @@ final class DeviceAudioService {
 
   void _checkOpen() {
     if (_closed) {
-      throw const RequestFailure('disposed', '音源所有者已关闭。');
+      throw RequestFailure('disposed', l10n.coreAudioSourceOwnerClosed);
     }
   }
 
   void _checkCurrent(_DeviceAudioSource entry) {
     _checkOpen();
     if (entry.retired || !identical(_current[entry.deviceId], entry)) {
-      throw const RequestFailure('cancelled', '此设备音源已结束。');
+      throw RequestFailure('cancelled', l10n.coreAudioDeviceSourceEnded);
     }
     if (!hasAudioOwner(entry.deviceId)) throw _sessionRequired();
     if (!_sameConnection(requireConnection(entry.deviceId), entry.connection)) {
@@ -451,7 +471,7 @@ final class DeviceAudioService {
 
   static void _requireAttached(_DeviceAudioSource entry) {
     if (!entry.state.nativeAttached) {
-      throw const RequestFailure('audio_not_ready', '音频播放器尚未就绪。');
+      throw RequestFailure('audio_not_ready', l10n.coreAudioPlayerNotReady);
     }
   }
 
@@ -461,7 +481,10 @@ final class DeviceAudioService {
         source.generation <= 0 ||
         source.attachAddress <= 0 ||
         source.detachAddress <= 0) {
-      throw const RequestFailure('invalid_endpoint', '原生音频来源格式或地址无效。');
+      throw RequestFailure(
+        'invalid_endpoint',
+        l10n.coreAudioNativeSourceInvalid,
+      );
     }
   }
 }
@@ -496,7 +519,10 @@ DeviceAudioSnapshot _applyReady(
       receipt.revision < 0 ||
       receipt.bytesWritten <= 0 ||
       receipt.playState == AudioPlayState.starting) {
-    throw const RequestFailure('audio_not_ready', '原生音频输出尚未确认实际播放数据。');
+    throw RequestFailure(
+      'audio_not_ready',
+      l10n.coreAudioNativeOutputNotConfirmed,
+    );
   }
   if (state.nativeAttached) return _applyPresentation(state, receipt);
   return _copyPauseReasons(
@@ -521,7 +547,10 @@ DeviceAudioSnapshot _applyPresentation(
   if (receipt.revision < 0 ||
       !receipt.applied ||
       receipt.playState == AudioPlayState.starting) {
-    throw const RequestFailure('audio_not_applied', '播放器尚未确认实际声音状态。');
+    throw RequestFailure(
+      'audio_not_applied',
+      l10n.coreAudioPlayerStateNotConfirmed,
+    );
   }
   if (receipt.revision < (state.nativeRevision ?? 0)) return state;
   return _copyPauseReasons(
@@ -553,8 +582,8 @@ Object _applicationError(Object error) => error is ScrcpyException
     ? RequestFailure(error.code, error.message)
     : error;
 RequestFailure _sessionRequired() =>
-    const RequestFailure('session_required', '请先打开这台设备的远控画面或应用窗口。');
+    RequestFailure('session_required', l10n.coreAudioSessionRequired);
 RequestFailure _sourceRequired() =>
-    const RequestFailure('audio_source_required', '请先连接这台设备的音源。');
+    RequestFailure('audio_source_required', l10n.coreAudioSourceRequired);
 RequestFailure _sourceChanged() =>
-    const RequestFailure('source_changed', '设备音源已重新连接。');
+    RequestFailure('source_changed', l10n.coreAudioSourceReconnected);

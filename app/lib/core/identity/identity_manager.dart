@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/core/devices/models/device_record.dart'
 import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
 import 'package:scrcpy_connect/core/identity/adb_identity_service.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/identity/models/authorization_identity.dart';
 
@@ -32,7 +33,7 @@ final class IdentityManager implements IdentityManagement {
 
   void _requireActive() {
     if (isDisposed()) {
-      throw const RequestFailure('disposed', '授权身份所有者已关闭。');
+      throw RequestFailure('disposed', l10n.sysIdentityOwnerClosed);
     }
   }
 
@@ -46,7 +47,10 @@ final class IdentityManager implements IdentityManagement {
   Future<AuthorizationIdentity> importGlobal(String privateKeyPem) async {
     _requireActive();
     if (privateKeyPem.isEmpty || privateKeyPem.contains('\u0000')) {
-      throw const RequestFailure('invalid_argument', '私钥文本无效。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.sysIdentityKeyTextInvalidShort,
+      );
     }
     return _change(() => keys.importKey(privateKeyPem));
   }

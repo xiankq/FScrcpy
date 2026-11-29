@@ -66,7 +66,7 @@ final class MetadataOperationNotifierProvider
 }
 
 String _$metadataOperationNotifierHash() =>
-    r'befa3f93188dc5b80622bfd42b0131be1b8ddfb7';
+    r'786aa4e5157d7e1cc3e57626239a52aba61fe6eb';
 
 /// 同页串行迁移记录；选择器和预览由页面呈现，离页不撤销已提交的导入。
 

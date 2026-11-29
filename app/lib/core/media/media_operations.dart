@@ -12,6 +12,7 @@ import 'package:scrcpy_connect/core/media/remote_audio.dart';
 import 'package:scrcpy_connect/core/media/video_screenshots.dart';
 import 'package:scrcpy_connect/core/media/video_sessions.dart';
 import 'package:scrcpy_connect/core/media/video_player.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 媒体能力入口；输出、捕获与租约继续归 MediaPlayback 和 MediaCapture。
 final class MediaOperations
@@ -91,14 +92,19 @@ final class MediaOperations
     bool verified = false,
     String? sessionId,
   }) async {
-    if (isDisposed()) throw const RequestFailure('disposed', '连接界面已关闭。');
+    if (isDisposed()) {
+      throw RequestFailure('disposed', l10n.coreMediaConnectionViewClosed);
+    }
     for (final id in [?deviceId, ?sessionId]) {
       if (id.isEmpty || id.contains('\u0000')) {
-        throw const RequestFailure('invalid_argument', '画面身份无效。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.coreMediaScreenIdentityInvalid,
+        );
       }
     }
     if (verified && isStateUnverified()) {
-      throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+      throw RequestFailure('state_unverified', l10n.coreMediaStateVerifying);
     }
     final watch = Stopwatch()..start();
     final details = {'deviceId': ?deviceId, 'sessionId': ?sessionId};
@@ -183,13 +189,18 @@ final class MediaOperations
     String? sourceId,
     bool verified = false,
   }) async {
-    if (isDisposed()) throw const RequestFailure('disposed', '连接界面已关闭。');
+    if (isDisposed()) {
+      throw RequestFailure('disposed', l10n.coreMediaConnectionViewClosed);
+    }
     if (deviceId != null && (deviceId.isEmpty || deviceId.contains('\u0000')) ||
         sourceId != null && (sourceId.isEmpty || sourceId.contains('\u0000'))) {
-      throw const RequestFailure('invalid_argument', '声音来源身份无效。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.coreMediaAudioSourceIdentityInvalid,
+      );
     }
     if (verified && isStateUnverified()) {
-      throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+      throw RequestFailure('state_unverified', l10n.coreMediaStateVerifying);
     }
     final watch = Stopwatch()..start();
     final details = {'deviceId': ?deviceId, 'sourceId': ?sourceId};

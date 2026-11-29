@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -28,9 +29,11 @@ class DeviceManagementPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final devices = ref.watch(deviceListProvider).devices;
     final current =
-        devices.where((item) => item.id == device.id).firstOrNull ?? device;
+        ref.watch(
+          deviceListProvider.select((state) => state.device(device.id)),
+        ) ??
+        device;
     final id = current.id;
     final online = current.status == DeviceConnectionStatus.connected;
     final canStop = hasDeviceConnectionIntent(current);
@@ -47,9 +50,9 @@ class DeviceManagementPage extends ConsumerWidget {
         if (next &&
             !await confirm(
               context,
-              '开启自动剪贴板同步？',
-              '操作手机画面时，两端会同步新复制的文字，包括验证码和密码。',
-              action: '开启同步',
+              context.l10n.devicesClipboardSyncConfirmTitle,
+              context.l10n.devicesClipboardSyncConfirmMessage,
+              action: context.l10n.devicesClipboardSyncConfirmAction,
             )) {
           return;
         }
@@ -62,14 +65,20 @@ class DeviceManagementPage extends ConsumerWidget {
             .updateDevice(id, DevicePreferences(clipboardSync: next));
       } catch (error) {
         if (context.mounted) {
-          feedback(context, failureMessage(error, fallback: '无法更改剪贴板同步。请重试。'));
+          feedback(
+            context,
+            failureMessage(
+              error,
+              fallback: context.l10n.devicesClipboardSyncFailed,
+            ),
+          );
         }
       }
     }
 
     // 设备管理（Ardot H12 2:553）：设备信息与诊断、画面与剪贴板、危险动作三组，组间 24。
     return PageFrame(
-      title: '设备管理',
+      title: context.l10n.devicesManagement,
       child: GroupedListView(
         padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
         children: [
@@ -78,15 +87,15 @@ class DeviceManagementPage extends ConsumerWidget {
               ActionRow(
                 icon: LucideIcons.pencil,
                 color: FunctionTone.device,
-                title: '设备名称',
+                title: context.l10n.devicesName,
                 value: deviceName(current),
                 onTap: () async {
                   final management = ref.read(deviceManagementProvider);
                   final name = await askText(
                     context,
-                    title: '设备名称',
+                    title: context.l10n.devicesName,
                     initial: deviceName(current),
-                    label: '仅更改本机列表名称',
+                    label: context.l10n.devicesRenameHint,
                   );
                   if (name == null ||
                       !context.mounted ||
@@ -102,7 +111,10 @@ class DeviceManagementPage extends ConsumerWidget {
                     if (context.mounted) {
                       feedback(
                         context,
-                        failureMessage(error, fallback: '无法保存设备名称。请重试。'),
+                        failureMessage(
+                          error,
+                          fallback: context.l10n.devicesRenameFailed,
+                        ),
                       );
                     }
                   }
@@ -118,7 +130,7 @@ class DeviceManagementPage extends ConsumerWidget {
               ActionRow(
                 icon: LucideIcons.link,
                 color: FunctionTone.connection,
-                title: '连接配置',
+                title: context.l10n.devicesConnectionSettings,
                 value: current.transport == null
                     ? null
                     : deviceTransportLabel(current),
@@ -127,7 +139,7 @@ class DeviceManagementPage extends ConsumerWidget {
               ),
               ActionRow(
                 icon: LucideIcons.gauge,
-                title: '连接诊断',
+                title: context.l10n.devicesConnectionDiagnostics,
                 onTap: () => DiagnosticsRoute(deviceId: id).push<void>(context),
               ),
             ],
@@ -138,12 +150,12 @@ class DeviceManagementPage extends ConsumerWidget {
               ActionRow(
                 icon: LucideIcons.monitor,
                 color: FunctionTone.media,
-                title: '画面与控制',
+                title: context.l10n.devicesDisplayAndControl,
                 onTap: () => QualityRoute(deviceId: id).push<void>(context),
               ),
               ConnectSwitchRow(
-                title: const Text('自动同步剪贴板'),
-                subtitle: const Text('连接时同步两端复制的文字'),
+                title: Text(context.l10n.devicesClipboardSync),
+                subtitle: Text(context.l10n.devicesClipboardSyncSubtitle),
                 icon: LucideIcons.clipboard,
                 iconColor: FunctionTone.transfer,
                 value: preferences.clipboardSync ?? false,
@@ -157,7 +169,9 @@ class DeviceManagementPage extends ConsumerWidget {
             role: AppButtonRole.destructiveOnPage,
             expand: true,
             icon: LucideIcons.unplug,
-            label: online ? '断开设备连接' : '停止连接',
+            label: online
+                ? context.l10n.devicesDisconnectDevice
+                : context.l10n.devicesStopConnectionAction,
             onPressed: !canStop
                 ? null
                 : () => stopDeviceConnection(context, ref, current),
@@ -167,7 +181,7 @@ class DeviceManagementPage extends ConsumerWidget {
             role: AppButtonRole.destructiveOnPage,
             expand: true,
             icon: AppIcons.delete,
-            label: '移除设备',
+            label: context.l10n.devicesRemoveAction,
             onPressed: () async {
               if (await removeSavedDevice(context, ref, current) &&
                   context.mounted) {

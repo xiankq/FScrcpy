@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/core/notifications/local_notification_sink.dart';
 import 'package:scrcpy_connect/core/notifications/system_notification_sink_provider.dart';
 import 'package:scrcpy_connect/widgets/app_session_scope.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class AppStartup extends StatefulWidget {
   const AppStartup({
@@ -71,7 +72,7 @@ class _AppStartupState extends State<AppStartup> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _failure = failureMessage(error, fallback: '暂时无法读取应用数据。请重试。');
+        _failure = failureMessage(error, fallback: l10n.sysAppDataReadFailed);
       });
     } finally {
       _loading = false;

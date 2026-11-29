@@ -34,7 +34,7 @@ class ConnectionService : Service() {
                     (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
                         .getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull()
                 } catch (error: SecurityException) {
-                    Log.w("Interconnect", "background.read_exit: ${error.javaClass.simpleName}")
+                    Log.w("Fscrcpy", "background.read_exit: ${error.javaClass.simpleName}")
                     null
                 }
                 if (exit != null && exit.timestamp > preferences.getLong("exit-seen", 0)) {
@@ -79,9 +79,9 @@ class ConnectionService : Service() {
                 try {
                     context.startService(Intent(context, ConnectionService::class.java))
                 } catch (error: IllegalStateException) {
-                    Log.w("Interconnect", "background.refresh_notification: ${error.javaClass.simpleName}")
+                    Log.w("Fscrcpy", "background.refresh_notification: ${error.javaClass.simpleName}")
                 } catch (error: SecurityException) {
-                    Log.w("Interconnect", "background.refresh_notification: ${error.javaClass.simpleName}")
+                    Log.w("Fscrcpy", "background.refresh_notification: ${error.javaClass.simpleName}")
                 }
             }
         }
@@ -90,9 +90,9 @@ class ConnectionService : Service() {
             try {
                 keepConnections(context, true, automatic = true)
             } catch (error: IllegalStateException) {
-                Log.w("Interconnect", "background.resume: ${error.javaClass.simpleName}")
+                Log.w("Fscrcpy", "background.resume: ${error.javaClass.simpleName}")
             } catch (error: SecurityException) {
-                Log.w("Interconnect", "background.resume: ${error.javaClass.simpleName}")
+                Log.w("Fscrcpy", "background.resume: ${error.javaClass.simpleName}")
             }
         }
 
@@ -104,22 +104,22 @@ class ConnectionService : Service() {
                 context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
             val batteryRestricted = SystemSettingsPages.batteryRestricted(context)
             val title = when {
-                owner.running -> "设备活动正在保持"
-                owner.stoppedReason != null -> "设备活动后台已停止"
-                owner.failure != null -> "后台保持受系统限制"
-                owner.requested -> "正在启动设备活动后台"
-                else -> "后台保持尚未启动"
+                owner.running -> context.getString(R.string.keepalive_title_running)
+                owner.stoppedReason != null -> context.getString(R.string.keepalive_title_stopped)
+                owner.failure != null -> context.getString(R.string.keepalive_title_restricted)
+                owner.requested -> context.getString(R.string.keepalive_title_starting)
+                else -> context.getString(R.string.keepalive_title_idle)
             }
             // 操作入口由「后台运行」页按下方字段提供，这里只说明发生了什么。
             val reason = when {
-                owner.stoppedReason == BackgroundKeepAliveState.USER -> "你在系统通知里停止了设备活动。"
-                owner.stoppedReason == BackgroundKeepAliveState.SYSTEM && batteryRestricted -> "系统结束了后台连接，回到邻接时会重新开启。邻接的电池使用受限制，系统可能再次结束它。"
-                owner.stoppedReason == BackgroundKeepAliveState.SYSTEM -> "系统结束了后台连接，回到邻接时会重新开启。"
-                owner.failure != null -> "系统暂时不允许应用在后台保持连接。"
-                owner.running && batteryRestricted -> "后台连接已开启，但电池使用受限制，系统可能在后台结束它。"
-                owner.running -> "应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。"
-                owner.requested -> "正在等待系统允许应用在后台保持连接。"
-                else -> "后台保持已关闭。离开应用后，连接可能中断。"
+                owner.stoppedReason == BackgroundKeepAliveState.USER -> context.getString(R.string.keepalive_reason_user)
+                owner.stoppedReason == BackgroundKeepAliveState.SYSTEM && batteryRestricted -> context.getString(R.string.keepalive_reason_system_battery)
+                owner.stoppedReason == BackgroundKeepAliveState.SYSTEM -> context.getString(R.string.keepalive_reason_system)
+                owner.failure != null -> context.getString(R.string.keepalive_reason_failure)
+                owner.running && batteryRestricted -> context.getString(R.string.keepalive_reason_running_battery)
+                owner.running -> context.getString(R.string.keepalive_reason_running)
+                owner.requested -> context.getString(R.string.keepalive_reason_requested)
+                else -> context.getString(R.string.keepalive_reason_off)
             }
             val status = mutableMapOf<String, Any>("supported" to true, "running" to owner.running,
                 "connectionRequested" to owner.requested, "audioRequested" to audioRequested,
@@ -140,7 +140,7 @@ class ConnectionService : Service() {
     override fun onCreate() {
         super.onCreate()
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("connections", "设备连接与活动", NotificationManager.IMPORTANCE_LOW))
+        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("connections", getString(R.string.channel_connections), NotificationManager.IMPORTANCE_LOW))
     }
 
     private fun updateForeground() {
@@ -150,8 +150,8 @@ class ConnectionService : Service() {
         val stop = PendingIntent.getService(this, 1, Intent(this, ConnectionService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "connections") else @Suppress("DEPRECATION") Notification.Builder(this)
         val notification = builder.setSmallIcon(R.drawable.ic_connection)
-            .setContentTitle("邻接正在保持设备活动").setContentText("保持设备连接、发现与进行中的活动。")
-            .setContentIntent(open).setOngoing(true).addAction(Notification.Action.Builder(null, "停止设备活动", stop).build()).build()
+            .setContentTitle(getString(R.string.notification_keepalive_title)).setContentText(getString(R.string.notification_keepalive_text))
+            .setContentIntent(open).setOngoing(true).addAction(Notification.Action.Builder(null, getString(R.string.notification_keepalive_stop), stop).build()).build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(2101, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         else startForeground(2101, notification)
         state(this).started()

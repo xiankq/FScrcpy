@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/core/control/models/video_session.dart';
 import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
 import 'package:scrcpy_connect/core/media/models/video_output.dart';
 import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 typedef RemoteBinding = (String, int);
 
@@ -211,7 +212,7 @@ class RemotePresentation {
     _launch = _Launch.normal;
     _verification = _Verification.pending;
     _connecting = false;
-    _error = '暂时无法确认手机画面是否还在。请检查连接。';
+    _error = l10n.controlScreenPresenceUnconfirmed;
   }
 
   void bindStart(
@@ -245,7 +246,7 @@ class RemotePresentation {
       if (submittedAppStart) _launch = _Launch.unknown;
       _error = failureCodeMessage(
         result.session.failureCode,
-        fallback: '无法打开手机画面。请检查手机连接后重试。',
+        fallback: l10n.controlPhoneScreenOpenFailed,
       );
     }
   }
@@ -284,7 +285,7 @@ class RemotePresentation {
     _connecting = false;
     _controlAvailable = false;
     _errorCode = 'app_launch_unknown';
-    _error = '暂时无法确认应用是否已打开。请先查看手机屏幕。';
+    _error = l10n.controlAppOpenUnconfirmed;
   }
 
   RemoteBinding permitDetachedCleanup() {
@@ -312,7 +313,7 @@ class RemotePresentation {
     _connecting = false;
     if (resetInitialAction) _initialActionApplied = false;
     _errorCode = null;
-    _error = '本次打开记录已关闭，手机上的应用任务已保留。可明确选择重新打开。';
+    _error = l10n.controlLaunchRecordClosed;
   }
 
   int beginReconciliation({VideoSessionView? initialSession, String? reason}) {
@@ -327,7 +328,7 @@ class RemotePresentation {
     _connecting = false;
     _paused = true;
     if (_visibility == _Visibility.resuming) _visibility = _Visibility.visible;
-    _error = reason ?? '正在重新核对活动状态，完成前暂停操作。';
+    _error = reason ?? l10n.controlRecheckingActivity;
     _errorCode = null;
     return _stateEpoch;
   }
@@ -377,7 +378,7 @@ class RemotePresentation {
     if (recovered == null || !recovered.live) {
       if (_session case final previous?) _session = _withoutOutput(previous);
       _verification = _Verification.ended;
-      _error = '无法恢复原来的画面。请先查看「当前活动」。';
+      _error = l10n.controlRestoreFailed;
     } else {
       final existing = recovered.toView();
       if (existing.session.status == .failed &&
@@ -434,7 +435,7 @@ class RemotePresentation {
     _connecting = false;
     _error = failureCodeMessage(
       data.session.failureCode,
-      fallback: '无法更改画面设置。请在「画面与控制」中重试。',
+      fallback: l10n.controlDisplaySettingsFailed,
     );
     _errorCode = 'quality_rebuild_failed';
   }

@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/file_browser.dart';
 import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 两列入口之间的间距（Ardot F1 2:1321 类型入口：行列间距 8）。
 const _entryGap = DesignTokens.spacingSm;
@@ -33,11 +34,23 @@ class FileTypeFilterGrid extends StatelessWidget {
         spacing: _entryGap,
         runSpacing: _entryGap,
         children: [
-          for (final (filter, label, kind) in const [
-            (FileTypeFilter.documents, '文档', FileKind.documents),
-            (FileTypeFilter.images, '图片', FileKind.images),
-            (FileTypeFilter.videos, '视频', FileKind.videos),
-            (FileTypeFilter.audio, '音频', FileKind.audio),
+          for (final (filter, label, kind) in [
+            (
+              FileTypeFilter.documents,
+              context.l10n.filesTypeDocuments,
+              FileKind.documents,
+            ),
+            (
+              FileTypeFilter.images,
+              context.l10n.filesTypeImages,
+              FileKind.images,
+            ),
+            (
+              FileTypeFilter.videos,
+              context.l10n.filesTypeVideos,
+              FileKind.videos,
+            ),
+            (FileTypeFilter.audio, context.l10n.filesTypeAudio, FileKind.audio),
           ])
             _FileTypeTile(
               width: itemWidth,

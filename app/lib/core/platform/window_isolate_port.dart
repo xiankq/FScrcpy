@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// One existing capability borrowed by another engine in the same isolate group.
 final class WindowIsolateOwner<T> {
@@ -29,9 +30,9 @@ final class WindowIsolatePort<T> {
       port.send(_WindowCallOf(operation, input, reply.sendPort));
       final result = await reply.first.timeout(
         const Duration(seconds: 45),
-        onTimeout: () => throw const RequestFailure(
+        onTimeout: () => throw RequestFailure(
           'window_unavailable',
-          '远控窗口已失去响应，请切回工作台重试。',
+          l10n.sysWindowUnresponsive,
         ),
       );
       return switch (result) {

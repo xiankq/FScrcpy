@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/core/content/models/cache_status.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/files/file_delivery.dart';
 import 'package:scrcpy_connect/core/files/system_documents.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -94,9 +95,9 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
           records[entry.key] = DeliveryJournalRecord.fromJson(record);
         }
       } on Object {
-        throw const RequestFailure(
+        throw RequestFailure(
           'delivery_storage_invalid',
-          '保存记录格式或内容无效，原文件保留。',
+          l10n.coreDeliveryRecordInvalid,
         );
       }
     }
@@ -141,10 +142,12 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
           CacheProtection(
             path: record.source.localPath,
             name: record.name,
-            sourceLabel: record.source.sourceId == 'local' ? '本机原件' : '取回的手机原件',
+            sourceLabel: record.source.sourceId == 'local'
+                ? l10n.coreDeliveryLocalOriginal
+                : l10n.coreDeliveryPhoneOriginal,
             reason: record.status == DocumentOutcomeStatus.pending
-                ? '系统保存仍在执行'
-                : '系统保存结果待核对，原件继续保留',
+                ? l10n.coreDeliverySystemSaveRunning
+                : l10n.coreDeliverySystemSaveUnchecked,
           ),
     ],
   );
@@ -193,10 +196,16 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
     final previous = _records[key];
     final operation = _checkedText(plan.operationId, 'operationId', 256);
     if (previous == null) {
-      throw const RequestFailure('delivery_not_found', '找不到本次保存记录。');
+      throw RequestFailure(
+        'delivery_not_found',
+        l10n.coreDeliveryRecordNotFound,
+      );
     }
     if (previous.operationId != operation) {
-      throw const RequestFailure('delivery_operation_mismatch', '保存回执不属于当前操作。');
+      throw RequestFailure(
+        'delivery_operation_mismatch',
+        l10n.coreDeliveryReceiptMismatch,
+      );
     }
     // v1 持久契约的有界回执适配，保守保留未知结果与原件保护。
     final result = _boundedOutcome(outcome);
@@ -204,7 +213,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
       if (previous.result == result) {
         return previous.view;
       }
-      throw const RequestFailure('delivery_result_conflict', '已有保存终态，请核对目标内容。');
+      throw RequestFailure(
+        'delivery_result_conflict',
+        l10n.coreDeliveryAlreadyFinished,
+      );
     }
     final record = previous.complete(result, _now());
     final records = {..._records, key: record};
@@ -225,28 +237,31 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
     );
     if (previous != null) {
       if (previous.status == DocumentOutcomeStatus.pending) {
-        throw const RequestFailure('delivery_busy', '此内容正在保存，请等待结果。');
+        throw RequestFailure('delivery_busy', l10n.coreDeliveryBusy);
       }
       if (previous.status == DocumentOutcomeStatus.saved &&
           plan.additionalCopyOfOperationId != previous.operationId) {
-        throw const RequestFailure('delivery_saved', '此内容已经保存。');
+        throw RequestFailure('delivery_saved', l10n.coreDeliveryAlreadySaved);
       }
       if ((previous.status == DocumentOutcomeStatus.resultUnknown ||
               previous.result?.partialDestinationPossible == true) &&
           plan.reviewedOperationId != previous.operationId) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'delivery_review_required',
-          '请先核对上次目标，再明确重新保存。',
+          l10n.coreDeliveryReviewRequired,
         );
       }
     }
     final operation = record.operationId;
     if (_operations.contains(operation)) {
-      throw const RequestFailure('delivery_operation_reused', '重新保存需要新的操作标识。');
+      throw RequestFailure(
+        'delivery_operation_reused',
+        l10n.coreDeliveryOperationReused,
+      );
     }
     if (previous == null && _records.length >= _maxRecords ||
         _operations.length >= _maxOperations) {
-      throw const RequestFailure('delivery_capacity', '保存记录已满，请保留当前缓存。');
+      throw RequestFailure('delivery_capacity', l10n.coreDeliveryCapacity);
     }
     final records = {..._records, key: record};
     final operations = {..._operations, operation};
@@ -276,7 +291,7 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
             .length *
         256;
     if (bytes.length + reserve > _maxBytes) {
-      throw const RequestFailure('delivery_capacity', '保存记录已满，请保留当前缓存。');
+      throw RequestFailure('delivery_capacity', l10n.coreDeliveryCapacity);
     }
     Directory? temporary;
     try {
@@ -310,9 +325,9 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
         bytes.add(chunk);
       }
       if (bytes.length > _maxBytes) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'delivery_storage_invalid',
-          '保存记录超出容量，原文件保留。',
+          l10n.coreDeliveryRecordOverCapacity,
         );
       }
       return bytes.takeBytes();
@@ -341,7 +356,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
   static String _text(_Json params, String field, int limit) {
     final value = params[field];
     if (!_validText(value, limit)) {
-      throw RequestFailure('invalid_argument', '缺少或无效的保存字段：$field');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.coreDeliveryFieldInvalid(field),
+      );
     }
     return value as String;
   }
@@ -351,7 +369,7 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
         path = _text(params, 'localPath', 4096),
         kind = _text(params, 'kind', 32);
     if (kind != 'file' && kind != 'directory') {
-      throw const RequestFailure('invalid_argument', '保存类型无效。');
+      throw RequestFailure('invalid_argument', l10n.coreDeliveryKindInvalid);
     }
     return jsonEncode([source, path, kind]);
   }
@@ -363,7 +381,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
   ]);
   static String _checkedText(String value, String field, int limit) {
     if (!_validText(value, limit)) {
-      throw RequestFailure('invalid_argument', '缺少或无效的保存字段：$field');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.coreDeliveryFieldInvalid(field),
+      );
     }
     return value;
   }
@@ -395,10 +416,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
       DocumentOutcomeStatus.cancelled,
       DocumentOutcomeStatus.resultUnknown,
     }.contains(input.status)) {
-      throw const RequestFailure('invalid_argument', '保存结果状态无效。');
+      throw RequestFailure('invalid_argument', l10n.coreDeliveryStatusInvalid);
     }
     if (input.name != null && !_validText(input.name, 1024, empty: true)) {
-      throw const RequestFailure('invalid_argument', '保存结果名称无效。');
+      throw RequestFailure('invalid_argument', l10n.coreDeliveryNameInvalid);
     }
     for (final count in [
       input.files,
@@ -407,7 +428,7 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
       input.skipped,
     ]) {
       if (count != null && count < 0) {
-        throw const RequestFailure('invalid_argument', '保存结果计数无效。');
+        throw RequestFailure('invalid_argument', l10n.coreDeliveryCountInvalid);
       }
     }
     return DocumentOutcome(
@@ -436,7 +457,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
 
   static String _boundedErrorText(String value, int limit) {
     if (!_validText(value, 0x7fffffffffffffff, empty: true)) {
-      throw const RequestFailure('invalid_argument', '保存错误字段无效。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.coreDeliveryErrorFieldInvalid,
+      );
     }
     final bytes = utf8.encode(value);
     var end = bytes.length > limit ? limit : bytes.length;
@@ -448,7 +472,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
 
   static _Json _cleanResult(Object? input) {
     if (input is! _Json) {
-      throw const RequestFailure('invalid_argument', '保存结果必须是对象。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.coreDeliveryResultNotObject,
+      );
     }
     final status = switch (input['status']) {
       'resultUnknown' || 'result_unknown' => 'result_unknown',
@@ -460,19 +487,25 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
             'cancelled',
           }.contains(status) =>
         status,
-      _ => throw const RequestFailure('invalid_argument', '保存结果状态无效。'),
+      _ => throw RequestFailure(
+        'invalid_argument',
+        l10n.coreDeliveryStatusInvalid,
+      ),
     };
     final result = <String, dynamic>{'status': status};
     if (input.containsKey('name')) {
       if (!_validText(input['name'], 1024, empty: true)) {
-        throw const RequestFailure('invalid_argument', '保存结果名称无效。');
+        throw RequestFailure('invalid_argument', l10n.coreDeliveryNameInvalid);
       }
       result['name'] = input['name'];
     }
     for (final field in ['files', 'directories', 'bytes', 'skipped']) {
       if (input.containsKey(field)) {
         if (!_unsigned(input[field])) {
-          throw const RequestFailure('invalid_argument', '保存结果计数无效。');
+          throw RequestFailure(
+            'invalid_argument',
+            l10n.coreDeliveryCountInvalid,
+          );
         }
         result[field] = input[field];
       }
@@ -480,7 +513,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
     for (final field in ['partialDestinationPossible', 'cacheRetained']) {
       if (input.containsKey(field)) {
         if (input[field] is! bool) {
-          throw const RequestFailure('invalid_argument', '保存结果标记无效。');
+          throw RequestFailure(
+            'invalid_argument',
+            l10n.coreDeliveryFlagInvalid,
+          );
         }
         result[field] = input[field];
       }
@@ -493,7 +529,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
     if (input.containsKey('errors')) {
       final errors = input['errors'];
       if (errors is! List) {
-        throw const RequestFailure('invalid_argument', '保存错误明细无效。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.coreDeliveryErrorsInvalid,
+        );
       }
       result['errors'] = [
         for (final error in errors.take(100)) _cleanError(error),
@@ -504,7 +543,7 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
 
   static _Json _cleanError(Object? error) {
     if (error is! _Json) {
-      throw const RequestFailure('invalid_argument', '保存错误明细必须是对象。');
+      throw RequestFailure('invalid_argument', l10n.coreDeliveryErrorNotObject);
     }
     final result = <String, dynamic>{};
     for (final (field, limit) in [
@@ -515,7 +554,10 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
       if (!error.containsKey(field)) continue;
       final value = error[field];
       if (!_validText(value, 0x7fffffffffffffff, empty: true)) {
-        throw const RequestFailure('invalid_argument', '保存错误字段无效。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.coreDeliveryErrorFieldInvalid,
+        );
       }
       final bytes = utf8.encode(value as String);
       var end = bytes.length > limit ? limit : bytes.length;

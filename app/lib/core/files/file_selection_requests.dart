@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/files/models/document_selection.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 文档任务等待用户输入的数据通道；选择器由持有该任务的视图打开。
 final class FileSelectionRequests {
@@ -14,7 +15,7 @@ final class FileSelectionRequests {
   ) async {
     final id = selection.operationId;
     if (_pending.containsKey(id)) {
-      throw const RequestFailure('documents_busy', '此任务仍在等待位置选择。');
+      throw RequestFailure('documents_busy', l10n.coreFileOpsAwaitingLocation);
     }
     final reply = Completer<DocumentSelectionResult>();
     _pending[id] = reply;

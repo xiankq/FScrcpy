@@ -30,7 +30,7 @@ class MainActivity : FlutterActivity() {
             try {
                 action()
             } catch (error: Exception) {
-                Log.w("Interconnect", "$stage: ${error.javaClass.simpleName}")
+                Log.w("Fscrcpy", "$stage: ${error.javaClass.simpleName}")
             }
         }
 
@@ -288,7 +288,7 @@ class MainActivity : FlutterActivity() {
         usbRequests.begin(lease, call.argument<String>("attemptId"), ::cancelPendingConnectionsAndMedia)
         if (selected != null || devices.size == 1) requestUsbPermission(selected ?: devices.first(), generation, lease)
         else {
-            usbChooser = AlertDialog.Builder(this).setTitle("选择被控手机")
+            usbChooser = AlertDialog.Builder(this).setTitle(R.string.usb_chooser_title)
                 .setItems(devices.map { it.productName ?: it.deviceName }.toTypedArray()) { _, index ->
                     if (!usbRequestCurrent(generation, lease)) return@setItems
                     usbChooser = null
@@ -338,7 +338,7 @@ class MainActivity : FlutterActivity() {
             // 回复可能已交付但确认丢失；交接后失败不能自行关闭 SDK 可能正在借用的原始 FD。
             val serial = try { device.serialNumber?.takeIf { it.isNotBlank() } } catch (_: SecurityException) { null }
             result.success(mapOf("fd" to descriptor, "usbLeaseId" to leaseId, "ownerLeaseId" to lease,
-                "usbDeviceId" to device.deviceName, "serial" to serial, "deviceName" to (device.productName ?: "Android 手机")))
+                "usbDeviceId" to device.deviceName, "serial" to serial, "deviceName" to (device.productName ?: getString(R.string.usb_default_device))))
         } catch (error: Exception) {
             if (!delivered) {
                 try {

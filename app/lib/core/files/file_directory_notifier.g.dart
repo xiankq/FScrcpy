@@ -64,7 +64,7 @@ final class FileDirectoryNotifierProvider
 }
 
 String _$fileDirectoryNotifierHash() =>
-    r'c8ba219f2d14eb677e35434111007c863a4f4261';
+    r'1d74cc2a99bf95a555fc2a97ac75b4147ba64b10';
 
 /// 同一目录共享读取；失效立即撤销操作资格，在途旧回执不能恢复资格。
 

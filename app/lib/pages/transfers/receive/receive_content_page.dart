@@ -32,6 +32,7 @@ import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/media_cache_blocker.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 准备原件时任务身份保持不变，缓存下载完成后才作为明确系统交付的来源。
 class ReceiveContentPage extends HookConsumerWidget {
@@ -47,7 +48,12 @@ class ReceiveContentPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final devices = ref.watch(deviceListProvider).devices;
+    // 传输记录只显示自己那台设备的名称。
+    final devices = [
+      ?ref.watch(
+        deviceListProvider.select((state) => state.device(task.deviceId)),
+      ),
+    ];
     final provider = transferDetailsProvider(task.id);
     final query = ref.watch(provider);
     final source = ref.watch(fileTransfersProvider);
@@ -74,17 +80,17 @@ class ReceiveContentPage extends HookConsumerWidget {
       return null;
     }, [owner]);
     final title = openAfterTransfer
-        ? '取回文件'
+        ? context.l10n.transfersRetrieveFile
         : share && supportsSystemFileShare
-        ? '分享原文件'
-        : '保存原文件';
+        ? context.l10n.transfersShareOriginal
+        : context.l10n.transfersSaveOriginal;
     final content = AsyncContent<FileTransferSnapshot>(
       loading: query.isLoading,
       data: query.value,
       error: query.error,
       onRefresh: refresh,
-      emptyTitle: '暂时无法读取原文件',
-      failure: '请检查传输记录，确认文件是否已取回。',
+      emptyTitle: context.l10n.transfersOriginalReadFailed,
+      failure: context.l10n.transfersCheckRecord,
       builder: (context, data) {
         final current = transferView(devices, data);
         return HookConsumer(
@@ -115,7 +121,7 @@ class ReceiveContentPage extends HookConsumerWidget {
                   shareResult.value = (
                     message: failureMessage(
                       error,
-                      fallback: '暂时无法确认分享是否完成。请先查看接收文件的应用。',
+                      fallback: l10n.transfersShareUnconfirmed,
                     ),
                     needsRecipientCheck: true,
                   );
@@ -182,12 +188,12 @@ class ReceiveContentPage extends HookConsumerWidget {
                 data.destinationScope != .privateCache) {
               return PageFrame(
                 title: title,
-                child: const EmptyContent(
+                child: EmptyContent(
                   icon: LucideIcons.fileWarning,
 
                   scene: EmptyScene.alert,
-                  title: '原文件归属需要核对',
-                  message: '当前记录不是这次取回的本机暂存。请返回原设备重新选择。',
+                  title: context.l10n.transfersOwnershipTitle,
+                  message: context.l10n.transfersOwnershipMessage,
                 ),
               );
             }
@@ -201,7 +207,8 @@ class ReceiveContentPage extends HookConsumerWidget {
                 transferId: taskId,
                 name: current.name,
                 kind: current.kind == .directory ? 'directory' : 'file',
-                sourceLabel: (current.sourceLabel ?? '被控设备'),
+                sourceLabel:
+                    (current.sourceLabel ?? context.l10n.transfersSourcePhone),
               );
             }
             final status = current.status;
@@ -229,7 +236,7 @@ class ReceiveContentPage extends HookConsumerWidget {
                     expand: true,
                     onPressed: busy.value ? null : openFile,
                     icon: LucideIcons.externalLink,
-                    label: '使用本机应用打开',
+                    label: context.l10n.transfersOpenWithThisDevice,
                   )
                 : canShare
                 ? AppButton(
@@ -242,7 +249,9 @@ class ReceiveContentPage extends HookConsumerWidget {
                         ? null
                         : deliverShare,
                     icon: AppIcons.share,
-                    label: shareResult.value == null ? '交给系统分享' : '重新打开系统分享',
+                    label: shareResult.value == null
+                        ? context.l10n.transfersShareWithSystem
+                        : context.l10n.transfersReopenShare,
                   )
                 : pending
                 ? AppButton(
@@ -250,7 +259,7 @@ class ReceiveContentPage extends HookConsumerWidget {
                     expand: true,
                     onPressed: openTransfer,
                     icon: LucideIcons.arrowUpDown,
-                    label: '查看本次传输',
+                    label: context.l10n.transfersViewThisTransfer,
                   )
                 : null;
             final colors = AppColors.of(context);
@@ -274,20 +283,22 @@ class ReceiveContentPage extends HookConsumerWidget {
                       children: [
                         Text(
                           pending
-                              ? '正在准备原文件'
+                              ? context.l10n.transfersPreparingOriginal
                               : ready
-                              ? '原文件已准备好'
+                              ? context.l10n.transfersOriginalReady
                               : statusText(status.name),
                           style: type.headline,
                         ),
                         const SizedBox(height: DesignTokens.spacingMd),
                         FileDeliveryPath(
-                          sourceLabel: (current.sourceLabel ?? '被控设备'),
+                          sourceLabel:
+                              (current.sourceLabel ??
+                              context.l10n.transfersSourcePhone),
                           systemLabel:
                               share && supportsSystemFileShare ||
                                   !supportsSystemDocumentSave
-                              ? '接收应用'
-                              : '系统副本',
+                              ? context.l10n.transfersReceivingApp
+                              : context.l10n.transfersSystemCopy,
                           staged: ready,
                           systemState: switch (status) {
                             .failed ||
@@ -305,7 +316,7 @@ class ReceiveContentPage extends HookConsumerWidget {
                           ),
                           const SizedBox(height: DesignTokens.spacingSm),
                           Text(
-                            '${bytes(completed)} / ${total > 0 ? bytes(total) : '大小未知'}',
+                            '${bytes(completed)} / ${total > 0 ? bytes(total) : context.l10n.transfersSizeUnknown}',
                             style: type.footnote.copyWith(
                               color: colors.textSecondary,
                             ),
@@ -338,15 +349,17 @@ class ReceiveContentPage extends HookConsumerWidget {
                     AppButton(
                       role: AppButtonRole.destructiveOnPage,
                       expand: true,
-                      label: '取消本次传输',
+                      label: context.l10n.transfersCancelThisTransfer,
                       onPressed: busy.value
                           ? null
                           : () async {
                               if (!await confirm(
                                     context,
-                                    '取消准备原文件？',
-                                    '只取消本次传输，已完成内容保留；不会删除被控手机上的原文件。',
-                                    action: '取消本次传输',
+                                    context.l10n.transfersCancelPrepareTitle,
+                                    context.l10n.transfersCancelPrepareMessage,
+                                    action: context
+                                        .l10n
+                                        .transfersCancelThisTransfer,
                                   ) ||
                                   !context.mounted) {
                                 return;
@@ -370,7 +383,8 @@ class ReceiveContentPage extends HookConsumerWidget {
                       cacheLease.hasError
                           ? failureMessage(
                               cacheLease.error,
-                              fallback: '临时文件已不可用。请从手机重新取回。',
+                              fallback:
+                                  context.l10n.transfersTempFileUnavailable,
                             )
                           : transferIssueMessage(current),
                     ),
@@ -389,7 +403,9 @@ class ReceiveContentPage extends HookConsumerWidget {
                             onChanged: busy.value
                                 ? null
                                 : (value) => shareReviewed.value = value,
-                            title: const Text('我已在接收应用核对，仍需再次分享'),
+                            title: Text(
+                              context.l10n.transfersShareAgainConfirm,
+                            ),
                           ),
                         ],
                       ),
@@ -401,20 +417,20 @@ class ReceiveContentPage extends HookConsumerWidget {
                       current.kind == .directory)
                     StateNote(
                       Platform.isAndroid
-                          ? '文件夹请先保存到系统位置，再从文件应用中选择需要分享的内容。'
-                          : '当前主控尚不支持将暂存文件夹保存到系统位置，请在手机上处理或从文件页选择其他传输方式。',
+                          ? context.l10n.transfersFolderShareAndroid
+                          : context.l10n.transfersFolderShareUnsupported,
                     ),
                   const SizedBox(height: DesignTokens.spacingLg),
                   if (!pending)
                     AppButton(
                       role: AppButtonRole.text,
                       onPressed: openTransfer,
-                      label: '查看本次传输详情',
+                      label: context.l10n.transfersViewThisTransferDetails,
                     ),
                   AppButton(
                     role: AppButtonRole.text,
                     onPressed: refresh,
-                    label: '刷新文件状态',
+                    label: context.l10n.transfersRefreshFileStatus,
                   ),
                   const SizedBox(height: DesignTokens.spacingLg),
                 ],

@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 
@@ -54,7 +57,9 @@ class PhoneAppIcon extends ConsumerWidget {
       size: size < _largeIconSize
           ? DesignTokens.componentSectionGlyphSize
           : DesignTokens.componentBarGlyphSize,
-      semanticLabel: !result.isLoading ? '图标暂不可用' : '正在读取图标',
+      semanticLabel: !result.isLoading
+          ? context.l10n.pagesAppIconUnavailable
+          : context.l10n.pagesAppIconLoading,
     );
     return SizedBox.square(
       dimension: size,
@@ -69,8 +74,13 @@ class PhoneAppIcon extends ConsumerWidget {
                   ),
                 ),
               ),
+              // 原图最大 512 点；按显示边长解码，宫格里几十个图标不各占一张原尺寸位图。
               child: Image.memory(
                 icon.bytes,
+                cacheWidth: math.min(
+                  icon.width,
+                  (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                ),
                 fit: BoxFit.contain,
                 gaplessPlayback: false,
                 errorBuilder: (_, _, _) => Center(child: placeholder()),

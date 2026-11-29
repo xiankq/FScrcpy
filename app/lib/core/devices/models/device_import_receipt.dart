@@ -1,4 +1,5 @@
 import 'package:scrcpy_connect/core/devices/models/device_record.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 final class DeviceImportReceipt {
   DeviceImportReceipt({
@@ -25,7 +26,10 @@ final class DeviceImportReceipt {
         stamp is! int ||
         stamp < 0 ||
         value['importGlobalPreferences'] is! bool) {
-      throw const DeviceRecordsFailure('records_corrupt', '导入记录损坏，原文件已保留。');
+      throw DeviceRecordsFailure(
+        'records_corrupt',
+        l10n.sysLinkImportRecordCorrupt,
+      );
     }
     return DeviceImportReceipt(
       deviceIds: ids.cast<String>(),

@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
 import 'package:scrcpy_connect/widgets/adaptive_window.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 确认框进入：1.2 倍缩到 1 并淡入约 400 毫秒；关闭只淡出
 /// （interaction-motion「导航与覆盖层」）。
@@ -417,8 +418,8 @@ class SheetHeader extends StatelessWidget {
     required this.title,
     this.onClose,
     this.onConfirm,
-    this.confirmLabel = '完成',
-    this.closeLabel = '关闭',
+    this.confirmLabel,
+    this.closeLabel,
   });
 
   final String title;
@@ -428,8 +429,8 @@ class SheetHeader extends StatelessWidget {
 
   /// 为空时不显示确认键。
   final VoidCallback? onConfirm;
-  final String confirmLabel;
-  final String closeLabel;
+  final String? confirmLabel;
+  final String? closeLabel;
 
   /// 标题栏高度：44 点按钮加上下各 12。
   static const height =
@@ -444,7 +445,7 @@ class SheetHeader extends StatelessWidget {
         children: [
           GlassToolbarIconButton(
             icon: const Icon(AppIcons.close),
-            semanticLabel: closeLabel,
+            semanticLabel: closeLabel ?? context.l10n.commonClose,
             onPressed: onClose ?? () => Navigator.maybePop(context),
           ),
           Expanded(
@@ -467,7 +468,7 @@ class SheetHeader extends StatelessWidget {
           if (onConfirm != null)
             GlassToolbarIconButton(
               icon: const Icon(AppIcons.confirm),
-              semanticLabel: confirmLabel,
+              semanticLabel: confirmLabel ?? context.l10n.commonDone,
               tintColor: AppColors.of(context).primary,
               onPressed: onConfirm,
             )

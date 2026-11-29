@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/core/companion/models/companion_config.dart';
 import 'package:scrcpy_connect/core/companion/models/companion_event.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 final class _Deployment {
   _Deployment(this.device, this.connection, this.client);
@@ -53,7 +54,7 @@ final class CompanionService {
 
   DeviceConnection requireConnection(String device) =>
       currentConnection(device) ??
-      (throw const RequestFailure('disconnected', '这台设备当前没有可用连接。'));
+      (throw RequestFailure('disconnected', l10n.coreCompanionNoConnection));
 
   bool hasActive(String device) {
     final entry = _deployments[device];
@@ -68,7 +69,10 @@ final class CompanionService {
 
   void _check(_Deployment entry) {
     if (!_current(entry)) {
-      throw const CompanionException('cancelled', '互联服务所属连接已变化。');
+      throw CompanionException(
+        'cancelled',
+        l10n.coreCompanionConnectionChanged,
+      );
     }
   }
 
@@ -109,9 +113,9 @@ final class CompanionService {
       if (identity != null) {
         final serial = deviceSerial?.call(entry.device);
         if (serial == null || serial.isEmpty) {
-          throw const CompanionException(
+          throw CompanionException(
             'cleanup_unconfirmed',
-            '缺少原设备身份，不能移交互联服务清理。',
+            l10n.coreCompanionCleanupIdentityMissing,
           );
         }
         // 写入成功前原 entry 与 identity 不移除；本机释放不冒充远端已退出。
@@ -141,7 +145,10 @@ final class CompanionService {
     bool allowStart,
   ) => _serial(device, () async {
     if (_closed || !identical(currentConnection(device), connection)) {
-      throw const CompanionException('cancelled', '设备连接已停止准入。');
+      throw CompanionException(
+        'cancelled',
+        l10n.coreCompanionConnectionAdmissionStopped,
+      );
     }
     final existing = _deployments[device];
     if (existing != null && _current(existing)) return existing;
@@ -150,10 +157,16 @@ final class CompanionService {
       await _release(entry);
     }
     if (!allowStart) {
-      throw const CompanionException('observation_required', '当前连接尚未建立互联服务。');
+      throw CompanionException(
+        'observation_required',
+        l10n.coreCompanionNotEstablished,
+      );
     }
     if (_closed || !identical(currentConnection(device), connection)) {
-      throw const CompanionException('cancelled', '设备连接已变化。');
+      throw CompanionException(
+        'cancelled',
+        l10n.coreCompanionDeviceConnectionChanged,
+      );
     }
     final entry = _Deployment(
       device,
@@ -168,8 +181,10 @@ final class CompanionService {
     entry.subscription = entry.client.events.listen(
       (event) => _event(entry, event),
       onError: (Object error) => _lost(entry, error),
-      onDone: () =>
-          _lost(entry, const CompanionException('disconnected', '互联服务已结束。')),
+      onDone: () => _lost(
+        entry,
+        CompanionException('disconnected', l10n.coreCompanionEnded),
+      ),
     );
     try {
       // 发布属于启动事务；消费者抛错也必须回收已登记但尚未启动的所有者。
@@ -192,7 +207,7 @@ final class CompanionService {
       } catch (cleanup) {
         throw CompanionException(
           'cleanup_unconfirmed',
-          '部署失败且精确资源尚未关闭：$cleanup',
+          l10n.coreCompanionDeployCleanupFailed(cleanup),
         );
       }
       Error.throwWithStackTrace(error, stack);
@@ -214,7 +229,10 @@ final class CompanionService {
     final type = message['event'];
     if (type is! String) return;
     if (type == 'companion.error') {
-      _lost(entry, const CompanionException('companion_error', '被控互联服务失败。'));
+      _lost(
+        entry,
+        CompanionException('companion_error', l10n.coreCompanionFailed),
+      );
       return;
     }
     final raw = message['data'];
@@ -265,9 +283,9 @@ final class CompanionService {
         ..._retiring.where((entry) => entry.device == device),
       }.where((entry) => identical(entry.connection, expectedConnection));
       if (candidates.length != 1) {
-        throw const CompanionException(
+        throw CompanionException(
           'media_cleanup_unknown',
-          '原媒体任务的精确部署已不可访问，无法确认远端任务退出。',
+          l10n.coreCompanionMediaDeploymentUnreachable,
         );
       }
       final entry = candidates.single;
@@ -281,11 +299,16 @@ final class CompanionService {
         cancellation: cancellation,
       );
       if (value is! Map<String, Object?>) {
-        throw const CompanionException('protocol_error', '互联回执不是对象。');
+        throw CompanionException(
+          'protocol_error',
+          l10n.coreCompanionReceiptNotObject,
+        );
       }
       return {...value, 'deviceId': device};
     }
-    if (_closed) throw const CompanionException('closed', '互联服务所有者已关闭。');
+    if (_closed) {
+      throw CompanionException('closed', l10n.coreCompanionOwnerClosed);
+    }
     cancellation?.check();
     final connection = expectedConnection ?? requireConnection(device);
     // 部署可能异步等待；在准入时固定嵌套参数，防止调用方改写动作目标。
@@ -310,7 +333,10 @@ final class CompanionService {
     );
     _check(entry);
     if (value is! Map<String, Object?>) {
-      throw const CompanionException('protocol_error', '互联回执不是对象。');
+      throw CompanionException(
+        'protocol_error',
+        l10n.coreCompanionReceiptNotObject,
+      );
     }
     return {...value, 'deviceId': device};
   }

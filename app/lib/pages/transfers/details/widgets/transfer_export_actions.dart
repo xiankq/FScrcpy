@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/widgets/dialogs.dart';
 import 'package:scrcpy_connect/widgets/documents/open_prepared_file.dart';
 import 'package:scrcpy_connect/widgets/documents/system_file_share_form.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class TransferExportActions extends ConsumerWidget {
   const TransferExportActions({
@@ -34,8 +35,8 @@ class TransferExportActions extends ConsumerWidget {
             (current.localPath ?? '').isNotEmpty) ...[
           StateNote(
             current.destinationScope == .privateCache
-                ? '已取回本机暂存，尚未保存到系统位置。系统可能清理暂存内容。'
-                : '已保存至 ${(current.localPath ?? '')}',
+                ? context.l10n.transfersStagedNotSaved
+                : context.l10n.transfersSavedTo(current.localPath ?? ''),
           ),
           if (saveOffered) ...[
             AppButton(
@@ -46,15 +47,15 @@ class TransferExportActions extends ConsumerWidget {
                 partial: false,
               ).push<void>(context),
               icon: LucideIcons.folderOutput,
-              label: '保存到系统位置',
+              label: context.l10n.transfersSaveToSystem,
             ),
             const SizedBox(height: DesignTokens.spacingMd),
           ],
           if (current.kind == .directory)
             StateNote(
               current.destinationScope == .privateCache
-                  ? '文件夹结构已取回。保存到系统位置后，可在文件应用中查看。'
-                  : '文件夹结构已取回，请在保存位置查看。',
+                  ? context.l10n.transfersFolderRetrievedSaveHint
+                  : context.l10n.transfersFolderRetrievedViewHint,
             ),
           if (current.kind != .directory) ...[
             AppButton(
@@ -67,7 +68,7 @@ class TransferExportActions extends ConsumerWidget {
                 () => openPreparedFile(context, ref, current.localPath!),
               ),
               icon: LucideIcons.externalLink,
-              label: '用本机应用打开',
+              label: context.l10n.transfersOpenWithLocalApp,
             ),
             const SizedBox(height: DesignTokens.spacingMd),
             if (supportsSystemFileShare)
@@ -86,13 +87,16 @@ class TransferExportActions extends ConsumerWidget {
                     if (context.mounted) {
                       feedback(
                         context,
-                        failureMessage(error, fallback: '无法打开系统分享。你可以先保存文件。'),
+                        failureMessage(
+                          error,
+                          fallback: context.l10n.transfersShareOpenFailed,
+                        ),
                       );
                     }
                   }
                 },
                 icon: AppIcons.share,
-                label: '系统分享',
+                label: context.l10n.transfersSystemShare,
               ),
           ],
         ],
@@ -100,7 +104,7 @@ class TransferExportActions extends ConsumerWidget {
             (current.destinationScope != .privateCache || cacheReady) &&
             supportsSystemDocumentSave) ...[
           StateNote(
-            '目前只取回了部分文件。继续保存只会保存已取回的文件。',
+            context.l10n.transfersPartialSaveNote,
             icon: LucideIcons.circleAlert,
           ),
           AppButton(
@@ -111,7 +115,7 @@ class TransferExportActions extends ConsumerWidget {
               partial: true,
             ).push<void>(context),
             icon: LucideIcons.folderOutput,
-            label: '保存已取回的部分',
+            label: context.l10n.transfersSavePartial,
           ),
         ],
       ],

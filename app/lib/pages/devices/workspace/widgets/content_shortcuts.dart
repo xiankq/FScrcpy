@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
@@ -34,26 +35,26 @@ class ContentShortcuts extends StatelessWidget {
     final type = AppTypography.of(context);
     final items = [
       (
-        '文件',
+        context.l10n.devicesFeatureFiles,
         AppIcons.files,
         FunctionTone.file,
         () =>
             FilesRoute(deviceId: deviceId, path: '/sdcard').push<void>(context),
       ),
       (
-        '相册',
+        context.l10n.devicesShortcutGallery,
         AppIcons.gallery,
         FunctionTone.media,
         () => GalleryRoute(deviceId: deviceId).push<void>(context),
       ),
       (
-        '通知',
+        context.l10n.devicesShortcutNotifications,
         AppIcons.notifications,
         FunctionTone.notification,
         () => NotificationsRoute(deviceId: deviceId).push<void>(context),
       ),
       (
-        '电话',
+        context.l10n.devicesFeatureCalls,
         AppIcons.calls,
         FunctionTone.connection,
         () => CallsRoute(deviceId: deviceId).push<void>(context),

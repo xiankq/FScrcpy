@@ -1,3 +1,5 @@
+import 'package:scrcpy_connect/styles/locale.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -24,14 +26,14 @@ class PageLoader extends HookWidget {
     this.detail,
     this.stopped = false,
     this.action,
-    this.semanticsLabel = '正在读取',
+    this.semanticsLabel,
   });
 
   final String? message;
   final String? detail;
   final bool stopped;
   final Widget? action;
-  final String semanticsLabel;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -58,14 +60,19 @@ class PageLoader extends HookWidget {
       return null;
     }, [phase, running]);
     if (!shown) {
-      return Semantics(label: semanticsLabel, liveRegion: true);
+      return Semantics(
+        label: semanticsLabel ?? context.l10n.commonLoading,
+        liveRegion: true,
+      );
     }
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
     return Semantics(
       container: true,
       liveRegion: true,
-      label: message == null ? semanticsLabel : null,
+      label: message == null
+          ? semanticsLabel ?? context.l10n.commonLoading
+          : null,
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(DesignTokens.spacingXxl),

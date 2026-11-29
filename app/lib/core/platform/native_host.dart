@@ -18,6 +18,7 @@ import 'package:scrcpy_connect/core/platform/native_host_record.dart';
 import 'package:scrcpy_connect/core/platform/usb_recovery.dart';
 import 'package:scrcpy_connect/core/settings/app_settings.dart';
 import 'package:scrcpy_connect/core/settings/settings_storage.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 应用的进程资源组合；同 isolate 的 UI 重新附着复用此所有者。
 /// 新 isolate 通过真实原生登记接管，磁盘记录只核验产品策略和所选身份。
@@ -122,7 +123,7 @@ final class NativeHost {
         _retiring.add(host);
         throw RequestFailure(
           'application_host_cleanup_unconfirmed',
-          '宿主初始化失败，部分原生资源尚未确认关闭，可重试清理。',
+          l10n.sysPlatformHostInitCleanup,
           {'cause': error.toString(), 'cleanup': cleanup.toString()},
         );
       }
@@ -154,9 +155,9 @@ final class NativeHost {
 
   void _checkPolicy(Map<String, Object?> policy) {
     if (!sameHostPolicy(connectionPolicy.toJson(), policy)) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'runtime_connection_policy_mismatch',
-        '存活的应用宿主正在使用另一套连接策略，请重启进程。',
+        l10n.sysPlatformHostPolicyMismatch,
       );
     }
   }
@@ -172,9 +173,9 @@ final class NativeHost {
         (_binaryDirectory == null ||
             await binary.resolveSymbolicLinks() !=
                 await _binaryDirectory.resolveSymbolicLinks())) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'host_executable_mismatch',
-        '存活宿主的执行文件目录不能改变。',
+        l10n.sysPlatformHostExecutableMismatch,
       );
     }
     await _checkAuthority();
@@ -188,7 +189,7 @@ final class NativeHost {
     if (_scope == null ||
         current?.scopeId != _scope!.scopeId ||
         current?.accepting != true) {
-      throw const RequestFailure('application_host_stale', '应用宿主已被后继所有者接管。');
+      throw RequestFailure('application_host_stale', l10n.sysPlatformHostStale);
     }
   }
 
@@ -199,7 +200,7 @@ final class NativeHost {
     );
     if (recordsType != FileSystemEntityType.directory &&
         recordsType != FileSystemEntityType.notFound) {
-      throw const FormatException('宿主恢复目录不是普通目录。');
+      throw FormatException(l10n.sysPlatformHostRecoveryDirInvalid);
     }
     bindings = await _dependencies.bindings();
     _hasBindings = true;
@@ -210,9 +211,9 @@ final class NativeHost {
         bindings is! NativeAdbHandshakeApi ||
         bindings is! AdbIdentities ||
         (_dependencies.desktop && bindings is! NativeAdbScopedServerApi)) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'application_host_capability_unavailable',
-        '宿主缺少精确恢复和排空所需的执行能力。',
+        l10n.sysPlatformHostCapabilityMissing,
       );
     }
     final admissions = bindings as NativeAdbAdmissionApi;
@@ -220,9 +221,9 @@ final class NativeHost {
     if (existing != null) {
       _record = await NativeHostRecord.read(_records, existing.scopeId);
       if (!sameHostPolicy(_record.policy, connectionPolicy.toJson())) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'runtime_connection_policy_mismatch',
-          '存活的应用宿主正在使用另一套连接策略，请重启进程。',
+          l10n.sysPlatformHostPolicyMismatch,
         );
       }
     } else {
@@ -235,7 +236,7 @@ final class NativeHost {
               entry.key ||
           identity.directory !=
               p.join(_records.path, 'identities', entry.key)) {
-        throw const FormatException('宿主身份记录与私有资源目录不一致。');
+        throw FormatException(l10n.sysPlatformHostRecordMismatch);
       }
     }
     _expectedRecoveryScopeId = existing?.scopeId;
@@ -342,7 +343,7 @@ final class NativeHost {
     if (_scope == null ||
         current?.scopeId != _scope!.scopeId ||
         current?.accepting != true) {
-      throw const RequestFailure('application_host_stale', '应用宿主已被后继所有者接管。');
+      throw RequestFailure('application_host_stale', l10n.sysPlatformHostStale);
     }
   }
 
@@ -412,9 +413,9 @@ final class NativeHost {
       await _requireRecoveryAuthority();
       final facts = await bindings.connectionFacts(recovery.device.id);
       if (facts.admissionScopeKey != _scopeKey) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'application_host_connection_mismatch',
-          '待恢复连接不属于本宿主准入域，保留责任但不操作其他所有者。',
+          l10n.sysPlatformHostConnectionForeign,
         );
       }
       // 已关闭连接不能认领；仍按原精确句柄回收残余捕获和本机 driver。
@@ -510,9 +511,9 @@ final class NativeHost {
   Future<void> _verifyIdentity(IdentityHostRecord identity) async {
     final actual = await identities.inspectIdentity(identity.identityPath);
     if (actual == null || actual.fingerprint != identity.fingerprint) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'host_identity_mismatch',
-        '存活宿主的授权身份已改变，不能替换或复用原服务器。',
+        l10n.sysPlatformHostIdentityChanged,
       );
     }
   }
@@ -548,9 +549,9 @@ final class NativeHost {
       return null;
     }
     if (matches.length != 1) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'host_resource_missing',
-        '原服务器登记缺失或不唯一，不能启动替代服务器。',
+        l10n.sysPlatformHostServerMissing,
       );
     }
     final server = matches.single;
@@ -558,7 +559,10 @@ final class NativeHost {
     if (server.launch.environment['ADB_VENDOR_KEYS'] != identity.identityPath ||
         home == null ||
         !p.isWithin(prefix, home)) {
-      throw const RequestFailure('host_identity_mismatch', '原服务器与已登记身份或目录不一致。');
+      throw RequestFailure(
+        'host_identity_mismatch',
+        l10n.sysPlatformHostServerMismatch,
+      );
     }
     // SDK 在 claim 前失败时，保留原全局标记和确定的待恢复对象供 close 重试。
     _pendingRestores[key] = identity;
@@ -585,20 +589,20 @@ final class NativeHost {
       await _checkAuthority();
       await _recoverConnections(scan: _unclaimedConnectionScope != null);
       if (_preparationFailed) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'application_host_cleanup_unconfirmed',
-          '上次宿主创建尚未确认清理，不能启动替代服务器。',
+          l10n.sysPlatformHostCreateCleanup,
         );
       }
       final path = await _identityPath(identityPath);
       final key = _identityKey(path, fingerprint);
       if (_releasingIdentities.contains(key)) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'application_host_cleanup_unconfirmed',
-          '此身份客户端正在回收，须先重试确认关闭。',
+          l10n.sysPlatformHostClientReclaiming,
         );
       }
-      final identity =
+      var identity =
           _record.identities[key] ??
           IdentityHostRecord(
             identityPath: path,
@@ -607,6 +611,21 @@ final class NativeHost {
           );
       await _verifyIdentity(identity);
       await _checkAuthority();
+      if (_servers[key] case final owner? when owner.needsReplacement) {
+        // 某次建连结果未知（例如用户取消或超时）后，原服务器不再接受任何新连接。
+        // 按 adb 包约定关闭它并换新服务器，否则只有重启应用才能再连；经它建立的
+        // 其他连接随之断开，由自动重连接续。
+        await owner.close();
+        _servers.remove(key);
+        _clients.remove(key);
+        identity = IdentityHostRecord(
+          identityPath: identity.identityPath,
+          fingerprint: identity.fingerprint,
+          directory: identity.directory,
+        );
+        _record.identities[key] = identity;
+        await _save();
+      }
       if (_clients[key] case final client?) return client;
       _record.identities[key] = identity;
       await _save();
@@ -679,9 +698,9 @@ final class NativeHost {
         await client.close();
       } else if (_preparationFailed) {
         // 尚未交付的原生 reservation 仍归整个准入域回收，不能删掉恢复事实。
-        throw const RequestFailure(
+        throw RequestFailure(
           'application_host_cleanup_unconfirmed',
-          '身份宿主创建尚未确认清理，请先重试关闭应用宿主。',
+          l10n.sysPlatformHostIdentityCleanup,
         );
       }
       // 即使对象已关闭，也保留登记直至持久提交确认，防止再次交付它。
@@ -743,9 +762,9 @@ final class NativeHost {
               );
             } else {
               if (current == null) {
-                throw const RequestFailure(
+                throw RequestFailure(
                   'application_host_recovery_unconfirmed',
-                  '宿主标记缺失不能证明旧连接已回收，仍保留精确责任供重试。',
+                  l10n.sysPlatformHostRecoveryUnconfirmed,
                 );
               }
               // 后继 scope 已排空旧握手；旧宿主只可清理已经取得的精确连接。

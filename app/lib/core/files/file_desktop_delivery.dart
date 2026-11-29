@@ -12,6 +12,7 @@ import 'package:scrcpy_connect/core/files/models/document_selection.dart';
 import 'package:scrcpy_connect/core/files/models/document_event.dart';
 import 'package:scrcpy_connect/core/files/system_documents.dart';
 import 'package:scrcpy_connect/core/files/system_document_backend.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 桌面位置选择后的写入端；持久准入及未知结果仍由 FileExportService 统一拥有。
 final class FileDesktopDelivery implements SystemDocumentBackend {
@@ -101,11 +102,16 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
   Future<DocumentOutcome> importDocuments(
     String operationId,
     DocumentImportKind kind,
-  ) => throw const RequestFailure('platform_unavailable', '此桌面入口仅支持保存本机原件。');
+  ) => throw RequestFailure(
+    'platform_unavailable',
+    l10n.coreDeliveryDesktopOriginalsOnly,
+  );
 
   @override
-  Future<void> releaseSource(String managedSourceId) =>
-      throw const RequestFailure('platform_unavailable', '此桌面入口没有托管的导入来源。');
+  Future<void> releaseSource(String managedSourceId) => throw RequestFailure(
+    'platform_unavailable',
+    l10n.coreDeliveryDesktopNoImportSource,
+  );
 
   Future<DocumentOutcome> _write(DocumentExportPlan plan) async {
     final previous = _active;
@@ -113,7 +119,7 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
       await _finish(previous);
     }
     if (_closed || _active != null) {
-      throw const RequestFailure('documents_busy', '上次桌面保存尚未结束或未确认清理。');
+      throw RequestFailure('documents_busy', l10n.coreDeliveryDesktopBusy);
     }
     final op = _DesktopSave(plan.operationId);
     _active = op;
@@ -123,7 +129,10 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
       final name = plan.name;
       final kind = plan.source.kind.name;
       if (!['file', 'directory'].contains(kind) || !_safeName(name)) {
-        throw const RequestFailure('invalid_argument', '原件类型或名称无效。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.coreDeliveryOriginalInvalid,
+        );
       }
       final selection = await Future.any([
         selections.request(
@@ -142,12 +151,15 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
         return op.result(.cancelled);
       }
       if (selection is! DocumentDestinationSelected) {
-        throw const RequestFailure('invalid_path', '系统没有返回本机保存位置。');
+        throw RequestFailure('invalid_path', l10n.coreDeliveryNoLocalLocation);
       }
       final chosen = selection.path;
       var destination = _absolute(chosen);
       if (destination == source || p.isWithin(source, destination)) {
-        throw const RequestFailure('invalid_argument', '保存位置不能位于本机原件内部。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.coreDeliveryLocationInsideOriginal,
+        );
       }
       op.destination = destination;
       op.scope = await (await files()).openScope(
@@ -161,7 +173,10 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
       op.check();
       final stat = await op.scope!.stat(_bytes(source));
       if (stat.identity.kind.name != kind) {
-        throw const RequestFailure('source_changed', '原件类型已变化，未写入目标。');
+        throw RequestFailure(
+          'source_changed',
+          l10n.coreDeliveryOriginalKindChanged,
+        );
       }
       destination = await _copyNode(op, source, destination, 0) ?? destination;
       op.destination = destination;
@@ -197,7 +212,11 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
         await _finish(op);
       } catch (error) {
         status = .resultUnknown;
-        op.errors.add(DocumentIssue(message: '桌面复制资源尚未确认关闭：$error'));
+        op.errors.add(
+          DocumentIssue(
+            message: l10n.coreDeliveryDesktopCopyCloseUnconfirmed(error),
+          ),
+        );
       }
       op.finished.complete();
     }
@@ -239,14 +258,17 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
     }
     op.check();
     if (decision == DocumentConflictDecision.cancel) {
-      throw const RequestFailure('cancelled', '已取消保存，已有内容保留。');
+      throw RequestFailure('cancelled', l10n.coreDeliverySaveCancelledKept);
     }
     if (decision == DocumentConflictDecision.skip) {
       op.skipped++;
       return null;
     }
     if (decision != DocumentConflictDecision.keepBoth) {
-      throw const RequestFailure('invalid_decision', '未确认同名项目处理方式。');
+      throw RequestFailure(
+        'invalid_decision',
+        l10n.coreDocumentConflictUnresolved,
+      );
     }
     final extension = p.extension(destination);
     return p.join(
@@ -267,7 +289,7 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
     if (depth > limits.maxDepth ||
         op.entries > limits.maxEntries ||
         op.pathBytes > limits.maxPathBytes) {
-      throw const RequestFailure('tree_limit', '原件超过目录、深度或路径上限，请分批处理。');
+      throw RequestFailure('tree_limit', l10n.coreDeliveryTreeLimit);
     }
     final scope = op.scope!;
     final before = (await scope.stat(_bytes(source))).identity;
@@ -287,7 +309,7 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
       for (final child in children.entries) {
         final name = utf8.decode(child.name);
         if (!_safeName(name)) {
-          throw const RequestFailure('invalid_path', '目录包含无法安全交付的名称。');
+          throw RequestFailure('invalid_path', l10n.coreDeliveryUnsafeName);
         }
         await _copyNode(
           op,
@@ -298,12 +320,12 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
       }
     } else if (before.kind == LocalFileKind.file) {
       if (before.size > BigInt.from(limits.maxBytes - op.bytes)) {
-        throw const RequestFailure('byte_limit', '原件超过本次系统保存上限，请分批处理。');
+        throw RequestFailure('byte_limit', l10n.coreDeliveryByteLimit);
       }
       final free = (await scope.stat(_bytes(p.dirname(destination)))).freeBytes;
       if (free == null ||
           free < before.size + BigInt.from(limits.reserveBytes)) {
-        throw const RequestFailure('storage_full', '所选位置可用空间不足或无法核验，未写入文件。');
+        throw RequestFailure('storage_full', l10n.coreDeliveryStorageFull);
       }
       op.check();
       final copy = await scope.copy(
@@ -343,7 +365,10 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
         await copy.close();
       }
     } else {
-      throw const RequestFailure('unsupported_source', '符号链接及特殊文件不会保存。');
+      throw RequestFailure(
+        'unsupported_source',
+        l10n.coreDeliverySymlinksNotSaved,
+      );
     }
     final after = (await scope.stat(_bytes(source))).identity;
     if (before.device != after.device ||
@@ -352,7 +377,10 @@ final class FileDesktopDelivery implements SystemDocumentBackend {
         before.modifiedSeconds != after.modifiedSeconds ||
         before.modifiedNanos != after.modifiedNanos ||
         before.kind != after.kind) {
-      throw const RequestFailure('source_changed', '复制期间原件发生变化，请核对已保存内容。');
+      throw RequestFailure(
+        'source_changed',
+        l10n.coreDeliveryOriginalChangedDuringCopy,
+      );
     }
     return destination;
   }
@@ -383,7 +411,10 @@ String _absolute(Object? path) {
       !p.isAbsolute(path) ||
       path.contains('\u0000') ||
       p.split(path).any((part) => part == '.' || part == '..')) {
-    throw const RequestFailure('invalid_argument', '请选择有效的绝对文件位置。');
+    throw RequestFailure(
+      'invalid_argument',
+      l10n.coreDeliveryInvalidAbsoluteLocation,
+    );
   }
   return p.normalize(path);
 }
@@ -420,7 +451,7 @@ final class _DesktopSave {
 
   void check() {
     if (cancelled.isCompleted) {
-      throw const RequestFailure('cancelled', '已取消本次桌面保存。');
+      throw RequestFailure('cancelled', l10n.coreDeliveryDesktopCancelled);
     }
   }
 

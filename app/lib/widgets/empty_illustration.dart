@@ -79,138 +79,158 @@ class EmptyIllustration extends HookWidget {
       return null;
     }, [reduced, scene]);
     final colors = AppColors.of(context);
+    // 两张卡片只在主题或图形变化时构建；动画帧不重建它们。
+    final backCard = RepaintBoundary(
+      child: _SketchCard(
+        size: _backSize,
+        child: _Lines(colors: colors),
+      ),
+    );
+    final frontCard = RepaintBoundary(
+      child: _SketchCard(
+        size: _frontSize,
+        child: Center(
+          child: Icon(icon, size: _glyphSize, color: colors.primary),
+        ),
+      ),
+    );
+    // 插画逐帧重绘只限在自己的图层里，不连带所在页面一起重绘。
     return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: _artSize,
-        child: AnimatedBuilder(
-          animation: Listenable.merge([settle, loop]),
-          builder: (context, _) {
-            final t = Curves.easeOutCubic.transform(settle.value);
-            final phase = loop.value * 2 * math.pi;
-            final idle = reduced ? 0.0 : 1.0;
-            double float(double offset) => math.sin(phase + offset) * 3 * idle;
-            var frontAngle = lerpDouble(-14, -6, t)!;
-            var backAngle = lerpDouble(16, 9, t)!;
-            var frontDy = 0.0;
-            var backDy = 0.0;
-            var ring = 0.0;
-            switch (scene) {
-              case EmptyScene.float:
-                frontDy = float(0);
-                backDy = float(math.pi * .6);
-              case EmptyScene.transfer:
-                frontDy = float(0);
-                backDy = -4 * math.max(0, math.sin(phase)) * idle;
-              case EmptyScene.sway:
-                // 前两拍摆动，之后静止，避免持续晃动分散注意。
-                final swing = loop.value < .35
-                    ? math.sin(loop.value / .35 * 4 * math.pi) *
-                          (1 - loop.value / .35)
-                    : 0.0;
-                frontAngle += swing * 10 * idle;
-              case EmptyScene.pulse:
-                ring = loop.value * idle;
-                frontDy = float(0) * .5;
-              case EmptyScene.alert:
-                final shake = loop.isAnimating || loop.value > 0
-                    ? math.sin(loop.value * 6 * math.pi) * (1 - loop.value)
-                    : 0.0;
-                frontAngle += shake * 6 * idle;
-            }
-            Widget card({
-              required Size size,
-              required Offset from,
-              required Offset to,
-              required double angle,
-              required double dy,
-              required Widget child,
-              Key? key,
-            }) {
-              final at = Offset.lerp(from, to, t)!;
-              return Positioned(
-                key: key,
-                left: at.dx,
-                top: at.dy + dy,
-                child: Transform.rotate(
-                  angle: angle * math.pi / 180,
-                  child: _SketchCard(size: size, child: child),
-                ),
-              );
-            }
-
-            final dotProgress = scene == EmptyScene.transfer && !reduced
-                ? loop.value
-                : null;
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: (_artSize - _blobSize) / 2,
-                  top: (_artSize - _blobSize) / 2,
-                  child: Container(
-                    width: _blobSize,
-                    height: _blobSize,
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      shape: BoxShape.circle,
+      child: RepaintBoundary(
+        child: SizedBox.square(
+          dimension: _artSize,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([settle, loop]),
+            builder: (context, _) {
+              final t = Curves.easeOutCubic.transform(settle.value);
+              final phase = loop.value * 2 * math.pi;
+              final idle = reduced ? 0.0 : 1.0;
+              double float(double offset) =>
+                  math.sin(phase + offset) * 3 * idle;
+              var frontAngle = lerpDouble(-14, -6, t)!;
+              var backAngle = lerpDouble(16, 9, t)!;
+              var frontDy = 0.0;
+              var backDy = 0.0;
+              var ring = 0.0;
+              switch (scene) {
+                case EmptyScene.float:
+                  frontDy = float(0);
+                  backDy = float(math.pi * .6);
+                case EmptyScene.transfer:
+                  frontDy = float(0);
+                  backDy = -4 * math.max(0, math.sin(phase)) * idle;
+                case EmptyScene.sway:
+                  // 前两拍摆动，之后静止，避免持续晃动分散注意。
+                  final swing = loop.value < .35
+                      ? math.sin(loop.value / .35 * 4 * math.pi) *
+                            (1 - loop.value / .35)
+                      : 0.0;
+                  frontAngle += swing * 10 * idle;
+                case EmptyScene.pulse:
+                  ring = loop.value * idle;
+                  frontDy = float(0) * .5;
+                case EmptyScene.alert:
+                  final shake = loop.isAnimating || loop.value > 0
+                      ? math.sin(loop.value * 6 * math.pi) * (1 - loop.value)
+                      : 0.0;
+                  frontAngle += shake * 6 * idle;
+              }
+              Widget card({
+                required Offset from,
+                required Offset to,
+                required double angle,
+                required double dy,
+                required Widget child,
+                Key? key,
+              }) {
+                final at = Offset.lerp(from, to, t)!;
+                // 循环里只改绘制变换，不重新布局；卡片内容是固定的重绘边界，逐帧只合成。
+                return Positioned(
+                  key: key,
+                  left: at.dx,
+                  top: at.dy,
+                  child: Transform.translate(
+                    offset: Offset(0, dy),
+                    child: Transform.rotate(
+                      angle: angle * math.pi / 180,
+                      child: child,
                     ),
                   ),
-                ),
-                if (scene == EmptyScene.pulse)
-                  for (final offset in const [0.0, .5])
-                    _Ring(
-                      progress: (ring + offset) % 1,
-                      visible: !reduced,
-                      color: colors.primary,
-                    ),
-                card(
-                  key: const ValueKey('empty-back-card'),
-                  size: _backSize,
-                  from: const Offset(104, 18),
-                  to: const Offset(88, 26),
-                  angle: backAngle,
-                  dy: backDy,
-                  child: _Lines(colors: colors),
-                ),
-                for (final (index, dot) in _dots.indexed)
+                );
+              }
+
+              final dotProgress = scene == EmptyScene.transfer && !reduced
+                  ? loop.value
+                  : null;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
                   Positioned(
-                    left: dot.x,
-                    top: dot.y,
-                    child: Opacity(
-                      opacity: dotProgress == null
-                          ? lerpDouble(dot.from, 1, t)!
-                          : .35 +
-                                .65 *
-                                    math.max(
-                                      0,
-                                      math.cos(
-                                        (dotProgress - index / 3) * 2 * math.pi,
-                                      ),
-                                    ),
-                      child: Container(
-                        width: dot.size,
-                        height: dot.size,
-                        decoration: BoxDecoration(
-                          color: colors.primary,
-                          shape: BoxShape.circle,
-                        ),
+                    left: (_artSize - _blobSize) / 2,
+                    top: (_artSize - _blobSize) / 2,
+                    child: Container(
+                      width: _blobSize,
+                      height: _blobSize,
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        shape: BoxShape.circle,
                       ),
                     ),
                   ),
-                card(
-                  key: const ValueKey('empty-front-card'),
-                  size: _frontSize,
-                  from: const Offset(8, 86),
-                  to: const Offset(20, 70),
-                  angle: frontAngle,
-                  dy: frontDy,
-                  child: Center(
-                    child: Icon(icon, size: _glyphSize, color: colors.primary),
+                  if (scene == EmptyScene.pulse)
+                    for (final offset in const [0.0, .5])
+                      _Ring(
+                        progress: (ring + offset) % 1,
+                        visible: !reduced,
+                        color: colors.primary,
+                      ),
+                  card(
+                    key: const ValueKey('empty-back-card'),
+                    from: const Offset(104, 18),
+                    to: const Offset(88, 26),
+                    angle: backAngle,
+                    dy: backDy,
+                    child: backCard,
                   ),
-                ),
-              ],
-            );
-          },
+                  for (final (index, dot) in _dots.indexed)
+                    Positioned(
+                      left: dot.x,
+                      top: dot.y,
+                      child: Opacity(
+                        opacity: dotProgress == null
+                            ? lerpDouble(dot.from, 1, t)!
+                            : .35 +
+                                  .65 *
+                                      math.max(
+                                        0,
+                                        math.cos(
+                                          (dotProgress - index / 3) *
+                                              2 *
+                                              math.pi,
+                                        ),
+                                      ),
+                        child: Container(
+                          width: dot.size,
+                          height: dot.size,
+                          decoration: BoxDecoration(
+                            color: colors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    ),
+                  card(
+                    key: const ValueKey('empty-front-card'),
+                    from: const Offset(8, 86),
+                    to: const Offset(20, 70),
+                    angle: frontAngle,
+                    dy: frontDy,
+                    child: frontCard,
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

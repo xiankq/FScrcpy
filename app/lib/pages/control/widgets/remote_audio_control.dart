@@ -1,3 +1,4 @@
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -59,36 +60,39 @@ class RemoteAudioControl extends HookConsumerWidget {
     final level = int.tryParse('${device?.apiLevel}');
     final unsupported = level != null && level < 30;
     final label = uncertain
-        ? '重新核对设备声音'
+        ? context.l10n.controlAudioRecheck
         : cleanup != null
-        ? '重试声音清理'
+        ? context.l10n.controlAudioRetryCleanup
         : paused
-        ? '恢复设备声音'
+        ? context.l10n.controlAudioResume
         : muted || source == null
-        ? '播放设备声音'
-        : '静音设备声音';
+        ? context.l10n.controlAudioPlay
+        : context.l10n.controlAudioMute;
     final status = !online
-        ? '连接未确认，声音状态待核对'
+        ? context.l10n.controlAudioConnectionUnverified
         : unsupported
-        ? '设备声音需要 Android 11 或更新版本'
+        ? context.l10n.controlAudioRequiresAndroid11
         : uncertain
         ? failure.value ??
-              failureMessage(query.error, fallback: '无法读取手机声音状态。请检查连接后重试。')
+              failureMessage(
+                query.error,
+                fallback: context.l10n.controlAudioReadFailed,
+              )
         : cleanup != null
-        ? '上一次播放还没有完全结束。请先停止手机声音，再重新播放。'
+        ? context.l10n.controlAudioPreviousNotEnded
         : query.isLoading || source?.status == DeviceAudioStatus.starting
-        ? '正在核对声音状态'
+        ? context.l10n.controlAudioChecking
         : muted
-        ? '本机已静音，手机采集状态不受影响'
+        ? context.l10n.controlAudioMutedLocally
         : paused
-        ? '设备声音待恢复'
+        ? context.l10n.controlAudioPendingResume
         : source?.status == DeviceAudioStatus.playing
-        ? '正在播放设备声音'
-        : '手机声音尚未播放。';
+        ? context.l10n.controlAudioPlaying
+        : context.l10n.controlAudioNotPlaying;
     return RemoteToolAction(
       icon: muted || source == null ? LucideIcons.volumeX : LucideIcons.volume2,
-      label: '设备声音',
-      description: '$label。$status',
+      label: context.l10n.controlAudioLabel,
+      description: context.l10n.controlAudioDescription(label, status),
       onPressed: !online || unsupported || busy.value || query.isLoading
           ? null
           : () async {
@@ -120,7 +124,7 @@ class RemoteAudioControl extends HookConsumerWidget {
                 if (ownsScope()) {
                   failure.value = failureMessage(
                     error,
-                    fallback: '无法更改手机声音设置。请检查手机连接后重试。',
+                    fallback: l10n.controlAudioChangeFailed,
                   );
                 }
               } finally {

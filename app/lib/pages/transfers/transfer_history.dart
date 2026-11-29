@@ -6,6 +6,8 @@ import 'package:scrcpy_connect/widgets/file_transfer_labels.dart';
 
 import 'models/transfer_history_entry.dart';
 
+import 'package:scrcpy_connect/styles/locale.dart';
+
 /// 每次选择在列表出现一次，批次子项放在详情中。
 List<TransferHistoryEntry> transferHistoryRows(
   List<DeviceSnapshot> devices,
@@ -46,12 +48,11 @@ List<TransferHistoryEntry> transferHistoryRows(
           );
         }
         displayed = displayed.copyWith(
-          name:
-              '${first.name}${roots.length > 1
-                  ? ' 等 ${members.length} 项'
-                  : multiple
-                  ? ' · ${members.length} 项'
-                  : ''}',
+          name: roots.length > 1
+              ? l10n.transfersNameGroup(first.name, members.length)
+              : multiple
+              ? l10n.transfersNameBatch(first.name, members.length)
+              : first.name,
           completedBytes: multiple
               ? summary?.transferred ?? 0
               : first.completedBytes,

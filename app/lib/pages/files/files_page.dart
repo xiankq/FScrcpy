@@ -46,6 +46,7 @@ import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/search_field.dart';
 import 'package:scrcpy_connect/widgets/section_title.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class FilesPage extends HookConsumerWidget {
   const FilesPage({
@@ -168,7 +169,10 @@ class FilesPage extends HookConsumerWidget {
         : null;
     final capacityLabel = switch (capacity) {
       (totalBytes: final total?, availableBytes: final available?) =>
-        '${fileSizeLabel(available)} / ${fileSizeLabel(total)} 可用',
+        context.l10n.filesStorageAvailable(
+          fileSizeLabel(available),
+          fileSizeLabel(total),
+        ),
       _ => null,
     };
     final typeFilter = atStorageRoot ? rootFilter.value : FileTypeFilter.all;
@@ -176,7 +180,7 @@ class FilesPage extends HookConsumerWidget {
     Future<bool> mutate(Future<bool> Function() action) async {
       if (!ownsView()) return false;
       if (!canSubmit()) {
-        feedback(context, '请确认手机已连接，再刷新这个文件夹。');
+        feedback(context, context.l10n.filesRefreshNeedsConnection);
         return false;
       }
       final completed = await action();
@@ -204,7 +208,10 @@ class FilesPage extends HookConsumerWidget {
         if (context.mounted) {
           feedback(
             context,
-            failureMessage(error, fallback: '无法打开这个位置。请检查手机连接后重试。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.filesOpenLocationFailed,
+            ),
           );
         }
       }
@@ -235,10 +242,14 @@ class FilesPage extends HookConsumerWidget {
     }
 
     Future<void> renameEntry(FileCatalogEntry entry) async {
-      final name = await askText(context, title: '重命名', initial: entry.name);
+      final name = await askText(
+        context,
+        title: context.l10n.filesRename,
+        initial: entry.name,
+      );
       if (name == null || !context.mounted) return;
       if (name.isEmpty || name.contains('/') || name == '.' || name == '..') {
-        feedback(context, r'名称里不能使用 / 或 \');
+        feedback(context, context.l10n.filesNameInvalidChars);
         return;
       }
       if (entry case FileCatalogEntry(
@@ -249,7 +260,7 @@ class FilesPage extends HookConsumerWidget {
           () => actions.rename((path: path, expected: expected), name),
         );
       } else if (ownsView()) {
-        feedback(context, '无法找到所选文件。请刷新列表后重新选择。');
+        feedback(context, context.l10n.filesSelectionMissing);
       }
     }
 
@@ -332,15 +343,15 @@ class FilesPage extends HookConsumerWidget {
           },
           child: PageFrame(
             title: selecting.value
-                ? '已选择 ${selected.value.length} 项'
+                ? context.l10n.filesSelectedCount(selected.value.length)
                 : atStorageRoot
-                ? '文件'
+                ? context.l10n.filesTitle
                 : p.posix.basename(path.value),
             leading: selecting.value
                 ? AppTooltip(
-                    message: '退出选择',
+                    message: context.l10n.filesExitSelection,
                     child: GlassToolbarIconButton(
-                      semanticLabel: '退出选择',
+                      semanticLabel: context.l10n.filesExitSelection,
                       onPressed: exitSelection,
                       icon: const Icon(AppIcons.close),
                     ),
@@ -354,7 +365,9 @@ class FilesPage extends HookConsumerWidget {
             actions: selecting.value
                 ? [
                     GlassActionIcon(
-                      tooltip: allSelected ? '取消全选' : '全选',
+                      tooltip: allSelected
+                          ? context.l10n.filesDeselectAll
+                          : context.l10n.filesSelectAll,
                       onPressed: () {
                         selected.value = allSelected
                             ? {}
@@ -392,14 +405,14 @@ class FilesPage extends HookConsumerWidget {
                           )
                         : null,
                     retrieveReason: !connected
-                        ? '设备已断开，重连后才能取回原文件'
+                        ? context.l10n.filesRetrieveNeedsReconnect
                         : !verified
-                        ? '请先刷新这个文件夹'
+                        ? context.l10n.filesRefreshFolderFirst
                         : !selectionVerified()
-                        ? '部分选中的文件已找不到，请重新选择'
+                        ? context.l10n.filesSomeSelectedMissing
                         : chosen.isEmpty
-                        ? '请先选择文件'
-                        : '所选内容暂不可取回',
+                        ? context.l10n.filesSelectFilesFirst
+                        : context.l10n.filesSelectionNotRetrievable,
                     onDelete:
                         !verified ||
                             !selectionVerified() ||
@@ -409,9 +422,12 @@ class FilesPage extends HookConsumerWidget {
                         : () async {
                             if (await confirm(
                                   context,
-                                  '删除 ${chosen.length} 项？',
-                                  '将从 ${deviceName(device)} 的 ${path.value} 删除所选内容。',
-                                  action: '同意',
+                                  context.l10n.filesDeleteTitle(chosen.length),
+                                  context.l10n.filesDeleteMessage(
+                                    deviceName(device),
+                                    path.value,
+                                  ),
+                                  action: context.l10n.filesDeleteConfirm,
                                   danger: true,
                                 ) &&
                                 context.mounted) {
@@ -425,7 +441,10 @@ class FilesPage extends HookConsumerWidget {
                               ];
                               if (sources.length != chosen.length) {
                                 if (ownsView()) {
-                                  feedback(context, '无法找到所选文件。请刷新列表后重新选择。');
+                                  feedback(
+                                    context,
+                                    context.l10n.filesSelectionMissing,
+                                  );
                                 }
                                 return;
                               }
@@ -433,10 +452,10 @@ class FilesPage extends HookConsumerWidget {
                             }
                           },
                     deleteReason: !connected
-                        ? '设备已断开，重连后才能删除'
+                        ? context.l10n.filesDeleteNeedsReconnect
                         : !selectionVerified()
-                        ? '部分选中的文件已找不到，请重新选择'
-                        : '请先选择文件',
+                        ? context.l10n.filesSomeSelectedMissing
+                        : context.l10n.filesSelectFilesFirst,
                     onRename:
                         verified &&
                             selectionVerified() &&
@@ -458,8 +477,8 @@ class FilesPage extends HookConsumerWidget {
                 : GlassActionBar(
                     actions: [
                       GlassActionBarButton(
-                        label: '发送',
-                        tooltip: '发送到手机',
+                        label: context.l10n.filesSend,
+                        tooltip: context.l10n.filesSendToPhone,
                         icon: const Icon(AppIcons.send),
                         onPressed: !busy && verified ? openSend : null,
                       ),
@@ -484,26 +503,26 @@ class FilesPage extends HookConsumerWidget {
                         ),
                       ),
                       GlassMenuButton(
-                        label: '更多',
-                        tooltip: '更多文件操作',
+                        label: context.l10n.filesMore,
+                        tooltip: context.l10n.filesMoreActions,
                         icon: const Icon(AppIcons.more),
                         actions: [
                           GlassMenuAction(
-                            label: '选择',
+                            label: context.l10n.filesSelect,
                             icon: const Icon(AppIcons.selectMode),
                             onPressed: () => selecting.value = true,
                           ),
                           GlassMenuAction(
-                            label: '新建文件夹',
+                            label: context.l10n.filesNewFolder,
                             icon: const Icon(LucideIcons.folderPlus),
                             onPressed: busy || !verified
                                 ? null
                                 : () async {
                                     final name = await askText(
                                       context,
-                                      title: '新建文件夹',
-                                      label: '文件夹名称',
-                                      action: '创建',
+                                      title: context.l10n.filesNewFolder,
+                                      label: context.l10n.filesFolderName,
+                                      action: context.l10n.filesCreate,
                                     );
                                     if (name == null || !context.mounted) {
                                       return;
@@ -512,7 +531,12 @@ class FilesPage extends HookConsumerWidget {
                                         name.contains('/') ||
                                         name == '.' ||
                                         name == '..') {
-                                      feedback(context, r'文件夹名称里不能使用 / 或 \');
+                                      feedback(
+                                        context,
+                                        context
+                                            .l10n
+                                            .filesFolderNameInvalidChars,
+                                      );
                                       return;
                                     }
                                     await mutate(
@@ -521,7 +545,7 @@ class FilesPage extends HookConsumerWidget {
                                   },
                           ),
                           GlassMenuAction(
-                            label: '刷新',
+                            label: context.l10n.filesRefresh,
                             icon: const Icon(AppIcons.refresh),
                             onPressed: busy ? null : refresh,
                           ),
@@ -535,13 +559,13 @@ class FilesPage extends HookConsumerWidget {
                       icon: LucideIcons.folderX,
 
                       scene: EmptyScene.alert,
-                      title: '无法读取这个目录',
+                      title: context.l10n.filesDirectoryReadFailedTitle,
                       message: failureMessage(
                         query.error,
-                        fallback: '无法读取这个文件夹。请检查手机连接后重试。',
+                        fallback: context.l10n.filesFolderReadFailed,
                       ),
                       action: AppButton(
-                        label: '重新检查',
+                        label: context.l10n.filesRecheck,
                         role: AppButtonRole.primary,
                         onPressed: () => unawaited(refresh()),
                       ),
@@ -578,17 +602,21 @@ class FilesPage extends HookConsumerWidget {
                                     (!connected || query.error != null))
                                   StateNote(
                                     !connected
-                                        ? '手机已断开。已保留当前文件和选择，重新连接并刷新后可继续操作。'
-                                        : '无法刷新文件夹。这里显示的是上次读取的内容。请刷新后再操作。',
+                                        ? context
+                                              .l10n
+                                              .filesDisconnectedKeptState
+                                        : context.l10n.filesRefreshFailedStale,
                                   ),
                                 if (verified && !selectionVerified())
-                                  const StateNote(
-                                    '部分选中的文件已找不到。请重新全选当前列表，或退出选择后刷新。',
+                                  StateNote(
+                                    context.l10n.filesSelectionPartlyMissing,
                                   ),
                                 if (!selecting.value) ...[
                                   AppSearchField(
                                     readOnly: true,
-                                    hintText: atStorageRoot ? '搜索文件' : '搜索此目录',
+                                    hintText: atStorageRoot
+                                        ? context.l10n.filesSearchFiles
+                                        : context.l10n.filesSearchThisFolder,
                                     onTap: !verified
                                         ? null
                                         : () => FileSearchRoute(
@@ -611,7 +639,7 @@ class FilesPage extends HookConsumerWidget {
                                         : (next) => rootFilter.value = next,
                                   ),
                                   SectionTitle(
-                                    '手机存储',
+                                    context.l10n.filesPhoneStorage,
                                     action: capacityLabel == null
                                         ? null
                                         : Text(
@@ -628,9 +656,16 @@ class FilesPage extends HookConsumerWidget {
                                 ],
                                 if (data != null &&
                                     (data.hasMore || data.truncated))
-                                  StateNote(
-                                    '当前已加载 ${all.length} 项${data.total == null ? '' : '，已知共 ${data.total} 项'}；仅操作已加载范围，未检查内容不纳入全选。',
-                                  ),
+                                  StateNote(switch (data.total) {
+                                    final total? =>
+                                      context.l10n.filesLoadedScopeWithTotal(
+                                        all.length,
+                                        total,
+                                      ),
+                                    null => context.l10n.filesLoadedScope(
+                                      all.length,
+                                    ),
+                                  }),
                                 if (busy) ...[
                                   const SizedBox(
                                     height: DesignTokens.spacingSm,
@@ -677,15 +712,19 @@ class FilesPage extends HookConsumerWidget {
                                         ? LucideIcons.searchX
                                         : LucideIcons.folderOpen,
                                     title: hasFilter
-                                        ? '当前目录没有匹配内容'
+                                        ? context.l10n.filesNoMatchesInFolder
                                         : all.isEmpty
-                                        ? '这个目录是空的'
-                                        : '目录中没有可显示内容',
+                                        ? context.l10n.filesFolderEmpty
+                                        : context.l10n.filesNothingToShow,
                                     message: hasFilter
-                                        ? '文件类型只筛选当前目录中的文件；文件夹仍按原顺序显示。'
-                                        : '发送本机文件到 ${path.value}，或新建文件夹。',
+                                        ? context.l10n.filesTypeFilterHint
+                                        : context.l10n.filesEmptySendHint(
+                                            path.value,
+                                          ),
                                     action: AppButton(
-                                      label: hasFilter ? '清除筛选' : '发送文件',
+                                      label: hasFilter
+                                          ? context.l10n.filesClearFilter
+                                          : context.l10n.filesSendFiles,
                                       role: AppButtonRole.primary,
                                       onPressed: selecting.value || !verified
                                           ? null
@@ -742,8 +781,9 @@ class FilesPage extends HookConsumerWidget {
                                         DesignTokens.spacingMd,
                                       ),
                                       child: StateNote(
-                                        '当前目录没有${_typeFilterLabel(typeFilter)}文件。'
-                                        '文件夹不受文件类型筛选影响。',
+                                        context.l10n.filesNoFilesOfType(
+                                          typeFilter.name,
+                                        ),
                                         icon: LucideIcons.info,
                                       ),
                                     ),
@@ -769,14 +809,6 @@ class FilesPage extends HookConsumerWidget {
 /// 搜索框、路径行与目录之间的间距（Ardot F2 2:1357 正文：间距 12）。
 const _headerGap = DesignTokens.spacingMd;
 const _gridSkeletonGap = DesignTokens.spacingSm;
-
-String _typeFilterLabel(FileTypeFilter filter) => switch (filter) {
-  FileTypeFilter.all => '全部',
-  FileTypeFilter.documents => '文档',
-  FileTypeFilter.images => '图片',
-  FileTypeFilter.videos => '视频',
-  FileTypeFilter.audio => '音频',
-};
 
 bool _sameObservedFile(FileCatalogEntry previous, FileCatalogEntry current) {
   Object observed(FileCatalogEntry entry) => (

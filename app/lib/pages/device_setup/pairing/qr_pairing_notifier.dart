@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
@@ -103,7 +104,7 @@ class QrPairingNotifier extends _$QrPairingNotifier {
         }
         state = QrPairingState(
           phase: cleanupRequired ? .cleanupRequired : .failed,
-          message: '这次配对匹配到了另一台手机。请检查后重新配对。',
+          message: l10n.setupPairedOtherPhone,
         );
         return;
       }
@@ -120,13 +121,13 @@ class QrPairingNotifier extends _$QrPairingNotifier {
           paired.connected,
           paired.connectionFailure,
         )) {
-          (Object(), _, _) => '已完成配对。请先检查手机的连接状态。',
-          (_, true, _) => '配对与连接已完成。',
+          (Object(), _, _) => l10n.setupPairedCheckConnection,
+          (_, true, _) => l10n.setupPairedAndConnected,
           (_, _, final issue?) => failureMessage(
             issue,
-            fallback: '已配对，但无法连上手机。请确认两台设备连着同一 Wi-Fi。',
+            fallback: l10n.setupPairedConnectFailed,
           ),
-          _ => '已配对，尚未连接',
+          _ => l10n.setupPairedNotConnected,
         },
       );
       unawaited(ref.read(deviceListProvider.notifier).refresh());
@@ -153,8 +154,8 @@ class QrPairingNotifier extends _$QrPairingNotifier {
           ? .expired
           : .failed,
       message: expired
-          ? '二维码已过期，请重新生成。'
-          : failureMessage(error, fallback: '无法完成配对。请重新生成二维码，让手机再扫一次。'),
+          ? l10n.setupQrExpired
+          : failureMessage(error, fallback: l10n.setupQrPairingFailed),
     );
   }
 
@@ -176,7 +177,7 @@ class QrPairingNotifier extends _$QrPairingNotifier {
     attempt.expiry?.cancel();
     state = state.copyWith(
       phase: .cancelling,
-      message: expired ? '二维码已过期，请重新生成。' : state.message,
+      message: expired ? l10n.setupQrExpired : state.message,
     );
     return attempt.cancellation = _drain(owner, attempt, expired: expired);
   }
@@ -195,17 +196,20 @@ class QrPairingNotifier extends _$QrPairingNotifier {
         payload: null,
         expiresAt: null,
         message: expired
-            ? '二维码已过期，请重新生成。'
+            ? l10n.setupQrExpired
             : state.receipt?.recorded == true
-            ? '扫码已取消，手机上的配对授权已保留。'
-            : '扫码已取消，可重新生成。',
+            ? l10n.setupQrCancelledKeptPairing
+            : l10n.setupQrCancelled,
       );
       return true;
     } catch (error) {
       if (_current(owner) && identical(owner.attempt, attempt)) {
         state = state.copyWith(
           phase: .cleanupRequired,
-          message: failureMessage(error, fallback: '上一次配对还没有完全结束。请先检查当前状态。'),
+          message: failureMessage(
+            error,
+            fallback: l10n.setupPreviousPairingPending,
+          ),
         );
       }
       return false;

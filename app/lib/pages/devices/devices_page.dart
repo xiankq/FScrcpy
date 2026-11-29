@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/widgets/content_arrival.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/pages/devices/widgets/device_card.dart';
@@ -44,18 +45,11 @@ class DevicesPage extends HookConsumerWidget {
     final showSearch = appDevices.isNotEmpty || initialLoad;
     final showWelcome =
         appDevices.isEmpty && !appLoading && appDeviceError == null;
+    // 只有列表随输入重建；页头、工作区详情不监听搜索词。
     final query = useTextEditingController();
-    useListenable(query);
-    final devices = appDevices
-        .where(
-          (d) => '${deviceName(d)} ${(d.model ?? '')}'.toLowerCase().contains(
-            query.text.toLowerCase(),
-          ),
-        )
-        .toList();
     final addButton = GlassActionIcon(
       onPressed: () => AddDeviceRoute().push<void>(context),
-      tooltip: '添加设备',
+      tooltip: context.l10n.devicesAddDevice,
       icon: const Icon(AppIcons.add),
     );
     Widget buildList(
@@ -70,8 +64,10 @@ class DevicesPage extends HookConsumerWidget {
       return PageFrame(
         root: initialDevice == null,
         pane: split,
-        title: '设备',
-        search: showSearch ? (controller: query, hint: '搜索设备名称或型号') : null,
+        title: context.l10n.devicesTitle,
+        search: showSearch
+            ? (controller: query, hint: context.l10n.devicesSearchHint)
+            : null,
         actions: useSideToolbar
             ? null
             : [
@@ -89,91 +85,106 @@ class DevicesPage extends HookConsumerWidget {
                 sliver: true,
                 state: (initialLoad, showWelcome),
                 waiting: initialLoad,
-                child: SliverMainAxisGroup(
-                  slivers: [
-                    if (showWelcome)
-                      const SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: _FirstDevice(),
-                      ),
-                    if (!showWelcome) ...[
-                      if (appDeviceError != null)
-                        SliverPadding(
-                          padding: contentPadding,
-                          sliver: SliverToBoxAdapter(
-                            child: StateNote(
-                              appDeviceError,
-                              icon: LucideIcons.circleAlert,
-                            ),
-                          ),
-                        ),
-                      if (devices.isEmpty &&
-                          !initialLoad &&
-                          appDeviceError == null)
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: EmptyContent(
-                            icon: AppIcons.search,
-
-                            scene: EmptyScene.pulse,
-                            title: '没有找到设备',
-                            message: '试试其他名称或型号。',
-                            action: AppButton(
-                              label: '清除搜索',
-                              role: AppButtonRole.secondaryOnPage,
-                              size: AppButtonSize.section,
-                              onPressed: query.clear,
-                            ),
-                          ),
-                        ),
-                      if (initialLoad)
-                        const SliverPadding(
-                          padding: contentPadding,
-                          sliver: SliverToBoxAdapter(
-                            child: SettingsGroup(
-                              children: [
-                                SkeletonRows(
-                                  height:
-                                      DesignTokens.componentDeviceTileSize +
-                                      2 * DesignTokens.spacingMd,
-                                  leadingSize:
-                                      DesignTokens.componentDeviceTileSize,
-                                  trailing: true,
-                                ),
-                              ],
-                            ),
-                          ),
+                child: ValueListenableBuilder(
+                  valueListenable: query,
+                  builder: (context, value, _) {
+                    final needle = value.text.toLowerCase();
+                    final devices = appDevices
+                        .where(
+                          (d) => '${deviceName(d)} ${(d.model ?? '')}'
+                              .toLowerCase()
+                              .contains(needle),
                         )
-                      else if (devices.isNotEmpty)
-                        // 每台设备一张独立圆角卡片，卡片间距 12。
-                        SliverPadding(
-                          padding: contentPadding,
-                          sliver: SliverList.separated(
-                            itemCount: devices.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: DesignTokens.spacingMd),
-                            itemBuilder: (context, index) {
-                              final device = devices[index];
-                              return SettingsGroup(
-                                key: ValueKey(device.id),
-                                children: [
-                                  DeviceCard(
-                                    device: device,
-                                    selected: split && device.id == currentId,
-                                    onOpen: split
-                                        ? () => selection.value = device.id
-                                        : null,
-                                  ),
-                                ],
-                              );
-                            },
+                        .toList();
+                    return SliverMainAxisGroup(
+                      slivers: [
+                        if (showWelcome)
+                          const SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _FirstDevice(),
                           ),
-                        ),
-                      const SliverToBoxAdapter(
-                        child: SizedBox(height: DesignTokens.spacingLg),
-                      ),
-                    ],
-                  ],
+                        if (!showWelcome) ...[
+                          if (appDeviceError != null)
+                            SliverPadding(
+                              padding: contentPadding,
+                              sliver: SliverToBoxAdapter(
+                                child: StateNote(
+                                  appDeviceError,
+                                  icon: LucideIcons.circleAlert,
+                                ),
+                              ),
+                            ),
+                          if (devices.isEmpty &&
+                              !initialLoad &&
+                              appDeviceError == null)
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: EmptyContent(
+                                icon: AppIcons.search,
+
+                                scene: EmptyScene.pulse,
+                                title: context.l10n.devicesSearchEmptyTitle,
+                                message: context.l10n.devicesSearchEmptyMessage,
+                                action: AppButton(
+                                  label: context.l10n.devicesClearSearch,
+                                  role: AppButtonRole.secondaryOnPage,
+                                  size: AppButtonSize.section,
+                                  onPressed: query.clear,
+                                ),
+                              ),
+                            ),
+                          if (initialLoad)
+                            const SliverPadding(
+                              padding: contentPadding,
+                              sliver: SliverToBoxAdapter(
+                                child: SettingsGroup(
+                                  children: [
+                                    SkeletonRows(
+                                      height:
+                                          DesignTokens.componentDeviceTileSize +
+                                          2 * DesignTokens.spacingMd,
+                                      leadingSize:
+                                          DesignTokens.componentDeviceTileSize,
+                                      trailing: true,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else if (devices.isNotEmpty)
+                            // 每台设备一张独立圆角卡片，卡片间距 12。
+                            SliverPadding(
+                              padding: contentPadding,
+                              sliver: SliverList.separated(
+                                itemCount: devices.length,
+                                separatorBuilder: (_, _) => const SizedBox(
+                                  height: DesignTokens.spacingMd,
+                                ),
+                                itemBuilder: (context, index) {
+                                  final device = devices[index];
+                                  return SettingsGroup(
+                                    key: ValueKey(device.id),
+                                    children: [
+                                      DeviceCard(
+                                        device: device,
+                                        selected:
+                                            split && device.id == currentId,
+                                        onOpen: split
+                                            ? () => selection.value = device.id
+                                            : null,
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          const SliverToBoxAdapter(
+                            child: SizedBox(height: DesignTokens.spacingLg),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
                 ),
               ),
               const PageChromeBottomSliver(),
@@ -202,7 +213,7 @@ class DevicesPage extends HookConsumerWidget {
         final manageButton = detail == null
             ? null
             : GlassActionIcon(
-                tooltip: '设备管理',
+                tooltip: context.l10n.devicesManagement,
                 icon: const Icon(AppIcons.deviceManagement),
                 onPressed: () =>
                     DeviceManagementRoute(deviceId: detail.id)
@@ -260,19 +271,19 @@ class _FirstDevice extends StatelessWidget {
               const FirstDeviceIllustration(),
               const SizedBox(height: DesignTokens.spacingLg),
               Text(
-                '添加第一台设备',
+                context.l10n.devicesWelcomeTitle,
                 style: type.headline,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: DesignTokens.spacingSm),
               Text(
-                '用配对码、扫码、USB 或 IP 连接手机。',
+                context.l10n.devicesWelcomeMessage,
                 style: type.subheadline.copyWith(color: colors.textSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: DesignTokens.spacingXxl),
               AppButton(
-                label: '添加设备',
+                label: context.l10n.devicesAddDevice,
                 icon: AppIcons.add,
                 role: AppButtonRole.primary,
                 onPressed: () => const AddDeviceRoute().push<void>(context),

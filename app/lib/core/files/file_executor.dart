@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/core/files/file_cancellation.dart';
 import 'package:scrcpy_connect/core/files/file_failure.dart';
 import 'package:scrcpy_connect/core/files/models/file_directory_facts.dart';
 import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 执行本机与被控设备文件操作，不持有排序、遍历、冲突策略或任务状态。
 /// 实现返回类型化批次并直接写入未发布片段；取消成功前必须完成 worker 清理。
@@ -100,7 +101,10 @@ abstract interface class FileExecutionResource {
 /// 单次便捷调用回收失败时，把精确执行对象交还调用者，而非只保留错误文本。
 final class FileExecutionCleanupFailure extends FileFailure {
   FileExecutionCleanupFailure(this.execution, this.cause)
-    : super('file_cleanup_unconfirmed', '文件执行资源尚未确认释放：$cause');
+    : super(
+        'file_cleanup_unconfirmed',
+        l10n.coreFileOpsCleanupUnconfirmed('$cause'),
+      );
   final FileExecutionResource execution;
   final Object cause;
 }

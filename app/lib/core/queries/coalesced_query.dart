@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 合并在途核验；只返回最后一次失效之后的回执，不保存展示状态。
 final class CoalescedQuery<T> {
@@ -29,7 +30,7 @@ final class CoalescedQuery<T> {
 
   Future<T> _drain() async {
     try {
-      if (_closed) throw const RequestFailure('disposed', '查询已关闭。');
+      if (_closed) throw RequestFailure('disposed', l10n.coreQueryClosed);
       while (true) {
         _dirty = false;
         try {

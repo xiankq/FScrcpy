@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
@@ -75,18 +76,23 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
       await removeSavedDevice(context, ref, current);
     });
     final colors = AppColors.of(context);
+    final removeLabel = context.l10n.devicesRemoveThisDevice;
     final actions = [
       (
         connected
-            ? '断开连接'
+            ? context.l10n.devicesDisconnectAction
             : canStop
-            ? '停止连接'
-            : '开始连接',
+            ? context.l10n.devicesStopConnectionAction
+            : context.l10n.devicesStartConnection,
         canStop ? LucideIcons.unplug : LucideIcons.plug,
         canStop ? stop : connect,
       ),
-      ('连接配置', AppIcons.deviceManagement, configure),
-      ('移除此设备', AppIcons.delete, remove),
+      (
+        context.l10n.devicesConnectionSettings,
+        AppIcons.deviceManagement,
+        configure,
+      ),
+      (removeLabel, AppIcons.delete, remove),
     ];
 
     Future<void> openMenu([Offset? position]) async {
@@ -115,14 +121,16 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
                   Icon(
                     icon,
                     size: DesignTokens.componentMenuItemSize,
-                    color: label == '移除此设备' ? colors.error : colors.text,
+                    color: label == removeLabel ? colors.error : colors.text,
                   ),
                   const SizedBox(width: DesignTokens.spacingMd),
                   Flexible(
                     child: Text(
                       label,
                       style: AppTypography.of(context).subheadline.copyWith(
-                        color: label == '移除此设备' ? colors.error : colors.text,
+                        color: label == removeLabel
+                            ? colors.error
+                            : colors.text,
                       ),
                     ),
                   ),
@@ -135,7 +143,7 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
     }
 
     final status = switch (current.status) {
-      .failed => '连接失败',
+      .failed => context.l10n.devicesConnectionFailed,
       _ => deviceStatusText(current),
     };
     String? detail;
@@ -149,9 +157,9 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
         alwaysUse24HourFormat: true,
       );
       detail = day == today
-          ? '今天 $time'
+          ? context.l10n.devicesLastSeenToday(time)
           : day == DateTime(today.year, today.month, today.day - 1)
-          ? '昨天 $time'
+          ? context.l10n.devicesLastSeenYesterday(time)
           : '${date.month}/${date.day} $time';
     } else if (current.transport != null) {
       detail = deviceTransportLabel(current);
@@ -168,19 +176,21 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
           ? stop
           : connect,
       label: switch (current.status) {
-        .connected => '打开屏幕',
-        _ when starting.value && !inProgress => '正在连接',
-        .failed => '重试',
-        .unauthorized => '重新授权',
-        _ when inProgress || waiting => '停止连接',
-        _ => '连接',
+        .connected => context.l10n.devicesOpenScreen,
+        _ when starting.value && !inProgress => context.l10n.devicesConnecting,
+        .failed => context.l10n.devicesRetry,
+        .unauthorized => context.l10n.devicesReauthorizeAction,
+        _ when inProgress || waiting =>
+          context.l10n.devicesStopConnectionAction,
+        _ => context.l10n.devicesConnect,
       },
     );
 
     return Semantics(
       selected: selected,
       customSemanticsActions: {
-        const CustomSemanticsAction(label: '设备操作'): openMenu,
+        CustomSemanticsAction(label: context.l10n.devicesActionsSemantics):
+            openMenu,
       },
       child: GestureDetector(
         onSecondaryTapUp: (details) => openMenu(details.globalPosition),

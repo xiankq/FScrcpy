@@ -2,6 +2,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:scrcpy_connect/core/notifications/models/system_notice.dart';
 import 'package:scrcpy_connect/core/platform/background_status_provider.dart';
@@ -56,7 +57,10 @@ class SettingsPage extends HookConsumerWidget {
         await operation();
       } catch (error) {
         if (context.mounted && current()) {
-          feedback(context, failureMessage(error, fallback: '无法保存设置。请重试。'));
+          feedback(
+            context,
+            failureMessage(error, fallback: context.l10n.settingsSaveFailed),
+          );
         }
       } finally {
         if (current()) busy.value = false;
@@ -83,9 +87,9 @@ class SettingsPage extends HookConsumerWidget {
               case .needsSettings:
                 if (!await confirm(
                       context,
-                      '系统没有允许提醒',
-                      '在系统设置里允许邻接发送通知。回到邻接后会自动开启这项提醒。',
-                      action: '去设置',
+                      context.l10n.settingsAlertsNotAllowedTitle,
+                      context.l10n.settingsAlertsNotAllowedMessage,
+                      action: context.l10n.settingsOpenSettingsAction,
                     ) ||
                     !context.mounted ||
                     !current()) {
@@ -94,12 +98,20 @@ class SettingsPage extends HookConsumerWidget {
                 if (await alerts.openSettings()) {
                   pendingAlert.value = kind;
                 } else if (context.mounted && current()) {
-                  feedback(context, '暂时无法打开系统通知设置。');
+                  feedback(
+                    context,
+                    context.l10n.settingsOpenNotificationSettingsFailed,
+                  );
                 }
                 return;
               case .unavailable:
                 final reason = alerts.status.reason;
-                feedback(context, reason.isEmpty ? '系统暂未允许提醒。' : reason);
+                feedback(
+                  context,
+                  reason.isEmpty
+                      ? context.l10n.settingsAlertsNotAllowedYet
+                      : reason,
+                );
                 return;
             }
           }
@@ -118,7 +130,7 @@ class SettingsPage extends HookConsumerWidget {
       if (!context.mounted || !current()) return;
       ref.invalidate(backgroundStatusProvider);
       if (enabled && (result.requested == false || result.stopped)) {
-        feedback(context, '无法在后台保持连接。请让应用保持在前台。');
+        feedback(context, context.l10n.settingsBackgroundUnavailable);
         return;
       }
       await save(PreferenceChanges(backgroundKeepAlive: enabled));
@@ -150,16 +162,19 @@ class SettingsPage extends HookConsumerWidget {
     final status = background.value;
     final alertStatus = alerts.status;
     // 外观分段与标题同行；大字时放不下，移到行下方。
+    // 英文分段更宽，窄屏上同样移到行下方，避免标题被挤断。
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
     final inlineAppearance =
         MediaQuery.textScalerOf(context)
-            .scale(DesignTokens.typographyBodyFontSize) <=
-        DesignTokens.typographyBodyFontSize * 1.3;
+                .scale(DesignTokens.typographyBodyFontSize) <=
+            DesignTokens.typographyBodyFontSize * 1.3 &&
+        (chinese || MediaQuery.sizeOf(context).width >= 440);
     final appearance = ConnectSegmentedControl<Appearance>(
       compact: inlineAppearance,
-      options: const [
-        (Appearance.system, '系统'),
-        (Appearance.light, '浅色'),
-        (Appearance.dark, '深色'),
+      options: [
+        (Appearance.system, context.l10n.settingsAppearanceSystem),
+        (Appearance.light, context.l10n.settingsAppearanceLight),
+        (Appearance.dark, context.l10n.settingsAppearanceDark),
       ],
       selected: settings.appearance,
       onSelected: enabled
@@ -173,7 +188,7 @@ class SettingsPage extends HookConsumerWidget {
     Future<void> chooseGlassEffects() async {
       final selected = await showChoicePicker<GlassEffects>(
         context: context,
-        title: '液态玻璃',
+        title: context.l10n.settingsGlassTitle,
         options: const [
           GlassEffects.premium,
           GlassEffects.standard,
@@ -188,10 +203,29 @@ class SettingsPage extends HookConsumerWidget {
       await update(() => save(PreferenceChanges(glassEffects: selected)));
     }
 
+    String languageLabel(AppLanguage language) => switch (language) {
+      AppLanguage.system => context.l10n.languageSystem,
+      AppLanguage.zh => context.l10n.languageZh,
+      AppLanguage.en => context.l10n.languageEn,
+    };
+    Future<void> chooseLanguage() async {
+      final selected = await showChoicePicker<AppLanguage>(
+        context: context,
+        title: context.l10n.languageTitle,
+        options: AppLanguage.values,
+        label: languageLabel,
+        isSelected: (language) => settings.language == language,
+      );
+      if (selected == null || selected == settings.language || !current()) {
+        return;
+      }
+      await update(() => save(PreferenceChanges(language: selected)));
+    }
+
     void openBackground() => const BackgroundRoute().push<void>(context);
     return PageFrame(
       root: embedded,
-      title: '设置',
+      title: context.l10n.settingsTitle,
       child: GroupedListView(
         padding: const EdgeInsets.fromLTRB(
           DesignTokens.componentPagePadding,
@@ -201,16 +235,18 @@ class SettingsPage extends HookConsumerWidget {
         ),
         children: [
           if (preferences.error case final error?) StateNote(error),
-          const SectionTitle('使用偏好', first: true),
+          SectionTitle(context.l10n.settingsPreferencesSection, first: true),
           SettingsGroup(
             children: [
               if (inlineAppearance)
                 SettingsRow(
                   icon: LucideIcons.sun,
                   color: FunctionTone.display,
-                  title: '外观',
+                  title: context.l10n.settingsAppearanceTitle,
                   trailing: SizedBox(
-                    width: _appearanceSegmentsWidth,
+                    width: Localizations.localeOf(context).languageCode == 'zh'
+                        ? _appearanceSegmentsWidth
+                        : _appearanceSegmentsWidthLatin,
                     child: appearance,
                   ),
                 )
@@ -218,10 +254,10 @@ class SettingsPage extends HookConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SettingsRow(
+                    SettingsRow(
                       icon: LucideIcons.sun,
                       color: FunctionTone.display,
-                      title: '外观',
+                      title: context.l10n.settingsAppearanceTitle,
                     ),
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(
@@ -235,21 +271,28 @@ class SettingsPage extends HookConsumerWidget {
                   ],
                 ),
               SettingsRow(
+                icon: LucideIcons.languages,
+                color: FunctionTone.display,
+                title: context.l10n.languageTitle,
+                value: languageLabel(settings.language),
+                onTap: enabled ? chooseLanguage : null,
+              ),
+              SettingsRow(
                 icon: LucideIcons.droplet,
                 color: FunctionTone.display,
-                title: '液态玻璃',
+                title: context.l10n.settingsGlassTitle,
                 value: _glassEffectsLabel(effectiveGlass),
                 onTap: enabled ? chooseGlassEffects : null,
               ),
               SettingsRow(
                 icon: LucideIcons.coffee,
-                title: '后台保持',
+                title: context.l10n.settingsKeepAliveTitle,
                 enabled: status?.supported != false || _runsInTray(status),
                 // 桌面没有开关：关闭主窗口后进程留在托盘或菜单栏，一直保持。
                 value: status?.supported == false
                     ? _runsInTray(status)
-                          ? '始终保持'
-                          : '不支持'
+                          ? context.l10n.settingsKeepAliveAlways
+                          : context.l10n.settingsUnsupported
                     : null,
                 trailing: status?.supported == false
                     ? null
@@ -267,7 +310,7 @@ class SettingsPage extends HookConsumerWidget {
               SettingsRow(
                 icon: LucideIcons.bell,
                 color: FunctionTone.notification,
-                title: '通知提醒',
+                title: context.l10n.settingsNotificationAlertsTitle,
                 trailing: ConnectSwitch(
                   value: settings.notificationAlerts,
                   onChanged:
@@ -280,7 +323,7 @@ class SettingsPage extends HookConsumerWidget {
               SettingsRow(
                 icon: LucideIcons.phone,
                 color: FunctionTone.connection,
-                title: '来电提醒',
+                title: context.l10n.settingsCallAlertsTitle,
                 trailing: ConnectSwitch(
                   value: settings.callAlerts,
                   onChanged:
@@ -291,40 +334,40 @@ class SettingsPage extends HookConsumerWidget {
               ),
               SettingsRow(
                 icon: LucideIcons.shieldCheck,
-                title: '后台运行',
+                title: context.l10n.settingsBackgroundRunTitle,
                 onTap: openBackground,
               ),
             ],
           ),
-          const SectionTitle('本机数据'),
+          SectionTitle(context.l10n.settingsLocalDataSection),
           SettingsGroup(
             children: [
               SettingsRow(
                 icon: LucideIcons.hardDrive,
                 color: FunctionTone.media,
-                title: '媒体暂存',
+                title: context.l10n.settingsMediaCacheTitle,
                 onTap: () => const MediaCacheRoute().push<void>(context),
               ),
               SettingsRow(
                 icon: LucideIcons.archive,
                 color: FunctionTone.archive,
-                title: '设备记录与恢复',
+                title: context.l10n.settingsDataPreferencesTitle,
                 onTap: () => const DataPreferencesRoute().push<void>(context),
               ),
               SettingsRow(
                 icon: LucideIcons.keyRound,
                 color: FunctionTone.connection,
-                title: '授权密钥',
+                title: context.l10n.settingsAdbIdentityTitle,
                 onTap: () => const AdbIdentityRoute().push<void>(context),
               ),
               SettingsRow(
                 icon: LucideIcons.scrollText,
-                title: '运行日志',
+                title: context.l10n.settingsRuntimeLogsTitle,
                 onTap: () => const RuntimeLogsRoute().push<void>(context),
               ),
               SettingsRow(
                 icon: LucideIcons.info,
-                title: '关于与更新',
+                title: context.l10n.settingsAboutTitle,
                 value: info.data?.version,
                 onTap: () => const AppUpdatesRoute().push<void>(context),
               ),
@@ -337,13 +380,16 @@ class SettingsPage extends HookConsumerWidget {
 }
 
 String _glassEffectsLabel(GlassEffects mode) => switch (mode) {
-  GlassEffects.automatic || GlassEffects.premium => '极致',
-  GlassEffects.standard => '标准',
-  GlassEffects.off => '关闭',
+  GlassEffects.automatic || GlassEffects.premium => l10n.settingsGlassPremium,
+  GlassEffects.standard => l10n.settingsGlassStandard,
+  GlassEffects.off => l10n.settingsGlassOff,
 };
 
 /// 行尾外观分段宽度：三个两字标签的紧凑分段。
 const _appearanceSegmentsWidth = 156.0;
+
+/// 英文「System / Light / Dark」比两字中文宽。
+const _appearanceSegmentsWidthLatin = 212.0;
 
 bool _runsInTray(BackgroundStatus? status) =>
     const {'macos', 'windows', 'linux'}.contains(status?.platform);

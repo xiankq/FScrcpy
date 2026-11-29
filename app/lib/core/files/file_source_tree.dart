@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 有界、无链接的暂存树核验。容量不明时拒绝新增，不猜测可删除内容。
 Future<int> sourceTreeBytes(
@@ -17,7 +18,7 @@ Future<int> sourceTreeBytes(
   Future<void> visit(String current, int depth) async {
     paths += utf8.encode(p.relative(current, from: path)).length;
     if (++entries > maxEntries || depth > maxDepth || paths > maxPathBytes) {
-      throw const FileFailure('source_tree_limit', '暂存目录超过核验预算，已有来源保留。');
+      throw FileFailure('source_tree_limit', l10n.coreShareStagingTreeLimit);
     }
     final type = await FileSystemEntity.type(current, followLinks: false);
     if (type == FileSystemEntityType.directory) {
@@ -27,15 +28,15 @@ Future<int> sourceTreeBytes(
     } else if (type == FileSystemEntityType.file) {
       bytes += (await File(current).stat()).size;
       if (bytes > maxBytes) {
-        throw const FileFailure('source_byte_limit', '暂存已达到总容量，已有来源保留。');
+        throw FileFailure('source_byte_limit', l10n.coreShareStagingFull);
       }
     } else {
-      throw const FileFailure('source_changed', '暂存包含链接或无法核验的来源。');
+      throw FileFailure('source_changed', l10n.coreShareStagingUnverifiable);
     }
   }
 
   if (!p.isAbsolute(path)) {
-    throw const FileFailure('invalid_path', '暂存来源必须为绝对路径。');
+    throw FileFailure('invalid_path', l10n.coreShareStagingPathNotAbsolute);
   }
   await visit(path, 0);
   return bytes;

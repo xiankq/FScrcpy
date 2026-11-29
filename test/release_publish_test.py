@@ -30,7 +30,7 @@ from pathlib import Path
 import sys
 
 expected = {
-    'repos/test/interconnect/actions/workflows/ci.yml/runs',
+    'repos/test/fscrcpy/actions/workflows/ci.yml/runs',
     'branch=main', 'event=push', 'head_sha=' + 'a' * 40,
 }
 assert expected <= set(sys.argv[1:])
@@ -44,7 +44,7 @@ print(result + "\\thttps://example.com/actions/runs/1")
                 for command in (gh, sleep):
                     command.chmod(0o755)
                 result = subprocess.run(
-                    ["bash", MAIN_CI, "test/interconnect", "a" * 40],
+                    ["bash", MAIN_CI, "test/fscrcpy", "a" * 40],
                     cwd=folder,
                     env={**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"},
                     capture_output=True, text=True, timeout=10,
@@ -108,7 +108,7 @@ elif args[:2] == ["release", "edit"] and "--draft=false" in args:
                         **os.environ,
                         "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}",
                         "GITHUB_REF_NAME": TAG,
-                        "GITHUB_REPOSITORY": "test/interconnect",
+                        "GITHUB_REPOSITORY": "test/fscrcpy",
                         "PREVIEW": "true",
                         "CORRUPT_UPLOAD": str(corrupt).lower(),
                     },

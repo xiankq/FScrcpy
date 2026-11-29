@@ -8,6 +8,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
 import 'package:scrcpy_connect/core/files/file_transfers.dart';
 import 'package:scrcpy_connect/core/media/remote_audio.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 活动只是资源所有者的只读组合；停止操作交给原能力并等待其实际关闭。
 final class ActivityCatalog implements ActivityManagement {
@@ -94,7 +95,7 @@ final class ActivityCatalog implements ActivityManagement {
       ) => ActivitySnapshot(
         target: target,
         deviceId: device,
-        deviceName: names[device] ?? 'Android 设备',
+        deviceName: names[device] ?? l10n.coreActivitiesAndroidDevice,
         name: name,
         status: status,
         stopImpact: impact,
@@ -105,9 +106,9 @@ final class ActivityCatalog implements ActivityManagement {
             activity(
               ActivityTarget.connection(device.id),
               device.id,
-              '设备连接',
+              l10n.coreActivitiesConnection,
               'connected',
-              '断开这台设备，并停止它的控制会话和传输任务；其他设备不受影响。',
+              l10n.coreActivitiesConnectionStopImpact,
             ),
         for (final session in sessions)
           activity(
@@ -115,16 +116,16 @@ final class ActivityCatalog implements ActivityManagement {
             session.deviceId,
             session.name,
             session.status,
-            '仅关闭这个控制会话，手机应用任务交回设备，不会强停应用。',
+            l10n.coreActivitiesSessionStopImpact,
           ),
         for (final observation in observations)
           if (observation.wanted)
             activity(
               ActivityTarget.observation(observation.deviceId),
               observation.deviceId,
-              '通知与来电观察',
+              l10n.coreActivitiesObservation,
               observation.phase.name,
-              '仅停止这台设备的通知与来电观察。',
+              l10n.coreActivitiesObservationStopImpact,
             ),
         for (final source in sources)
           if (source.status != DeviceAudioStatus.stopped &&
@@ -137,9 +138,9 @@ final class ActivityCatalog implements ActivityManagement {
                 ),
               ),
               source.deviceId,
-              '设备声音',
+              l10n.coreActivitiesAudio,
               source.status.name,
-              '仅停止这台设备的这一代音源；设备连接及其他活动保持运行。',
+              l10n.coreActivitiesAudioStopImpact,
             ),
         for (final transfer in transfers.transfers)
           if (!const {
@@ -155,7 +156,7 @@ final class ActivityCatalog implements ActivityManagement {
               transfer.deviceId,
               transfer.name,
               transfer.status.name,
-              '仅取消这一项传输；已完成的文件不回滚。',
+              l10n.coreActivitiesTransferStopImpact,
             ),
       ];
       return ActivityCollection(
@@ -169,7 +170,7 @@ final class ActivityCatalog implements ActivityManagement {
         ],
       );
     }
-    throw const RequestFailure('state_busy', '应用状态持续变化，尚未取得完整活动列表，请重试。');
+    throw RequestFailure('state_busy', l10n.coreActivitiesBusy);
   }
 
   Future<void> _stopActivity(ActivityTarget target) async {
@@ -192,7 +193,10 @@ final class ActivityCatalog implements ActivityManagement {
         _checkId(source.deviceId);
         final id = source.sourceId;
         if (id == null) {
-          throw const RequestFailure('invalid_argument', '请指定这一代音源。');
+          throw RequestFailure(
+            'invalid_argument',
+            l10n.coreActivitiesAudioSourceRequired,
+          );
         }
         _checkId(id);
         final current = _readAudio()
@@ -201,19 +205,24 @@ final class ActivityCatalog implements ActivityManagement {
             )
             .firstOrNull;
         if (current == null) {
-          throw const RequestFailure('not_found', '这代音源已结束。');
+          throw RequestFailure(
+            'not_found',
+            l10n.coreActivitiesAudioSourceEnded,
+          );
         }
         await _stopAudio(source);
     }
   }
 
   void _checkOpen() {
-    if (_isDisposed()) throw const RequestFailure('disposed', '应用已关闭。');
+    if (_isDisposed()) {
+      throw RequestFailure('disposed', l10n.coreActivitiesAppClosed);
+    }
   }
 }
 
 void _checkId(String id) {
   if (id.isEmpty || id.contains('\u0000')) {
-    throw const RequestFailure('invalid_argument', '活动身份无效。');
+    throw RequestFailure('invalid_argument', l10n.coreActivitiesInvalidTarget);
   }
 }

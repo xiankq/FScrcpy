@@ -1,0 +1,10 @@
+{
+  "appName": "安卓互联",
+  "@appName": {
+    "description": "应用名称"
+  },
+  "languageTitle": "语言",
+  "languageSystem": "系统",
+  "languageZh": "简体中文",
+  "languageEn": "English"
+}

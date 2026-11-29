@@ -16,6 +16,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/media/device_audio_service.dart';
 import 'package:scrcpy_connect/core/media/remote_audio.dart';
 import 'package:scrcpy_connect/core/settings/app_settings.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 捕获的命名操作直接借用会话与设备音源所有者，不经过应用总分派器。
 /// 设备设置与共享唤醒租约在捕获边界协调。
@@ -164,7 +165,7 @@ class MediaCapture {
       final device = session.deviceId;
       final connection = _connectionForDevice(device);
       if (connection == null) {
-        throw const RequestFailure('disconnected', '这台设备当前没有可用连接。');
+        throw RequestFailure('disconnected', l10n.sysControlNoConnection);
       }
       final status = await _scrcpy.sourceStatus(
         connection.device,
@@ -172,7 +173,10 @@ class MediaCapture {
         sourceId: sourceId,
       );
       if (!identical(_connectionForDevice(device), connection)) {
-        throw const RequestFailure('cancelled', '输入所属的设备连接已改变。');
+        throw RequestFailure(
+          'cancelled',
+          l10n.sysControlInputConnectionChanged,
+        );
       }
       return status;
     }

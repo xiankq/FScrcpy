@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 typedef CacheLeaseRelease = Future<void> Function(String leaseId);
 
@@ -60,7 +61,7 @@ class ContentCacheRequest<T> {
     }
     if (_disposed) {
       lease?.release();
-      throw const RequestFailure('cancelled', '已离开本次内容。');
+      throw RequestFailure('cancelled', l10n.coreContentLeft);
     }
     return data;
   }

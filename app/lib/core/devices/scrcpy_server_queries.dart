@@ -12,6 +12,7 @@ import 'package:scrcpy_connect/core/devices/models/scrcpy_query_result.dart';
 import 'package:scrcpy_connect/core/devices/scrcpy_query_process.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 final class _ServerQueryJob {
   _ServerQueryJob(this.connection, this.cancellation, this.remote, this.query);
@@ -29,11 +30,13 @@ final class _ServerQueryJob {
 }
 
 enum _ServerQuery {
-  encoders('encoders', 'list_encoders', '编码器', 512 * 1024),
-  installedApps('apps', 'list_apps', '已安装应用', 4 * 1024 * 1024);
+  encoders('encoders', 'list_encoders', 512 * 1024),
+  installedApps('apps', 'list_apps', 4 * 1024 * 1024);
 
-  const _ServerQuery(this.pathName, this.option, this.label, this.maxBytes);
-  final String pathName, option, label;
+  const _ServerQuery(this.pathName, this.option, this.maxBytes);
+  final String pathName, option;
+  String get label =>
+      this == encoders ? l10n.sysLinkQueryEncoders : l10n.sysLinkQueryApps;
   final int maxBytes;
   String get errorCode =>
       this == encoders ? 'encoder_probe' : 'apps_unavailable';
@@ -85,14 +88,14 @@ final class ScrcpyServerQueries {
     DeviceConnection connection,
     AdbCancellation cancellation,
   ) {
-    if (_closed) _fail('disposed', 'scrcpy 清单查询所有者已关闭。');
+    if (_closed) _fail('disposed', l10n.sysLinkScrcpyQueryClosed);
     cancellation.check();
     if (_server.isEmpty) {
-      _fail(query.errorCode, '没有提供受控 scrcpy 服务端，无法查询${query.label}。');
+      _fail(query.errorCode, l10n.sysLinkNoScrcpyServer(query.label));
     }
     final remote = '/data/local/tmp/interop-${query.pathName}-${_newId()}.jar';
     if (_deployments.any((job) => job.remote == remote)) {
-      _fail(query.errorCode, '该临时部署身份仍由先前查询持有。');
+      _fail(query.errorCode, l10n.sysLinkDeployIdentityInUse);
     }
     final job = _ServerQueryJob(connection, cancellation, remote, query);
     _jobs.add(job);
@@ -155,13 +158,16 @@ final class ScrcpyServerQueries {
           job.query == _ServerQuery.encoders
               ? 'encoder_probe_upload'
               : 'apps_upload',
-          '${job.query.label}查询服务端上传未返回完整字节回执。',
+          l10n.sysLinkUploadNoReceipt(job.query.label),
         );
       }
     } finally {
       if (readFailure != null) {
         // events 结束前已经尝试精确 close；失败后不能在同次查询中隐式重试并丢掉责任。
-        _fail(job.query.cleanupCode, '上传流或关闭未完整确认，保留精确会话供停止时核验：$readFailure');
+        _fail(
+          job.query.cleanupCode,
+          l10n.sysLinkUploadUnconfirmed('$readFailure'),
+        );
       }
       await _releaseUpload(job);
     }
@@ -172,7 +178,7 @@ final class ScrcpyServerQueries {
       try {
         await session.close();
       } catch (error) {
-        _fail(job.query.cleanupCode, '上传会话关闭尚未确认，保留精确句柄供重试：$error');
+        _fail(job.query.cleanupCode, l10n.sysLinkUploadCloseUnconfirmed(error));
       }
       await job.uploadCompletion;
       job.unsubscribe?.call();
@@ -249,21 +255,21 @@ final class ScrcpyServerQueries {
         job.query == _ServerQuery.encoders
             ? 'shell_failed'
             : 'apps_unavailable',
-        '系统未确认${job.query.label}查询命令成功。',
+        l10n.sysLinkQueryCommandUnconfirmed(job.query.label),
       );
     }
     final String output;
     try {
       output = utf8.decode(result.stdout);
     } on FormatException {
-      _fail(job.query.errorCode, '设备清单不是有效的 UTF-8。');
+      _fail(job.query.errorCode, l10n.sysLinkListNotUtf8);
     }
     return output;
   }
 
   List<VideoEncoder> _parseEncoders(String output) {
     if (!output.contains('List of video encoders:')) {
-      _fail('encoder_probe', '设备未返回可识别的编码器列表。');
+      _fail('encoder_probe', l10n.sysLinkEncoderListUnrecognized);
     }
     final entries = <VideoEncoder>[];
     final seen = <String>{};
@@ -277,7 +283,7 @@ final class ScrcpyServerQueries {
           !ScrcpyVideoCodec.values.any((value) => value.name == codec) ||
           encoder == null ||
           encoder.length > 256) {
-        _fail('encoder_probe', '设备返回了无效的编码器条目。');
+        _fail('encoder_probe', l10n.sysLinkEncoderEntryInvalid);
       }
       if (seen.add('$codec/$encoder')) {
         entries.add(
@@ -292,7 +298,9 @@ final class ScrcpyServerQueries {
           ),
         );
       }
-      if (entries.length > 1024) _fail('encoder_probe', '设备编码器列表超过限额。');
+      if (entries.length > 1024) {
+        _fail('encoder_probe', l10n.sysLinkEncoderListTooLarge);
+      }
     }
     return entries;
   }
@@ -328,7 +336,10 @@ final class ScrcpyServerQueries {
       try {
         await process.close();
       } catch (error) {
-        _fail(job.query.cleanupCode, '${job.query.label}查询的精确进程或流尚未回收：$error');
+        _fail(
+          job.query.cleanupCode,
+          l10n.sysLinkQueryNotReclaimed(job.query.label, error),
+        );
       }
       job.process = null;
     }
@@ -352,9 +363,11 @@ final class ScrcpyServerQueries {
         status == null ||
         status > 255 ||
         result.exitCode != null && result.exitCode != status) {
-      _fail('result_unknown', '临时查询文件删除结果未知。');
+      _fail('result_unknown', l10n.sysLinkTempFileDeleteUnknown);
     }
-    if (status != 0) _fail('shell_failed', '系统未确认临时查询文件已删除。');
+    if (status != 0) {
+      _fail('shell_failed', l10n.sysLinkTempFileDeleteUnconfirmed);
+    }
     job.cleaned = true;
     _deployments.remove(job);
   }
@@ -362,7 +375,7 @@ final class ScrcpyServerQueries {
 
 List<DeviceApp> _parseApps(String output) {
   if (!output.contains('List of apps:')) {
-    _fail('apps_unavailable', '设备没有返回可解析的应用列表。');
+    _fail('apps_unavailable', l10n.sysLinkAppListUnparsable);
   }
   final apps = <DeviceApp>[];
   ({bool system, String name})? pending;
@@ -408,7 +421,9 @@ List<DeviceApp> _parseApps(String output) {
 }
 
 String _quote(String value) {
-  if (value.contains('\x00')) _fail('invalid_argument', 'Shell 参数包含无效字符。');
+  if (value.contains('\x00')) {
+    _fail('invalid_argument', l10n.sysLinkShellArgInvalid);
+  }
   return "'${value.replaceAll("'", "'\\''")}'";
 }
 

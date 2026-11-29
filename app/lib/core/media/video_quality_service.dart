@@ -3,6 +3,7 @@ import 'package:scrcpy_connect/core/control/models/video_capture.dart';
 import 'package:scrcpy_connect/core/control/video_quality.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 保存一次设备偏好，再依次重建当前窗口；停止或连接更换会撤销旧意图。
 class VideoQualityService {
@@ -39,7 +40,7 @@ class VideoQualityService {
     VideoQualityPatch patch,
   ) {
     if (device.isEmpty || device.contains('\u0000')) {
-      throw const RequestFailure('invalid_argument', '缺少设备标识。');
+      throw RequestFailure('invalid_argument', l10n.coreVideoDeviceIdMissing);
     }
     final epoch = _deviceEpoch[device] ?? 0;
     return _serialize(device, () => _change(device, patch, epoch));
@@ -50,7 +51,7 @@ class VideoQualityService {
     final epoch = _deviceEpoch[device] ?? 0;
     return _serialize(device, () {
       if (!_current(device, epoch)) {
-        throw const RequestFailure('cancelled', '本次画面打开已取消。');
+        throw RequestFailure('cancelled', l10n.coreVideoOpenCancelled);
       }
       return work();
     });
@@ -80,11 +81,14 @@ class VideoQualityService {
     int epoch,
   ) async {
     if (!_current(device, epoch)) {
-      throw const RequestFailure('cancelled', '设备画面设置已取消。');
+      throw RequestFailure('cancelled', l10n.coreVideoSettingsCancelled);
     }
     final quality = await saveQuality(device, patch);
     if (!_current(device, epoch)) {
-      throw const RequestFailure('cancelled', '设置已保存，设备连接已变化，当前画面未重建。');
+      throw RequestFailure(
+        'cancelled',
+        l10n.coreVideoSettingsSavedConnectionChanged,
+      );
     }
     List<SessionActivity> listed;
     try {
@@ -95,8 +99,8 @@ class VideoQualityService {
         appliedToAll: false,
         appliedSessions: [],
         skippedSessions: [],
-        failures: [_failure(error, '当前画面')],
-        reason: '画面设置已保存，当前画面状态未能核实，请重试应用。',
+        failures: [_failure(error, l10n.coreVideoCurrentScreen)],
+        reason: l10n.coreVideoSettingsSavedUnverified,
       );
     }
     final sessions = listed
@@ -128,7 +132,10 @@ class VideoQualityService {
           continue;
         }
         if (stream.sessionId != id || stream.deviceId != device) {
-          throw const RequestFailure('session_changed', '重建回执不属于当前设备画面。');
+          throw RequestFailure(
+            'session_changed',
+            l10n.coreVideoRebuildWrongScreen,
+          );
         }
         await applyOutput(stream);
         if (!_current(device, epoch, id)) {
@@ -154,9 +161,9 @@ class VideoQualityService {
       skippedSessions: skipped,
       reason: failures.isEmpty
           ? applied.isEmpty
-                ? '画面设置已保存。'
-                : '当前画面与后续画面已使用此设置。'
-          : '画面设置已保存，部分当前画面尚未应用。',
+                ? l10n.coreVideoSettingsSaved
+                : l10n.coreVideoSettingsApplied
+          : l10n.coreVideoSettingsPartlyApplied,
     );
   }
 

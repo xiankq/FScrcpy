@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:adb/adb.dart';
 import 'package:path/path.dart' as p;
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 文档访问的本机边界；启动接管和用户操作必须使用同一资源名称与根集合。
 final class FileDocumentScope {
@@ -42,7 +43,10 @@ final class FileDocumentScope {
   ) async {
     final cache = environment['cacheDirectory'];
     if (cache is! String || !p.isAbsolute(cache)) {
-      throw const RequestFailure('cache_unavailable', '系统没有提供本机暂存位置。');
+      throw RequestFailure(
+        'cache_unavailable',
+        l10n.coreDocumentNoLocalStaging,
+      );
     }
     final filtered = Map<String, dynamic>.from(environment);
     // 只解析平台明确授予的根。账本返回实际路径，复制也必须使用同一根；
@@ -57,7 +61,10 @@ final class FileDocumentScope {
     if (scopeKey is! String ||
         !p.isAbsolute(scopeKey) ||
         p.basename(scopeKey) != 'documents') {
-      throw const RequestFailure('cache_unavailable', '文档资源名称无效。');
+      throw RequestFailure(
+        'cache_unavailable',
+        l10n.coreDocumentResourceNameInvalid,
+      );
     }
     filtered['cacheDirectory'] = cacheRoot;
     // 平台适配与协调器都会核验环境。保留最初逻辑名称，避免第二次核验
@@ -77,7 +84,10 @@ final class FileDocumentScope {
       final logicalScreenshots =
           environment['_documentScreenshotsRoot'] ?? screenshots;
       if (logicalScreenshots is! String || !p.isAbsolute(logicalScreenshots)) {
-        throw const RequestFailure('cache_unavailable', '截图库位置无效。');
+        throw RequestFailure(
+          'cache_unavailable',
+          l10n.coreDocumentScreenshotsLocationInvalid,
+        );
       }
       filtered['_documentScreenshotsRoot'] = logicalScreenshots;
     }

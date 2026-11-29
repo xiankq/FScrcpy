@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
 import 'package:scrcpy_connect/widgets/choice_row.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 视图与排序就地面板（Ardot F2 2:1594 41:1253）：库的 `GlassPopover` 从按钮液态展开，
 /// 圆角 28，内距与间距 8，与底栏同宽（页面宽减左右 16）。
@@ -57,7 +58,7 @@ class FileViewMenuButton extends HookWidget {
         alignment: liquid.GlassMenuAlignment.bottomCenter,
         quality: opaqueGlass(context) ? liquid.GlassQuality.minimal : null,
         triggerBuilder: (context, toggle) => GlassActionBarButton(
-          label: '视图与排序',
+          label: context.l10n.filesViewAndSort,
           icon: const Icon(AppIcons.viewOptions),
           onPressed: toggle,
         ),
@@ -76,15 +77,15 @@ class FileViewMenuButton extends HookWidget {
                   children: [
                     Semantics(
                       container: true,
-                      label: '排序',
+                      label: context.l10n.filesSort,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final (index, (value, title)) in const [
-                            (FileSortKey.name, '名称'),
-                            (FileSortKey.size, '大小'),
-                            (FileSortKey.modified, '修改时间'),
-                            (FileSortKey.type, '类型'),
+                          for (final (index, (value, title)) in [
+                            (FileSortKey.name, context.l10n.filesSortName),
+                            (FileSortKey.size, context.l10n.filesSize),
+                            (FileSortKey.modified, context.l10n.filesModified),
+                            (FileSortKey.type, context.l10n.filesSortType),
                           ].indexed) ...[
                             if (index > 0)
                               Padding(
@@ -113,10 +114,13 @@ class FileViewMenuButton extends HookWidget {
                     const SizedBox(height: DesignTokens.spacingSm),
                     Semantics(
                       container: true,
-                      label: '顺序',
+                      label: context.l10n.filesOrder,
                       child: ConnectSegmentedControl<bool>(
                         onGlass: true,
-                        options: const [(true, '升序'), (false, '降序')],
+                        options: [
+                          (true, context.l10n.filesAscending),
+                          (false, context.l10n.filesDescending),
+                        ],
                         selected: ascending,
                         onSelected: (value) {
                           onAscendingChanged(value);
@@ -127,12 +131,12 @@ class FileViewMenuButton extends HookWidget {
                     const SizedBox(height: DesignTokens.spacingSm),
                     Semantics(
                       container: true,
-                      label: '布局',
+                      label: context.l10n.filesLayout,
                       child: ConnectSegmentedControl<FileViewMode>(
                         onGlass: true,
-                        options: const [
-                          (FileViewMode.list, '列表'),
-                          (FileViewMode.grid, '宫格'),
+                        options: [
+                          (FileViewMode.list, context.l10n.filesList),
+                          (FileViewMode.grid, context.l10n.filesGrid),
                         ],
                         selected: viewMode,
                         onSelected: (value) {

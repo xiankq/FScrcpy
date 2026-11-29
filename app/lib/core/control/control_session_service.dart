@@ -25,6 +25,7 @@ import 'package:scrcpy_connect/core/devices/scrcpy_server_queries.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/control/models/session_policy.dart';
 
@@ -191,7 +192,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     ControlTarget target,
     ControlAction action,
   ) => _boundary(() async {
-    if (_closed) _fail('disposed', '控制窗口所有者已关闭。');
+    if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
     final slot = _selectMatching(target.sessionId, target.deviceId);
     final capture = _boundCapture(
       slot,
@@ -251,7 +252,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
             _text(text);
             if (text.runes.any((rune) => rune > 127)) {
               if ((slot.state.apiLevel!) < 24) {
-                _fail('unsupported', '这台设备不支持剪贴板粘贴 Unicode 文本。');
+                _fail('unsupported', l10n.sysControlUnicodePasteUnsupported);
               }
               return send(ScrcpyClipboard(text, paste: true));
             }
@@ -282,7 +283,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
                 pressure ??
                 (touchAction == .up || touchAction == .cancel ? 0 : 1);
             if (!force.isFinite || force < 0 || force > 1) {
-              _fail('invalid_argument', '触控压力无效。');
+              _fail('invalid_argument', l10n.sysControlInvalidPressure);
             }
             return send(
               ScrcpyTouch(
@@ -314,7 +315,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
             final point = _point(slot, originalPoint);
             double distance(double value) {
               if (!value.isFinite || value < -32768 || value > 32767.999) {
-                _fail('invalid_argument', '滚动距离无效。');
+                _fail('invalid_argument', l10n.sysControlInvalidScroll);
               }
               return value;
             }
@@ -344,7 +345,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     ControlTarget target, {
     required bool paused,
   }) => _boundary(() async {
-    if (_closed) _fail('disposed', '控制窗口所有者已关闭。');
+    if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
     final slot = _selectMatching(target.sessionId, target.deviceId);
     final capture = _boundCapture(
       slot,
@@ -356,7 +357,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       releasing: false,
       action: (work) async {
         if (slot.state.textureId is! int) {
-          _fail('renderer_not_ready', '画面尚未完成绑定。');
+          _fail('renderer_not_ready', l10n.sysControlRendererNotReady);
         }
         if (!paused) {
           await _native(
@@ -383,7 +384,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
 
   Future<void> acceptRenderer(VideoRendererReceipt receipt) => _boundary(
     () async {
-      if (_closed) _fail('disposed', '控制窗口所有者已关闭。');
+      if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
       final slot = _selectMatching(receipt.sessionId, receipt.deviceId);
       final capture = _boundCapture(
         slot,
@@ -399,14 +400,14 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         0x7fffffffffffffff,
       );
       if (generation < slot.state.generation) {
-        _fail('stale_renderer', '旧渲染器不能覆盖新绑定。');
+        _fail('stale_renderer', l10n.sysControlStaleRenderer);
       }
       if (generation > slot.state.generation) {
         slot.state = slot.state.copyWith(frameCount: null);
       }
       final target = slot.state.qualityRebuildTarget;
       if (slot.rebuilding && target != null && capture.generation != target) {
-        _fail('stale_capture', '画质重建的目标捕获尚未就绪。');
+        _fail('stale_capture', l10n.sysControlQualityTargetNotReady);
       }
       slot.state = slot.state.copyWith(
         textureId: receipt.textureId,
@@ -433,7 +434,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
   );
 
   Future<bool> acceptFrame(VideoRendererReceipt receipt) => _boundary(() async {
-    if (_closed) _fail('disposed', '控制窗口所有者已关闭。');
+    if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
     final slot = _selectMatching(receipt.sessionId, receipt.deviceId);
     _boundCapture(
       slot,
@@ -445,7 +446,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         receipt.generation != slot.state.generation ||
         receipt.textureId != slot.state.textureId ||
         slot.state.textureId == null) {
-      _fail('stale_renderer', '旧渲染器的帧回执已失效。');
+      _fail('stale_renderer', l10n.sysControlStaleFrameReceipt);
     }
     final frames = receipt.frameCount, previousFrames = slot.state.frameCount;
     if (frames != null && previousFrames is int && frames <= previousFrames) {
@@ -476,7 +477,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
 
   Future<void> resizeDisplay(ControlTarget target, VideoDisplaySize size) =>
       _boundary(() async {
-        if (_closed) _fail('disposed', '控制窗口所有者已关闭。');
+        if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
         final slot = _selectMatching(target.sessionId, target.deviceId);
         final capture = _boundCapture(
           slot,
@@ -488,7 +489,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
           releasing: false,
           action: (work) async {
             if (slot.qualityPreparing || slot.resizing != null) {
-              _fail('display_busy', '显示调整或画质切换尚未结束。');
+              _fail('display_busy', l10n.sysControlDisplayBusy);
             }
             final resizing = slot.resizing = _resize(slot, capture, work, size);
             try {
@@ -517,7 +518,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
                     codec: codec,
                     evidence: .unknown,
                     canAttempt: false,
-                    reason: '尚未核验本机解码能力。',
+                    reason: l10n.sysControlDecoderUnverified,
                   ),
                 ),
             ],
@@ -545,7 +546,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     ControlTarget target,
     VideoQuality quality,
   ) => _boundary(() async {
-    if (_closed) _fail('disposed', '控制窗口所有者已关闭。');
+    if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
     return _reconfigure(
       _selectMatching(target.sessionId, target.deviceId),
       target,
@@ -560,7 +561,9 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     final id = target.sessionId;
     if (id != null && !_sessions.containsKey(id)) {
       final closed = await _launches.close(id, deviceId: target.deviceId);
-      if (!closed) _fail('session_not_found', '找不到这个控制窗口或待核对记录。');
+      if (!closed) {
+        _fail('session_not_found', l10n.sysControlWindowOrRecordNotFound);
+      }
       return VideoStopReceipt(sessionId: id, recordOnly: true);
     }
     final slot = _selectMatching(id, target.deviceId);
@@ -582,7 +585,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     final capture = _currentCapture(slot);
     final info = capture.info;
     if (info == null || info.source == null) {
-      _fail('media_not_ready', '捕获没有交付精确视频源。');
+      _fail('media_not_ready', l10n.sysControlVideoSourceMissing);
     }
     return VideoCapture(
       sessionId: slot.id,
@@ -632,7 +635,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       qualityRebuildOutcome: VideoQualityRebuildOutcome.failed,
       qualityRetryable: true,
       qualityFailureCode: _code(error),
-      reason: '新画面的本机输出未能完成，请重试画质设置。',
+      reason: l10n.sysControlQualityOutputFailed,
     );
     _changed(slot);
   }
@@ -645,8 +648,12 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
               (device == null || slot.deviceId == device),
         )
         .toList();
-    if (candidates.isEmpty) _fail('session_not_found', '找不到这个控制窗口。');
-    if (candidates.length != 1) _fail('ambiguous_session', '请指定要操作的控制窗口。');
+    if (candidates.isEmpty) {
+      _fail('session_not_found', l10n.sysControlWindowNotFound);
+    }
+    if (candidates.length != 1) {
+      _fail('ambiguous_session', l10n.sysControlAmbiguousWindow);
+    }
     return candidates.single;
   }
 
@@ -660,7 +667,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     if (captureRef != null && captureRef != capture.sdk.id ||
         generation != null && generation != capture.generation ||
         input && generation != capture.generation) {
-      _fail('stale_capture', '画面已重建，已取消旧画面的请求。');
+      _fail('stale_capture', l10n.sysControlScreenRebuilt);
     }
     return capture;
   }
@@ -671,7 +678,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         capture == null ||
         capture.closed ||
         capture.expectedStop) {
-      _fail('session_stopped', '控制窗口已停止。');
+      _fail('session_stopped', l10n.sysControlWindowStopped);
     }
     _checkConnection(slot);
     return capture;
@@ -679,13 +686,16 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
 
   void _checkConnection(_LogicalSession slot) {
     if (!identical(_requireConnection(slot.deviceId), slot.connection)) {
-      _fail('stale_connection', '设备连接已更换，本次控制窗口不能继续操作。');
+      _fail('stale_connection', l10n.sysControlConnectionReplacedWindow);
     }
   }
 
   void _check(_LogicalSession slot, _SessionWork work) {
     if (_closed || slot.revoked || work.stop.isCancelled) {
-      _fail(work.failure ?? 'cancelled', '这次窗口操作已取消或超时。');
+      _fail(
+        work.failure ?? 'cancelled',
+        l10n.sysControlWindowOperationCanceled,
+      );
     }
     _checkConnection(slot);
   }
@@ -720,16 +730,16 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     String deviceId,
     Future<T> Function(DeviceConnection, AdbCancellation) action,
   ) {
-    if (_closed) _fail('disposed', '控制窗口所有者已关闭。');
+    if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
     final query = _SessionQuery(_requireConnection(deviceId));
     _queries.add(query);
     return Future.sync(() => action(query.connection, query.stop))
         .then((value) {
           if (_closed || query.stop.isCancelled) {
-            _fail('cancelled', '本次能力查询已撤销。');
+            _fail('cancelled', l10n.sysControlQueryRevoked);
           }
           if (!identical(_requireConnection(deviceId), query.connection)) {
-            _fail('stale_connection', '设备连接已更换，本次查询结果已失效。');
+            _fail('stale_connection', l10n.sysControlConnectionReplacedQuery);
           }
           return value;
         })
@@ -785,7 +795,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         if (device.isEmpty ||
             device.contains('\x00') ||
             utf8.encode(device).length > 1024) {
-          _fail('invalid_argument', '设备标识无效。');
+          _fail('invalid_argument', l10n.sysControlInvalidDeviceId);
         }
         return _query(device, (connection, stop) {
           final admission = _clipboardAdmission;
@@ -798,18 +808,18 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
             stop.check();
             _requireClipboardAccess();
             if (_closed || !identical(_requireConnection(device), connection)) {
-              _fail('cancelled', '剪贴板所属连接已停止。');
+              _fail('cancelled', l10n.sysControlClipboardConnectionStopped);
             }
             if (slot != null &&
                 (!identical(_sessions[slot.id], slot) ||
                     !identical(_clipboardCapture(slot, window!), capture) ||
                     slot.state.status != VideoSessionStatus.streaming)) {
-              _fail('stale_capture', '剪贴板所属画面已停止或更换。');
+              _fail('stale_capture', l10n.sysControlClipboardScreenChanged);
             }
             final generation = window?.synchronizationGeneration;
             if (generation != null &&
                 admission?.call(device, slot!.id, generation) != true) {
-              _fail('cancelled', '画面已失焦或自动剪贴板已暂停。');
+              _fail('cancelled', l10n.sysControlClipboardPaused);
             }
           }
 
@@ -850,7 +860,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
   _LogicalSession _clipboardSession(WindowClipboardTarget target) {
     final slot = _sessions[target.sessionId];
     if (slot == null || slot.deviceId != target.deviceId) {
-      _fail('session_not_found', '找不到这个控制窗口。');
+      _fail('session_not_found', l10n.sysControlWindowNotFound);
     }
     return slot;
   }
@@ -864,7 +874,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     if (expected != null &&
         (expected.reference != capture.sdk.id ||
             expected.generation != capture.generation)) {
-      _fail('stale_capture', '画面已重建，已取消旧画面的请求。');
+      _fail('stale_capture', l10n.sysControlScreenRebuilt);
     }
     return capture;
   }
@@ -910,12 +920,15 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         check();
         if (receipt.completion !=
             ScrcpyControlCompletion.clipboardAcknowledged) {
-          _fail('clipboard_result_unknown', '设备尚未确认收到剪贴板写入。');
+          _fail(
+            'clipboard_result_unknown',
+            l10n.sysControlClipboardUnconfirmed,
+          );
         }
         final actual = await probe.readClipboard();
         check();
         if (actual != text) {
-          _fail('clipboard_not_applied', '设备剪贴板读回内容不一致，请主动核对。');
+          _fail('clipboard_not_applied', l10n.sysControlClipboardMismatch);
         }
         return actual;
       }
@@ -953,7 +966,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     } catch (error, stack) {
       if (work.failure != null) {
         Error.throwWithStackTrace(
-          RequestFailure(work.failure!, '这次捕获操作已撤销，仍需核对远端结果。'),
+          RequestFailure(work.failure!, l10n.sysControlCaptureRevoked),
           stack,
         );
       }
@@ -1035,7 +1048,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       _boundary(() => _startSession(plan));
 
   Future<VideoSessionSnapshot> _startSession(VideoSessionPlan plan) {
-    if (_closed) _fail('disposed', '控制窗口所有者已关闭。');
+    if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
     final device = _identifier(plan.deviceId, 'deviceId');
     final id = plan.sessionId == null
         ? _newId()
@@ -1044,16 +1057,16 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     if (previous != null) {
       if (previous.deviceId != device ||
           previous.state.packageName != plan.packageName) {
-        _fail('session_conflict', '窗口身份已用于另一次操作。');
+        _fail('session_conflict', l10n.sysControlWindowIdInUse);
       }
       return previous.starting ?? Future.value(previous.state);
     }
     if (_capacityUsed >= 16) {
-      _fail('session_capacity', '控制窗口数量已达上限。');
+      _fail('session_capacity', l10n.sysControlWindowLimit);
     }
     final package = plan.packageName;
     if (package != null && (!_package(package))) {
-      _fail('invalid_argument', '应用包名无效。');
+      _fail('invalid_argument', l10n.sysControlInvalidPackage);
     }
     _validateDisplaySize(plan.displaySize, minimum: package == null ? 320 : 2);
     final connection = _requireConnection(device);
@@ -1065,7 +1078,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       VideoSessionSnapshot(
         sessionId: id,
         deviceId: device,
-        name: plan.name ?? package ?? '手机屏幕',
+        name: plan.name ?? package ?? l10n.sysControlPhoneScreen,
         packageName: package,
         kind: package == null ? VideoSessionKind.screen : VideoSessionKind.app,
         status: VideoSessionStatus.starting,
@@ -1160,7 +1173,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       }
       _changed(slot, .failed);
       if (cleanup != null) {
-        _fail('session_cleanup_unconfirmed', '窗口启动失败，精确捕获尚未确认释放，请重试停止。');
+        _fail('session_cleanup_unconfirmed', l10n.sysControlWindowStartCleanup);
       }
       if (recordFailure != null) throw recordFailure;
       Error.throwWithStackTrace(error, stack);
@@ -1186,7 +1199,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     final apiLevel = int.tryParse(api.stdout.trim());
     final package = slot.state.packageName;
     if (apiLevel == null || apiLevel < (package == null ? 21 : 29)) {
-      _fail('unsupported', '这台设备的 Android 版本不支持该窗口。');
+      _fail('unsupported', l10n.sysControlWindowAndroidUnsupported);
     }
     slot.state = slot.state.copyWith(apiLevel: apiLevel);
     if (package != null ||
@@ -1270,7 +1283,9 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         );
         slot.launchBegan = true;
         _check(slot, work);
-        if (!slot.permit!.claim()) _fail('cancelled', '这次应用打开已撤销。');
+        if (!slot.permit!.claim()) {
+          _fail('cancelled', l10n.sysControlAppOpenRevoked);
+        }
         slot.launchSubmitted = true;
         final receipt = await _native(
           slot,
@@ -1280,7 +1295,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
           policy.controlTimeout,
         );
         if (receipt.completion != ScrcpyControlCompletion.written) {
-          _fail('app_launch_unknown', '没有收到应用打开消息的写入确认。');
+          _fail('app_launch_unknown', l10n.sysControlAppOpenUnconfirmed);
         }
         slot.state = slot.state.copyWith(
           launchOperationId: slot.id,
@@ -1325,7 +1340,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         info.id != capture.sdk.id ||
         info.width <= 0 ||
         info.height <= 0) {
-      _fail('media_not_ready', '捕获没有交付真实首关键帧与精确媒体源。');
+      _fail('media_not_ready', l10n.sysControlMediaNotReady);
     }
   }
 
@@ -1349,11 +1364,14 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
           .map((m) => int.parse(m[1]!))
           .toSet();
       if (ids.length > 1 || ids.contains(0)) {
-        _fail('display_identity_unverified', '捕获日志中的显示身份不唯一。');
+        _fail('display_identity_unverified', l10n.sysControlDisplayIdAmbiguous);
       }
       if (ids.length == 1) return ids.single;
       if (!_now().isBefore(deadline)) {
-        _fail('display_identity_unverified', '未能从当前捕获日志核实独立显示。');
+        _fail(
+          'display_identity_unverified',
+          l10n.sysControlDisplayIdUnverified,
+        );
       }
       await Future<void>.delayed(const Duration(milliseconds: 25));
       _check(slot, work);
@@ -1456,7 +1474,10 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     if (lease == null || lease.isClosed) return;
     // 调用处已等所有精确捕获关闭；页面状态和错误码都不能代替此事实。
     if (!slot.captures.every((capture) => capture.closed)) {
-      _fail('display_cleanup_unconfirmed', '捕获尚未实际关闭，不能释放显示租约。');
+      _fail(
+        'display_cleanup_unconfirmed',
+        l10n.sysControlDisplayLeaseCaptureOpen,
+      );
     }
     final connection = slot.connection;
     final facts = await connection.client.services.connectionFacts(
@@ -1568,7 +1589,7 @@ extension _SessionCommands on ControlSessionService {
         _check(slot, work);
         validate?.call();
         if (slot.rebuilding && !releasing) {
-          _fail('stale_capture', '画质正在重建，暂不接纳旧画面的输入。');
+          _fail('stale_capture', l10n.sysControlQualityRebuilding);
         }
         return await action(work);
       } catch (error, stack) {
@@ -1576,7 +1597,7 @@ extension _SessionCommands on ControlSessionService {
           slot.state = slot.state.copyWith(
             status: VideoSessionStatus.failed,
             failureCode: work.failure,
-            reason: '控制执行已撤销，远端动作结果需要核对。',
+            reason: l10n.sysControlActionRevoked,
           );
           onAudioEligibilityChanged?.call(slot.deviceId);
           _changed(slot, .failed);
@@ -1597,11 +1618,11 @@ extension _SessionCommands on ControlSessionService {
     if (package.isEmpty ||
         package.contains('\x00') ||
         utf8.encode(package).length > 1024) {
-      _fail('invalid_argument', '缺少有效的 packageName。');
+      _fail('invalid_argument', l10n.sysControlMissingPackageName);
     }
     if (!_package(package) ||
         slot.state.packageName != null && slot.state.packageName != package) {
-      _fail('invalid_argument', '只能在原独立窗口中打开同一个应用。');
+      _fail('invalid_argument', l10n.sysControlSameAppOnly);
     }
     final operation = _newId();
     final permit = await _launches.begin(
@@ -1613,7 +1634,9 @@ extension _SessionCommands on ControlSessionService {
     var submitted = false;
     try {
       _check(slot, work);
-      if (!permit.claim()) _fail('cancelled', '这次应用打开已经撤销。');
+      if (!permit.claim()) {
+        _fail('cancelled', l10n.sysControlAppOpenRevokedAlready);
+      }
       submitted = true;
       final receipt = await _native(
         slot,
@@ -1623,7 +1646,7 @@ extension _SessionCommands on ControlSessionService {
         policy.controlTimeout,
       );
       if (receipt.completion != ScrcpyControlCompletion.written) {
-        _fail('app_launch_unknown', '没有收到打开消息的实际写入确认。');
+        _fail('app_launch_unknown', l10n.sysControlAppOpenWriteUnconfirmed);
       }
       await _launches.finish(operation);
       return ControlReceipt.applicationSubmitted(
@@ -1660,7 +1683,7 @@ extension _SessionCommands on ControlSessionService {
     final width = fitted.width, height = fitted.height;
     final display = slot.state.displayId;
     if (display is! int || display <= 0) {
-      _fail('display_identity_unverified', '独立显示身份尚未核实。');
+      _fail('display_identity_unverified', l10n.sysControlDisplayUnverified);
     }
     final shell = SessionShell(slot.connection, policy.shellTimeout);
     final density = scaledDisplayDensity(
@@ -1705,7 +1728,7 @@ extension _SessionCommands on ControlSessionService {
             identical(other.connection, slot.connection) &&
             other.physicalDisplay?.isClosed == false,
       )) {
-        _fail('display_busy', '此手机的物理显示仍由另一个窗口持有，请先确认原窗口停止。');
+        _fail('display_busy', l10n.sysControlPhysicalDisplayHeld);
       }
       final lease = DisplayLease(
         slot.connection,
@@ -1748,14 +1771,14 @@ extension _SessionCommands on ControlSessionService {
 
 int _range(int value, String key, int minimum, int maximum) {
   if (value < minimum || value > maximum) {
-    _fail('invalid_argument', '$key 超出有效范围。');
+    _fail('invalid_argument', l10n.sysControlValueOutOfRange(key));
   }
   return value;
 }
 
 void _text(String value) {
   if (value.contains('\x00') || utf8.encode(value).length > 256 * 1024) {
-    _fail('invalid_argument', '文本超过限制或包含无效字符。');
+    _fail('invalid_argument', l10n.sysControlTextInvalid);
   }
 }
 
@@ -1768,7 +1791,9 @@ ControlPoint _point(
   _range(width, 'screenWidth', 1, 65535);
   _range(height, 'screenHeight', 1, 65535);
   final changed = width != slot.state.width || height != slot.state.height;
-  if (changed && !cleanup) _fail('stale_capture', '输入尺寸与当前精确捕获不一致。');
+  if (changed && !cleanup) {
+    _fail('stale_capture', l10n.sysControlInputSizeMismatch);
+  }
   _range(x, 'x', 0, width - 1);
   _range(y, 'y', 0, height - 1);
   if (!changed) return point;
@@ -1814,7 +1839,7 @@ extension _SessionQuality on ControlSessionService {
           entry.codec == quality.codec &&
           (quality.encoder == null || entry.name == quality.encoder),
     )) {
-      _fail('encoder_unavailable', '设备没有枚举到所选格式与编码器组合，现有窗口保持运行。');
+      _fail('encoder_unavailable', l10n.sysControlEncoderUnavailable);
     }
   }
 
@@ -1833,7 +1858,7 @@ extension _SessionQuality on ControlSessionService {
         await previous;
         _check(slot, work);
         if (_now().difference(queuedAt) >= policy.qualityQueueTimeout) {
-          _fail('quality_queue_timeout', '画质重建排队超时，现有窗口保持运行。');
+          _fail('quality_queue_timeout', l10n.sysControlQualityQueueTimeout);
         }
         final old = _boundCapture(
           slot,
@@ -1851,16 +1876,19 @@ extension _SessionQuality on ControlSessionService {
             slot.captures.any(
               (capture) => !identical(capture, old) && !capture.closed,
             )) {
-          _fail('quality_cleanup_unconfirmed', '上一次画质候选尚未确认释放，请先重试停止。');
+          _fail(
+            'quality_cleanup_unconfirmed',
+            l10n.sysControlQualityCleanupPending,
+          );
         }
-        if (slot.rebuilding) _fail('quality_busy', '请先等待上一代画面完成绑定。');
+        if (slot.rebuilding) _fail('quality_busy', l10n.sysControlQualityBusy);
         _validateEncoder(
           quality,
           await _serverQueries().encoders(slot.connection, work.stop),
         );
         _check(slot, work);
         if (_capacityUsed >= 16) {
-          _fail('session_capacity', '没有可用于捕获替换的资源名额。');
+          _fail('session_capacity', l10n.sysControlCaptureSlotsFull);
         }
         final snapshot = slot.state;
         final shell = SessionShell(slot.connection, policy.shellTimeout);
@@ -1875,13 +1903,13 @@ extension _SessionQuality on ControlSessionService {
           );
           task = await shell.task(package, oldDisplay, work.stop);
           if (slot.state.taskId != null && slot.state.taskId != task) {
-            _fail('task_identity_unverified', '原应用任务已变化，不会重新打开应用。');
+            _fail('task_identity_unverified', l10n.sysControlAppTaskChanged);
           }
         }
         _check(slot, work);
         // 任务查询期间其他窗口可以取得名额，预约前须在无等待点的边界重新核对。
         if (_capacityUsed >= 16) {
-          _fail('session_capacity', '没有可用于捕获替换的资源名额。');
+          _fail('session_capacity', l10n.sysControlCaptureSlotsFull);
         }
         final generation = old.generation + 1;
         slot.captureReservations.add(generation);
@@ -1911,7 +1939,10 @@ extension _SessionQuality on ControlSessionService {
             policy.controlTimeout,
           );
           if (barrier.completion != ScrcpyControlCompletion.written) {
-            _fail('control_barrier_unconfirmed', '旧输入队列尚未确认写出。');
+            _fail(
+              'control_barrier_unconfirmed',
+              l10n.sysControlInputQueueUnconfirmed,
+            );
           }
           final candidate = await _spawn(
             slot,
@@ -1980,13 +2011,16 @@ extension _SessionQuality on ControlSessionService {
                 ? 'capture_stopped'
                 : snapshot.failureCode,
             reason: old.closed || old.expectedStop
-                ? '原捕获已撤销准入，关闭结果尚需核对，不能恢复为可用窗口。'
+                ? l10n.sysControlCaptureClosingUnconfirmed
                 : snapshot.reason,
           );
           _changed(slot);
           if (cleanup != null) {
             slot.qualityCleanupPending = true;
-            _fail('quality_cleanup_unconfirmed', '画质切换收尾或任务恢复尚未确认，请先重试停止。');
+            _fail(
+              'quality_cleanup_unconfirmed',
+              l10n.sysControlQualitySwitchUnconfirmed,
+            );
           }
           Error.throwWithStackTrace(error, stack);
         } finally {
@@ -2012,7 +2046,7 @@ String _identifier(String value, String key) {
   if (value.isEmpty ||
       value.contains('\x00') ||
       utf8.encode(value).length > 1024) {
-    _fail('invalid_argument', '缺少有效的 $key。');
+    _fail('invalid_argument', l10n.sysControlMissingValidValue(key));
   }
   return value;
 }

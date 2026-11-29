@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
 import 'package:scrcpy_connect/core/devices/models/device_battery.dart';
 import 'package:scrcpy_connect/core/devices/models/device_record.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 设备详情的只读业务查询。缓存只供离线展示，不证明连接或动态事实。
 /// 一个请求始终绑定同一交付连接及其物理 connectionId，不随重连改查新目标。
@@ -141,17 +142,20 @@ final class DeviceDetailsReader implements DeviceInspection {
     T Function(DeviceRecord)? offline,
   }) async {
     if (!validDeviceId(id)) {
-      throw const RequestFailure('invalid_device_id', '设备记录标识无效。');
+      throw RequestFailure('invalid_device_id', l10n.sysDeviceRecordIdInvalid);
     }
     final record = records.current.find(id);
     if (record == null) {
-      throw const RequestFailure('device_not_found', '设备记录已不存在。');
+      throw RequestFailure('device_not_found', l10n.sysDeviceRecordGone);
     }
     if (expected != null && (expected.isEmpty || expected.contains('\u0000'))) {
-      throw const RequestFailure('invalid_connection_id', '设备连接标识无效。');
+      throw RequestFailure(
+        'invalid_connection_id',
+        l10n.sysDeviceConnectionIdInvalid,
+      );
     }
     if (cancellation?.isCancelled == true) {
-      throw const RequestFailure('cancelled', '本次设备数据读取已取消。');
+      throw RequestFailure('cancelled', l10n.sysDeviceDataReadCancelled);
     }
     final connection = connectionForDevice(id);
     if (connection == null) {
@@ -164,7 +168,7 @@ final class DeviceDetailsReader implements DeviceInspection {
           value: offline(record),
         );
       }
-      throw const RequestFailure('disconnected', '这台设备当前没有可用连接。');
+      throw RequestFailure('disconnected', l10n.sysDeviceNoConnection);
     }
     try {
       final facts = await connection.client.services.connectionFacts(
@@ -176,7 +180,10 @@ final class DeviceDetailsReader implements DeviceInspection {
       }
       final connectionId = facts.connectionId;
       if (connectionId == null || connectionId.isEmpty) {
-        throw const RequestFailure('query_unavailable', '无法核验当前设备连接。');
+        throw RequestFailure(
+          'query_unavailable',
+          l10n.sysDeviceConnectionUnverifiable,
+        );
       }
       final scope = (id: id, connection: connection, idAtStart: connectionId);
       final result = await read(scope, record, cancellation);
@@ -322,8 +329,10 @@ typedef _FactScope = ({
   String idAtStart,
 });
 
-Never _stale() =>
-    throw const RequestFailure('stale_connection', '连接已替换或关闭，请重新读取设备数据。');
+Never _stale() => throw RequestFailure(
+  'stale_connection',
+  l10n.sysDeviceConnectionReplacedReread,
+);
 
 List<String> _lines(String text) => const LineSplitter().convert(text);
 
@@ -419,7 +428,10 @@ String _foregroundPackage(String text) {
     }
   }
   if (packages.length != 1) {
-    throw const RequestFailure('foreground_unavailable', '无法确定当前手机画面中的应用。');
+    throw RequestFailure(
+      'foreground_unavailable',
+      l10n.sysDeviceForegroundUnknown,
+    );
   }
   return packages.single;
 }

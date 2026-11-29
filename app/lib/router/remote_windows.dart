@@ -3,7 +3,6 @@ import 'dart:ui' show ViewFocusEvent, ViewFocusState;
 
 import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/semantics.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -33,6 +32,7 @@ import 'package:scrcpy_connect/widgets/adaptive_window.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
 import 'package:scrcpy_connect/widgets/overlays.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 typedef RemoteWindowTarget = ({String deviceId, String? packageName});
 
@@ -131,39 +131,6 @@ class RemoteWindowsState extends State<RemoteWindows>
       });
     }
     if (widget.desktopWindow) WidgetsBinding.instance.addObserver(this);
-    if (widget.desktopWindow && DesktopRemoteWindow.sharesAccessibilityTree) {
-      SemanticsBinding.instance.addSemanticsEnabledListener(_semanticsChanged);
-    }
-  }
-
-  void _semanticsChanged() {
-    if (!SemanticsBinding.instance.semanticsEnabled) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !SemanticsBinding.instance.semanticsEnabled) return;
-      final native = <RemoteWindowPane, DesktopRemoteWindow>{
-        for (final pane in _windows.values) pane: ?pane.desktop,
-      };
-      if (native.isEmpty) return;
-      final focused = native.entries
-          .where((entry) => entry.value.focused)
-          .firstOrNull
-          ?.key;
-      setState(() {
-        for (final pane in native.keys) {
-          pane.desktop = null;
-        }
-        if (focused != null) {
-          _pair = null;
-          _active = focused;
-        }
-        _workbenchFocused = true;
-      });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        for (final window in native.values) {
-          window.dispose();
-        }
-      });
-    });
   }
 
   @override
@@ -181,11 +148,6 @@ class RemoteWindowsState extends State<RemoteWindows>
       PlatformWindowHost.lifecycle.setMethodCallHandler(null);
     }
     WidgetsBinding.instance.removeObserver(this);
-    if (widget.desktopWindow && DesktopRemoteWindow.sharesAccessibilityTree) {
-      SemanticsBinding.instance.removeSemanticsEnabledListener(
-        _semanticsChanged,
-      );
-    }
     final panes = _windows.values.toList();
     _windows.clear();
     for (final pane in panes) {
@@ -195,10 +157,7 @@ class RemoteWindowsState extends State<RemoteWindows>
   }
 
   bool willCreateDesktopWindow(RemoteWindowTarget target) =>
-      !_windows.containsKey(target) &&
-      widget.desktopWindow &&
-      !(DesktopRemoteWindow.sharesAccessibilityTree &&
-          SemanticsBinding.instance.semanticsEnabled);
+      !_windows.containsKey(target) && widget.desktopWindow;
 
   bool willCreateMobileWindow(RemoteWindowTarget target) =>
       widget.mobileWindow && !_windows.containsKey(target);
@@ -228,8 +187,8 @@ class RemoteWindowsState extends State<RemoteWindows>
         dispatcher: widget.router.backButtonDispatcher
             .createChildBackButtonDispatcher(),
       );
-      if (willCreateDesktopWindow(target) &&
-          (target.packageName != null || screenSize != null)) {
+      // 读不到屏幕尺寸时先按默认竖屏大小打开，收到首帧后按画面比例调整。
+      if (willCreateDesktopWindow(target)) {
         try {
           late final DesktopRemoteWindow window;
           window = DesktopRemoteWindow(
@@ -345,7 +304,7 @@ class RemoteWindowsState extends State<RemoteWindows>
       (
         windowId: pane.switcherId,
         deviceId: pane.target.deviceId,
-        deviceName: pane.deviceLabel ?? '设备',
+        deviceName: pane.deviceLabel ?? l10n.routerDevice,
         packageName: pane.target.packageName,
         name: pane.appName,
       ),
@@ -426,7 +385,7 @@ class RemoteWindowsState extends State<RemoteWindows>
       if (sleepFailure != null && mounted) {
         workbenchMessenger?.showSnackBar(
           appSnackBar(
-            remoteFailure(sleepFailure, fallback: '暂时无法确认手机是否已熄屏。请先查看手机。'),
+            remoteFailure(sleepFailure, fallback: l10n.controlSleepUnconfirmed),
           ),
         );
       }
@@ -683,7 +642,7 @@ class RemoteWindowsButton extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<_RemoteWindowsScope>();
     if (scope == null || scope.count == 0) return const SizedBox.shrink();
     return GlassActionIcon(
-      tooltip: '远控窗口',
+      tooltip: context.l10n.routerRemoteWindows,
       icon: const Icon(LucideIcons.layers),
       onPressed: () => scope.state.showSwitcher(context),
     );
@@ -724,7 +683,7 @@ class RemoteWindowPane {
   String get switcherId => mobile?.id ?? router.hashCode.toString();
 
   String get title =>
-      '${deviceLabel ?? '邻接'} · ${appName ?? target.packageName ?? '手机屏幕'}';
+      '${deviceLabel ?? l10n.appName} · ${appName ?? target.packageName ?? l10n.routerPhoneScreen}';
 
   void dispose() {
     desktop?.dispose();
@@ -789,7 +748,7 @@ Future<Object?> _chooseRemoteWindow(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SheetHeader(title: '远控窗口'),
+            SheetHeader(title: context.l10n.routerRemoteWindows),
             Flexible(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -812,7 +771,7 @@ Future<Object?> _chooseRemoteWindow(
                             role: AppButtonRole.text,
                             size: AppButtonSize.section,
                             icon: LucideIcons.layoutDashboard,
-                            label: '返回工作台',
+                            label: context.l10n.routerBackToWorkbench,
                             onPressed: () => Navigator.pop(context, workbench),
                           ),
                         ),
@@ -823,7 +782,7 @@ Future<Object?> _chooseRemoteWindow(
                             role: AppButtonRole.text,
                             size: AppButtonSize.section,
                             icon: LucideIcons.square,
-                            label: '仅显示当前画面',
+                            label: context.l10n.routerShowCurrentOnly,
                             onPressed: () => Navigator.pop(context, false),
                           ),
                         ),
@@ -838,7 +797,7 @@ Future<Object?> _chooseRemoteWindow(
                                     .map((entry) => entry.deviceLabel)
                                     .nonNulls
                                     .firstOrNull ??
-                                '正在读取设备',
+                                context.l10n.routerLoadingDevice,
                             style: AppTypography.of(context).headline.copyWith(
                               color: AppColors.of(context).textSecondary,
                             ),
@@ -908,7 +867,7 @@ class _RemoteWindowTile extends ConsumerWidget {
     final label =
         appName ??
         (package == null
-            ? '手机屏幕'
+            ? context.l10n.routerPhoneScreen
             : ref.watch(
                     installedDeviceAppsProvider(target.deviceId).select(
                       (apps) => apps.value
@@ -979,7 +938,7 @@ class _RemoteWindowTile extends ConsumerWidget {
           SolidIconButton(
             compact: true,
             onPage: true,
-            tooltip: '与当前画面并排',
+            tooltip: context.l10n.routerPairWithCurrent,
             onPressed: onPair,
             icon: LucideIcons.columns2,
           ),

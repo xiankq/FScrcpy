@@ -3,6 +3,7 @@ import 'package:scrcpy_connect/core/devices/device_assessment.dart';
 import 'package:scrcpy_connect/core/devices/device_capability_facts_reader.dart';
 import 'package:scrcpy_connect/core/devices/models/device_capability_observation.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 根据明确的执行事实组装产品功能说明，不分派底层 JSON 探测命令。
 class DeviceCapabilityPolicy implements DeviceAssessment {
@@ -56,10 +57,12 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
       adbBurstRequested: burstRequested(),
       wirelessProperties: observed.observation('wirelessProperties').text,
       notes: [
-        if (tcp.code == 'permission_denied') '主控网络权限未允许，请先检查系统权限；手填地址不能绕过权限。',
-        if (observed.record.transport.name == 'tls') '配对端口与连接端口不同。',
-        'mDNS 不可用时仍可手动填写可达的连接地址。',
-        '网络可达、已配对与设备连接是独立状态。',
+        if (tcp.code == 'permission_denied')
+          l10n.sysDeviceNetworkPermissionDenied,
+        if (observed.record.transport.name == 'tls')
+          l10n.sysDevicePairingPortDiffers,
+        l10n.sysDeviceMdnsUnavailableHint,
+        l10n.sysDeviceNetworkStatesIndependent,
       ],
     );
   }
@@ -93,10 +96,10 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .available
           : .limited,
       !connected
-          ? '请先连接手机。'
+          ? l10n.sysDeviceConnectFirst
           : shell.succeeded && shell.text == 'interop-capability-check'
-          ? '已通过当前设备授权连接验证 shell。'
-          : '手机已连接，但无法执行调试命令。请解锁手机后重新检查。',
+          ? l10n.sysDeviceShellVerified
+          : l10n.sysDeviceShellUnavailable,
     );
     add(
       .files,
@@ -106,10 +109,10 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .available
           : .limited,
       !connected
-          ? '请先连接手机。'
+          ? l10n.sysDeviceConnectFirst
           : observed.observation('sync').succeeded
-          ? '已通过当前连接验证文件服务；受 Android 文件权限限制。'
-          : '暂时无法读取手机文件。请检查手机连接和文件访问权限。',
+          ? l10n.sysDeviceFileServiceVerified
+          : l10n.sysDeviceFilesUnreadable,
     );
     add(
       .wirelessPairing,
@@ -121,12 +124,12 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .unknown
           : .needsSetup,
       api != null && api < 30
-          ? '设备 Android 版本低于 11，可使用授权 USB 开启 IP 连接。'
+          ? l10n.sysDeviceUsbTcpHint
           : observed.record.guid != null
-          ? '已配对；当前连接状态单独判断。'
+          ? l10n.sysDevicePairedHint
           : api == null
-          ? '暂时无法确认手机是否支持无线配对。请在手机设置中查看。'
-          : '请在被控设备开启无线调试并完成配对。',
+          ? l10n.sysDeviceWirelessPairingUnknown
+          : l10n.sysDeviceEnableWirelessDebugging,
     );
     final streaming = observed.streaming;
     add(
@@ -139,12 +142,12 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .available
           : .limited,
       api != null && api < 21
-          ? '整机远控需要 Android 5.0 或更新版本。'
+          ? l10n.sysDeviceMirrorRequiresLollipop
           : !connected || api == null
-          ? '设备未连接或 Android 版本尚未读取。'
+          ? l10n.sysDeviceNotConnectedOrVersionUnknown
           : streaming
-          ? '当前设备已有实际视频控制会话。'
-          : '打开手机屏幕后可检查画面和操作是否可用。',
+          ? l10n.sysDeviceVideoSessionActive
+          : l10n.sysDeviceOpenScreenToCheck,
     );
     add(
       .clipboard,
@@ -156,8 +159,8 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .limited
           : .unknown,
       api != null && api < 21
-          ? '互联文本通道需要 Android 5.0 或更新版本。'
-          : 'scrcpy 文本通道按获焦画面、实际读回与本机前台权限判断。',
+          ? l10n.sysDeviceTextChannelRequiresLollipop
+          : l10n.sysDeviceTextChannelHint,
     );
     final packages = observed.observation('packages');
     final packageReadable =
@@ -170,10 +173,10 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .available
           : .limited,
       !connected
-          ? '设备尚未连接，无法探测应用能力。'
+          ? l10n.sysDeviceAppsProbeNotConnected
           : packageReadable
-          ? '已读取设备包列表；独立应用窗口要求 Android 10+，具体启动仍按系统与应用条件判断。'
-          : '暂时无法读取手机上的应用。请解锁手机后重试。',
+          ? l10n.sysDeviceAppsReadHint
+          : l10n.sysDeviceAppsUnreadable,
     );
     final playing = observed.audioPlaying;
     add(
@@ -184,10 +187,10 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .unavailable
           : .unknown,
       playing
-          ? '该设备当前已有实际主控播放器；捕获仍受应用内容权限约束。'
+          ? l10n.sysDeviceAudioPlaying
           : api != null && api < 30
-          ? '声音转发要求 Android 11或更新版本。'
-          : '请打开手机画面，开启手机声音后检查能否播放。',
+          ? l10n.sysDeviceAudioRequiresAndroid11
+          : l10n.sysDeviceAudioCheckHint,
     );
     for (final key in [DeviceFeature.notifications, DeviceFeature.calls]) {
       final feature = observed.observationCapabilities
@@ -196,10 +199,10 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
       add(
         key,
         feature?.status ?? .unknown,
-        feature?.reason ?? '暂时无法读取状态。请打开对应页面检查。',
+        feature?.reason ?? l10n.sysDeviceStatusUnreadable,
       );
     }
-    add(.background, .unknown, '后台保持由主控系统权限、电量策略与当前活动决定。');
+    add(.background, .unknown, l10n.sysDeviceBackgroundHint);
     // 丢弃读取期间已经被替换的设备事实。
     await observed.assertCurrent();
     return DeviceCapabilities(

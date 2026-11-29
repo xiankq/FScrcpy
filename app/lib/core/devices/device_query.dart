@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:adb/adb.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 有界设备文本查询，共用旧版 shell 与 shell v2 的退出、取消及解码规则。
 /// 只收集 stdout；stderr 同样计入预算，不把错误信息当作设备属性。
@@ -28,18 +29,21 @@ Future<String> readDeviceText(
       maxBytes: maxBytes,
       onExit: (code) {
         if (code != null && code != 0) {
-          throw const RequestFailure('query_unavailable', '目标设备未能提供此项数据。');
+          throw RequestFailure(
+            'query_unavailable',
+            l10n.sysDeviceQueryUnavailable,
+          );
         }
       },
     );
   } on RequestFailure catch (error) {
     if (error.code != 'result_unknown') rethrow;
-    throw const RequestFailure('query_unavailable', '设备查询在完成前中断。');
+    throw RequestFailure('query_unavailable', l10n.sysDeviceQueryInterrupted);
   }
   try {
     return utf8.decode(result.stdout);
   } on FormatException {
-    throw const RequestFailure('invalid_data', '设备数据不是有效的 UTF-8。');
+    throw RequestFailure('invalid_data', l10n.sysDeviceDataNotUtf8);
   }
 }
 
@@ -63,11 +67,11 @@ Future<({Uint8List stdout, Uint8List stderr, int? exitCode})> readDeviceShell(
   )) {
     cancellation?.check();
     if (terminal) {
-      throw const RequestFailure('invalid_data', '设备命令在终态后继续返回数据。');
+      throw RequestFailure('invalid_data', l10n.sysDeviceCommandDataAfterEnd);
     }
     count += event.bytes.length;
     if (count > maxBytes) {
-      throw const RequestFailure('byte_limit', '设备命令输出超过本次限额。');
+      throw RequestFailure('byte_limit', l10n.sysDeviceCommandOutputLimit);
     }
     switch (event.channel) {
       case AdbShellChannel.stdout:
@@ -76,7 +80,10 @@ Future<({Uint8List stdout, Uint8List stderr, int? exitCode})> readDeviceShell(
         stderr.add(event.bytes);
       case AdbShellChannel.exit:
         if (event.bytes.isNotEmpty) {
-          throw const RequestFailure('invalid_data', '设备退出回执包含无效字节。');
+          throw RequestFailure(
+            'invalid_data',
+            l10n.sysDeviceExitReceiptInvalidBytes,
+          );
         }
         exitCode = event.exitCode;
         onExit?.call(exitCode);
@@ -85,7 +92,7 @@ Future<({Uint8List stdout, Uint8List stderr, int? exitCode})> readDeviceShell(
   }
   cancellation?.check();
   if (!terminal) {
-    throw const RequestFailure('result_unknown', '设备命令没有返回完整终态。');
+    throw RequestFailure('result_unknown', l10n.sysDeviceCommandNoFinalState);
   }
   return (
     stdout: stdout.takeBytes(),

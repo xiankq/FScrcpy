@@ -28,7 +28,9 @@ import 'package:scrcpy_connect/core/files/file_share_service.dart';
 import 'package:scrcpy_connect/core/files/file_transfer_service.dart';
 import 'package:scrcpy_connect/core/files/system_document_service.dart';
 import 'package:scrcpy_connect/core/files/models/share_failed.dart';
+import 'package:scrcpy_connect/core/gallery/media_store_gallery.dart';
 import 'package:scrcpy_connect/utils/ordered_disposal.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 文件、缓存、分享和远端缩略图任务的资源所有者。
 /// 恢复持久任务是启动工作；目录、搜索、预览在第一次使用时创建。
@@ -72,10 +74,11 @@ final class FileResources {
   ContentPreview? _content;
   ThumbnailJobService? _jobs;
   FileOperations? _operations;
+  MediaStoreGallery? _gallery;
 
   void _checkOpen() {
     if (_closed || isDisposed()) {
-      throw const RequestFailure('disposed', '文件能力已关闭。');
+      throw RequestFailure('disposed', l10n.coreFileOpsClosed);
     }
   }
 
@@ -110,7 +113,7 @@ final class FileResources {
     _checkOpen();
     return _operations ??= FileOperations(
       search: () => _fileCatalog,
-      gallery: () => _fileCatalog,
+      gallery: () => _gallery ??= MediaStoreGallery(requireConnection),
       directories: () => _fileCatalog,
       mutations: () => _mutations ??= FileMutationService(_executor),
       transfers: transfers,

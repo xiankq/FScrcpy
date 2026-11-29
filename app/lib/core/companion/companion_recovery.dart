@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/core/companion/companion_exception.dart';
 import 'package:scrcpy_connect/core/companion/companion_process.dart';
 import 'package:scrcpy_connect/core/companion/models/companion_deployment_identity.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 const _maximumBytes = 1024 * 1024;
 const _maximumEntries = 4096;
@@ -35,7 +36,7 @@ final class CompanionRecovery {
             existing.serial != serial ||
             existing.identity.pid != identity.pid ||
             existing.identity.started != identity.started) {
-          _unknown('原互联服务部署路径的恢复身份冲突。');
+          _unknown(l10n.coreCompanionRecoveryPathConflict);
         }
         return;
       }
@@ -59,7 +60,7 @@ final class CompanionRecovery {
           .toList();
       if (pending.isEmpty) return;
       if (serial == null || pending.any((entry) => entry.serial != serial)) {
-        _unknown('候选设备序列号与原互联服务恢复身份不符。');
+        _unknown(l10n.coreCompanionRecoverySerialMismatch);
       }
       for (final entry in pending) {
         cancellation.check();
@@ -104,7 +105,7 @@ final class CompanionRecovery {
         );
         if (type != FileSystemEntityType.notFound &&
             type != FileSystemEntityType.file) {
-          _unknown('互联服务恢复锁不是普通文件。');
+          _unknown(l10n.coreCompanionRecoveryLockNotFile);
         }
         final lock = await lockFile.open(mode: FileMode.append);
         try {
@@ -126,7 +127,7 @@ final class CompanionRecovery {
       );
       await result;
     } on FileSystemException {
-      _unknown('互联服务恢复记录读写未确认，保留原清理责任。');
+      _unknown(l10n.coreCompanionRecoveryIoUnconfirmed);
     }
   }
 
@@ -138,21 +139,27 @@ final class CompanionRecovery {
     final type = await FileSystemEntity.type(file.path, followLinks: false);
     if (type == FileSystemEntityType.notFound) return [];
     if (type != FileSystemEntityType.file) {
-      _unknown('互联服务恢复记录不是普通文件，原路径已保留。');
+      _unknown(l10n.coreCompanionRecoveryRecordNotFile);
     }
-    if (await file.length() > _maximumBytes) _unknown('互联服务恢复记录超过容量。');
+    if (await file.length() > _maximumBytes) {
+      _unknown(l10n.coreCompanionRecoveryRecordTooLarge);
+    }
     final bytes = await file.readAsBytes();
-    if (bytes.length > _maximumBytes) _unknown('互联服务恢复记录超过容量。');
+    if (bytes.length > _maximumBytes) {
+      _unknown(l10n.coreCompanionRecoveryRecordTooLarge);
+    }
     try {
       final document = jsonDecode(utf8.decode(bytes));
       if (document is! Map ||
           document['version'] is! int ||
           document['version'] != 1 ||
           document['entries'] is! List) {
-        _unknown('互联服务恢复记录格式或版本无效，原文件已保留。');
+        _unknown(l10n.coreCompanionRecoveryRecordVersionInvalid);
       }
       final values = document['entries'] as List;
-      if (values.length > _maximumEntries) _unknown('互联服务恢复条目超过容量。');
+      if (values.length > _maximumEntries) {
+        _unknown(l10n.coreCompanionRecoveryTooManyEntries);
+      }
       final entries = <_Entry>[];
       final jars = <String>{};
       for (final value in values) {
@@ -160,7 +167,7 @@ final class CompanionRecovery {
             value['deviceId'] is! String ||
             value['serial'] is! String ||
             value['identity'] is! Map) {
-          _unknown('互联服务恢复条目格式无效，原文件已保留。');
+          _unknown(l10n.coreCompanionRecoveryEntryInvalid);
         }
         final deviceId = value['deviceId'] as String;
         final serial = value['serial'] as String;
@@ -168,24 +175,28 @@ final class CompanionRecovery {
         _validateText(serial);
         final rawIdentity = value['identity'] as Map;
         if (rawIdentity.keys.any((key) => key is! String)) {
-          _unknown('互联服务恢复部署身份格式无效。');
+          _unknown(l10n.coreCompanionRecoveryIdentityFormatInvalid);
         }
         final identity = CompanionDeploymentIdentity.fromJson(
           Map<String, Object?>.from(rawIdentity),
         );
-        if (!jars.add(identity.jarPath)) _unknown('互联服务恢复部署路径重复。');
+        if (!jars.add(identity.jarPath)) {
+          _unknown(l10n.coreCompanionRecoveryDuplicatePath);
+        }
         entries.add(_Entry(deviceId, serial, identity));
       }
       return entries;
     } on FormatException {
-      _unknown('互联服务恢复记录损坏，原文件已保留。');
+      _unknown(l10n.coreCompanionRecoveryRecordCorrupt);
     } on ArgumentError {
-      _unknown('互联服务恢复部署身份无效，原文件已保留。');
+      _unknown(l10n.coreCompanionRecoveryIdentityInvalid);
     }
   }
 
   Future<void> _write(Directory root, List<_Entry> entries) async {
-    if (entries.length > _maximumEntries) _unknown('互联服务恢复条目超过容量。');
+    if (entries.length > _maximumEntries) {
+      _unknown(l10n.coreCompanionRecoveryTooManyEntries);
+    }
     final bytes = utf8.encode(
       jsonEncode({
         'version': 1,
@@ -199,7 +210,9 @@ final class CompanionRecovery {
         ],
       }),
     );
-    if (bytes.length > _maximumBytes) _unknown('互联服务恢复记录超过容量。');
+    if (bytes.length > _maximumBytes) {
+      _unknown(l10n.coreCompanionRecoveryRecordTooLarge);
+    }
     final temporary = await root.createTemp('.companion-recovery-');
     try {
       final file = File.fromUri(temporary.uri.resolve('record'));
@@ -225,7 +238,7 @@ void _validateText(String value) {
   if (value.trim().isEmpty ||
       value.length > 256 ||
       value.codeUnits.any((unit) => unit < 32 || unit == 127)) {
-    _unknown('互联服务恢复设备身份无效。');
+    _unknown(l10n.coreCompanionRecoveryDeviceIdentityInvalid);
   }
 }
 

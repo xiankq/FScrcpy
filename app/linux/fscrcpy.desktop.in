@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=@APP_DISPLAY_NAME@
-Name[en]=Interconnect
+Name[en]=Fscrcpy
 Comment=跨设备控制与文件工作台
 Comment[en]=Control your devices and transfer files
 Exec=@BINARY_NAME@

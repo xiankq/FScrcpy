@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/widgets/file_browser.dart';
 import 'package:scrcpy_connect/widgets/form_controls.dart';
 import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
 import 'package:scrcpy_connect/widgets/list_row.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 宫格缩略项（Ardot 37:2067）：card 底、圆角 16，内距 4/4/4/8，缩略区与文字间距 4。
 const _gridTilePadding = EdgeInsets.fromLTRB(
@@ -282,7 +283,7 @@ class FileGridTile extends StatelessWidget {
       mark: selectionActive && manageable
           ? SelectionMark(selected: selected, overlay: true)
           : null,
-      name: file.name.isEmpty ? '未命名文件' : file.name,
+      name: file.name.isEmpty ? context.l10n.filesUnnamedFile : file.name,
       tooltip: file.path ?? fileUnavailableReason(file),
       meta: unavailableReason != null
           ? Text(unavailableReason, maxLines: 2)

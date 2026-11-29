@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/connection_validation.dart';
 import 'package:scrcpy_connect/core/devices/device_setup.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
@@ -51,7 +52,7 @@ class QrPairingPage extends HookConsumerWidget {
       embedded: false,
     )!;
     return PageFrame(
-      title: '添加设备',
+      title: context.l10n.setupAddDevice,
       bottom: content.primary,
       child: ConnectionContent(
         child: GroupedListView(
@@ -156,12 +157,12 @@ class QrPairingPage extends HookConsumerWidget {
         ),
       )
     else if (state.message == null)
-      const StateNote('点击重新生成以获取配对二维码。'),
+      StateNote(context.l10n.setupQrGenerateHint),
     if (state.message != null) StateNote(state.message!),
     if (hasQr) ...[
       const SizedBox(height: DesignTokens.spacingMd),
       Text(
-        '在手机的无线调试中选择「使用二维码配对设备」，扫描此二维码。',
+        context.l10n.setupQrScanHint,
         style: type.subheadline.copyWith(color: colors.textSecondary),
       ),
     ],
@@ -181,7 +182,7 @@ class QrPairingPage extends HookConsumerWidget {
               ).pushReplacement(context);
             }
           },
-          label: '修改连接信息',
+          label: context.l10n.setupEditConnectionInfo,
         ),
       ),
     if (!embedded) ...[
@@ -206,7 +207,7 @@ class QrPairingPage extends HookConsumerWidget {
                   deviceId: ref.read(provider).receipt?.deviceId,
                 ).pushReplacement(context);
               },
-        label: '使用配对码',
+        label: context.l10n.setupUsePairingCode,
       ),
     ],
   ];
@@ -215,7 +216,7 @@ class QrPairingPage extends HookConsumerWidget {
     expand: true,
     onPressed: state.busy ? null : generate,
     icon: AppIcons.refresh,
-    label: '重新生成',
+    label: context.l10n.setupRegenerate,
   );
   return (
     body: Column(

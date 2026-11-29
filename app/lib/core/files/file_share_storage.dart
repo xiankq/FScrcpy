@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:path/path.dart' as p;
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 typedef ShareStoreCommit = Future<void> Function(
   File temporary,
@@ -25,9 +26,9 @@ final class FileShareStorage {
   bool _poisoned = false;
   void writable() {
     if (_poisoned) {
-      throw const FileFailure(
+      throw FileFailure(
         'share_storage_unknown',
-        '分享存储提交未确认；请排空任务并重新打开，当前所有者禁止继续写入。',
+        l10n.coreShareStorageCommitUnconfirmed,
       );
     }
   }
@@ -50,9 +51,9 @@ final class FileShareStorage {
     } catch (error) {
       _poisoned = true;
       if (error is FileFailure) rethrow;
-      throw const FileFailure(
+      throw FileFailure(
         'share_storage_unknown',
-        '分享存储提交或清理未确认；原始来源保留，禁止继续写入。',
+        l10n.coreShareStorageCleanupUnconfirmed,
       );
     }
   }
@@ -107,7 +108,7 @@ final class FileShareStorage {
     if (await FileSystemEntity.type(root.path, followLinks: false) !=
             FileSystemEntityType.directory ||
         await root.resolveSymbolicLinks() != root.path) {
-      _bad('分享根目录已被替换为链接或其他类型。');
+      _bad(l10n.coreShareRootReplaced);
     }
   }
 
@@ -118,19 +119,19 @@ final class FileShareStorage {
           followLinks: false,
         ) !=
         FileSystemEntityType.directory) {
-      _bad('分享租约目录不能是链接。');
+      _bad(l10n.coreShareLeaseFolderIsLink);
     }
   }
 
   Future<void> directory(String id) async {
-    if (!_validId(id)) _bad('分享标识无效。');
+    if (!_validId(id)) _bad(l10n.coreShareIdInvalid);
     await assertRoot();
     if (await FileSystemEntity.type(
           p.join(root.path, id),
           followLinks: false,
         ) !=
         FileSystemEntityType.directory) {
-      _bad('分享来源目录已被替换。');
+      _bad(l10n.coreShareSourceFolderReplaced);
     }
   }
 

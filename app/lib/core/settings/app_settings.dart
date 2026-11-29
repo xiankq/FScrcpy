@@ -16,6 +16,7 @@ import 'package:scrcpy_connect/core/settings/preference_schema.dart';
 import 'package:scrcpy_connect/core/settings/settings_management.dart';
 import 'package:scrcpy_connect/core/settings/settings_storage.dart';
 import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 const _devicePreferences = {'deviceQuality', 'deviceSettings', 'appOpenModes'};
 
@@ -115,7 +116,9 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
           error.code == 'preferences_write_unknown';
       throw RequestFailure(
         unknown ? 'preferences_cleanup_unknown' : 'preferences_cleanup_partial',
-        unknown ? '设备已遗忘，偏好清理结果未知，请重新读取后核对。' : '设备已遗忘，偏好尚未清理，可单独重试偏好清理。',
+        unknown
+            ? l10n.sysSettingsForgetCleanupUnknown
+            : l10n.sysSettingsForgetCleanupPending,
         {
           'deviceId': deviceId,
           'deviceForgotten': true,
@@ -132,7 +135,7 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
     } catch (error) {
       throw RequestFailure(
         'preferences_apply_unknown',
-        '设备已遗忘且偏好已清理，应用状态通知或后台策略尚未确认。',
+        l10n.sysSettingsForgetApplyUnknown,
         {
           if (error is PreferenceFailure) ...error.details,
           'deviceId': deviceId,
@@ -215,7 +218,7 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
 
   void _requireActive() {
     if (isDisposed?.call() ?? false) {
-      throw const RequestFailure('disposed', '应用设置所有者已关闭。');
+      throw RequestFailure('disposed', l10n.sysSettingsOwnerClosed);
     }
   }
 
@@ -230,7 +233,10 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
     final imported = await _enqueue(() async {
       _requireActive();
       if (preview.expectedRevision < 1) {
-        throw const PreferenceFailure('invalid_argument', '设置版本无效。');
+        throw PreferenceFailure(
+          'invalid_argument',
+          l10n.sysSettingsVersionInvalid,
+        );
       }
       _checkImportRevision(preview, importGlobalPreferences);
       return _importSettings(preview.metadata);
@@ -273,7 +279,7 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
       }
       throw PreferenceFailure(
         'preferences_import_unknown',
-        '导入结果尚待核对，请重新预览同一文件；不会自动追加设备记录。',
+        l10n.sysSettingsImportUnknown,
         {
           'fingerprint': fingerprint,
           'preferencesSaved': false,
@@ -308,8 +314,8 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
       throw PreferenceFailure(
         unknown ? 'preferences_import_unknown' : 'preferences_import_partial',
         unknown
-            ? '设备记录已导入，全局偏好提交结果待核对。请重新预览同一文件，勿重复导入。'
-            : '设备记录已导入，全局偏好尚未保存。请检查当前设置。',
+            ? l10n.sysSettingsImportPrefsUnknown
+            : l10n.sysSettingsImportPrefsNotSaved,
         {
           'fingerprint': fingerprint,
           'preferencesSaved': unknown ? 'unknown' : false,
@@ -330,9 +336,9 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
 
   void _checkImportRevision(SettingsImportPreview preview, bool importGlobal) {
     if (importGlobal && preview.expectedRevision != revision) {
-      throw const PreferenceFailure(
+      throw PreferenceFailure(
         'preferences_conflict',
-        '设置已被其他操作更新，请重新预览。',
+        l10n.sysSettingsConflictPreview,
       );
     }
   }
@@ -364,7 +370,7 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
     } catch (_) {
       throw PreferenceFailure(
         'preferences_apply_unknown',
-        '设置已保存，当前设备应用结果尚未确认。',
+        l10n.sysSettingsSavedApplyUnknown,
         {'saved': true, 'applied': 'unknown', 'revision': revision},
       );
     }

@@ -50,22 +50,28 @@ class AppDelegate: FlutterAppDelegate {
   private func installStatusItem() {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item.button?.image = Self.statusImage()
-    item.button?.toolTip = "邻接"
+    // 菜单栏文字跟随系统语言：中文系统用中文，其他用英文。
+    let chinese = Locale.preferredLanguages.first?.hasPrefix("zh") ?? false
+    let name = chinese ? "安卓互联" : "Fscrcpy"
+    item.button?.toolTip = name
     let menu = NSMenu()
-    let show = NSMenuItem(title: "显示邻接", action: #selector(showMainWindow), keyEquivalent: "")
+    let show = NSMenuItem(
+      title: chinese ? "显示\(name)" : "Show \(name)", action: #selector(showMainWindow),
+      keyEquivalent: "")
     show.target = self
-    let quit = NSMenuItem(title: "退出邻接", action: #selector(quit), keyEquivalent: "q")
+    let quit = NSMenuItem(
+      title: chinese ? "退出\(name)" : "Quit \(name)", action: #selector(quit), keyEquivalent: "q")
     quit.target = self
     menu.items = [show, .separator(), quit]
     item.menu = menu
     statusItem = item
   }
 
-  /// 菜单栏用的单色模板图：与应用图标同一套轮廓（designs/assets/app-icon.svg），
+  /// 菜单栏用的单色模板图：与应用图标同一套实心形状（designs/assets/app-icon.svg），
   /// 系统按浅色或深色菜单栏着色。
   private static func statusImage() -> NSImage {
     let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { rect in
-      // 图标坐标系 1024；取标志外接框（含描边）居中缩放到 16 点。
+      // 图标坐标系 1024；取标志外接框居中缩放到 16 点。
       let bounds = NSRect(x: 210, y: 248, width: 602, height: 540)
       let scale = 16 / max(bounds.width, bounds.height)
       let transform = NSAffineTransform()
@@ -74,39 +80,34 @@ class AppDelegate: FlutterAppDelegate {
       transform.scale(by: scale)
 
       let screen = NSBezierPath()
-      screen.move(to: NSPoint(x: 314, y: 280))
-      screen.line(to: NSPoint(x: 602, y: 280))
+      screen.move(to: NSPoint(x: 314, y: 248))
+      screen.line(to: NSPoint(x: 602, y: 248))
       screen.appendArc(
-        withCenter: NSPoint(x: 602, y: 352), radius: 72, startAngle: -90, endAngle: 0,
+        withCenter: NSPoint(x: 602, y: 352), radius: 104, startAngle: -90, endAngle: 0,
         clockwise: false)
-      screen.line(to: NSPoint(x: 674, y: 368))
-      screen.line(to: NSPoint(x: 652, y: 368))
+      screen.line(to: NSPoint(x: 706, y: 400))
+      screen.line(to: NSPoint(x: 652, y: 400))
       screen.appendArc(
-        withCenter: NSPoint(x: 652, y: 508), radius: 140, startAngle: -90, endAngle: -180,
+        withCenter: NSPoint(x: 652, y: 508), radius: 108, startAngle: -90, endAngle: -180,
         clockwise: true)
-      screen.line(to: NSPoint(x: 512, y: 632))
-      screen.line(to: NSPoint(x: 314, y: 632))
+      screen.line(to: NSPoint(x: 544, y: 664))
+      screen.line(to: NSPoint(x: 314, y: 664))
       screen.appendArc(
-        withCenter: NSPoint(x: 314, y: 560), radius: 72, startAngle: 90, endAngle: 180,
+        withCenter: NSPoint(x: 314, y: 560), radius: 104, startAngle: 90, endAngle: 180,
         clockwise: false)
-      screen.line(to: NSPoint(x: 242, y: 352))
+      screen.line(to: NSPoint(x: 210, y: 352))
       screen.appendArc(
-        withCenter: NSPoint(x: 314, y: 352), radius: 72, startAngle: 180, endAngle: 270,
+        withCenter: NSPoint(x: 314, y: 352), radius: 104, startAngle: 180, endAngle: 270,
         clockwise: false)
       screen.close()
       let phone = NSBezierPath(
-        roundedRect: NSRect(x: 596, y: 452, width: 184, height: 304), xRadius: 56, yRadius: 56)
-      let dot = NSBezierPath(ovalIn: NSRect(x: 656, y: 572, width: 64, height: 64))
+        roundedRect: NSRect(x: 564, y: 420, width: 248, height: 368), xRadius: 88, yRadius: 88)
 
       NSColor.black.set()
       for path in [screen, phone] {
         path.transform(using: transform as AffineTransform)
-        path.lineWidth = 64 * scale
-        path.lineJoinStyle = .round
-        path.stroke()
+        path.fill()
       }
-      dot.transform(using: transform as AffineTransform)
-      dot.fill()
       return true
     }
     image.isTemplate = true

@@ -23,7 +23,8 @@ void enableDesktopRemoteWindows() {
 
 final class DesktopRemoteWindow
     with WindowControllerDelegate, WidgetsBindingObserver {
-  // Flutter 3.50's macOS embedder routes accessibility updates to the main view.
+  // Flutter 3.50 的 macOS 嵌入层把所有窗口的读屏树都交给主窗口，子窗口的节点会被拒收
+  // 并刷错误日志。macOS 上子窗口不提供读屏树，主窗口的读屏不受影响。
   static bool get sharesAccessibilityTree => Platform.isMacOS;
 
   DesktopRemoteWindow(
@@ -46,14 +47,16 @@ final class DesktopRemoteWindow
       title: title,
       delegate: this,
     );
-    if (aspect != null) {
-      _lastSize = size;
-      if (Platform.isLinux) {
-        // GTK's configure signal can precede the Flutter view allocation.
-        WidgetsBinding.instance.addObserver(this);
-      } else {
-        controller.addListener(_keepScreenRatio);
-      }
+    if (aspect != null) _watchRatio(size);
+  }
+
+  void _watchRatio(Size size) {
+    _lastSize = size;
+    if (Platform.isLinux) {
+      // GTK's configure signal can precede the Flutter view allocation.
+      WidgetsBinding.instance.addObserver(this);
+    } else {
+      controller.addListener(_keepScreenRatio);
     }
   }
 
@@ -90,8 +93,20 @@ final class DesktopRemoteWindow
 
   void updateScreenGeometry(Size screenSize, double navigationHeight) {
     final previous = _aspectRatio;
-    if (previous == null) return;
     final aspect = screenSize.aspectRatio;
+    if (previous == null) {
+      // 打开时没读到屏幕尺寸：首帧到达后按画面比例设定窗口，之后保持比例。
+      _aspectRatio = aspect;
+      _navigationHeight = navigationHeight;
+      if (!_canResize) return;
+      final size = controller.contentSize;
+      final fitted = _fitScreen(
+        aspect >= 1 ? Size(size.height, size.width) : size,
+      );
+      controller.setSize(fitted);
+      _watchRatio(fitted);
+      return;
+    }
     if ((previous - aspect).abs() < .001 &&
         _navigationHeight == navigationHeight) {
       return;
@@ -220,6 +235,8 @@ class _DesktopRemoteWindowViewState extends State<DesktopRemoteWindowView>
     final controller = widget.window.controller;
     if (controller.isDestroyed) return const ViewCollection(views: []);
     final theme = Theme.of(context);
+    // 子窗口沿用主窗口已确定的语言。
+    final locale = Localizations.localeOf(context);
     return Window(
       controller: controller,
       child: ListenableBuilder(
@@ -228,7 +245,7 @@ class _DesktopRemoteWindowViewState extends State<DesktopRemoteWindowView>
           final visible = !controller.isDestroyed && !controller.isMinimized;
           final focused = visible && (_focused ?? controller.isActivated);
           return MaterialApp(
-            locale: appLocale,
+            locale: locale,
             supportedLocales: appSupportedLocales,
             localizationsDelegates: appLocalizationsDelegates,
             debugShowCheckedModeBanner: false,
@@ -241,7 +258,10 @@ class _DesktopRemoteWindowViewState extends State<DesktopRemoteWindowView>
                 mode: !controller.isDestroyed && controller.isFullscreen
                     ? WindowMode.fullScreen
                     : WindowMode.freeform,
-                child: widget.builder(visible: visible, focused: focused),
+                child: ExcludeSemantics(
+                  excluding: DesktopRemoteWindow.sharesAccessibilityTree,
+                  child: widget.builder(visible: visible, focused: focused),
+                ),
               ),
             ),
           );

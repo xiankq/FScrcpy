@@ -31,7 +31,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"\u90bb\u63a5", origin, size)) {
+  if (!window.Create(
+          PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_CHINESE
+              ? L"\u5b89\u5353\u4e92\u8054"
+              : L"Fscrcpy",
+          origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

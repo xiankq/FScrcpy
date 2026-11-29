@@ -1,12 +1,12 @@
 <p align="right"><a href="README.md">简体中文</a> · English</p>
 
-# Interconnect · 邻接
+# Fscrcpy · 安卓互联
 
-![Interconnect: see and control the Android phone next to you, right from your computer or tablet](docs/assets/readme/hero-en.jpg)
+![Fscrcpy: see and control the Android phone next to you, right from your computer or tablet](docs/assets/readme/hero-en.jpg)
 
-Interconnect lets you see and control the Android phone next to you from a computer, a tablet or another phone. Connect over USB or wireless debugging, then open the phone's screen, browse its files and photos, and move files in both directions. Nothing needs to be installed on the phone: Interconnect uses Android's built-in debugging authorization.
+Fscrcpy lets you see and control the Android phone next to you from a computer, a tablet or another phone. Connect over USB or wireless debugging, then open the phone's screen, browse its files and photos, and move files in both directions. Nothing needs to be installed on the phone: Fscrcpy uses Android's built-in debugging authorization.
 
-> The app's interface is currently in Simplified Chinese only.
+> The app is available in English and Simplified Chinese and follows your system language by default; change it under Settings › Language.
 
 ![Your phone screen, on your computer](docs/assets/readme/screen-en.jpg)
 
@@ -27,8 +27,8 @@ Get it from [GitHub Releases](https://github.com/xiankq/scrcpy-connect/releases)
 
 | Platform | Which file |
 | --- | --- |
-| Windows | The x64 or ARM64 installer `.exe`. To skip installing, download the `.zip`, extract all of it and run `Interconnect.exe` |
-| macOS | The Apple silicon or Intel `.dmg`; drag Interconnect into Applications. Preview builds are not notarized, so allow the app once under System Settings › Privacy & Security |
+| Windows | The x64 or ARM64 installer `.exe`. To skip installing, download the `.zip`, extract all of it and run `Fscrcpy.exe` |
+| macOS | The Apple silicon or Intel `.dmg`; drag Fscrcpy into Applications. Preview builds are not notarized, so allow the app once under System Settings › Privacy & Security |
 | Linux | x64 or ARM64 AppImage, DEB, RPM or tar.gz |
 | Android | The APK for your CPU; if unsure, `android-universal.apk` |
 | iOS / iPadOS | Preview builds run in the simulator on an Apple silicon Mac. Installing on a device requires your own signing |
@@ -39,7 +39,7 @@ Desktop builds include ADB, so there is nothing else to install.
 
 1. On the Android phone, turn on Developer options.
 2. Turn on USB debugging for a cable, or Wireless debugging for Wi-Fi.
-3. In Interconnect, tap Add device (添加设备) and follow the prompts to plug in, scan the QR code or enter the pairing code.
+3. In Fscrcpy, tap Add device and follow the prompts to plug in, scan the QR code or enter the pairing code.
 4. When the phone asks for authorization, only allow computers you trust.
 
 ## Run from source

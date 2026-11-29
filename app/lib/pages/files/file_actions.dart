@@ -17,6 +17,7 @@ import 'package:scrcpy_connect/widgets/documents/document_picker.dart';
 import 'package:scrcpy_connect/widgets/documents/system_file_share_form.dart';
 import 'package:scrcpy_connect/widgets/file_browser.dart';
 import 'package:scrcpy_connect/widgets/media_cache_blocker.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 Future<void> retrieveFile(
   BuildContext context,
@@ -35,11 +36,11 @@ Future<void> retrieveFile(
       ref.read(deviceReadinessProvider(device.id)).ready &&
       ref.read(deviceReadinessProvider(device.id)) == admission;
   if (share && !supportsSystemFileShare) {
-    feedback(context, '本机无法直接分享。你可以先取回并保存原文件。');
+    feedback(context, context.l10n.filesShareUnsupported);
     return;
   }
   if (!ready()) {
-    feedback(context, '设备已断开，请重连后再取回原文件。');
+    feedback(context, context.l10n.filesRetrieveDisconnected);
     return;
   }
   if (!fileCanOpen(file)) {
@@ -50,7 +51,9 @@ Future<void> retrieveFile(
   final privateCache =
       share || openAfterTransfer || Platform.isAndroid || Platform.isIOS;
   if (!privateCache) {
-    directory = await DocumentPicker.pickLocalDirectory(dialogTitle: '选择保存位置');
+    directory = await DocumentPicker.pickLocalDirectory(
+      dialogTitle: context.l10n.filesChooseSaveLocation,
+    );
   }
   if (!privateCache && directory == null) return;
   directory ??= (await receivedDirectory()).path;
@@ -85,10 +88,10 @@ Future<void> retrieveFile(
   feedback(
     context,
     share
-        ? '正在取回原文件，完成后请从传输详情分享'
+        ? context.l10n.filesRetrievingForShare
         : privateCache
-        ? '正在取回本机暂存，完成后可保存到系统位置'
-        : '已建立传输任务，请在传输中心查看实际结果',
+        ? context.l10n.filesRetrievingToCache
+        : context.l10n.filesTransferStarted,
   );
   TransferCenterRoute().push<void>(context);
 }
@@ -113,14 +116,14 @@ Future<void> retrieveSelection(
       (canSubmit?.call() ?? true);
   if (!ready()) return;
   if (files.any((file) => !file.canOpen || file.path?.isNotEmpty != true)) {
-    feedback(context, '部分选中的文件无法打开。请换个文件再试。');
+    feedback(context, context.l10n.filesSomeCantOpen);
     return;
   }
   final privateCache = Platform.isAndroid || Platform.isIOS;
   final directory = privateCache
       ? (await receivedDirectory()).path
       : await DocumentPicker.pickLocalDirectory(
-          dialogTitle: '保存 ${files.length} 项原文件',
+          dialogTitle: context.l10n.filesSaveOriginalsTitle(files.length),
         );
   if (directory == null || !context.mounted) return;
   if (!ready()) return;
@@ -172,7 +175,10 @@ Future<FileTransferSubmission?> _pull(
       } else {
         feedback(
           context,
-          failureMessage(error, fallback: '无法开始取回文件。请检查手机连接后重试。'),
+          failureMessage(
+            error,
+            fallback: context.l10n.filesRetrieveStartFailed,
+          ),
         );
       }
     }

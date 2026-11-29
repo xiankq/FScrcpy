@@ -1,3 +1,4 @@
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -33,18 +34,29 @@ class AppearancePage extends HookConsumerWidget {
     }
 
     return PageFrame(
-      title: '外观',
+      title: context.l10n.settingsAppearanceTitle,
       child: GroupedListView(
         padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
         children: [
           SettingsGroup(
             children: [
-              for (final option in const [
-                (Appearance.light, '浅色', LucideIcons.sun, FunctionTone.display),
-                (Appearance.dark, '深色', LucideIcons.moon, FunctionTone.display),
+              for (final option in [
+                (
+                  Appearance.light,
+                  context.l10n.settingsAppearanceLight,
+                  LucideIcons.sun,
+                  FunctionTone.display,
+                ),
+                (
+                  Appearance.dark,
+                  context.l10n.settingsAppearanceDark,
+                  LucideIcons.moon,
+                  FunctionTone.display,
+                ),
                 (
                   Appearance.system,
-                  '系统',
+                  context.l10n.settingsAppearanceSystem,
+
                   LucideIcons.monitor,
                   FunctionTone.display,
                 ),

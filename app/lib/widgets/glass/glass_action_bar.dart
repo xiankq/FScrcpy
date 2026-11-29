@@ -28,7 +28,7 @@ class GlassActionBar extends StatelessWidget {
   );
 }
 
-/// 底栏中的一项：24 点图形在上、`caption-emphasis` 标签在下，间距 2。
+/// 底栏中的一项：24 点图形在上、`caption-emphasis` 标签在下，间距 2；横向撑满所在格。
 class GlassActionBarButton extends StatelessWidget {
   const GlassActionBarButton({
     super.key,
@@ -77,12 +77,16 @@ class GlassActionBarButton extends StatelessWidget {
       ),
     );
     final tooltip = this.tooltip;
-    return tooltip == null
-        ? button
-        : AppTooltip(
-            message: tooltip,
-            excludeFromSemantics: onPressed != null,
-            child: button,
-          );
+    // 撑满所在的等宽格：放进浮层或菜单的触发位时，外层只给宽松约束，不撑满就会偏到格子左边。
+    return SizedBox(
+      width: double.infinity,
+      child: tooltip == null
+          ? button
+          : AppTooltip(
+              message: tooltip,
+              excludeFromSemantics: onPressed != null,
+              child: button,
+            ),
+    );
   }
 }

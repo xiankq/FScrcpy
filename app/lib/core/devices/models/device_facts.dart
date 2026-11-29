@@ -1,5 +1,6 @@
 import 'package:scrcpy_connect/core/devices/models/device_record.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 本次实际属性查询的结果；空值表示未知，不以设备记录或连接选择器补齐。
 final class DeviceFacts {
@@ -28,7 +29,7 @@ final class DeviceFacts {
   /// 自己远控自己会让转发的按键和触摸回到本窗口再次转发，形成死循环，所以直接拒绝。
   void assertNotHost(String? hostBootId) {
     if (hostBootId != null && bootId != null && hostBootId == bootId) {
-      throw const RequestFailure('self_device', '这台手机就是正在运行邻接的手机，不能连接自己。');
+      throw RequestFailure('self_device', l10n.sysLinkSelfDevice);
     }
   }
 
@@ -37,15 +38,15 @@ final class DeviceFacts {
   void assertMatches(DeviceRecord record, {bool requireKnownSerial = false}) {
     if (record.serial != null && serial != null && record.serial != serial ||
         record.guid != null && guid != null && record.guid != guid) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'device_identity_mismatch',
-        '连接目标与原设备身份不符，请核对设备。',
+        l10n.sysLinkIdentityMismatch,
       );
     }
     if (requireKnownSerial && (record.serial == null || serial == null)) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'device_identity_unverified',
-        '无法核验原设备身份，请检查设备授权与连接。',
+        l10n.sysLinkIdentityUnverified,
       );
     }
   }

@@ -20,7 +20,7 @@ import 'package:scrcpy_connect/core/files/file_mutations.dart';
 import 'package:scrcpy_connect/core/files/file_operations.dart';
 import 'package:scrcpy_connect/core/files/file_search.dart';
 import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_scanner.dart';
+import 'package:scrcpy_connect/core/gallery/gallery_library.dart';
 import 'package:scrcpy_connect/core/media/media_operations.dart';
 import 'package:scrcpy_connect/core/media/models/video_stop_requested.dart';
 import 'package:scrcpy_connect/core/media/remote_audio.dart';
@@ -281,7 +281,7 @@ class _Control implements RemoteControl {
 class _Files
     implements
         FileSearch,
-        GalleryScanner,
+        GalleryLibrary,
         FileDirectories,
         FileMutations,
         FileTransfers {

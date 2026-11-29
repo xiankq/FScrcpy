@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
 import 'package:scrcpy_connect/pages/notifications/widgets/notification_card.dart';
 import 'package:scrcpy_connect/router/navigation.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/async_content.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
@@ -60,28 +61,37 @@ class NotificationsPage extends HookConsumerWidget {
         if (!context.mounted) return;
         switch (permission) {
           case .granted:
-            feedback(context, '系统通知提醒已开启');
+            feedback(context, context.l10n.pagesNotificationsAlertsEnabled);
           case .needsSettings:
             if (await confirm(
                   context,
-                  '系统没有允许提醒',
-                  '在系统设置里允许邻接发送通知。回到邻接后会自动重新检查。',
-                  action: '去设置',
+                  context.l10n.pagesAlertsNotAllowedTitle,
+                  context.l10n.pagesAlertsNotAllowedMessage,
+                  action: context.l10n.pagesOpenSettingsAction,
                 ) &&
                 context.mounted &&
                 !await alerts.openSettings() &&
                 context.mounted) {
-              feedback(context, '无法打开系统通知设置');
+              feedback(
+                context,
+                context.l10n.pagesOpenNotificationSettingsFailed,
+              );
             }
           case .unavailable:
             final reason = alerts.status.reason;
-            feedback(context, reason.isEmpty ? '系统提醒尚未获准' : reason);
+            feedback(
+              context,
+              reason.isEmpty ? context.l10n.pagesAlertsNotGranted : reason,
+            );
         }
       } catch (error) {
         if (context.mounted) {
           feedback(
             context,
-            failureMessage(error, fallback: '无法开启通知提醒。请在系统设置中检查通知权限。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.pagesNotificationsEnableAlertsFailed,
+            ),
           );
         }
       } finally {
@@ -100,7 +110,9 @@ class NotificationsPage extends HookConsumerWidget {
               expand: true,
               onPressed: enablingAlerts.value ? null : enableAlerts,
               icon: LucideIcons.bell,
-              label: enablingAlerts.value ? '正在检查通知权限…' : '开启系统提醒',
+              label: enablingAlerts.value
+                  ? context.l10n.pagesCheckingNotificationPermission
+                  : context.l10n.pagesEnableSystemAlerts,
             ),
           ),
       ],
@@ -152,7 +164,7 @@ class NotificationsPage extends HookConsumerWidget {
         final current = await notificationsAccess.readNotifications(device.id);
         if (!context.mounted || !notificationsCurrent()) return;
         if (!current.live) {
-          feedback(context, '请先刷新通知列表，再清除通知。');
+          feedback(context, context.l10n.pagesNotificationsRefreshFirst);
           return;
         }
         var cleared = 0;
@@ -187,17 +199,26 @@ class NotificationsPage extends HookConsumerWidget {
           feedback(
             context,
             candidates.isEmpty
-                ? '没有可清除的通知；常驻通知由手机应用管理。'
-                : '已清除 $cleared 条通知'
-                      '${pending > 0 ? '，$pending 条等待手机确认' : ''}'
-                      '${failed > 0 ? '，$failed 条暂时无法确认，请刷新列表' : ''}。',
+                ? context.l10n.pagesNotificationsNothingToClear
+                : context.l10n.pagesNotificationsClearedSummary(
+                    cleared,
+                    [
+                      if (pending > 0)
+                        context.l10n.pagesNotificationsPendingDetail(pending),
+                      if (failed > 0)
+                        context.l10n.pagesNotificationsFailedDetail(failed),
+                    ].join(),
+                  ),
           );
         }
       } catch (error) {
         if (context.mounted && notificationsCurrent()) {
           feedback(
             context,
-            failureMessage(error, fallback: '暂时无法确认哪些通知已清除。请先刷新列表。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.pagesNotificationsClearAllUnconfirmed,
+            ),
           );
         }
       } finally {
@@ -215,14 +236,22 @@ class NotificationsPage extends HookConsumerWidget {
         );
         if (context.mounted && notificationsCurrent()) {
           refresh();
-          feedback(context, dismissed ? '已清除手机上的通知。' : '清除请求已提交，等待手机确认。');
+          feedback(
+            context,
+            dismissed
+                ? context.l10n.pagesNotificationCleared
+                : context.l10n.pagesNotificationClearPending,
+          );
         }
       } catch (error) {
         if (context.mounted && notificationsCurrent()) {
           refresh();
           feedback(
             context,
-            failureMessage(error, fallback: '暂时无法确认这条通知是否已清除。请先刷新列表。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.pagesNotificationClearUnconfirmed,
+            ),
           );
         }
       } finally {
@@ -240,13 +269,13 @@ class NotificationsPage extends HookConsumerWidget {
         identical(currentStarting.value, starting) &&
         identical(observation, ref.read(deviceObservationProvider));
     return PageFrame(
-      title: '通知',
+      title: context.l10n.pagesNotificationsTitle,
       actions: [
         Semantics(
           liveRegion: true,
-          value: clearing.value ? '正在清除通知' : '',
+          value: clearing.value ? context.l10n.pagesNotificationsClearing : '',
           child: GlassActionIcon(
-            tooltip: '清除全部通知',
+            tooltip: context.l10n.pagesNotificationsClearAllTooltip,
             onPressed: clearing.value || clearable.isEmpty
                 ? null
                 : () => clearAll(clearable),
@@ -272,12 +301,12 @@ class NotificationsPage extends HookConsumerWidget {
         data: query.value,
         error: query.error,
         onRefresh: refresh,
-        emptyTitle: '当前无法同步通知',
-        failure: '请确认手机已连接，也可以直接在手机上查看。',
+        emptyTitle: context.l10n.pagesNotificationsSyncUnavailable,
+        failure: context.l10n.pagesNotificationsSyncFailure,
         alternative: AppButton(
           role: AppButtonRole.text,
           onPressed: () => openRemoteRoute(context, deviceId: device.id),
-          label: '在手机上继续处理',
+          label: context.l10n.pagesContinueOnPhone,
         ),
         builder: (context, data) {
           Future<void> verify() async {
@@ -290,7 +319,10 @@ class NotificationsPage extends HookConsumerWidget {
               if (context.mounted && observationCurrent()) {
                 feedback(
                   context,
-                  failureMessage(error, fallback: '无法在手机上打开通知。请解锁手机后再试。'),
+                  failureMessage(
+                    error,
+                    fallback: context.l10n.pagesNotificationsOpenOnPhoneFailed,
+                  ),
                 );
               }
             } finally {
@@ -309,12 +341,15 @@ class NotificationsPage extends HookConsumerWidget {
 
                 scene: EmptyScene.alert,
                 title: switch (state) {
-                  .needsSetup => '通知访问需要设置',
-                  .stopped => '通知观察已停止',
-                  .unknown || .checking || .starting => '暂时无法读取手机通知',
-                  .available || .limited => '通知同步受限',
+                  .needsSetup => context.l10n.pagesNotificationsNeedsSetup,
+                  .stopped => context.l10n.pagesNotificationsStopped,
+                  .unknown ||
+                  .checking ||
+                  .starting => context.l10n.pagesNotificationsUnreadable,
+                  .available ||
+                  .limited => context.l10n.pagesNotificationsLimited,
                 },
-                message: '无法读取手机通知。请解锁手机后刷新，也可以直接在手机上查看。',
+                message: context.l10n.pagesNotificationsUnreadableMessage,
                 action: Column(
                   mainAxisSize: MainAxisSize.min,
                   spacing: DesignTokens.spacingSm,
@@ -323,12 +358,14 @@ class NotificationsPage extends HookConsumerWidget {
                       role: AppButtonRole.primary,
                       onPressed: () =>
                           openRemoteRoute(context, deviceId: device.id),
-                      label: '在手机上查看',
+                      label: context.l10n.pagesViewOnPhone,
                     ),
                     AppButton(
                       role: AppButtonRole.text,
                       onPressed: starting.value ? null : verify,
-                      label: state == .stopped ? '开启通知与来电' : '刷新通知',
+                      label: state == .stopped
+                          ? context.l10n.pagesEnableNotificationsAndCalls
+                          : context.l10n.pagesRefreshNotifications,
                     ),
                   ],
                 ),
@@ -341,12 +378,12 @@ class NotificationsPage extends HookConsumerWidget {
                 icon: LucideIcons.bell,
 
                 scene: EmptyScene.sway,
-                title: '没有当前通知',
-                message: '这里只显示仍有效的通知，不建立长期通知档案。',
+                title: context.l10n.pagesNotificationsEmptyTitle,
+                message: context.l10n.pagesNotificationsEmptyMessage,
                 action: AppButton(
                   role: AppButtonRole.secondaryOnPage,
                   onPressed: starting.value ? null : verify,
-                  label: '刷新当前通知',
+                  label: context.l10n.pagesRefreshCurrentNotifications,
                 ),
               ),
             );
@@ -374,8 +411,8 @@ class NotificationsPage extends HookConsumerWidget {
                   return notificationHeader;
                 }
                 if (hasStatus && index == 1) {
-                  return const StateNote(
-                    '这里只能显示部分手机通知。其余通知请在手机上查看。',
+                  return StateNote(
+                    context.l10n.pagesNotificationsPartial,
                     icon: LucideIcons.circleAlert,
                   );
                 }
@@ -398,9 +435,9 @@ class NotificationsPage extends HookConsumerWidget {
                       if (firstOfDay)
                         SectionTitle(
                           DateUtils.isSameDay(posted, now)
-                              ? '今天'
+                              ? context.l10n.pagesToday
                               : DateUtils.isSameDay(posted, yesterday)
-                              ? '昨天'
+                              ? context.l10n.pagesYesterday
                               : MaterialLocalizations.of(context)
                                     .formatShortMonthDay(posted),
                           first: position == 0,

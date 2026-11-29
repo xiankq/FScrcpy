@@ -1,5 +1,6 @@
 analyzer:
   exclude:
+    - lib/l10n/generated/**
     - android/**
     - ios/**
     - windows/**

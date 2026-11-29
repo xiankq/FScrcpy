@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/content/models/cached_content.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 每台设备在同一传输内共享一个有界解码通道；网格项离开或换源时释放租约。
 class ThumbnailQueue {
@@ -27,7 +28,7 @@ class ThumbnailQueue {
     final lease = ThumbnailLease._(this, path);
     if (_disposed || _waiting.length >= 128) {
       lease._result.completeError(
-        const RequestFailure('thumbnail_queue_full', '缩略图等待队列已满，请稍后重试。'),
+        RequestFailure('thumbnail_queue_full', l10n.coreThumbnailQueueFull),
       );
     } else {
       _waiting.add(lease);
@@ -95,7 +96,7 @@ class ThumbnailQueue {
     }
     if (!lease._result.isCompleted) {
       lease._result.completeError(
-        const RequestFailure('cancelled', '缩略图请求已取消。'),
+        RequestFailure('cancelled', l10n.coreThumbnailRequestCancelled),
       );
     }
   }

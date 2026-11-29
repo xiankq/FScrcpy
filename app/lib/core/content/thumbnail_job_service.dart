@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/content/thumbnail_jobs.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/files/file_paths.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 与 CompanionService.request 相同的准入边界；请求绑定原连接及同一有序 RPC 通道。
 typedef ThumbnailJobRequest = Future<Map<String, Object?>> Function(
@@ -76,7 +77,7 @@ final class ThumbnailJobService implements ThumbnailJobs {
     final device = _device(request.deviceId);
     final operation = _uuid(request.operationId);
     final key = '$device:$operation';
-    if (_closed) throw const RequestFailure('disposed', '媒体任务所有者已关闭。');
+    if (_closed) throw RequestFailure('disposed', l10n.coreThumbnailJobsClosed);
     cancellation?.check();
     final path = FilePaths.remote(request.path);
     final kind = request.kind.name;
@@ -84,24 +85,24 @@ final class ThumbnailJobService implements ThumbnailJobs {
     final owner = _uuid(request.ownerOperationId);
     final allowStart = request.allowStart;
     if (size < 64 || size > 512) {
-      throw const RequestFailure('invalid_argument', '媒体类型或尺寸无效。');
+      throw RequestFailure('invalid_argument', l10n.coreThumbnailJobInvalid);
     }
     final previous = _seen[key];
     if (previous != null) {
       throw RequestFailure(
         previous ? 'cancelled' : 'operation_reused',
-        '媒体操作已结束或取消，请使用新的标识。',
+        l10n.coreThumbnailJobEnded,
       );
     }
     if (_seen.length >= 65536) {
-      throw const RequestFailure('operation_limit', '媒体操作标识已达到本次附着上限。');
+      throw RequestFailure('operation_limit', l10n.coreContentOperationIdLimit);
     }
     if (_active.values.where((job) => job.device == device).length >= 16) {
-      throw const RequestFailure('busy', '这台设备正在处理的媒体任务已达到上限。');
+      throw RequestFailure('busy', l10n.coreThumbnailJobLimit);
     }
     final connection = requireConnection(device);
     if (_retiredConnections.contains(connection)) {
-      throw const RequestFailure('cancelled', '原连接已停止媒体任务准入。');
+      throw RequestFailure('cancelled', l10n.coreThumbnailJobAdmissionStopped);
     }
     final job = _MediaJob(device, operation, key, connection);
     _seen[key] = false;
@@ -176,10 +177,10 @@ final class ThumbnailJobService implements ThumbnailJobs {
     AdbCancellation? cancellation,
   ) async {
     final timer = Timer(operationTimeout, () {
-      _interrupt(job, 'media_timeout', '媒体任务超过有界等待期限。');
+      _interrupt(job, 'media_timeout', l10n.coreThumbnailJobTimeout);
     });
     final unsubscribe = cancellation?.onCancel(() {
-      _interrupt(job, 'cancelled', '媒体任务已取消，不再发布本次结果。');
+      _interrupt(job, 'cancelled', l10n.coreThumbnailJobCancelled);
     });
     try {
       if (!job.interrupted.isCompleted) {
@@ -187,7 +188,7 @@ final class ThumbnailJobService implements ThumbnailJobs {
       }
       final reply = await Future.any([?job.execution, job.interrupted.future]);
       if (!_current(job)) {
-        _interrupt(job, 'cancelled', '媒体任务所属连接已变化。');
+        _interrupt(job, 'cancelled', l10n.coreThumbnailJobConnectionChanged);
       }
       if (reply.error == null && !job.interrupted.isCompleted) {
         // MediaJobs 仅在子进程退出、收尾完成后发送成功回执；不另造 reaped 字段。
@@ -245,9 +246,9 @@ final class ThumbnailJobService implements ThumbnailJobs {
         if (reply.error != null || reply.value?['reaped'] != true) {
           job.cancelReply = null;
           if (!job.reaped) {
-            throw const RequestFailure(
+            throw RequestFailure(
               'media_cleanup_unknown',
-              '远端媒体进程尚未确认退出。',
+              l10n.coreThumbnailRemoteExitUnconfirmed,
             );
           }
         }
@@ -257,9 +258,9 @@ final class ThumbnailJobService implements ThumbnailJobs {
       await job.execution?.timeout(cleanupTimeout);
       _release(job);
     } catch (_) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'media_cleanup_unknown',
-        '媒体任务的远端退出或原请求收尾尚未核验，请重试停止。',
+        l10n.coreThumbnailStopUnverified,
       );
     }
   }
@@ -270,13 +271,16 @@ final class ThumbnailJobService implements ThumbnailJobs {
       final fresh = !_seen.containsKey(key);
       if (fresh) {
         if (_seen.length >= 65536) {
-          throw const RequestFailure('operation_limit', '媒体操作标识已达到本次附着上限。');
+          throw RequestFailure(
+            'operation_limit',
+            l10n.coreContentOperationIdLimit,
+          );
         }
         _seen[key] = true;
       }
       return;
     }
-    _interrupt(job, 'cancelled', '媒体任务已取消，不再发布本次结果。');
+    _interrupt(job, 'cancelled', l10n.coreThumbnailJobCancelled);
     await _drain(job);
     await job.finished.future;
   }
@@ -295,7 +299,7 @@ final class ThumbnailJobService implements ThumbnailJobs {
 
   Future<void> _stop(List<_MediaJob> jobs) {
     for (final job in jobs) {
-      _interrupt(job, 'cancelled', '媒体任务已停止，不再发布结果。');
+      _interrupt(job, 'cancelled', l10n.coreThumbnailJobStopped);
     }
     return Future.wait(
       jobs.map((job) async {
@@ -350,7 +354,10 @@ Never _throw(_Reply reply) {
 
 String _device(String value) {
   if (value.isEmpty || value.contains('\u0000')) {
-    throw const RequestFailure('invalid_argument', '媒体任务设备标识无效。');
+    throw RequestFailure(
+      'invalid_argument',
+      l10n.coreThumbnailJobDeviceInvalid,
+    );
   }
   return value;
 }
@@ -360,7 +367,7 @@ String _uuid(Object? value) {
       !RegExp(
         r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
       ).hasMatch(value)) {
-    throw const RequestFailure('invalid_argument', '媒体操作标识必须是 UUID。');
+    throw RequestFailure('invalid_argument', l10n.coreContentOperationIdUuid);
   }
   return value.toLowerCase();
 }

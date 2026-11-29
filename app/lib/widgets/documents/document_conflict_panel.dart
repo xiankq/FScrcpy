@@ -12,6 +12,7 @@ import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 跟踪精确的系统保存操作，包含从持久账本恢复的操作。
 class DocumentConflictPanel extends ConsumerWidget {
@@ -97,7 +98,10 @@ class _ConflictViewState extends State<_ConflictView> {
         return;
       }
       setState(
-        () => _error = failureMessage(error, fallback: '无法读取同名文件的处理结果。请重新检查。'),
+        () => _error = failureMessage(
+          error,
+          fallback: l10n.filesConflictReadFailed,
+        ),
       );
     }
   }
@@ -151,7 +155,7 @@ class _ConflictViewState extends State<_ConflictView> {
         setState(
           () => _error = failureMessage(
             error,
-            fallback: '暂时无法确认同名文件是否已处理。请先检查结果。',
+            fallback: l10n.filesConflictUnconfirmed,
           ),
         );
       }
@@ -193,12 +197,12 @@ class _ConflictViewState extends State<_ConflictView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('存在同名项目', style: type.headline),
+          Text(context.l10n.filesConflictTitle, style: type.headline),
           const SizedBox(height: DesignTokens.spacingSm),
           Text(pending.name, style: type.body),
           const SizedBox(height: DesignTokens.spacingXs),
           Text(
-            '保留两份时会为本次文件生成新名称。',
+            context.l10n.filesConflictKeepBothNote,
             style: type.subheadline.copyWith(color: colors.textSecondary),
           ),
           CheckboxListTile(
@@ -207,7 +211,7 @@ class _ConflictViewState extends State<_ConflictView> {
             onChanged: busy
                 ? null
                 : (value) => setState(() => _applyToRemaining = value == true),
-            title: const Text('应用于本次保存的后续同名项目'),
+            title: Text(context.l10n.filesConflictApplyToRest),
           ),
           if (_error != null) StateNote(_error!),
           Wrap(
@@ -216,15 +220,15 @@ class _ConflictViewState extends State<_ConflictView> {
             children: [
               FilledButton(
                 onPressed: busy ? null : () => _resolve(.keepBoth),
-                child: const Text('保留两份'),
+                child: Text(context.l10n.filesKeepBoth),
               ),
               OutlinedButton(
                 onPressed: busy ? null : () => _resolve(.skip),
-                child: const Text('跳过此项'),
+                child: Text(context.l10n.filesSkipItem),
               ),
               TextButton(
                 onPressed: busy ? null : () => _resolve(.cancel),
-                child: const Text('取消本次保存'),
+                child: Text(context.l10n.filesCancelSave),
               ),
             ],
           ),

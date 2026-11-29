@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/core/activities/activity_management_provider.dart
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/pages/devices/workspace/widgets/workspace_call_card.dart';
 import 'package:scrcpy_connect/router/navigation.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/action_row.dart';
@@ -52,7 +53,7 @@ class ActivitiesPage extends HookConsumerWidget {
         .refresh(provider.future)
         .then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return PageFrame(
-      title: '当前活动',
+      title: context.l10n.pagesActivitiesTitle,
       child: AsyncContent<ActivityCollection>(
         loadingPlaceholder: GroupedListView(
           padding: _contentPadding,
@@ -65,7 +66,7 @@ class ActivitiesPage extends HookConsumerWidget {
         data: query.value,
         error: query.error,
         onRefresh: refresh,
-        emptyTitle: '暂时无法读取活动',
+        emptyTitle: context.l10n.pagesActivitiesUnreadable,
         builder: (context, data) {
           final unresolved = data.pendingApplications;
           final unresolvedIds = unresolved
@@ -87,12 +88,12 @@ class ActivitiesPage extends HookConsumerWidget {
                 WorkspaceCallCard(device: device),
                 EmptyContent(
                   icon: LucideIcons.activity,
-                  title: '暂无正在进行的活动',
+                  title: context.l10n.pagesActivitiesEmpty,
                   action: AppButton(
                     role: AppButtonRole.secondaryOnPage,
                     size: AppButtonSize.section,
                     onPressed: refresh,
-                    label: '重新检查',
+                    label: context.l10n.pagesRecheck,
                   ),
                 ),
               ],
@@ -108,13 +109,14 @@ class ActivitiesPage extends HookConsumerWidget {
                   horizontal: DesignTokens.componentListHeaderPadding,
                 ),
                 child: Text(
-                  activities.firstOrNull?.deviceName ?? '此设备',
+                  activities.firstOrNull?.deviceName ??
+                      context.l10n.pagesThisDevice,
                   style: type.footnote.copyWith(color: colors.textSecondary),
                 ),
               ),
               WorkspaceCallCard(device: device),
               if (unresolved.isNotEmpty) ...[
-                const SectionTitle('待核对'),
+                SectionTitle(context.l10n.pagesActivitiesPendingSection),
                 for (final (index, session) in unresolved.indexed) ...[
                   if (index > 0) const SizedBox(height: DesignTokens.spacingMd),
                   _PendingLaunch(
@@ -125,7 +127,7 @@ class ActivitiesPage extends HookConsumerWidget {
                 ],
               ],
               if (activities.isNotEmpty) ...[
-                const SectionTitle('正在进行'),
+                SectionTitle(context.l10n.pagesActivitiesOngoingSection),
                 SettingsGroup(
                   children: [
                     for (final activity in activities)
@@ -141,9 +143,12 @@ class ActivitiesPage extends HookConsumerWidget {
                             onPressed: () async {
                               if (await confirm(
                                     context,
-                                    '停止「${activity.name}」？',
+                                    context.l10n.pagesActivityStopTitle(
+                                      activity.name,
+                                    ),
                                     activity.stopImpact,
-                                    action: '停止活动',
+                                    action:
+                                        context.l10n.pagesActivityStopAction,
                                   ) &&
                                   context.mounted &&
                                   ownsScope()) {
@@ -155,7 +160,7 @@ class ActivitiesPage extends HookConsumerWidget {
                                 if (ownsScope()) refresh();
                               }
                             },
-                            label: '停止',
+                            label: context.l10n.pagesStop,
                           ),
                         ),
                       ),
@@ -201,7 +206,10 @@ class _PendingLaunch extends HookConsumerWidget {
         if (context.mounted && ownsScope()) {
           feedback(
             context,
-            failureMessage(error, fallback: '暂时无法确认窗口是否已关闭。请先查看窗口状态。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.pagesWindowCloseUnconfirmed,
+            ),
           );
         }
       } finally {
@@ -228,7 +236,7 @@ class _PendingLaunch extends HookConsumerWidget {
             Text(session.name, style: type.headline),
             const SizedBox(height: DesignTokens.spacingXs),
             Text(
-              '暂时无法确认应用是否已打开。请先查看手机屏幕。',
+              context.l10n.pagesAppOpenUnconfirmed,
               style: type.subheadline.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: DesignTokens.spacingMd),
@@ -273,10 +281,13 @@ class _PendingLaunch extends HookConsumerWidget {
                                   .sessionId,
                             );
                           } else {
-                            feedback(context, '本次打开仍待核对，请在手机检查。未重新发送打开请求。');
+                            feedback(
+                              context,
+                              context.l10n.pagesLaunchStillPending,
+                            );
                           }
                         }),
-                  label: '重新核对',
+                  label: context.l10n.pagesRecheckAction,
                 ),
                 AppButton(
                   role: AppButtonRole.destructive,
@@ -286,9 +297,9 @@ class _PendingLaunch extends HookConsumerWidget {
                       : () => run(() async {
                           if (!await confirm(
                                 context,
-                                '关闭本次打开记录？',
-                                '仅结束本次跟踪及所属捕获，手机上的应用任务保留。之后重新打开可能迁移现有任务。',
-                                action: '关闭记录',
+                                context.l10n.pagesLaunchCloseTitle,
+                                context.l10n.pagesLaunchCloseMessage,
+                                action: context.l10n.pagesLaunchCloseAction,
                               ) ||
                               !context.mounted ||
                               !ownsScope()) {
@@ -299,7 +310,7 @@ class _PendingLaunch extends HookConsumerWidget {
                           );
                           if (ownsScope()) refresh();
                         }),
-                  label: '关闭记录',
+                  label: context.l10n.pagesLaunchCloseAction,
                 ),
               ],
             ),

@@ -8,6 +8,8 @@ import 'package:scrcpy_connect/core/settings/preference_schema.dart';
 
 import 'request_failure.dart';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 /// Converts a failure at the point where it is shown. The caller supplies copy
 /// for the action in progress. Native messages and persisted error text can
 /// contain system details and must not become visible by default.
@@ -26,7 +28,7 @@ String failureMessage(Object? error, {required String fallback}) {
   };
   // 主控平台通道报出的拒绝是本机系统拒绝；其余 permission_denied 都是读写某个文件位置被拒绝。
   if (code == 'permission_denied' && error is PlatformException) {
-    return '本机系统没有允许邻接这样做。请在系统弹窗或系统设置里允许后再试。';
+    return l10n.sysErrorHostPermissionDenied;
   }
   return failureCodeMessage(code, fallback: fallback);
 }
@@ -36,60 +38,61 @@ String failureCodeMessage(String? code, {required String fallback}) =>
     switch (code) {
       'disconnected' ||
       'device_unavailable' ||
-      'stale_connection' => '手机连接已断开。重新连接后再试。',
-      'connection_changed' => '手机连接已变化。请确认当前连接的手机后再试。',
-      'device_identity_mismatch' => '连接到了另一台手机。请检查连接的是哪台手机。',
-      'self_device' => '这台手机就是正在运行邻接的手机，不能连接自己。请连接另一部手机。',
-      'missing_share' => '这次分享已结束。请回原应用重新分享。',
-      'share_importing' => '正在读取分享内容，请稍候。',
-      'share_empty_selection' => '请选择要发送的文件或文字。',
-      'missing_directory' => '无法确认接收文件的文件夹。请重新选择。',
-      'metadata_file_too_large' => '设备记录文件太大。请选择不超过 1 MB 的文件。',
-      'identity_result_invalid' => '暂时无法确认密钥是否已更新。请重新打开此页检查。',
-      'authorization_required' || 'unauthorized' => '请解锁手机并允许 USB 或无线调试，然后重试。',
+      'stale_connection' => l10n.sysErrorPhoneDisconnected,
+      'connection_changed' => l10n.sysErrorConnectionChanged,
+      'device_identity_mismatch' => l10n.sysErrorWrongPhone,
+      'self_device' => l10n.sysErrorSelfDevice,
+      'missing_share' => l10n.sysErrorShareEnded,
+      'share_importing' => l10n.sysErrorShareImporting,
+      'share_empty_selection' => l10n.sysErrorShareEmptySelection,
+      'missing_directory' => l10n.sysErrorMissingDirectory,
+      'metadata_file_too_large' => l10n.sysErrorMetadataFileTooLarge,
+      'identity_result_invalid' => l10n.sysErrorIdentityResultInvalid,
+      'authorization_required' ||
+      'unauthorized' => l10n.sysErrorAuthorizationRequired,
       'duplicate_name' ||
       'duplicate_destination' ||
-      'conflict' => '这里已有同名文件或文件夹。请换个名称或位置。',
+      'conflict' => l10n.sysErrorNameConflict,
       'source_changed' ||
       'sourceChanged' ||
       'target_changed' ||
-      'targetChanged' => '所选内容已变化。请刷新列表后重新选择。',
-      'not_a_file' => '这个位置不是文件。请选择一个文件。',
-      'not_a_directory' || 'not_directory' => '这个位置不是文件夹。请选择其他位置。',
+      'targetChanged' => l10n.sysErrorSelectionChanged,
+      'not_a_file' => l10n.sysErrorNotAFile,
+      'not_a_directory' || 'not_directory' => l10n.sysErrorNotAFolder,
       'not_found' ||
       'notFound' ||
       'device_not_found' ||
-      'missing_file' => '找不到所选内容。请刷新列表后重新选择。',
-      'invalid_filename' => '无法识别这个文件名。请在手机上重命名后刷新。',
-      'storage_full' => '本机存储空间不足。腾出空间后再试。',
+      'missing_file' => l10n.sysErrorNotFound,
+      'invalid_filename' => l10n.sysErrorInvalidFilename,
+      'storage_full' => l10n.sysErrorStorageFull,
       'cache_full' ||
       'cache_budget_exceeded' ||
       'cache_capacity' ||
       'document_cache_full' ||
-      'share_cache_full' => '临时文件空间不足。请前往设置清理媒体暂存后再试。',
-      'cache_evicted' || 'cache_unavailable' => '临时文件已不可用。请从手机重新取回。',
-      'atomic_save_unavailable' => '当前位置无法完成原件的安全保存。请检查本机暂存位置后重试。',
-      'permission_denied' => '没有权限访问这个位置。请换一个位置后再试。',
+      'share_cache_full' => l10n.sysErrorCacheFull,
+      'cache_evicted' || 'cache_unavailable' => l10n.sysErrorCacheUnavailable,
+      'atomic_save_unavailable' => l10n.sysErrorAtomicSaveUnavailable,
+      'permission_denied' => l10n.sysErrorPermissionDenied,
       // 伴生程序在被控手机上调用系统接口被拒绝。
-      'device_permission_denied' => '手机系统拒绝了这项操作。请解锁手机后再试，或在手机画面里直接操作。',
-      'activity_start_rejected' => '手机没有打开这个界面。请解锁手机后再试，或在手机画面里直接打开。',
-      'phone_app_unavailable' => '手机上没有可以打开的电话应用。请在手机画面里处理。',
-      'storage_version' => '本机数据来自较新版本。更新应用后再试。',
-      'expired' => '这次请求已过期。请重新开始。',
-      'usb_unsupported' => '本机无法通过 USB 添加手机。请选择其他连接方式。',
-      'desktop_adb_missing' => '邻接内置的 ADB 文件缺失。请重新安装邻接，或重新解压完整的便携包。',
-      'audio_focus_denied' => '声音目前无法播放。请先暂停本机正在播放的媒体。',
-      'clipboard_not_text' => '剪贴板里没有可发送的文字。',
-      'clipboard_locked' => '暂时无法读取剪贴板。解锁设备后再试。',
-      'invalid_pairing_code' => '请输入手机上显示的 6 位配对码。',
-      'invalid_port' => '请输入 1 到 65535 之间的端口号。',
+      'device_permission_denied' => l10n.sysErrorDevicePermissionDenied,
+      'activity_start_rejected' => l10n.sysErrorActivityStartRejected,
+      'phone_app_unavailable' => l10n.sysErrorPhoneAppUnavailable,
+      'storage_version' => l10n.sysErrorStorageVersion,
+      'expired' => l10n.sysErrorExpired,
+      'usb_unsupported' => l10n.sysErrorUsbUnsupported,
+      'desktop_adb_missing' => l10n.sysErrorDesktopAdbMissing,
+      'audio_focus_denied' => l10n.sysErrorAudioFocusDenied,
+      'clipboard_not_text' => l10n.sysErrorClipboardNotText,
+      'clipboard_locked' => l10n.sysErrorClipboardLocked,
+      'invalid_pairing_code' => l10n.sysErrorInvalidPairingCode,
+      'invalid_port' => l10n.sysErrorInvalidPort,
       'result_unknown' ||
       'resultUnknown' ||
       'preferences_apply_unknown' ||
       'share_submission_unknown' ||
       'close_failed' ||
-      'cleanupUnconfirmed' => '暂时无法确认操作是否完成。请先检查结果，再决定是否重试。',
+      'cleanupUnconfirmed' => l10n.sysErrorResultUnknown,
       final String code when code.endsWith('_cleanup_unconfirmed') =>
-        '上一次操作还没有完全结束。请先检查当前状态。',
+        l10n.sysErrorCleanupUnconfirmed,
       _ => fallback,
     };

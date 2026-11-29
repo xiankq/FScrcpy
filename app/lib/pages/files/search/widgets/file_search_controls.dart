@@ -3,15 +3,16 @@ import 'package:scrcpy_connect/core/files/file_search.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/chips.dart';
 import 'package:scrcpy_connect/widgets/choice_picker.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
-const fileSearchFilters = {
-  FileCatalogFilter.all: '全部类型',
-  FileCatalogFilter.images: '图片',
-  FileCatalogFilter.videos: '视频',
-  FileCatalogFilter.audio: '音频',
-  FileCatalogFilter.documents: '文档',
-  FileCatalogFilter.archives: '压缩包',
-  FileCatalogFilter.folders: '文件夹',
+Map<FileCatalogFilter, String> get fileSearchFilters => {
+  FileCatalogFilter.all: l10n.filesTypeAllTypes,
+  FileCatalogFilter.images: l10n.filesTypeImages,
+  FileCatalogFilter.videos: l10n.filesTypeVideos,
+  FileCatalogFilter.audio: l10n.filesTypeAudio,
+  FileCatalogFilter.documents: l10n.filesTypeDocuments,
+  FileCatalogFilter.archives: l10n.filesTypeArchives,
+  FileCatalogFilter.folders: l10n.filesTypeFolders,
 };
 
 /// 范围 chip 之间的间距（Ardot F3 2:1400 条件行：间距 8）。
@@ -35,7 +36,9 @@ class FileSearchScopeSelector extends StatelessWidget {
     children: [
       for (final entire in [false, true])
         AppChip(
-          label: entire ? '手机内部存储' : '当前目录及其子目录',
+          label: entire
+              ? context.l10n.filesInternalStorage
+              : context.l10n.filesCurrentFolderAndItsSubfolders,
           selected: entireStorage == entire,
           onPressed: () => onChanged(entire),
         ),
@@ -63,7 +66,7 @@ class FileSearchTypeField extends StatelessWidget {
     onPressed: () async {
       final next = await showChoicePicker<FileCatalogFilter>(
         context: context,
-        title: '选择文件类型',
+        title: context.l10n.filesChooseFileType,
         options: fileSearchFilters.keys,
         label: (option) => fileSearchFilters[option]!,
         isSelected: (option) => option == value,

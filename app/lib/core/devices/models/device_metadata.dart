@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:scrcpy_connect/core/devices/models/device_record.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 已校验的迁移文件；散列规范化的完整 JSON，空白与对象键顺序不改变导入身份。
 final class DeviceMetadata {
@@ -14,16 +15,22 @@ final class DeviceMetadata {
     if (document['format'] != 'scrcpy-connect-metadata' ||
         document['version'] is! int ||
         document['version'] != 1) {
-      throw const DeviceRecordsFailure('invalid_data', '设备记录格式或版本不受支持。');
+      throw DeviceRecordsFailure(
+        'invalid_data',
+        l10n.sysLinkRecordFormatUnsupported,
+      );
     }
     final entries = document['devices'];
     if (entries is! List || entries.length > 256) {
-      throw const DeviceRecordsFailure('invalid_data', '设备列表无效或过长。');
+      throw DeviceRecordsFailure('invalid_data', l10n.sysLinkDeviceListInvalid);
     }
     final frozen = _canonical(document) as Map<String, Object?>;
     final bytes = utf8.encode(jsonEncode(frozen));
     if (bytes.length > 1024 * 1024) {
-      throw const DeviceRecordsFailure('invalid_data', '设备记录文件超过 1 MB。');
+      throw DeviceRecordsFailure(
+        'invalid_data',
+        l10n.sysLinkRecordFileTooLarge,
+      );
     }
     return DeviceMetadata._(
       frozen,
@@ -46,12 +53,15 @@ DeviceRecord _record(Map<String, Object?> entry) => DeviceRecord.fromJson({
   for (final field in ['guid', 'serial', 'model', 'androidVersion', 'apiLevel'])
     field: entry[field],
   'status': 'unauthorized',
-  'reason': '此记录来自恢复，请在被控手机重新核验授权。',
+  'reason': l10n.sysLinkRestoredRecordReauthorize,
 });
 Object? _canonical(Object? value) {
   if (value is Map) {
     if (value.keys.any((key) => key is! String)) {
-      throw const DeviceRecordsFailure('invalid_data', '设备记录字段名称无效。');
+      throw DeviceRecordsFailure(
+        'invalid_data',
+        l10n.sysLinkRecordFieldNameInvalid,
+      );
     }
     final keys = value.keys.cast<String>().toList()..sort();
     return Map<String, Object?>.unmodifiable({
@@ -65,5 +75,5 @@ Object? _canonical(Object? value) {
       value is num && value.isFinite) {
     return value;
   }
-  throw const DeviceRecordsFailure('invalid_data', '设备记录内容无效。');
+  throw DeviceRecordsFailure('invalid_data', l10n.sysLinkRecordContentInvalid);
 }

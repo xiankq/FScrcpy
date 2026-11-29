@@ -6,6 +6,7 @@ import 'package:adb/adb.dart';
 import 'package:path/path.dart' as p;
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/files/file_share_owner.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 typedef SharePlatformRequest = Future<Map<String, dynamic>> Function(
   String command,
@@ -53,9 +54,9 @@ final class FileShareRecovery {
         params,
       ).timeout(const Duration(seconds: 120));
     } on TimeoutException {
-      throw const RequestFailure(
+      throw RequestFailure(
         'share_cleanup_unconfirmed',
-        '分享资源接管尚未确认，请重试；不会继续读取或清理来源。',
+        l10n.coreShareTakeoverUnconfirmed,
       );
     }
   }
@@ -71,7 +72,10 @@ final class FileShareRecovery {
       if (cache is! String ||
           !p.isAbsolute(cache) ||
           (lease != null && lease is! String)) {
-        throw const RequestFailure('cache_unavailable', '系统未提供可信分享暂存位置。');
+        throw RequestFailure(
+          'cache_unavailable',
+          l10n.coreShareStagingUnavailable,
+        );
       }
       final root = await Directory(cache).resolveSymbolicLinks();
       final random = Random.secure();
@@ -103,7 +107,10 @@ final class FileShareRecovery {
     });
     if (response['claimed'] != true ||
         response['ownerLeaseId'] != candidate.leaseId) {
-      throw const RequestFailure('share_cleanup_unconfirmed', '分享平台尚未确认新代次。');
+      throw RequestFailure(
+        'share_cleanup_unconfirmed',
+        l10n.coreShareGenerationUnconfirmed,
+      );
     }
     return candidate;
   }

@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/control/models/session_shell_result.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/devices/device_query.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 固定的设备查询与任务操作；等待 SDK 流结束，不用 Future.timeout 丢弃执行。
 final class SessionShell {
@@ -29,12 +30,12 @@ final class SessionShell {
     );
     final exitCode = result.exitCode;
     if (requireSuccess && exitCode != null && exitCode != 0) {
-      _fail('shell_failed', '系统报告设备命令执行失败。');
+      _fail('shell_failed', l10n.sysControlShellFailed);
     }
     // 旧版 shell 没有退出码；只读查询仍须完整终态，并由调用方核验内容。
     // 修改设备状态的命令必须取得可核实的成功码。
     if (requireExitCode && exitCode == null) {
-      _fail('result_unknown', '设备没有提供退出码，无法确认命令成功。');
+      _fail('result_unknown', l10n.sysControlShellNoExitCode);
     }
     try {
       return SessionShellResult(
@@ -43,7 +44,7 @@ final class SessionShell {
         exitCode,
       );
     } on FormatException {
-      _fail('invalid_data', '设备命令返回了无效 UTF-8。');
+      _fail('invalid_data', l10n.sysControlShellInvalidUtf8);
     }
   }
 
@@ -74,7 +75,10 @@ final class SessionShell {
         width <= 0 ||
         height <= 0 ||
         density <= 0) {
-      _fail('display_metrics_unavailable', '无法核实手机屏幕尺寸和密度，未更改独立窗口。');
+      _fail(
+        'display_metrics_unavailable',
+        l10n.sysControlDisplayMetricsUnavailable,
+      );
     }
     return (width: width, height: height, density: density);
   }
@@ -103,7 +107,7 @@ final class SessionShell {
       }
     }
     if (found.length != 1 || children[found.single] != 1) {
-      _fail('task_identity_unverified', '无法唯一核实独立窗口的现有任务，未重新启动应用。');
+      _fail('task_identity_unverified', l10n.sysControlTaskUnverified);
     }
     return found.single;
   }
@@ -118,7 +122,9 @@ final class SessionShell {
       cancellation: cancellation,
       maxBytes: 8192,
     );
-    if (result.stderr.isNotEmpty) _fail('task_move_failed', '系统未确认原应用任务迁移。');
+    if (result.stderr.isNotEmpty) {
+      _fail('task_move_failed', l10n.sysControlTaskMoveFailed);
+    }
   }
 }
 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/core/settings/metadata_management.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/grouped_list.dart';
@@ -22,7 +23,7 @@ class MetadataImportPreview extends HookWidget {
     final duplicate = preview.alreadyImported;
     final changes = preview.globalChanges;
     return PageFrame(
-      title: '导入预览',
+      title: context.l10n.settingsImportPreviewTitle,
       onBack: () => Navigator.pop(context),
       bottom: AppButton(
         role: AppButtonRole.primary,
@@ -30,7 +31,9 @@ class MetadataImportPreview extends HookWidget {
         onPressed: () =>
             Navigator.pop(context, duplicate ? null : importGlobal.value),
         icon: AppIcons.download,
-        label: duplicate ? '完成' : '导入 ${preview.newRecords} 条记录',
+        label: duplicate
+            ? context.l10n.settingsDoneAction
+            : context.l10n.settingsImportRecordsAction(preview.newRecords),
       ),
       child: GroupedListView(
         padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
@@ -40,28 +43,34 @@ class MetadataImportPreview extends HookWidget {
               SettingsRow(
                 icon: LucideIcons.smartphone,
                 color: FunctionTone.archive,
-                title: duplicate ? '此文件已经导入' : '将新增 ${preview.newRecords} 条记录',
+                title: duplicate
+                    ? context.l10n.settingsImportAlreadyDone
+                    : context.l10n.settingsImportWillAdd(preview.newRecords),
                 subtitle: duplicate
-                    ? '上次新增 ${preview.receipt!.restored} 条记录'
+                    ? context.l10n.settingsImportLastAdded(
+                        preview.receipt!.restored,
+                      )
                     : null,
               ),
             ],
           ),
           if (duplicate)
             StateNote(switch (preview.preferencesStatus) {
-              ImportPreferencesStatus.matchesCurrent => '当前全局偏好与此文件一致。',
-              ImportPreferencesStatus.needsReview => '全局偏好已变化，可在设置中核对当前值。',
-              _ => '上次导入保留了本机全局偏好。',
+              ImportPreferencesStatus.matchesCurrent =>
+                context.l10n.settingsImportPrefsMatch,
+              ImportPreferencesStatus.needsReview =>
+                context.l10n.settingsImportPrefsChanged,
+              _ => context.l10n.settingsImportPrefsKept,
             })
           else
-            const StateNote('导入后，手机仍需单独授权。各设备的画质、电源和剪贴板偏好需重新设置。'),
+            StateNote(context.l10n.settingsImportAuthNote),
           if (!duplicate && changes.isNotEmpty) ...[
-            const SectionTitle('选项'),
+            SectionTitle(context.l10n.settingsImportOptionsSection),
             SettingsGroup(
               children: [
                 ConnectSwitchRow(
                   icon: AppIcons.viewOptions,
-                  title: const Text('同时导入全局偏好'),
+                  title: Text(context.l10n.settingsImportGlobalPrefs),
                   value: importGlobal.value,
                   onChanged: (value) => importGlobal.value = value,
                 ),
@@ -83,48 +92,49 @@ class MetadataImportPreview extends HookWidget {
 }
 
 String _preferenceName(String key) =>
-    const {
-      'appearance': '外观',
-      'glassEffects': '液态玻璃',
-      'backgroundKeepAlive': '后台保持',
-      'notificationAlerts': '通知提醒',
-      'callAlerts': '来电提醒',
-      'adbBurstMode': '连接性能偏好',
-      'fileViewMode': '文件显示方式',
-      'fileSortKey': '文件排序',
-      'fileSortAscending': '文件升序排列',
-      'qualityPreset': '默认画质',
-      'maxSize': '默认分辨率上限',
-      'maxFps': '默认帧率',
-      'videoBitRate': '默认码率',
-      'videoCodec': '默认视频格式',
-      'videoEncoder': '默认编码器',
+    {
+      'appearance': l10n.settingsAppearanceTitle,
+      'glassEffects': l10n.settingsGlassTitle,
+      'backgroundKeepAlive': l10n.settingsKeepAliveTitle,
+      'notificationAlerts': l10n.settingsNotificationAlertsTitle,
+      'callAlerts': l10n.settingsCallAlertsTitle,
+      'adbBurstMode': l10n.settingsPrefAdbBurstMode,
+      'fileViewMode': l10n.settingsPrefFileViewMode,
+      'fileSortKey': l10n.settingsPrefFileSortKey,
+      'fileSortAscending': l10n.settingsPrefFileSortAscending,
+      'qualityPreset': l10n.settingsPrefQualityPreset,
+      'maxSize': l10n.settingsPrefMaxSize,
+      'maxFps': l10n.settingsPrefMaxFps,
+      'videoBitRate': l10n.settingsPrefVideoBitRate,
+      'videoCodec': l10n.settingsPrefVideoCodec,
+      'videoEncoder': l10n.settingsPrefVideoEncoder,
     }[key] ??
-    '全局偏好';
+    l10n.settingsPrefGlobal;
 String _preferenceValue(Object? input, {required String key}) =>
     switch (input) {
-      'automatic' when key == 'glassEffects' => '跟随平台',
-      'premium' when key == 'glassEffects' => '极致',
-      'standard' when key == 'glassEffects' => '标准',
-      'off' when key == 'glassEffects' => '关闭',
+      'automatic' when key == 'glassEffects' =>
+        l10n.settingsValueFollowPlatform,
+      'premium' when key == 'glassEffects' => l10n.settingsGlassPremium,
+      'standard' when key == 'glassEffects' => l10n.settingsGlassStandard,
+      'off' when key == 'glassEffects' => l10n.settingsGlassOff,
       // 与「画面与控制」一致：0 表示不限制，即「原画」。
-      0 when key == 'maxSize' || key == 'maxFps' => '原画',
+      0 when key == 'maxSize' || key == 'maxFps' => l10n.settingsValueOriginal,
       final int size when key == 'maxSize' => '${size}P',
       final int fps when key == 'maxFps' => '$fps FPS',
-      true => '开启',
-      false => '关闭',
-      null => '自动',
-      'light' => '浅色',
-      'dark' => '深色',
-      'system' => '跟随系统',
-      'grid' => '宫格',
-      'list' => '列表',
-      'name' => '名称',
-      'size' => '大小',
-      'modified' => '修改时间',
-      'type' => '类型',
-      'smooth' => '流畅',
-      'balanced' => '均衡',
-      'clear' => '清晰',
+      true => l10n.settingsValueOn,
+      false => l10n.settingsGlassOff,
+      null => l10n.settingsValueAuto,
+      'light' => l10n.settingsAppearanceLight,
+      'dark' => l10n.settingsAppearanceDark,
+      'system' => l10n.settingsValueFollowSystem,
+      'grid' => l10n.settingsValueGrid,
+      'list' => l10n.settingsValueList,
+      'name' => l10n.settingsValueName,
+      'size' => l10n.settingsValueSize,
+      'modified' => l10n.settingsValueModified,
+      'type' => l10n.settingsValueType,
+      'smooth' => l10n.settingsValueSmooth,
+      'balanced' => l10n.settingsValueBalanced,
+      'clear' => l10n.settingsValueClear,
       _ => '$input',
     };

@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/pages/control/models/remote_session_event.dart';
 import 'package:scrcpy_connect/pages/control/remote_connection_recovery.dart';
 import 'package:scrcpy_connect/pages/control/remote_window.dart';
 import 'package:scrcpy_connect/widgets/remote_failure.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 export 'models/remote_session_event.dart';
 
@@ -196,7 +197,7 @@ class RemoteSessionLifecycle {
     if (_retired) return;
     _retired = true;
     _connection.stop();
-    markStateUnknown(reason: '画面来源已变化，请关闭本页后重新打开。');
+    markStateUnknown(reason: l10n.controlSourceChanged);
   }
 
   void dispose() {

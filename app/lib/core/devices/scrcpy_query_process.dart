@@ -7,6 +7,7 @@ import 'package:adb/adb.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/devices/models/scrcpy_query_result.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 String _quote(String value) {
   if (value.contains('\x00')) throw ArgumentError('Shell 参数不能包含 NUL。');
@@ -67,7 +68,7 @@ final class ScrcpyQueryProcess {
   String get _endPrefix => '__INTEROP_QUERY_END_${_token}__:';
 
   Future<ScrcpyQueryResult> run(AdbCancellation cancellation) {
-    if (_closed) _fail('cancelled', '清单查询已停止准入。');
+    if (_closed) _fail('cancelled', l10n.sysLinkListQueryClosed);
     return _running ??= _run(cancellation);
   }
 
@@ -103,9 +104,11 @@ final class ScrcpyQueryProcess {
       _check();
       await Future.any([_reading!, _stop.whenCancelled]);
       _check();
-      if (_exitCode == null) _fail('result_unknown', '清单查询缺少监督终态。');
+      if (_exitCode == null) {
+        _fail('result_unknown', l10n.sysLinkListQueryNoFinalState);
+      }
       if (_contentBytes > maxBytes || _tooLarge) {
-        _fail('byte_limit', '设备查询输出超过本次限额。');
+        _fail('byte_limit', l10n.sysLinkQueryOutputTooLarge);
       }
       return ScrcpyQueryResult(
         Uint8List.fromList(_output.takeBytes().take(_contentBytes).toList()),
@@ -121,9 +124,11 @@ final class ScrcpyQueryProcess {
     if (_protocolFailure case final failure?) {
       Error.throwWithStackTrace(failure.error, failure.stack);
     }
-    if (_tooLarge) _fail('byte_limit', '设备查询输出超过本次限额。');
-    if (_timedOut) _fail('timeout', '设备清单查询超时。');
-    if (_closed || _stop.isCancelled) _fail('cancelled', '设备清单查询已取消。');
+    if (_tooLarge) _fail('byte_limit', l10n.sysLinkQueryOutputTooLarge);
+    if (_timedOut) _fail('timeout', l10n.sysLinkListQueryTimeout);
+    if (_closed || _stop.isCancelled) {
+      _fail('cancelled', l10n.sysLinkListQueryCancelled);
+    }
   }
 
   Future<void> _open() async {
@@ -174,7 +179,9 @@ final class ScrcpyQueryProcess {
       if (_protocolFailure case final failure?) {
         Error.throwWithStackTrace(failure.error, failure.stack);
       }
-      if (_exitCode == null) _fail('result_unknown', '清单查询未返回完整监督终态。');
+      if (_exitCode == null) {
+        _fail('result_unknown', l10n.sysLinkListQueryIncompleteState);
+      }
     } catch (error, stack) {
       if (!_ready.isCompleted) _ready.completeError(error, stack);
       rethrow;
@@ -190,11 +197,13 @@ final class ScrcpyQueryProcess {
     if (_pid == null && !line.startsWith(_endPrefix)) {
       final ready = RegExp('^${RegExp.escape(_readyPrefix)}([0-9]+):([0-9]+)\$')
           .firstMatch(line);
-      if (ready == null) _fail('process_identity', '查询启动身份缺失或不完整。');
+      if (ready == null) {
+        _fail('process_identity', l10n.sysLinkQueryStartIdentityMissing);
+      }
       final pid = int.tryParse(ready[1]!);
       final started = int.tryParse(ready[2]!);
       if (pid == null || pid <= 1 || started == null || started <= 0) {
-        _fail('process_identity', '查询启动身份无效。');
+        _fail('process_identity', l10n.sysLinkQueryStartIdentityInvalid);
       }
       _pid = pid;
       _started = started;
@@ -202,19 +211,23 @@ final class ScrcpyQueryProcess {
       return;
     }
     if (!line.startsWith(_endPrefix)) return;
-    if (!_startAttempted) _fail('invalid_data', '未授权启动返回了监督终态。');
+    if (!_startAttempted) {
+      _fail('invalid_data', l10n.sysLinkUnauthorizedStartReturned);
+    }
     final result = int.tryParse(line.substring(_endPrefix.length));
     if (_exitCode != null || result == null || result < 0 || result > 255) {
-      _fail('invalid_data', '查询监督终态无效或重复。');
+      _fail('invalid_data', l10n.sysLinkQueryFinalStateInvalid);
     }
     // 监督器在终态前额外写一个换行，不能将控制帧计入实际输出限额。
     _contentBytes = _pid == null ? 0 : _bytes - _lineBytes - 1;
-    if (_contentBytes < 0) _fail('invalid_data', '查询监督终态边界无效。');
+    if (_contentBytes < 0) {
+      _fail('invalid_data', l10n.sysLinkQueryFinalStateBounds);
+    }
     _exitCode = result;
     _processReleased = true;
     if (!_ready.isCompleted) {
       _ready.completeError(
-        const RequestFailure('process_identity', '查询在取得启动身份前已退出。'),
+        RequestFailure('process_identity', l10n.sysLinkQueryExitedEarly),
       );
     }
   }
@@ -292,12 +305,12 @@ done
         'released:replaced\n',
         'released:exited\n',
       }.contains(waited)) {
-        _fail('cleanup_unconfirmed', '原查询进程退出尚未确认。');
+        _fail('cleanup_unconfirmed', l10n.sysLinkQueryExitUnconfirmed);
       }
       _processReleased = true;
     }
     if (_startAttempted && !_processReleased) {
-      _fail('cleanup_unconfirmed', 'START 可能已交付，但缺少原进程的退出证明。');
+      _fail('cleanup_unconfirmed', l10n.sysLinkQueryStartNoExitProof);
     }
     // START 前脚本只阻塞读取授权，尚未创建任何查询子进程。
     _released = true;
@@ -330,7 +343,7 @@ case "\$state" in Z|X|x) print -r -- released:exited; exit 0 ;; esac
       final output = BytesBuilder(copy: false);
       await for (final event in session.events) {
         if (output.length + event.bytes.length > 8192) {
-          _fail('output_limit', '查询进程核验输出超过限制。');
+          _fail('output_limit', l10n.sysLinkQueryCheckOutputTooLarge);
         }
         output.add(event.bytes);
       }
@@ -338,7 +351,7 @@ case "\$state" in Z|X|x) print -r -- released:exited; exit 0 ;; esac
       final marker = RegExp('\n${RegExp.escape(tag)}([0-9]+)\n\$')
           .firstMatch(text);
       if (marker == null || marker[1] != '0') {
-        _fail('cleanup_unconfirmed', '查询进程核验没有返回成功的真实终态。');
+        _fail('cleanup_unconfirmed', l10n.sysLinkQueryCheckNotSuccessful);
       }
       return text.substring(0, marker.start);
     } finally {
