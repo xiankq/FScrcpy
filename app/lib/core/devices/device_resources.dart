@@ -2,51 +2,51 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:scrcpy_connect/core/devices/models/connections_stopped.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/devices/models/connections_stopped.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/activities/models/activity_cleanup_failed.dart';
-import 'package:scrcpy_connect/core/companion/companion_recovery.dart';
-import 'package:scrcpy_connect/core/companion/companion_service.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_event.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_config.dart';
-import 'package:scrcpy_connect/core/control/display_recovery.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/core/devices/device_apps_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_capability_facts_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_capability_policy.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/device_connection_service.dart';
-import 'package:scrcpy_connect/core/devices/device_discovery.dart';
-import 'package:scrcpy_connect/core/devices/device_health_service.dart';
-import 'package:scrcpy_connect/core/devices/device_metadata_transfer.dart';
-import 'package:scrcpy_connect/core/devices/device_observation_service.dart';
-import 'package:scrcpy_connect/core/devices/device_operations.dart';
-import 'package:scrcpy_connect/core/devices/device_power_service.dart';
-import 'package:scrcpy_connect/core/devices/device_reconnect_service.dart';
-import 'package:scrcpy_connect/core/devices/device_reconnection_candidates.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/device_service.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_change.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/scrcpy_server_queries.dart';
-import 'package:scrcpy_connect/core/devices/usb_authorization.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/identity/adb_identity_service.dart';
-import 'package:scrcpy_connect/core/identity/identity_manager.dart';
-import 'package:scrcpy_connect/core/identity/models/identity_selection.dart';
-import 'package:scrcpy_connect/core/media/remote_audio.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
-import 'package:scrcpy_connect/utils/ordered_disposal.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/activities/models/activity_cleanup_failed.dart';
+import 'package:fscrcpy/core/companion/companion_recovery.dart';
+import 'package:fscrcpy/core/companion/companion_service.dart';
+import 'package:fscrcpy/core/companion/models/companion_event.dart';
+import 'package:fscrcpy/core/companion/models/companion_config.dart';
+import 'package:fscrcpy/core/control/display_recovery.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/core/devices/device_apps_reader.dart';
+import 'package:fscrcpy/core/devices/device_capability_facts_reader.dart';
+import 'package:fscrcpy/core/devices/device_capability_policy.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_connection_service.dart';
+import 'package:fscrcpy/core/devices/device_discovery.dart';
+import 'package:fscrcpy/core/devices/device_health_service.dart';
+import 'package:fscrcpy/core/devices/device_metadata_transfer.dart';
+import 'package:fscrcpy/core/devices/device_observation_service.dart';
+import 'package:fscrcpy/core/devices/device_operations.dart';
+import 'package:fscrcpy/core/devices/device_power_service.dart';
+import 'package:fscrcpy/core/devices/device_reconnect_service.dart';
+import 'package:fscrcpy/core/devices/device_reconnection_candidates.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/device_service.dart';
+import 'package:fscrcpy/core/devices/models/connection_change.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/devices/scrcpy_server_queries.dart';
+import 'package:fscrcpy/core/devices/usb_authorization.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/identity/adb_identity_service.dart';
+import 'package:fscrcpy/core/identity/identity_manager.dart';
+import 'package:fscrcpy/core/identity/models/identity_selection.dart';
+import 'package:fscrcpy/core/media/remote_audio.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/settings/models/settings_changed.dart';
+import 'package:fscrcpy/utils/ordered_disposal.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 设备记录、身份、连接策略与伴生观察的所有者。
 /// 其他能力在连接退休时交回精确连接的清理回执。
@@ -75,6 +75,8 @@ final class DeviceResources {
     required this.onDevicesChanged,
     required this.onObservationChanged,
     required this.stopWork,
+    this.onDeviceMerged,
+    this.onConnected,
   }) : _connectionPolicy = policy,
        _isAppDisposed = isDisposed;
 
@@ -113,6 +115,12 @@ final class DeviceResources {
   final void Function(DeviceListChanged) onDevicesChanged;
   final void Function(DeviceObservationEvent) onObservationChanged;
   final Future<void> Function(String, DeviceConnection, bool) stopWork;
+
+  /// 同一台手机的旧记录并入保留记录后，由应用迁移按设备 ID 保存的偏好。
+  final Future<void> Function(String from, String into)? onDeviceMerged;
+
+  /// 新连接准入后通知设备活动的所有者（例如经它清理旧连接留在手机上的残留）；不得阻塞连接。
+  final void Function(String, DeviceConnection)? onConnected;
   final _observedConnections = <String, DeviceConnection>{};
   final _deviceTaskConnections = <DeviceConnection>{};
   final _cleanup = <Future<void>>{};
@@ -285,10 +293,26 @@ final class DeviceResources {
         );
         await _displays.recover(connection, cancellation: cancellation);
       },
-      onConnected: (id, connection) => _health.start(id, connection),
+      onConnected: (id, connection) {
+        _health.start(id, connection);
+        _cleanQueryResidue(id, connection);
+        onConnected?.call(id, connection);
+      },
+      onAutomaticAttemptFailed: _diagnostics.automaticReconnectFailed,
+      onCleanupIssue: (_, error) => diagnostics?.record(
+        DiagnosticArea.connection,
+        'connection.abort.failed',
+        level: LogLevel.warning,
+        fields: {'errorType': error.runtimeType.toString()},
+      ),
+      onResidueLeft: _diagnostics.connectionResidueLeft,
       policy: _connectionPolicy,
       burstMode: _burstMode,
       onChanged: onDevicesChanged,
+      onMerged: (from, into) async {
+        await _observationInstance?.forget(from);
+        await onDeviceMerged?.call(from, into);
+      },
     );
   }
 
@@ -387,6 +411,8 @@ final class DeviceResources {
     required void Function(DeviceListChanged) onDevicesChanged,
     required void Function(DeviceObservationEvent) onObservationChanged,
     required Future<void> Function(String, DeviceConnection, bool) stopWork,
+    Future<void> Function(String from, String into)? onDeviceMerged,
+    void Function(String, DeviceConnection)? onConnected,
   }) async {
     await recoverConnections();
     final records = await DeviceRecordStorage.open(directory: directory);
@@ -414,6 +440,8 @@ final class DeviceResources {
       onDevicesChanged: onDevicesChanged,
       onObservationChanged: onObservationChanged,
       stopWork: stopWork,
+      onDeviceMerged: onDeviceMerged,
+      onConnected: onConnected,
     );
     owner._identities = await AdbIdentityService.open(
       directory: directory,
@@ -475,22 +503,62 @@ final class DeviceResources {
     }
   }
 
+  /// 经新连接删除此前连接关闭时留在手机上的清单查询临时文件；不阻塞连接，结果记入诊断。
+  void _cleanQueryResidue(String id, DeviceConnection connection) {
+    final queries = _queries;
+    if (queries == null) return;
+    final work = queries
+        .cleanResidue(id, connection)
+        .then<void>(
+          (cleaned) => _diagnostics.queryResidue(id, cleaned: cleaned),
+          onError: (Object error) =>
+              _diagnostics.queryResidue(id, error: error),
+        );
+    _cleanup.add(work);
+    unawaited(work.whenComplete(() => _cleanup.remove(work)));
+  }
+
   Future<void> stopConnectionActivities(
     String id,
     DeviceConnection connection,
   ) async {
-    await Future.wait([
-      if (_healthInstance case final health?)
-        health.stopConnection(id, connection),
-      if (_powerInstance case final power?)
-        power.stopConnection(id, connection),
-      stopWork(id, connection, _deviceTaskConnections.contains(connection)),
-      if (_queries case final queries?) queries.stopForConnection(connection),
-    ], eagerError: true);
-    await _displays.retireConnection(connection);
-    await _observationInstance?.stopForConnection(id, connection);
-    await _companionInstance?.stopForConnection(id, connection);
+    // 链路仍开着时按阶段顺序收尾，前一阶段失败就停下，由原连接重试（后面的阶段要靠伴生等仍在）。
+    // 链路已关闭时远端收尾都不会成功：每个阶段仍做完本机释放（伴生登记残留、显示设置交给后继连接），
+    // 最后报告第一个失败，由连接池记为残留。
+    Object? failure;
+    StackTrace? failureStack;
+    Future<void> stage(Future<void> Function() stop) async {
+      try {
+        await stop();
+      } catch (error, stack) {
+        if (!await connection.transportClosed()) rethrow;
+        failure ??= error;
+        failureStack ??= stack;
+      }
+    }
+
+    await stage(
+      () => Future.wait([
+        if (_healthInstance case final health?)
+          health.stopConnection(id, connection),
+        if (_powerInstance case final power?)
+          power.stopConnection(id, connection),
+        stopWork(id, connection, _deviceTaskConnections.contains(connection)),
+        if (_queries case final queries?)
+          queries.stopForConnection(id, connection),
+      ]),
+    );
+    await stage(() => _displays.retireConnection(connection));
+    await stage(
+      () async => await _observationInstance?.stopForConnection(id, connection),
+    );
+    await stage(
+      () async => await _companionInstance?.stopForConnection(id, connection),
+    );
     _deviceTaskConnections.remove(connection);
+    if (failure case final error?) {
+      Error.throwWithStackTrace(error, failureStack!);
+    }
   }
 
   Future<void> stopAdmission() {

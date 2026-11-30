@@ -2,16 +2,16 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/file_browser.dart';
-import 'package:scrcpy_connect/widgets/form_controls.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_action_bar.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/form_controls.dart';
+import 'package:fscrcpy/widgets/glass/glass_action_bar.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
-import 'package:scrcpy_connect/widgets/choice_row.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/widgets/choice_row.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 视图与排序就地面板（Ardot F2 2:1594 41:1253）：库的 `GlassPopover` 从按钮液态展开，
 /// 圆角 28，内距与间距 8，与底栏同宽（页面宽减左右 16）。

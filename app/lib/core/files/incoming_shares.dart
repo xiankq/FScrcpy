@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/files/models/incoming_share.dart';
+import 'package:fscrcpy/core/files/models/incoming_share.dart';
 
-export 'package:scrcpy_connect/core/files/models/incoming_share.dart';
+export 'package:fscrcpy/core/files/models/incoming_share.dart';
 
 abstract interface class IncomingShares {
   Future<List<IncomingShare>> readIncomingShares();

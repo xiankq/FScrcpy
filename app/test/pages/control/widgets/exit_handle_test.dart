@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/pages/control/widgets/exit_handle.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/pages/control/widgets/exit_handle.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 void main() {
   Future<void> show(WidgetTester tester) => tester.pumpWidget(

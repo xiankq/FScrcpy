@@ -37,7 +37,7 @@ gradle.taskGraph.whenReady {
 }
 
 android {
-    namespace = "dev.scrcpyconnect.scrcpy_connect"
+    namespace = "com.fscrcpy.app"
     // flutter_local_notifications 23 要求 Android 37。
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -53,7 +53,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.scrcpyconnect.scrcpy_connect"
+        applicationId = "com.fscrcpy.app"
         // 按应用需求调整以下配置；说明见 https://flutter.dev/to/review-gradle-config。
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion

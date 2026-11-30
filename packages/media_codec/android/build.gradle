@@ -1,10 +1,10 @@
-group 'dev.scrcpyconnect.media_codec'
+group 'com.fscrcpy.media_codec'
 version '1.0'
 
 apply plugin: 'com.android.library'
 
 android {
-    namespace 'dev.scrcpyconnect.media_codec'
+    namespace 'com.fscrcpy.media_codec'
     compileSdk 36
     ndkVersion '28.2.13676358'
     defaultConfig {

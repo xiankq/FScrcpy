@@ -58,6 +58,7 @@ final devices = await host.client.devices();
 | TCP 连接失败 / `handshake_timeout` | 两种错误分开报告：前者连不上地址，后者连上了但握手超时。 |
 | `pairing_result_unknown` | 不知道配对是否成功。不要自动重试。取消配对不会撤销手机上已建立的信任。 |
 | `adb_cleanup_unconfirmed` | 资源释放未确认，原资源还需要继续清理。 |
+| `disconnected` | 链路在操作前已关闭，或在操作中途被对端关闭、重置。和其他原生失败 `native_adb` 分开，调用方可按断线处理。 |
 | `official_connect_result_unknown` | 见下文。 |
 
 **收到 `official_connect_result_unknown` 后，必须关闭原 ADB server，再准备一个新的宿主。** 这时不知道 server 是否已经建立了连接。CLI 退出、定向 `disconnect`、新建客户端或新 isolate 都无法消除这种不确定。原 server 不再接受新命令，但已经交给调用方的连接仍可以正常释放。`client.close()` 不等于 server 已确认退出。
@@ -91,8 +92,10 @@ isolate 重启后，用原生层保存的当前 lease（本包的授权凭证）
 
 ## 进程监督
 
-- Linux：监督官方 ADB 进程需要 pidfd、可执行 memfd 和 `/proc/self/fd`。
-- Windows：使用原生进程句柄。
-- macOS：目前没有同样精确的监督方式。
+应用启动的官方 ADB 进程（server 和 CLI 命令）不会比应用进程活得久，应用崩溃、被强杀或被任务管理器结束时也一样。各平台做法见 [Rust ADB](../../rust/adb/README.md#官方-adb-进程的生命周期)。
+
+- Linux：需要 pidfd、可执行 memfd 和 `/proc/self/fd`。
+- macOS：需要能在当前用户的私有临时目录里执行监督器。
+- Windows：需要 Windows 10 及以上（`PROC_THREAD_ATTRIBUTE_JOB_LIST`）。
 
 构建方式见[脚本说明](../../scripts/README.md)。

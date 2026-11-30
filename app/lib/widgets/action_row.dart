@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
 
 /// 带功能色块的动作或导航行（Ardot 列表行「前导=色块」）。
 ///

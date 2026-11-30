@@ -1,11 +1,11 @@
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/models/incoming_share.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
-import 'package:scrcpy_connect/core/media/models/recovered_video_session.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/models/incoming_share.dart';
+import 'package:fscrcpy/core/media/models/device_audio_snapshot.dart';
+import 'package:fscrcpy/core/media/models/recovered_video_session.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 同一业务版本内读取的校准事实。功能查询与资源仍由所属模块维护。
 final class RuntimeSnapshot {

@@ -1,8 +1,8 @@
-import 'package:scrcpy_connect/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
 
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 class FileCancellation {
   final _cancelled = Completer<void>();

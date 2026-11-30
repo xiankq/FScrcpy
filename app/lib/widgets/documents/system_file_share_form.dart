@@ -1,20 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/content/content_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/platform/platform_channels.dart';
-import 'package:scrcpy_connect/hooks/use_transfer_cache_lease.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/documents/original_file_header.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/platform_channels.dart';
+import 'package:fscrcpy/hooks/use_transfer_cache_lease.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/documents/original_file_header.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 选择过接收应用或交接待确认时，先核对再分享。
 class SystemFileShareForm extends HookConsumerWidget {
@@ -41,7 +41,7 @@ class SystemFileShareForm extends HookConsumerWidget {
     final attempted = useState(false);
     final needsRecipientCheck = useState(false);
     final reviewed = useState(false);
-    final outcome = useState<String?>(null);
+    final outcome = useState<Localized?>(null);
     final ready = transferId == null || lease.hasData && !lease.hasError;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,7 +70,8 @@ class SystemFileShareForm extends HookConsumerWidget {
               ),
             ),
           if (!ready && !lease.hasError) const ContentLoadingIndicator(),
-          if (outcome.value != null) StateNote(outcome.value!),
+          if (outcome.value case final outcome?)
+            StateNote(outcome(context.l10n)),
           if (needsRecipientCheck.value && !busy.value)
             CheckboxListTile(
               value: reviewed.value,
@@ -103,9 +104,9 @@ class SystemFileShareForm extends HookConsumerWidget {
                     } catch (error) {
                       if (context.mounted) {
                         needsRecipientCheck.value = true;
-                        outcome.value = failureMessage(
+                        outcome.value = (l10n) => failureMessage(
                           error,
-                          fallback: context.l10n.filesShareUnconfirmed,
+                          fallback: l10n.filesShareUnconfirmed,
                         );
                       }
                     } finally {
@@ -131,7 +132,11 @@ bool get supportsSystemDocumentSave => const {
   TargetPlatform.linux,
 }.contains(defaultTargetPlatform);
 
-typedef PreparedFileShareReceipt = ({String message, bool needsRecipientCheck});
+/// [message] 在显示时按当前界面语言生成。
+typedef PreparedFileShareReceipt = ({
+  Localized message,
+  bool needsRecipientCheck,
+});
 
 /// 完整原件在系统接收应用读取期间继续受到暂存保护。
 Future<PreparedFileShareReceipt> sharePreparedFile(
@@ -149,7 +154,10 @@ Future<PreparedFileShareReceipt> sharePreparedFile(
   await cache.retain(localPath, ifManaged: true);
   if (!context.mounted ||
       !identical(ref.read(contentCacheControlProvider), cache)) {
-    return (message: l10n.filesShareRetained, needsRecipientCheck: false);
+    return (
+      message: (AppLocalizations l10n) => l10n.filesShareRetained,
+      needsRecipientCheck: false,
+    );
   }
   final render = context.findRenderObject();
   final origin = render is RenderBox && render.hasSize
@@ -183,15 +191,15 @@ Future<PreparedFileShareReceipt> sharePreparedFile(
   }
   return switch (status) {
     ShareResultStatus.success => (
-      message: l10n.filesShareDelivered,
+      message: (AppLocalizations l10n) => l10n.filesShareDelivered,
       needsRecipientCheck: true,
     ),
     ShareResultStatus.dismissed => (
-      message: l10n.filesShareDismissed,
+      message: (AppLocalizations l10n) => l10n.filesShareDismissed,
       needsRecipientCheck: false,
     ),
     ShareResultStatus.unavailable => (
-      message: l10n.filesShareUnconfirmedOpen,
+      message: (AppLocalizations l10n) => l10n.filesShareUnconfirmedOpen,
       needsRecipientCheck: true,
     ),
   };

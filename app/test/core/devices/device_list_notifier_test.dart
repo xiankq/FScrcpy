@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
   late StreamController<RuntimeEvent> events;
@@ -105,6 +105,23 @@ void main() {
     source.reads.last.completeError(StateError('late failure'));
     await retired;
     expect(events.hasListener, isFalse);
+  });
+
+  // 防回归：刷新途中开始状态核验，读取结果按规则作废后 loading 一直为 true；
+  // 核验失败时不会再有列表事件，空列表停在骨架上，看不到「添加设备」。
+  test('刷新结果因核验开始而作废时结束读取中状态', () async {
+    final actions = container.read(deviceListProvider.notifier);
+    final loading = actions.refresh();
+    expect(container.read(deviceListProvider).loading, isTrue);
+    events.add(RuntimeEvent(const RecoveryStarted()));
+    source.reads.single.complete([
+      const DeviceSnapshot(id: 'old', name: 'Old'),
+    ]);
+    await loading;
+    events.add(RuntimeEvent(const RecoveryFailed('timeout')));
+
+    expect(container.read(deviceListProvider).loading, isFalse);
+    expect(container.read(deviceListProvider).devices.single.id, 'initial');
   });
 }
 

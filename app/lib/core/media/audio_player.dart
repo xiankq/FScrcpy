@@ -1,5 +1,5 @@
 import 'package:media_codec/media_codec.dart';
-import 'package:scrcpy_connect/core/media/models/audio_format.dart';
+import 'package:fscrcpy/core/media/models/audio_format.dart';
 
 import 'models/audio_player_status.dart';
 import 'models/media_output_release.dart';

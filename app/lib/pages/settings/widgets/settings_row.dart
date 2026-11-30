@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
 
 /// 设置行（Ardot 列表行「前导=色块」）：功能色块 + 标题，可带副标题、行尾值与控件。
 ///

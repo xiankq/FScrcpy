@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/core/devices/device_assessment.dart';
-import 'package:scrcpy_connect/core/devices/device_calls.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/devices/device_notifications.dart';
-import 'package:scrcpy_connect/core/devices/models/device_battery.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/core/devices/device_assessment.dart';
+import 'package:fscrcpy/core/devices/device_calls.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_notifications.dart';
+import 'package:fscrcpy/core/devices/models/device_battery.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 part 'device_query_provider.g.dart';
 

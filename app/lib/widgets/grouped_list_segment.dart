@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
 
 /// 逐行构建的分组卡片中的一行：外观与 `SettingsGroup` 相同（`card` 底、首尾圆角 24、
 /// 行间分隔线从行标题起点开始），用于条目很多、需要按需构建的动态列表。

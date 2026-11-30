@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_state.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
-import 'package:scrcpy_connect/core/files/transfer_query_provider.dart';
-import 'package:scrcpy_connect/pages/transfers/transfer_history_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_list_state.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/core/files/transfer_query_provider.dart';
+import 'package:fscrcpy/pages/transfers/transfer_history_provider.dart';
 
 import '../../support/fixed_state.dart';
 

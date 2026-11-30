@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/pages/control/remote_input_owner.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_opening_view.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_recovery_panel.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_surface.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/page_loader.dart';
+import 'package:fscrcpy/pages/control/remote_input_owner.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_opening_view.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_recovery_panel.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_surface.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/page_loader.dart';
 
 void main() {
   testWidgets('等待首帧时延迟显示加载，失败时给出原因、重试和关闭，减弱动效时形状静止', (tester) async {
@@ -84,7 +84,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(drawCalls(#drawPath), hasLength(3));
 
-    presentation.failOperation('未收到手机画面。');
+    presentation.failOperation((_) => '未收到手机画面。');
     await show();
     expect(find.text('未收到手机画面。'), findsOneWidget);
     expect(find.text('未能启动画面服务'), findsOneWidget);

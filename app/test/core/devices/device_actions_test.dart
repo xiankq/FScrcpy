@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/device_actions.dart';
-import 'package:scrcpy_connect/core/devices/device_connection_control.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_change.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_disconnect_requested.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
+import 'package:fscrcpy/core/devices/device_actions.dart';
+import 'package:fscrcpy/core/devices/device_connection_control.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/models/connection_change.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/identity/models/setup_identity.dart';
 
 void main() {
   test('停止意图在排空前交付，精确设备释放仍须等待，非法身份不撤销任何意图', () async {

@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
-import 'package:scrcpy_connect/widgets/file_transfer_labels.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/widgets/file_transfer_labels.dart';
 
 import 'models/transfer_history_entry.dart';
 
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 每次选择在列表出现一次，批次子项放在详情中。
 List<TransferHistoryEntry> transferHistoryRows(

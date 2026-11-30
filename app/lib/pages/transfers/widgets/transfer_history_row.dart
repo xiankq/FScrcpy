@@ -1,26 +1,26 @@
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/file_transfer_labels.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
-import 'package:scrcpy_connect/widgets/status_tag.dart';
-import 'package:scrcpy_connect/utils/formatters.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/file_transfer_labels.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/widgets/status_tag.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 
 import 'transfer_progress.dart';
 import 'transfer_task_card.dart';
 
 import '../models/transfer_history_entry.dart';
 
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 bool transferHistoryActive(FileTransferSnapshot row) =>
     row.canCancel || row.status.isActive;
@@ -33,7 +33,9 @@ bool transferHistoryFinished(TransferHistoryEntry row) =>
           !task.cleanupPending &&
           task.errorCode != 'result_unknown' &&
           task.status != .unknown &&
-          task.status != .paused,
+          task.status != .paused &&
+          // 断线中断的任务等设备重连后自动继续，仍算进行中。
+          !transferAwaitsReconnect(task.status, task.errorCode),
     );
 
 class TransferHistoryRow extends HookConsumerWidget {
@@ -84,17 +86,25 @@ class TransferHistoryRow extends HookConsumerWidget {
       if (!await confirm(
             context,
             active
-                ? context.l10n.transfersStopRemoveTitle
-                : context.l10n.transfersRemoveTitle,
+                ? (AppLocalizations l10n) => l10n.transfersStopRemoveTitle
+                : (AppLocalizations l10n) => l10n.transfersRemoveTitle,
             switch ((active, unsaved)) {
-              (true, true) => context.l10n.transfersStopRemoveMessageUnsaved,
-              (true, false) => context.l10n.transfersStopRemoveMessage,
-              (false, true) => context.l10n.transfersRemoveMessageUnsaved,
-              (false, false) => context.l10n.transfersRemoveMessage,
+              (true, true) => (
+                AppLocalizations l10n,
+              ) => l10n.transfersStopRemoveMessageUnsaved,
+              (true, false) => (
+                AppLocalizations l10n,
+              ) => l10n.transfersStopRemoveMessage,
+              (false, true) => (
+                AppLocalizations l10n,
+              ) => l10n.transfersRemoveMessageUnsaved,
+              (false, false) => (
+                AppLocalizations l10n,
+              ) => l10n.transfersRemoveMessage,
             },
             action: active
-                ? context.l10n.transfersStopRemove
-                : context.l10n.transfersRemove,
+                ? (AppLocalizations l10n) => l10n.transfersStopRemove
+                : (AppLocalizations l10n) => l10n.transfersRemove,
             danger: true,
           ) ||
           (!context.mounted || !ownsScope())) {
@@ -171,7 +181,6 @@ class TransferHistoryRow extends HookConsumerWidget {
     final ended = terminal && task.endedAt != null
         ? DateTime.fromMillisecondsSinceEpoch(task.endedAt! * 1000)
         : null;
-    final localizations = MaterialLocalizations.of(context);
     final showPercent = progressVisible && progress != null && !busy.value;
     return TransferTaskCard(
       selected: selected,
@@ -194,9 +203,7 @@ class TransferHistoryRow extends HookConsumerWidget {
           ? transferStatusDescription(task)
           : amount,
       detailIssue: issue,
-      time: ended == null
-          ? null
-          : '${ended.month}/${ended.day} ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(ended), alwaysUse24HourFormat: true)}',
+      time: ended == null ? null : formatMonthDayTime(ended),
       trailing: busy.value
           ? const SizedBox.square(
               dimension: DesignTokens.componentBarButtonSize,

@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/window_environment.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/window_environment.dart';
 
 /// Decodes the small, platform-neutral window payload used by native hosts.
 ///

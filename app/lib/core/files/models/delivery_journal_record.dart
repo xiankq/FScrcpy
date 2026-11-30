@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/files/models/document_outcome.dart';
+import 'package:fscrcpy/core/files/models/document_outcome.dart';
 
 /// 保存准入与原件保护的持久快照；不携带系统授权。
 final class DeliveryJournalRecord {

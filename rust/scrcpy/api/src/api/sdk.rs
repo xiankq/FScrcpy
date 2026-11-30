@@ -255,6 +255,8 @@ struct Capture {
     events: Arc<EventHub>,
     created: std::time::Instant,
     connection_owner: String,
+    /// 创建时的连接句柄；原连接关闭后，手机残留按它交给后继连接清理。
+    connection: String,
     client: Client,
     options: Options,
     cancellation: CancellationToken,
@@ -279,6 +281,8 @@ struct Capture {
     info: Mutex<Option<ScrcpySessionInfo>>,
     cleanup_error: Mutex<Option<String>>,
     cleanup_retry: tokio::sync::Mutex<()>,
+    /// 原连接已关闭、本机已释放；手机上的 JAR 与未证实退出的主进程待后继连接清理。
+    detached: AtomicBool,
 }
 fn registry() -> &'static Mutex<HashMap<String, Arc<Capture>>> {
     static REGISTRY: OnceLock<Mutex<HashMap<String, Arc<Capture>>>> = OnceLock::new();
@@ -310,6 +314,7 @@ pub async fn create(connection: &str, options: Options) -> Result<String, String
                 events: events.clone(),
                 created: std::time::Instant::now(),
                 connection_owner: owner,
+                connection: connection.to_owned(),
                 client,
                 options,
                 cancellation,
@@ -334,6 +339,7 @@ pub async fn create(connection: &str, options: Options) -> Result<String, String
                 info: Mutex::default(),
                 cleanup_error: Mutex::default(),
                 cleanup_retry: tokio::sync::Mutex::new(()),
+                detached: AtomicBool::new(false),
             });
             {
                 let mut registry = registry().lock().expect("SDK 捕获登记表");
@@ -415,7 +421,7 @@ async fn cleanup(capture: Arc<Capture>) {
         source.finish();
     }
     let result = if remote_started {
-        cleanup_remote(&capture).await
+        cleanup_remote(&capture, &capture.client).await
     } else {
         Ok(())
     };
@@ -432,7 +438,8 @@ async fn cleanup(capture: Arc<Capture>) {
     }
 }
 
-async fn cleanup_remote(capture: &Capture) -> Result<(), String> {
+/// [client] 是捕获自己的连接，或原连接关闭后经核验的同一手机的后继连接。
+async fn cleanup_remote(capture: &Capture, client: &Client) -> Result<(), String> {
     let options = OperationOptions {
         timeout: Duration::from_secs(3),
         ..Default::default()
@@ -447,22 +454,23 @@ async fn cleanup_remote(capture: &Capture) -> Result<(), String> {
             // 本机日志任务结束只确认流已释放；远端须有本次监督终态或精确内核退出证明。
             // START 后身份与终态都未知时保留原捕获，不能通过删除 JAR 冒充回收。
             launch
-                .wait_exited(&capture.client)
+                .wait_exited(client)
                 .await
                 .map_err(|error| error.to_string())?;
         }
-        capture
-            .client
-            .flush_closed_streams(options.clone())
-            .await
-            .map_err(|error| error.to_string())?;
+        // 只有原连接自己的已关闭流需要等关闭帧写出；后继连接上没有本捕获的流。
+        if client.same_connection(&capture.client) {
+            client
+                .flush_closed_streams(options.clone())
+                .await
+                .map_err(|error| error.to_string())?;
+        }
         let receipt = format!("__INTEROP_REMOVED__{}", uuid::Uuid::new_v4().simple());
         let command = format!(
             "rm -f -- {} && print -r -- {receipt}",
             interop_scrcpy::shell_quote(&jar(capture)).map_err(|error| error.to_string())?
         );
-        let result = capture
-            .client
+        let result = client
             .shell(&command, 4096, options)
             .await
             .map_err(|error| error.to_string())?;
@@ -916,10 +924,17 @@ async fn finish_stop(capture: Arc<Capture>, retry: bool) -> Result<(), String> {
     let _retry = capture.cleanup_retry.lock().await;
     let error = capture.cleanup_error.lock().expect("SDK 清理结果").clone();
     if let Some(error) = error {
+        if capture.client.is_closed() {
+            // 原连接已关闭：本机流、控制与来源都已释放，经死连接重试远端清理只会再次失败，
+            // 也会让排空它的后继连接永远拨不出去。手机残留保留在登记表，等后继连接清理。
+            // 连接仍开着时不走这里：由原连接重试，不能把可完成的清理推迟成残留。
+            capture.detached.store(true, Ordering::Release);
+            return Ok(());
+        }
         if !retry {
             return Err(error);
         }
-        cleanup_remote(&capture).await?;
+        cleanup_remote(&capture, &capture.client).await?;
         *capture.cleanup_error.lock().expect("SDK 清理结果") = None;
         registry()
             .lock()
@@ -927,6 +942,50 @@ async fn finish_stop(capture: Arc<Capture>, retry: bool) -> Result<(), String> {
             .remove(&capture.id);
     }
     Ok(())
+}
+
+/// 经 [connection]（调用方已核验是同一台手机的后继连接）清理 [retired] 连接关闭时留下的手机残留。
+/// 返回本次清理的捕获数；失败的残留保留，下次调用重试，不影响已清理的项。
+#[flutter_rust_bridge::frb(ignore)]
+pub async fn clean_connection_residue(retired: &str, connection: &str) -> Result<u32, String> {
+    if retired == connection {
+        return Err("invalid_argument: 残留须经后继连接清理。".into());
+    }
+    let client = interop_adb_api::api::device(connection)?;
+    let captures = registry()
+        .lock()
+        .expect("SDK 捕获登记表")
+        .values()
+        .filter(|capture| capture.connection == retired && capture.detached.load(Ordering::Acquire))
+        .cloned()
+        .collect::<Vec<_>>();
+    let mut cleaned = 0;
+    let mut first_error = None;
+    for capture in captures {
+        let _retry = capture.cleanup_retry.lock().await;
+        if capture
+            .cleanup_error
+            .lock()
+            .expect("SDK 清理结果")
+            .is_none()
+        {
+            continue;
+        }
+        match cleanup_remote(&capture, &client).await {
+            Ok(()) => {
+                *capture.cleanup_error.lock().expect("SDK 清理结果") = None;
+                registry()
+                    .lock()
+                    .expect("SDK 捕获登记表")
+                    .remove(&capture.id);
+                cleaned += 1;
+            }
+            Err(error) => {
+                first_error.get_or_insert(error);
+            }
+        }
+    }
+    first_error.map_or(Ok(cleaned), Err)
 }
 
 /// 排空当前连接权限范围内已登记的捕获；不关闭连接，也不扩大到等待期间新建的捕获。

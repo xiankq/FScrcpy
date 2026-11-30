@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_deployment_identity.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/utils/shell_quote.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/companion/models/companion_deployment_identity.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/utils/shell_quote.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 Future<String> companionShell(
   DeviceConnection connection,

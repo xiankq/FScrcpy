@@ -2,6 +2,7 @@
 
 #include <dlfcn.h>
 
+#include "localized_strings.h"
 #include "my_application.h"
 
 namespace {
@@ -83,12 +84,10 @@ void install_background_tray(GApplication* application, GtkWindow* window,
   // 进程存活期间一直使用，不释放。
   auto* tray = new Tray{application, window, nullptr, false};
   GtkWidget* menu = gtk_menu_new();
-  // 菜单文字跟随系统语言：中文系统用中文，其他用英文。
-  const gboolean chinese = app_prefers_chinese();
-  GtkWidget* show =
-      gtk_menu_item_new_with_label(chinese ? "显示安卓互联" : "Show Fscrcpy");
-  GtkWidget* exit =
-      gtk_menu_item_new_with_label(chinese ? "退出安卓互联" : "Quit Fscrcpy");
+  // 菜单文字跟随系统语言，见 localized_strings.cc。
+  const LocalizedStrings* strings = app_localized_strings();
+  GtkWidget* show = gtk_menu_item_new_with_label(strings->tray_show);
+  GtkWidget* exit = gtk_menu_item_new_with_label(strings->tray_quit);
   g_signal_connect(show, "activate", G_CALLBACK(show_main), tray);
   g_signal_connect(exit, "activate", G_CALLBACK(quit), tray);
   gtk_menu_shell_append(GTK_MENU_SHELL(menu), show);

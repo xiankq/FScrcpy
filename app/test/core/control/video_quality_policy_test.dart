@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/control/video_quality.dart';
-import 'package:scrcpy_connect/core/control/video_quality_policy.dart';
-import 'package:scrcpy_connect/core/control/virtual_display_policy.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preference_codec.dart';
-import 'package:scrcpy_connect/core/settings/preference_schema.dart';
+import 'package:fscrcpy/core/control/video_quality.dart';
+import 'package:fscrcpy/core/control/video_quality_policy.dart';
+import 'package:fscrcpy/core/control/virtual_display_policy.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preference_codec.dart';
+import 'package:fscrcpy/core/settings/preference_schema.dart';
 
 void main() {
   test('新设备默认使用界面所列的 720P，保留旧设备的自定义上限', () {

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/control/models/video_renderer_receipt.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/models/video_renderer_receipt.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// 将本地输出观察关联到已提交捕获；候选输出在提交前仍归播放器所有者持有。
 class VideoRecovery {
@@ -82,14 +82,29 @@ class VideoRecovery {
       final status = await sourceStatus(output.relayId);
       if (!current() || !_owns(output)) return;
       if (status.status == ScrcpySourceState.closed) {
-        await fail(output, l10n.coreVideoRemoteInputEnded);
+        await fail(
+          output,
+          AppText(
+            'coreVideoRemoteInputEnded',
+            (l10n) => l10n.coreVideoRemoteInputEnded,
+          ),
+        );
       }
     } catch (error) {
-      if (current()) await fail(output, l10n.coreVideoRecoveryFailed(error));
+      if (current()) {
+        await fail(
+          output,
+          AppText(
+            'coreVideoRecoveryFailed',
+            (l10n) => l10n.coreVideoRecoveryFailed(error),
+            [error],
+          ),
+        );
+      }
     }
   }
 
-  Future<void> fail(VideoOutputReceipt output, String reason) async {
+  Future<void> fail(VideoOutputReceipt output, AppText reason) async {
     final id = output.sessionId;
     if (_reconfigurations.containsKey(id) || !_owns(output)) return;
     // 同步认领精确输出；迟到失败不能停止替换后的所有者。

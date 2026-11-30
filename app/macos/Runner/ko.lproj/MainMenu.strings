@@ -1,0 +1,131 @@
+/* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
+/* "Fscrcpy" */
+"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "Find" */
+"1b7-l0-nxx.title" = "찾기";
+/* "Transformations" */
+"2oI-Rn-ZJC.title" = "변형";
+/* "Spelling" */
+"3IN-sU-3Bg.title" = "철자";
+/* "Speech" */
+"3rS-ZA-NoH.title" = "말하기";
+/* "Find" */
+"4EN-yA-p0u.title" = "찾기";
+/* "Enter Full Screen" */
+"4J7-dP-txa.title" = "전체 화면 시작";
+/* "Quit Fscrcpy" */
+"4sb-4s-VLi.title" = "Fscrcpy 종료";
+/* "Edit" */
+"5QF-Oa-p0T.title" = "편집";
+/* "About Fscrcpy" */
+"5kV-Vb-QxS.title" = "Fscrcpy에 관하여";
+/* "Redo" */
+"6dh-zS-Vam.title" = "실행 복귀";
+/* "Correct Spelling Automatically" */
+"78Y-hA-62v.title" = "자동으로 철자 정정";
+/* "Substitutions" */
+"9ic-FL-obx.title" = "대치";
+/* "Smart Copy/Paste" */
+"9yt-4B-nSM.title" = "스마트 복사하기/붙이기";
+/* "Main Menu" */
+"AYu-sK-qS6.title" = "주 메뉴";
+/* "Preferences…" */
+"BOF-NM-1cW.title" = "환경설정…";
+/* "Spelling and Grammar" */
+"Dv1-io-Yv7.title" = "철자 및 문법";
+/* "Help" */
+"EPT-qC-fAb.title" = "도움말";
+/* "Substitutions" */
+"FeM-D8-WVr.title" = "대치";
+/* "View" */
+"H8h-7b-M4v.title" = "보기";
+/* "Text Replacement" */
+"HFQ-gK-NFA.title" = "텍스트 대치";
+/* "Show Spelling and Grammar" */
+"HFo-cy-zxI.title" = "철자 및 문법 보기";
+/* "View" */
+"HyV-fh-RgO.title" = "보기";
+/* "Show All" */
+"Kd2-mp-pUS.title" = "모두 보기";
+/* "Bring All to Front" */
+"LE2-aR-0XJ.title" = "모두 앞으로 가져오기";
+/* "Services" */
+"NMo-om-nkz.title" = "서비스";
+/* "Minimize" */
+"OY7-WF-poV.title" = "최소화";
+/* "Hide Fscrcpy" */
+"Olw-nP-bQN.title" = "Fscrcpy 가리기";
+/* "Find Previous" */
+"OwM-mh-QMV.title" = "이전 찾기";
+/* "Stop Speaking" */
+"Oyz-dy-DGm.title" = "말하기 중단";
+/* "Fscrcpy" */
+"QvC-M9-y7g.title" = "Fscrcpy";
+/* "Zoom" */
+"R4o-n2-Eq4.title" = "확대/축소";
+/* "Select All" */
+"Ruw-6m-B2m.title" = "전체 선택";
+/* "Jump to Selection" */
+"S0p-oC-mLd.title" = "선택 부분으로 이동";
+/* "Window" */
+"Td7-aD-5lo.title" = "윈도우";
+/* "Capitalize" */
+"UEZ-Bs-lqG.title" = "대문자로 시작";
+/* "Hide Others" */
+"Vdr-fp-XzO.title" = "기타 가리기";
+/* "Edit" */
+"W48-6f-4Dl.title" = "편집";
+/* "Paste and Match Style" */
+"WeT-3V-zwk.title" = "붙여넣고 스타일 일치시키기";
+/* "Find…" */
+"Xz5-n4-O0W.title" = "찾기…";
+/* "Find and Replace…" */
+"YEy-JH-Tfz.title" = "찾기 및 대치…";
+/* "Start Speaking" */
+"Ynk-f8-cLZ.title" = "말하기 시작";
+/* "Window" */
+"aUF-d1-5bR.title" = "윈도우";
+/* "Use Selection for Find" */
+"buJ-ug-pKt.title" = "선택 부분으로 찾기";
+/* "Transformations" */
+"c8a-y6-VQd.title" = "변형";
+/* "Smart Links" */
+"cwL-P1-jid.title" = "스마트 링크";
+/* "Make Lower Case" */
+"d9M-CD-aMd.title" = "소문자로 만들기";
+/* "Undo" */
+"dRJ-4n-Yzg.title" = "실행 취소";
+/* "Paste" */
+"gVA-U4-sdL.title" = "붙이기";
+/* "Smart Quotes" */
+"hQb-2v-fYv.title" = "스마트 인용";
+/* "Check Document Now" */
+"hz2-CU-CR7.title" = "지금 문서 검사";
+/* "Services" */
+"hz9-B4-Xy5.title" = "서비스";
+/* "Check Grammar With Spelling" */
+"mK6-2p-4JG.title" = "철자와 함께 문법 검사";
+/* "Delete" */
+"pa3-QI-u2k.title" = "삭제";
+/* "Find Next" */
+"q09-fT-Sye.title" = "다음 찾기";
+/* "Help" */
+"rJ0-wn-3NY.title" = "도움말";
+/* "Check Spelling While Typing" */
+"rbD-Rh-wIN.title" = "입력하는 동안 철자 검사";
+/* "Smart Dashes" */
+"rgM-f4-ycn.title" = "스마트 대시";
+/* "Data Detectors" */
+"tRr-pd-1PS.title" = "데이터 감지기";
+/* "Fscrcpy" */
+"uQy-DD-JDr.title" = "Fscrcpy";
+/* "Cut" */
+"uRl-iY-unG.title" = "오려두기";
+/* "Make Upper Case" */
+"vmV-6d-7jI.title" = "대문자로 만들기";
+/* "Copy" */
+"x3v-GG-iWU.title" = "복사하기";
+/* "Speech" */
+"xrE-MZ-jX0.title" = "말하기";
+/* "Show Substitutions" */
+"z6F-FW-3nz.title" = "대치 보기";

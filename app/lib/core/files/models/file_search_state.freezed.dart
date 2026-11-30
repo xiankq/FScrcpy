@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FileSearchState {
 
- FileSearchSnapshot? get result; String? get error; bool get starting; bool get stopping;
+ FileSearchSnapshot? get result; AppText? get error; bool get starting; bool get stopping;
 /// Create a copy of FileSearchState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $FileSearchStateCopyWith<$Res>  {
   factory $FileSearchStateCopyWith(FileSearchState value, $Res Function(FileSearchState) _then) = _$FileSearchStateCopyWithImpl;
 @useResult
 $Res call({
- FileSearchSnapshot? result, String? error, bool starting, bool stopping
+ FileSearchSnapshot? result, AppText? error, bool starting, bool stopping
 });
 
 
@@ -72,7 +72,7 @@ class _$FileSearchStateCopyWithImpl<$Res>
   return _then(FileSearchState(
 result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as FileSearchSnapshot?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,starting: null == starting ? _self.starting : starting // ignore: cast_nullable_to_non_nullable
+as AppText?,starting: null == starting ? _self.starting : starting // ignore: cast_nullable_to_non_nullable
 as bool,stopping: null == stopping ? _self.stopping : stopping // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -171,7 +171,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( FileSearchSnapshot? result,  String? error,  bool starting,  bool stopping)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( FileSearchSnapshot? result,  AppText? error,  bool starting,  bool stopping)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FileSearchState() when $default != null:
 return $default(_that.result,_that.error,_that.starting,_that.stopping);case _:
@@ -192,7 +192,7 @@ return $default(_that.result,_that.error,_that.starting,_that.stopping);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( FileSearchSnapshot? result,  String? error,  bool starting,  bool stopping)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( FileSearchSnapshot? result,  AppText? error,  bool starting,  bool stopping)  $default,) {final _that = this;
 switch (_that) {
 case _FileSearchState():
 return $default(_that.result,_that.error,_that.starting,_that.stopping);case _:
@@ -212,7 +212,7 @@ return $default(_that.result,_that.error,_that.starting,_that.stopping);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( FileSearchSnapshot? result,  String? error,  bool starting,  bool stopping)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( FileSearchSnapshot? result,  AppText? error,  bool starting,  bool stopping)?  $default,) {final _that = this;
 switch (_that) {
 case _FileSearchState() when $default != null:
 return $default(_that.result,_that.error,_that.starting,_that.stopping);case _:
@@ -231,7 +231,7 @@ class _FileSearchState extends FileSearchState {
   
 
 @override final  FileSearchSnapshot? result;
-@override final  String? error;
+@override final  AppText? error;
 @override@JsonKey() final  bool starting;
 @override@JsonKey() final  bool stopping;
 
@@ -267,7 +267,7 @@ abstract mixin class _$FileSearchStateCopyWith<$Res> implements $FileSearchState
   factory _$FileSearchStateCopyWith(_FileSearchState value, $Res Function(_FileSearchState) _then) = __$FileSearchStateCopyWithImpl;
 @override @useResult
 $Res call({
- FileSearchSnapshot? result, String? error, bool starting, bool stopping
+ FileSearchSnapshot? result, AppText? error, bool starting, bool stopping
 });
 
 
@@ -288,7 +288,7 @@ class __$FileSearchStateCopyWithImpl<$Res>
   return _then(_FileSearchState(
 result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as FileSearchSnapshot?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,starting: null == starting ? _self.starting : starting // ignore: cast_nullable_to_non_nullable
+as AppText?,starting: null == starting ? _self.starting : starting // ignore: cast_nullable_to_non_nullable
 as bool,stopping: null == stopping ? _self.stopping : stopping // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

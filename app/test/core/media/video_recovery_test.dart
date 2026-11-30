@@ -1,10 +1,12 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/control/models/video_renderer_receipt.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/video_recovery.dart';
+import 'package:fscrcpy/core/control/models/video_renderer_receipt.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/video_recovery.dart';
 
 void main() {
   test('旧捕获、旧 renderer 和其他设备的失败不发布，也不停止当前输出', () async {
@@ -30,7 +32,7 @@ void main() {
     fixture.stopping = stopped.future;
     var complete = false;
     final failing = fixture.recovery
-        .fail(fixture.outputs['session']!, 'ended')
+        .fail(fixture.outputs['session']!, const AppText.verbatim('ended'))
         .then((_) => complete = true);
     expect(fixture.outputs, isEmpty);
     final failure = fixture.events.single as VideoOutputFailed;
@@ -214,7 +216,7 @@ VideoOutputFailed _failure({
 }) => VideoOutputFailed(
   sessionId: 'session',
   deviceId: device,
-  reason: 'ended',
+  reason: const AppText.verbatim('ended'),
   captureGeneration: capture,
   generation: renderer,
 );

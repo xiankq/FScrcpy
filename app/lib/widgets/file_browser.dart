@@ -1,17 +1,17 @@
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/files/models/file_kind.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/files/models/file_kind.dart';
 
 import 'models/file_browser.dart';
 
 export 'models/file_browser.dart';
 
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart'
-    show FileSortKey;
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart' show FileSortKey;
 
-export 'package:scrcpy_connect/core/files/models/file_kind.dart';
-export 'package:scrcpy_connect/core/settings/models/preferences.dart'
+export 'package:fscrcpy/core/files/models/file_kind.dart';
+export 'package:fscrcpy/core/settings/models/preferences.dart'
     show FileViewMode, FileSortKey;
 
 DirectoryListing buildDirectoryListing({
@@ -125,8 +125,7 @@ String fileModifiedLabel(FileCatalogEntry entry) {
     (seconds * 1000).round(),
     isUtc: true,
   ).toLocal();
-  return '${date.year}/${date.month.toString().padLeft(2, '0')}/'
-      '${date.day.toString().padLeft(2, '0')}';
+  return formatDate(date);
 }
 
 String fileRecentModifiedLabel(FileCatalogEntry entry) {
@@ -136,22 +135,10 @@ String fileRecentModifiedLabel(FileCatalogEntry entry) {
     (seconds * 1000).round(),
     isUtc: true,
   ).toLocal();
-  return '${date.month.toString().padLeft(2, '0')}/'
-      '${date.day.toString().padLeft(2, '0')}';
+  return formatMonthDay(date);
 }
 
-String fileSizeLabel(Object? input) {
-  final amount = num.tryParse('$input') ?? 0;
-  if (amount < 1024) return '${amount.toInt()} B';
-  final (unit, divisor) = switch (amount) {
-    < 1048576 => ('KB', 1024),
-    < 1073741824 => ('MB', 1048576),
-    _ => ('GB', 1073741824),
-  };
-  final value = amount / divisor;
-  final text = value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
-  return '$text $unit';
-}
+String fileSizeLabel(Object? input) => bytes(input, decimals: 2);
 
 String fileDirectoryLabel(String path) {
   if (path == '/sdcard') return l10n.commonInternalStorageRoot;

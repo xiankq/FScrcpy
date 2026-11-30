@@ -1,0 +1,6 @@
+/* Menu bar icon tooltip: app name */
+"status_item.tooltip" = "Fscrcpy";
+/* Menu bar item: bring back the main window */
+"status_item.show" = "Fscrcpy 보기";
+/* Menu bar item: quit the app */
+"status_item.quit" = "Fscrcpy 종료";

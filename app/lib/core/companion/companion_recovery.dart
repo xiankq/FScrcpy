@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/companion/companion_process.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_deployment_identity.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/companion/companion_process.dart';
+import 'package:fscrcpy/core/companion/models/companion_deployment_identity.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 const _maximumBytes = 1024 * 1024;
 const _maximumEntries = 4096;

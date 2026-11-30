@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 
 /// 边缘折射带宽度，见 designs/design.md「玻璃配方」：约 min(20, 高/4)。
 const glassRefractionWidth = DesignTokens.componentGlassRegularRefractionWidth;

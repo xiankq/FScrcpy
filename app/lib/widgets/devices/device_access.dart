@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/widgets/connection_content.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/widgets/connection_content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
 
 /// 远端操作不可用时提供连接入口，连接后不自动重放该动作。
 Future<void> offerDeviceConnection(
@@ -25,12 +26,12 @@ Future<void> offerDeviceConnection(
   if (!await confirmConnectionChange(
         context,
         unauthorized
-            ? context.l10n.devicesPhoneNotAuthorized
-            : context.l10n.devicesNotConnected,
-        context.l10n.devicesConnectToUseFeature,
+            ? (l10n) => l10n.devicesPhoneNotAuthorized
+            : (l10n) => l10n.devicesNotConnected,
+        (l10n) => l10n.devicesConnectToUseFeature,
         action: unauthorized
-            ? context.l10n.devicesReauthorizeAction
-            : context.l10n.devicesConnectAction,
+            ? (l10n) => l10n.devicesReauthorizeAction
+            : (l10n) => l10n.devicesConnectAction,
       ) ||
       !context.mounted ||
       !identical(connections, ref.read(deviceConnectionsProvider))) {
@@ -55,7 +56,10 @@ Future<void> startDeviceConnection(
     try {
       await connections.connectDevice(device.id);
     } catch (error) {
-      if (context.mounted &&
+      // 用户自己停止了这次连接（或被新的连接、停止取代），不是失败，不再提示。
+      final cancelled = error is RequestFailure && error.code == 'cancelled';
+      if (!cancelled &&
+          context.mounted &&
           identical(connections, ref.read(deviceConnectionsProvider))) {
         feedback(
           context,
@@ -63,6 +67,7 @@ Future<void> startDeviceConnection(
             error,
             fallback: context.l10n.devicesConnectFailedFallback,
           ),
+          tone: BannerTone.error,
         );
       }
     }
@@ -73,28 +78,31 @@ Future<void> startDeviceConnection(
   }
 }
 
+/// [onConfirmed] 在用户确认后、开始等待旧连接收尾前调用，供按钮显示「正在停止」。
 Future<void> stopDeviceConnection(
   BuildContext context,
   WidgetRef ref,
-  DeviceSnapshot device,
-) async {
+  DeviceSnapshot device, {
+  void Function()? onConfirmed,
+}) async {
   final management = ref.read(deviceManagementProvider);
   final current = ref.read(deviceListProvider.notifier).current(device);
   final online = current.status == DeviceConnectionStatus.connected;
   if (!await confirmConnectionChange(
         context,
         online
-            ? context.l10n.devicesDisconnectTitle(deviceName(current))
-            : context.l10n.devicesStopConnectionTitle(deviceName(current)),
-        context.l10n.devicesDisconnectMessage,
+            ? (l10n) => l10n.devicesDisconnectTitle(deviceName(current))
+            : (l10n) => l10n.devicesStopConnectionTitle(deviceName(current)),
+        (l10n) => l10n.devicesDisconnectMessage,
         action: online
-            ? context.l10n.devicesDisconnectAction
-            : context.l10n.devicesStopConnectionAction,
+            ? (l10n) => l10n.devicesDisconnectAction
+            : (l10n) => l10n.devicesStopConnectionAction,
       ) ||
       !context.mounted ||
       !identical(management, ref.read(deviceManagementProvider))) {
     return;
   }
+  onConfirmed?.call();
   try {
     await management.disconnectDevice(current.id);
   } catch (error) {
@@ -122,9 +130,9 @@ Future<bool> removeSavedDevice(
   final management = ref.read(deviceManagementProvider);
   if (!await confirmConnectionChange(
         context,
-        context.l10n.devicesRemoveTitle(deviceName(device)),
-        context.l10n.devicesRemoveMessage,
-        action: context.l10n.devicesRemoveAction,
+        (l10n) => l10n.devicesRemoveTitle(deviceName(device)),
+        (l10n) => l10n.devicesRemoveMessage,
+        action: (l10n) => l10n.devicesRemoveAction,
         danger: true,
       ) ||
       !context.mounted ||

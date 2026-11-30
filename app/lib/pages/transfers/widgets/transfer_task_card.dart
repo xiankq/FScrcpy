@@ -1,11 +1,14 @@
+import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
+
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/pages/files/widgets/file_kind_style.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/file_browser.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/pages/files/widgets/file_kind_style.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
 
 import 'transfer_progress.dart';
 
@@ -162,12 +165,8 @@ class TransferTaskCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Text(
-                              title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.headline,
-                            ),
+                            // 文件名只在词间换行，长词改为单行省略。
+                            child: WordSafeText(title, style: type.headline),
                           ),
                           if (status != null) ...[
                             const SizedBox(width: DesignTokens.spacingSm),
@@ -230,7 +229,7 @@ class TransferPercent extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = AppTypography.of(context);
     return Text(
-      '${(value * 100).floor()}%',
+      percent((value * 100).floor()),
       textAlign: TextAlign.end,
       style: type.subheadline.copyWith(fontWeight: type.headline.fontWeight),
     );

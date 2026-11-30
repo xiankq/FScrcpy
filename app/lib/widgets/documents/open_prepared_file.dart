@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:scrcpy_connect/core/content/content_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/platform_channels.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/platform_channels.dart';
 
 Future<void> openPreparedFile(
   BuildContext context,

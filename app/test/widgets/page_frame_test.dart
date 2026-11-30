@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/platform/window_environment.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/platform/window_environment.dart';
+import 'package:fscrcpy/styles/theme.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/window_environment_scope.dart';
-import 'package:scrcpy_connect/widgets/workspace_panes.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/window_environment_scope.dart';
+import 'package:fscrcpy/widgets/workspace_panes.dart';
 
 void main() {
   testWidgets('独立页头动作在手机和桌面保留各自的圆面和点击范围', (tester) async {

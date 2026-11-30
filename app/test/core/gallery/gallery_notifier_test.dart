@@ -2,17 +2,25 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_history_notifier.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library_provider.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_notifier.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_list_state.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/gallery/gallery_history_notifier.dart';
+import 'package:fscrcpy/core/gallery/gallery_library.dart';
+import 'package:fscrcpy/core/gallery/gallery_library_provider.dart';
+import 'package:fscrcpy/core/gallery/gallery_notifier.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 
 import '../../support/fixed_state.dart';
 
-const _device = DeviceSnapshot(id: 'device', guid: 'guid');
+const _device = DeviceSnapshot(
+  id: 'device',
+  guid: 'guid',
+  status: DeviceConnectionStatus.connected,
+  connectionId: 'first',
+);
 
 void main() {
   late _Library library;
@@ -22,7 +30,11 @@ void main() {
   setUp(() {
     library = _Library();
     container = ProviderContainer(
-      overrides: [galleryLibraryProvider.overrideWithValue(library)],
+      overrides: [
+        galleryLibraryProvider.overrideWithValue(library),
+        deviceListProvider.overrideWith(_Devices.new),
+        recoveryStateProvider.overrideWith(FixedRecovery.new),
+      ],
     );
     container.listen(provider, (_, _) {});
   });
@@ -72,7 +84,7 @@ void main() {
     await done;
     final failed = container.read(provider);
     expect(paths(), ['/a.jpg']);
-    expect(failed.error, '手机连接已断开。重新连接后再试。');
+    expect(failed.error.toString(), '手机连接已断开。重新连接后再试。');
     expect(failed.loaded, isFalse);
 
     final empty = notifier.load();
@@ -82,6 +94,38 @@ void main() {
     expect(state.items, isEmpty);
     expect(state.error, isNull);
     expect(state.loaded, isTrue);
+  });
+
+  test('读取中断线时停止旧读取、刷新可用，重连后自动重新读取', () async {
+    final notifier = container.read(provider.notifier);
+    final done = notifier.load();
+    library.reads.single.add([_file('/a.jpg')]);
+    await flushProviders(container);
+    final devices = container.read(deviceListProvider.notifier) as _Devices;
+
+    devices.replace(
+      _device.copyWith(
+        status: DeviceConnectionStatus.offline,
+        connectionId: null,
+      ),
+    );
+    await flushProviders(container);
+    await done;
+    expect(library.reads.single.hasListener, isFalse);
+    expect(container.read(provider).loading, isFalse);
+    expect(container.read(provider).error.toString(), '手机连接已断开。重新连接后再试。');
+    expect(paths(), ['/a.jpg']);
+
+    devices.replace(_device.copyWith(connectionId: 'second'));
+    await flushProviders(container);
+    expect(library.reads, hasLength(2));
+    expect(container.read(provider).loading, isTrue);
+    library.reads.last.add([_file('/b.jpg')]);
+    await library.reads.last.close();
+    await flushProviders(container);
+    expect(paths(), ['/b.jpg']);
+    expect(container.read(provider).loaded, isTrue);
+    expect(container.read(provider).error, isNull);
   });
 
   test('离开相册时停止读取手机媒体库', () async {
@@ -125,4 +169,12 @@ class _Library implements GalleryLibrary {
     reads.add(read);
     return read.stream;
   }
+}
+
+class _Devices extends DeviceListNotifier {
+  @override
+  DeviceListState build() => DeviceListState(devices: const [_device]);
+
+  void replace(DeviceSnapshot device) =>
+      state = DeviceListState(devices: [device]);
 }

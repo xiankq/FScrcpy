@@ -59,6 +59,25 @@ macOS 的临时目录经过 `/var` 链接。单独跑涉及临时目录的测试
 
 新增其他模块的测试时，把运行命令加进 `scripts/check.sh` 和上表。
 
+## 布局检查
+
+改了文案、加了语言或改了列表行、按钮、分段这类共享控件后，在 Mac 上跑一遍布局检查，找出不该换行或被截断的文字。它是本地工具，不在 `flutter test` 默认范围里（目录 `app/test_tools/`），也不进 `check.sh`；找不到真实字体时整组跳过。
+
+```sh
+cd app && flutter test --no-pub test_tools/layout_audit
+```
+
+它用测试替身装配真实路由和页面，在手机（360、390 宽，字号 1.0 和 1.3）、平板和桌面（含刚好分栏的 1080 宽）尺寸下逐页渲染，报告：布局溢出错误、单词被拆到两行、文字被省略号截断、行标题等应单行的文字换行、自适应布局把控件挪到下方（「外观」分段、设备卡片按钮、并排按钮改为上下排列）、单行标签被挤压（`squeezed`：用 `SingleLineText` 的按钮、分段、chip、导航、底栏、页头和组头文字缩到 92% 以下或被省略，`scale` 列是实际缩放比例，应改短译文）。报告按语言 → 页面 → 尺寸写到 `app/build/layout_audit/report.md` 和 `report.json`，终端打印按优先级（P0 最先处理）去重后的摘要。每条带 ARB 键：有键的是译文，可以改短译文或改布局；`(data)` 是设备名、文件名等用户数据，只能改布局。
+
+环境变量：
+
+- `LAYOUT_AUDIT_LOCALES=en,de`：只查这些语言；默认查 `app/lib/l10n/` 下每个 `app_<语言>.arb`。
+- `LAYOUT_AUDIT_PAGES=settings,files`、`LAYOUT_AUDIT_SIZES=390x844,@1.3`：按场景名、尺寸标签的子串筛选。
+- `LAYOUT_AUDIT_FONT=sf|roboto|<字体文件>`：拉丁字体，默认 SF Pro（`/System/Library/Fonts/SFNS.ttf`），没有时用 Flutter SDK 自带的 Roboto。
+- `LAYOUT_AUDIT_DUMP=/tmp/texts.md`：追加写出每次渲染看到的全部文字，用来确认场景真的打开了要查的界面。
+
+字体：flutter_test 默认把每个字画成等宽方块，宽度不能用，所以工具用 `FontLoader` 载入本机真实字体，并把主题字族换成它们。中日韩文字用 macOS 自带的冬青黑体（简体）、ヒラギノ角ゴシック（日文）、Apple SD Gothic Neo（韩文），汉字全角等宽，换哪种字体宽度都一样。SF Pro 比 Android 的 Roboto 略宽，结果偏保守。SFNS 是可变字体，粗体宽度可能和真机略有出入；小于 1～2 像素的差距要在真机上确认。
+
 ## 手动核对
 
 材质、动效和多窗口没有自动测试。改到这些地方时，在真机或原生宿主上按下面核对。

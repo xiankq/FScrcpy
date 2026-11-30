@@ -1,8 +1,8 @@
 import 'package:adb/adb.dart' show AdbCancellation;
-import 'package:scrcpy_connect/core/devices/models/device_battery.dart';
-import 'package:scrcpy_connect/core/devices/models/device_details.dart';
+import 'package:fscrcpy/core/devices/models/device_battery.dart';
+import 'package:fscrcpy/core/devices/models/device_details.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_details.dart';
+export 'package:fscrcpy/core/devices/models/device_details.dart';
 
 /// 每次读取只属于一个实际连接；离线详情仅包含本机稳定信息。
 abstract interface class DeviceInspection {

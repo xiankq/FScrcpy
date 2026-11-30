@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/device_audio_snapshot.dart';
 
 final class DeviceAudioChanged extends AppEvent {
   const DeviceAudioChanged(this.snapshot);

@@ -1,12 +1,12 @@
-import 'package:scrcpy_connect/core/files/models/platform_share_notice.dart';
-import 'package:scrcpy_connect/core/devices/device_reconnect_service.dart';
-import 'package:scrcpy_connect/core/devices/models/connections_stopped.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/audio_platform.dart';
-import 'package:scrcpy_connect/core/media/platform_audio.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/models/background_status.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/files/models/platform_share_notice.dart';
+import 'package:fscrcpy/core/devices/device_reconnect_service.dart';
+import 'package:fscrcpy/core/devices/models/connections_stopped.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/audio_platform.dart';
+import 'package:fscrcpy/core/media/platform_audio.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/models/background_status.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 宿主事实不参与核心事件序列；同步撤销本地准入，再发布事件并交接异步清理。
 class PlatformEventHandler {

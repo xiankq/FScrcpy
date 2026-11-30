@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/content/models/cache_status.dart';
-import 'package:scrcpy_connect/core/content/models/content_cache_changed.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/content/models/cache_status.dart';
+import 'package:fscrcpy/core/content/models/content_cache_changed.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 import 'content_capabilities_provider.dart';
 
-export 'package:scrcpy_connect/core/content/models/cache_status.dart';
+export 'package:fscrcpy/core/content/models/cache_status.dart';
 
 part 'cache_status_provider.g.dart';
 

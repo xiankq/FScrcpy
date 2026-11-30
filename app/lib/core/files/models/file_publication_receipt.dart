@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/files/models/file_transfer_submission.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_submission.dart';
 
 /// 可恢复的发布回执；恢复核对可能只知道批次，尚不知道首项及数量。
 final class FilePublicationReceipt {

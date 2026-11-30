@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/queries/coalesced_query.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/queries/coalesced_query.dart';
 
 import 'file_capabilities_provider.dart';
 import 'file_changes_provider.dart';
 import 'models/file_transfer_snapshot.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 part 'transfer_query_provider.g.dart';
 

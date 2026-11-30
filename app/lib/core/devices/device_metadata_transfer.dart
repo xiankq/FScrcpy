@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/devices/models/device_records_import.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/devices/models/device_records_import.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 元数据迁移的设备侧所有者；连接排空在设置队列之外，冻结覆盖整次提交。
 /// 调用方在自己的保存队列内复核版本后使用本次提交函数，不能将它带出作用域。

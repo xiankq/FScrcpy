@@ -3,11 +3,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/async_content.dart';
-import 'package:scrcpy_connect/widgets/content_arrival.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/async_content.dart';
+import 'package:fscrcpy/widgets/content_arrival.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
 
 void main() {
   for (final brightness in Brightness.values) {

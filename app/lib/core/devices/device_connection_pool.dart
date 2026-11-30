@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 final class _Attempt {
   _Attempt(this.generation);
@@ -15,8 +15,15 @@ final class _Retirement {
   _Retirement(this.connection, {this.beforeCleanup});
   final DeviceConnection connection;
   Future<void> Function()? beforeCleanup;
+
+  /// 链路已判定无响应：先切断本机传输，让清理走「连接已关闭」路径。
+  bool abortFirst = false;
+  bool aborted = false;
   bool activitiesStopped = false;
   bool transportDisconnected = false;
+
+  /// 进行中的活动清理；超时后不重复发起，下次排空继续等待同一次清理。
+  Future<void>? stopping;
 }
 
 final class _DeviceSlot {
@@ -30,10 +37,28 @@ final class _DeviceSlot {
 /// 应用持有记录与精确 SDK 连接的对应关系，按设备串行替换与清理。
 /// 失效同步撤销准入；迟到握手只能清理，不能发布为当前连接。
 /// [stopActivities] 按传入的旧连接回收，可重试且不得停止后继连接的活动。
+/// 旧连接的传输已关闭时，活动只做本机释放，手机上的残留记下来经后继连接清理；
+/// 仍然报告的失败由连接池记为残留（[onResidueLeft]），不挡住后继连接拨号。
 final class DeviceConnectionPool {
-  DeviceConnectionPool({required this._stopActivities, this.onDisconnected});
+  DeviceConnectionPool({
+    required this._stopActivities,
+    this.onDisconnected,
+    this.onAbortFailed,
+    this.onResidueLeft,
+    this.cleanupTimeout = const Duration(seconds: 15),
+  });
 
   final Future<void> Function(String, DeviceConnection) _stopActivities;
+
+  /// 切断本机传输失败只影响清理能否走快速路径；报告诊断后仍按期限等待原清理。
+  final void Function(String, Object)? onAbortFailed;
+
+  /// 旧连接的传输已关闭、活动仍报告收尾失败时调用：经这条链路的远端收尾不可能再成功，
+  /// 失败记为残留（诊断），旧连接照常断开，后继连接照常拨号。手机上的残留由各活动经后继连接清理。
+  final void Function(String, Object)? onResidueLeft;
+
+  /// 等待旧连接活动收尾的期限；超时先切断传输再等同样时长，仍未收尾就报告未释放。
+  final Duration cleanupTimeout;
 
   /// 实际断开后通知精确连接；通知失败不恢复关闭权，也不阻止其余退休资源排空。
   final void Function(String, DeviceConnection)? onDisconnected;
@@ -115,9 +140,9 @@ final class DeviceConnectionPool {
         await prepare();
         retirement.beforeCleanup = null;
       }
+      if (retirement.abortFirst) await _abort(recordId, retirement);
       if (!retirement.activitiesStopped) {
-        await _stopActivities(recordId, retirement.connection);
-        retirement.activitiesStopped = true;
+        await _stopRetired(recordId, retirement);
       }
       if (!retirement.transportDisconnected) {
         // 只断开此句柄，不结束共享 Client、专属服务器或其他设备。
@@ -139,6 +164,62 @@ final class DeviceConnectionPool {
     }
     if (notificationFailure != null) {
       Error.throwWithStackTrace(notificationFailure, notificationStack!);
+    }
+  }
+
+  Future<void> _abort(String recordId, _Retirement retirement) async {
+    if (retirement.aborted || retirement.transportDisconnected) return;
+    final connection = retirement.connection;
+    try {
+      await connection.client.services.abortConnection(connection.device);
+      retirement.aborted = true;
+    } catch (error) {
+      onAbortFailed?.call(recordId, error);
+    }
+  }
+
+  /// 清理有期限：先等 [cleanupTimeout]；仍未结束就切断本机传输（等不到回复的请求随之结束），
+  /// 再等同样时长。还没结束就报告未释放，原清理继续运行，下次排空接着等它。
+  Future<void> _stopRetired(String recordId, _Retirement retirement) async {
+    final stopping = retirement.stopping ??= () async {
+      try {
+        await _stopActivities(recordId, retirement.connection);
+        retirement.activitiesStopped = true;
+      } catch (error, stack) {
+        // 所有活动共用的规则：传输已关闭时，经它的远端收尾重试多少次都会失败，
+        // 留着这份责任只会让后继连接永远拨不出去。记为残留，照常断开旧连接。
+        if (!await retirement.connection.transportClosed()) {
+          Error.throwWithStackTrace(error, stack);
+        }
+        retirement.activitiesStopped = true;
+        onResidueLeft?.call(recordId, error);
+      } finally {
+        retirement.stopping = null;
+      }
+    }();
+    // 超时后无人等待时，失败仍由下次排空重新发起，不能成为游离错误。
+    unawaited(
+      stopping.then<void>((_) {}, onError: (Object _, StackTrace _) {}),
+    );
+    try {
+      await stopping.timeout(cleanupTimeout);
+      return;
+    } on TimeoutException {
+      if (retirement.aborted || retirement.transportDisconnected) {
+        throw RequestFailure(
+          'connection_cleanup_unconfirmed',
+          l10n.sysDeviceOldConnectionNotReleased,
+        );
+      }
+    }
+    await _abort(recordId, retirement);
+    try {
+      await stopping.timeout(cleanupTimeout);
+    } on TimeoutException {
+      throw RequestFailure(
+        'connection_cleanup_unconfirmed',
+        l10n.sysDeviceOldConnectionNotReleased,
+      );
     }
   }
 
@@ -326,10 +407,22 @@ final class DeviceConnectionPool {
 
   /// 撤回已经交付但业务尚未接纳的精确连接，不撤销后继握手或后继连接。
   /// 后继替换若已退休此句柄，沿同一队列等待它的原清理责任即可。
-  Future<void> release(String recordId, DeviceConnection connection) {
+  /// [abortTransport]：健康监测已判定对端无响应，先切断本机传输再清理活动。
+  Future<void> release(
+    String recordId,
+    DeviceConnection connection, {
+    bool abortTransport = false,
+  }) {
     final slot = _slots[recordId];
     if (slot == null) return Future.value();
     if (identical(slot.admitted, connection)) _retireCurrent(slot);
+    if (abortTransport) {
+      for (final retirement in slot.retiring) {
+        if (identical(retirement.connection, connection)) {
+          retirement.abortFirst = true;
+        }
+      }
+    }
     return _serial(slot, () => _drain(recordId, slot));
   }
 

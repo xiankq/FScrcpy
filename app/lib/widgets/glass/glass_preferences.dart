@@ -3,7 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 GlassEffects platformGlassEffects(TargetPlatform platform) =>
     switch (platform) {

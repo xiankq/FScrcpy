@@ -1,8 +1,8 @@
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/devices/models/device_disconnect_requested.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_stop_requested.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_stop_requested.dart';
 
 /// 只为已查看的手机画面保存短暂恢复意图，连接变化本身不能新建会话、重放打开或撤销停止。
 class RemoteConnectionRecovery {

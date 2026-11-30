@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/current_device_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/files/share_inbox_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription_provider.dart';
-import 'package:scrcpy_connect/core/media/audio_error_notifier.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/core/devices/current_device_notifier.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription_provider.dart';
+import 'package:fscrcpy/core/media/audio_error_notifier.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 
 part 'app_snapshot_notifier.g.dart';
 

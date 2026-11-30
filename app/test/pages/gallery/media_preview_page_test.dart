@@ -5,16 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/content/content_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/content/content_preview.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/pages/gallery/preview/media_preview_page.dart';
-import 'package:scrcpy_connect/pages/gallery/preview/widgets/media_preview_toolbar.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/content/cached_file_image.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/core/content/content_preview.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/pages/gallery/preview/media_preview_page.dart';
+import 'package:fscrcpy/pages/gallery/preview/widgets/media_preview_toolbar.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/content/cached_file_image.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 
 void main() {
   testWidgets('Duo 照片返回键移到侧边栏起点，画面仍可点击', (tester) async {

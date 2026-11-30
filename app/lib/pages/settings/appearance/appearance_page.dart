@@ -1,16 +1,16 @@
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/widgets/choice_row.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/widgets/choice_row.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
 
 class AppearancePage extends HookConsumerWidget {
   const AppearancePage({super.key});

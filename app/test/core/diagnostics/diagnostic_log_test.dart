@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
 
 void main() {
   test('日志读取保留可用记录并标记不完整历史，读取时不删除超限文件', () async {

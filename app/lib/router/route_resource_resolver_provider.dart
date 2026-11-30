@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/share_inbox_notifier.dart';
-import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
-import 'package:scrcpy_connect/router/route_resource_resolver.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
+import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
+import 'package:fscrcpy/router/route_resource_resolver.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
-export 'package:scrcpy_connect/router/route_resource_resolver.dart';
+export 'package:fscrcpy/router/route_resource_resolver.dart';
 
 part 'route_resource_resolver_provider.g.dart';
 

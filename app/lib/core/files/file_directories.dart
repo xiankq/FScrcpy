@@ -1,9 +1,9 @@
-import 'package:scrcpy_connect/core/files/file_cancellation.dart';
-import 'package:scrcpy_connect/core/files/models/file_directory_snapshot.dart';
+import 'package:fscrcpy/core/files/file_cancellation.dart';
+import 'package:fscrcpy/core/files/models/file_directory_snapshot.dart';
 
-export 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart'
+export 'package:fscrcpy/core/files/models/file_catalog_entry.dart'
     show FileCatalogFilter;
-export 'package:scrcpy_connect/core/files/models/file_directory_snapshot.dart';
+export 'package:fscrcpy/core/files/models/file_directory_snapshot.dart';
 
 abstract interface class FileDirectories {
   Future<FileDirectorySnapshot> readDirectory(

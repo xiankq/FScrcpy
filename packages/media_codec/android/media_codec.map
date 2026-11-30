@@ -1,7 +1,7 @@
 {
   global:
     JNI_OnLoad;
-    Java_dev_scrcpyconnect_media_1codec_MediaCodecPlugin_*;
+    Java_com_fscrcpy_media_1codec_MediaCodecPlugin_*;
     mc_*;
     frb_*;
     store_dart_post_cobject;

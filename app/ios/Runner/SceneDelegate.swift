@@ -72,7 +72,7 @@ class SceneDelegate: FlutterSceneDelegate {
     guard let initialRoute = restorationInitialRoute, !initialRoute.isEmpty else {
       return nil
     }
-    let activity = NSUserActivity(activityType: "dev.scrcpyconnect.remote-window")
+    let activity = NSUserActivity(activityType: "com.fscrcpy.app.remote-window")
     activity.userInfo = [
       "initialRoute": initialRoute,
       "windowId": restorationWindowId

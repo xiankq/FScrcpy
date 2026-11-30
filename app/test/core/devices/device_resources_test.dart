@@ -3,40 +3,41 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
+import 'package:fscrcpy/core/settings/models/settings_changed.dart';
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/control/display_recovery.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/device_connection_service.dart';
-import 'package:scrcpy_connect/core/devices/device_discovery.dart';
-import 'package:scrcpy_connect/core/devices/device_resources.dart';
-import 'package:scrcpy_connect/core/devices/device_service.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
-import 'package:scrcpy_connect/core/devices/usb_authorization.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_change.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/events/runtime_events.dart';
-import 'package:scrcpy_connect/core/media/audio_platform.dart';
-import 'package:scrcpy_connect/core/files/file_document_platform.dart';
-import 'package:scrcpy_connect/core/files/file_resources.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_lifecycle.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_lifetime.dart';
-import 'package:scrcpy_connect/core/media/media_playback.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
-import 'package:scrcpy_connect/core/platform/background_policy.dart';
-import 'package:scrcpy_connect/core/identity/models/identity_selection.dart';
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/recovery/state_recovery.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/control/display_recovery.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_connection_service.dart';
+import 'package:fscrcpy/core/devices/device_discovery.dart';
+import 'package:fscrcpy/core/devices/device_resources.dart';
+import 'package:fscrcpy/core/devices/device_service.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/models/automatic_attempt_failure.dart';
+import 'package:fscrcpy/core/devices/models/device_endpoint.dart';
+import 'package:fscrcpy/core/devices/usb_authorization.dart';
+import 'package:fscrcpy/core/devices/models/connection_change.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/events/runtime_events.dart';
+import 'package:fscrcpy/core/media/audio_platform.dart';
+import 'package:fscrcpy/core/files/file_document_platform.dart';
+import 'package:fscrcpy/core/files/file_resources.dart';
+import 'package:fscrcpy/core/lifecycle/app_lifecycle.dart';
+import 'package:fscrcpy/core/lifecycle/app_lifetime.dart';
+import 'package:fscrcpy/core/media/media_playback.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
+import 'package:fscrcpy/core/platform/background_policy.dart';
+import 'package:fscrcpy/core/identity/models/identity_selection.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/recovery/state_recovery.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
   test('无线切换拒绝已被替换的确认来源，不查询或重启后继连接', () async {
@@ -154,6 +155,321 @@ void main() {
     );
     await expectLater(manual, throwsA(isA<RequestFailure>()));
     expect(client.dials.map((dial) => dial.authorize), [false, true]);
+  });
+
+  // 防回归：看画面时 Wi-Fi 断开，健康监测退休了旧连接，但手机不可达时旧连接上的活动收不了尾。
+  // 自动重连先要排空旧连接，这次失败被当成「未知错误」清掉了连接意图，手机回来后也不再重连。
+  test('旧连接尚未收尾时自动重连失败仍保留连接意图，收尾成功后自动连上', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    var phoneReachable = true;
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {
+        if (!phoneReachable) throw StateError('手机上的任务未确认退出');
+      },
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await devices.connectDevice(record.id);
+    final dropped = devices.current(record.id)!;
+
+    phoneReachable = false;
+    await expectLater(
+      devices.retireUnhealthy(
+        record.id,
+        dropped,
+        reason: 'health_response_timeout',
+      ),
+      throwsA(isA<StateError>()),
+    );
+    devices.setReconnectOwner('owner', true);
+    await expectLater(
+      devices.connectAutomatically(record.id, 'auto-1', 'owner'),
+      throwsA(anything),
+    );
+    final waiting = devices.readDevice(record.id);
+    expect(waiting.status, DeviceConnectionStatus.offline);
+    expect(waiting.autoReconnect, isTrue);
+    expect(client.connects, 1);
+
+    phoneReachable = true;
+    await devices.connectAutomatically(record.id, 'auto-2', 'owner');
+    expect(
+      devices.readDevice(record.id).status,
+      DeviceConnectionStatus.connected,
+    );
+    expect(client.disconnected, [dropped.device.id]);
+  });
+
+  // 防回归：模拟器高负载时 adbd 在身份探测途中关闭链路，探测以未分类的原生错误结束；
+  // 自动重连把它当成需要用户处理的失败清掉了连接意图，也没有留下任何诊断，手机恢复后不再自动连接。
+  test('自动重连在核验阶段遇到未知错误时保留连接意图并写入诊断，下次自动连上', () async {
+    final resources = await _resources();
+    final client = _DroppingProbeClient(_WirelessFacts())
+      ..probeFailures.add(
+        const AdbException('native_adb', 'open_probe_worker_unconfirmed'),
+      );
+    final failures = <AutomaticAttemptFailure>[];
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+      onAutomaticAttemptFailed: failures.add,
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await resources.records.setAutoReconnect(record.id, true);
+    devices.setReconnectOwner('owner', true);
+
+    await expectLater(
+      devices.connectAutomatically(record.id, 'auto-1', 'owner'),
+      throwsA(isA<RequestFailure>()),
+    );
+
+    final waiting = devices.readDevice(record.id);
+    expect(waiting.status, DeviceConnectionStatus.offline);
+    expect(waiting.autoReconnect, isTrue);
+    expect(failures.map((f) => (f.deviceId, f.stage, f.retrying)), [
+      (record.id, 'verify', true),
+    ]);
+    expect(failures.single.error, isA<AdbException>());
+    await devices.connectAutomatically(record.id, 'auto-2', 'owner');
+    expect(
+      devices.readDevice(record.id).status,
+      DeviceConnectionStatus.connected,
+    );
+  });
+
+  test('自动重连遇到授权失效时停止自动尝试，诊断说明已暂停', () async {
+    final resources = await _resources();
+    final client = _DroppingProbeClient(_WirelessFacts())
+      ..probeFailures.add(
+        const AdbException('auth_failed', 'device authorization is required'),
+      );
+    final failures = <AutomaticAttemptFailure>[];
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+      onAutomaticAttemptFailed: failures.add,
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await resources.records.setAutoReconnect(record.id, true);
+    devices.setReconnectOwner('owner', true);
+
+    await expectLater(
+      devices.connectAutomatically(record.id, 'auto-1', 'owner'),
+      throwsA(isA<RequestFailure>()),
+    );
+
+    expect(devices.readDevice(record.id).autoReconnect, isFalse);
+    expect(failures.single.retrying, isFalse);
+  });
+
+  // 首次或手动连接失败仍由用户决定是否重试，未知错误不替用户保存连接意图。
+  test('手动连接在核验阶段遇到未知错误时不保留连接意图，也不写自动重连诊断', () async {
+    final resources = await _resources();
+    final client = _DroppingProbeClient(_WirelessFacts())
+      ..probeFailures.add(
+        const AdbException('native_adb', 'open_probe_worker_unconfirmed'),
+      );
+    final failures = <AutomaticAttemptFailure>[];
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+      onAutomaticAttemptFailed: failures.add,
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await resources.records.setAutoReconnect(record.id, true);
+
+    await expectLater(
+      devices.connectDevice(record.id),
+      throwsA(isA<RequestFailure>()),
+    );
+
+    expect(devices.readDevice(record.id).autoReconnect, isFalse);
+    expect(failures, isEmpty);
+  });
+
+  // 防回归：已用无线连过的手机再插 USB，记录被改成 USB 并丢掉无线地址；拔线后不再自动重连。
+  test('无线记录改用 USB 连接时保留无线地址，拔线后仍是等待重连的无线设备', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await devices.connectDevice(record.id);
+
+    final usb = await devices.admitSetupCandidate(
+      deviceId: record.id,
+      identity: await resources.identities.prepareSetup(deviceId: record.id),
+      transport: DeviceTransport.usb,
+      open: (client, _) => client.connect('usb'),
+    );
+    expect(usb.device.transport, DeviceTransport.usb);
+    expect(devices.readDevices(), hasLength(1));
+
+    await devices.retireUnhealthy(
+      record.id,
+      devices.current(record.id)!,
+      reason: 'transport_closed',
+    );
+    final unplugged = devices.readDevice(record.id);
+    expect(unplugged.status, DeviceConnectionStatus.offline);
+    expect(unplugged.transport, DeviceTransport.tcp);
+    expect(unplugged.address, '192.0.2.1');
+    expect(unplugged.port, 5555);
+    expect(unplugged.autoReconnect, isTrue);
+  });
+
+  // 防回归：同一台手机经 USB 和无线各加了一次，列表里出现两台设备，偏好分散在两条记录上。
+  test('新加的连接核验出是已有手机时合并为一台，沿用原名称和位置并迁移偏好', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    final merges = <({String from, String into})>[];
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+      onMerged: (from, into) async => merges.add((from: from, into: into)),
+    );
+    addTearDown(devices.close);
+    final usb = await devices.admitSetupCandidate(
+      identity: await resources.identities.prepareSetup(),
+      transport: DeviceTransport.usb,
+      open: (client, _) => client.connect('usb'),
+    );
+    await devices.renameDevice(usb.deviceId, '我的手机');
+    await devices.disconnectDevice(usb.deviceId);
+    final other = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.9', port: 5555),
+    );
+
+    final wifi = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    final connected = await devices.connectDevice(wifi.id);
+
+    expect(devices.readDevices().map((device) => device.id), [
+      wifi.id,
+      other.id,
+    ]);
+    expect(connected.device.name, '我的手机');
+    expect(connected.device.status, DeviceConnectionStatus.connected);
+    expect(merges, [(from: usb.deviceId, into: wifi.id)]);
+  });
+
+  // 防回归：同一台手机留有两条记录时，「添加设备 → USB」每次都报「多条记录匹配 USB 序列号」且无从选择。
+  test('USB 检查遇到同一手机的多条记录时连上较早的那条，并把其余记录合并进来', () async {
+    final resources = await _resources();
+    final client = _AttachedUsbClient(_WirelessFacts());
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+    );
+    addTearDown(devices.close);
+    final discovery = DeviceDiscovery();
+    await discovery.close();
+    final setup = DeviceConnectionService(
+      devices: devices,
+      discovery: discovery,
+      clientForIdentity: (_) => client,
+      releaseIdentityClient: (_) async {},
+      policy: const ConnectionPolicy(),
+      isStateUnverified: () => false,
+    );
+    addTearDown(setup.dispose);
+    final first = await resources.records.add(
+      address: '',
+      port: 0,
+      transport: DeviceTransport.usb,
+      serial: 'phone',
+    );
+    await resources.records.add(
+      address: '192.0.2.1',
+      port: 5555,
+      serial: 'phone',
+    );
+
+    final result = await setup.connectUsb(attemptId: 'usb-check');
+
+    expect(result.deviceId, first.id);
+    final listed = devices.readDevices();
+    expect(listed.map((device) => device.id), [first.id]);
+    expect(listed.single.transport, DeviceTransport.usb);
+    expect(resources.records.current.find(first.id)!.address, '192.0.2.1');
+  });
+
+  // 防回归：手机重启后自动重连时，恢复上次残留的伴生或显示设置暂时失败，连接意图被清掉，
+  // 设备从「等待重连」变成「离线」，之后再也不自动连接。
+  test('自动重连时恢复上次残留暂时失败，保留连接意图并在下次尝试连上', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    var recoveryFails = true;
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {
+        if (recoveryFails) throw StateError('上次残留的伴生暂时无法清理');
+      },
+      stopActivities: (_, _) async {},
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await resources.records.setAutoReconnect(record.id, true);
+    devices.setReconnectOwner('owner', true);
+
+    await expectLater(
+      devices.connectAutomatically(record.id, 'auto-1', 'owner'),
+      throwsA(isA<StateError>()),
+    );
+    final waiting = devices.readDevice(record.id);
+    expect(waiting.status, DeviceConnectionStatus.offline);
+    expect(waiting.autoReconnect, isTrue);
+
+    recoveryFails = false;
+    await devices.connectAutomatically(record.id, 'auto-2', 'owner');
+    expect(
+      devices.readDevice(record.id).status,
+      DeviceConnectionStatus.connected,
+    );
   });
 
   // 防回归：首次 USB 连接失败或被拒后，每次重新检查都会多留下一条「Android 设备」。
@@ -395,6 +711,96 @@ void main() {
     unverified = false;
     resume.complete();
     await blocked;
+  });
+
+  // 防回归：应用列表查询的临时 JAR 删除命令经已关闭的链路发不出去，旧连接退休一直失败，
+  // 每次重连都在拨号前失败。
+  test('原连接关闭时清单查询的临时文件记为残留，退休照常完成，经后继连接删除', () async {
+    final resources = await _resources(
+      scrcpyServerBytes: Uint8List.fromList([1]),
+      stopWork: (_, _, _) async {},
+    );
+    final api = _QueryUpload();
+    final client = _QueryClient(api);
+    addTearDown(() async {
+      await resources.close();
+      api.allowClose = true;
+      await client.services.close();
+    });
+    final queries = resources.serverQueries;
+    final connection = DeviceConnection(
+      client: client,
+      device: const AdbDevice(
+        id: 'query-connection',
+        serial: 'phone',
+        state: 'device',
+      ),
+    );
+    await expectLater(
+      queries.installedApps(connection, AdbCancellation()),
+      throwsA(isA<RequestFailure>()),
+    );
+    api.linkClosed = true;
+
+    await resources.stopConnectionActivities('phone', connection);
+    expect(client.removed, isEmpty);
+
+    final nextApi = _QueryUpload();
+    final next = _QueryClient(nextApi, connectionId: 'next-connection');
+    addTearDown(next.services.close);
+    final replacement = DeviceConnection(
+      client: next,
+      device: const AdbDevice(
+        id: 'next-connection',
+        serial: 'phone',
+        state: 'device',
+      ),
+    );
+    expect(await queries.cleanResidue('phone', replacement), 1);
+    expect(next.removed.single, contains('/data/local/tmp/interop-apps-'));
+    expect(await queries.cleanResidue('phone', replacement), 0);
+    // 残留不再属于原连接：退出时不经死链路重试。
+    await resources.close();
+    expect(client.removed, isEmpty);
+  });
+
+  test('原连接仍开着时清单临时文件删不掉，退休报告失败并保留原部署', () async {
+    final resources = await _resources(
+      scrcpyServerBytes: Uint8List.fromList([1]),
+      stopWork: (_, _, _) async {},
+    );
+    final api = _QueryUpload();
+    final client = _QueryClient(api);
+    addTearDown(() async {
+      api.allowClose = true;
+      await resources.close();
+      await client.services.close();
+    });
+    final connection = DeviceConnection(
+      client: client,
+      device: const AdbDevice(
+        id: 'query-connection',
+        serial: 'phone',
+        state: 'device',
+      ),
+    );
+    await expectLater(
+      resources.serverQueries.installedApps(connection, AdbCancellation()),
+      throwsA(isA<RequestFailure>()),
+    );
+    await expectLater(
+      resources.stopConnectionActivities('phone', connection),
+      throwsA(
+        isA<RequestFailure>().having(
+          (e) => e.code,
+          'code',
+          'apps_cleanup_unconfirmed',
+        ),
+      ),
+    );
+    api.allowClose = true;
+    await resources.stopConnectionActivities('phone', connection);
+    expect(client.removed, hasLength(1));
   });
 
   test('设备模块持有失败的清单部署，关闭重试原上传与清理责任', () async {
@@ -936,8 +1342,53 @@ final class _WirelessClient implements AdbClient {
       throw StateError('不应调用其他连接能力：${invocation.memberName}');
 }
 
+/// 身份探测按队列依次失败，用完后正常应答；模拟链路在探测途中被手机关闭。
+final class _DroppingProbeClient extends _WirelessClient {
+  _DroppingProbeClient(super.api);
+  final probeFailures = <Object>[];
+  @override
+  Stream<AdbShellEvent> shell(
+    AdbDevice device,
+    String command, {
+    Duration timeout = const Duration(minutes: 5),
+    AdbCancellation? cancellation,
+  }) {
+    if (probeFailures.isEmpty) {
+      return super.shell(
+        device,
+        command,
+        timeout: timeout,
+        cancellation: cancellation,
+      );
+    }
+    return Stream.error(probeFailures.removeAt(0));
+  }
+}
+
+/// 桌面官方服务器的 USB 枚举：只接着一台序列号为 phone 的手机。
+final class _AttachedUsbClient extends _WirelessClient
+    implements AdbTransportDiscovery {
+  _AttachedUsbClient(super.api);
+  @override
+  Future<List<AdbTransport>> transports({
+    Duration timeout = const Duration(seconds: 3),
+    AdbCancellation? cancellation,
+  }) async => const [
+    AdbTransport(serial: 'phone', state: 'device', usbPath: 'usb:1-1'),
+  ];
+}
+
 final class _QueryUpload implements NativeAdbApi {
   bool allowClose = false;
+  bool linkClosed = false;
+  @override
+  Future<AdbConnectionFacts> connectionFacts(String id) async =>
+      AdbConnectionFacts(
+        officialServer: false,
+        closed: linkClosed,
+        features: const [],
+      );
+
   var uploads = 0;
   final closed = <String>[];
   @override
@@ -974,11 +1425,12 @@ final class _UnusedLocalFiles implements NativeAdbLocalFileApi {
 }
 
 final class _QueryClient implements AdbClient {
-  _QueryClient(_QueryUpload api) {
+  _QueryClient(_QueryUpload api, {this.connectionId = 'query-connection'}) {
     services = AdbServices(() => api, (device) async => device, () {});
   }
   @override
   late final AdbServices services;
+  final String connectionId;
   final removed = <String>[];
   @override
   Stream<AdbShellEvent> shell(
@@ -987,7 +1439,7 @@ final class _QueryClient implements AdbClient {
     Duration timeout = const Duration(minutes: 5),
     AdbCancellation? cancellation,
   }) async* {
-    expect(device.id, 'query-connection');
+    expect(device.id, connectionId);
     expect(command, startsWith('rm -f -- '));
     removed.add(command);
     final marker = RegExp(r'__INTEROP_QUERY_REMOVE_[0-9a-f-]+__:')

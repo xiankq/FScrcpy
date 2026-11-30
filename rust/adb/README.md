@@ -95,6 +95,18 @@ client.reverse_remove(&binding.device, OperationOptions::default()).await?;
 - 官方 server 使用 Required TLS 时，必须有一个与之匹配的已发现服务。
 - 关闭授权请求的后台连接只会复用已经授权过的 transport。
 
+## 官方 ADB 进程的生命周期
+
+桌面 API（`interop-adb-api`）启动的官方 ADB 进程不能比宿主进程活得久，包括宿主崩溃、SIGKILL 和任务管理器结束。否则遗留的 server 会占住 USB 设备（`ADB_LIBUSB=1`），在 Windows 上还会锁住安装目录导致升级失败。不按 PID、路径或启动时间在下次启动时回查并清理遗留进程：PID 可复用，这些都不能当作所有权凭证。
+
+| 平台 | 做法 |
+| --- | --- |
+| Linux、Android | 目标由独立监督器启动，监督器独占目标的 waitstatus。宿主死亡时内核关闭控制套接字，监督器读到 EOF 后终止目标；监督器自己意外死亡时，目标的 `PR_SET_PDEATHSIG` 让它随之终止。监督器镜像在 build.rs 里编译后内嵌，经 memfd 执行。 |
+| macOS | 同一个监督器和协议。没有 memfd 和 fexecve，镜像写到 `confstr(_CS_DARWIN_USER_TEMP_DIR)` 下按内容摘要命名的文件，核对内容后复用；宿主用 std `Child` 持有监督器。Darwin 没有 `PDEATHSIG`：只有监督器本身被单独强杀时目标会遗留，宿主死亡仍走 EOF 路径。 |
+| Windows | 每个子进程用 `PROC_THREAD_ATTRIBUTE_JOB_LIST` 在创建时加入进程级 Job（`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`，不允许脱离）。Job 句柄不可继承、从不关闭，宿主退出时由内核关闭并终止 Job 内全部进程，含目标派生的子进程。 |
+
+`cargo test -p interop-adb-api target_dies_with_force_killed_host` 在当前平台上强杀一个测试宿主，检查它启动的目标随之退出。
+
 ## 测试
 
 ```sh

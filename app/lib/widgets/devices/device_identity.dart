@@ -1,17 +1,21 @@
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/content.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
 
 /// 设备块（Ardot 37:710）上的状态，决定底色与状态点。
 enum DeviceBlockState { connected, offline, connecting, needsAction, failed }
 
+/// 等待自动重连的离线设备按「连接中」显示，与「等待重连」文字和「停止连接」一致。
 DeviceBlockState deviceBlockState(DeviceSnapshot device) =>
     switch (device.status) {
+      .offline when device.transport != .usb && device.autoReconnect =>
+        DeviceBlockState.connecting,
       .connected => DeviceBlockState.connected,
       .connecting || .checking || .reconnecting => DeviceBlockState.connecting,
       .unauthorized || .authorizing => DeviceBlockState.needsAction,
@@ -257,8 +261,5 @@ String deviceConnectionLabel(DeviceSnapshot device) {
   final seconds = device.lastSeen;
   if (seconds == null || seconds <= 0) return l10n.devicesOfflineNoLastSeen;
   final time = DateTime.fromMillisecondsSinceEpoch(seconds * 1000).toLocal();
-  String two(int number) => number.toString().padLeft(2, '0');
-  return l10n.devicesOfflineLastSeen(
-    '${time.year}/${two(time.month)}/${two(time.day)} ${two(time.hour)}:${two(time.minute)}',
-  );
+  return l10n.devicesOfflineLastSeen(formatDateTime(time));
 }

@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/pages/apps/phone_app_launcher.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/devices/device_access.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/pages/apps/phone_app_launcher.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/devices/device_access.dart';
 
 import 'workspace_app_grid.dart';
 
@@ -25,8 +25,10 @@ class RunningApps extends HookConsumerWidget {
     final online = device.status == DeviceConnectionStatus.connected;
     final provider = runningDeviceAppsProvider(id);
     final result = online ? ref.watch(provider) : null;
+    // 定时器和生命周期回调会持有首次构建的闭包；按调用时的读取状态判断，不用构建时的结果。
     void refresh() {
-      if (result?.isLoading != true) ref.invalidate(provider);
+      if (!context.mounted || !online) return;
+      if (!ref.read(provider).isLoading) ref.invalidate(provider);
     }
 
     useOnAppLifecycleStateChange((previous, next) {

@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 final class SettingsChanged extends AppEvent {
   const SettingsChanged(this.preferences);

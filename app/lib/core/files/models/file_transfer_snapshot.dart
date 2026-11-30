@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
 
 part 'file_transfer_snapshot.freezed.dart';
 part 'file_transfer_snapshot.g.dart';
@@ -35,6 +35,13 @@ enum FileTransferStatus {
     .completedWithSkips => false,
   };
 }
+
+/// 设备断开造成的中断：同一设备重新连上后自动从头继续，等待期间用户可以放弃。
+const transferDisconnectedCode = 'device_disconnected';
+
+bool transferAwaitsReconnect(FileTransferStatus status, String? errorCode) =>
+    status == FileTransferStatus.interrupted &&
+    errorCode == transferDisconnectedCode;
 
 enum FileTransferKind { file, directory, symlink, unsupported }
 

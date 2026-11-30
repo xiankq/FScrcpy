@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
+import 'package:fscrcpy/core/files/models/file_stamp.dart';
 
 part 'file_catalog_entry.freezed.dart';
 part 'file_catalog_entry.g.dart';

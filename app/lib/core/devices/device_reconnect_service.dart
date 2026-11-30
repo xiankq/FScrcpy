@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:scrcpy_connect/core/devices/models/connection_change.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_reconnect_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_reconnect_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/connection_change.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_reconnect_event.dart';
+import 'package:fscrcpy/core/devices/models/device_reconnect_snapshot.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_reconnect_event.dart';
-export 'package:scrcpy_connect/core/devices/models/device_reconnect_snapshot.dart';
+export 'package:fscrcpy/core/devices/models/device_reconnect_event.dart';
+export 'package:fscrcpy/core/devices/models/device_reconnect_snapshot.dart';
 
 /// 自动重连只需要快照和精确尝试租约，不具有执行任意应用命令的权限。
 abstract interface class DeviceReconnectHost {

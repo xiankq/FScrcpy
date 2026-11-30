@@ -5,18 +5,19 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:media_codec/media_codec.dart';
-import 'package:scrcpy_connect/core/control/models/video_capture.dart';
-import 'package:scrcpy_connect/core/control/video_quality.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/models/video_pixels.dart';
-import 'package:scrcpy_connect/core/media/models/video_texture.dart';
-import 'package:scrcpy_connect/core/media/video_player.dart';
-import 'package:scrcpy_connect/core/media/video_screenshots.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/models/video_capture.dart';
+import 'package:fscrcpy/core/control/video_quality.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/models/video_pixels.dart';
+import 'package:fscrcpy/core/media/models/video_texture.dart';
+import 'package:fscrcpy/core/media/video_player.dart';
+import 'package:fscrcpy/core/media/video_screenshots.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// 持有本机视频输出及未确认释放的旧输出；捕获协调器拥有远端控制会话与编码进程。
 class VideoOutputService {
@@ -161,13 +162,31 @@ class VideoOutputService {
           case VideoPlayerTiming(elapsedMs: final elapsed?):
             entry.startupTimingMs[event.diagnosticCategory] = elapsed;
           case MediaPlayerFailed():
-            _playerFailed(entry, event.reason ?? l10n.coreVideoInputEnded);
+            // 播放器的 reason 是原生诊断文字；给用户看的说明按错误码选。
+            _playerFailed(
+              entry,
+              event.code == 'media_source_ended'
+                  ? AppText(
+                      'coreVideoInputEnded',
+                      (l10n) => l10n.coreVideoInputEnded,
+                    )
+                  : AppText(
+                      'coreVideoOutputFailed',
+                      (l10n) => l10n.coreVideoOutputFailed,
+                    ),
+            );
           default:
             break;
         }
       },
       onError: (Object _, StackTrace _) {
-        _playerFailed(entry, l10n.coreVideoPlayerEventsInterrupted);
+        _playerFailed(
+          entry,
+          AppText(
+            'coreVideoPlayerEventsInterrupted',
+            (l10n) => l10n.coreVideoPlayerEventsInterrupted,
+          ),
+        );
       },
     );
     final opening = entry.player.open(endpoint);
@@ -212,9 +231,9 @@ class VideoOutputService {
     return _receipt(entry);
   }
 
-  void _playerFailed(_Output entry, String reason) {
+  void _playerFailed(_Output entry, AppText reason) {
     if (!_owns(entry) || entry.closed || _disposed || isDisposed()) return;
-    entry.terminalFailure = RequestFailure('video_failed', reason);
+    entry.terminalFailure = RequestFailure('video_failed', '$reason');
     entry.cancel();
     if (entry.texture != null) {
       emit(

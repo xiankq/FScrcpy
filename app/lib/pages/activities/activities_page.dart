@@ -1,30 +1,30 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/activities/activities_provider.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/activities/activity_management_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/pages/devices/workspace/widgets/workspace_call_card.dart';
-import 'package:scrcpy_connect/router/navigation.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/action_row.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/async_content.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/activities/activities_provider.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/activities/activity_management_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/pages/devices/workspace/widgets/workspace_call_card.dart';
+import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/action_row.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/async_content.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
 
 /// 页面内容内距：左右 16（design.md「页面结构」）。
 const _contentPadding = EdgeInsets.symmetric(
@@ -108,11 +108,10 @@ class ActivitiesPage extends HookConsumerWidget {
                 padding: const EdgeInsets.symmetric(
                   horizontal: DesignTokens.componentListHeaderPadding,
                 ),
-                child: Text(
-                  activities.firstOrNull?.deviceName ??
-                      context.l10n.pagesThisDevice,
-                  style: type.footnote.copyWith(color: colors.textSecondary),
-                ),
+                child: Text(switch (activities.firstOrNull?.deviceName) {
+                  final name? => context.text(name),
+                  null => context.l10n.pagesThisDevice,
+                }, style: type.footnote.copyWith(color: colors.textSecondary)),
               ),
               WorkspaceCallCard(device: device),
               if (unresolved.isNotEmpty) ...[
@@ -135,7 +134,7 @@ class ActivitiesPage extends HookConsumerWidget {
                         key: ValueKey(activity.target),
                         icon: LucideIcons.activity,
                         color: FunctionTone.connection,
-                        title: activity.name,
+                        title: context.text(activity.name),
                         trailing: AppTooltip(
                           message: statusText(activity.status),
                           child: AppButton(
@@ -143,12 +142,13 @@ class ActivitiesPage extends HookConsumerWidget {
                             onPressed: () async {
                               if (await confirm(
                                     context,
-                                    context.l10n.pagesActivityStopTitle(
-                                      activity.name,
-                                    ),
-                                    activity.stopImpact,
-                                    action:
-                                        context.l10n.pagesActivityStopAction,
+                                    (AppLocalizations l10n) =>
+                                        l10n.pagesActivityStopTitle(
+                                          activity.name.of(l10n),
+                                        ),
+                                    activity.stopImpact.of,
+                                    action: (AppLocalizations l10n) =>
+                                        l10n.pagesActivityStopAction,
                                   ) &&
                                   context.mounted &&
                                   ownsScope()) {
@@ -297,9 +297,12 @@ class _PendingLaunch extends HookConsumerWidget {
                       : () => run(() async {
                           if (!await confirm(
                                 context,
-                                context.l10n.pagesLaunchCloseTitle,
-                                context.l10n.pagesLaunchCloseMessage,
-                                action: context.l10n.pagesLaunchCloseAction,
+                                (AppLocalizations l10n) =>
+                                    l10n.pagesLaunchCloseTitle,
+                                (AppLocalizations l10n) =>
+                                    l10n.pagesLaunchCloseMessage,
+                                action: (AppLocalizations l10n) =>
+                                    l10n.pagesLaunchCloseAction,
                               ) ||
                               !context.mounted ||
                               !ownsScope()) {

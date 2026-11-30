@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 /// 资源仍由原模块保留和重试；通知不能代替已完成清理的回执。
 final class ActivityCleanupFailed extends AppEvent {

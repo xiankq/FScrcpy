@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
 
 /// 应用作用域的事件与启停连接；功能能力分别注入自己的 provider。
 class AppSession {

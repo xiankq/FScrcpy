@@ -28,6 +28,18 @@ class AdbHost {
     _ => false,
   };
 
+  /// 官方服务器子进程仍登记为就绪时为 true；崩溃或被结束后原生登记变为 exited，
+  /// 调用方应像 [needsReplacement] 一样关闭本宿主并准备新的宿主。
+  /// 手机和平板直接连接，没有服务器子进程，始终为 true。
+  Future<bool> isServerRunning() async {
+    final client = _client;
+    if (client is! OfficialAdbClient) return true;
+    final lease = client.serverInfo.leaseId;
+    return (await (_bindings as NativeAdbServerApi).listServers()).any(
+      (entry) => entry.leaseId == lease && entry.phase == AdbServerPhase.ready,
+    );
+  }
+
   /// 仅投影当前登记事实；恢复权限来自原生 lease，端口与 PID 不授予关闭权。
   Map<String, Object?>? get nativeConfiguration {
     final server = _server;

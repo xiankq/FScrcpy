@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
 
 void main() {
   const fallback = '无法读取手机相册。请检查连接后重试。';
@@ -32,6 +32,32 @@ void main() {
         fallback: fallback,
       ),
       '本机存储空间不足。腾出空间后再试。',
+    );
+  });
+
+  // 防回归：状态核对期间点连接只提示「连接失败」，用户不知道这是正在核对、稍后会自动继续。
+  test('状态核对期间被拒绝的操作说明正在核对并会自动继续', () {
+    expect(
+      failureCodeMessage('state_unverified', fallback: fallback),
+      '正在核对手机的连接状态，完成后会自动继续，请稍后再试。',
+    );
+  });
+
+  // 防回归：断网后旧连接还在收尾时，重连或断开只提示「上一次操作还没有完全结束」，用户不知道该做什么。
+  test('旧连接或画面收尾超时说明原因并告知会自动处理', () {
+    expect(
+      failureMessage(
+        const RequestFailure('connection_cleanup_unconfirmed', 'drain'),
+        fallback: fallback,
+      ),
+      '上一条连接还在收尾，手机可能暂时连不上。会自动重试，手机恢复后即可连接。',
+    );
+    expect(
+      failureMessage(
+        const RequestFailure('stop_unconfirmed', 'stop'),
+        fallback: fallback,
+      ),
+      '画面没能及时停止，可能是连接已断开。窗口已关闭，手机重新连上后会自动清理。',
     );
   });
 

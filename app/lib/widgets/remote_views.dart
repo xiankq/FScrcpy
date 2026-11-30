@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter/widgets.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/models/recovered_video_session.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/remote_audio.dart';
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/widgets/remote_audio_views.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/models/recovered_video_session.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/remote_audio.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/widgets/remote_audio_views.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 由 widget 树持有控制画面、可见性和声音租约；provider 只提供应用数据。
 class RemoteViews {

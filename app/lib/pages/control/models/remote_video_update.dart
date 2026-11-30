@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
 
 /// 已核验媒体回执产生的视图工作；事件归属及状态转换由窗口判定。
 final class RemoteVideoUpdate {

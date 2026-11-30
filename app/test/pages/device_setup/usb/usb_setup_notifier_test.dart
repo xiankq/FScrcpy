@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/pages/device_setup/usb/usb_setup_notifier.dart';
-import 'package:scrcpy_connect/pages/device_setup/usb/models/usb_setup_state.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/models/device_endpoint.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/identity/models/setup_identity.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/pages/device_setup/usb/usb_setup_notifier.dart';
+import 'package:fscrcpy/pages/device_setup/usb/models/usb_setup_state.dart';
 
 void main() {
   late _Setup setup;
@@ -73,7 +73,7 @@ void main() {
     );
     await cancel;
     expect(container.read(provider).phase, UsbSetupPhase.cleanupRequired);
-    expect(container.read(provider).message, contains('重试取消'));
+    expect(container.read(provider).message.toString(), contains('重试取消'));
     await actions.check();
     expect(setup.calls, hasLength(1));
     final retry = actions.cancel();
@@ -121,7 +121,7 @@ void main() {
     await Future.wait([first, second]);
     expect(container.read(provider).phase, UsbSetupPhase.failed);
     expect(container.read(provider).result, isNull);
-    expect(container.read(provider).message, contains('连接到了另一台手机'));
+    expect(container.read(provider).message.toString(), contains('连接到了另一台手机'));
     expect(container.read(other).result!.deviceId, 'device');
   });
 
@@ -135,7 +135,7 @@ void main() {
     final denied = container.read(provider);
     expect(denied.phase, UsbSetupPhase.authorizationRequired);
     expect(denied.hasPendingAttempt, isFalse);
-    expect(denied.message, contains('允许'));
+    expect(denied.message.toString(), contains('允许'));
     final retry = actions.check();
     expect(setup.calls, hasLength(2));
     expect(setup.calls.last.id, isNot(setup.calls.first.id));

@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 import 'models/connection_transport.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 export 'models/connection_transport.dart';
 

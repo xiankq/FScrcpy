@@ -7,18 +7,18 @@ import 'package:adb/adb.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/control/display_recovery.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/identity/models/identity_host_record.dart';
-import 'package:scrcpy_connect/core/platform/bundled_server_files.dart';
-import 'package:scrcpy_connect/core/platform/native_host_dependencies.dart';
-import 'package:scrcpy_connect/core/platform/native_host_record.dart';
-import 'package:scrcpy_connect/core/platform/usb_recovery.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/core/settings/settings_storage.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/display_recovery.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/identity/models/identity_host_record.dart';
+import 'package:fscrcpy/core/platform/bundled_server_files.dart';
+import 'package:fscrcpy/core/platform/native_host_dependencies.dart';
+import 'package:fscrcpy/core/platform/native_host_record.dart';
+import 'package:fscrcpy/core/platform/usb_recovery.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/core/settings/settings_storage.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 应用的进程资源组合；同 isolate 的 UI 重新附着复用此所有者。
 /// 新 isolate 通过真实原生登记接管，磁盘记录只核验产品策略和所选身份。
@@ -589,10 +589,16 @@ final class NativeHost {
       await _checkAuthority();
       await _recoverConnections(scan: _unclaimedConnectionScope != null);
       if (_preparationFailed) {
-        throw RequestFailure(
-          'application_host_cleanup_unconfirmed',
-          l10n.sysPlatformHostCreateCleanup,
-        );
+        // 上次启动失败且没能确认清理：先重试关闭遗留的服务器登记，确认没有遗留后才允许再启动，
+        // 不能让一次失败挡住之后所有连接直到重启应用。
+        await _closeStrayServers();
+        if ((await _strayServers()).isNotEmpty) {
+          throw RequestFailure(
+            'application_host_cleanup_unconfirmed',
+            l10n.sysPlatformHostCreateCleanup,
+          );
+        }
+        _preparationFailed = false;
       }
       final path = await _identityPath(identityPath);
       final key = _identityKey(path, fingerprint);
@@ -611,8 +617,10 @@ final class NativeHost {
           );
       await _verifyIdentity(identity);
       await _checkAuthority();
-      if (_servers[key] case final owner? when owner.needsReplacement) {
-        // 某次建连结果未知（例如用户取消或超时）后，原服务器不再接受任何新连接。
+      if (_servers[key] case final owner?
+          when owner.needsReplacement || !await owner.isServerRunning()) {
+        // 某次建连结果未知（例如用户取消或超时）后，原服务器不再接受任何新连接；
+        // adb 子进程崩溃或被结束后，原服务器也已不可用。
         // 按 adb 包约定关闭它并换新服务器，否则只有重启应用才能再连；经它建立的
         // 其他连接随之断开，由自动重连接续。
         await owner.close();
@@ -642,10 +650,27 @@ final class NativeHost {
             admissionScope: _scope!,
             binaryDirectory: _binaryDirectory,
           );
-        } catch (_) {
-          // 原生 scope 保留未交付 reservation 的回收权，禁止另起服务器掩盖失败。
-          _preparationFailed = true;
-          rethrow;
+        } catch (error, stack) {
+          // SDK 在失败时自行关闭本次登记；确认没有遗留登记才允许下次重新启动。
+          // 有遗留时原生 scope 保留未交付 reservation 的回收权，下次连接先重试清理它。
+          var stray = true;
+          try {
+            stray = (await _strayServers()).isNotEmpty;
+          } finally {
+            if (stray) _preparationFailed = true;
+          }
+          if (stray) rethrow;
+          if (error is AdbException && error.code == 'desktop_adb_missing') {
+            rethrow;
+          }
+          Error.throwWithStackTrace(
+            RequestFailure(
+              'adb_server_unavailable',
+              l10n.sysErrorAdbServerUnavailable,
+              {'cause': '$error'},
+            ),
+            stack,
+          );
         }
         _servers[key] = owner;
         _clients[key] = owner.client;
@@ -667,6 +692,32 @@ final class NativeHost {
     final result = operation;
     _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
+  }
+
+  /// 本宿主身份目录下、不属于任何已登记身份的服务器登记，即启动失败后未确认关闭的遗留。
+  Future<List<AdbServerInfo>> _strayServers() async {
+    final known = {
+      for (final owner in _servers.values)
+        if (owner.nativeConfiguration?['serverId'] case final String id) id,
+      for (final identity in _record.identities.values) ?identity.serverId,
+    };
+    final root = p.join(_records.path, 'identities');
+    return [
+      for (final server in await (bindings as NativeAdbServerApi).listServers())
+        if (server.launch.environment['ANDROID_USER_HOME'] case final home?
+            when p.isWithin(root, home) && !known.contains(server.serverId))
+          server,
+    ];
+  }
+
+  Future<void> _closeStrayServers() async {
+    for (final server in await _strayServers()) {
+      try {
+        await (bindings as NativeAdbServerApi).closeServer(server.leaseId);
+      } catch (_) {
+        // 关闭失败由调用方随后重新列出登记判断；仍有遗留时报告清理未确认。
+      }
+    }
   }
 
   /// 回收临时候选身份的精确客户端，再允许调用方删除候选 PEM。

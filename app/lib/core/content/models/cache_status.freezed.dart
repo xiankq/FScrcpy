@@ -27,20 +27,20 @@ $CacheProtectionCopyWith<CacheProtection> get copyWith => _$CacheProtectionCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as CacheProtection;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CacheProtection&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.sourceLabel, _this.sourceLabel) || other.sourceLabel == _this.sourceLabel)&&(identical(other.sourcePath, _this.sourcePath) || other.sourcePath == _this.sourcePath)&&(identical(other.transferId, _this.transferId) || other.transferId == _this.transferId)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.canExport, _this.canExport) || other.canExport == _this.canExport));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CacheProtection&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.sourceDeviceId, _this.sourceDeviceId) || other.sourceDeviceId == _this.sourceDeviceId)&&(identical(other.sourceLabel, _this.sourceLabel) || other.sourceLabel == _this.sourceLabel)&&(identical(other.sourcePath, _this.sourcePath) || other.sourcePath == _this.sourcePath)&&(identical(other.transferId, _this.transferId) || other.transferId == _this.transferId)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.canExport, _this.canExport) || other.canExport == _this.canExport));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CacheProtection;
-  return Object.hash(runtimeType,_this.path,_this.name,_this.sourceLabel,_this.sourcePath,_this.transferId,_this.reason,_this.canExport);
+  return Object.hash(runtimeType,_this.path,_this.name,_this.sourceDeviceId,_this.sourceLabel,_this.sourcePath,_this.transferId,_this.reason,_this.canExport);
 }
 
 @override
 String toString() {
   final _this = this as CacheProtection;
-  return 'CacheProtection(path: ${_this.path}, name: ${_this.name}, sourceLabel: ${_this.sourceLabel}, sourcePath: ${_this.sourcePath}, transferId: ${_this.transferId}, reason: ${_this.reason}, canExport: ${_this.canExport})';
+  return 'CacheProtection(path: ${_this.path}, name: ${_this.name}, sourceDeviceId: ${_this.sourceDeviceId}, sourceLabel: ${_this.sourceLabel}, sourcePath: ${_this.sourcePath}, transferId: ${_this.transferId}, reason: ${_this.reason}, canExport: ${_this.canExport})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $CacheProtectionCopyWith<$Res>  {
   factory $CacheProtectionCopyWith(CacheProtection value, $Res Function(CacheProtection) _then) = _$CacheProtectionCopyWithImpl;
 @useResult
 $Res call({
- String path, String? name, String? sourceLabel, String? sourcePath, String? transferId, String? reason, bool canExport
+ String path, String? name, String? sourceDeviceId, AppText? sourceLabel, String? sourcePath, String? transferId, AppText? reason, bool canExport
 });
 
 
@@ -68,15 +68,16 @@ class _$CacheProtectionCopyWithImpl<$Res>
 
 /// Create a copy of CacheProtection
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? path = null,Object? name = freezed,Object? sourceLabel = freezed,Object? sourcePath = freezed,Object? transferId = freezed,Object? reason = freezed,Object? canExport = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? path = null,Object? name = freezed,Object? sourceDeviceId = freezed,Object? sourceLabel = freezed,Object? sourcePath = freezed,Object? transferId = freezed,Object? reason = freezed,Object? canExport = null,}) {
   return _then(CacheProtection(
 path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,sourceDeviceId: freezed == sourceDeviceId ? _self.sourceDeviceId : sourceDeviceId // ignore: cast_nullable_to_non_nullable
 as String?,sourceLabel: freezed == sourceLabel ? _self.sourceLabel : sourceLabel // ignore: cast_nullable_to_non_nullable
-as String?,sourcePath: freezed == sourcePath ? _self.sourcePath : sourcePath // ignore: cast_nullable_to_non_nullable
+as AppText?,sourcePath: freezed == sourcePath ? _self.sourcePath : sourcePath // ignore: cast_nullable_to_non_nullable
 as String?,transferId: freezed == transferId ? _self.transferId : transferId // ignore: cast_nullable_to_non_nullable
 as String?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
-as String?,canExport: null == canExport ? _self.canExport : canExport // ignore: cast_nullable_to_non_nullable
+as AppText?,canExport: null == canExport ? _self.canExport : canExport // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -223,20 +224,20 @@ $ProtectedCacheItemCopyWith<ProtectedCacheItem> get copyWith => _$ProtectedCache
 @override
 bool operator ==(Object other) {
   final _this = this as ProtectedCacheItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProtectedCacheItem&&(identical(other.localPath, _this.localPath) || other.localPath == _this.localPath)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.sourceLabel, _this.sourceLabel) || other.sourceLabel == _this.sourceLabel)&&(identical(other.sourcePath, _this.sourcePath) || other.sourcePath == _this.sourcePath)&&(identical(other.transferId, _this.transferId) || other.transferId == _this.transferId)&&(identical(other.bytes, _this.bytes) || other.bytes == _this.bytes)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.canExport, _this.canExport) || other.canExport == _this.canExport)&&(identical(other.canShare, _this.canShare) || other.canShare == _this.canShare)&&(identical(other.externalLifetimeUnknown, _this.externalLifetimeUnknown) || other.externalLifetimeUnknown == _this.externalLifetimeUnknown));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProtectedCacheItem&&(identical(other.localPath, _this.localPath) || other.localPath == _this.localPath)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.sourceDeviceId, _this.sourceDeviceId) || other.sourceDeviceId == _this.sourceDeviceId)&&(identical(other.sourceLabel, _this.sourceLabel) || other.sourceLabel == _this.sourceLabel)&&(identical(other.sourcePath, _this.sourcePath) || other.sourcePath == _this.sourcePath)&&(identical(other.transferId, _this.transferId) || other.transferId == _this.transferId)&&(identical(other.bytes, _this.bytes) || other.bytes == _this.bytes)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.canExport, _this.canExport) || other.canExport == _this.canExport)&&(identical(other.canShare, _this.canShare) || other.canShare == _this.canShare)&&(identical(other.externalLifetimeUnknown, _this.externalLifetimeUnknown) || other.externalLifetimeUnknown == _this.externalLifetimeUnknown));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ProtectedCacheItem;
-  return Object.hash(runtimeType,_this.localPath,_this.name,_this.sourceLabel,_this.sourcePath,_this.transferId,_this.bytes,_this.reason,_this.canExport,_this.canShare,_this.externalLifetimeUnknown);
+  return Object.hash(runtimeType,_this.localPath,_this.name,_this.sourceDeviceId,_this.sourceLabel,_this.sourcePath,_this.transferId,_this.bytes,_this.reason,_this.canExport,_this.canShare,_this.externalLifetimeUnknown);
 }
 
 @override
 String toString() {
   final _this = this as ProtectedCacheItem;
-  return 'ProtectedCacheItem(localPath: ${_this.localPath}, name: ${_this.name}, sourceLabel: ${_this.sourceLabel}, sourcePath: ${_this.sourcePath}, transferId: ${_this.transferId}, bytes: ${_this.bytes}, reason: ${_this.reason}, canExport: ${_this.canExport}, canShare: ${_this.canShare}, externalLifetimeUnknown: ${_this.externalLifetimeUnknown})';
+  return 'ProtectedCacheItem(localPath: ${_this.localPath}, name: ${_this.name}, sourceDeviceId: ${_this.sourceDeviceId}, sourceLabel: ${_this.sourceLabel}, sourcePath: ${_this.sourcePath}, transferId: ${_this.transferId}, bytes: ${_this.bytes}, reason: ${_this.reason}, canExport: ${_this.canExport}, canShare: ${_this.canShare}, externalLifetimeUnknown: ${_this.externalLifetimeUnknown})';
 }
 
 
@@ -247,7 +248,7 @@ abstract mixin class $ProtectedCacheItemCopyWith<$Res>  {
   factory $ProtectedCacheItemCopyWith(ProtectedCacheItem value, $Res Function(ProtectedCacheItem) _then) = _$ProtectedCacheItemCopyWithImpl;
 @useResult
 $Res call({
- String localPath, String name, String sourceLabel, int bytes, String reason, String? sourcePath, String? transferId, bool canExport, bool canShare, bool externalLifetimeUnknown
+ String localPath, String name, String? sourceDeviceId, AppText sourceLabel, int bytes, AppText reason, String? sourcePath, String? transferId, bool canExport, bool canShare, bool externalLifetimeUnknown
 });
 
 
@@ -264,14 +265,15 @@ class _$ProtectedCacheItemCopyWithImpl<$Res>
 
 /// Create a copy of ProtectedCacheItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? localPath = null,Object? name = null,Object? sourceLabel = null,Object? bytes = null,Object? reason = null,Object? sourcePath = freezed,Object? transferId = freezed,Object? canExport = null,Object? canShare = null,Object? externalLifetimeUnknown = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? localPath = null,Object? name = null,Object? sourceDeviceId = freezed,Object? sourceLabel = null,Object? bytes = null,Object? reason = null,Object? sourcePath = freezed,Object? transferId = freezed,Object? canExport = null,Object? canShare = null,Object? externalLifetimeUnknown = null,}) {
   return _then(ProtectedCacheItem(
 localPath: null == localPath ? _self.localPath : localPath // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,sourceLabel: null == sourceLabel ? _self.sourceLabel : sourceLabel // ignore: cast_nullable_to_non_nullable
-as String,bytes: null == bytes ? _self.bytes : bytes // ignore: cast_nullable_to_non_nullable
+as String,sourceDeviceId: freezed == sourceDeviceId ? _self.sourceDeviceId : sourceDeviceId // ignore: cast_nullable_to_non_nullable
+as String?,sourceLabel: null == sourceLabel ? _self.sourceLabel : sourceLabel // ignore: cast_nullable_to_non_nullable
+as AppText,bytes: null == bytes ? _self.bytes : bytes // ignore: cast_nullable_to_non_nullable
 as int,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
-as String,sourcePath: freezed == sourcePath ? _self.sourcePath : sourcePath // ignore: cast_nullable_to_non_nullable
+as AppText,sourcePath: freezed == sourcePath ? _self.sourcePath : sourcePath // ignore: cast_nullable_to_non_nullable
 as String?,transferId: freezed == transferId ? _self.transferId : transferId // ignore: cast_nullable_to_non_nullable
 as String?,canExport: null == canExport ? _self.canExport : canExport // ignore: cast_nullable_to_non_nullable
 as bool,canShare: null == canShare ? _self.canShare : canShare // ignore: cast_nullable_to_non_nullable

@@ -1,28 +1,29 @@
 import 'dart:async';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/device_connection_control.dart';
-import 'package:scrcpy_connect/core/devices/device_connection_pool.dart';
-import 'package:scrcpy_connect/core/devices/device_details_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_discovery.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_probe.dart';
-import 'package:scrcpy_connect/core/devices/models/device_battery.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_reconnection_candidates.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/models/adb_discovery_endpoint.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/identity/adb_identity_service.dart';
-import 'package:scrcpy_connect/core/identity/models/identity_selection.dart';
-import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_connection_control.dart';
+import 'package:fscrcpy/core/devices/device_connection_pool.dart';
+import 'package:fscrcpy/core/devices/device_details_reader.dart';
+import 'package:fscrcpy/core/devices/device_discovery.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_probe.dart';
+import 'package:fscrcpy/core/devices/models/device_battery.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/device_reconnection_candidates.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/models/adb_discovery_endpoint.dart';
+import 'package:fscrcpy/core/devices/models/automatic_attempt_failure.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/identity/adb_identity_service.dart';
+import 'package:fscrcpy/core/identity/models/identity_selection.dart';
+import 'package:fscrcpy/core/identity/models/setup_identity.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 const _transientConnectionErrors = {
   'connection_refused',
@@ -34,6 +35,17 @@ const _transientConnectionErrors = {
   'connect_failed',
   'io_error',
   'disconnected',
+  // 电脑上的 ADB 服务这次没启动成功；下次连接会自动重启它，不是设备本身的问题。
+  'adb_server_unavailable',
+};
+
+/// 说明连到的不是原来那台手机或本机密钥已不被信任；这类失败停止自动尝试，等用户处理。
+const _identityFailures = {
+  'identity_changed',
+  'device_identity_mismatch',
+  'device_identity_unverified',
+  'auth_failed',
+  'self_device',
 };
 
 String? _connectionErrorCode(Object error) => switch (error) {
@@ -64,10 +76,17 @@ final class DeviceService
     DateTime Function()? now,
     this.onChanged,
     this.onConnected,
+    this.onMerged,
+    this.onAutomaticAttemptFailed,
+    void Function(String, Object)? onCleanupIssue,
+    void Function(String, Object)? onResidueLeft,
   }) : _burstMode = burstMode ?? (() => false),
        _now = now ?? DateTime.now {
     _connections = DeviceConnectionPool(
       stopActivities: stopActivities,
+      cleanupTimeout: policy.cleanupTimeout,
+      onAbortFailed: onCleanupIssue,
+      onResidueLeft: onResidueLeft,
       onDisconnected: (_, connection) {
         _officialEndpoints.release(connection);
         _facts.remove(connection);
@@ -98,6 +117,13 @@ final class DeviceService
 
   /// 真实连接交付后登记监测；回调不得重新执行连接或发布候选。
   final void Function(String, DeviceConnection)? onConnected;
+
+  /// 已核验为同一台手机的旧记录并入当前记录后调用，由应用迁移按设备 ID 保存的偏好。
+  /// 失败不影响已经建立的连接；偏好留在旧 ID 下，不会出现在其他设备上。
+  final Future<void> Function(String from, String into)? onMerged;
+
+  /// 每次自动重连尝试失败后调用一次，供诊断记录原因和是否继续重试；不得重新发起连接。
+  final void Function(AutomaticAttemptFailure)? onAutomaticAttemptFailed;
   late final DeviceConnectionPool _connections;
   late final _details = DeviceDetailsReader(
     records: records,
@@ -109,6 +135,9 @@ final class DeviceService
   final _generations = <String, int>{};
   final _published = <String, DeviceConnection>{};
   final _facts = Map<DeviceConnection, AdbConnectionFacts>.identity();
+
+  /// 已交付连接实际使用的方式；记录里的地址是网络地址，USB 连接不改写它。
+  final _liveTransports = Expando<DeviceTransport>();
   final _operations = <String, String>{};
   final _healthRetirements =
       Map<
@@ -297,22 +326,24 @@ final class DeviceService
         if (epoch != _connectionEpoch) {
           _fail('cancelled', l10n.sysLinkSetupStoppedByHost);
         }
-        return await _connect(
-          id,
-          cancellation,
-          configure: true,
-          attemptId: attemptId,
-          setup: _SetupCandidate(
-            identity: identity,
-            client: client,
-            open: open,
-            transport: transport,
-            address: address,
-            port: port,
-            guid: guid,
-            checkCandidate: checkCandidate,
-            releasePlatformResources: releasePlatformResources,
-            requireKnownSerial: !_setupCreated.contains(id),
+        return await _mergeAfter(
+          _connect(
+            id,
+            cancellation,
+            configure: true,
+            attemptId: attemptId,
+            setup: _SetupCandidate(
+              identity: identity,
+              client: client,
+              open: open,
+              transport: transport,
+              address: address,
+              port: port,
+              guid: guid,
+              checkCandidate: checkCandidate,
+              releasePlatformResources: releasePlatformResources,
+              requireKnownSerial: !_setupCreated.contains(id),
+            ),
           ),
         );
       } catch (error, stack) {
@@ -364,20 +395,22 @@ final class DeviceService
       _fail('invalid_port', l10n.sysLinkInvalidPort);
     }
     return _track(
-      _connect(
-        deviceId,
-        cancellation,
-        configure: true,
-        attemptId: attemptId,
-        setup: _SetupCandidate(
-          identity: identity,
-          client: client,
-          open: open,
-          transport: DeviceTransport.tcp,
-          address: address,
-          port: port,
-          expectedSerial: expectedSerial,
-          requireKnownSerial: true,
+      _mergeAfter(
+        _connect(
+          deviceId,
+          cancellation,
+          configure: true,
+          attemptId: attemptId,
+          setup: _SetupCandidate(
+            identity: identity,
+            client: client,
+            open: open,
+            transport: DeviceTransport.tcp,
+            address: address,
+            port: port,
+            expectedSerial: expectedSerial,
+            requireKnownSerial: true,
+          ),
         ),
       ),
     );
@@ -464,13 +497,17 @@ final class DeviceService
                           record.status == 'authorizing'))
         ? DeviceConnectionStatus.offline
         : DeviceConnectionStatus.values.byName(record.status);
-    return DeviceSnapshot.fromRecord(
+    final live = connection == null ? null : _liveTransports[connection];
+    final snapshot = DeviceSnapshot.fromRecord(
       record,
       status: status,
       connectionId: connection != null && facts != null && !facts.closed
           ? facts.connectionId
           : null,
     );
+    return live == null || live == snapshot.transport
+        ? snapshot
+        : snapshot.copyWith(transport: live);
   }
 
   @override
@@ -482,12 +519,14 @@ final class DeviceService
   }) {
     _checkOpen(cancellation);
     return _track(
-      _connect(
-        deviceId,
-        cancellation,
-        configure: false,
-        attemptId: attemptId,
-        candidateSource: candidateSource,
+      _mergeAfter(
+        _connect(
+          deviceId,
+          cancellation,
+          configure: false,
+          attemptId: attemptId,
+          candidateSource: candidateSource,
+        ),
       ),
     );
   }
@@ -502,13 +541,15 @@ final class DeviceService
   }) {
     _checkOpen(cancellation);
     return _track(
-      _connect(
-        deviceId,
-        cancellation,
-        configure: true,
-        endpoint: endpoint,
-        attemptId: attemptId,
-        candidateSource: candidateSource,
+      _mergeAfter(
+        _connect(
+          deviceId,
+          cancellation,
+          configure: true,
+          endpoint: endpoint,
+          attemptId: attemptId,
+          candidateSource: candidateSource,
+        ),
       ),
     );
   }
@@ -521,14 +562,56 @@ final class DeviceService
   }) async {
     _checkOpen(cancellation);
     await _track(
-      _connect(
-        deviceId,
-        cancellation,
-        configure: false,
-        attemptId: attemptId,
-        automaticOwnerId: ownerId,
+      _mergeAfter(
+        _connect(
+          deviceId,
+          cancellation,
+          configure: false,
+          attemptId: attemptId,
+          automaticOwnerId: ownerId,
+        ),
       ),
     );
+  }
+
+  /// 连接核验出序列号后，把同一台手机的其他离线记录并入本条记录。
+  /// 合并失败不影响已建立的连接；重复记录保留，下次连接或启动时再合并。
+  Future<DeviceConnectionReceipt> _mergeAfter(
+    Future<DeviceConnectionReceipt> connecting,
+  ) async {
+    final receipt = await connecting;
+    final id = receipt.device.id;
+    final into = records.current.find(id);
+    if (into == null || _closed) return receipt;
+    final fingerprints = records.current.deviceIdentityFingerprints;
+    final duplicates = records.current.devices.where(
+      (other) =>
+          sameVerifiedDevice(into, other) &&
+          current(other.id) == null &&
+          !_connecting.containsKey(other.id) &&
+          fingerprints[other.id] == fingerprints[id],
+    );
+    var merged = false;
+    for (final other in duplicates.toList()) {
+      try {
+        await records.mergeInto(from: other.id, into: id);
+      } catch (_) {
+        continue;
+      }
+      merged = true;
+      _next(other.id);
+      _setupCreated.remove(other.id);
+      try {
+        await identities.forgetDevice(other.id);
+        await onMerged?.call(other.id, id);
+      } catch (_) {
+        // 旧 ID 的偏好或身份文件留作孤立数据，不影响合并后的设备。
+      }
+    }
+    if (!merged || _closed) return receipt;
+    _changed();
+    final connection = current(id);
+    return connection == null ? receipt : _connected(id, connection);
   }
 
   @override
@@ -707,7 +790,7 @@ final class DeviceService
   @override
   Future<DeviceSnapshot> addDevice(
     DeviceEndpoint endpoint, {
-    String name = 'Android 设备',
+    String name = unnamedDeviceName,
     SetupIdentity? identity,
     AdbCancellation? cancellation,
   }) {
@@ -893,6 +976,10 @@ final class DeviceService
     AdbConnectionFacts? verifiedFacts;
     String? observedSerial;
     var preparationFailed = false;
+    var verifying = false;
+    // 进入连接队列后、首次拨号前失败，说明卡在排空上一条已退休连接（例如断网时旧活动收不了尾）。
+    // 这条清理责任仍由连接池保留并在下次尝试时重试；它不是本次候选的结果，不能清掉连接意图。
+    var queued = false, dialed = false;
     void Function()? releaseDialing;
     DeviceRecord? previousEndpoint;
     final candidates = _ConnectionCandidates(
@@ -903,6 +990,11 @@ final class DeviceService
       discoveryOnly: candidateSource == .discovery,
     );
     final updatesEndpoint = configure || discover;
+    // 一台手机一条记录：已有网络地址的记录改用 USB 连接时不覆盖地址，拔线后仍能按网络地址重连。
+    final writesEndpoint =
+        updatesEndpoint &&
+        !(setup?.transport == DeviceTransport.usb &&
+            saved.transport != DeviceTransport.usb);
     void checkCandidate() {
       setup?.checkCandidate?.call();
       candidates.checkCurrent();
@@ -930,6 +1022,7 @@ final class DeviceService
       }
       _check(id, generation, cancellation);
       Future<DeviceConnection> open(AdbCancellation stop) async {
+        dialed = true;
         activeStop = stop;
         _check(id, generation, cancellation);
         await identities.validateSelection(selection, deviceId: id);
@@ -996,6 +1089,7 @@ final class DeviceService
         DeviceConnection connection,
         AdbCancellation stop,
       ) async {
+        verifying = true;
         final observed = await probe.readIdentity(
           connection,
           cancellation: stop,
@@ -1041,11 +1135,11 @@ final class DeviceService
           stop.check();
           _check(id, generation, cancellation);
           checkCandidate();
-          if (updatesEndpoint) {
+          if (writesEndpoint) {
             // 只保存本次实际提交所依据的端点，不回放旧名称、身份或其他字段。
             previousEndpoint = record;
           }
-          return (updatesEndpoint
+          return (writesEndpoint
                   ? record.copyWith(
                       address: candidates.target.address,
                       port: candidates.target.port,
@@ -1062,7 +1156,7 @@ final class DeviceService
                 androidVersion:
                     observed.androidVersion ?? record.androidVersion,
                 apiLevel: observed.apiLevel ?? record.apiLevel,
-                name: record.name == 'Android 设备'
+                name: record.name == unnamedDeviceName
                     ? observed.model ?? record.name
                     : record.name,
                 reason: null,
@@ -1149,6 +1243,7 @@ final class DeviceService
         }
       }
 
+      queued = true;
       while (true) {
         try {
           candidate = updatesEndpoint
@@ -1180,12 +1275,14 @@ final class DeviceService
           releaseDialing = null;
           candidates.advance();
           verifiedFacts = null;
+          verifying = false;
         }
       }
       _check(id, generation, cancellation);
       checkCandidate();
       _facts.remove(_published[id]);
       _facts[candidate] = verifiedFacts!;
+      _liveTransports[candidate] = candidates.target.transport;
       _published[id] = candidate;
       _setupCreated.remove(id);
       if (_awaitingApproval[id] == generation) _awaitingApproval.remove(id);
@@ -1210,14 +1307,23 @@ final class DeviceService
       if (_generations[id] == generation && !_closed) {
         if (!configure || _connections.current(id) == null) {
           final code = _connectionErrorCode(error);
-          final keepIntent =
-              cleanupFailure == null &&
-              (code == 'cancelled' ||
-                  !preparationFailed &&
-                      (_transientConnectionErrors.contains(code) ||
-                          code == 'discovery_pending' ||
-                          code == 'discovery_changed' ||
-                          code == 'discovery_unavailable'));
+          // 自动重连只因授权失效、身份不符（含连到本机）暂停；其余失败（包括未分类的
+          // 原生错误和收尾未确认）都按退避继续。连接池保留未确认收尾的精确责任，
+          // 下次尝试先排空它再拨号，不会换址重放或叠加新的残留。
+          final keepIntent = automatic
+              ? !_identityFailures.contains(code)
+              : cleanupFailure == null &&
+                    (code == 'cancelled' ||
+                        queued && !dialed ||
+                        // 已核验是同一台手机，只是恢复上次残留（伴生、显示设置）暂时没成功：
+                        // 保留意图按退避重试；身份变化仍要用户处理。
+                        preparationFailed &&
+                            !_identityFailures.contains(code) ||
+                        !preparationFailed &&
+                            (_transientConnectionErrors.contains(code) ||
+                                code == 'discovery_pending' ||
+                                code == 'discovery_changed' ||
+                                code == 'discovery_unavailable'));
           _facts.remove(_published.remove(id));
           await records.update(
             id,
@@ -1225,12 +1331,30 @@ final class DeviceService
                 ? record
                 : record.copyWith(
                     status: code == 'auth_failed' ? 'unauthorized' : 'offline',
-                    reason: error.toString(),
+                    // 记录只存代码；异常文字含系统细节且随语言固定，不写进记录。
+                    reason: code ?? 'connection_problem',
                     // 成功交付才启用意图；暂时断线或调度暂停保留原意图，
-                    // 身份冲突及未知清理停止自动尝试，等待用户明确处理。
+                    // 身份冲突停止自动尝试；手动连接遇到未知清理也停止，等待用户明确处理。
                     autoReconnect: keepIntent && saved.autoReconnect,
                   ),
           );
+          if (automatic && code != 'cancelled') {
+            onAutomaticAttemptFailed?.call(
+              AutomaticAttemptFailure(
+                deviceId: id,
+                error: error,
+                stage: preparationFailed
+                    ? 'admit'
+                    : verifying
+                    ? 'verify'
+                    : dialed
+                    ? 'open'
+                    : 'prepare',
+                retrying: keepIntent && saved.autoReconnect,
+                cleanupUnconfirmed: cleanupFailure != null,
+              ),
+            );
+          }
         }
         _changed();
       }
@@ -1322,7 +1446,8 @@ final class DeviceService
     late Future<void> Function() retry;
     retry = () => pending ??= (() async {
       // release 只按精确对象撤准入；后继即使已经进入队列也不会被本次健康判断撤销。
-      final drain = _connections.release(id, expected);
+      // 健康监测判定这条链路已无响应：先切断本机传输，清理不再等待收不到的回复。
+      final drain = _connections.release(id, expected, abortTransport: true);
       final projection = () async {
         if (projected) return;
         if (_closed || _generations[id] != generation) {

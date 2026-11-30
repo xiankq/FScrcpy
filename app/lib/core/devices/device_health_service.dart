@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
 
 /// 应用按闲置时间解释协议事实；探针只拥有自己的流，不拥有设备连接。
 /// 退休复用设备所有者；本模块不建立连接，也不保存第二份在线状态。
@@ -62,8 +63,12 @@ final class DeviceHealthService {
     ]);
   }
 
-  Future<void> _check(_HealthEntry entry) {
+  Future<void> _check(_HealthEntry entry, {bool force = false}) {
     if (entry.checking case final pending?) return pending;
+    // 退休清理失败后按退避重试，不在每个检查周期重复同一失败；关闭时不等退避。
+    if (entry.reason != null && !force && _elapsed() < entry.retireAfter) {
+      return Future.value();
+    }
     final completion = Completer<void>();
     entry.checking = completion.future;
     unawaited(
@@ -220,7 +225,17 @@ final class DeviceHealthService {
   }
 
   Future<void> _retire(_HealthEntry entry) async {
-    await retire(entry.deviceId, entry.connection, reason: entry.reason!);
+    try {
+      await retire(entry.deviceId, entry.connection, reason: entry.reason!);
+    } catch (_) {
+      entry.retireFailures++;
+      final delay =
+          policy.monitorInterval * (1 << min(entry.retireFailures, 16));
+      entry.retireAfter =
+          _elapsed() +
+          (delay > policy.reconnectMaxDelay ? policy.reconnectMaxDelay : delay);
+      rethrow;
+    }
     _remove(entry);
   }
 
@@ -274,7 +289,7 @@ final class DeviceHealthService {
             () async {
               await stopConnection(entry.deviceId, entry.connection);
               // 失败退休的离线投影与精确清理仍由原模块负责，不能在关闭时丢失。
-              if (entry.reason != null) await _check(entry);
+              if (entry.reason != null) await _check(entry, force: true);
             }(),
         ]).catchError((Object error, StackTrace stack) {
           _closing = null;
@@ -303,4 +318,8 @@ final class _HealthEntry {
   Future<void>? checking;
   Future<void>? stopping;
   String? reason;
+
+  /// 退休清理连续失败的次数及下次重试的时刻（按 [DeviceHealthService] 的计时）。
+  int retireFailures = 0;
+  Duration retireAfter = Duration.zero;
 }

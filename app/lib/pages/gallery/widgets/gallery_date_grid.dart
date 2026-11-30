@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart' show SliverGridRegularTileLayout;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/pages/gallery/widgets/gallery_media_tile.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/pages/gallery/widgets/gallery_media_tile.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 日期组头（Ardot F6 2:1429）：`headline` + `text-secondary`，左右 16，上 16、下 8；
 /// 缩略图通栏排列。
@@ -96,7 +96,7 @@ class GalleryDateGrid extends HookWidget {
                                 '${day.month}',
                                 '${day.day}',
                               ),
-                        style: AppTypography.of(context).headline.copyWith(
+                        style: AppTypography.of(context).sectionTitle.copyWith(
                           color: AppColors.of(context).textSecondary,
                         ),
                       ),

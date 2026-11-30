@@ -50,10 +50,6 @@ on:
         description: Use the public Android signing key without enabling stable updates
         type: boolean
         default: false
-      macos:
-        description: Publish Developer ID signed and notarized macOS disk images
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -167,14 +163,14 @@ jobs:
           compression-level: 0
 
   apple:
-    if: ${{ (!inputs.windows_timing || inputs.windows_timing == 'off') && (!inputs.release || inputs.macos) }}
+    if: ${{ !inputs.windows_timing || inputs.windows_timing == 'off' }}
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(inputs.release && '[{"platform":"macos","arch":"x64"},{"platform":"macos","arch":"arm64"}]' || '[{"platform":"macos","arch":"x64"},{"platform":"macos","arch":"arm64"},{"platform":"ios","arch":"arm64"},{"platform":"ios","arch":"arm64","simulator":true}]') }}
     runs-on: macos-26
     timeout-minutes: 90
-    environment: ${{ inputs.release && 'release' || 'package-preview' }}
+    environment: package-preview
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -193,21 +189,11 @@ jobs:
           PACKAGE_PLATFORM: ${{ matrix.platform }}
           PACKAGE_ARCH: ${{ matrix.arch }}
           PACKAGE_SIMULATOR: ${{ matrix.simulator && 'true' || 'false' }}
-          PUBLIC_MACOS: ${{ inputs.release }}
           UPDATE_FEED: ${{ inputs.release && format('https://github.com/{0}/releases/latest/download/release-feed.json', github.repository) || '' }}
-          MACOS_CERTIFICATE_BASE64: ${{ inputs.release && secrets.MACOS_CERTIFICATE_BASE64 || '' }}
-          MACOS_CERTIFICATE_PASSWORD: ${{ inputs.release && secrets.MACOS_CERTIFICATE_PASSWORD || '' }}
-          MACOS_NOTARY_KEY_BASE64: ${{ inputs.release && secrets.MACOS_NOTARY_KEY_BASE64 || '' }}
-          MACOS_NOTARY_KEY_ID: ${{ vars.MACOS_NOTARY_KEY_ID }}
-          MACOS_NOTARY_ISSUER: ${{ vars.MACOS_NOTARY_ISSUER }}
-          MACOS_SIGNING_IDENTITY: ${{ inputs.release && vars.MACOS_SIGNING_IDENTITY || '' }}
         run: |
           flags=()
           if [[ "$PACKAGE_PLATFORM" == macos ]]; then flags=(--installers); fi
           if [[ "$PACKAGE_SIMULATOR" == true ]]; then flags=(--simulator); fi
-          if [[ "$PUBLIC_MACOS" == true ]]; then
-            source scripts/macos_ci_signing.sh
-          fi
           dart scripts/build_host.dart "$PACKAGE_PLATFORM" --arch "$PACKAGE_ARCH" "${flags[@]}" --update-feed "$UPDATE_FEED"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

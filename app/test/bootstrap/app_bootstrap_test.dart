@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/bootstrap/app_bootstrap.dart';
-import 'package:scrcpy_connect/core/content/content_cache.dart';
+import 'package:fscrcpy/bootstrap/app_bootstrap.dart';
+import 'package:fscrcpy/core/content/content_cache.dart';
 
 void main() {
   test('配置缓存后才交付依赖，成功时不关闭所有者', () async {

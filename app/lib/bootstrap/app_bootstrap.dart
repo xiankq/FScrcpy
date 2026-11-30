@@ -2,16 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:hooks_riverpod/misc.dart';
-import 'package:scrcpy_connect/core/platform/app_data_directory.dart';
-import 'package:scrcpy_connect/bootstrap/app_composition.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_local_directories.dart';
-import 'package:scrcpy_connect/core/files/file_share_service.dart';
-import 'package:scrcpy_connect/core/platform/native_host.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:fscrcpy/bootstrap/app_composition.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_local_directories.dart';
+import 'package:fscrcpy/core/files/file_share_service.dart';
+import 'package:fscrcpy/core/platform/native_host.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 完成启动与目录配置后交付功能绑定，配置失败仍由 bootstrap 关闭资源。
 Future<AppBootstrap> bootstrapApp({
@@ -45,7 +45,7 @@ void _recordCleanupFailure(DiagnosticLog? log, String stage, Object error) {
 }
 
 Future<AppBootstrap> _createSession(DiagnosticLog? diagnostics) async {
-  final directory = await appDataDirectory();
+  final directory = await getApplicationSupportDirectory();
   await directory.create(recursive: true);
   final session = await AppBootstrap.initialize(
     dataDirectory: await directory.resolveSymbolicLinks(),

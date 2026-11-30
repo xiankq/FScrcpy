@@ -1,23 +1,23 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/pages/apps/phone_app_launcher.dart';
-import 'package:scrcpy_connect/pages/apps/widgets/phone_app_icon.dart';
-import 'package:scrcpy_connect/router/navigation.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/async_content.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/pages/apps/phone_app_launcher.dart';
+import 'package:fscrcpy/pages/apps/widgets/phone_app_icon.dart';
+import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/async_content.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
 
 /// 应用宫格项（Ardot 应用宫格项 37:2150）：宽 78，上下 8，图标 48 与 `caption` 标签间距 4。
 const _cellWidth = 78.0;
@@ -150,13 +150,18 @@ class DeviceAppsPage extends HookConsumerWidget {
 }
 
 /// 宫格项高度：上下内距、图标、间距和一行随系统缩放的 `caption` 标签。
+///
+/// 标签高度按实际排版量出：缩放后的行高会取整到像素，直接相乘会差零点几点。
 double _cellHeight(BuildContext context) {
-  final caption = AppTypography.of(context).caption;
-  return 2 * _cellPadding +
-      _iconSize +
-      _labelGap +
-      MediaQuery.textScalerOf(context)
-          .scale(caption.fontSize! * caption.height!);
+  final painter = TextPainter(
+    text: TextSpan(text: 'Ag', style: AppTypography.of(context).caption),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final label = painter.height;
+  painter.dispose();
+  return 2 * _cellPadding + _iconSize + _labelGap + label;
 }
 
 /// 全部应用的宫格卡片：`card` 圆角 24，按 78 点列宽等分列数，每行高随文字缩放。

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/control/physical_display_command.dart';
-import 'package:scrcpy_connect/core/control/physical_display_script.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/physical_display_command.dart';
+import 'package:fscrcpy/core/control/physical_display_script.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 跨 isolate 恢复遗留物理显示的应用所有者。
 ///

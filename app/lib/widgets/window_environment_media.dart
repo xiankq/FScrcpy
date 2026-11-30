@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
-import 'package:scrcpy_connect/core/platform/window_environment.dart';
+import 'package:fscrcpy/core/platform/window_environment.dart';
 
 /// Projects the live Flutter view into the platform-neutral window contract.
 ///

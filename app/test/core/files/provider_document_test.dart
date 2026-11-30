@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/models/provider_document.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/models/provider_document.dart';
 
 void main() {
   test('目录内容或分页标记异常时拒绝响应，不将其视为空目录', () {

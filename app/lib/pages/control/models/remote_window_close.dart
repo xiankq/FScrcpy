@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
 
 class RemoteWindowClose {
   const RemoteWindowClose({this.receipt, this.lockFailure, this.closeFailure});

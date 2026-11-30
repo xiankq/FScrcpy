@@ -76,7 +76,7 @@ class ScrcpyRustLib
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1451421157;
+  int get rustContentHash => -136472816;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -88,6 +88,10 @@ class ScrcpyRustLib
 }
 
 abstract class ScrcpyRustLibApi extends BaseApi {
+  Future<void> interopAdbApiApiAdbAbortConnection({
+    required String connectionId,
+  });
+
   Future<AdbAdmissionScopeInfo> interopAdbApiApiAdbAdmissionScopeAttach({
     required String scopeKey,
     String? expectedScopeId,
@@ -415,6 +419,11 @@ abstract class ScrcpyRustLibApi extends BaseApi {
     required String observerId,
   });
 
+  Future<int> interopScrcpyApiApiScrcpyCleanConnectionResidue({
+    required String retiredConnectionId,
+    required String connectionId,
+  });
+
   Future<ScrcpyControlReceipt> interopScrcpyApiApiScrcpyClipboard({
     required String captureRef,
     required String text,
@@ -545,6 +554,39 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
   });
 
   @override
+  Future<void> interopAdbApiApiAdbAbortConnection({
+    required String connectionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(connectionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kInteropAdbApiApiAdbAbortConnectionConstMeta,
+        argValues: [connectionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kInteropAdbApiApiAdbAbortConnectionConstMeta =>
+      const TaskConstMeta(
+        debugName: "adb_abort_connection",
+        argNames: ["connectionId"],
+      );
+
+  @override
   Future<AdbAdmissionScopeInfo> interopAdbApiApiAdbAdmissionScopeAttach({
     required String scopeKey,
     String? expectedScopeId,
@@ -560,7 +602,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 1,
+            funcId: 2,
             port: port_,
           );
         },
@@ -595,7 +637,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 3,
             port: port_,
           );
         },
@@ -628,7 +670,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 4,
             port: port_,
           );
         },
@@ -660,7 +702,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 5,
             port: port_,
           );
         },
@@ -690,7 +732,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 6,
             port: port_,
           );
         },
@@ -720,7 +762,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -747,7 +789,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -786,7 +828,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 9,
             port: port_,
           );
         },
@@ -831,7 +873,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 10,
             port: port_,
           );
         },
@@ -892,7 +934,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -941,7 +983,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
@@ -971,7 +1013,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 13,
             port: port_,
           );
         },
@@ -999,7 +1041,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 14,
             port: port_,
           );
         },
@@ -1030,7 +1072,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 15,
             port: port_,
           );
         },
@@ -1070,7 +1112,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 16,
             port: port_,
           );
         },
@@ -1103,7 +1145,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 17,
             port: port_,
           );
         },
@@ -1137,7 +1179,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 18,
             port: port_,
           );
         },
@@ -1172,7 +1214,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 19,
             port: port_,
           );
         },
@@ -1203,7 +1245,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 20,
             port: port_,
           );
         },
@@ -1236,7 +1278,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1269,7 +1311,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1304,7 +1346,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1334,7 +1376,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1364,7 +1406,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1397,7 +1439,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1430,7 +1472,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1463,7 +1505,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1505,7 +1547,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1536,7 +1578,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1571,7 +1613,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1606,7 +1648,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1639,7 +1681,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1674,7 +1716,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1707,7 +1749,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1741,7 +1783,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1778,7 +1820,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1815,7 +1857,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1850,7 +1892,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1887,7 +1929,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1922,7 +1964,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 41,
             port: port_,
           );
         },
@@ -1955,7 +1997,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1986,7 +2028,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 43,
             port: port_,
           );
         },
@@ -2018,7 +2060,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 44,
             port: port_,
           );
         },
@@ -2055,7 +2097,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2088,7 +2130,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2129,7 +2171,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 47,
             port: port_,
           );
         },
@@ -2171,7 +2213,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2208,7 +2250,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 49,
             port: port_,
           );
         },
@@ -2242,7 +2284,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 49,
+            funcId: 50,
             port: port_,
           );
         },
@@ -2275,7 +2317,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 50,
+            funcId: 51,
             port: port_,
           );
         },
@@ -2308,7 +2350,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 51,
+            funcId: 52,
             port: port_,
           );
         },
@@ -2340,7 +2382,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 52,
+            funcId: 53,
             port: port_,
           );
         },
@@ -2371,7 +2413,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 53,
+            funcId: 54,
             port: port_,
           );
         },
@@ -2401,7 +2443,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 54,
+            funcId: 55,
             port: port_,
           );
         },
@@ -2434,7 +2476,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 55,
+            funcId: 56,
             port: port_,
           );
         },
@@ -2467,7 +2509,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 56,
+            funcId: 57,
             port: port_,
           );
         },
@@ -2502,7 +2544,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 57,
+            funcId: 58,
             port: port_,
           );
         },
@@ -2535,7 +2577,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 58,
+            funcId: 59,
             port: port_,
           );
         },
@@ -2570,7 +2612,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 59,
+            funcId: 60,
             port: port_,
           );
         },
@@ -2603,7 +2645,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 60,
+            funcId: 61,
             port: port_,
           );
         },
@@ -2635,7 +2677,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 61,
+            funcId: 62,
             port: port_,
           );
         },
@@ -2668,7 +2710,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 62,
+            funcId: 63,
             port: port_,
           );
         },
@@ -2698,7 +2740,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 63,
+            funcId: 64,
             port: port_,
           );
         },
@@ -2730,7 +2772,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 64,
+            funcId: 65,
             port: port_,
           );
         },
@@ -2767,7 +2809,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 65,
+            funcId: 66,
             port: port_,
           );
         },
@@ -2799,7 +2841,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 66,
+            funcId: 67,
             port: port_,
           );
         },
@@ -2836,7 +2878,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 67,
+            funcId: 68,
             port: port_,
           );
         },
@@ -2872,7 +2914,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 68,
+            funcId: 69,
             port: port_,
           );
         },
@@ -2901,7 +2943,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 69,
+            funcId: 70,
             port: port_,
           );
         },
@@ -2931,7 +2973,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 70,
+            funcId: 71,
             port: port_,
           );
         },
@@ -2966,7 +3008,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 71,
+            funcId: 72,
             port: port_,
           );
         },
@@ -2995,7 +3037,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 72,
+            funcId: 73,
             port: port_,
           );
         },
@@ -3027,7 +3069,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 73,
+            funcId: 74,
             port: port_,
           );
         },
@@ -3060,7 +3102,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 74,
+            funcId: 75,
             port: port_,
           );
         },
@@ -3082,6 +3124,41 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
       );
 
   @override
+  Future<int> interopScrcpyApiApiScrcpyCleanConnectionResidue({
+    required String retiredConnectionId,
+    required String connectionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(retiredConnectionId, serializer);
+          sse_encode_String(connectionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 76,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_32,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kInteropScrcpyApiApiScrcpyCleanConnectionResidueConstMeta,
+        argValues: [retiredConnectionId, connectionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kInteropScrcpyApiApiScrcpyCleanConnectionResidueConstMeta =>
+      const TaskConstMeta(
+        debugName: "scrcpy_clean_connection_residue",
+        argNames: ["retiredConnectionId", "connectionId"],
+      );
+
+  @override
   Future<ScrcpyControlReceipt> interopScrcpyApiApiScrcpyClipboard({
     required String captureRef,
     required String text,
@@ -3097,7 +3174,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 75,
+            funcId: 77,
             port: port_,
           );
         },
@@ -3132,7 +3209,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 76,
+            funcId: 78,
             port: port_,
           );
         },
@@ -3165,7 +3242,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 77,
+            funcId: 79,
             port: port_,
           );
         },
@@ -3198,7 +3275,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 78,
+            funcId: 80,
             port: port_,
           );
         },
@@ -3231,7 +3308,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 79,
+            funcId: 81,
             port: port_,
           );
         },
@@ -3266,7 +3343,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 80,
+            funcId: 82,
             port: port_,
           );
         },
@@ -3307,7 +3384,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 81,
+            funcId: 83,
             port: port_,
           );
         },
@@ -3340,7 +3417,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 82,
+            funcId: 84,
             port: port_,
           );
         },
@@ -3373,7 +3450,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 83,
+            funcId: 85,
             port: port_,
           );
         },
@@ -3406,7 +3483,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 84,
+            funcId: 86,
             port: port_,
           );
         },
@@ -3439,7 +3516,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 85,
+            funcId: 87,
             port: port_,
           );
         },
@@ -3476,7 +3553,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 86,
+            funcId: 88,
             port: port_,
           );
         },
@@ -3509,7 +3586,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 87,
+            funcId: 89,
             port: port_,
           );
         },
@@ -3553,7 +3630,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 88,
+            funcId: 90,
             port: port_,
           );
         },
@@ -3606,7 +3683,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 89,
+            funcId: 91,
             port: port_,
           );
         },
@@ -3643,7 +3720,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 90,
+            funcId: 92,
             port: port_,
           );
         },
@@ -3678,7 +3755,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 91,
+            funcId: 93,
             port: port_,
           );
         },
@@ -3711,7 +3788,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 92,
+            funcId: 94,
             port: port_,
           );
         },
@@ -3744,7 +3821,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 93,
+            funcId: 95,
             port: port_,
           );
         },
@@ -3777,7 +3854,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 94,
+            funcId: 96,
             port: port_,
           );
         },
@@ -3812,7 +3889,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 95,
+            funcId: 97,
             port: port_,
           );
         },
@@ -3863,7 +3940,7 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 96,
+            funcId: 98,
             port: port_,
           );
         },

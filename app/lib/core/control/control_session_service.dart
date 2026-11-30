@@ -4,30 +4,30 @@ import 'dart:math' as math;
 
 import 'package:adb/adb.dart';
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/clipboard/remote_clipboard.dart';
-import 'package:scrcpy_connect/core/clipboard/models/remote_clipboard_changed.dart';
-import 'package:scrcpy_connect/core/control/app_launch_journal.dart';
-import 'package:scrcpy_connect/core/control/app_launch_permit.dart';
-import 'package:scrcpy_connect/core/control/display_lease.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/control/models/session_policy.dart';
-import 'package:scrcpy_connect/core/control/models/video_capture.dart';
-import 'package:scrcpy_connect/core/control/models/video_renderer_receipt.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/control/session_shell.dart';
-import 'package:scrcpy_connect/core/control/video_display.dart';
-import 'package:scrcpy_connect/core/control/video_quality.dart';
-import 'package:scrcpy_connect/core/control/video_quality_policy.dart';
-import 'package:scrcpy_connect/core/control/virtual_display_policy.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/scrcpy_server_queries.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/clipboard/remote_clipboard.dart';
+import 'package:fscrcpy/core/clipboard/models/remote_clipboard_changed.dart';
+import 'package:fscrcpy/core/control/app_launch_journal.dart';
+import 'package:fscrcpy/core/control/app_launch_permit.dart';
+import 'package:fscrcpy/core/control/display_lease.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/control/models/session_policy.dart';
+import 'package:fscrcpy/core/control/models/video_capture.dart';
+import 'package:fscrcpy/core/control/models/video_renderer_receipt.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/control/session_shell.dart';
+import 'package:fscrcpy/core/control/video_display.dart';
+import 'package:fscrcpy/core/control/video_quality.dart';
+import 'package:fscrcpy/core/control/video_quality_policy.dart';
+import 'package:fscrcpy/core/control/virtual_display_policy.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/scrcpy_server_queries.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/control/models/session_policy.dart';
+export 'package:fscrcpy/core/control/models/session_policy.dart';
 
 final class _SessionWork {
   final stop = AdbCancellation();
@@ -1399,8 +1399,32 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     );
   }
 
+  /// 停止有期限：链路断开时原生收尾可能等不到回复。超时后会话改为「停止未确认」的失败状态并发布，
+  /// 调用方收到同样的失败；原停止继续收尾，完成后仍发布「已停止」，再次停止会接着等它。
   Future<void> _stop(_LogicalSession slot, {bool keepLaunchRecord = false}) {
-    if (slot.stopping case final pending?) return pending;
+    final stopping =
+        slot.stopping ?? _beginStop(slot, keepLaunchRecord: keepLaunchRecord);
+    return stopping.timeout(
+      policy.stopTimeout,
+      onTimeout: () {
+        if (identical(slot.stopping, stopping) &&
+            slot.state.status == VideoSessionStatus.stopping) {
+          slot.state = slot.state.copyWith(
+            status: VideoSessionStatus.failed,
+            failureCode: 'stop_unconfirmed',
+            reason: l10n.sysControlStopTimedOut,
+          );
+          _changed(slot, .failed);
+        }
+        _fail('stop_unconfirmed', l10n.sysControlStopTimedOut);
+      },
+    );
+  }
+
+  Future<void> _beginStop(
+    _LogicalSession slot, {
+    required bool keepLaunchRecord,
+  }) {
     slot.revoked = true;
     slot.permit?.cancel();
     slot.initial.cancel();
@@ -1465,6 +1489,16 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     }();
     return slot.stopping = result.catchError((Object error, StackTrace stack) {
       slot.stopping = null;
+      // 停止失败也要让界面看到终态，不能一直显示「停止中」；再次停止会重试原收尾。
+      if (slot.state.status == VideoSessionStatus.stopping ||
+          slot.state.failureCode == 'stop_unconfirmed') {
+        slot.state = slot.state.copyWith(
+          status: VideoSessionStatus.failed,
+          failureCode: 'cleanup_unconfirmed',
+          reason: l10n.sysControlCaptureClosingUnconfirmed,
+        );
+        _changed(slot, .failed);
+      }
       Error.throwWithStackTrace(error, stack);
     });
   }

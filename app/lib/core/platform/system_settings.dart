@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 主控上要用户自己确认的系统设置页。
 enum SystemSettingsPage {

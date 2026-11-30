@@ -50,17 +50,19 @@ class AppDelegate: FlutterAppDelegate {
   private func installStatusItem() {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item.button?.image = Self.statusImage()
-    // 菜单栏文字跟随系统语言：中文系统用中文，其他用英文。
-    let chinese = Locale.preferredLanguages.first?.hasPrefix("zh") ?? false
-    let name = chinese ? "安卓互联" : "Fscrcpy"
-    item.button?.toolTip = name
+    // 菜单栏文字跟随系统语言，取自各语言的 Localizable.strings；没有对应语言时用英文。
+    item.button?.toolTip = NSLocalizedString(
+      "status_item.tooltip", value: "Fscrcpy", comment: "Menu bar icon tooltip: app name")
     let menu = NSMenu()
     let show = NSMenuItem(
-      title: chinese ? "显示\(name)" : "Show \(name)", action: #selector(showMainWindow),
-      keyEquivalent: "")
+      title: NSLocalizedString(
+        "status_item.show", value: "Show Fscrcpy", comment: "Menu bar item: bring back the main window"),
+      action: #selector(showMainWindow), keyEquivalent: "")
     show.target = self
     let quit = NSMenuItem(
-      title: chinese ? "退出\(name)" : "Quit \(name)", action: #selector(quit), keyEquivalent: "q")
+      title: NSLocalizedString(
+        "status_item.quit", value: "Quit Fscrcpy", comment: "Menu bar item: quit the app"),
+      action: #selector(quit), keyEquivalent: "q")
     quit.target = self
     menu.items = [show, .separator(), quit]
     item.menu = menu

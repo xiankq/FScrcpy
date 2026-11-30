@@ -2,28 +2,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/control/remote_display_settings.dart';
-import 'package:scrcpy_connect/core/control/control_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/control/video_quality_policy.dart';
-import 'package:scrcpy_connect/core/control/video_quality_provider.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/pages/control/settings/widgets/quality_option_row.dart';
-import 'package:scrcpy_connect/pages/control/settings/widgets/screen_ratio_picker.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/action_row.dart';
-import 'package:scrcpy_connect/widgets/choice_picker.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/control/remote_display_settings.dart';
+import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
+import 'package:fscrcpy/core/control/video_quality_policy.dart';
+import 'package:fscrcpy/core/control/video_quality_provider.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/pages/control/settings/widgets/quality_option_row.dart';
+import 'package:fscrcpy/pages/control/settings/widgets/screen_ratio_picker.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/action_row.dart';
+import 'package:fscrcpy/widgets/choice_picker.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 Map<int, String> _clarity(AppLocalizations l10n) => {
   320: l10n.controlClarity320,
@@ -108,22 +108,24 @@ class ControlSettingsPage extends HookConsumerWidget {
       }
     }
 
+    // 标题和选项文字在弹层里按当时的界面语言生成，打开期间切换语言会跟着换。
     Future<void> choose(
-      String title,
-      Map<int, String> labels,
+      Localized title,
+      Map<int, String> Function(AppLocalizations) labels,
       int selected,
       String Function(int) fallback,
       VideoQualityPatch Function(int) patch,
     ) async {
       // 0 表示「原画」，固定排在最后；已保存的非标准值也列出并标为选中。
-      final options = ({...labels.keys, selected}..remove(0)).toList()
-        ..sort()
-        ..add(0);
+      final options =
+          ({...labels(context.l10n).keys, selected}..remove(0)).toList()
+            ..sort()
+            ..add(0);
       final next = await showChoicePicker<int>(
         context: context,
         title: title,
         options: options,
-        label: (option) => labels[option] ?? fallback(option),
+        label: (option) => labels(context.l10n)[option] ?? fallback(option),
         isSelected: (option) => option == selected,
       );
       if (next != null && next != selected && context.mounted) {
@@ -185,8 +187,8 @@ class ControlSettingsPage extends HookConsumerWidget {
                 onTap: applying.value
                     ? null
                     : () => choose(
-                        context.l10n.controlClarity,
-                        _clarity(context.l10n),
+                        (l10n) => l10n.controlClarity,
+                        _clarity,
                         current.maxSize,
                         (size) => '${size}P',
                         (size) => VideoQualityPatch(maxSize: size),
@@ -201,8 +203,8 @@ class ControlSettingsPage extends HookConsumerWidget {
                 onTap: applying.value
                     ? null
                     : () => choose(
-                        context.l10n.controlFrameRateLimit,
-                        _frameRates(context.l10n),
+                        (l10n) => l10n.controlFrameRateLimit,
+                        _frameRates,
                         current.maxFps,
                         (fps) => '$fps FPS',
                         (fps) => VideoQualityPatch(maxFps: fps),

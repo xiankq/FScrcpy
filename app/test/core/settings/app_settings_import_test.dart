@@ -2,17 +2,51 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/device_metadata_transfer.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/devices/models/device_records_import.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/core/settings/metadata_management.dart';
-import 'package:scrcpy_connect/core/settings/settings_management.dart';
-import 'package:scrcpy_connect/core/settings/settings_storage.dart';
+import 'package:fscrcpy/core/devices/device_metadata_transfer.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/devices/models/device_records_import.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/core/settings/metadata_management.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/settings_management.dart';
+import 'package:fscrcpy/core/settings/settings_storage.dart';
+
+const _old = '00000000-0000-4000-8000-000000000001';
+const _kept = '00000000-0000-4000-8000-000000000002';
 
 void main() {
+  test('同一手机的记录合并时把旧记录的偏好并入保留的记录，保留记录已设置的项优先', () async {
+    final fixture = await _Fixture.open();
+    await fixture.settings.update(
+      PreferenceChanges(
+        deviceSettings: {
+          _old: const DevicePreferences(
+            clipboardSync: true,
+            favoriteApps: [
+              (packageName: 'app.notes', name: '笔记', userId: null),
+            ],
+          ),
+          _kept: const DevicePreferences(clipboardSync: false),
+        },
+        deviceQuality: {_old: const VideoQualityPreferences(maxFps: 30)},
+      ),
+    );
+
+    await fixture.settings.mergeDevicePreferences(from: _old, into: _kept);
+
+    final settings = fixture.settings.settings;
+    expect(settings.deviceSettings.keys, [_kept]);
+    expect(settings.deviceSettings[_kept]!.clipboardSync, isFalse);
+    expect(
+      settings.deviceSettings[_kept]!.favoriteApps!.single.packageName,
+      'app.notes',
+    );
+    expect(settings.deviceQuality.keys, [_kept]);
+    expect(settings.deviceQuality[_kept]!.maxFps, 30);
+  });
+
   test('画质更新和单设备保存均在写入前拒绝无效预设，允许仅修改明确参数', () async {
     final fixture = await _Fixture.open();
     final revision = fixture.settings.revision;

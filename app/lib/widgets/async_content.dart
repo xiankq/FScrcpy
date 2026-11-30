@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/content_arrival.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
-import 'package:scrcpy_connect/widgets/page_loader.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/content_arrival.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
+import 'package:fscrcpy/widgets/page_loader.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 读取过程保留已有内容；首次加载、失败及重试由视图呈现。
 class AsyncContent<T extends Object> extends StatelessWidget {

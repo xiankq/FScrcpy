@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/file_directory_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_directory_snapshot.dart';
 
 part 'file_directory_state.freezed.dart';
 

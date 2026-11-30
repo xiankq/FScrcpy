@@ -1,10 +1,10 @@
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 typedef RemoteBinding = (String, int);
 
@@ -25,7 +25,8 @@ enum _Visibility { visible, hidden, resuming }
 /// 统一维护单路由的绑定、回执栅栏与输入许可；异步资源由窗口编排，控件生命周期由页面协调。
 class RemotePresentation {
   VideoSessionView? _session;
-  String? _error;
+  // 说明在读取时按当前界面语言生成，切换语言后画面上的说明跟着换。
+  Localized? _error;
   String? _errorCode;
   bool _connecting = true;
   bool _hasPresentedFrame = false;
@@ -52,7 +53,10 @@ class RemotePresentation {
   _Visibility _visibility = _Visibility.visible;
   final _detachedCleanupBindings = <RemoteBinding>{};
 
-  String? get error => _error;
+  String? get error => _error?.call(l10n);
+
+  /// 未生成文字的说明，供后续说明沿用。
+  Localized? get errorText => _error;
   String? get errorCode => _errorCode;
   bool get connecting => _connecting;
   bool get awaitingFirstFrame => !_hasPresentedFrame;
@@ -68,6 +72,9 @@ class RemotePresentation {
   bool get appLaunchUnknown => _launch == _Launch.unknown;
   bool get appLaunchClosed => _launch == _Launch.closed;
   bool get stateUnverified => _verification != _Verification.verified;
+
+  /// 核验仍在进行。核验确认原会话已结束不算待核验：窗口可以重新打开画面。
+  bool get verificationPending => _verification == _Verification.pending;
   bool get sessionEnded => _verification == _Verification.ended;
   bool get reconcileOnly => _reconcileOnly;
   bool get qualityRebuilding => _qualityRebuilding;
@@ -98,15 +105,15 @@ class RemotePresentation {
 
   void deferStart() => _connecting = false;
 
-  void failOperation(String reason, {String? code}) {
+  void failOperation(Localized reason, {String? code}) {
     _connecting = false;
     _error = reason;
     if (code != null) _errorCode = code;
   }
 
-  void reportError(String reason) => _error = reason;
+  void reportError(Localized reason) => _error = reason;
 
-  void failInput(String reason, String? code) {
+  void failInput(Localized reason, String? code) {
     _error = reason;
     _errorCode = code;
     _paused = true;
@@ -166,7 +173,7 @@ class RemotePresentation {
       !_lifecyclePaused &&
       phoneScreen &&
       !appLaunchUnknown &&
-      !stateUnverified &&
+      !verificationPending &&
       !reconciliationPending &&
       routeCurrent;
 
@@ -212,7 +219,7 @@ class RemotePresentation {
     _launch = _Launch.normal;
     _verification = _Verification.pending;
     _connecting = false;
-    _error = l10n.controlScreenPresenceUnconfirmed;
+    _error = (l10n) => l10n.controlScreenPresenceUnconfirmed;
   }
 
   void bindStart(
@@ -223,7 +230,9 @@ class RemotePresentation {
   }) {
     _session = result;
     _launch = _Launch.normal;
-    if (recoveringConnection) _reconcileOnly = false;
+    // 新打开或接续的会话由本次启动回执确认；核验期间的启动票据已作废，到不了这里。
+    _verification = _Verification.verified;
+    if (recoveringConnection || retained == false) _reconcileOnly = false;
     _controlAvailable = result.hasDecodedFrame;
     _visibility = _Visibility.visible;
     _lifecyclePaused = false;
@@ -244,7 +253,7 @@ class RemotePresentation {
     }
     if (result.textureId == null) {
       if (submittedAppStart) _launch = _Launch.unknown;
-      _error = failureCodeMessage(
+      _error = (l10n) => failureCodeMessage(
         result.session.failureCode,
         fallback: l10n.controlPhoneScreenOpenFailed,
       );
@@ -252,7 +261,7 @@ class RemotePresentation {
   }
 
   void failStart(
-    String reason,
+    Localized reason,
     String? code, {
     required bool submittedAppStart,
     VideoSessionView? uncertainSession,
@@ -285,7 +294,7 @@ class RemotePresentation {
     _connecting = false;
     _controlAvailable = false;
     _errorCode = 'app_launch_unknown';
-    _error = l10n.controlAppOpenUnconfirmed;
+    _error = (l10n) => l10n.controlAppOpenUnconfirmed;
   }
 
   RemoteBinding permitDetachedCleanup() {
@@ -313,10 +322,13 @@ class RemotePresentation {
     _connecting = false;
     if (resetInitialAction) _initialActionApplied = false;
     _errorCode = null;
-    _error = l10n.controlLaunchRecordClosed;
+    _error = (l10n) => l10n.controlLaunchRecordClosed;
   }
 
-  int beginReconciliation({VideoSessionView? initialSession, String? reason}) {
+  int beginReconciliation({
+    VideoSessionView? initialSession,
+    Localized? reason,
+  }) {
     if (initialSession != null) _session = initialSession;
     _stateEpoch++;
     _visibilityEpoch++;
@@ -328,7 +340,7 @@ class RemotePresentation {
     _connecting = false;
     _paused = true;
     if (_visibility == _Visibility.resuming) _visibility = _Visibility.visible;
-    _error = reason ?? l10n.controlRecheckingActivity;
+    _error = reason ?? (l10n) => l10n.controlRecheckingActivity;
     _errorCode = null;
     return _stateEpoch;
   }
@@ -378,7 +390,7 @@ class RemotePresentation {
     if (recovered == null || !recovered.live) {
       if (_session case final previous?) _session = _withoutOutput(previous);
       _verification = _Verification.ended;
-      _error = l10n.controlRestoreFailed;
+      _error = (l10n) => l10n.controlRestoreFailed;
     } else {
       final existing = recovered.toView();
       if (existing.session.status == .failed &&
@@ -433,7 +445,7 @@ class RemotePresentation {
     _controlAvailable = false;
     _paused = true;
     _connecting = false;
-    _error = failureCodeMessage(
+    _error = (l10n) => failureCodeMessage(
       data.session.failureCode,
       fallback: l10n.controlDisplaySettingsFailed,
     );
@@ -661,7 +673,7 @@ class RemotePresentation {
     return release || geometryChanged;
   }
 
-  void disconnect(String reason) {
+  void disconnect(Localized reason) {
     detachBinding();
     _connecting = false;
     _error = reason;
@@ -728,11 +740,6 @@ class RemotePresentation {
   void leave() {
     _exiting = true;
     invalidateStart();
-  }
-
-  void phoneMoveFailed(String reason) {
-    _exiting = false;
-    failOperation(reason);
   }
 
   /// 队列用捕获的绑定判断准入，包含未知应用打开将存活会话替换成记录后仍需排空的清理。

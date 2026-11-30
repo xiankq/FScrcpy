@@ -16,18 +16,42 @@ struct PollFd {
     events: i16,
     revents: i16,
 }
+// 只依赖 std；以下常量与 Linux/Android、Darwin 两套 ABI 一一对应。
+#[cfg(target_os = "macos")]
+type PollCount = u32;
+#[cfg(not(target_os = "macos"))]
+type PollCount = usize;
+#[cfg(target_os = "macos")]
+const SIGCHLD: i32 = 20;
+#[cfg(not(target_os = "macos"))]
+const SIGCHLD: i32 = 17;
+#[cfg(target_os = "macos")]
+const ECANCELED: i32 = 89;
+#[cfg(not(target_os = "macos"))]
+const ECANCELED: i32 = 125;
 unsafe extern "C" {
     fn fcntl(fd: i32, command: i32, ...) -> i32;
     fn close(fd: i32) -> i32;
-    fn poll(descriptors: *mut PollFd, count: usize, timeout: i32) -> i32;
+    fn poll(descriptors: *mut PollFd, count: PollCount, timeout: i32) -> i32;
     fn signal(signal: i32, handler: usize) -> usize;
+    #[cfg(not(target_os = "macos"))]
     fn prctl(option: i32, ...) -> i32;
     fn getppid() -> i32;
+}
+/// 监督器意外死亡时让目标随之终止。Darwin 没有对应机制：目标只由控制流 EOF 路径终止，
+/// 宿主进程死亡（含 SIGKILL）由内核关闭控制流，监督器仍会收到 EOF。
+#[cfg(not(target_os = "macos"))]
+unsafe fn bind_to_supervisor() -> bool {
+    unsafe { prctl(1, 9, 0, 0, 0) != -1 }
+}
+#[cfg(target_os = "macos")]
+unsafe fn bind_to_supervisor() -> bool {
+    true
 }
 fn run(control_fd: i32) -> io::Result<()> {
     // exec 后重置 SIGCHLD；不继承嵌入宿主可能设置的忽略处置。
     unsafe {
-        signal(17, 0);
+        signal(SIGCHLD, 0);
     }
     if control_fd < 3 || unsafe { fcntl(control_fd, 2, 1) } == -1 {
         return Err(io::Error::last_os_error());
@@ -52,8 +76,8 @@ fn run(control_fd: i32) -> io::Result<()> {
     unsafe {
         command.pre_exec(move || {
             // 意外监督器死亡时至少终止目标；这不能替代目标 waitstatus 回执。
-            if prctl(1, 9, 0, 0, 0) == -1 || getppid() != supervisor {
-                return Err(io::Error::from_raw_os_error(125));
+            if !bind_to_supervisor() || getppid() != supervisor {
+                return Err(io::Error::from_raw_os_error(ECANCELED));
             }
             if let Some(fd) = ack {
                 if fcntl(fd, 2, 0) == -1 {

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:foldable/foldable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
-import 'package:scrcpy_connect/widgets/adaptive_window.dart';
+import 'package:fscrcpy/widgets/adaptive_window.dart';
 
 void main() {
   testWidgets('foldable snapshots drive the shared Duo window contract', (

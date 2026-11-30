@@ -1,6 +1,6 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
+import 'package:fscrcpy/styles/motion.dart';
 
 /// Fades a newly arrived state in place, preserving the viewport and its input.
 class ContentArrival extends HookWidget {

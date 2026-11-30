@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preference_codec.dart';
-import 'package:scrcpy_connect/core/settings/preference_schema.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preference_codec.dart';
+import 'package:fscrcpy/core/settings/preference_schema.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 
 void main() {
   test('各平台默认档位与用户选择独立保存', () {

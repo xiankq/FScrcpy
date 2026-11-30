@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/soft_glow.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/soft_glow.dart';
 
 /// 通话舞台背景（Ardot「通话舞台 · 背景」44:12）：`call-stage` 实体面上三团静态彩光。
 ///

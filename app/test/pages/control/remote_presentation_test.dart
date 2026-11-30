@@ -1,14 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
-import 'package:scrcpy_connect/core/media/models/recovered_video_session.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/media/models/recovered_video_session.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
 
 void main() {
+  test('画面上的失败说明按当前界面语言显示，切换语言后跟着换', () {
+    addTearDown(() => useAppLocale(appChineseLocale));
+    useAppLocale(appChineseLocale);
+    final presentation = RemotePresentation()
+      ..deferStart()
+      ..failOperation((l10n) => l10n.controlRestoreFailed);
+    final chinese = presentation.error;
+    useAppLocale(appEnglishLocale);
+    expect(presentation.error, isNot(chinese));
+    expect(presentation.error, l10n.controlRestoreFailed);
+  });
+
   test('画质的核心就绪与输出 renderer 不同代时保持冻结，旧输出不覆盖已收到的新输出', () {
     final presentation = _started();
     final original = presentation.session!;

@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueChanged, VoidCallback;
 import 'package:flutter/widgets.dart' show Size;
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/control/remote_display_settings.dart';
-import 'package:scrcpy_connect/core/control/video_display.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/pages/control/remote_input_owner.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/pages/control/remote_window.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/control/remote_display_settings.dart';
+import 'package:fscrcpy/core/control/video_display.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/pages/control/remote_input_owner.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/pages/control/remote_window.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
 
 /// 单个远控窗口的尺寸适配，持有防抖、输入法过渡和在途调整状态。
 class RemoteDisplaySizing {

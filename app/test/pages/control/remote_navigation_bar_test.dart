@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_navigation_bar.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_navigation_bar.dart';
 
 void main() {
   testWidgets('三个按键按读屏标签触发对应的手机导航，禁用时都不可点', (tester) async {

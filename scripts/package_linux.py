@@ -11,7 +11,7 @@ from pathlib import Path
 
 from src.packaging_log import stage
 
-APP_ID = "dev.scrcpyconnect.scrcpy_connect"
+APP_ID = "com.fscrcpy.app"
 TOOL_SHA256 = {
     "x86_64": "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0",
     "aarch64": "f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158",
@@ -54,7 +54,6 @@ def main(bundle, prefix, arch, version):
 
         control = root / "DEBIAN/control"
         control.parent.mkdir()
-        # Preview 6 及更早的包名是 interconnect，与本包装同一 .desktop 和图标；声明替换后覆盖安装会卸掉旧包。
         control.write_text(f"""Package: fscrcpy
 Version: {version}
 Architecture: {deb_arch}
@@ -63,9 +62,6 @@ Section: utils
 Priority: optional
 Depends: libc6 (>= 2.39), libgtk-3-0t64 | libgtk-3-0, libepoxy0, libdrm2, libva2, libva-drm2, libstdc++6{adb_deb_deps}
 Recommends: android-sdk-platform-tools-common, libayatana-appindicator3-1
-Conflicts: interconnect
-Replaces: interconnect
-Provides: interconnect
 Description: Cross-device Android control and file workspace
 """)
         deb = work / "fscrcpy.deb"
@@ -88,8 +84,6 @@ Summary: Cross-device Android control and file workspace
 License: See repository LICENSE
 {adb_rpm_deps}# 托盘图标运行时按需加载；缺少时关闭主窗口直接退出。
 Recommends: libayatana-appindicator-gtk3
-Provides: interconnect = %{{version}}-%{{release}}
-Obsoletes: interconnect < %{{version}}-%{{release}}
 %description
 Control Android devices and transfer files.
 %install

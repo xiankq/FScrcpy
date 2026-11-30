@@ -1,9 +1,9 @@
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/device_discovery.dart';
-import 'package:scrcpy_connect/core/devices/device_reconnection_candidates.dart';
-import 'package:scrcpy_connect/core/devices/models/adb_discovery_endpoint.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/device_discovery.dart';
+import 'package:fscrcpy/core/devices/device_reconnection_candidates.dart';
+import 'package:fscrcpy/core/devices/models/adb_discovery_endpoint.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 void main() {
   test('候选核验和已取消的解析不取得发现资源，失败重试沿用原发现所有者', () async {

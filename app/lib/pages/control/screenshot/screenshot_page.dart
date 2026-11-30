@@ -3,21 +3,21 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/media/video_screenshots.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/pages/transfers/export/document_export_page.dart';
-import 'package:scrcpy_connect/widgets/documents/system_file_share_form.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
-import 'package:scrcpy_connect/widgets/page_loader.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/media/video_screenshots.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/pages/transfers/export/document_export_page.dart';
+import 'package:fscrcpy/widgets/documents/system_file_share_form.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
+import 'package:fscrcpy/widgets/page_loader.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class ScreenshotPage extends HookWidget {
   const ScreenshotPage({
@@ -41,7 +41,8 @@ class ScreenshotPage extends HookWidget {
       ).then((type) => type == FileSystemEntityType.file);
     }, [path]);
     final available = useFuture(check);
-    final name = '截图-${p.basename(p.dirname(path))}.png';
+    final name =
+        '${context.l10n.controlScreenshotFileName(p.basename(p.dirname(path)))}.png';
     if (saving.value && available.data == true) {
       return DocumentExportPage(
         title: context.l10n.controlScreenshotSaveTitle,

@@ -1,54 +1,54 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/control/models/app_launch_record.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/control/models/app_launch_record.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/control/remote_display_settings.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_focus_notifier.dart';
-import 'package:scrcpy_connect/core/control/control_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/current_device_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_actions_provider.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/pages/control/remote_session_lifecycle.dart';
-import 'package:scrcpy_connect/pages/control/remote_display_sizing.dart';
-import 'package:scrcpy_connect/pages/control/remote_input_owner.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/pages/control/remote_screen_state.dart';
-import 'package:scrcpy_connect/pages/control/remote_window.dart';
-import 'package:scrcpy_connect/pages/control/widgets/exit_handle.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_audio_control.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_navigation_bar.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_notices.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_recovery_panel.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_surface.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/router/navigation.dart';
-import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
-import 'package:scrcpy_connect/router/models/remote_control_intent.dart';
-import 'package:scrcpy_connect/router/models/remote_launch_intent.dart';
-import 'package:scrcpy_connect/router/remote_windows.dart';
-import 'package:scrcpy_connect/router/route_observers.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/control/remote_display_settings.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_focus_notifier.dart';
+import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/current_device_notifier.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
+import 'package:fscrcpy/core/recovery/recovery_actions_provider.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/pages/control/remote_session_lifecycle.dart';
+import 'package:fscrcpy/pages/control/remote_display_sizing.dart';
+import 'package:fscrcpy/pages/control/remote_input_owner.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/pages/control/remote_screen_state.dart';
+import 'package:fscrcpy/pages/control/remote_window.dart';
+import 'package:fscrcpy/pages/control/widgets/exit_handle.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_audio_control.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_navigation_bar.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_notices.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_recovery_panel.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_surface.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
+import 'package:fscrcpy/router/models/remote_control_intent.dart';
+import 'package:fscrcpy/router/models/remote_launch_intent.dart';
+import 'package:fscrcpy/router/remote_windows.dart';
+import 'package:fscrcpy/router/route_observers.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 
-import 'package:scrcpy_connect/widgets/dialogs.dart' show confirm, appSnackBar;
-import 'package:scrcpy_connect/widgets/remote_failure.dart';
-import 'package:scrcpy_connect/widgets/remote_views.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/widgets/dialogs.dart' show confirm, appSnackBar;
+import 'package:fscrcpy/widgets/remote_failure.dart';
+import 'package:fscrcpy/widgets/remote_views.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class ControlPage extends ConsumerStatefulWidget {
   const ControlPage({
@@ -69,6 +69,9 @@ class ControlPage extends ConsumerStatefulWidget {
   @override
   ConsumerState<ControlPage> createState() => _ControlPageState();
 }
+
+/// 关闭后等这么久仍没有清理结果时，提示用户到「当前活动」核对。
+const _closeConfirmation = Duration(seconds: 8);
 
 class _ControlPageState extends ConsumerState<ControlPage>
     with WidgetsBindingObserver, RouteAware {
@@ -422,7 +425,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
       if (_sourcesCurrent && presentation.acceptsStart(opened.ticket)) {
         setState(
           () => presentation.failOperation(
-            remoteFailure(failure),
+            (_) => remoteFailure(failure),
             code: remoteFailureCode(failure),
           ),
         );
@@ -463,9 +466,9 @@ class _ControlPageState extends ConsumerState<ControlPage>
     if (!_sourcesCurrent) return;
     if (!await confirm(
           context,
-          l10n.controlCloseLaunchTitle,
-          l10n.controlCloseLaunchMessage,
-          action: l10n.controlCloseLaunchConfirm,
+          (AppLocalizations l10n) => l10n.controlCloseLaunchTitle,
+          (AppLocalizations l10n) => l10n.controlCloseLaunchMessage,
+          action: (AppLocalizations l10n) => l10n.controlCloseLaunchConfirm,
         ) ||
         !_sourcesCurrent) {
       return;
@@ -492,12 +495,11 @@ class _ControlPageState extends ConsumerState<ControlPage>
     final windows = RemoteWindows.maybeOf(context);
     if (_mobileWindow case final mobile?) {
       final deviceId = widget.device.id;
-      final cleanup = await window.close(releaseInputs, movingToPhone: true);
-      if (!mounted) return;
-      if (cleanup.closeFailure case final failure?) {
-        setState(() => presentation.phoneMoveFailed(remoteFailure(failure)));
-        return;
-      }
+      final cleanup = window.close(releaseInputs, movingToPhone: true);
+      setState(() {});
+      // 子窗口随后关闭，结果提示只能留给工作台的「当前活动」核对。
+      reportClose(cleanup, null, sessionId: sessionId);
+      await settleClose(cleanup);
       await mobile.open((
         deviceId: deviceId,
         sessionId: null,
@@ -512,12 +514,15 @@ class _ControlPageState extends ConsumerState<ControlPage>
       return;
     }
     if (_pane == null) {
-      final result = await window.close(releaseInputs, movingToPhone: true);
+      final cleanup = window.close(releaseInputs, movingToPhone: true);
+      setState(() {});
+      reportClose(
+        cleanup,
+        ScaffoldMessenger.maybeOf(context),
+        sessionId: sessionId,
+      );
+      await settleClose(cleanup);
       if (!mounted) return;
-      if (result.closeFailure case final failure?) {
-        setState(() => presentation.phoneMoveFailed(remoteFailure(failure)));
-        return;
-      }
       RemoteRoute(
         deviceId: widget.device.id,
         $extra: RemoteLaunchIntent(
@@ -568,6 +573,17 @@ class _ControlPageState extends ConsumerState<ControlPage>
   }
 
   void applyReconciledVisibility() {
+    final reopen = sessionLifecycle.takeReopenAfterCheck();
+    if (presentation.sessionEnded) {
+      // 原会话已结束：用户按过「检查连接」就重新打开；手机画面在断线后
+      // 连接已恢复时自行重新打开。否则保留「控制会话已结束」和重试入口。
+      if (reopen) {
+        unawaited(start());
+      } else {
+        recoverConnection();
+      }
+      return;
+    }
     if (presentation.stateUnverified || presentation.appLaunchUnknown) return;
     if (!presentation.covered && _canPresent && !presentation.lifecyclePaused) {
       unawaited(resumeView());
@@ -802,6 +818,65 @@ class _ControlPageState extends ConsumerState<ControlPage>
     unawaited(send(ControlAction.key(code, action: .up)));
   }
 
+  /// 在 [feedback] 上反馈关闭结果：熄屏或停止失败、[_closeConfirmation] 内没有结果。
+  /// 提示等 [left] 完成后再显示，此时画面已经关掉。
+  void reportClose(
+    Future<RemoteWindowClose> cleanup,
+    ScaffoldMessengerState? feedback, {
+    required String sessionId,
+    Future<void>? left,
+  }) {
+    void show(String message) {
+      if (feedback?.mounted != true) return;
+      feedback!.showSnackBar(appSnackBar(message));
+    }
+
+    unawaited(
+      cleanup
+          .timeout(_closeConfirmation)
+          .then(
+            (result) async {
+              await left;
+              if (result.lockFailure case final failure?) {
+                show(
+                  remoteFailure(
+                    failure,
+                    fallback: l10n.controlSleepUnconfirmed,
+                  ),
+                );
+              }
+              if (result.closeFailure case final failure?) {
+                show(
+                  remoteFailure(
+                    failure,
+                    fallback: l10n.controlWindowCloseUnconfirmed,
+                  ),
+                );
+              }
+              final receipt = result.receipt;
+              final keepActive = receipt?.wakeCleanup;
+              if (receipt?.sessionId == sessionId &&
+                  keepActive != null &&
+                  !keepActive.cleanupConfirmed) {
+                show(l10n.controlWindowClosedCheckAutoSleep);
+              }
+            },
+            // 关闭结果自带失败，这里只会是超时：断线后停止会话可能一直没有回执。
+            onError: (Object _) async {
+              await left;
+              show(l10n.controlWindowCloseUnconfirmed);
+            },
+          ),
+    );
+  }
+
+  /// 等关闭结果最多 [_closeConfirmation]。移回手机屏幕希望应用先离开独立窗口，
+  /// 但清理失败或迟迟没有结果时也必须继续，结果由 [reportClose] 提示。
+  Future<void> settleClose(Future<RemoteWindowClose> cleanup) =>
+      cleanup.then<void>((_) {}).timeout(_closeConfirmation, onTimeout: () {});
+
+  /// 关闭这个画面。关闭和移回手机屏幕都必须对用户生效：清理（释放输入、熄屏、
+  /// 停止会话）在后台继续，断线后它可能迟迟不结束，不能让窗口停在原地。
   Future<bool> leave({bool movingToPhone = false}) async {
     if (presentation.exiting) return false;
     displaySizing.cancel();
@@ -810,73 +885,24 @@ class _ControlPageState extends ConsumerState<ControlPage>
     final feedback =
         windows?.workbenchMessenger ?? ScaffoldMessenger.maybeOf(context);
     final left = Completer<void>();
-    final id = sessionId;
     final cleanup = window.close(releaseInputs, movingToPhone: movingToPhone);
     setState(() {});
-    unawaited(
-      cleanup.then((result) async {
-        await left.future;
-        if (feedback?.mounted != true) return;
-        if (result.lockFailure case final failure?) {
-          feedback!.showSnackBar(
-            appSnackBar(
-              remoteFailure(failure, fallback: l10n.controlSleepUnconfirmed),
-            ),
-          );
-        }
-        if (result.closeFailure case final failure?) {
-          feedback!.showSnackBar(
-            appSnackBar(
-              remoteFailure(
-                failure,
-                fallback: l10n.controlWindowCloseUnconfirmed,
-              ),
-            ),
-          );
-        }
-        final receipt = result.receipt;
-        final keepActive = receipt?.wakeCleanup;
-        if (receipt?.sessionId == id &&
-            keepActive != null &&
-            !keepActive.cleanupConfirmed) {
-          feedback!.showSnackBar(
-            appSnackBar(l10n.controlWindowClosedCheckAutoSleep),
-          );
-        }
-      }),
-    );
+    reportClose(cleanup, feedback, sessionId: sessionId, left: left.future);
     await WidgetsBinding.instance.endOfFrame;
+    if (movingToPhone) await settleClose(cleanup);
     if (_mobileWindow case final mobile?) {
-      final result = await cleanup;
       left.complete();
-      if (result.closeFailure case final failure?) {
-        if (mounted) {
-          setState(() => presentation.phoneMoveFailed(remoteFailure(failure)));
-        }
-        return false;
-      }
       await mobile.close();
       return true;
     }
-    if (movingToPhone) {
-      final failure = (await cleanup).closeFailure;
-      if (failure != null) {
-        if (mounted) {
-          setState(() => presentation.phoneMoveFailed(remoteFailure(failure)));
-        }
-        left.complete();
-        return false;
-      }
-    }
     if (pane != null && windows != null) {
-      await cleanup;
       if (windows.mounted) windows.remove(pane);
     } else if (mounted) {
       closePage<void>(context);
     }
     await WidgetsBinding.instance.endOfFrame;
     left.complete();
-    return (await cleanup).closeFailure == null;
+    return true;
   }
 
   @override
@@ -946,8 +972,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
           ? () => QualityRoute(deviceId: widget.device.id).push<void>(context)
           : presentation.appLaunchUnknown
           ? sessionLifecycle.checkAppLaunch
-          : presentation.reconcileOnly
-          ? sessionLifecycle.reconcileState
+          // 待核验时先核验再接续；原会话已结束时直接重新打开。
           : start,
     );
     // 应用消息可跨路由显示；远控使用独立消息区域，防止本机页面的结果遮住手机画面。

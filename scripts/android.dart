@@ -246,7 +246,7 @@ Future<Map<String, Object>> verifyApk(
       .where((line) => line.startsWith('package: '))
       .firstOrNull;
   if (package == null ||
-      !package.startsWith("package: name='dev.scrcpyconnect.scrcpy_connect'")) {
+      !package.startsWith("package: name='com.fscrcpy.app'")) {
     throw StateError('The final APK has an unexpected application ID.');
   }
   if (expectedVersionCode != null &&

@@ -3,54 +3,55 @@ import 'dart:io';
 
 import 'package:hooks_riverpod/misc.dart';
 import 'package:scrcpy/scrcpy.dart' show createNativeScrcpyLocalFiles;
-import 'package:scrcpy_connect/core/activities/activity_catalog.dart';
-import 'package:scrcpy_connect/core/activities/activity_management_provider.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/content/content_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/control/app_launch_journal.dart';
-import 'package:scrcpy_connect/core/control/capture_resources.dart';
-import 'package:scrcpy_connect/core/control/control_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/control/control_operations.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/control/scrcpy_capture_adapter.dart';
-import 'package:scrcpy_connect/core/devices/device_actions.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_resources.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/devices/usb_authorization.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log_provider.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/events/runtime_events.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_document_platform.dart';
-import 'package:scrcpy_connect/core/files/file_resources.dart';
-import 'package:scrcpy_connect/core/files/file_share_service.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library_provider.dart';
-import 'package:scrcpy_connect/core/identity/identity_management_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_lifecycle.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_lifetime.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_window_visibility_provider.dart';
-import 'package:scrcpy_connect/core/media/audio_focus_service.dart';
-import 'package:scrcpy_connect/core/media/audio_platform.dart';
-import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/media/media_operations.dart';
-import 'package:scrcpy_connect/core/media/media_playback.dart';
-import 'package:scrcpy_connect/core/media/platform_audio.dart';
-import 'package:scrcpy_connect/core/platform/app_info.dart';
-import 'package:scrcpy_connect/core/platform/background_policy.dart';
-import 'package:scrcpy_connect/core/platform/models/background_event.dart';
-import 'package:scrcpy_connect/core/platform/native_host.dart';
-import 'package:scrcpy_connect/core/platform/platform_background_control.dart';
-import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/platform/platform_channels.dart';
-import 'package:scrcpy_connect/core/platform/platform_event_handler.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_actions_provider.dart';
-import 'package:scrcpy_connect/core/recovery/runtime_snapshot_reader.dart';
-import 'package:scrcpy_connect/core/recovery/state_recovery.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/core/activities/activity_catalog.dart';
+import 'package:fscrcpy/core/activities/activity_management_provider.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_capabilities_provider.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/core/control/app_launch_journal.dart';
+import 'package:fscrcpy/core/control/capture_resources.dart';
+import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
+import 'package:fscrcpy/core/control/control_operations.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/control/scrcpy_capture_adapter.dart';
+import 'package:fscrcpy/core/devices/device_actions.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_resources.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/devices/usb_authorization.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log_provider.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/events/runtime_events.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_document_platform.dart';
+import 'package:fscrcpy/core/files/file_resources.dart';
+import 'package:fscrcpy/core/files/file_share_service.dart';
+import 'package:fscrcpy/core/gallery/gallery_library_provider.dart';
+import 'package:fscrcpy/core/identity/identity_management_provider.dart';
+import 'package:fscrcpy/core/lifecycle/app_lifecycle.dart';
+import 'package:fscrcpy/core/lifecycle/app_lifetime.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/core/lifecycle/app_window_visibility_provider.dart';
+import 'package:fscrcpy/core/media/audio_focus_service.dart';
+import 'package:fscrcpy/core/media/audio_platform.dart';
+import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
+import 'package:fscrcpy/core/media/media_operations.dart';
+import 'package:fscrcpy/core/media/media_playback.dart';
+import 'package:fscrcpy/core/media/platform_audio.dart';
+import 'package:fscrcpy/core/platform/app_info.dart';
+import 'package:fscrcpy/core/platform/background_policy.dart';
+import 'package:fscrcpy/core/platform/models/background_event.dart';
+import 'package:fscrcpy/core/platform/native_host.dart';
+import 'package:fscrcpy/core/platform/platform_background_control.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/platform_channels.dart';
+import 'package:fscrcpy/core/platform/platform_event_handler.dart';
+import 'package:fscrcpy/core/recovery/recovery_actions_provider.dart';
+import 'package:fscrcpy/core/recovery/runtime_snapshot_reader.dart';
+import 'package:fscrcpy/core/recovery/state_recovery.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
 
 /// 组合应用级所有者和功能的延迟绑定；内部资源由所属模块创建与关闭。
 final class AppComposition {
@@ -69,6 +70,7 @@ final class AppComposition {
   late final DeviceResources _connections;
   late final AppLaunchJournal _launches;
   late final FileResources _files;
+  bool _filesOpened = false;
 
   final DiagnosticLog? diagnostics;
   late final _diagnostics = DiagnosticReporter(diagnostics);
@@ -185,6 +187,7 @@ final class AppComposition {
     afterState: (event) {
       _media.handleApplicationEvent(event);
       _captureInstance?.handleApplicationEvent(event);
+      if (_filesOpened) _files.handleApplicationEvent(event);
     },
     handlePlatform: (event) => _platformEvents.handle(event),
     isDisposed: () => _isDisposed,
@@ -219,6 +222,28 @@ final class AppComposition {
     readObservations: () => _connections.currentObservations(),
     readSettings: () => _host.preferences.current.values,
   );
+
+  /// 偏好合并失败时设备记录已经合并，只留下旧 ID 下用不到的偏好；记入诊断，不打断启动或连接。
+  Future<void> _mergeDevicePreferences(
+    String from,
+    String into, {
+    bool publish = true,
+  }) async {
+    try {
+      await _preferences.mergeDevicePreferences(
+        from: from,
+        into: into,
+        publish: publish,
+      );
+    } catch (error) {
+      diagnostics?.record(
+        DiagnosticArea.app,
+        'devices.merge.preferences_failed',
+        level: LogLevel.warning,
+        fields: {'errorType': error.runtimeType.toString()},
+      );
+    }
+  }
 
   static Future<AppComposition> open(
     NativeHost host,
@@ -272,7 +297,15 @@ final class AppComposition {
           captures.stopForConnection(id, connection),
         session._files.stopForConnection(id, connection, accepted: accepted),
       ], eagerError: true),
+      onDeviceMerged: (from, into) =>
+          session._mergeDevicePreferences(from, into),
+      onConnected: (id, connection) =>
+          session._captureInstance?.cleanResidue(id, connection),
     );
+    // 旧版本为同一台手机留下的多条记录已在打开时合并；偏好随之并入保留的记录。
+    for (final (:from, :into) in connections.records.mergedOnOpen) {
+      await session._mergeDevicePreferences(from, into, publish: false);
+    }
     session._launches = await AppLaunchJournal.open(directory: host.directory);
     session._files = await FileResources.open(
       fileScopeId: host.fileScopeId,
@@ -294,6 +327,7 @@ final class AppComposition {
       attachCatalogEvents: (source) => session._events.attachFileEvents(source),
       onSharingOpened: onSharingOpened,
     );
+    session._filesOpened = true;
     session.lifecycle = AppLifecycle(
       lifetime: session._lifetime,
       closeHost: host.close,

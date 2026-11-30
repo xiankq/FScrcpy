@@ -1,5 +1,5 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 
 import 'device_list_notifier.dart';
 import 'models/device_readiness.dart';

@@ -1,59 +1,60 @@
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/connection_validation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/media/video_screenshots.dart';
-import 'package:scrcpy_connect/pages/activities/activities_page.dart';
-import 'package:scrcpy_connect/pages/apps/device_apps_page.dart';
-import 'package:scrcpy_connect/pages/calls/calls_page.dart';
-import 'package:scrcpy_connect/pages/control/control_page.dart';
-import 'package:scrcpy_connect/pages/control/screenshot/screenshot_page.dart';
-import 'package:scrcpy_connect/pages/control/settings/control_settings_page.dart';
-import 'package:scrcpy_connect/pages/device_setup/add_device_page.dart';
-import 'package:scrcpy_connect/pages/device_setup/connection/connection_form_page.dart';
-import 'package:scrcpy_connect/pages/device_setup/discovery/device_discovery_page.dart';
-import 'package:scrcpy_connect/pages/device_setup/wireless/wireless_setup_page.dart';
-import 'package:scrcpy_connect/pages/devices/connection_settings/device_connection_settings_page.dart';
-import 'package:scrcpy_connect/pages/devices/details/device_details_page.dart';
-import 'package:scrcpy_connect/pages/devices/devices_page.dart';
-import 'package:scrcpy_connect/pages/devices/diagnostics/connection_diagnostics_page.dart';
-import 'package:scrcpy_connect/pages/devices/workspace/device_management_page.dart';
-import 'package:scrcpy_connect/pages/files/details/file_details_page.dart';
-import 'package:scrcpy_connect/pages/files/directory_picker/file_directory_picker_page.dart';
-import 'package:scrcpy_connect/pages/files/files_page.dart';
-import 'package:scrcpy_connect/pages/files/import/document_import_page.dart';
-import 'package:scrcpy_connect/pages/files/search/file_search_page.dart';
-import 'package:scrcpy_connect/pages/files/send/file_send_page.dart';
-import 'package:scrcpy_connect/pages/gallery/gallery_page.dart';
-import 'package:scrcpy_connect/pages/gallery/preview/media_preview_page.dart';
-import 'package:scrcpy_connect/pages/incoming_share/incoming_share_page.dart';
-import 'package:scrcpy_connect/pages/notifications/notifications_page.dart';
-import 'package:scrcpy_connect/pages/route_error/route_error_page.dart';
-import 'package:scrcpy_connect/pages/settings/adb_identity/adb_identity_page.dart';
-import 'package:scrcpy_connect/pages/settings/appearance/appearance_page.dart';
-import 'package:scrcpy_connect/pages/settings/background/background_page.dart';
-import 'package:scrcpy_connect/pages/settings/data_preferences/data_preferences_page.dart';
-import 'package:scrcpy_connect/pages/settings/media_cache/media_cache_page.dart';
-import 'package:scrcpy_connect/pages/settings/runtime_logs/runtime_logs_page.dart';
-import 'package:scrcpy_connect/pages/settings/settings_page.dart';
-import 'package:scrcpy_connect/pages/settings/app_updates_page.dart';
-import 'package:scrcpy_connect/pages/transfers/details/transfer_details_page.dart';
-import 'package:scrcpy_connect/pages/transfers/export/document_export_page.dart';
-import 'package:scrcpy_connect/pages/transfers/receive/receive_content_page.dart';
-import 'package:scrcpy_connect/pages/transfers/transfers_page.dart';
-import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
-import 'package:scrcpy_connect/router/models/remote_control_intent.dart';
-import 'package:scrcpy_connect/router/models/remote_launch_intent.dart';
-import 'package:scrcpy_connect/router/route_observers.dart';
-import 'package:scrcpy_connect/router/route_resource_resolver_provider.dart';
-import 'package:scrcpy_connect/router/route_resource_view.dart';
-import 'package:scrcpy_connect/widgets/navigation_scaffold.dart';
-import 'package:scrcpy_connect/widgets/tab_transition.dart';
-import 'package:scrcpy_connect/pages/session_pending/session_content.dart';
-import 'package:scrcpy_connect/widgets/visible_device_focus.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/devices/connection_validation.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/media/video_screenshots.dart';
+import 'package:fscrcpy/pages/activities/activities_page.dart';
+import 'package:fscrcpy/pages/apps/device_apps_page.dart';
+import 'package:fscrcpy/pages/calls/calls_page.dart';
+import 'package:fscrcpy/pages/control/control_page.dart';
+import 'package:fscrcpy/pages/control/screenshot/screenshot_page.dart';
+import 'package:fscrcpy/pages/control/settings/control_settings_page.dart';
+import 'package:fscrcpy/pages/device_setup/add_device_page.dart';
+import 'package:fscrcpy/pages/device_setup/connection/connection_form_page.dart';
+import 'package:fscrcpy/pages/device_setup/discovery/device_discovery_page.dart';
+import 'package:fscrcpy/pages/device_setup/wireless/wireless_setup_page.dart';
+import 'package:fscrcpy/pages/devices/connection_settings/device_connection_settings_page.dart';
+import 'package:fscrcpy/pages/devices/details/device_details_page.dart';
+import 'package:fscrcpy/pages/devices/devices_page.dart';
+import 'package:fscrcpy/pages/devices/diagnostics/connection_diagnostics_page.dart';
+import 'package:fscrcpy/pages/devices/workspace/device_management_page.dart';
+import 'package:fscrcpy/pages/files/details/file_details_page.dart';
+import 'package:fscrcpy/pages/files/directory_picker/file_directory_picker_page.dart';
+import 'package:fscrcpy/pages/files/files_page.dart';
+import 'package:fscrcpy/pages/files/import/document_import_page.dart';
+import 'package:fscrcpy/pages/files/search/file_search_page.dart';
+import 'package:fscrcpy/pages/files/send/file_send_page.dart';
+import 'package:fscrcpy/pages/gallery/gallery_page.dart';
+import 'package:fscrcpy/pages/gallery/preview/media_preview_page.dart';
+import 'package:fscrcpy/pages/incoming_share/incoming_share_page.dart';
+import 'package:fscrcpy/pages/notifications/notifications_page.dart';
+import 'package:fscrcpy/pages/route_error/route_error_page.dart';
+import 'package:fscrcpy/pages/settings/adb_identity/adb_identity_page.dart';
+import 'package:fscrcpy/pages/settings/appearance/appearance_page.dart';
+import 'package:fscrcpy/pages/settings/background/background_page.dart';
+import 'package:fscrcpy/pages/settings/data_preferences/data_preferences_page.dart';
+import 'package:fscrcpy/pages/settings/media_cache/media_cache_page.dart';
+import 'package:fscrcpy/pages/settings/runtime_logs/runtime_logs_page.dart';
+import 'package:fscrcpy/pages/settings/settings_page.dart';
+import 'package:fscrcpy/pages/settings/app_updates_page.dart';
+import 'package:fscrcpy/pages/transfers/details/transfer_details_page.dart';
+import 'package:fscrcpy/pages/transfers/export/document_export_page.dart';
+import 'package:fscrcpy/pages/transfers/receive/receive_content_page.dart';
+import 'package:fscrcpy/pages/transfers/transfers_page.dart';
+import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
+import 'package:fscrcpy/router/models/remote_control_intent.dart';
+import 'package:fscrcpy/router/models/remote_launch_intent.dart';
+import 'package:fscrcpy/router/route_observers.dart';
+import 'package:fscrcpy/router/route_resource_resolver_provider.dart';
+import 'package:fscrcpy/pages/route_error/removed_device_page.dart';
+import 'package:fscrcpy/router/route_resource_view.dart';
+import 'package:fscrcpy/widgets/navigation_scaffold.dart';
+import 'package:fscrcpy/widgets/tab_transition.dart';
+import 'package:fscrcpy/pages/session_pending/session_content.dart';
+import 'package:fscrcpy/widgets/visible_device_focus.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 part 'app_router.g.dart';
 
@@ -143,12 +144,16 @@ Widget _deviceRecord(
     identity: identity,
     preserveContent: ['remote', 'remote-app', 'remote-session'].contains(name),
     load: () => _resources(context).device(deviceId),
+    // 画面页自己处理设备失效；其余页面在设备被移除后不再显示旧快照。
     builder: (context, device) =>
         ['remote', 'remote-app', 'remote-session'].contains(name)
         ? build(context, state, device)
-        : VisibleDeviceFocus(
-            deviceId: AppNavigationShell.isVisible(context) ? device.id : '',
-            child: build(context, state, device),
+        : RemovedDeviceGuard(
+            deviceId: device.id,
+            child: VisibleDeviceFocus(
+              deviceId: AppNavigationShell.isVisible(context) ? device.id : '',
+              child: build(context, state, device),
+            ),
           ),
   );
 }
@@ -348,7 +353,10 @@ class AddDeviceRoute extends _AppPageRoute with $AddDeviceRoute {
         : RouteResourceView(
             identity: 'reauthorize:$id',
             load: () => resources.device(id),
-            builder: (_, device) => AddDevicePage(initialDevice: device),
+            builder: (_, device) => RemovedDeviceGuard(
+              deviceId: device.id,
+              child: AddDevicePage(initialDevice: device),
+            ),
           );
   }
 }
@@ -373,7 +381,8 @@ class WirelessGuideRoute extends _AppPageRoute with $WirelessGuideRoute {
         : RouteResourceView(
             identity: 'wireless:$id',
             load: () => resources.device(id),
-            builder: (_, device) => guide(device),
+            builder: (_, device) =>
+                RemovedDeviceGuard(deviceId: device.id, child: guide(device)),
           );
   }
 }
@@ -417,7 +426,8 @@ class ConnectionFormRoute extends _AppPageRoute with $ConnectionFormRoute {
         : RouteResourceView(
             identity: 'connection:$id',
             load: () => resources.device(id),
-            builder: (_, record) => form(record),
+            builder: (_, record) =>
+                RemovedDeviceGuard(deviceId: record.id, child: form(record)),
           );
   }
 }
@@ -609,6 +619,7 @@ class FileDetailsRoute extends _AppPageRoute with $FileDetailsRoute {
     ) {
       return RouteResourceView(
         identity: 'file:${device.id}:$path',
+        deviceId: device.id,
         load: () => resources.file(device.id, path),
         builder: (_, file) => file.mime.startsWith('image/')
             ? MediaPreviewPage(device: device, file: file)
@@ -691,6 +702,7 @@ class MediaPreviewRoute extends _AppPageRoute with $MediaPreviewRoute {
     Widget page(BuildContext _, GoRouterState state, DeviceSnapshot device) {
       return RouteResourceView(
         identity: 'media:${device.id}:$path',
+        deviceId: device.id,
         load: () => resources.file(device.id, path),
         builder: (_, file) => MediaPreviewPage(device: device, file: file),
       );

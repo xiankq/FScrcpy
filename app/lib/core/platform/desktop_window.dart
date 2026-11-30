@@ -11,7 +11,7 @@ typedef DesktopWindowLayout = ({
 });
 
 abstract final class DesktopWindow {
-  static const channel = MethodChannel('dev.scrcpyconnect/desktop_window');
+  static const channel = MethodChannel('com.fscrcpy.app/desktop_window');
 
   static const DesktopWindowLayout nativeLayout = (
     left: 0,

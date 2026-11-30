@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -5,36 +7,37 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/devices/models/device_battery.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_connection_control.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
-import 'package:scrcpy_connect/core/devices/models/device_app.dart';
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_state.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/media/audio_error_notifier.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/pages/device_setup/connection/widgets/connection_attempt_status.dart';
-import 'package:scrcpy_connect/pages/devices/devices_page.dart';
-import 'package:scrcpy_connect/pages/devices/widgets/device_card.dart';
-import 'package:scrcpy_connect/pages/devices/widgets/first_device_illustration.dart';
-import 'package:scrcpy_connect/pages/devices/workspace/device_workspace_page.dart';
-import 'package:scrcpy_connect/pages/session_pending/session_content.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/app_session_scope.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/models/device_battery.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_connection_control.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
+import 'package:fscrcpy/core/devices/models/device_app.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_list_state.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/media/audio_error_notifier.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_attempt_status.dart';
+import 'package:fscrcpy/pages/devices/devices_page.dart';
+import 'package:fscrcpy/pages/devices/widgets/device_card.dart';
+import 'package:fscrcpy/pages/devices/widgets/first_device_illustration.dart';
+import 'package:fscrcpy/pages/devices/workspace/device_workspace_page.dart';
+import 'package:fscrcpy/pages/session_pending/session_content.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/app_session_scope.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/desktop_window_frame.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
 
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -151,6 +154,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('连接配置'), findsOneWidget);
     expect(find.text('移除此设备'), findsOneWidget);
+  });
+
+  // 防回归：断网时旧连接收尾要等一阵，卡片按钮直接变灰、文字不变，用户不知道是否点上了。
+  testWidgets('停止连接等待收尾时卡片按钮显示正在停止', (tester) async {
+    final management = _HangingManagement();
+    await _show(
+      tester,
+      const DevicesPage(),
+      devices: [_offline.copyWith(autoReconnect: true)],
+      management: management,
+    );
+    await tester.tap(find.text('停止连接'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('停止连接').last);
+    await tester.pump();
+
+    expect(management.stops, [_offline.id]);
+    expect(find.text('正在停止…'), findsOneWidget);
+    management.result.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('正在停止…'), findsNothing);
+  });
+
+  // 防回归：用户在连接途中点「停止连接」后，原连接以「已取消」结束，又弹出一条错误横幅。
+  testWidgets('用户停止后原连接以已取消结束，不弹出错误提示', (tester) async {
+    await _show(
+      tester,
+      const DevicesPage(),
+      devices: [_offline],
+      connections: _Connections(
+        failure: const RequestFailure('cancelled', '连接已取消。'),
+      ),
+    );
+    await tester.tap(find.text('连接'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('页头搜索取得焦点，关闭后恢复标题、完整列表和同一滚动区', (tester) async {
@@ -366,6 +405,50 @@ void main() {
     }
   });
 
+  // 防回归：等待自动重连的设备在列表里是「等待重连 / 停止连接」，工作台却只有「连接」。
+  testWidgets('工作台上等待重连的设备提供停止连接，等待收尾时显示正在停止', (tester) async {
+    final management = _HangingManagement();
+    final waiting = _offline.copyWith(autoReconnect: true);
+    await _show(
+      tester,
+      DeviceWorkspacePage(device: waiting, manageButton: null),
+      devices: [waiting],
+      management: management,
+    );
+    expect(find.text('连接'), findsNothing);
+    // 等待重连按「连接中」显示转圈，不显示断开图标。
+    expect(find.byIcon(LucideIcons.unplug), findsNothing);
+
+    await tester.tap(find.text('停止连接'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('停止连接').last);
+    await tester.pump();
+
+    expect(management.stops, [waiting.id]);
+    expect(find.text('正在停止…'), findsOneWidget);
+    management.result.complete();
+    await tester.pumpAndSettle();
+  });
+
+  // 防回归：工作台点「连接」失败时页面没有任何反应。
+  testWidgets('工作台手动连接失败时提示原因', (tester) async {
+    final connections = _Connections(
+      failure: const RequestFailure('capture_cleanup_unverified', '未确认'),
+    );
+    await _show(
+      tester,
+      DeviceWorkspacePage(device: _offline, manageButton: null),
+      devices: [_offline],
+      connections: connections,
+    );
+    await tester.tap(find.text('连接'));
+    await tester.pumpAndSettle();
+
+    expect(connections.starts, [_offline.id]);
+    expect(find.text('无法连接手机。请确认手机开着，再试一次。'), findsOneWidget);
+    expect(find.text('连接'), findsOneWidget);
+  });
+
   testWidgets('窄屏深色大字保留连接取消及工作台快捷入口', (tester) async {
     await _show(
       tester,
@@ -419,6 +502,7 @@ Future<void> _show(
   List<DeviceSnapshot> devices = const [],
   _Connections? connections,
   DeviceInspection? inspection,
+  DeviceManagement? management,
   bool reducedMotion = true,
   bool loading = false,
   Size size = const Size(390, 844),
@@ -440,6 +524,8 @@ Future<void> _show(
         ),
         if (inspection != null)
           deviceInspectionProvider.overrideWithValue(inspection),
+        if (management != null)
+          deviceManagementProvider.overrideWithValue(management),
         runtimeEventsProvider.overrideWithValue(const Stream.empty()),
         recoveryStateProvider.overrideWith(FixedRecovery.new),
         preferencesProvider.overrideWith(FixedPreferences.new),
@@ -499,6 +585,8 @@ class _Devices extends DeviceListNotifier {
 }
 
 class _Connections implements DeviceConnectionControl {
+  _Connections({this.failure});
+  final Object? failure;
   final starts = <String>[];
 
   @override
@@ -509,9 +597,23 @@ class _Connections implements DeviceConnectionControl {
     AdbCancellation? cancellation,
   }) async {
     starts.add(deviceId);
+    if (failure case final error?) throw error;
     return DeviceConnectionReceipt(
       device: _offline.copyWith(status: .connected),
     );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _HangingManagement implements DeviceManagement {
+  final stops = <String>[];
+  final result = Completer<void>();
+  @override
+  Future<void> disconnectDevice(String id) {
+    stops.add(id);
+    return result.future;
   }
 
   @override

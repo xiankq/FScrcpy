@@ -1,0 +1,322 @@
+{
+  "android.app_name": "Fscrcpy",
+  "@android.app_name": {
+    "description": "Android launcher label and app name. Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.channel_connections": "Device connections and activity",
+  "@android.channel_connections": {
+    "description": "Android notification channel name (system notification settings). Max ~40 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.notification_keepalive_title": "Fscrcpy is keeping devices active",
+  "@android.notification_keepalive_title": {
+    "description": "Title of the ongoing notification while the app keeps device connections in the background. Max ~45 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.notification_keepalive_text": "Keeping device connections, discovery and ongoing activity.",
+  "@android.notification_keepalive_text": {
+    "description": "Body of the ongoing background-connection notification. One line, max ~60 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.notification_keepalive_stop": "Stop device activity",
+  "@android.notification_keepalive_stop": {
+    "description": "Action button on the background-connection notification that stops it. Max ~25 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.channel_audio": "Device audio",
+  "@android.channel_audio": {
+    "description": "Android notification channel name for device audio playback. Max ~40 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.notification_audio_title": "Fscrcpy is playing device audio",
+  "@android.notification_audio_title": {
+    "description": "Title of the ongoing notification while audio from the controlled phone plays. Max ~45 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.notification_audio_text": "Return to the app to adjust or stop device audio.",
+  "@android.notification_audio_text": {
+    "description": "Body of the device-audio notification. One line, max ~60 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.usb_chooser_title": "Choose the phone to control",
+  "@android.usb_chooser_title": {
+    "description": "Title of the dialog listing USB-connected phones to pick from. Max ~35 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.usb_default_device": "Android phone",
+  "@android.usb_default_device": {
+    "description": "Fallback name for a USB phone that reports no product name. Max ~25 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.open_with": "Open with another app",
+  "@android.open_with": {
+    "description": "Title of the system app chooser when opening a file in another app. Max ~35 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "android.shared_file_fallback_name": "Shared file %1$d",
+  "@android.shared_file_fallback_name": {
+    "description": "File name used when a file shared into the app has no name; %1$d is the 1-based index. Keep %1$d, no slashes. Max ~25 chars. File: android/app/src/main/res/values*/strings.xml"
+  },
+  "apple.infoPlist.CFBundleDisplayName": "Fscrcpy",
+  "@apple.infoPlist.CFBundleDisplayName": {
+    "description": "iOS home screen / macOS Finder app name. Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. Files: ios/Runner and macos/Runner <lang>.lproj/InfoPlist.strings (same value in both)."
+  },
+  "apple.infoPlist.CFBundleName": "Fscrcpy",
+  "@apple.infoPlist.CFBundleName": {
+    "description": "Short bundle name (macOS menu bar app menu title). Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. Files: ios/Runner and macos/Runner <lang>.lproj/InfoPlist.strings (same value in both)."
+  },
+  "apple.infoPlist.NSLocalNetworkUsageDescription": "Connect to and control Android devices you’ve authorized on your local network.",
+  "@apple.infoPlist.NSLocalNetworkUsageDescription": {
+    "description": "System permission prompt explaining local network access. One or two short sentences. Files: ios/Runner and macos/Runner <lang>.lproj/InfoPlist.strings (same value in both)."
+  },
+  "macos.localizable.status_item.tooltip": "Fscrcpy",
+  "@macos.localizable.status_item.tooltip": {
+    "description": "Tooltip of the macOS menu bar icon. Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. File: macos/Runner/<lang>.lproj/Localizable.strings"
+  },
+  "macos.localizable.status_item.show": "Show Fscrcpy",
+  "@macos.localizable.status_item.show": {
+    "description": "macOS menu bar icon menu item that brings back the main window. Max ~30 chars. File: macos/Runner/<lang>.lproj/Localizable.strings"
+  },
+  "macos.localizable.status_item.quit": "Quit Fscrcpy",
+  "@macos.localizable.status_item.quit": {
+    "description": "macOS menu bar icon menu item that quits the app. Max ~30 chars. File: macos/Runner/<lang>.lproj/Localizable.strings"
+  },
+  "macos.mainMenu.about_fscrcpy": "About Fscrcpy",
+  "@macos.mainMenu.about_fscrcpy": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Contains the product name: Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language."
+  },
+  "macos.mainMenu.bring_all_to_front": "Bring All to Front",
+  "@macos.mainMenu.bring_all_to_front": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.capitalize": "Capitalize",
+  "@macos.mainMenu.capitalize": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.check_document_now": "Check Document Now",
+  "@macos.mainMenu.check_document_now": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.check_grammar_with_spelling": "Check Grammar With Spelling",
+  "@macos.mainMenu.check_grammar_with_spelling": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.check_spelling_while_typing": "Check Spelling While Typing",
+  "@macos.mainMenu.check_spelling_while_typing": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.copy": "Copy",
+  "@macos.mainMenu.copy": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.correct_spelling_automatically": "Correct Spelling Automatically",
+  "@macos.mainMenu.correct_spelling_automatically": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.cut": "Cut",
+  "@macos.mainMenu.cut": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.data_detectors": "Data Detectors",
+  "@macos.mainMenu.data_detectors": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.delete": "Delete",
+  "@macos.mainMenu.delete": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.edit": "Edit",
+  "@macos.mainMenu.edit": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.enter_full_screen": "Enter Full Screen",
+  "@macos.mainMenu.enter_full_screen": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.find": "Find",
+  "@macos.mainMenu.find": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.find_next": "Find Next",
+  "@macos.mainMenu.find_next": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.find_previous": "Find Previous",
+  "@macos.mainMenu.find_previous": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.find_and_replace_ellipsis": "Find and Replace…",
+  "@macos.mainMenu.find_and_replace_ellipsis": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.find_ellipsis": "Find…",
+  "@macos.mainMenu.find_ellipsis": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.fscrcpy": "Fscrcpy",
+  "@macos.mainMenu.fscrcpy": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Contains the product name: Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language."
+  },
+  "macos.mainMenu.help": "Help",
+  "@macos.mainMenu.help": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.hide_fscrcpy": "Hide Fscrcpy",
+  "@macos.mainMenu.hide_fscrcpy": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Contains the product name: Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language."
+  },
+  "macos.mainMenu.hide_others": "Hide Others",
+  "@macos.mainMenu.hide_others": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.jump_to_selection": "Jump to Selection",
+  "@macos.mainMenu.jump_to_selection": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.main_menu": "Main Menu",
+  "@macos.mainMenu.main_menu": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.make_lower_case": "Make Lower Case",
+  "@macos.mainMenu.make_lower_case": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.make_upper_case": "Make Upper Case",
+  "@macos.mainMenu.make_upper_case": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.minimize": "Minimize",
+  "@macos.mainMenu.minimize": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.paste": "Paste",
+  "@macos.mainMenu.paste": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.paste_and_match_style": "Paste and Match Style",
+  "@macos.mainMenu.paste_and_match_style": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.preferences_ellipsis": "Preferences…",
+  "@macos.mainMenu.preferences_ellipsis": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.quit_fscrcpy": "Quit Fscrcpy",
+  "@macos.mainMenu.quit_fscrcpy": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Contains the product name: Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language."
+  },
+  "macos.mainMenu.redo": "Redo",
+  "@macos.mainMenu.redo": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.select_all": "Select All",
+  "@macos.mainMenu.select_all": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.services": "Services",
+  "@macos.mainMenu.services": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.show_all": "Show All",
+  "@macos.mainMenu.show_all": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.show_spelling_and_grammar": "Show Spelling and Grammar",
+  "@macos.mainMenu.show_spelling_and_grammar": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.show_substitutions": "Show Substitutions",
+  "@macos.mainMenu.show_substitutions": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.smart_copy_paste": "Smart Copy/Paste",
+  "@macos.mainMenu.smart_copy_paste": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.smart_dashes": "Smart Dashes",
+  "@macos.mainMenu.smart_dashes": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.smart_links": "Smart Links",
+  "@macos.mainMenu.smart_links": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.smart_quotes": "Smart Quotes",
+  "@macos.mainMenu.smart_quotes": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.speech": "Speech",
+  "@macos.mainMenu.speech": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.spelling": "Spelling",
+  "@macos.mainMenu.spelling": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.spelling_and_grammar": "Spelling and Grammar",
+  "@macos.mainMenu.spelling_and_grammar": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.start_speaking": "Start Speaking",
+  "@macos.mainMenu.start_speaking": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.stop_speaking": "Stop Speaking",
+  "@macos.mainMenu.stop_speaking": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.substitutions": "Substitutions",
+  "@macos.mainMenu.substitutions": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.text_replacement": "Text Replacement",
+  "@macos.mainMenu.text_replacement": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.transformations": "Transformations",
+  "@macos.mainMenu.transformations": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.undo": "Undo",
+  "@macos.mainMenu.undo": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.use_selection_for_find": "Use Selection for Find",
+  "@macos.mainMenu.use_selection_for_find": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.view": "View",
+  "@macos.mainMenu.view": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.window": "Window",
+  "@macos.mainMenu.window": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "macos.mainMenu.zoom": "Zoom",
+  "@macos.mainMenu.zoom": {
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
+  },
+  "desktop.appName": "Fscrcpy",
+  "@desktop.appName": {
+    "description": "Windows and Linux main window title, Windows tray tooltip, Linux tray title. Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. Files: windows/runner/localized_strings.cpp (write non-ASCII as \\uXXXX escapes), linux/runner/localized_strings.cc (UTF-8)."
+  },
+  "desktop.trayShow": "Show Fscrcpy",
+  "@desktop.trayShow": {
+    "description": "Windows/Linux tray menu item that shows the main window. Max ~30 chars. Files: windows/runner/localized_strings.cpp (write non-ASCII as \\uXXXX escapes), linux/runner/localized_strings.cc (UTF-8)."
+  },
+  "desktop.trayQuit": "Quit Fscrcpy",
+  "@desktop.trayQuit": {
+    "description": "Windows/Linux tray menu item that quits the app. Max ~30 chars. Files: windows/runner/localized_strings.cpp (write non-ASCII as \\uXXXX escapes), linux/runner/localized_strings.cc (UTF-8)."
+  },
+  "linux.desktop.name": "Fscrcpy",
+  "@linux.desktop.name": {
+    "description": "Linux .desktop Name (app launcher). Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. File: linux/fscrcpy.desktop.in"
+  },
+  "linux.desktop.comment": "Control Android devices and transfer files",
+  "@linux.desktop.comment": {
+    "description": "Linux .desktop Comment (launcher tooltip). Max ~60 chars. File: linux/fscrcpy.desktop.in"
+  },
+  "linux.metainfo.name": "Fscrcpy",
+  "@linux.metainfo.name": {
+    "description": "AppStream app name (software centers). Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. File: linux/fscrcpy.metainfo.xml"
+  },
+  "linux.metainfo.summary": "Control Android devices and transfer files",
+  "@linux.metainfo.summary": {
+    "description": "AppStream summary, one line, no trailing period. Max ~60 chars. File: linux/fscrcpy.metainfo.xml"
+  },
+  "linux.metainfo.description": "Connect an Android device over USB or wireless debugging, open its screen or individual apps, and transfer files between devices.",
+  "@linux.metainfo.description": {
+    "description": "AppStream description paragraph shown in software centers. One sentence. File: linux/fscrcpy.metainfo.xml"
+  }
+}

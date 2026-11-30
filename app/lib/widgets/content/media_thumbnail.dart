@@ -1,19 +1,21 @@
+import 'dart:async';
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/content/models/cached_content.dart';
-import 'package:scrcpy_connect/core/content/thumbnail_queue_provider.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/content/cached_file_image.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/content_arrival.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/content/models/cached_content.dart';
+import 'package:fscrcpy/core/content/thumbnail_queue_provider.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/content/cached_file_image.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/content_arrival.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class MediaThumbnail extends HookConsumerWidget {
   const MediaThumbnail({
@@ -44,6 +46,21 @@ class MediaThumbnail extends HookConsumerWidget {
       [provided, lease, retry.value],
     );
     final result = useFuture(future, preserveState: false);
+    // 断线期间读失败的缩略图在设备重新连上后自动重读，不要求逐张点重试。
+    final failed = useRef(false)..value = result.hasError;
+    final connection = ref.watch(
+      deviceReadinessProvider(
+        device.id,
+      ).select((readiness) => readiness.ready ? readiness.connectionId : null),
+    );
+    useEffect(() {
+      if (connection == null || provided.isNotEmpty) return null;
+      var active = true;
+      scheduleMicrotask(() {
+        if (active && context.mounted && failed.value) retry.value++;
+      });
+      return () => active = false;
+    }, [connection]);
     final source = result.data?.path ?? '';
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);

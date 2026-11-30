@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 sealed class FileTransferEvent extends AppEvent {
   const FileTransferEvent();
@@ -19,6 +19,10 @@ final class FileTransferProgress extends FileTransferEvent {
 
   @override
   String get type => 'transfers.progress';
+
+  // 字节进度不在状态快照里；按业务变化计入会让传输期间的状态核验一直重读直到失败。
+  @override
+  bool get telemetry => true;
 }
 
 final class FileTransferFailed extends FileTransferEvent {

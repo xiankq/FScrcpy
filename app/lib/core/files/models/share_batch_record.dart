@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/files/models/shared_source_file.dart';
+import 'package:fscrcpy/core/files/models/shared_source_file.dart';
 
 enum ShareBatchStatus { importing, ready, error }
 

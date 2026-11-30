@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/files/models/document_outcome.dart';
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/files/models/document_outcome.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
 
 sealed class DocumentEvent extends AppEvent {
   const DocumentEvent();

@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_connection_control.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/pages/device_setup/pairing/models/qr_pairing_state.dart';
-import 'package:scrcpy_connect/pages/device_setup/pairing/qr_pairing_notifier.dart';
-import 'package:scrcpy_connect/pages/device_setup/connection/connection_form_page.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_connection_control.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/identity/models/setup_identity.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/pages/device_setup/pairing/models/qr_pairing_state.dart';
+import 'package:fscrcpy/pages/device_setup/pairing/qr_pairing_notifier.dart';
+import 'package:fscrcpy/pages/device_setup/connection/connection_form_page.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 void main() {
   late _Setup setup;
@@ -167,7 +167,7 @@ void main() {
     await container.pump();
     expect(container.read(provider).phase, QrPairingPhase.failed);
     expect(container.read(provider).receipt, isNull);
-    expect(container.read(provider).message, contains('匹配到了另一台手机'));
+    expect(container.read(provider).message.toString(), contains('匹配到了另一台手机'));
   });
 
   testWidgets('添加页接纳配对后的设备身份，保留结果且不自动生成另一次二维码', (tester) async {

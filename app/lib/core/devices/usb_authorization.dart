@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
-import 'package:scrcpy_connect/core/devices/models/usb_authorization_request.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/usb_authorization_request.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/devices/models/usb_authorization_request.dart';
+export 'package:fscrcpy/core/devices/models/usb_authorization_request.dart';
 
 /// 授权与清理都绑定宿主恢复确认后的精确 USB 租约。
 final class UsbAuthorization {

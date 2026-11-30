@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart';
 
 /// 宿主默认字族；字号和文字放大仍分别由设计角色与系统负责。
 final class SystemTypography extends ChangeNotifier {
-  static const _methods = MethodChannel('dev.scrcpyconnect/system_typography');
+  static const _methods = MethodChannel('com.fscrcpy.app/system_typography');
   static const _events = EventChannel(
-    'dev.scrcpyconnect/system_typography/events',
+    'com.fscrcpy.app/system_typography/events',
   );
   StreamSubscription<dynamic>? _subscription;
   AppLifecycleListener? _lifecycle;

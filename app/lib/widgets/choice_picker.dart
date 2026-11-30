@@ -1,31 +1,38 @@
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/choice_row.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
+import 'package:fscrcpy/widgets/choice_row.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
 
+/// 单选弹层。[title] 传 `(l10n) => l10n.xxx`；[label] 和 [disabledReason] 在弹层每次重建时
+/// 调用，用 `context.l10n` 取文案时打开期间切换语言也会跟着换。
 Future<T?> showChoicePicker<T>({
   required BuildContext context,
-  required String title,
+  required Localized title,
   required Iterable<T> options,
   required String Function(T) label,
   required bool Function(T) isSelected,
   String? Function(T)? disabledReason,
 }) {
   final rows = options.map((option) {
-    final reason = disabledReason?.call(option);
     return Builder(
-      builder: (context) => ChoiceRow<T>(
-        value: option,
-        title: Text(label(option)),
-        selected: isSelected(option),
-        disabledReason: reason,
-        onChanged: reason == null
-            ? (value) => Navigator.pop(context, value)
-            : null,
-      ),
+      builder: (context) {
+        // 依赖本弹层的界面语言，切换语言时重建这一行并重新取文字。
+        Localizations.localeOf(context);
+        final reason = disabledReason?.call(option);
+        return ChoiceRow<T>(
+          value: option,
+          title: Text(label(option)),
+          selected: isSelected(option),
+          disabledReason: reason,
+          onChanged: reason == null
+              ? (value) => Navigator.pop(context, value)
+              : null,
+        );
+      },
     );
   }).toList();
   // 单选弹层：居中标题 + 左侧关闭键，点选一项即生效并关闭，不需要确认键。
@@ -42,7 +49,7 @@ Future<T?> showChoicePicker<T>({
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetHeader(title: title),
+          SheetHeader(title: title(context.l10n)),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(

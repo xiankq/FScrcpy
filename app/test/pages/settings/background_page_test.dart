@@ -1,30 +1,29 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_snapshot_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/core/notifications/system_notification_sink.dart';
-import 'package:scrcpy_connect/core/notifications/system_notification_sink_provider.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
-import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/platform/system_settings.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/pages/settings/background/background_page.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/lifecycle/app_snapshot_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink_provider.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/system_settings.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/pages/settings/background/background_page.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 import '../../support/fixed_state.dart';
 
-const _stoppedBySystem = BackgroundStatus(
-  supported: true,
-  stopped: true,
-  stopReason: .system,
-  batteryRestricted: true,
-  title: '设备活动后台已停止',
-  reason: '系统结束了后台连接。',
-);
+final _stoppedBySystem = BackgroundStatus.fromJson(const {
+  'supported': true,
+  'stopped': true,
+  'stopReason': 'system',
+  'batteryRestricted': true,
+});
 
 void main() {
   // 防回归：系统结束后台后，页面只写「可在设置中重新开启」，用户得自己找设置项。
@@ -62,6 +61,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved, [true]);
   });
+
+  // 防回归：后台状态的标题和说明在读取时按当时的语言生成并缓存在 provider 里，
+  // 切换界面语言后本页仍显示旧语言，直到重新读取。
+  testWidgets('切换界面语言后，后台状态的标题和说明跟着换语言', (tester) async {
+    final locale = ValueNotifier(appChineseLocale);
+    addTearDown(locale.dispose);
+    addTearDown(() => useAppLocale(appChineseLocale));
+    await _showBackground(tester, onSave: (_) {}, locale: locale);
+    expect(find.text('设备活动后台已停止'), findsOneWidget);
+
+    locale.value = appEnglishLocale;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Background activity stopped'), findsOneWidget);
+    expect(find.text('设备活动后台已停止'), findsNothing);
+  });
+
+  // 防回归：系统提醒状态的说明读取一次后缓存，切换语言后仍显示旧语言。
+  testWidgets('切换界面语言后，系统提醒的说明跟着换语言', (tester) async {
+    final locale = ValueNotifier(appChineseLocale);
+    addTearDown(locale.dispose);
+    addTearDown(() => useAppLocale(appChineseLocale));
+    await _showBackground(
+      tester,
+      onSave: (_) {},
+      locale: locale,
+      alerts: SystemNotificationStatus(
+        reason: AppText(
+          'sysNotifyUnavailableWindows',
+          (l10n) => l10n.sysNotifyUnavailableWindows,
+        ),
+      ),
+    );
+    expect(find.text('Windows 上暂时无法显示系统提醒。请在应用内查看。'), findsOneWidget);
+
+    locale.value = appEnglishLocale;
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'System alerts can’t be shown on Windows right now. Check in the app.',
+      ),
+      findsOneWidget,
+    );
+  });
 }
 
 void _resume(WidgetTester tester) {
@@ -74,6 +118,8 @@ Future<void> _showBackground(
   WidgetTester tester, {
   void Function(String page)? onOpen,
   required void Function(PreferenceChanges) onSave,
+  ValueNotifier<Locale>? locale,
+  SystemNotificationStatus alerts = const SystemNotificationStatus(),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -81,9 +127,7 @@ Future<void> _showBackground(
         runtimeEventsProvider.overrideWithValue(const Stream.empty()),
         recoveryStateProvider.overrideWith(FixedRecovery.new),
         appSnapshotProvider.overrideWithValue(AppState(loading: false)),
-        systemNotificationSinkProvider.overrideWithValue(
-          const NoopSystemNotificationSink(),
-        ),
+        systemNotificationSinkProvider.overrideWithValue(_Alerts(alerts)),
         backgroundControlProvider.overrideWithValue(_Background()),
         preferencesProvider.overrideWith(() => _RecordingPreferences(onSave)),
         systemSettingsProvider.overrideWithValue(
@@ -97,9 +141,19 @@ Future<void> _showBackground(
           ),
         ),
       ],
-      child: MaterialApp(
-        theme: ConnectTokens.theme(Brightness.light),
-        home: const BackgroundPage(),
+      child: ValueListenableBuilder(
+        valueListenable: locale ?? ValueNotifier(appChineseLocale),
+        builder: (context, current, _) => MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          locale: current,
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          builder: (context, child) {
+            useAppLocale(Localizations.localeOf(context));
+            return child!;
+          },
+          home: const BackgroundPage(),
+        ),
       ),
     ),
   );
@@ -120,4 +174,11 @@ class _RecordingPreferences extends FixedPreferences {
 
   @override
   Future<void> update(PreferenceChanges patch) async => _onSave(patch);
+}
+
+class _Alerts extends NoopSystemNotificationSink {
+  const _Alerts(this.current);
+  final SystemNotificationStatus current;
+  @override
+  Future<SystemNotificationStatus> status() async => current;
 }

@@ -1,19 +1,20 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/device_readiness_provider.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_directories.dart';
-import 'package:scrcpy_connect/core/files/file_directory_notifier.dart';
-import 'package:scrcpy_connect/core/files/file_mutations.dart';
-import 'package:scrcpy_connect/core/files/file_paths.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_directories.dart';
+import 'package:fscrcpy/core/files/file_directory_notifier.dart';
+import 'package:fscrcpy/core/files/file_mutations.dart';
+import 'package:fscrcpy/core/files/file_paths.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
 
 import 'models/file_action_state.dart';
 
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 part 'file_actions_notifier.g.dart';
 
@@ -36,8 +37,11 @@ class FileActionsNotifier extends _$FileActionsNotifier {
     ref.onDispose(() {
       if (_generation == generation) _generation++;
     });
-    return const FileActionState();
+    // 发送登记跨越连接换代时仍保持忙碌，避免再次点击造成重复传输。
+    return FileActionState(busy: _sending);
   }
+
+  bool _sending = false;
 
   bool _current(int generation) =>
       ref.mounted &&
@@ -68,25 +72,61 @@ class FileActionsNotifier extends _$FileActionsNotifier {
   Future<bool> delete(List<FileMutationSelection> sources) =>
       _run(() => _mutations.delete(target.deviceId, sources));
 
-  Future<bool> send(List<FileTransferSelection> items) => _run(() async {
-    await _transfers.startTransfer(
-      FileTransferPlan(
-        deviceId: target.deviceId,
-        direction: .push,
-        items: items,
-      ),
-    );
-  }, refreshDirectory: false);
+  /// 传输一旦登记就算已发送：登记期间连接换代也返回成功，页面不会让用户再发一次；
+  /// 传输本身的中断和继续由传输任务负责。
+  Future<bool> send(List<FileTransferSelection> items) async {
+    if (!ref.mounted || state.busy || _sending) return false;
+    if (!ref.read(deviceReadinessProvider(target.deviceId)).ready ||
+        !ref.read(fileDirectoryProvider(target)).verified) {
+      state = FileActionState(
+        error: AppText(
+          'filesRefreshNeedsConnection',
+          (l10n) => l10n.filesRefreshNeedsConnection,
+        ),
+      );
+      return false;
+    }
+    _sending = true;
+    state = const FileActionState(busy: true);
+    try {
+      await _transfers.startTransfer(
+        FileTransferPlan(
+          deviceId: target.deviceId,
+          direction: .push,
+          items: items,
+        ),
+      );
+      return ref.mounted;
+    } catch (error) {
+      if (ref.mounted) {
+        state = FileActionState(
+          error: failureText(
+            error,
+            fallback: AppText(
+              'filesActionUnconfirmed',
+              (l10n) => l10n.filesActionUnconfirmed,
+            ),
+          ),
+        );
+      }
+      return false;
+    } finally {
+      _sending = false;
+      if (ref.mounted && state.busy) state = const FileActionState();
+    }
+  }
 
-  Future<bool> _run(
-    Future<void> Function() action, {
-    bool refreshDirectory = true,
-  }) async {
-    if (!ref.mounted || state.busy) return false;
+  Future<bool> _run(Future<void> Function() action) async {
+    if (!ref.mounted || state.busy || _sending) return false;
     final generation = _generation;
     if (!ref.read(deviceReadinessProvider(target.deviceId)).ready ||
         !ref.read(fileDirectoryProvider(target)).verified) {
-      state = FileActionState(error: l10n.filesRefreshNeedsConnection);
+      state = FileActionState(
+        error: AppText(
+          'filesRefreshNeedsConnection',
+          (l10n) => l10n.filesRefreshNeedsConnection,
+        ),
+      );
       return false;
     }
     state = const FileActionState(busy: true);
@@ -94,25 +134,29 @@ class FileActionsNotifier extends _$FileActionsNotifier {
       if (!_current(generation)) return false;
       await action();
       if (!_current(generation)) return false;
-      if (refreshDirectory) {
-        unawaited(ref.read(fileDirectoryProvider(target).notifier).refresh());
-        final path = FilePaths.remote(target.path);
-        final parent = p.posix.dirname(path);
-        if (parent != path) {
-          final parentQuery = fileDirectoryProvider((
-            deviceId: target.deviceId,
-            path: parent,
-          ));
-          if (ref.read(parentQuery.exists)) {
-            unawaited(ref.read(parentQuery.notifier).refresh());
-          }
+      unawaited(ref.read(fileDirectoryProvider(target).notifier).refresh());
+      final path = FilePaths.remote(target.path);
+      final parent = p.posix.dirname(path);
+      if (parent != path) {
+        final parentQuery = fileDirectoryProvider((
+          deviceId: target.deviceId,
+          path: parent,
+        ));
+        if (ref.read(parentQuery.exists)) {
+          unawaited(ref.read(parentQuery.notifier).refresh());
         }
       }
       return true;
     } catch (error) {
       if (_current(generation)) {
         state = FileActionState(
-          error: failureMessage(error, fallback: l10n.filesActionUnconfirmed),
+          error: failureText(
+            error,
+            fallback: AppText(
+              'filesActionUnconfirmed',
+              (l10n) => l10n.filesActionUnconfirmed,
+            ),
+          ),
         );
       }
       return false;

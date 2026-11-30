@@ -64,7 +64,7 @@ final class WirelessSetupNotifierProvider
 }
 
 String _$wirelessSetupNotifierHash() =>
-    r'e7d150bd8d2e4c3f079121b4c9e2ec3691cd5f83';
+    r'c33656cfcff3c5a46124d5fa994f70289abea5e2';
 
 /// 持有本页读取、确认与切换意图；系统切换和回收仍归核心设置能力。
 

@@ -18,7 +18,7 @@ final root = repositoryRoot();
 const macApplication = 'Fscrcpy.app';
 const windowsExecutable = 'Fscrcpy.exe';
 const linuxExecutable = 'fscrcpy';
-const linuxApplicationId = 'dev.scrcpyconnect.scrcpy_connect';
+const linuxApplicationId = 'com.fscrcpy.app';
 
 int peMachine(File path) {
   final file = path.openSync();
@@ -300,7 +300,7 @@ Future<void> verifyApple(
   ], quiet: true);
   final info = jsonDecode(result.stdout as String) as Map<String, dynamic>;
   final name = info['CFBundleExecutable'] as String;
-  if (info['CFBundleIdentifier'] != 'dev.scrcpyconnect.scrcpyConnect' ||
+  if (info['CFBundleIdentifier'] != 'com.fscrcpy.app' ||
       info['CFBundleDisplayName'] != '安卓互联') {
     throw StateError('Unexpected $platform application identity');
   }

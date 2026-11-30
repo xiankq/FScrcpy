@@ -1,0 +1,131 @@
+/* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
+/* "Fscrcpy" */
+"1Xt-HY-uBw.title" = "安卓互聯";
+/* "Find" */
+"1b7-l0-nxx.title" = "尋找";
+/* "Transformations" */
+"2oI-Rn-ZJC.title" = "變形";
+/* "Spelling" */
+"3IN-sU-3Bg.title" = "拼字";
+/* "Speech" */
+"3rS-ZA-NoH.title" = "語音";
+/* "Find" */
+"4EN-yA-p0u.title" = "尋找";
+/* "Enter Full Screen" */
+"4J7-dP-txa.title" = "進入全螢幕";
+/* "Quit Fscrcpy" */
+"4sb-4s-VLi.title" = "結束安卓互聯";
+/* "Edit" */
+"5QF-Oa-p0T.title" = "編輯";
+/* "About Fscrcpy" */
+"5kV-Vb-QxS.title" = "關於安卓互聯";
+/* "Redo" */
+"6dh-zS-Vam.title" = "重做";
+/* "Correct Spelling Automatically" */
+"78Y-hA-62v.title" = "自動修正拼字";
+/* "Substitutions" */
+"9ic-FL-obx.title" = "替代";
+/* "Smart Copy/Paste" */
+"9yt-4B-nSM.title" = "智慧型拷貝/貼上";
+/* "Main Menu" */
+"AYu-sK-qS6.title" = "主選單";
+/* "Preferences…" */
+"BOF-NM-1cW.title" = "偏好設定…";
+/* "Spelling and Grammar" */
+"Dv1-io-Yv7.title" = "拼字與文法";
+/* "Help" */
+"EPT-qC-fAb.title" = "輔助說明";
+/* "Substitutions" */
+"FeM-D8-WVr.title" = "替代";
+/* "View" */
+"H8h-7b-M4v.title" = "顯示方式";
+/* "Text Replacement" */
+"HFQ-gK-NFA.title" = "文字替代";
+/* "Show Spelling and Grammar" */
+"HFo-cy-zxI.title" = "顯示拼字與文法";
+/* "View" */
+"HyV-fh-RgO.title" = "顯示方式";
+/* "Show All" */
+"Kd2-mp-pUS.title" = "顯示全部";
+/* "Bring All to Front" */
+"LE2-aR-0XJ.title" = "將此程式所有視窗移至最前";
+/* "Services" */
+"NMo-om-nkz.title" = "服務";
+/* "Minimize" */
+"OY7-WF-poV.title" = "縮到最小";
+/* "Hide Fscrcpy" */
+"Olw-nP-bQN.title" = "隱藏安卓互聯";
+/* "Find Previous" */
+"OwM-mh-QMV.title" = "尋找上一個";
+/* "Stop Speaking" */
+"Oyz-dy-DGm.title" = "停止朗讀";
+/* "Fscrcpy" */
+"QvC-M9-y7g.title" = "安卓互聯";
+/* "Zoom" */
+"R4o-n2-Eq4.title" = "縮放";
+/* "Select All" */
+"Ruw-6m-B2m.title" = "全選";
+/* "Jump to Selection" */
+"S0p-oC-mLd.title" = "跳至所選範圍";
+/* "Window" */
+"Td7-aD-5lo.title" = "視窗";
+/* "Capitalize" */
+"UEZ-Bs-lqG.title" = "首字大寫";
+/* "Hide Others" */
+"Vdr-fp-XzO.title" = "隱藏其他";
+/* "Edit" */
+"W48-6f-4Dl.title" = "編輯";
+/* "Paste and Match Style" */
+"WeT-3V-zwk.title" = "貼上並符合樣式";
+/* "Find…" */
+"Xz5-n4-O0W.title" = "尋找…";
+/* "Find and Replace…" */
+"YEy-JH-Tfz.title" = "尋找與取代…";
+/* "Start Speaking" */
+"Ynk-f8-cLZ.title" = "開始朗讀";
+/* "Window" */
+"aUF-d1-5bR.title" = "視窗";
+/* "Use Selection for Find" */
+"buJ-ug-pKt.title" = "使用所選範圍尋找";
+/* "Transformations" */
+"c8a-y6-VQd.title" = "變形";
+/* "Smart Links" */
+"cwL-P1-jid.title" = "智慧型連結";
+/* "Make Lower Case" */
+"d9M-CD-aMd.title" = "改成小寫";
+/* "Undo" */
+"dRJ-4n-Yzg.title" = "還原";
+/* "Paste" */
+"gVA-U4-sdL.title" = "貼上";
+/* "Smart Quotes" */
+"hQb-2v-fYv.title" = "智慧型引號";
+/* "Check Document Now" */
+"hz2-CU-CR7.title" = "立即檢查文件";
+/* "Services" */
+"hz9-B4-Xy5.title" = "服務";
+/* "Check Grammar With Spelling" */
+"mK6-2p-4JG.title" = "檢查拼字與文法";
+/* "Delete" */
+"pa3-QI-u2k.title" = "刪除";
+/* "Find Next" */
+"q09-fT-Sye.title" = "尋找下一個";
+/* "Help" */
+"rJ0-wn-3NY.title" = "輔助說明";
+/* "Check Spelling While Typing" */
+"rbD-Rh-wIN.title" = "輸入時檢查拼字";
+/* "Smart Dashes" */
+"rgM-f4-ycn.title" = "智慧型破折號";
+/* "Data Detectors" */
+"tRr-pd-1PS.title" = "資料偵測器";
+/* "Fscrcpy" */
+"uQy-DD-JDr.title" = "安卓互聯";
+/* "Cut" */
+"uRl-iY-unG.title" = "剪下";
+/* "Make Upper Case" */
+"vmV-6d-7jI.title" = "改成大寫";
+/* "Copy" */
+"x3v-GG-iWU.title" = "拷貝";
+/* "Speech" */
+"xrE-MZ-jX0.title" = "語音";
+/* "Show Substitutions" */
+"z6F-FW-3nz.title" = "顯示替代";

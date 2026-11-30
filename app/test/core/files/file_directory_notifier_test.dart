@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_readiness_provider.dart';
-import 'package:scrcpy_connect/core/files/file_cancellation.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_changes_provider.dart';
-import 'package:scrcpy_connect/core/files/file_directories.dart';
-import 'package:scrcpy_connect/core/files/file_directory_notifier.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/files/file_cancellation.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_changes_provider.dart';
+import 'package:fscrcpy/core/files/file_directories.dart';
+import 'package:fscrcpy/core/files/file_directory_notifier.dart';
 
 import '../../support/fixed_state.dart';
 

@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/media_output_reconciliation.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
-import 'package:scrcpy_connect/core/media/models/recovered_video_session.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/media_output_reconciliation.dart';
+import 'package:fscrcpy/core/media/models/device_audio_snapshot.dart';
+import 'package:fscrcpy/core/media/models/recovered_video_session.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
   test('快照只回收读取前的同一输出，保留替换输出、新输出及可重试画质会话', () async {

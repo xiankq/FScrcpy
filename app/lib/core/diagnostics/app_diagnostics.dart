@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/platform/app_data_directory.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
 
 // 进程级写入器由重试和 provider 替换共享。
 Future<DiagnosticLog>? _opening;
@@ -17,7 +17,7 @@ Future<DiagnosticLog> appDiagnostics() =>
     });
 
 Future<DiagnosticLog> _open() async {
-  final directory = await appDataDirectory();
+  final directory = await getApplicationSupportDirectory();
   final log = await DiagnosticLog.open(
     Directory(p.join(directory.path, 'diagnostics')),
   );

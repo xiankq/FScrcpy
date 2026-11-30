@@ -34,6 +34,7 @@ class ConnectionPolicy {
     this.reconnectEnabled = true,
     this.reconnectInitialDelay = const Duration(seconds: 2),
     this.reconnectMaxDelay = const Duration(seconds: 64),
+    this.cleanupTimeout = const Duration(seconds: 15),
   });
 
   static final _defaultTcp = AdbTcpOptions(
@@ -74,6 +75,11 @@ class ConnectionPolicy {
   final Duration reconnectInitialDelay;
   final Duration reconnectMaxDelay;
 
+  /// 退休旧连接时等待画面、文件、伴生等活动收尾的期限。超时先切断本机传输再等一次，
+  /// 仍未收尾就报告「旧连接未释放」，原清理责任保留并在下次连接或断开时继续；
+  /// 连接和断开因此不会无限等待。
+  final Duration cleanupTimeout;
+
   /// 每次新建直连时显式传入；burst 开关来自应用当次偏好，不影响存活连接。
   AdbConnectOptions directConnectOptions({required bool burstMode}) =>
       AdbConnectOptions(
@@ -92,6 +98,7 @@ class ConnectionPolicy {
       endpointTimeout,
       tcpipRestartTimeout,
       tcpipAttemptTimeout,
+      cleanupTimeout,
     ]) {
       if (timeout <= Duration.zero || timeout > const Duration(days: 1)) {
         throw ArgumentError('连接执行期限必须为正值且不超过一天。');

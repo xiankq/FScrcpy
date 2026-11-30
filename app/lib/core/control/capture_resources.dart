@@ -1,31 +1,32 @@
 import 'dart:async';
 
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/activities/models/activity_cleanup_failed.dart';
-import 'package:scrcpy_connect/core/control/app_launch_journal.dart';
-import 'package:scrcpy_connect/core/control/control_session_service.dart';
-import 'package:scrcpy_connect/core/control/device_wake_service.dart';
-import 'package:scrcpy_connect/core/control/media_capture.dart';
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
-import 'package:scrcpy_connect/core/control/models/device_keep_awake_changed.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/scrcpy_server_queries.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
-import 'package:scrcpy_connect/core/media/device_audio_service.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_changed.dart';
-import 'package:scrcpy_connect/core/media/models/recovered_video_session.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
-import 'package:scrcpy_connect/core/media/remote_audio.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
-import 'package:scrcpy_connect/utils/ordered_disposal.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/activities/models/activity_cleanup_failed.dart';
+import 'package:fscrcpy/core/control/app_launch_journal.dart';
+import 'package:fscrcpy/core/control/control_session_service.dart';
+import 'package:fscrcpy/core/control/device_wake_service.dart';
+import 'package:fscrcpy/core/control/media_capture.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/control/models/device_keep_awake_changed.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/scrcpy_server_queries.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_session_changed.dart';
+import 'package:fscrcpy/core/media/device_audio_service.dart';
+import 'package:fscrcpy/core/media/models/device_audio_changed.dart';
+import 'package:fscrcpy/core/media/models/recovered_video_session.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/media/remote_audio.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/core/settings/models/settings_changed.dart';
+import 'package:fscrcpy/utils/ordered_disposal.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 
 /// 控制捕获、设备音源与共享唤醒租约的所有者。
 /// 只读空快照及关闭路径不会创建尚未使用的捕获能力。
@@ -58,6 +59,10 @@ final class CaptureResources {
   final void Function(AppEvent) onChanged;
   final void Function(ActivityCleanupFailed) onCleanupFailure;
   final _cleanup = <Future<void>>{};
+
+  /// 按设备记下已退休的连接句柄：原连接关闭时手机上的捕获残留只能经后继连接清理。
+  final _retiredConnections = <String, Set<String>>{};
+  final _residueCleaning = Map<DeviceConnection, Future<void>>.identity();
   bool _closed = false;
   void _checkCreation() {
     if (_closed || isDisposed()) {
@@ -126,8 +131,10 @@ final class CaptureResources {
       scrcpy: _scrcpy,
       requireConnection: requireConnection,
       hasAudioOwner: (id) => _sessions?.hasAudioOwner(id) ?? false,
-      deviceName: (id) =>
-          _records.current.find(id)?.name ?? l10n.sysDeviceDefaultName,
+      deviceName: (id) => switch (_records.current.find(id)) {
+        final record? => deviceDisplayName(record.name, record.model),
+        null => l10n.sysDeviceDefaultName,
+      },
       apiLevel: (id) => _records.current.find(id)?.apiLevel,
       onChanged: (DeviceAudioChanged change) {
         if (!_closed && !isDisposed()) {
@@ -246,6 +253,8 @@ final class CaptureResources {
     String deviceId,
     DeviceConnection connection,
   ) async {
+    // 经这条连接清理旧残留的工作先结束，之后才能断开它；失败已记入诊断。
+    await _residueCleaning[connection];
     await Future.wait([
       if (_sessions case final sessions?)
         sessions.stopForConnection(deviceId, connection),
@@ -253,6 +262,34 @@ final class CaptureResources {
         audio.stopForConnection(deviceId, connection),
       if (_wake case final wake?) wake.stopForConnection(deviceId, connection),
     ], eagerError: true);
+    // 原连接已关闭时，捕获在本机释放后即停止，手机残留由后继连接清理；没有残留时清理不访问手机。
+    (_retiredConnections[deviceId] ??= {}).add(connection.device.id);
+  }
+
+  /// 新连接准入后调用：经它清理同一台手机此前已退休连接留下的捕获残留。
+  /// 不阻塞连接；结果和失败记入诊断，失败的残留留到下次连接再清理。
+  void cleanResidue(String deviceId, DeviceConnection connection) {
+    final retired = _retiredConnections[deviceId];
+    if (retired == null || retired.isEmpty || _closed || isDisposed()) return;
+    if (_residueCleaning.containsKey(connection)) return;
+    final work = () async {
+      var cleaned = 0;
+      for (final id in retired.toList()) {
+        if (id == connection.device.id) continue;
+        try {
+          cleaned += await _scrcpy.cleanConnectionResidue(
+            id,
+            connection.device,
+          );
+          retired.remove(id);
+        } catch (error) {
+          _diagnostics.captureResidue(deviceId, error: error);
+        }
+      }
+      _diagnostics.captureResidue(deviceId, cleaned: cleaned);
+    }();
+    _residueCleaning[connection] = work;
+    unawaited(work.whenComplete(() => _residueCleaning.remove(connection)));
   }
 
   OrderedDisposal? _disposal;
@@ -263,6 +300,7 @@ final class CaptureResources {
       () async => await _audio?.close(),
       () async => await _wake?.close(),
       () async => await Future.wait(_cleanup.toList()),
+      () async => await Future.wait(_residueCleaning.values.toList()),
     ]);
     return _disposal!.run();
   }

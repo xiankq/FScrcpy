@@ -542,7 +542,7 @@ $DeviceAudioTargetCopyWith<$Res> get source {
 /// @nodoc
 mixin _$ActivitySnapshot {
 
- ActivityTarget get target; String get deviceId; String get deviceName; String get name; String get status; String get stopImpact;
+ ActivityTarget get target; String get deviceId; AppText get deviceName; AppText get name; String get status; AppText get stopImpact;
 /// Create a copy of ActivitySnapshot
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -578,7 +578,7 @@ abstract mixin class $ActivitySnapshotCopyWith<$Res>  {
   factory $ActivitySnapshotCopyWith(ActivitySnapshot value, $Res Function(ActivitySnapshot) _then) = _$ActivitySnapshotCopyWithImpl;
 @useResult
 $Res call({
- ActivityTarget target, String deviceId, String deviceName, String name, String status, String stopImpact
+ ActivityTarget target, String deviceId, AppText deviceName, AppText name, String status, AppText stopImpact
 });
 
 
@@ -600,10 +600,10 @@ class _$ActivitySnapshotCopyWithImpl<$Res>
 target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as ActivityTarget,deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
 as String,deviceName: null == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppText,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as AppText,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,stopImpact: null == stopImpact ? _self.stopImpact : stopImpact // ignore: cast_nullable_to_non_nullable
-as String,
+as AppText,
   ));
 }
 /// Create a copy of ActivitySnapshot
@@ -697,7 +697,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ActivityTarget target,  String deviceId,  String deviceName,  String name,  String status,  String stopImpact)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ActivityTarget target,  String deviceId,  AppText deviceName,  AppText name,  String status,  AppText stopImpact)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ActivitySnapshot() when $default != null:
 return $default(_that.target,_that.deviceId,_that.deviceName,_that.name,_that.status,_that.stopImpact);case _:
@@ -718,7 +718,7 @@ return $default(_that.target,_that.deviceId,_that.deviceName,_that.name,_that.st
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ActivityTarget target,  String deviceId,  String deviceName,  String name,  String status,  String stopImpact)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ActivityTarget target,  String deviceId,  AppText deviceName,  AppText name,  String status,  AppText stopImpact)  $default,) {final _that = this;
 switch (_that) {
 case _ActivitySnapshot():
 return $default(_that.target,_that.deviceId,_that.deviceName,_that.name,_that.status,_that.stopImpact);case _:
@@ -738,7 +738,7 @@ return $default(_that.target,_that.deviceId,_that.deviceName,_that.name,_that.st
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ActivityTarget target,  String deviceId,  String deviceName,  String name,  String status,  String stopImpact)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ActivityTarget target,  String deviceId,  AppText deviceName,  AppText name,  String status,  AppText stopImpact)?  $default,) {final _that = this;
 switch (_that) {
 case _ActivitySnapshot() when $default != null:
 return $default(_that.target,_that.deviceId,_that.deviceName,_that.name,_that.status,_that.stopImpact);case _:
@@ -758,10 +758,10 @@ class _ActivitySnapshot implements ActivitySnapshot {
 
 @override final  ActivityTarget target;
 @override final  String deviceId;
-@override final  String deviceName;
-@override final  String name;
+@override final  AppText deviceName;
+@override final  AppText name;
 @override final  String status;
-@override final  String stopImpact;
+@override final  AppText stopImpact;
 
 /// Create a copy of ActivitySnapshot
 /// with the given fields replaced by the non-null parameter values.
@@ -795,7 +795,7 @@ abstract mixin class _$ActivitySnapshotCopyWith<$Res> implements $ActivitySnapsh
   factory _$ActivitySnapshotCopyWith(_ActivitySnapshot value, $Res Function(_ActivitySnapshot) _then) = __$ActivitySnapshotCopyWithImpl;
 @override @useResult
 $Res call({
- ActivityTarget target, String deviceId, String deviceName, String name, String status, String stopImpact
+ ActivityTarget target, String deviceId, AppText deviceName, AppText name, String status, AppText stopImpact
 });
 
 
@@ -817,10 +817,10 @@ class __$ActivitySnapshotCopyWithImpl<$Res>
 target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as ActivityTarget,deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
 as String,deviceName: null == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppText,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as AppText,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,stopImpact: null == stopImpact ? _self.stopImpact : stopImpact // ignore: cast_nullable_to_non_nullable
-as String,
+as AppText,
   ));
 }
 

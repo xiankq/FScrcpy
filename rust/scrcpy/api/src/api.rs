@@ -302,6 +302,14 @@ pub async fn scrcpy_await_media(
 pub async fn scrcpy_drain_connection(connection_id: String) -> Result<(), String> {
     sdk::drain_connection(&connection_id).await
 }
+/// 原连接关闭后，经已核验为同一台手机的后继连接清理它留下的手机残留；返回清理的捕获数。
+/// 失败的残留保留，可再次调用。
+pub async fn scrcpy_clean_connection_residue(
+    retired_connection_id: String,
+    connection_id: String,
+) -> Result<u32, String> {
+    sdk::clean_connection_residue(&retired_connection_id, &connection_id).await
+}
 #[derive(Clone, Copy, Debug)]
 pub enum ScrcpyLogLevel {
     Verbose,

@@ -1,22 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/devices/connection_validation.dart';
-import 'package:scrcpy_connect/core/devices/device_discovery_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/async_content.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/connection_content.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/devices/connection_validation.dart';
+import 'package:fscrcpy/core/devices/device_discovery_provider.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/async_content.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/widgets/connection_content.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
 
 class DeviceDiscoveryPage extends ConsumerWidget {
   const DeviceDiscoveryPage({super.key, this.returnSelection = false});
@@ -135,12 +136,12 @@ class _DiscoveredRow extends StatelessWidget implements GroupedRow {
       icon: LucideIcons.smartphone,
       backgroundColor: FunctionTone.device,
     ),
-    title: Text(
+    title: WordSafeText(
       device.instance.isEmpty
           ? context.l10n.setupNearbyAndroidDevice
           : device.instance,
     ),
-    subtitle: Text(_endpointLabel(device.endpoints.firstOrNull)),
+    subtitle: SingleLineText(_endpointLabel(device.endpoints.firstOrNull)),
     value: device.kind == .pairing
         ? context.l10n.setupAwaitingPairing
         : device.trusted

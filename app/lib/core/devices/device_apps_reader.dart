@@ -3,16 +3,15 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/companion/companion_service.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
-import 'package:scrcpy_connect/core/devices/scrcpy_server_queries.dart';
-import 'package:scrcpy_connect/utils/request_slots.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart'
-    show RequestFailure;
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/companion/companion_service.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/devices/scrcpy_server_queries.dart';
+import 'package:fscrcpy/utils/request_slots.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 安装清单读取 scrcpy；后台任务和图标读取伴生协议，不互相回退。
 final class DeviceAppsReader implements DeviceApps {

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 先封存旧 USB 准入，再由宿主排空 SDK，最后确认平台原始描述符实际回收。
 /// 同一对象的失败重试保持原候选；不会按 ready 跳过恢复或用超时丢弃在途调用。
@@ -13,7 +13,7 @@ final class UsbRecovery {
     platform,
   }) : _platform = platform ?? _request;
 
-  static const _channel = MethodChannel('dev.scrcpyconnect/platform');
+  static const _channel = MethodChannel('com.fscrcpy.app/platform');
   final Future<Map<String, dynamic>> Function(String, Map<String, dynamic>)
   _platform;
   String? _expectedLease, _candidate;

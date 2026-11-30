@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 
 /// 自动重连只读事实；不借用媒体、文件或全应用恢复快照。
 final class DeviceReconnectSnapshot {

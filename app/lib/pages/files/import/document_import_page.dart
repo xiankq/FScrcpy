@@ -1,31 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/document_operation_notifier.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/document_operation_notifier.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/utils/formatters.dart';
-import 'package:scrcpy_connect/pages/files/widgets/file_kind_style.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/hooks/use_document_picker.dart';
-import 'package:scrcpy_connect/widgets/file_browser.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
+import 'package:fscrcpy/pages/files/widgets/file_kind_style.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/hooks/use_document_picker.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class DocumentImportPage extends HookConsumerWidget {
   const DocumentImportPage({
@@ -183,7 +183,7 @@ class DocumentImportPage extends HookConsumerWidget {
       ],
       if (operation.error != null)
         StateNote(
-          operation.error!,
+          context.text(operation.error!),
           icon: LucideIcons.circleAlert,
           color: colors.error,
         ),
@@ -247,13 +247,16 @@ class DocumentImportPage extends HookConsumerWidget {
                   : () async {
                       if (!await confirm(
                             context,
-                            context.l10n.filesSendThisFolderQuestion,
-                            context.l10n.filesSendFolderMessage(
-                              name,
-                              deviceName(device),
-                              target,
-                            ),
-                            action: context.l10n.filesConfirmSend,
+                            (AppLocalizations l10n) =>
+                                l10n.filesSendThisFolderQuestion,
+                            (AppLocalizations l10n) =>
+                                l10n.filesSendFolderMessage(
+                                  name,
+                                  deviceName(device),
+                                  target,
+                                ),
+                            action: (AppLocalizations l10n) =>
+                                l10n.filesConfirmSend,
                           ) ||
                           (!context.mounted || !ownsScope())) {
                         return;

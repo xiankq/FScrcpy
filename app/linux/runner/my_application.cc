@@ -3,6 +3,7 @@
 #include <flutter_linux/flutter_linux.h>
 
 #include "background_tray.h"
+#include "localized_strings.h"
 #include "flutter/generated_plugin_registrant.h"
 #include <desktop_multi_window/desktop_multi_window_plugin.h>
 
@@ -100,10 +101,10 @@ void register_system_typography(FlView* view) {
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   auto* self = new SystemTypography{
       GTK_SETTINGS(g_object_ref(gtk_widget_get_settings(GTK_WIDGET(view)))),
-      fl_method_channel_new(messenger, "dev.scrcpyconnect/system_typography",
+      fl_method_channel_new(messenger, "com.fscrcpy.app/system_typography",
                              FL_METHOD_CODEC(codec)),
       fl_event_channel_new(messenger,
-                            "dev.scrcpyconnect/system_typography/events",
+                            "com.fscrcpy.app/system_typography/events",
                             FL_METHOD_CODEC(codec)),
       0};
   fl_method_channel_set_method_call_handler(self->methods, typography_read, self,
@@ -263,7 +264,7 @@ void register_desktop_window(FlView* view, bool title_bar) {
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   auto* self = new DesktopWindow{
       GTK_WINDOW(g_object_ref(window)),
-      fl_method_channel_new(messenger, "dev.scrcpyconnect/desktop_window",
+      fl_method_channel_new(messenger, "com.fscrcpy.app/desktop_window",
                             FL_METHOD_CODEC(codec)),
       title_bar,
       gtk_window_is_maximized(window) != FALSE,
@@ -294,13 +295,7 @@ void register_desktop_window(FlView* view, bool title_bar) {
 
 }  // namespace
 
-gboolean app_prefers_chinese() {
-  return g_str_has_prefix(g_get_language_names()[0], "zh");
-}
-
-const char* app_display_name() {
-  return app_prefers_chinese() ? APP_DISPLAY_NAME_ZH : APP_DISPLAY_NAME;
-}
+const char* app_display_name() { return app_localized_strings()->app_name; }
 
 // 收到 Flutter 首帧时调用。
 static void first_frame_cb(MyApplication* self, FlView* view) {

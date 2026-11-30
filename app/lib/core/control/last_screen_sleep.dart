@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
 
 /// [Android 休眠键](https://developer.android.com/reference/android/view/KeyEvent#KEYCODE_SLEEP)。
 const _keycodeSleep = 223;

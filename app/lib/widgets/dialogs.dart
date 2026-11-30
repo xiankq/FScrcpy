@@ -1,13 +1,14 @@
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/banner.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/banner.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
-export 'package:scrcpy_connect/widgets/banner.dart' show BannerTone;
+export 'package:fscrcpy/widgets/banner.dart' show BannerTone;
 
 void feedback(
   BuildContext context,
@@ -127,7 +128,7 @@ class _TextDialogState extends State<_TextDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: Text(context.l10n.commonCancel),
+        child: SingleLineText(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () {
@@ -135,37 +136,39 @@ class _TextDialogState extends State<_TextDialog> {
             Navigator.pop(context, controller.text.trim());
           }
         },
-        child: Text(widget.action),
+        child: SingleLineText(widget.action),
       ),
     ],
   );
 }
 
 /// 确认框：取消为次要胶囊，确认为主要胶囊；[danger] 时确认为 `destructive` 实色白字。
+/// 文字参数传 `(l10n) => l10n.xxx`，在对话框里按当前界面语言生成，打开期间切换语言也跟着换。
 Future<bool> confirm(
   BuildContext context,
-  String title,
-  String message, {
-  String? action,
+  Localized title,
+  Localized message, {
+  Localized? action,
   bool danger = false,
 }) async =>
     await showAppDialog<bool>(
       context: context,
       builder: (context) => AppAlertDialog(
         glass: true,
-        title: Text(title),
-        content: Text(message),
+        title: Text(title(context.l10n)),
+        content: Text(message(context.l10n)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.commonCancel),
+            child: SingleLineText(context.l10n.commonCancel),
           ),
           FilledButton(
             style: danger ? destructiveFilledStyle(context) : null,
             onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              action ?? context.l10n.commonConfirm,
-              textAlign: TextAlign.center,
+            child: SingleLineText(
+              action == null
+                  ? context.l10n.commonConfirm
+                  : action(context.l10n),
             ),
           ),
         ],

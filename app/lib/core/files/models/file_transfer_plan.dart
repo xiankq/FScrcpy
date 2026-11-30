@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 enum FileTransferDirection { push, pull }
 

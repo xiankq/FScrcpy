@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/clipboard/models/clipboard_capture.dart';
+import 'package:fscrcpy/core/clipboard/models/clipboard_capture.dart';
 
-export 'package:scrcpy_connect/core/clipboard/models/clipboard_capture.dart';
+export 'package:fscrcpy/core/clipboard/models/clipboard_capture.dart';
 
 /// 写入成功表示 scrcpy ACK 与独立读回均已核验，未知结果通过失败表达，不能自动重放。
 abstract interface class RemoteClipboard {

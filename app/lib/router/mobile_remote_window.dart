@@ -3,28 +3,27 @@ import 'dart:isolate';
 import 'dart:ui' show IsolateNameServer;
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_focus_notifier.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_sync_notifier.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/devices/current_device_notifier.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_snapshot_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_window_visibility_provider.dart';
-import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
-import 'package:scrcpy_connect/core/media/window_video_player.dart';
-import 'package:scrcpy_connect/core/platform/platform_window_host.dart';
-import 'package:scrcpy_connect/core/platform/window_isolate_port.dart';
-import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
-import 'package:scrcpy_connect/router/models/remote_launch_intent.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_focus_notifier.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_sync_notifier.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/devices/current_device_notifier.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/lifecycle/app_snapshot_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/app_window_visibility_provider.dart';
+import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
+import 'package:fscrcpy/core/media/window_video_player.dart';
+import 'package:fscrcpy/core/platform/platform_window_host.dart';
+import 'package:fscrcpy/core/platform/window_isolate_port.dart';
+import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
+import 'package:fscrcpy/router/models/remote_launch_intent.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
-String mobileRemoteWindowPort(String id) =>
-    'dev.scrcpyconnect.remoteWindow.$id';
+String mobileRemoteWindowPort(String id) => 'com.fscrcpy.app.remoteWindow.$id';
 
 /// The workbench retains the logical window and grants the scene one playback
 /// renderer. The child does not acquire an ADB or application scope.
@@ -109,7 +108,9 @@ final class MobileRemoteWindow {
   final PlatformWindowHost host;
   final double? aspectRatio;
   final double navigationHeight;
-  final String title;
+
+  /// 每次打开窗口时按当前界面语言生成标题。
+  final String Function() title;
   late final VideoSessions _video;
   late final AppWindowVisibility _visibility;
   late final ClipboardFocusLease _clipboard;
@@ -128,7 +129,7 @@ final class MobileRemoteWindow {
   Future<bool> show() async {
     final receipt = await host.open(
       windowId: id,
-      title: title,
+      title: title(),
       aspectRatio: aspectRatio,
       navigationHeight: navigationHeight,
     );

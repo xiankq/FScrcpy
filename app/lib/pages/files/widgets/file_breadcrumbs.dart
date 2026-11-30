@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/widgets/chips.dart';
-import 'package:scrcpy_connect/widgets/file_browser.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/widgets/chips.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
 
 /// 路径 chip 之间的间距（Ardot F2 2:1357 路径行：间距 8）。
 const _crumbGap = DesignTokens.spacingSm;

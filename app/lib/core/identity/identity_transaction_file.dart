@@ -3,11 +3,11 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/devices/models/device_record.dart'
+import 'package:fscrcpy/core/devices/models/device_record.dart'
     show validDeviceId;
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/identity/models/identity_transaction.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/identity/models/identity_transaction.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 由身份所有者的串行队列独占；私有目录的边界在应用初始化时统一核验。
 final class IdentityTransactionFile {

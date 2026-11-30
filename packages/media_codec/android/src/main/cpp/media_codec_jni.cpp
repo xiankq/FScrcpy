@@ -224,7 +224,7 @@ extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM* value, void*) {
   // 存在 JVM 时，NDK 解码仍使用 FFmpeg 的 Java 编解码器列表和 profile 探测；创建任何解码器前先注册 JVM。
   return av_jni_set_java_vm(value, nullptr) < 0 ? JNI_ERR : JNI_VERSION_1_6;
 }
-#define JNI_METHOD(name) Java_dev_scrcpyconnect_media_1codec_MediaCodecPlugin_##name
+#define JNI_METHOD(name) Java_com_fscrcpy_media_1codec_MediaCodecPlugin_##name
 extern "C" JNIEXPORT jlong JNICALL JNI_METHOD(nativeCreate)(JNIEnv* env, jclass,
     jobject listener, jobject surface, jint codec, jint width, jint height,
     jlong generation, jstring source, jlong attach, jlong detach) {

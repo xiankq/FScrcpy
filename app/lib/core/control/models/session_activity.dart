@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
 
 part 'session_activity.freezed.dart';
 

@@ -5,14 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/core/platform/window_isolate_port.dart';
-import 'package:scrcpy_connect/core/platform/window_launch_route.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/router/mobile_remote_app.dart';
-import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
-import 'package:scrcpy_connect/router/mobile_remote_window.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/platform/window_isolate_port.dart';
+import 'package:fscrcpy/core/platform/window_launch_route.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/mobile_remote_app.dart';
+import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
+import 'package:fscrcpy/router/mobile_remote_window.dart';
 
 void main() {
   testWidgets('系统启动地址交付窗口身份，子引擎显示工作台交付的实际路由', (tester) async {
@@ -25,7 +25,7 @@ void main() {
       tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
     );
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('dev.scrcpyconnect/window_environment/events'),
+      const MethodChannel('com.fscrcpy.app/window_environment/events'),
       (_) async => null,
     );
     final name = mobileRemoteWindowPort(id);

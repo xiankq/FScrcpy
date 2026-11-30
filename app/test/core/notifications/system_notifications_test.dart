@@ -1,22 +1,22 @@
-import 'package:scrcpy_connect/core/notifications/system_notification_sink.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink.dart';
 
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/devices/models/device_notification.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/notifications/models/system_notification_snapshot.dart';
-import 'package:scrcpy_connect/core/notifications/system_notifications.dart';
+import 'package:fscrcpy/core/companion/models/companion_event.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/device_notification.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/notifications/models/system_notification_snapshot.dart';
+import 'package:fscrcpy/core/notifications/system_notifications.dart';
 
 void main() {
   final snapshot = SystemNotificationSnapshot(
@@ -247,6 +247,26 @@ void main() {
   });
   // 防回归：Android 拒绝两次、Apple 拒绝一次后系统不再弹申请框，canRequest 仍为 true；
   // 以前页面只显示原因文字，用户找不到去设置的入口。
+  // 防回归：Android 系统设置里的提醒渠道名在首次创建时固定，切换界面语言后仍是旧语言。
+  test('切换界面语言后按新语言重新登记系统提醒渠道，初始化前不登记', () async {
+    final sink = _Sink();
+    final notifications = SystemNotifications(
+      events: const Stream.empty(),
+      readSnapshot: () => snapshot,
+      current: () => true,
+      sink: sink,
+    );
+    await notifications.languageChanged();
+    expect(sink.languageUpdates, 0);
+
+    await notifications.initialize();
+    await notifications.languageChanged();
+
+    expect(sink.languageUpdates, 1);
+    notifications.dispose();
+    await sink.activationsController.close();
+  });
+
   test('申请后仍未允许时要求去系统设置，渠道被关时同样处理', () async {
     const denied = SystemNotificationStatus(
       supported: true,
@@ -360,7 +380,9 @@ class _Sink implements SystemNotificationSink {
     permissionGranted: true,
   );
   SystemNotificationStatus? afterRequest;
-  int permissions = 0, statusReads = 0;
+  int permissions = 0, statusReads = 0, languageUpdates = 0;
+  @override
+  Future<void> updateLanguage() async => languageUpdates++;
   @override
   Stream<String> get activations => activationsController.stream;
   @override

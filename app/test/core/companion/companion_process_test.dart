@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/companion/companion_process.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_deployment_identity.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/companion/companion_process.dart';
+import 'package:fscrcpy/core/companion/models/companion_deployment_identity.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
 
 void main() {
   test('监督器关闭期间核验失败后，重新确认原进程消失才删除部署', () async {

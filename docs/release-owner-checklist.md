@@ -73,22 +73,6 @@
 
 | 渠道 | 为什么要补充 | 怎么做 |
 | --- | --- | --- |
-| macOS 独立下载 | 下载后的应用要通过 Gatekeeper，升级应沿用相同身份 | 提供 Apple Developer Team ID、Developer ID Application 签名身份、公证用凭据和所用 Bundle ID。接入签名、公证与凭证装订后，用另一台 Mac 从发布页下载并启动。 [Apple 公证说明](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) |
 | iOS TestFlight / App Store | iPhoneOS 编译归档需要由 Apple 的签名及渠道变成可安装包 | 确定 App Store Connect 团队、Bundle ID、分发签名和描述文件。准备 TestFlight 或商店所需的联系、隐私和设备连接说明，再在真机上验证。 [App Store Connect](https://developer.apple.com/help/app-store-connect/) |
-| Windows 签名包 | 正式签名有助于用户核对发布者，可信度也取决于实际下载和系统表现 | 选定签名服务或代码签名证书，确认发布者名称。对 exe 或安装器签名并加时间戳，再从发布页下载并验证签名。 [Microsoft SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) |
 | Google Play | 商店交付使用 AAB 和 Play App Signing，跨渠道覆盖安装取决于签名 | 确认是否上架、应用 ID 与应用签名方案。在 Play Console 配置应用签名和上传密钥，先走内部测试，再决定商店和 GitHub 包能否互相覆盖。 [Android 应用签名](https://developer.android.com/studio/publish/app-signing) |
 | 其他 CPU 架构与安装格式 | 不同系统和 CPU 需要各自构建、测试及更新包 | 对照发布说明核验本次的格式和架构。若新增商店或更多架构，再检查原生依赖、系统版本和干净安装。 |
-
-### 开启 macOS 的 GitHub 下载
-
-在 `release` 环境设置以下三项 Secrets。这些值用于签名和调用 Apple 公证服务。
-
-| Secret | 填什么 |
-| --- | --- |
-| `MACOS_CERTIFICATE_BASE64` | 导出的 Developer ID Application 签名证书和私钥 P12，转为单行 Base64 |
-| `MACOS_CERTIFICATE_PASSWORD` | P12 导出时设置的密码 |
-| `MACOS_NOTARY_KEY_BASE64` | 用于公证的 App Store Connect 团队 API 私钥 P8，转为单行 Base64 |
-
-在同一环境配置 `MACOS_SIGNING_IDENTITY` 为证书完整名称，`MACOS_NOTARY_KEY_ID` 和 `MACOS_NOTARY_ISSUER` 为 API Key ID 和 Issuer ID。核对 Team ID 和 Bundle ID 后，在仓库级变量设置 `MACOS_RELEASE_ENABLED=true`，两种 DMG 都通过公证后才进入同一版发布。
-
-**需要你给出** 两种芯片的下载与安装验收，以及证书和公证变量已配置的确认。 [Apple 公证工具](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)

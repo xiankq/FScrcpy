@@ -1,9 +1,35 @@
 [Desktop Entry]
+# 加语言：在 Name、Comment 下各加一行 [语言] 版本。不带地区的 [zh] 是简体，
+# 繁体用 [zh_TW]、[zh_HK]、[zh_MO]（带地区的优先于 [zh]）；葡萄牙语只用 [pt]，各地区共用。
 Type=Application
-Name=@APP_DISPLAY_NAME@
-Name[zh]=@APP_DISPLAY_NAME_ZH@
+Name=Fscrcpy
+Name[zh]=安卓互联
+Name[zh_TW]=安卓互聯
+Name[zh_HK]=安卓互聯
+Name[zh_MO]=安卓互聯
+Name[ja]=Fscrcpy
+Name[ko]=Fscrcpy
+Name[es]=Fscrcpy
+Name[fr]=Fscrcpy
+Name[de]=Fscrcpy
+Name[pt]=Fscrcpy
+Name[ru]=Fscrcpy
+Name[vi]=Fscrcpy
+Name[th]=Fscrcpy
 Comment=Control Android devices and transfer files
 Comment[zh]=控制安卓设备并传输文件
+Comment[zh_TW]=控制 Android 裝置並傳輸檔案
+Comment[zh_HK]=控制 Android 裝置並傳輸檔案
+Comment[zh_MO]=控制 Android 裝置並傳輸檔案
+Comment[ja]=Android デバイスの操作とファイル転送
+Comment[ko]=Android 기기 제어 및 파일 전송
+Comment[es]=Controla dispositivos Android y transfiere archivos
+Comment[fr]=Contrôler des appareils Android et transférer des fichiers
+Comment[de]=Android-Geräte steuern und Dateien übertragen
+Comment[pt]=Controlar dispositivos Android e transferir ficheiros
+Comment[ru]=Управление Android-устройствами и передача файлов
+Comment[vi]=Điều khiển thiết bị Android và truyền tệp
+Comment[th]=ควบคุมอุปกรณ์ Android และโอนไฟล์
 Exec=@BINARY_NAME@
 Icon=@APPLICATION_ID@
 Categories=Utility;

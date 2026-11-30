@@ -1,7 +1,8 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/control/models/video_renderer_receipt.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/control/models/video_renderer_receipt.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 part 'video_output.freezed.dart';
 
@@ -118,7 +119,9 @@ final class VideoOutputFailed extends VideoOutputEvent {
   final String sessionId;
   @override
   final String deviceId;
-  final String reason;
+
+  /// 给用户看的说明。
+  final AppText reason;
   final int generation, captureGeneration;
 }
 

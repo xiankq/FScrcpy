@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/file_transfer_journal.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_record.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_transfer_journal.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_record.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_stamp.dart';
 
 void main() {
   late Directory directory;

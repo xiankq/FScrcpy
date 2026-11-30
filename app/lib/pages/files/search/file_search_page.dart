@@ -1,31 +1,31 @@
 import 'dart:convert';
 
-import 'package:scrcpy_connect/widgets/content_arrival.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/widgets/content_arrival.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/file_search.dart';
-import 'package:scrcpy_connect/core/files/file_search_notifier.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/pages/files/search/widgets/file_search_controls.dart';
-import 'package:scrcpy_connect/pages/files/search/widgets/file_search_result_row.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/grouped_list_segment.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/input_field.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/file_browser.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/file_search.dart';
+import 'package:fscrcpy/core/files/file_search_notifier.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/pages/files/search/widgets/file_search_controls.dart';
+import 'package:fscrcpy/pages/files/search/widgets/file_search_result_row.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/grouped_list_segment.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/input_field.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class FileSearchPage extends HookConsumerWidget {
   const FileSearchPage({
@@ -164,7 +164,7 @@ class FileSearchPage extends HookConsumerWidget {
                       child: Text(_dirtyLine(result), style: note),
                     ),
                   if (searchState.error != null) ...[
-                    StateNote(searchState.error!),
+                    StateNote(context.text(searchState.error!)),
                     if (searchState.searchId != null)
                       AppButton(
                         label: context.l10n.filesRefreshSearchResults,
@@ -307,6 +307,7 @@ String _searchStatusTitle(FileSearchStatus status, int count) =>
       .completed => l10n.filesSearchCompleted(count),
       .partial => l10n.filesSearchPartial(count),
       .cancelled => l10n.filesSearchCancelled(count),
+      .interrupted => l10n.filesSearchInterrupted(count),
       .failed => l10n.filesSearchFailed(count),
       .unknown || .running => l10n.filesSearchRunning(count),
     };

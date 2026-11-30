@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 
 enum StatusTagTone { neutral, success, warning, error }
 
@@ -43,7 +44,7 @@ class StatusTag extends StatelessWidget {
           horizontal: DesignTokens.componentTagPadding,
           vertical: _tagVerticalPadding,
         ),
-        child: Text(
+        child: SingleLineText(
           label,
           style: AppTypography.of(context).captionEmphasis
               .copyWith(color: foreground),

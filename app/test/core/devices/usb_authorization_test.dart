@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/usb_authorization.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/usb_authorization.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 void main() {
   test('迟到授权仍交回原租约，关闭后可精确取消和释放', () async {

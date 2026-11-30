@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ShareSubmissionState {
 
- bool get busy; bool get pushed; bool get copied; bool get completed; bool get showTransfers; String? get error;
+ bool get busy; bool get pushed; bool get copied; bool get completed; bool get showTransfers; AppText? get error;
 /// Create a copy of ShareSubmissionState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $ShareSubmissionStateCopyWith<$Res>  {
   factory $ShareSubmissionStateCopyWith(ShareSubmissionState value, $Res Function(ShareSubmissionState) _then) = _$ShareSubmissionStateCopyWithImpl;
 @useResult
 $Res call({
- bool busy, bool pushed, bool copied, bool completed, bool showTransfers, String? error
+ bool busy, bool pushed, bool copied, bool completed, bool showTransfers, AppText? error
 });
 
 
@@ -76,7 +76,7 @@ as bool,copied: null == copied ? _self.copied : copied // ignore: cast_nullable_
 as bool,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
 as bool,showTransfers: null == showTransfers ? _self.showTransfers : showTransfers // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 
@@ -161,7 +161,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool busy,  bool pushed,  bool copied,  bool completed,  bool showTransfers,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool busy,  bool pushed,  bool copied,  bool completed,  bool showTransfers,  AppText? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShareSubmissionState() when $default != null:
 return $default(_that.busy,_that.pushed,_that.copied,_that.completed,_that.showTransfers,_that.error);case _:
@@ -182,7 +182,7 @@ return $default(_that.busy,_that.pushed,_that.copied,_that.completed,_that.showT
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool busy,  bool pushed,  bool copied,  bool completed,  bool showTransfers,  String? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool busy,  bool pushed,  bool copied,  bool completed,  bool showTransfers,  AppText? error)  $default,) {final _that = this;
 switch (_that) {
 case _ShareSubmissionState():
 return $default(_that.busy,_that.pushed,_that.copied,_that.completed,_that.showTransfers,_that.error);case _:
@@ -202,7 +202,7 @@ return $default(_that.busy,_that.pushed,_that.copied,_that.completed,_that.showT
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool busy,  bool pushed,  bool copied,  bool completed,  bool showTransfers,  String? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool busy,  bool pushed,  bool copied,  bool completed,  bool showTransfers,  AppText? error)?  $default,) {final _that = this;
 switch (_that) {
 case _ShareSubmissionState() when $default != null:
 return $default(_that.busy,_that.pushed,_that.copied,_that.completed,_that.showTransfers,_that.error);case _:
@@ -225,7 +225,7 @@ class _ShareSubmissionState implements ShareSubmissionState {
 @override@JsonKey() final  bool copied;
 @override@JsonKey() final  bool completed;
 @override@JsonKey() final  bool showTransfers;
-@override final  String? error;
+@override final  AppText? error;
 
 /// Create a copy of ShareSubmissionState
 /// with the given fields replaced by the non-null parameter values.
@@ -259,7 +259,7 @@ abstract mixin class _$ShareSubmissionStateCopyWith<$Res> implements $ShareSubmi
   factory _$ShareSubmissionStateCopyWith(_ShareSubmissionState value, $Res Function(_ShareSubmissionState) _then) = __$ShareSubmissionStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool busy, bool pushed, bool copied, bool completed, bool showTransfers, String? error
+ bool busy, bool pushed, bool copied, bool completed, bool showTransfers, AppText? error
 });
 
 
@@ -284,7 +284,7 @@ as bool,copied: null == copied ? _self.copied : copied // ignore: cast_nullable_
 as bool,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
 as bool,showTransfers: null == showTransfers ? _self.showTransfers : showTransfers // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 

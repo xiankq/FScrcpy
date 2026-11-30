@@ -2,28 +2,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/files/document_operation_notifier.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
-import 'package:scrcpy_connect/hooks/use_document_picker.dart';
-import 'package:scrcpy_connect/hooks/use_transfer_cache_lease.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/utils/formatters.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart' show confirm;
-import 'package:scrcpy_connect/widgets/documents/document_conflict_panel.dart';
-import 'package:scrcpy_connect/widgets/documents/file_delivery_path.dart';
-import 'package:scrcpy_connect/widgets/documents/original_file_header.dart';
-import 'package:scrcpy_connect/widgets/documents/system_file_share_form.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/files/document_operation_notifier.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
+import 'package:fscrcpy/hooks/use_document_picker.dart';
+import 'package:fscrcpy/hooks/use_transfer_cache_lease.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/dialogs.dart' show confirm;
+import 'package:fscrcpy/widgets/documents/document_conflict_panel.dart';
+import 'package:fscrcpy/widgets/documents/file_delivery_path.dart';
+import 'package:fscrcpy/widgets/documents/original_file_header.dart';
+import 'package:fscrcpy/widgets/documents/system_file_share_form.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class DocumentExportPage extends HookConsumerWidget {
   const DocumentExportPage({
@@ -169,7 +169,10 @@ class DocumentExportPage extends HookConsumerWidget {
           DocumentConflictPanel(operationId: owner),
       ],
       if (operation.error != null)
-        StateNote(operation.error!, icon: LucideIcons.circleAlert),
+        StateNote(
+          context.text(operation.error!),
+          icon: LucideIcons.circleAlert,
+        ),
       if (operation.refreshing) StateNote(context.l10n.transfersCheckingSaved),
       if (!operation.loaded || status == 'pending' || unknown)
         AppButton(
@@ -251,9 +254,12 @@ class DocumentExportPage extends HookConsumerWidget {
               : () async {
                   if (!await confirm(
                         context,
-                        context.l10n.transfersSaveAnotherTitle,
-                        context.l10n.transfersSaveAnotherMessage,
-                        action: context.l10n.transfersChooseNewLocation,
+                        (AppLocalizations l10n) =>
+                            l10n.transfersSaveAnotherTitle,
+                        (AppLocalizations l10n) =>
+                            l10n.transfersSaveAnotherMessage,
+                        action: (AppLocalizations l10n) =>
+                            l10n.transfersChooseNewLocation,
                       ) ||
                       !context.mounted ||
                       !currentOperation()) {

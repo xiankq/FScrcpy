@@ -1,13 +1,15 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
+
 import 'dart:async';
 
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 import 'models/qr_pairing_state.dart';
 
@@ -104,7 +106,10 @@ class QrPairingNotifier extends _$QrPairingNotifier {
         }
         state = QrPairingState(
           phase: cleanupRequired ? .cleanupRequired : .failed,
-          message: l10n.setupPairedOtherPhone,
+          message: AppText(
+            'setupPairedOtherPhone',
+            (l10n) => l10n.setupPairedOtherPhone,
+          ),
         );
         return;
       }
@@ -121,13 +126,25 @@ class QrPairingNotifier extends _$QrPairingNotifier {
           paired.connected,
           paired.connectionFailure,
         )) {
-          (Object(), _, _) => l10n.setupPairedCheckConnection,
-          (_, true, _) => l10n.setupPairedAndConnected,
-          (_, _, final issue?) => failureMessage(
-            issue,
-            fallback: l10n.setupPairedConnectFailed,
+          (Object(), _, _) => AppText(
+            'setupPairedCheckConnection',
+            (l10n) => l10n.setupPairedCheckConnection,
           ),
-          _ => l10n.setupPairedNotConnected,
+          (_, true, _) => AppText(
+            'setupPairedAndConnected',
+            (l10n) => l10n.setupPairedAndConnected,
+          ),
+          (_, _, final issue?) => failureText(
+            issue,
+            fallback: AppText(
+              'setupPairedConnectFailed',
+              (l10n) => l10n.setupPairedConnectFailed,
+            ),
+          ),
+          _ => AppText(
+            'setupPairedNotConnected',
+            (l10n) => l10n.setupPairedNotConnected,
+          ),
         },
       );
       unawaited(ref.read(deviceListProvider.notifier).refresh());
@@ -154,8 +171,14 @@ class QrPairingNotifier extends _$QrPairingNotifier {
           ? .expired
           : .failed,
       message: expired
-          ? l10n.setupQrExpired
-          : failureMessage(error, fallback: l10n.setupQrPairingFailed),
+          ? AppText('setupQrExpired', (l10n) => l10n.setupQrExpired)
+          : failureText(
+              error,
+              fallback: AppText(
+                'setupQrPairingFailed',
+                (l10n) => l10n.setupQrPairingFailed,
+              ),
+            ),
     );
   }
 
@@ -177,7 +200,9 @@ class QrPairingNotifier extends _$QrPairingNotifier {
     attempt.expiry?.cancel();
     state = state.copyWith(
       phase: .cancelling,
-      message: expired ? l10n.setupQrExpired : state.message,
+      message: expired
+          ? AppText('setupQrExpired', (l10n) => l10n.setupQrExpired)
+          : state.message,
     );
     return attempt.cancellation = _drain(owner, attempt, expired: expired);
   }
@@ -196,19 +221,25 @@ class QrPairingNotifier extends _$QrPairingNotifier {
         payload: null,
         expiresAt: null,
         message: expired
-            ? l10n.setupQrExpired
+            ? AppText('setupQrExpired', (l10n) => l10n.setupQrExpired)
             : state.receipt?.recorded == true
-            ? l10n.setupQrCancelledKeptPairing
-            : l10n.setupQrCancelled,
+            ? AppText(
+                'setupQrCancelledKeptPairing',
+                (l10n) => l10n.setupQrCancelledKeptPairing,
+              )
+            : AppText('setupQrCancelled', (l10n) => l10n.setupQrCancelled),
       );
       return true;
     } catch (error) {
       if (_current(owner) && identical(owner.attempt, attempt)) {
         state = state.copyWith(
           phase: .cleanupRequired,
-          message: failureMessage(
+          message: failureText(
             error,
-            fallback: l10n.setupPreviousPairingPending,
+            fallback: AppText(
+              'setupPreviousPairingPending',
+              (l10n) => l10n.setupPreviousPairingPending,
+            ),
           ),
         );
       }

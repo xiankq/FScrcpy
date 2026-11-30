@@ -1,7 +1,7 @@
 import 'package:adb/adb.dart' show AdbCancellation;
-import 'package:scrcpy_connect/core/devices/models/device_notification.dart';
+import 'package:fscrcpy/core/devices/models/device_notification.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_notification.dart';
+export 'package:fscrcpy/core/devices/models/device_notification.dart';
 
 /// 定位回执不证明原应用已显示或内容已读；画面接续由 Widget 持有。
 

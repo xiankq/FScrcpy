@@ -4,18 +4,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/events/runtime_events.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/files/document_operation_notifier.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/models/document_event.dart';
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
-import 'package:scrcpy_connect/hooks/use_document_picker.dart';
+import 'package:fscrcpy/core/events/runtime_events.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/files/document_operation_notifier.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/models/document_event.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
+import 'package:fscrcpy/hooks/use_document_picker.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('dev.scrcpyconnect/platform');
+  const channel = MethodChannel('com.fscrcpy.app/platform');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 

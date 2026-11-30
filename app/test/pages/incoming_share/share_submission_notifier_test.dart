@@ -1,30 +1,30 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/clipboard/remote_clipboard.dart';
-import 'package:scrcpy_connect/core/devices/device_readiness_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/files/file_cancellation.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_directories.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/files/incoming_shares.dart';
-import 'package:scrcpy_connect/core/files/share_inbox_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/pages/incoming_share/share_submission_notifier.dart';
-import 'package:scrcpy_connect/pages/incoming_share/incoming_share_page.dart';
-import 'package:scrcpy_connect/pages/incoming_share/widgets/share_device_card.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_capabilities_provider.dart';
+import 'package:fscrcpy/core/clipboard/remote_clipboard.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/files/file_cancellation.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_directories.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/incoming_shares.dart';
+import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/pages/incoming_share/share_submission_notifier.dart';
+import 'package:fscrcpy/pages/incoming_share/incoming_share_page.dart';
+import 'package:fscrcpy/pages/incoming_share/widgets/share_device_card.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/router/app_router.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -118,7 +118,7 @@ void main() {
     await first;
     expect(container.read(provider).pushed, isTrue);
     expect(container.read(provider).copied, isFalse);
-    expect(container.read(provider).error, contains('未能把文字复制到手机'));
+    expect(container.read(provider).error.toString(), contains('未能把文字复制到手机'));
     final retry = submit();
     expect(directories.reads, hasLength(1));
     expect(transfers.starts, hasLength(1));
@@ -198,7 +198,7 @@ void main() {
     await sending;
     expect(transfers.starts, isEmpty);
     expect(clipboard.writes, isEmpty);
-    expect(container.read(provider).error, contains('手机连接已变化'));
+    expect(container.read(provider).error.toString(), contains('手机连接已变化'));
     expect(container.read(provider).busy, isFalse);
   });
 
@@ -209,7 +209,7 @@ void main() {
     );
     await sending;
     expect(transfers.starts, isEmpty);
-    expect(container.read(provider).error, contains('请重新选择'));
+    expect(container.read(provider).error.toString(), contains('请重新选择'));
   });
 
   testWidgets('分享页面独立提交，完成后关闭自身并打开传输中心', (tester) async {

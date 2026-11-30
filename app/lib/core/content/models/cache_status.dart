@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 part 'cache_status.freezed.dart';
 
@@ -8,6 +9,7 @@ class CacheProtection with _$CacheProtection {
   const CacheProtection({
     required this.path,
     this.name,
+    this.sourceDeviceId,
     this.sourceLabel,
     this.sourcePath,
     this.transferId,
@@ -17,10 +19,15 @@ class CacheProtection with _$CacheProtection {
 
   final String path;
   final String? name;
-  final String? sourceLabel;
+
+  /// 来源设备；显示时换成设备当前的名称。
+  final String? sourceDeviceId;
+
+  /// 没有来源设备时显示的来源说明。
+  final AppText? sourceLabel;
   final String? sourcePath;
   final String? transferId;
-  final String? reason;
+  final AppText? reason;
   final bool canExport;
 }
 
@@ -30,6 +37,7 @@ class ProtectedCacheItem with _$ProtectedCacheItem {
   const ProtectedCacheItem({
     required this.localPath,
     required this.name,
+    this.sourceDeviceId,
     required this.sourceLabel,
     required this.bytes,
     required this.reason,
@@ -42,11 +50,14 @@ class ProtectedCacheItem with _$ProtectedCacheItem {
 
   final String localPath;
   final String name;
-  final String sourceLabel;
+
+  /// 来源设备；显示时换成设备当前的名称，找不到设备时显示 [sourceLabel]。
+  final String? sourceDeviceId;
+  final AppText sourceLabel;
   final String? sourcePath;
   final String? transferId;
   final int bytes;
-  final String reason;
+  final AppText reason;
   final bool canExport;
   final bool canShare;
   final bool externalLifetimeUnknown;

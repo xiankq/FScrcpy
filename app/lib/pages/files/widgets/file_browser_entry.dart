@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/pages/files/widgets/file_entry_tiles.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/widgets/file_browser.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/pages/files/widgets/file_entry_tiles.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 目录项统一处理选择与打开；网格和列表共用同一套准入判断。
 class FileBrowserEntry extends StatelessWidget {

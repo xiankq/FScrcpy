@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_snapshot_notifier.dart';
-import 'package:scrcpy_connect/core/notifications/system_notifications.dart';
-import 'package:scrcpy_connect/core/notifications/system_notification_sink_provider.dart';
-import 'package:scrcpy_connect/core/notifications/models/system_notification_snapshot.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/lifecycle/app_snapshot_notifier.dart';
+import 'package:fscrcpy/core/notifications/system_notifications.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink_provider.dart';
+import 'package:fscrcpy/core/notifications/models/system_notification_snapshot.dart';
 
 /// 界面拥有提醒订阅、展示与销毁；provider 只提供可替换的系统能力。
 SystemNotifications useSystemNotifications(

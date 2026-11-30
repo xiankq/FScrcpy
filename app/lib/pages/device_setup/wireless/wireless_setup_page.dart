@@ -1,24 +1,25 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/devices/connection_validation.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/pages/device_setup/wireless/models/wireless_setup_state.dart';
-import 'package:scrcpy_connect/pages/device_setup/wireless/wireless_setup_notifier.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/choice_picker.dart';
-import 'package:scrcpy_connect/widgets/connection_content.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/devices/device_access.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/input_field.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/devices/connection_validation.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/pages/device_setup/wireless/models/wireless_setup_state.dart';
+import 'package:fscrcpy/pages/device_setup/wireless/wireless_setup_notifier.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/choice_picker.dart';
+import 'package:fscrcpy/widgets/connection_content.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/devices/device_access.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/input_field.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
 
 class WirelessSetupPage extends HookConsumerWidget {
   const WirelessSetupPage({super.key, required this.device});
@@ -34,7 +35,7 @@ class WirelessSetupPage extends HookConsumerWidget {
     final form = useMemoized(GlobalKey<FormState>.new);
     final port = useTextEditingController(text: '5555');
     final selected = useState<String?>(null);
-    final selectionNotice = useState<String?>(null);
+    final addressChanged = useState(false);
     bool current() =>
         context.mounted &&
         identical(currentScope.value, scope) &&
@@ -44,15 +45,13 @@ class WirelessSetupPage extends HookConsumerWidget {
         : state.addresses.length == 1
         ? state.addresses.single.address
         : null;
-    // useEffect 的首次执行在 initHook 里，不能在里面读取 inherited widget。
-    final changedNotice = context.l10n.setupAddressChanged;
     useEffect(() {
       Future.microtask(() {
         if (!current()) return;
         final addresses = ref.read(provider).addresses;
         if (addresses.any((item) => item.address == selected.value)) return;
         if (selected.value != null && !ref.read(provider).loading) {
-          selectionNotice.value = changedNotice;
+          addressChanged.value = true;
         }
         selected.value = addresses.length == 1
             ? addresses.single.address
@@ -70,7 +69,7 @@ class WirelessSetupPage extends HookConsumerWidget {
         await offerDeviceConnection(context, ref, currentDevice);
         return;
       }
-      selectionNotice.value = null;
+      addressChanged.value = false;
       final request = await actions.prepare(
         address: choice!,
         port: int.parse(port.text.trim()),
@@ -81,12 +80,12 @@ class WirelessSetupPage extends HookConsumerWidget {
       try {
         final accepted = await confirmConnectionChange(
           context,
-          context.l10n.setupSwitchConfirmTitle,
-          context.l10n.setupSwitchConfirmMessage(
+          (l10n) => l10n.setupSwitchConfirmTitle,
+          (l10n) => l10n.setupSwitchConfirmMessage(
             '${request.port}',
             request.address,
           ),
-          action: context.l10n.setupSwitchAndConnect,
+          action: (l10n) => l10n.setupSwitchAndConnect,
         );
         if (accepted && ownsConfirmation()) await actions.submit(request);
       } finally {
@@ -173,7 +172,7 @@ class WirelessSetupPage extends HookConsumerWidget {
                             : (anchor) async {
                                 final next = await showChoicePicker<String>(
                                   context: field.context,
-                                  title: context.l10n.setupTargetAddress,
+                                  title: (l10n) => l10n.setupTargetAddress,
                                   options: options.keys,
                                   label: (option) => options[option]!,
                                   isSelected: (option) => option == choice,
@@ -207,6 +206,10 @@ class WirelessSetupPage extends HookConsumerWidget {
                     controller: port,
                     enabled: !state.busy,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(5),
+                    ],
                     validator: validatePort,
                   ),
                   const SizedBox(height: DesignTokens.spacingLg),
@@ -214,11 +217,13 @@ class WirelessSetupPage extends HookConsumerWidget {
                     context.l10n.setupSwitchWarning,
                     style: type.footnote.copyWith(color: colors.textSecondary),
                   ),
-                  if (state.error != null) StateNote(state.error!),
-                  if (state.notice != null) StateNote(state.notice!),
-                  if (selectionNotice.value != null &&
-                      selectionNotice.value != state.notice)
-                    StateNote(selectionNotice.value!),
+                  if (state.error != null)
+                    StateNote(context.text(state.error!)),
+                  if (state.notice != null)
+                    StateNote(context.text(state.notice!)),
+                  if (addressChanged.value &&
+                      state.notice?.id != 'setupAddressChanged')
+                    StateNote(context.l10n.setupAddressChanged),
                   if (state.phase == WirelessSetupPhase.completed)
                     StateNote(context.l10n.setupSwitchedToIp),
                 ],

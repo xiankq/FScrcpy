@@ -4,9 +4,9 @@ import 'dart:io';
 
 import 'package:adb/adb.dart';
 import 'package:multicast_dns/multicast_dns.dart';
-import 'package:scrcpy_connect/core/devices/models/adb_discovery_endpoint.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/adb_discovery_endpoint.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 有界发现、候选有效期和 socket 的唯一所有者；不写设备记录或授予信任。
 /// 每轮使用新客户端，避免库的缓存命中阻止刷新发送实际查询。
@@ -54,7 +54,7 @@ final class DeviceDiscovery {
   final _endpoints = <String, AdbDiscoveryEndpoint>{};
   Future<void> _tail = Future.value();
   Future<void>? _closing;
-  _DiscoveryScan? _latest;
+  final _rounds = <String?, _SharedRound>{};
   bool _closed = false;
   int _generation = 0;
 
@@ -67,8 +67,9 @@ final class DeviceDiscovery {
       (instance == guid ||
           RegExp('^${RegExp.escape(guid)} \\([0-9]+\\)\$').hasMatch(instance));
 
-  /// 新轮同步撤销旧轮准入，等待它实际停止后再创建新 socket。
-  /// 取消或失败不发布残缺扫描；仍有效的旧候选可继续被精确核验。
+  /// 附近设备页、扫码配对和自动重连可能同时搜索：同一目标的并发请求加入正在进行的一轮，
+  /// 共享结果，不互相撤销。一方取消只结束它自己的等待；所有调用方都取消后这一轮才停止。
+  /// 不同目标的轮次排队执行。取消或失败不发布残缺扫描；仍有效的旧候选可继续被精确核验。
   Future<List<AdbDiscoveryEndpoint>> scan({
     AdbCancellation? cancellation,
     String? pairingInstance,
@@ -86,20 +87,61 @@ final class DeviceDiscovery {
         RequestFailure('invalid_argument', l10n.sysDevicePairingServiceInvalid),
       );
     }
-    for (final old in _operations) {
-      old.stop(RequestFailure('cancelled', l10n.sysDeviceDiscoverySuperseded));
-    }
-    final operation = _DiscoveryScan();
-    _latest = operation;
-    _operations.add(operation);
-    final unregister = cancellation?.onCancel(
-      () => operation.stop(
+    if (cancellation?.isCancelled == true) {
+      return Future.error(
         RequestFailure('cancelled', l10n.sysDeviceDiscoveryCancelled),
-      ),
+      );
+    }
+    var round = _rounds[pairingInstance];
+    if (round == null || round.operation.stopped) {
+      final operation = _DiscoveryScan();
+      _operations.add(operation);
+      final result = _tail.then((_) => _run(operation, pairingInstance));
+      _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+      final created = round = _SharedRound(operation, result);
+      _rounds[pairingInstance] = created;
+      unawaited(
+        result
+            .then<void>((_) {}, onError: (Object _, StackTrace _) {})
+            .whenComplete(() {
+              if (identical(_rounds[pairingInstance], created)) {
+                _rounds.remove(pairingInstance);
+              }
+            }),
+      );
+    }
+    final shared = round;
+    shared.waiting++;
+    final caller = Completer<List<AdbDiscoveryEndpoint>>();
+    var left = false;
+    void leave({required bool cancelled}) {
+      if (left) return;
+      left = true;
+      if (--shared.waiting == 0 && cancelled) {
+        shared.operation.stop(
+          RequestFailure('cancelled', l10n.sysDeviceDiscoveryCancelled),
+        );
+      }
+    }
+
+    final unregister = cancellation?.onCancel(() {
+      if (caller.isCompleted) return;
+      leave(cancelled: true);
+      caller.completeError(
+        RequestFailure('cancelled', l10n.sysDeviceDiscoveryCancelled),
+      );
+    });
+    shared.result.then<void>(
+      (found) {
+        leave(cancelled: false);
+        if (!caller.isCompleted) caller.complete(found);
+      },
+      onError: (Object error, StackTrace stack) {
+        leave(cancelled: false);
+        if (!caller.isCompleted) caller.completeError(error, stack);
+      },
     );
-    final result = _tail.then((_) => _run(operation, pairingInstance));
-    _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
-    return result.whenComplete(() => unregister?.call());
+    return caller.future.whenComplete(() => unregister?.call());
   }
 
   bool isCurrent(AdbDiscoveryEndpoint endpoint) {
@@ -260,7 +302,7 @@ final class DeviceDiscovery {
       cleanupAttempted = true;
       await _cleanup(operation);
       operation.check();
-      if (_closed || !identical(_latest, operation)) {
+      if (_closed) {
         throw RequestFailure('cancelled', l10n.sysDeviceDiscoveryEnded);
       }
       _expire();
@@ -503,7 +545,7 @@ final class DeviceDiscovery {
   Future<void> close() {
     if (_closing case final pending?) return pending;
     _closed = true;
-    _latest = null;
+    _rounds.clear();
     for (final operation in _operations) {
       operation.stop(
         RequestFailure('cancelled', l10n.sysDeviceDiscoveryOwnerClosed),
@@ -521,6 +563,13 @@ final class DeviceDiscovery {
       Error.throwWithStackTrace(error, stack);
     });
   }
+}
+
+final class _SharedRound {
+  _SharedRound(this.operation, this.result);
+  final _DiscoveryScan operation;
+  final Future<List<AdbDiscoveryEndpoint>> result;
+  int waiting = 0;
 }
 
 final class _DiscoveryScan {

@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/file_publication_leases.dart';
-import 'package:scrcpy_connect/core/files/file_transfer_publications.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_record.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_publication_leases.dart';
+import 'package:fscrcpy/core/files/file_transfer_publications.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_record.dart';
 
 void main() {
   test('同一来源的并发提交共用结果，参数变化拒绝，后续提交复用持久回执', () async {

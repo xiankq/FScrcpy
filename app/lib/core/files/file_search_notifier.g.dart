@@ -64,7 +64,7 @@ final class FileSearchNotifierProvider
 }
 
 String _$fileSearchNotifierHash() =>
-    r'c3a90de9ae25968bc8fbc0ae0e6426425f3ca27d';
+    r'da161bb9ae479c79caaf85732b42d1aa31ce12b9';
 
 /// 每个页面 scope 独立拥有搜索、轮询与原任务的取消责任。
 

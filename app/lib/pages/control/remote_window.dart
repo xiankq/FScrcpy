@@ -1,25 +1,25 @@
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/models/video_playback_resumed.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/models/video_playback_resumed.dart';
+import 'package:fscrcpy/core/media/models/video_session_changed.dart';
 
-import 'package:scrcpy_connect/core/control/last_screen_sleep.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/widgets/remote_failure.dart';
-import 'package:scrcpy_connect/widgets/remote_views.dart';
-import 'package:scrcpy_connect/core/control/models/app_launch_record.dart';
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/control/last_screen_sleep.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/widgets/remote_failure.dart';
+import 'package:fscrcpy/widgets/remote_views.dart';
+import 'package:fscrcpy/core/control/models/app_launch_record.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
 
 import 'models/remote_window_close.dart';
 import 'models/remote_video_update.dart';
@@ -111,7 +111,7 @@ class RemoteWindow {
             )) {
           return null;
         }
-        presentation.disconnect(reason);
+        presentation.disconnect(reason.of);
         return const RemoteVideoUpdate(releaseInputs: true);
       case VideoSessionChanged(view: final sessionView):
         final session = sessionView.session;
@@ -130,12 +130,15 @@ class RemoteWindow {
         if (!session.live) {
           if (!noticeIsCurrent) return null;
           presentation.updateSession(sessionView);
+          final previous = presentation.errorText;
+          final stopped = session.status == .stopped;
+          final code = session.failureCode;
           presentation.disconnect(
-            failureCodeMessage(
-              session.failureCode,
+            (l10n) => failureCodeMessage(
+              code,
               fallback:
-                  presentation.error ??
-                  (session.status == .stopped
+                  previous?.call(l10n) ??
+                  (stopped
                       ? l10n.controlPhoneScreenClosed
                       : l10n.controlPhoneScreenDisconnected),
             ),
@@ -172,8 +175,10 @@ class RemoteWindow {
       await checkAppLaunch(packageName);
       return null;
     }
-    if (presentation.stateUnverified ||
-        (presentation.reconcileOnly && !recoveringConnection)) {
+    // 核验确认原会话已结束后可以重新打开；仍在核验时不能提交新的打开。
+    final ended = presentation.sessionEnded;
+    if (presentation.verificationPending ||
+        (presentation.reconcileOnly && !recoveringConnection && !ended)) {
       return null;
     }
     final opening = _opening = _RemoteOpening(
@@ -187,7 +192,8 @@ class RemoteWindow {
       await releaseInputs();
       if (!accepts() || !canProceed()) return null;
       presentation.replaceBinding();
-      var retained = recoveringConnection || presentation.appLaunchClosed
+      var retained =
+          recoveringConnection || ended || presentation.appLaunchClosed
           ? null
           : existing;
       if (retained != null &&
@@ -196,14 +202,21 @@ class RemoteWindow {
         throw RequestFailure('stale_session', l10n.controlSessionNotThisWindow);
       }
       if (retained == null) {
+        final previous = presentation.sessionId;
         final listed = await videos.readVideoSessions(deviceId: deviceId);
         if (!accepts() || !canProceed()) return null;
         retained = listed.where((view) {
           final session = view.session;
+          // 停止中的会话不会再出画面；断线恢复时本窗口的原会话属于已断开的连接，
+          // 核验确认已结束的原会话也不再接续。
+          // 接续它们只会让恢复和「检查连接」反复失败，画面一直停在暂停。
           return session.deviceId == deviceId &&
               session.packageName == packageName &&
               !session.recordOnly &&
-              (session.launchOutcome == .unknown || session.live);
+              !((recoveringConnection || ended) &&
+                  session.sessionId == previous) &&
+              (session.launchOutcome == .unknown ||
+                  session.live && session.status != .stopping);
         }).firstOrNull;
       }
       if (retained?.session.launchOutcome == .unknown) {
@@ -262,7 +275,7 @@ class RemoteWindow {
     } catch (failure) {
       if (accepts()) {
         presentation.failStart(
-          remoteFailure(failure),
+          (_) => remoteFailure(failure),
           remoteFailureCode(failure),
           submittedAppStart: submittedAppStart,
           uncertainSession: switch (failure) {
@@ -315,7 +328,7 @@ class RemoteWindow {
       presentation.showUnknownAppLaunch(record ?? presentation.session);
     } catch (failure) {
       if (isCurrent && presentation.acceptsStart(attempt)) {
-        presentation.failOperation(remoteFailure(failure));
+        presentation.failOperation((_) => remoteFailure(failure));
       }
     }
   }
@@ -333,7 +346,7 @@ class RemoteWindow {
       return true;
     } catch (failure) {
       if (isCurrent && presentation.acceptsStart(attempt)) {
-        presentation.failOperation(remoteFailure(failure));
+        presentation.failOperation((_) => remoteFailure(failure));
       }
       return false;
     }
@@ -446,7 +459,7 @@ class RemoteWindow {
       await owned.pause(afterInput: releaseInputs());
     } catch (failure) {
       if (!_disposed && presentation.acceptsVisibilityFailure(epoch)) {
-        presentation.reportError(remoteFailure(failure));
+        presentation.reportError((_) => remoteFailure(failure));
       }
     }
   }
@@ -490,7 +503,7 @@ class RemoteWindow {
       return outcome;
     } catch (failure) {
       if (!_disposed && presentation.acceptsVisibilityFailure(epoch)) {
-        presentation.failOperation(remoteFailure(failure));
+        presentation.failOperation((_) => remoteFailure(failure));
       }
       return RemoteResumeResult.stale;
     }

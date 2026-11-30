@@ -138,9 +138,9 @@ abstract final class DesignTokens {
   static const componentBannerRounded = 24.0;
   static const componentBannerTextColor = Color(0xff191b23);
   static const componentBannerTypography = TextStyle(
-    fontSize: 15.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w600,
-    height: 1.3333333333333333,
+    height: 1.2857142857142858,
     letterSpacing: null,
   );
   static const componentBarButtonBackgroundColor = Color(0x8afdfdfd);
@@ -150,9 +150,9 @@ abstract final class DesignTokens {
   static const componentButtonDestructiveBackgroundColor = Color(0xfff0edf0);
   static const componentButtonDestructiveTextColor = Color(0xffe0301e);
   static const componentButtonDestructiveTypography = TextStyle(
-    fontSize: 15.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w600,
-    height: 1.3333333333333333,
+    height: 1.2857142857142858,
     letterSpacing: null,
   );
   static const componentButtonDisabledBackgroundColor = Color(0x1f191b23);
@@ -163,18 +163,18 @@ abstract final class DesignTokens {
   static const componentButtonFilledRounded = 999.0;
   static const componentButtonFilledTextColor = Color(0xffffffff);
   static const componentButtonFilledTypography = TextStyle(
-    fontSize: 15.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w600,
-    height: 1.3333333333333333,
+    height: 1.2857142857142858,
     letterSpacing: null,
   );
   static const componentButtonTextHeight = 40.0;
   static const componentButtonTextPadding = 12.0;
   static const componentButtonTextTextColor = Color(0xff4c88ff);
   static const componentButtonTextTypography = TextStyle(
-    fontSize: 15.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w600,
-    height: 1.3333333333333333,
+    height: 1.2857142857142858,
     letterSpacing: null,
   );
   static const componentButtonTonalBackgroundColor = Color(0xfff0edf0);
@@ -183,9 +183,9 @@ abstract final class DesignTokens {
   static const componentButtonTonalRounded = 999.0;
   static const componentButtonTonalTextColor = Color(0xff191b23);
   static const componentButtonTonalTypography = TextStyle(
-    fontSize: 15.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w600,
-    height: 1.3333333333333333,
+    height: 1.2857142857142858,
     letterSpacing: null,
   );
   static const componentCallKeyBackgroundColor = Color(0xff2b3a57);
@@ -216,9 +216,9 @@ abstract final class DesignTokens {
   static const componentChipSelectedTextColor = Color(0xffffffff);
   static const componentChipTextColor = Color(0xff191b23);
   static const componentChipTypography = TextStyle(
-    fontSize: 15.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w600,
-    height: 1.3333333333333333,
+    height: 1.2857142857142858,
     letterSpacing: null,
   );
   static const componentCompactButtonSize = 32.0;
@@ -357,9 +357,9 @@ abstract final class DesignTokens {
   static const componentListHeaderPadding = 16.0;
   static const componentListHeaderTextColor = Color(0xff424654);
   static const componentListHeaderTypography = TextStyle(
-    fontSize: 17.0,
+    fontSize: 15.0,
     fontWeight: FontWeight.w600,
-    height: 1.2941176470588236,
+    height: 1.3333333333333333,
     letterSpacing: null,
   );
   static const componentListRowGap = 16.0;
@@ -459,15 +459,15 @@ abstract final class DesignTokens {
   static const componentSegmentedThumbBackgroundColor = Color(0xff4c88ff);
   static const componentSegmentedThumbTextColor = Color(0xffffffff);
   static const componentSegmentedThumbTypography = TextStyle(
-    fontSize: 15.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w600,
-    height: 1.3333333333333333,
+    height: 1.2857142857142858,
     letterSpacing: null,
   );
   static const componentSegmentedTypography = TextStyle(
-    fontSize: 15.0,
+    fontSize: 14.0,
     fontWeight: FontWeight.w400,
-    height: 1.3333333333333333,
+    height: 1.2857142857142858,
     letterSpacing: null,
   );
   static const componentSelectionMarkBackgroundColor = Color(0xff4c88ff);
@@ -560,6 +560,11 @@ abstract final class DesignTokens {
   static const typographyCaptionFontWeight = FontWeight.w400;
   static const double? typographyCaptionLetterSpacing = null;
   static const typographyCaptionLineHeight = 1.3333333333333333;
+  static const typographyControlFontFamily = "MiSans";
+  static const typographyControlFontSize = 14.0;
+  static const typographyControlFontWeight = FontWeight.w400;
+  static const double? typographyControlLetterSpacing = null;
+  static const typographyControlLineHeight = 1.2857142857142858;
   static const typographyFootnoteFontFamily = "MiSans";
   static const typographyFootnoteFontSize = 13.0;
   static const typographyFootnoteFontWeight = FontWeight.w400;
@@ -571,10 +576,10 @@ abstract final class DesignTokens {
   static const double? typographyHeadlineLetterSpacing = null;
   static const typographyHeadlineLineHeight = 1.2941176470588236;
   static const typographyLabelFontFamily = "MiSans";
-  static const typographyLabelFontSize = 15.0;
+  static const typographyLabelFontSize = 14.0;
   static const typographyLabelFontWeight = FontWeight.w600;
   static const double? typographyLabelLetterSpacing = null;
-  static const typographyLabelLineHeight = 1.3333333333333333;
+  static const typographyLabelLineHeight = 1.2857142857142858;
   static const typographyLargeTitleFontFamily = "MiSans";
   static const typographyLargeTitleFontSize = 34.0;
   static const typographyLargeTitleFontWeight = FontWeight.w700;
@@ -585,6 +590,11 @@ abstract final class DesignTokens {
   static const typographyPageTitleFontWeight = FontWeight.w600;
   static const double? typographyPageTitleLetterSpacing = null;
   static const typographyPageTitleLineHeight = 1.25;
+  static const typographySectionTitleFontFamily = "MiSans";
+  static const typographySectionTitleFontSize = 15.0;
+  static const typographySectionTitleFontWeight = FontWeight.w600;
+  static const double? typographySectionTitleLetterSpacing = null;
+  static const typographySectionTitleLineHeight = 1.3333333333333333;
   static const typographySubheadlineFontFamily = "MiSans";
   static const typographySubheadlineFontSize = 15.0;
   static const typographySubheadlineFontWeight = FontWeight.w400;

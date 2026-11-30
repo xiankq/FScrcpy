@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/connection_validation.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/connection_validation.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 import 'models/wireless_setup_state.dart';
 
@@ -69,7 +69,13 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         state = state.copyWith(
           phase: .failed,
           addresses: [],
-          error: failureMessage(error, fallback: l10n.setupAddressNotFound),
+          error: failureText(
+            error,
+            fallback: AppText(
+              'setupAddressNotFound',
+              (l10n) => l10n.setupAddressNotFound,
+            ),
+          ),
         );
       }
     } finally {
@@ -106,7 +112,10 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         state = state.copyWith(
           phase: .idle,
           addresses: addresses,
-          notice: l10n.setupAddressChanged,
+          notice: AppText(
+            'setupAddressChanged',
+            (l10n) => l10n.setupAddressChanged,
+          ),
         );
         return null;
       }
@@ -129,7 +138,13 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         state = state.copyWith(
           phase: .failed,
           addresses: [],
-          error: failureMessage(error, fallback: l10n.setupAddressReadFailed),
+          error: failureText(
+            error,
+            fallback: AppText(
+              'setupAddressReadFailed',
+              (l10n) => l10n.setupAddressReadFailed,
+            ),
+          ),
         );
       }
       return null;
@@ -202,8 +217,19 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         phase: cleanupRequired ? .cleanupRequired : .failed,
         confirmation: null,
         result: known,
-        error: failureMessage(error, fallback: l10n.setupSwitchFailed),
-        notice: attempt.requested ? l10n.setupRecordUnconfirmed : null,
+        error: failureText(
+          error,
+          fallback: AppText(
+            'setupSwitchFailed',
+            (l10n) => l10n.setupSwitchFailed,
+          ),
+        ),
+        notice: attempt.requested
+            ? AppText(
+                'setupRecordUnconfirmed',
+                (l10n) => l10n.setupRecordUnconfirmed,
+              )
+            : null,
       );
       await ref.read(deviceListProvider.notifier).refresh();
     }
@@ -236,15 +262,27 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         phase: .cancelled,
         error: null,
         notice: attempt.requested
-            ? l10n.setupSwitchCancelledRestarted
-            : l10n.setupSwitchCancelled,
+            ? AppText(
+                'setupSwitchCancelledRestarted',
+                (l10n) => l10n.setupSwitchCancelledRestarted,
+              )
+            : AppText(
+                'setupSwitchCancelled',
+                (l10n) => l10n.setupSwitchCancelled,
+              ),
       );
       await ref.read(deviceListProvider.notifier).refresh();
     } catch (error) {
       if (_current(owner) && identical(owner.attempt, attempt)) {
         state = state.copyWith(
           phase: .cleanupRequired,
-          error: failureMessage(error, fallback: l10n.setupCancelFailed),
+          error: failureText(
+            error,
+            fallback: AppText(
+              'setupCancelFailed',
+              (l10n) => l10n.setupCancelFailed,
+            ),
+          ),
         );
       }
     } finally {

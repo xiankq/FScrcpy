@@ -5,6 +5,19 @@
   "sysAppDataReadFailed": "暂时无法读取应用数据。请重试。",
   "sysAppRuntimeDirectoryMismatch": "应用正在使用另一个私有目录，请重新启动应用。",
   "sysBackgroundActionIncomplete": "系统后台操作未完成。",
+  "sysBackgroundAndroidReasonFailure": "系统暂时不允许应用在后台保持连接。",
+  "sysBackgroundAndroidReasonOff": "后台保持已关闭。离开应用后，连接可能中断。",
+  "sysBackgroundAndroidReasonRequested": "正在等待系统允许应用在后台保持连接。",
+  "sysBackgroundAndroidReasonRunning": "应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。",
+  "sysBackgroundAndroidReasonRunningBattery": "后台连接已开启，但电池使用受限制，系统可能在后台结束它。",
+  "sysBackgroundAndroidReasonSystem": "系统结束了后台连接，回到安卓互联时会重新开启。",
+  "sysBackgroundAndroidReasonSystemBattery": "系统结束了后台连接，回到安卓互联时会重新开启。安卓互联的电池使用受限制，系统可能再次结束它。",
+  "sysBackgroundAndroidReasonUser": "你在系统通知里停止了设备活动。",
+  "sysBackgroundAndroidTitleIdle": "后台保持尚未启动",
+  "sysBackgroundAndroidTitleRestricted": "后台保持受系统限制",
+  "sysBackgroundAndroidTitleRunning": "设备活动正在保持",
+  "sysBackgroundAndroidTitleStarting": "正在启动设备活动后台",
+  "sysBackgroundAndroidTitleStopped": "设备活动后台已停止",
   "sysBackgroundDefaultReason": "尚未确认本机后台能力。请保持 App 在前台，并核对活动的实际状态。",
   "sysBackgroundDefaultTitle": "系统后台条件",
   "sysBackgroundDesktopTitle": "关闭窗口后继续运行",
@@ -201,9 +214,9 @@
   "sysDeviceAudioCheckHint": "请打开手机画面，开启手机声音后检查能否播放。",
   "sysDeviceAudioPlaying": "该设备当前已有实际主控播放器；捕获仍受应用内容权限约束。",
   "sysDeviceAudioRequiresAndroid11": "声音转发要求 Android 11或更新版本。",
-  "sysDeviceAuthIdentityChanged": "本机授权身份已改变，需要重新授权。",
   "sysDeviceBackgroundHint": "后台保持由主控系统权限、电量策略与当前活动决定。",
   "sysDeviceCallScreenUnconfirmed": "手机尚未确认接受打开系统通话界面的请求。",
+  "sysDeviceCallsAggregateOnly": "当前只能同步系统聚合通话状态；具体通话的安全定位尚未完成，请在手机原电话应用接听或挂断。",
   "sysDeviceCapabilityClosed": "设备能力已关闭。",
   "sysDeviceCheckStale": "检查期间设备连接、地址或授权身份已改变，请重新检查。",
   "sysDeviceCommandDataAfterEnd": "设备命令在终态后继续返回数据。",
@@ -289,6 +302,7 @@
   "sysDeviceNetworkStatesIndependent": "网络可达、已配对与设备连接是独立状态。",
   "sysDeviceNoConnection": "这台设备当前没有可用连接。",
   "sysDeviceNotConnectedOrVersionUnknown": "设备未连接或 Android 版本尚未读取。",
+  "sysDeviceNotificationsPartial": "部分通知未同步，请进入手机查看。",
   "sysDeviceObservationConnectionChanged": "连接已变化，实时内容等待重新核验。",
   "sysDeviceObservationConnectionStopped": "连接已停止，实时观察内容已失效。",
   "sysDeviceObservationFieldInvalid": "观察分区字段类型无效。",
@@ -342,7 +356,7 @@
   "sysDeviceSnapshotGenerationStale": "实时快照代次已失效。",
   "sysDeviceSpecifyDevice": "请指定设备。",
   "sysDeviceSpecifyNotification": "请指定当前通知。",
-  "sysDeviceStateVerifying": "正在重新核验设备状态，完成后再操作。",
+  "sysDeviceStateVerifying": "正在核对手机的连接状态，完成后会自动继续，请稍后再试。",
   "sysDeviceStatusUnreadable": "暂时无法读取状态。请打开对应页面检查。",
   "sysDeviceStatusUpdateFailed": "设备状态暂时无法更新。请刷新列表。",
   "sysDeviceTargetChangedRefetch": "目标设备连接已变化，请重新获取地址。",
@@ -378,6 +392,7 @@
   "sysDeviceWirelessPairingUnknown": "暂时无法确认手机是否支持无线配对。请在手机设置中查看。",
   "sysDeviceWirelessSetupFailed": "设备未确认在指定端口开启 IP 连接。",
   "sysErrorActivityStartRejected": "手机没有打开这个界面。请解锁手机后再试，或在手机画面里直接打开。",
+  "sysErrorAdbServerUnavailable": "电脑上的 ADB 服务没有启动成功。安卓互联会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。",
   "sysErrorAtomicSaveUnavailable": "当前位置无法完成原件的安全保存。请检查本机暂存位置后重试。",
   "sysErrorAudioFocusDenied": "声音目前无法播放。请先暂停本机正在播放的媒体。",
   "sysErrorAuthorizationRequired": "请解锁手机并允许 USB 或无线调试，然后重试。",
@@ -433,7 +448,6 @@
   "sysIdentityFileMismatch": "身份文件与未完成事务不一致，已阻止连接；请核对本机存储。",
   "sysIdentityInvalidDeviceId": "设备标识无效。",
   "sysIdentityInvalidKey": "私钥须为 RSA-2048、指数 65537 的有效 PEM。",
-  "sysIdentityKeyChangedReauthorize": "授权密钥已改变，需要重新授权。",
   "sysIdentityKeyFileChanged": "私钥文件已改变，未完成绑定。",
   "sysIdentityKeyFileCommitUnknown": "私钥文件提交结果未知，请核对后继续。",
   "sysIdentityKeyFileTooLarge": "私钥文件不能超过 32 KiB。",
@@ -585,7 +599,6 @@
   },
   "sysLinkRecordStateInvalid": "设备记录的状态无效。",
   "sysLinkRecordTransportInvalid": "设备记录的连接方式无效。",
-  "sysLinkRestoredRecordReauthorize": "此记录来自恢复，请在被控手机重新核验授权。",
   "sysLinkScrcpyQueryClosed": "scrcpy 清单查询所有者已关闭。",
   "sysLinkSelfDevice": "这台手机就是正在运行安卓互联的手机，不能连接自己。",
   "sysLinkSetupCandidateTransport": "设置候选仅支持 USB 或已配对 TLS。",
@@ -709,6 +722,38 @@
   "sysSettingsSavedApplyUnknown": "设置已保存，当前设备应用结果尚未确认。",
   "sysSettingsVersionInvalid": "设置版本无效。",
   "sysSettingsWriteUnknown": "设置提交结果未知，请重新读取后核对。",
+  "sysSizeBytes": "{size} B",
+  "@sysSizeBytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeGigabytes": "{size} GB",
+  "@sysSizeGigabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeKilobytes": "{size} KB",
+  "@sysSizeKilobytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeMegabytes": "{size} MB",
+  "@sysSizeMegabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "sysSystemSettingsNotOpened": "系统设置没有打开。",
   "sysUsbNoPermissionFacts": "USB 平台没有提供有效的原权限事实。",
   "sysUsbNoRecoveryReceipt": "USB 平台没有返回恢复回执。",
@@ -718,5 +763,13 @@
   "sysWindowNativeUnsupported": "当前宿主不支持独立原生窗口。",
   "sysWindowNotProvided": "当前宿主未提供独立窗口能力。",
   "sysWindowOpenFailed": "系统未能打开独立窗口。",
-  "sysWindowUnresponsive": "远控窗口已失去响应，请切回工作台重试。"
+  "sysWindowUnresponsive": "远控窗口已失去响应，请切回工作台重试。",
+  "sysControlStopTimedOut": "画面没能及时停止，可能是连接已断开。窗口已关闭，手机重新连上后会自动清理。",
+  "@sysControlStopTimedOut": {
+    "description": "控制会话的停止超过期限（常见于断网）时显示的原因。"
+  },
+  "sysErrorOldConnectionClosing": "上一条连接还在收尾，手机可能暂时连不上。会自动重试，手机恢复后即可连接。",
+  "@sysErrorOldConnectionClosing": {
+    "description": "连接或断开时旧连接收尾超过期限的提示。"
+  }
 }

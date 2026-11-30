@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_delivery.dart';
-import 'package:scrcpy_connect/core/files/system_document_backend.dart';
-import 'package:scrcpy_connect/core/files/system_document_service.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_delivery.dart';
+import 'package:fscrcpy/core/files/system_document_backend.dart';
+import 'package:fscrcpy/core/files/system_document_service.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
 
 void main() {
   test('查询、取消、迟到选择与空关闭都不创建执行端', () async {

@@ -1,7 +1,7 @@
-import 'package:scrcpy_connect/core/control/video_quality.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/video_quality.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 原生执行器收到具体媒体参数前先解析产品选项；原生探测与会话准入仍保留独立核验。
 /// `maxSize` 与 `maxFps` 为 0 表示「原画」：不限制长边或帧率，按 scrcpy 的约定原样传给服务端。

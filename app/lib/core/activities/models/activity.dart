@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/media/models/device_audio_snapshot.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 part 'activity.freezed.dart';
 
@@ -30,10 +31,10 @@ abstract class ActivitySnapshot with _$ActivitySnapshot {
   const factory ActivitySnapshot({
     required ActivityTarget target,
     required String deviceId,
-    required String deviceName,
-    required String name,
+    required AppText deviceName,
+    required AppText name,
     required String status,
-    required String stopImpact,
+    required AppText stopImpact,
   }) = _ActivitySnapshot;
 }
 

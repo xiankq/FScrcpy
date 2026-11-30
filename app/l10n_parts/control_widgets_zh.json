@@ -17,7 +17,7 @@
   "commonEmptyTitle": "暂时没有内容",
   "commonTryAgainLater": "请稍后重试。",
   "commonRecheck": "重新检查",
-  "commonRecoveryCheckFailed": "暂时无法确认手机的连接状态。请重新检查。",
+  "commonRecoveryCheckFailed": "暂时无法确认手机的连接状态，正在自动重试。也可以立即重新检查。",
   "commonRecoveryChecking": "正在检查手机的连接状态，请稍候。",
   "commonMinimize": "最小化",
   "commonRestore": "还原",
@@ -145,6 +145,7 @@
   "commonTransferResultPending": "结果待确认",
   "commonTransferFailed": "传输失败",
   "commonTransferInterruptedKept": "已中断，已完成部分保留",
+  "commonTransferAwaitingReconnect": "已中断，重连后自动继续",
   "commonTransferStoppedKept": "已停止，已完成部分保留",
   "commonTransferCompletedSize": "已完成 · {size}",
   "@commonTransferCompletedSize": {
@@ -213,8 +214,8 @@
   "controlWindowCloseUnconfirmed": "暂时无法确认窗口是否已关闭。请先查看「当前活动」。",
   "controlWindowClosedCheckAutoSleep": "窗口已关闭。请在手机上检查自动熄屏是否已恢复。",
   "controlConnectionUnverified": "连接状态待核对",
-  "controlPhoneScreenClosed": "手机画面已关闭。需要时可重新打开。",
-  "controlPhoneScreenDisconnected": "手机画面已断开。请检查手机连接后重试。",
+  "controlPhoneScreenClosed": "手机画面已停止。点「检查连接」重新打开。",
+  "controlPhoneScreenDisconnected": "手机画面已断开。手机重新连上后会自动恢复。",
   "controlSessionNotThisWindow": "现有会话不属于当前控制窗口。",
   "controlIntentNotThisWindow": "打开意图不属于当前控制窗口。",
   "controlReceiptNotThisWindow": "会话回执不属于当前控制窗口。",
@@ -282,6 +283,14 @@
   "controlScreenshotLastFrame": "最后画面",
   "controlScreenshotCurrentFrame": "当前视频帧",
   "controlScreenshot": "截图",
+  "controlScreenshotFileName": "截图-{id}",
+  "@controlScreenshotFileName": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "controlScreenshotUnavailable": "这张截图已不可用。请返回手机画面重新截图。",
   "controlScreenshotPausedSemantics": "暂停前最后接收到的画面截图",
   "controlScreenshotCurrentSemantics": "当前接收到的视频帧截图",
@@ -425,5 +434,16 @@
   "routerFileUnverifiable": "文件所属设备或目录无法核验，请返回目录刷新。",
   "routerFileMissing": "文件已移动、移除或无法读取，请返回目录刷新。",
   "routerShareMissing": "这次分享已处理或不在本机队列中，请重新从系统分享。",
-  "routerSourceChanged": "资源来源已变化，请重新核验此页面。"
+  "routerSourceChanged": "资源来源已变化，请重新核验此页面。",
+  "controlOpeningSemantics": "{device}，{stage}",
+  "@controlOpeningSemantics": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  }
 }

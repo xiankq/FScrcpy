@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/control/models/video_capture.dart';
-import 'package:scrcpy_connect/core/control/models/video_display_size.dart';
-import 'package:scrcpy_connect/core/control/models/video_quality.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/control/models/video_capture.dart';
+import 'package:fscrcpy/core/control/models/video_display_size.dart';
+import 'package:fscrcpy/core/control/models/video_quality.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 part 'video_session.freezed.dart';
 

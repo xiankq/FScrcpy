@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DocumentOperationState {
 
- bool get loaded; bool get refreshing; bool get busy; bool get cancelling; String? get operationId; String? get recordOperationId; DocumentOutcome? get result; String? get error;
+ bool get loaded; bool get refreshing; bool get busy; bool get cancelling; String? get operationId; String? get recordOperationId; DocumentOutcome? get result; AppText? get error;
 /// Create a copy of DocumentOperationState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $DocumentOperationStateCopyWith<$Res>  {
   factory $DocumentOperationStateCopyWith(DocumentOperationState value, $Res Function(DocumentOperationState) _then) = _$DocumentOperationStateCopyWithImpl;
 @useResult
 $Res call({
- bool loaded, bool refreshing, bool busy, bool cancelling, String? operationId, String? recordOperationId, DocumentOutcome? result, String? error
+ bool loaded, bool refreshing, bool busy, bool cancelling, String? operationId, String? recordOperationId, DocumentOutcome? result, AppText? error
 });
 
 
@@ -78,7 +78,7 @@ as bool,operationId: freezed == operationId ? _self.operationId : operationId //
 as String?,recordOperationId: freezed == recordOperationId ? _self.recordOperationId : recordOperationId // ignore: cast_nullable_to_non_nullable
 as String?,result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as DocumentOutcome?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 /// Create a copy of DocumentOperationState
@@ -175,7 +175,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool loaded,  bool refreshing,  bool busy,  bool cancelling,  String? operationId,  String? recordOperationId,  DocumentOutcome? result,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool loaded,  bool refreshing,  bool busy,  bool cancelling,  String? operationId,  String? recordOperationId,  DocumentOutcome? result,  AppText? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DocumentOperationState() when $default != null:
 return $default(_that.loaded,_that.refreshing,_that.busy,_that.cancelling,_that.operationId,_that.recordOperationId,_that.result,_that.error);case _:
@@ -196,7 +196,7 @@ return $default(_that.loaded,_that.refreshing,_that.busy,_that.cancelling,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool loaded,  bool refreshing,  bool busy,  bool cancelling,  String? operationId,  String? recordOperationId,  DocumentOutcome? result,  String? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool loaded,  bool refreshing,  bool busy,  bool cancelling,  String? operationId,  String? recordOperationId,  DocumentOutcome? result,  AppText? error)  $default,) {final _that = this;
 switch (_that) {
 case _DocumentOperationState():
 return $default(_that.loaded,_that.refreshing,_that.busy,_that.cancelling,_that.operationId,_that.recordOperationId,_that.result,_that.error);case _:
@@ -216,7 +216,7 @@ return $default(_that.loaded,_that.refreshing,_that.busy,_that.cancelling,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool loaded,  bool refreshing,  bool busy,  bool cancelling,  String? operationId,  String? recordOperationId,  DocumentOutcome? result,  String? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool loaded,  bool refreshing,  bool busy,  bool cancelling,  String? operationId,  String? recordOperationId,  DocumentOutcome? result,  AppText? error)?  $default,) {final _that = this;
 switch (_that) {
 case _DocumentOperationState() when $default != null:
 return $default(_that.loaded,_that.refreshing,_that.busy,_that.cancelling,_that.operationId,_that.recordOperationId,_that.result,_that.error);case _:
@@ -241,7 +241,7 @@ class _DocumentOperationState implements DocumentOperationState {
 @override final  String? operationId;
 @override final  String? recordOperationId;
 @override final  DocumentOutcome? result;
-@override final  String? error;
+@override final  AppText? error;
 
 /// Create a copy of DocumentOperationState
 /// with the given fields replaced by the non-null parameter values.
@@ -275,7 +275,7 @@ abstract mixin class _$DocumentOperationStateCopyWith<$Res> implements $Document
   factory _$DocumentOperationStateCopyWith(_DocumentOperationState value, $Res Function(_DocumentOperationState) _then) = __$DocumentOperationStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool loaded, bool refreshing, bool busy, bool cancelling, String? operationId, String? recordOperationId, DocumentOutcome? result, String? error
+ bool loaded, bool refreshing, bool busy, bool cancelling, String? operationId, String? recordOperationId, DocumentOutcome? result, AppText? error
 });
 
 
@@ -302,7 +302,7 @@ as bool,operationId: freezed == operationId ? _self.operationId : operationId //
 as String?,recordOperationId: freezed == recordOperationId ? _self.recordOperationId : recordOperationId // ignore: cast_nullable_to_non_nullable
 as String?,result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as DocumentOutcome?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 

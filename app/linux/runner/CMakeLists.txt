@@ -4,6 +4,7 @@ project(runner LANGUAGES CXX)
 # 定义应用目标；修改名称须改顶层 CMakeLists.txt 的 BINARY_NAME，否则 flutter run 失效。新源文件在此加入。
 add_executable(${BINARY_NAME}
   "background_tray.cc"
+  "localized_strings.cc"
   "main.cc"
   "my_application.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -13,8 +14,7 @@ add_executable(${BINARY_NAME}
 apply_standard_settings(${BINARY_NAME})
 
 target_compile_definitions(${BINARY_NAME} PRIVATE
-  APPLICATION_ID="${APPLICATION_ID}" APP_DISPLAY_NAME="${APP_DISPLAY_NAME}"
-  APP_DISPLAY_NAME_ZH="${APP_DISPLAY_NAME_ZH}")
+  APPLICATION_ID="${APPLICATION_ID}")
 
 # 添加依赖库，应用专用依赖也在此加入。
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)

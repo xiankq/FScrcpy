@@ -3,15 +3,29 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/pages/transfers/widgets/transfer_history_row.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/pages/transfers/widgets/transfer_history_row.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/file_transfer_labels.dart';
 
 import '../../support/fixed_state.dart';
 
 void main() {
+  test('断线中断、等待重连的传输留在「传输中」并说明会自动继续', () {
+    const waiting = FileTransferSnapshot(
+      id: 'task',
+      status: FileTransferStatus.interrupted,
+      errorCode: transferDisconnectedCode,
+      canCancel: true,
+    );
+    const row = (id: 'task', task: waiting, members: [waiting], batchId: null);
+    expect(transferHistoryFinished(row), isFalse);
+    expect(transferStatusDescription(waiting), '已中断，重连后自动继续');
+    expect(transferIssueMessage(waiting), '手机连接断开，传输已中断。重新连上后会自动继续。');
+  });
+
   testWidgets('停止期间替换传输能力，旧轮询不再移除记录或刷新新页面', (tester) async {
     final previous = _Transfers();
     final replacement = _Transfers();

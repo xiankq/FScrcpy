@@ -1,22 +1,23 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_history_notifier.dart';
-import 'package:scrcpy_connect/core/gallery/models/gallery_state.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/gallery/gallery_history_notifier.dart';
+import 'package:fscrcpy/core/gallery/models/gallery_state.dart';
 
 import 'gallery_library_provider.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
-
-export 'package:scrcpy_connect/core/gallery/models/gallery_state.dart';
+export 'package:fscrcpy/core/gallery/models/gallery_state.dart';
 
 part 'gallery_notifier.g.dart';
 
 /// 一个相册页的照片和视频。首次读取边到边显示；已有内容时读完再整批替换，
 /// 浏览中不会被半份结果打乱。读取失败保留已显示的内容。
+/// 读取跟随设备连接：连接变化时停止旧连接上的读取，重新连上后自动再读一次。
 @riverpod
 class GalleryNotifier extends _$GalleryNotifier {
   StreamSubscription<List<FileCatalogEntry>>? _read;
@@ -25,6 +26,22 @@ class GalleryNotifier extends _$GalleryNotifier {
   @override
   GalleryState build(DeviceSnapshot device, {required Object scope}) {
     ref.watch(galleryLibraryProvider);
+    ref.listen(deviceReadinessProvider(device.id), (previous, next) {
+      if (previous == next) return;
+      final reading = _read != null;
+      _stopRead();
+      if (next.ready) {
+        unawaited(load());
+      } else if (reading) {
+        state = state.copyWith(
+          loading: false,
+          error: AppText(
+            'sysErrorPhoneDisconnected',
+            (l10n) => l10n.sysErrorPhoneDisconnected,
+          ),
+        );
+      }
+    });
     ref.onDispose(() {
       unawaited(_read?.cancel());
       _read = null;
@@ -36,6 +53,15 @@ class GalleryNotifier extends _$GalleryNotifier {
       items: previous?.items ?? const [],
       loaded: previous?.loaded ?? false,
     );
+  }
+
+  /// 旧连接上的读取不再交付结果；等待它的调用随之结束。
+  void _stopRead() {
+    unawaited(_read?.cancel());
+    _read = null;
+    final done = _done;
+    _done = null;
+    done?.complete();
   }
 
   /// 读完、失败或页面离开时完成；读取进行中再次调用只等待同一次读取。
@@ -71,9 +97,12 @@ class GalleryNotifier extends _$GalleryNotifier {
             finish(
               state.copyWith(
                 loading: false,
-                error: failureMessage(
+                error: failureText(
                   failure,
-                  fallback: l10n.coreGalleryReadFailed,
+                  fallback: AppText(
+                    'coreGalleryReadFailed',
+                    (l10n) => l10n.coreGalleryReadFailed,
+                  ),
                 ),
               ),
             );

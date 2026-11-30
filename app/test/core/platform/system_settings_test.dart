@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/models/background_status.dart';
-import 'package:scrcpy_connect/core/platform/system_settings.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/models/background_status.dart';
+import 'package:fscrcpy/core/platform/system_settings.dart';
 
 void main() {
   test('Android 通过平台通道打开指定设置页，并如实返回系统是否接受', () async {

@@ -1,7 +1,7 @@
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/media/models/video_session_changed.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
 
 VideoSessionChanged videoChange({
   String deviceId = 'device',

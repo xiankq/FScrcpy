@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/action_row.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/action_row.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
 
 /// 画面选项行：`media` 功能色块，行尾显示当前值和箭头，点按打开单选弹层
 /// （design.md「手机屏幕与应用」：选择类设置在行尾显示当前值和 `chevron`）。

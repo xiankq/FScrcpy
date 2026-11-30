@@ -1,21 +1,22 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
-import 'package:scrcpy_connect/core/devices/models/device_notification.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_notification.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/companion/models/companion_event.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 import 'system_notification_sink.dart';
 import 'models/system_notification_snapshot.dart';
 import 'models/system_notification_target.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// 实时通知与来电提醒的去重、失效核验及有序投递所有者。
 class SystemNotifications {
@@ -96,7 +97,12 @@ class SystemNotifications {
       if (!_disposed && _current()) await _readStatus();
     } catch (_) {
       if (!_disposed && _current()) {
-        status = SystemNotificationStatus(reason: l10n.sysNotifyEnableFailed);
+        status = SystemNotificationStatus(
+          reason: AppText(
+            'sysNotifyEnableFailed',
+            (l10n) => l10n.sysNotifyEnableFailed,
+          ),
+        );
         _changed();
       }
     } finally {
@@ -105,6 +111,16 @@ class SystemNotifications {
         _changed();
       }
     }
+  }
+
+  /// 界面语言变化后，按新语言更新系统里显示的提醒渠道名称。尚未初始化时不做，
+  /// 初始化会按当时的语言登记。失败照常抛给调用方。
+  Future<void> languageChanged() async {
+    final initializing = _initializing;
+    if (_disposed || !_current() || initializing == null) return;
+    await initializing;
+    if (_disposed || !_current()) return;
+    await sink.updateLanguage();
   }
 
   Future<SystemNotificationStatus> refreshStatus() async {
@@ -125,7 +141,10 @@ class SystemNotifications {
     } catch (_) {
       if (!_disposed && _current() && epoch == _statusEpoch) {
         status = SystemNotificationStatus(
-          reason: l10n.sysNotifyPermissionUnreadable,
+          reason: AppText(
+            'sysNotifyPermissionUnreadable',
+            (l10n) => l10n.sysNotifyPermissionUnreadable,
+          ),
         );
         configure();
         _changed();
@@ -218,7 +237,12 @@ class SystemNotifications {
       _presentation = SystemNotificationActivation(
         target: target,
         available: available,
-        reason: available ? '' : l10n.sysNotifyAlertUnavailable,
+        reason: available
+            ? null
+            : AppText(
+                'sysNotifyAlertUnavailable',
+                (l10n) => l10n.sysNotifyAlertUnavailable,
+              ),
       );
     }
     return _presentation;
@@ -279,7 +303,10 @@ class SystemNotifications {
         callChannelEnabled: status.callChannelEnabled,
         canRequest: status.canRequest,
         canOpenSettings: status.canOpenSettings,
-        reason: l10n.sysNotifyStatusUnknown,
+        reason: AppText(
+          'sysNotifyStatusUnknown',
+          (l10n) => l10n.sysNotifyStatusUnknown,
+        ),
       );
       _changed();
     });

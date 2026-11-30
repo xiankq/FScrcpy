@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'share_submission_state.freezed.dart';
@@ -10,6 +11,6 @@ abstract class ShareSubmissionState with _$ShareSubmissionState {
     @Default(false) bool copied,
     @Default(false) bool completed,
     @Default(false) bool showTransfers,
-    String? error,
+    AppText? error,
   }) = _ShareSubmissionState;
 }

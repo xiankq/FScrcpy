@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 
 /// 文件与相册底栏 `foot-bar`（Ardot 底栏 37:742）：高 64 的玻璃胶囊（库默认材质），内距 8，各项等宽。
 /// 左右 16 的页面边距由宿主（例如 PageFrame 的底部槽）负责。
@@ -72,7 +73,7 @@ class GlassActionBarButton extends StatelessWidget {
         children: [
           icon,
           const SizedBox(height: DesignTokens.spacingXxs),
-          Text(label, textAlign: TextAlign.center),
+          SingleLineText(label, textAlign: TextAlign.center),
         ],
       ),
     );

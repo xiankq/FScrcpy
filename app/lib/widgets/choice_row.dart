@@ -1,8 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
 
 /// 单选弹层与单选列表的选项行（design.md「输入与选择」）：
 /// 当前项行尾为 `primary` 对勾，不另加底色；对勾占 22 点尾槽，切换时文字宽度不变。

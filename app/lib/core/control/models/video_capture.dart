@@ -1,6 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart'
-    show VideoCodec;
+import 'package:fscrcpy/core/settings/models/preferences.dart' show VideoCodec;
 
 part 'video_capture.freezed.dart';
 

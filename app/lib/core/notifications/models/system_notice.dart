@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
+
 enum SystemNotificationKind { notification, call }
 
 /// 申请系统提醒权限的结果。
@@ -23,7 +25,7 @@ class SystemNotificationStatus {
     this.callChannelEnabled,
     this.canRequest = false,
     this.canOpenSettings = false,
-    this.reason = '',
+    this.reason,
   });
   final bool supported;
   final bool? permissionGranted;
@@ -31,7 +33,9 @@ class SystemNotificationStatus {
   final bool? callChannelEnabled;
   final bool canRequest;
   final bool canOpenSettings;
-  final String reason;
+
+  /// 给用户看的说明；没有可说明的情况时为 null。
+  final AppText? reason;
 }
 
 class SystemNotice {

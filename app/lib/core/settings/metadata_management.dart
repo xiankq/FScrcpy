@@ -1,7 +1,7 @@
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/settings/models/settings_import.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/settings/models/settings_import.dart';
 
-export 'package:scrcpy_connect/core/settings/models/settings_import.dart';
+export 'package:fscrcpy/core/settings/models/settings_import.dart';
 
 abstract interface class MetadataManagement {
   Future<DeviceMetadata> exportMetadata();

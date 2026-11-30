@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/platform/platform_window_host.dart';
-import 'package:scrcpy_connect/core/platform/window_launch_route.dart';
+import 'package:fscrcpy/core/platform/platform_window_host.dart';
+import 'package:fscrcpy/core/platform/window_launch_route.dart';
 
 void main() {
   test('an independent route only carries its issued window identity', () {

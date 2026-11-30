@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/incoming_share.dart';
+import 'package:fscrcpy/core/files/models/incoming_share.dart';
 
 part 'share_inbox_state.freezed.dart';
 

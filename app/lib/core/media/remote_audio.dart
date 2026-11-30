@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
+import 'package:fscrcpy/core/media/models/device_audio_snapshot.dart';
 
-export 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
+export 'package:fscrcpy/core/media/models/device_audio_snapshot.dart';
 
 abstract interface class RemoteAudio {
   Future<List<DeviceAudioSnapshot>> readAudioSources({String? deviceId});

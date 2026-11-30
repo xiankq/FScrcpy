@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 已校验的迁移文件；散列规范化的完整 JSON，空白与对象键顺序不改变导入身份。
 final class DeviceMetadata {
@@ -53,7 +53,7 @@ DeviceRecord _record(Map<String, Object?> entry) => DeviceRecord.fromJson({
   for (final field in ['guid', 'serial', 'model', 'androidVersion', 'apiLevel'])
     field: entry[field],
   'status': 'unauthorized',
-  'reason': l10n.sysLinkRestoredRecordReauthorize,
+  'reason': 'record_restored',
 });
 Object? _canonical(Object? value) {
   if (value is Map) {

@@ -1,9 +1,8 @@
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/control/models/video_capture.dart';
-import 'package:scrcpy_connect/core/control/video_quality.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart'
-    show RequestFailure;
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/control/models/video_capture.dart';
+import 'package:fscrcpy/core/control/video_quality.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 保存一次设备偏好，再依次重建当前窗口；停止或连接更换会撤销旧意图。
 class VideoQualityService {

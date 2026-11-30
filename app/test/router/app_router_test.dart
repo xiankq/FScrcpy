@@ -3,28 +3,30 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_snapshot_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/settings/settings_management.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/pages/control/control_page.dart';
-import 'package:scrcpy_connect/pages/devices/devices_page.dart';
-import 'package:scrcpy_connect/pages/transfers/transfer_history_provider.dart';
-import 'package:scrcpy_connect/pages/transfers/transfers_page.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/router/route_resource_resolver_provider.dart';
-import 'package:scrcpy_connect/router/route_resource_view.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/lifecycle/app_snapshot_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/settings_management.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/pages/control/control_page.dart';
+import 'package:fscrcpy/pages/devices/devices_page.dart';
+import 'package:fscrcpy/pages/transfers/transfer_history_provider.dart';
+import 'package:fscrcpy/pages/transfers/transfers_page.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/route_resource_resolver_provider.dart';
+import 'package:fscrcpy/router/route_resource_view.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/styles/motion.dart';
 
 import '../support/fixed_state.dart';
 
@@ -34,11 +36,13 @@ void main() {
   testWidgets('页面资源读取完成前显示加载，完成后显示目标页面', (tester) async {
     final resource = Completer<String>();
     await tester.pumpWidget(
-      MaterialApp(
-        home: RouteResourceView(
-          identity: 'pending',
-          load: () => resource.future,
-          builder: (_, value) => Text(value),
+      ProviderScope(
+        child: MaterialApp(
+          home: RouteResourceView(
+            identity: 'pending',
+            load: () => resource.future,
+            builder: (_, value) => Text(value),
+          ),
         ),
       ),
     );
@@ -49,6 +53,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(loader, findsNothing);
     expect(find.text('目标页面'), findsOneWidget);
+  });
+
+  // 防回归：断线时打开的照片预览停在「当前不可用」，连上后仍要用户手动重读。
+  testWidgets('读取失败后设备重新就绪时自动重读一次', (tester) async {
+    var loads = 0;
+    final status = _ReadinessStatus();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          recoveryStateProvider.overrideWith(FixedRecovery.new),
+          deviceReadinessProvider('d').overrideWith(
+            (ref) => DeviceReadiness(
+              connectionId: 'c',
+              status: ref.watch(status.provider),
+              recovering: false,
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          localizationsDelegates: appLocalizationsDelegates,
+          home: RouteResourceView<String>(
+            identity: 'media:d:/a.png',
+            deviceId: 'd',
+            load: () async {
+              loads++;
+              if (loads == 1) throw StateError('disconnected');
+              return '照片';
+            },
+            builder: (_, value) => Text(value),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(loads, 1);
+    expect(find.text('照片'), findsNothing);
+
+    status.set(tester, DeviceConnectionStatus.connected);
+    await tester.pumpAndSettle();
+    expect(loads, 2);
+    expect(find.text('照片'), findsOneWidget);
+
+    // 成功后再次断线又连上，不重复读取。
+    status.set(tester, DeviceConnectionStatus.offline);
+    await tester.pumpAndSettle();
+    status.set(tester, DeviceConnectionStatus.connected);
+    await tester.pumpAndSettle();
+    expect(loads, 2);
   });
 
   testWidgets('系统恢复保留页面位置与返回链，切换主页保留运行中的状态', (tester) async {
@@ -290,4 +343,22 @@ class _Background implements BackgroundControl {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _ReadinessStatus {
+  final provider = NotifierProvider<_StatusNotifier, DeviceConnectionStatus>(
+    _StatusNotifier.new,
+  );
+
+  void set(WidgetTester tester, DeviceConnectionStatus value) {
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    container.read(provider.notifier).state = value;
+  }
+}
+
+class _StatusNotifier extends Notifier<DeviceConnectionStatus> {
+  @override
+  DeviceConnectionStatus build() => DeviceConnectionStatus.offline;
 }

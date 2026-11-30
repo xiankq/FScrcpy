@@ -1,9 +1,9 @@
-import 'package:scrcpy_connect/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
 
 import 'dart:convert';
 
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 被控 Android 路径与单项名称的共同不变量。
 abstract final class FilePaths {

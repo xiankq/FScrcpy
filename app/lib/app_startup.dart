@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/app.dart';
-import 'package:scrcpy_connect/bootstrap/app_bootstrap.dart';
-import 'package:scrcpy_connect/core/notifications/local_notification_sink.dart';
-import 'package:scrcpy_connect/core/notifications/system_notification_sink_provider.dart';
-import 'package:scrcpy_connect/widgets/app_session_scope.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/app.dart';
+import 'package:fscrcpy/bootstrap/app_bootstrap.dart';
+import 'package:fscrcpy/core/notifications/local_notification_sink.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink_provider.dart';
+import 'package:fscrcpy/widgets/app_session_scope.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class AppStartup extends StatefulWidget {
   const AppStartup({

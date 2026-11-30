@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 产品保存的连接方式；地址不是设备身份。
 enum DeviceTransport { tcp, wireless, tls, usb }
@@ -19,6 +19,15 @@ final class DeviceRecordsFailure implements Exception {
 }
 
 const _absent = Object();
+
+/// 用户没有命名时保存的固定占位名。它是存储值，不随界面语言变化；显示时用 [deviceDisplayName]。
+const unnamedDeviceName = 'Android 设备';
+
+/// 给用户看的设备名：没有命名时用型号，没有型号时用当前语言的「Android 设备」。
+String deviceDisplayName(String? name, String? model) =>
+    name == null || name.isEmpty || name == unnamedDeviceName
+    ? model ?? l10n.commonAndroidDevice
+    : name;
 
 /// 产品设备记录，不包含 Client、原生句柄或私钥材料。
 final class DeviceRecord {
@@ -150,7 +159,7 @@ final class DeviceRecord {
         0x7fffffffffffffff,
       ),
       lastSeen: _optionalInteger(map, 'lastSeen', 0x7fffffffffffffff),
-      reason: _optionalText(map, 'reason', 4096),
+      reason: _reasonCode(_optionalText(map, 'reason', 4096)),
       autoReconnect: _boolean(map, 'autoReconnect', false),
       observationWanted: _boolean(map, 'observationWanted', true),
     );
@@ -245,6 +254,58 @@ final class DeviceRecord {
         : _nullableText(reason, 'reason', 4096),
     autoReconnect: autoReconnect ?? this.autoReconnect,
     observationWanted: observationWanted ?? this.observationWanted,
+  );
+}
+
+/// 两条记录是否已被核验为同一台手机：ADB 序列号或无线调试配对 GUID 相同。
+/// 名称、型号或地址相同都不算；序列号只在连接核验或从核验过的记录导出时写入。
+bool sameVerifiedDevice(DeviceRecord a, DeviceRecord b) =>
+    a.id != b.id &&
+    ((a.serial ?? '').isNotEmpty && a.serial == b.serial ||
+        (a.guid ?? '').isNotEmpty && a.guid == b.guid);
+
+/// 把同一台手机的两条记录合成一条，保留 [keep] 的 ID。
+/// [keepIsOlder] 表示 [keep] 在列表中更早：用户起的名称和观察偏好以较早的记录为准。
+/// 网络地址以 [keep] 自己的为准，没有时沿用另一条的地址和配对 GUID；USB 连接不需要地址，
+/// 合并后用 USB 连接也不会覆盖网络地址，拔线后仍可按网络地址自动重连。
+DeviceRecord mergeDeviceRecords(
+  DeviceRecord keep,
+  DeviceRecord other, {
+  required bool keepIsOlder,
+}) {
+  final older = keepIsOlder ? keep : other;
+  final newer = keepIsOlder ? other : keep;
+  final endpoint =
+      keep.transport != DeviceTransport.usb ||
+          other.transport == DeviceTransport.usb
+      ? keep
+      : other;
+  final battery = (other.batteryUpdatedAt ?? -1) > (keep.batteryUpdatedAt ?? -1)
+      ? other
+      : keep;
+  final lastSeen = [keep.lastSeen, other.lastSeen].nonNulls.fold<int?>(
+    null,
+    (latest, value) => latest == null || value > latest ? value : latest,
+  );
+  return DeviceRecord(
+    id: keep.id,
+    name: older.name != unnamedDeviceName ? older.name : newer.name,
+    address: endpoint.address,
+    port: endpoint.port,
+    transport: endpoint.transport,
+    guid: endpoint.guid,
+    status: keep.status,
+    serial: keep.serial ?? other.serial,
+    model: keep.model ?? other.model,
+    androidVersion: keep.androidVersion ?? other.androidVersion,
+    apiLevel: keep.apiLevel ?? other.apiLevel,
+    battery: battery.battery,
+    charging: battery.charging,
+    batteryUpdatedAt: battery.batteryUpdatedAt,
+    lastSeen: lastSeen,
+    reason: keep.reason,
+    autoReconnect: keep.autoReconnect || other.autoReconnect,
+    observationWanted: older.observationWanted,
   );
 }
 
@@ -349,3 +410,10 @@ bool? _nullableBoolean(Object? value, String key) {
   }
   return value;
 }
+
+/// 记录里的连接问题只存代码，界面按代码和当前语言生成说明。
+/// 旧版本直接存了当时语言的说明或异常文字，读出时统一迁移成通用代码。
+String? _reasonCode(String? reason) =>
+    reason == null || RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(reason)
+    ? reason
+    : 'connection_problem';

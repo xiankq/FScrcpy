@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/files/models/file_publication_receipt.dart';
+import 'package:fscrcpy/core/files/models/file_publication_receipt.dart';
 
 enum SharePublicationStatus { publishing, published, unknown }
 

@@ -1,4 +1,5 @@
-//! 实际 CLI 由独立监督器独占 waitstatus；pidfd 只证明监督器自己的退出。
+//! 实际 CLI 由独立监督器独占 waitstatus；宿主的精确句柄（Linux pidfd、macOS std Child）只证明监督器自己的退出。
+//! 宿主死亡（含 SIGKILL）时内核关闭控制流，监督器在 EOF 时终止目标；这是目标不比宿主活得久的唯一保证。
 use super::*;
 use std::{
     io::Write,
@@ -12,9 +13,17 @@ use tokio::{
 #[path = "../../supervisor/protocol.rs"]
 mod protocol;
 use protocol::{Event, Launch};
+#[cfg(any(target_os = "linux", target_os = "android"))]
 static EXECUTABLE: Mutex<Option<Arc<OwnedFd>>> = Mutex::new(None);
+#[cfg(target_os = "macos")]
+static EXECUTABLE: Mutex<Option<Arc<std::path::PathBuf>>> = Mutex::new(None);
+#[cfg(any(target_os = "linux", target_os = "android"))]
+type Supervisor = linux::Process;
+#[cfg(target_os = "macos")]
+type Supervisor = DirectProcess;
+const IMAGE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/interop-adb-supervisor"));
 pub(in crate::api) struct Process {
-    supervisor: linux::Process,
+    supervisor: Supervisor,
     control: UnixStream,
     buffer: Vec<u8>,
     pid: Option<u32>,
@@ -107,7 +116,6 @@ pub(in crate::api) async fn spawn(
     environment: &HashMap<String, String>,
     ack: bool,
 ) -> io::Result<Spawned> {
-    let helper = executable_fd()?;
     let (parent, child) = private_stream_pair()?;
     parent.set_nonblocking(true)?;
     let control = UnixStream::from_std(parent)?;
@@ -130,21 +138,13 @@ pub(in crate::api) async fn spawn(
     if let Some(fd) = ack_fd {
         inherited.push(fd);
     }
-    let spawned = linux::spawn_inheriting(
-        &format!("/proc/self/fd/{}", helper.as_raw_fd()),
+    let (supervisor, input, output, error) = launch_supervisor(
         &["--control-fd".into(), child.as_raw_fd().to_string()],
         environment,
         &inherited,
     )
     .await?;
     drop(child);
-    let linux::Spawned {
-        process: supervisor,
-        input,
-        output,
-        error,
-        ..
-    } = spawned;
     let mut process = Process {
         supervisor,
         control,
@@ -190,6 +190,82 @@ pub(in crate::api) async fn spawn(
         }),
     })
 }
+#[cfg(any(target_os = "linux", target_os = "android"))]
+async fn launch_supervisor(
+    arguments: &[String],
+    environment: &HashMap<String, String>,
+    inherited: &[libc::c_int],
+) -> io::Result<(Supervisor, Writer, Reader, Reader)> {
+    let helper = executable_fd()?;
+    let linux::Spawned {
+        process,
+        input,
+        output,
+        error,
+    } = linux::spawn_inheriting(
+        &format!("/proc/self/fd/{}", helper.as_raw_fd()),
+        arguments,
+        environment,
+        inherited,
+    )
+    .await?;
+    Ok((process, input, output, error))
+}
+#[cfg(target_os = "macos")]
+async fn launch_supervisor(
+    arguments: &[String],
+    environment: &HashMap<String, String>,
+    inherited: &[libc::c_int],
+) -> io::Result<(Supervisor, Writer, Reader, Reader)> {
+    let helper = executable_path()?;
+    spawn_inheriting(&helper, arguments, environment, inherited)
+}
+/// Darwin 没有 memfd 和 fexecve：把内嵌镜像写到当前用户私有临时目录（confstr 给出，权限 0700），
+/// 按内容摘要命名并逐字节核对后复用，多个宿主实例与崩溃残留都不会累积副本。
+#[cfg(target_os = "macos")]
+fn executable_path() -> io::Result<Arc<std::path::PathBuf>> {
+    use sha2::Digest;
+    use std::os::unix::{ffi::OsStrExt, fs::PermissionsExt};
+    let mut slot = EXECUTABLE.lock().expect("监督器镜像");
+    if let Some(path) = slot.as_ref() {
+        return Ok(path.clone());
+    }
+    let mut buffer = [0u8; 1024];
+    let size = unsafe {
+        libc::confstr(
+            libc::_CS_DARWIN_USER_TEMP_DIR,
+            buffer.as_mut_ptr().cast(),
+            buffer.len(),
+        )
+    };
+    if size == 0 || size > buffer.len() {
+        return Err(io::Error::other("无法取得当前用户的私有临时目录"));
+    }
+    let directory = std::path::PathBuf::from(std::ffi::OsStr::from_bytes(&buffer[..size - 1]));
+    let digest = sha2::Sha256::digest(IMAGE);
+    let name: String = digest[..8]
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let path = directory.join(format!("interop-adb-supervisor-{name}"));
+    let current = std::fs::read(&path).ok();
+    let executable = std::fs::metadata(&path)
+        .map(|metadata| metadata.permissions().mode() & 0o700 == 0o700)
+        .unwrap_or(false);
+    if current.as_deref() != Some(IMAGE) || !executable {
+        let mut file = tempfile::Builder::new()
+            .prefix(".interop-adb-supervisor-")
+            .tempfile_in(&directory)?;
+        file.write_all(IMAGE)?;
+        file.as_file()
+            .set_permissions(std::fs::Permissions::from_mode(0o700))?;
+        file.persist(&path).map_err(|error| error.error)?;
+    }
+    let path = Arc::new(path);
+    *slot = Some(path.clone());
+    Ok(path)
+}
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn executable_fd() -> io::Result<Arc<OwnedFd>> {
     let mut slot = EXECUTABLE.lock().expect("监督器镜像");
     if let Some(fd) = slot.as_ref() {
@@ -208,10 +284,7 @@ fn executable_fd() -> io::Result<Arc<OwnedFd>> {
     }
     let fd = private_fd(unsafe { OwnedFd::from_raw_fd(raw) })?;
     let mut file = std::fs::File::from(fd);
-    file.write_all(include_bytes!(concat!(
-        env!("OUT_DIR"),
-        "/interop-adb-supervisor"
-    )))?;
+    file.write_all(IMAGE)?;
     let seals = libc::F_SEAL_WRITE | libc::F_SEAL_GROW | libc::F_SEAL_SHRINK | libc::F_SEAL_SEAL;
     if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_ADD_SEALS, seals) } == -1 {
         return Err(io::Error::last_os_error());

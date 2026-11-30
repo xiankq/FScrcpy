@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 
-/// 组头（Ardot 37:683）：卡片外，`headline` + `text-secondary`，内距左右 16、上 24、下 8。
+/// 组头（Ardot 37:683）：卡片外，单行 `section-title` + `text-secondary`，内距左右 16、上 24、下 8。
 ///
 /// 根页标题下的第一组传 [first] 省略上 24。[action] 一般为区块尺寸的文字按钮。
 class SectionTitle extends StatelessWidget {
@@ -23,24 +24,26 @@ class SectionTitle extends StatelessWidget {
         top: first ? 0 : DesignTokens.componentListSectionGap,
         bottom: DesignTokens.spacingSm,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Semantics(
+      // 标题与尾部动作同一行放得下时分居两端；放不下时动作换到标题下一行，
+      // 标题不被挤窄。
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: DesignTokens.spacingSm,
+          children: [
+            Semantics(
               header: true,
-              child: Text(
+              child: SingleLineText(
                 title,
-                style: AppTypography.of(context).headline
+                style: AppTypography.of(context).sectionTitle
                     .copyWith(color: colors.textSecondary),
               ),
             ),
-          ),
-          if (action != null) ...[
-            const SizedBox(width: DesignTokens.spacingSm),
-            action!,
+            ?action,
           ],
-        ],
+        ),
       ),
     );
   }

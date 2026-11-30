@@ -2,8 +2,8 @@ import 'dart:isolate';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/window_isolate_port.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/window_isolate_port.dart';
 
 void main() {
   test('同一引擎组的窗口借用原能力并收到类型化结果和错误', () async {

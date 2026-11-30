@@ -1,26 +1,26 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
-import 'package:scrcpy_connect/core/clipboard/models/remote_clipboard_changed.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/media/models/video_session_changed.dart';
+import 'package:fscrcpy/core/clipboard/models/remote_clipboard_changed.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/clipboard/models/clipboard_sync_state.dart';
-import 'package:scrcpy_connect/core/clipboard/remote_clipboard.dart';
-import 'package:scrcpy_connect/core/devices/current_device_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_disconnect_requested.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_focus_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription_provider.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/clipboard/models/clipboard_sync_state.dart';
+import 'package:fscrcpy/core/clipboard/remote_clipboard.dart';
+import 'package:fscrcpy/core/devices/current_device_notifier.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_capabilities_provider.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_focus_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription_provider.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 part 'clipboard_sync_notifier.g.dart';
 
@@ -343,7 +343,7 @@ class _ClipboardCoordinator {
       final remote = result.text;
       final local = await _readLocal(target, generation);
       if (!_active(target, generation)) return;
-      if (local == null) throw StateError('无法读取本机文字剪贴板，自动同步已暂停。');
+      if (local == null) throw const _LocalClipboardUnreadable();
       _capture = result.capture;
       _remote = remote;
       _local = local;
@@ -380,7 +380,7 @@ class _ClipboardCoordinator {
           return;
         }
         if (current == null) {
-          throw StateError('无法读取本机文字剪贴板，自动同步已暂停。');
+          throw const _LocalClipboardUnreadable();
         }
         if (current == _local) return;
         if (current == _remote) {
@@ -539,10 +539,10 @@ class _ClipboardCoordinator {
         l10n.coreClipboardPhoneDenied,
       RequestFailure(code: 'clipboard_not_text') => l10n.coreClipboardNotText,
       RequestFailure(:final message) => message,
-      PlatformException(:final message) =>
-        message ?? l10n.coreClipboardLocalDenied,
+      // 系统返回的说明是英文诊断文字，不给用户看。
+      PlatformException() => l10n.coreClipboardLocalDenied,
       TimeoutException() => l10n.coreClipboardCheckTimeout,
-      StateError(:final message) => message,
+      _LocalClipboardUnreadable() => l10n.coreClipboardLocalUnreadable,
       _ => l10n.coreClipboardSyncIncomplete,
     };
     onStatus(ClipboardSyncStatus.limited, message);
@@ -561,4 +561,9 @@ class _ClipboardCoordinator {
     _timer?.cancel();
     _events?.cancel();
   }
+}
+
+/// 本机剪贴板读不出文字（为空或不是文字），自动同步暂停。
+final class _LocalClipboardUnreadable implements Exception {
+  const _LocalClipboardUnreadable();
 }

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/progress_bar.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/widgets/progress_bar.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 double? transferProgressValue(int completed, int? total) =>
     total == null || total <= 0 ? null : (completed / total).clamp(0.0, 1.0);

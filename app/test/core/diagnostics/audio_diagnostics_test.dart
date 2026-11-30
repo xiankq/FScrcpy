@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_changed.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/core/media/models/device_audio_changed.dart';
+import 'package:fscrcpy/core/media/models/device_audio_snapshot.dart';
 
 void main() {
   test('类型化音源事件只记录终止状态和匿名范围，不写设备名称及失败正文', () async {

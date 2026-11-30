@@ -6,22 +6,28 @@ use std::process::{Child, Command};
 #[cfg(any(target_os = "linux", target_os = "android"))]
 #[path = "linux.rs"]
 mod linux;
-#[cfg(any(target_os = "linux", target_os = "android"))]
+// Linux/Android 与 macOS 都经独立监督器启动目标；宿主死亡（含 SIGKILL）会让内核关闭控制流，
+// 监督器在 EOF 时终止它独占的目标 Child。
+#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
 #[path = "supervised.rs"]
 mod supervised;
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos")))]
+pub(in crate::api) use DirectProcess as Process;
+#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
 pub(in crate::api) use supervised::Process;
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
 pub(super) use supervised::spawn;
+/// 宿主直接持有的 std Child；macOS 上只用来持有监督器本身。
 #[cfg(not(any(target_os = "linux", target_os = "android")))]
-pub(in crate::api) struct Process {
+pub(in crate::api) struct DirectProcess {
     child: Child,
     identity_lost: bool,
     #[cfg(test)]
     fail_termination: u32,
 }
 #[cfg(not(any(target_os = "linux", target_os = "android")))]
-impl Process {
+#[cfg_attr(target_os = "macos", allow(dead_code))]
+impl DirectProcess {
     #[cfg(test)]
     pub(in crate::api) fn fail_terminations(&mut self, count: u32) {
         self.fail_termination = count;
@@ -60,7 +66,7 @@ impl Process {
         }
     }
 }
-#[cfg(not(any(target_os = "linux", target_os = "android")))]
+#[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos")))]
 pub(super) async fn spawn(
     executable: &str,
     arguments: &[String],
@@ -68,37 +74,92 @@ pub(super) async fn spawn(
     ack: bool,
 ) -> io::Result<Spawned> {
     let mut command = Command::new(executable);
-    command.envs(environment);
-    let (input, child_input) = stdio_pair()?;
-    let (output, child_output) = stdio_pair()?;
-    let (error, child_error) = stdio_pair()?;
-    command.stdin(std::process::Stdio::from(child_input));
-    command.stdout(std::process::Stdio::from(child_output));
-    command.stderr(std::process::Stdio::from(child_error));
+    let stdio = StdioPairs::new()?;
     let pipe = configure_ack(&mut command, ack)?;
     command.args(arguments);
-    let child = command.spawn()?;
-    drop(command);
-    // 不使用 Tokio Child，避免丢失回执后进入按 PID 回收的后台孤儿队列。
-    let input = Box::pin(input);
-    let output = Box::pin(output);
-    let error = Box::pin(error);
+    let (process, input, output, error) = spawn_direct(command, environment, stdio)?;
     let ack = pipe.map(|(read, write)| {
         drop(write);
         read
     });
     Ok(Spawned {
-        process: Process {
-            child,
-            identity_lost: false,
-            #[cfg(test)]
-            fail_termination: 0,
-        },
+        process,
         input,
         output,
         error,
         ack,
     })
+}
+/// 只为 exec 后的子进程清除 `inherited` 的 CLOEXEC；父进程中它们始终带 CLOEXEC。
+#[cfg(target_os = "macos")]
+pub(in crate::api) fn spawn_inheriting(
+    executable: &std::path::Path,
+    arguments: &[String],
+    environment: &HashMap<String, String>,
+    inherited: &[libc::c_int],
+) -> io::Result<(DirectProcess, Writer, Reader, Reader)> {
+    use std::os::unix::process::CommandExt;
+    let mut command = Command::new(executable);
+    let stdio = StdioPairs::new()?;
+    let descriptors = inherited.to_vec();
+    unsafe {
+        command.pre_exec(move || {
+            for fd in &descriptors {
+                if libc::fcntl(*fd, libc::F_SETFD, 0) == -1 {
+                    return Err(io::Error::last_os_error());
+                }
+            }
+            Ok(())
+        });
+    }
+    command.args(arguments);
+    spawn_direct(command, environment, stdio)
+}
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+struct StdioPairs {
+    input: (tokio::net::UnixStream, OwnedFd),
+    output: (tokio::net::UnixStream, OwnedFd),
+    error: (tokio::net::UnixStream, OwnedFd),
+}
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+impl StdioPairs {
+    fn new() -> io::Result<Self> {
+        Ok(Self {
+            input: stdio_pair()?,
+            output: stdio_pair()?,
+            error: stdio_pair()?,
+        })
+    }
+}
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+fn spawn_direct(
+    mut command: Command,
+    environment: &HashMap<String, String>,
+    stdio: StdioPairs,
+) -> io::Result<(DirectProcess, Writer, Reader, Reader)> {
+    let StdioPairs {
+        input: (input, child_input),
+        output: (output, child_output),
+        error: (error, child_error),
+    } = stdio;
+    command.envs(environment);
+    command.stdin(std::process::Stdio::from(child_input));
+    command.stdout(std::process::Stdio::from(child_output));
+    command.stderr(std::process::Stdio::from(child_error));
+    let child = command.spawn()?;
+    drop(command);
+    // 不使用 Tokio Child，避免丢失回执后进入按 PID 回收的后台孤儿队列。
+    Ok((
+        DirectProcess {
+            child,
+            identity_lost: false,
+            #[cfg(test)]
+            fail_termination: 0,
+        },
+        Box::pin(input),
+        Box::pin(output),
+        Box::pin(error),
+    ))
 }
 /// 传入 exec 的私有能力不能占用标准流编号，否则 stdio 的 dup 会覆盖其身份。
 fn private_fd(fd: OwnedFd) -> io::Result<OwnedFd> {
@@ -111,7 +172,7 @@ fn private_fd(fd: OwnedFd) -> io::Result<OwnedFd> {
     }
     Ok(unsafe { OwnedFd::from_raw_fd(duplicated) })
 }
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(any(target_os = "linux", target_os = "android", target_os = "macos"))]
 fn private_stream_pair() -> io::Result<(
     std::os::unix::net::UnixStream,
     std::os::unix::net::UnixStream,

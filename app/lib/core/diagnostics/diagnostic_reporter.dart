@@ -1,16 +1,19 @@
-import 'package:scrcpy_connect/core/media/models/media_player_event.dart';
-import 'package:scrcpy_connect/core/media/models/media_output_release.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/devices/models/connections_stopped.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_changed.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:adb/adb.dart';
+import 'package:scrcpy/scrcpy.dart';
+import 'package:fscrcpy/core/devices/models/automatic_attempt_failure.dart';
+import 'package:fscrcpy/core/media/models/media_player_event.dart';
+import 'package:fscrcpy/core/media/models/media_output_release.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/devices/models/connections_stopped.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/media/models/video_session_changed.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/models/device_audio_changed.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 class DiagnosticReporter {
   DiagnosticReporter(this.log);
@@ -171,8 +174,125 @@ class DiagnosticReporter {
     error: error,
   );
 
+  /// 旧连接关闭时留在手机上的捕获残留，经后继连接清理的结果；失败的残留下次连接再清理。
+  void captureResidue(String deviceId, {int cleaned = 0, Object? error}) =>
+      _residue('capture', deviceId, cleaned: cleaned, error: error);
+
+  /// 旧连接关闭时留在手机上的清单查询临时文件，经后继连接清理的结果。
+  void queryResidue(String deviceId, {int cleaned = 0, Object? error}) =>
+      _residue('query', deviceId, cleaned: cleaned, error: error);
+
+  void _residue(
+    String kind,
+    String deviceId, {
+    required int cleaned,
+    required Object? error,
+  }) {
+    if (log == null || (error == null && cleaned == 0)) return;
+    log!.record(
+      DiagnosticArea.connection,
+      error == null ? '$kind.residue.cleaned' : '$kind.residue.failed',
+      level: error == null ? LogLevel.info : LogLevel.warning,
+      fields: {
+        'scope': log!.scope(deviceId),
+        if (error == null) 'count': cleaned,
+        ..._errorFields(error),
+      },
+    );
+  }
+
+  /// 旧连接的传输已关闭，某项活动的收尾仍报告失败：连接照常断开，后继连接照常拨号。
+  void connectionResidueLeft(String deviceId, Object error) {
+    final log = this.log;
+    if (log == null) return;
+    log.record(
+      DiagnosticArea.connection,
+      'connection.residue.left',
+      level: LogLevel.warning,
+      fields: {'scope': log.scope(deviceId), ..._errorFields(error)},
+    );
+  }
+
+  static Map<String, Object> _errorFields(Object? error) => {
+    if (error != null) 'errorType': error.runtimeType.toString(),
+    if (error is RequestFailure) 'code': error.code,
+    if (error is ScrcpyException) 'code': error.code,
+    if (error is AdbException) 'code': error.code,
+  };
+
+  /// 每次自动重连失败一条：错误码、失败阶段，以及之后按退避继续还是暂停等用户处理。
+  /// 原生失败的正文可能含地址等原值，只保留其中由原生层定义的机器代码。
+  void automaticReconnectFailed(AutomaticAttemptFailure failure) {
+    final log = this.log;
+    if (log == null) return;
+    final error = failure.error;
+    final nativeCode = error is AdbException
+        ? _nativeCode.firstMatch(error.message)?.group(1)
+        : null;
+    log.record(
+      DiagnosticArea.connection,
+      'reconnect.attempt.failed',
+      level: failure.retrying ? LogLevel.warning : LogLevel.error,
+      fields: {
+        'scope': log.scope(failure.deviceId),
+        'stage': failure.stage,
+        'status': failure.retrying ? 'retrying' : 'paused',
+        'errorType': error.runtimeType.toString(),
+        'code': ?switch (error) {
+          AdbException(:final code) || RequestFailure(:final code) => code,
+          _ => null,
+        },
+        'nativeCode': ?nativeCode,
+        if (failure.cleanupUnconfirmed) 'cleanupUnconfirmed': true,
+      },
+    );
+  }
+
+  static final _nativeCode = RegExp(r'^([a-z][a-z0-9_]{0,79})(?::|$)');
+
   void deviceCancellationFailed(Object error, int elapsedMs) =>
       _request('devices.cancel', null, elapsedMs, error: error);
+
+  /// 传输因设备连接断开而中断，等重连后继续。[cause] 是执行层报告的错误码，
+  /// 由设备停止直接停下时为空。
+  void transferInterrupted(
+    String deviceId,
+    String transferId, {
+    String? cause,
+  }) {
+    final log = this.log;
+    if (log == null) return;
+    log.record(
+      DiagnosticArea.runtime,
+      'transfer.interrupted',
+      level: LogLevel.warning,
+      fields: {
+        'scope': log.scope(deviceId),
+        'transferScope': log.scope(transferId),
+        'cause': ?cause,
+      },
+    );
+  }
+
+  /// 设备重连后自动继续中断的传输；失败时该项停在「传输失败」，由用户重试。
+  void transferResumed(
+    String deviceId,
+    String transferId, {
+    String? failureCode,
+  }) {
+    final log = this.log;
+    if (log == null) return;
+    log.record(
+      DiagnosticArea.runtime,
+      failureCode == null ? 'transfer.resumed' : 'transfer.resume.failed',
+      level: failureCode == null ? LogLevel.info : LogLevel.error,
+      fields: {
+        'scope': log.scope(deviceId),
+        'transferScope': log.scope(transferId),
+        'code': ?failureCode,
+      },
+    );
+  }
 
   void _request(
     String command,

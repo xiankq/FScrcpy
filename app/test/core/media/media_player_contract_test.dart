@@ -5,15 +5,15 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_codec/media_codec.dart';
-import 'package:scrcpy_connect/core/control/models/video_capture.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/audio_player.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/models/video_pixels.dart';
-import 'package:scrcpy_connect/core/media/models/video_texture.dart';
-import 'package:scrcpy_connect/core/media/video_output_service.dart';
-import 'package:scrcpy_connect/core/media/video_player.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/control/models/video_capture.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/audio_player.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/models/video_pixels.dart';
+import 'package:fscrcpy/core/media/models/video_texture.dart';
+import 'package:fscrcpy/core/media/video_output_service.dart';
+import 'package:fscrcpy/core/media/video_player.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

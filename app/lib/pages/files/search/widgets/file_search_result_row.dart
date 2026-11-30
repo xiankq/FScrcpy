@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/pages/files/widgets/file_entry_tiles.dart';
-import 'package:scrcpy_connect/pages/files/widgets/file_kind_style.dart';
-import 'package:scrcpy_connect/widgets/file_browser.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/pages/files/widgets/file_entry_tiles.dart';
+import 'package:fscrcpy/pages/files/widgets/file_kind_style.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 搜索结果行（Ardot F3 2:1400）：文件格式色块、名称、完整父目录，行尾箭头。
 class FileSearchResultRow extends StatelessWidget {
@@ -40,7 +41,7 @@ class FileSearchResultRow extends StatelessWidget {
                 ? folderKindColor
                 : fileKindColor(kind, name: file.name, mime: file.mime),
           ),
-          title: Text(file.name),
+          title: WordSafeText(file.name),
           titleMaxLines: 2,
           subtitle: reason != null
               ? FileUnavailableNote(reason)

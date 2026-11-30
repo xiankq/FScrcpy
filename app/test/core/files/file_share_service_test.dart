@@ -4,9 +4,9 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/files/file_share_service.dart';
-import 'package:scrcpy_connect/core/files/models/incoming_share.dart';
-import 'package:scrcpy_connect/core/files/models/platform_share_notice.dart';
+import 'package:fscrcpy/core/files/file_share_service.dart';
+import 'package:fscrcpy/core/files/models/incoming_share.dart';
+import 'package:fscrcpy/core/files/models/platform_share_notice.dart';
 
 void main() {
   for (final cancelWhileOpening in [false, true]) {

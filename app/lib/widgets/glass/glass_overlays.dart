@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 
 /// 玻璃操作组中的图标动作；表面、命中几何、焦点和手势识别器仍由 Material 图标按钮负责。
 class GlassActionIcon extends StatelessWidget {

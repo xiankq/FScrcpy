@@ -6,8 +6,6 @@
   },
   "languageTitle": "语言",
   "languageSystem": "系统",
-  "languageZh": "简体中文",
-  "languageEn": "English",
   "commonActionFailed": "操作未完成。请稍后重试。",
   "commonSave": "保存",
   "commonCancel": "取消",
@@ -26,7 +24,7 @@
   "commonEmptyTitle": "暂时没有内容",
   "commonTryAgainLater": "请稍后重试。",
   "commonRecheck": "重新检查",
-  "commonRecoveryCheckFailed": "暂时无法确认手机的连接状态。请重新检查。",
+  "commonRecoveryCheckFailed": "暂时无法确认手机的连接状态，正在自动重试。也可以立即重新检查。",
   "commonRecoveryChecking": "正在检查手机的连接状态，请稍候。",
   "commonMinimize": "最小化",
   "commonRestore": "还原",
@@ -154,6 +152,7 @@
   "commonTransferResultPending": "结果待确认",
   "commonTransferFailed": "传输失败",
   "commonTransferInterruptedKept": "已中断，已完成部分保留",
+  "commonTransferAwaitingReconnect": "已中断，重连后自动继续",
   "commonTransferStoppedKept": "已停止，已完成部分保留",
   "commonTransferCompletedSize": "已完成 · {size}",
   "@commonTransferCompletedSize": {
@@ -222,8 +221,8 @@
   "controlWindowCloseUnconfirmed": "暂时无法确认窗口是否已关闭。请先查看「当前活动」。",
   "controlWindowClosedCheckAutoSleep": "窗口已关闭。请在手机上检查自动熄屏是否已恢复。",
   "controlConnectionUnverified": "连接状态待核对",
-  "controlPhoneScreenClosed": "手机画面已关闭。需要时可重新打开。",
-  "controlPhoneScreenDisconnected": "手机画面已断开。请检查手机连接后重试。",
+  "controlPhoneScreenClosed": "手机画面已停止。点「检查连接」重新打开。",
+  "controlPhoneScreenDisconnected": "手机画面已断开。手机重新连上后会自动恢复。",
   "controlSessionNotThisWindow": "现有会话不属于当前控制窗口。",
   "controlIntentNotThisWindow": "打开意图不属于当前控制窗口。",
   "controlReceiptNotThisWindow": "会话回执不属于当前控制窗口。",
@@ -291,6 +290,14 @@
   "controlScreenshotLastFrame": "最后画面",
   "controlScreenshotCurrentFrame": "当前视频帧",
   "controlScreenshot": "截图",
+  "controlScreenshotFileName": "截图-{id}",
+  "@controlScreenshotFileName": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "controlScreenshotUnavailable": "这张截图已不可用。请返回手机画面重新截图。",
   "controlScreenshotPausedSemantics": "暂停前最后接收到的画面截图",
   "controlScreenshotCurrentSemantics": "当前接收到的视频帧截图",
@@ -435,6 +442,17 @@
   "routerFileMissing": "文件已移动、移除或无法读取，请返回目录刷新。",
   "routerShareMissing": "这次分享已处理或不在本机队列中，请重新从系统分享。",
   "routerSourceChanged": "资源来源已变化，请重新核验此页面。",
+  "controlOpeningSemantics": "{device}，{stage}",
+  "@controlOpeningSemantics": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
   "coreFilesExecutorClosed": "文件执行器已经关闭准入。",
   "coreFilesConnectionRevoked": "原连接已撤销文件执行准入。",
   "coreFilesStagingReleaseUnconfirmed": "未取得原暂存句柄的完整释放回执。",
@@ -789,6 +807,7 @@
   "coreTransferFolderTooLarge": "选中目录超过条目上限。",
   "coreTransferUnsafeFileName": "目录包含无法安全表示的文件名。",
   "coreTransferCancelled": "文件任务已取消。",
+  "coreTransferDeviceDisconnected": "手机连接断开，传输已中断。重新连上后会自动继续。",
   "coreTransferResourcesUnreleased": "文件执行资源尚未确认释放。",
   "coreTransferSourceIdentityMissing": "原来源身份缺失，需重新选择。",
   "coreTransferSourceChanged": "源文件与选择时不同，需重新选择。",
@@ -1129,11 +1148,12 @@
   "coreClipboardPhoneDenied": "设备系统暂不允许访问剪贴板，请在原手机上处理。",
   "coreClipboardNotText": "设备当前是非文字剪贴板，未自动同步。",
   "coreClipboardLocalDenied": "本机系统暂不允许访问剪贴板。",
+  "coreClipboardLocalUnreadable": "无法读取本机文字剪贴板，自动同步已暂停。",
   "coreClipboardCheckTimeout": "剪贴板核对超时，请主动确认两端内容。",
   "coreClipboardSyncIncomplete": "剪贴板同步未完成，请主动核对两端内容。",
   "coreRecoverySnapshotBusy": "应用状态持续变化，尚未取得完整快照，请重试。",
   "coreRecoveryClosed": "状态恢复所有者已关闭。",
-  "coreRecoveryVerifying": "正在重新核验设备状态，完成后再操作。",
+  "coreRecoveryVerifying": "正在核对手机的连接状态，完成后会自动继续，请稍后再试。",
   "coreRecoveryEnded": "状态恢复已结束。",
   "coreRecoverySnapshotStale": "状态快照版本已过期。",
   "coreRecoveryBusy": "状态持续变化，尚未完成核验，请重试。",
@@ -1197,6 +1217,19 @@
   "sysAppDataReadFailed": "暂时无法读取应用数据。请重试。",
   "sysAppRuntimeDirectoryMismatch": "应用正在使用另一个私有目录，请重新启动应用。",
   "sysBackgroundActionIncomplete": "系统后台操作未完成。",
+  "sysBackgroundAndroidReasonFailure": "系统暂时不允许应用在后台保持连接。",
+  "sysBackgroundAndroidReasonOff": "后台保持已关闭。离开应用后，连接可能中断。",
+  "sysBackgroundAndroidReasonRequested": "正在等待系统允许应用在后台保持连接。",
+  "sysBackgroundAndroidReasonRunning": "应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。",
+  "sysBackgroundAndroidReasonRunningBattery": "后台连接已开启，但电池使用受限制，系统可能在后台结束它。",
+  "sysBackgroundAndroidReasonSystem": "系统结束了后台连接，回到安卓互联时会重新开启。",
+  "sysBackgroundAndroidReasonSystemBattery": "系统结束了后台连接，回到安卓互联时会重新开启。安卓互联的电池使用受限制，系统可能再次结束它。",
+  "sysBackgroundAndroidReasonUser": "你在系统通知里停止了设备活动。",
+  "sysBackgroundAndroidTitleIdle": "后台保持尚未启动",
+  "sysBackgroundAndroidTitleRestricted": "后台保持受系统限制",
+  "sysBackgroundAndroidTitleRunning": "设备活动正在保持",
+  "sysBackgroundAndroidTitleStarting": "正在启动设备活动后台",
+  "sysBackgroundAndroidTitleStopped": "设备活动后台已停止",
   "sysBackgroundDefaultReason": "尚未确认本机后台能力。请保持 App 在前台，并核对活动的实际状态。",
   "sysBackgroundDefaultTitle": "系统后台条件",
   "sysBackgroundDesktopTitle": "关闭窗口后继续运行",
@@ -1393,9 +1426,9 @@
   "sysDeviceAudioCheckHint": "请打开手机画面，开启手机声音后检查能否播放。",
   "sysDeviceAudioPlaying": "该设备当前已有实际主控播放器；捕获仍受应用内容权限约束。",
   "sysDeviceAudioRequiresAndroid11": "声音转发要求 Android 11或更新版本。",
-  "sysDeviceAuthIdentityChanged": "本机授权身份已改变，需要重新授权。",
   "sysDeviceBackgroundHint": "后台保持由主控系统权限、电量策略与当前活动决定。",
   "sysDeviceCallScreenUnconfirmed": "手机尚未确认接受打开系统通话界面的请求。",
+  "sysDeviceCallsAggregateOnly": "当前只能同步系统聚合通话状态；具体通话的安全定位尚未完成，请在手机原电话应用接听或挂断。",
   "sysDeviceCapabilityClosed": "设备能力已关闭。",
   "sysDeviceCheckStale": "检查期间设备连接、地址或授权身份已改变，请重新检查。",
   "sysDeviceCommandDataAfterEnd": "设备命令在终态后继续返回数据。",
@@ -1481,6 +1514,7 @@
   "sysDeviceNetworkStatesIndependent": "网络可达、已配对与设备连接是独立状态。",
   "sysDeviceNoConnection": "这台设备当前没有可用连接。",
   "sysDeviceNotConnectedOrVersionUnknown": "设备未连接或 Android 版本尚未读取。",
+  "sysDeviceNotificationsPartial": "部分通知未同步，请进入手机查看。",
   "sysDeviceObservationConnectionChanged": "连接已变化，实时内容等待重新核验。",
   "sysDeviceObservationConnectionStopped": "连接已停止，实时观察内容已失效。",
   "sysDeviceObservationFieldInvalid": "观察分区字段类型无效。",
@@ -1534,7 +1568,7 @@
   "sysDeviceSnapshotGenerationStale": "实时快照代次已失效。",
   "sysDeviceSpecifyDevice": "请指定设备。",
   "sysDeviceSpecifyNotification": "请指定当前通知。",
-  "sysDeviceStateVerifying": "正在重新核验设备状态，完成后再操作。",
+  "sysDeviceStateVerifying": "正在核对手机的连接状态，完成后会自动继续，请稍后再试。",
   "sysDeviceStatusUnreadable": "暂时无法读取状态。请打开对应页面检查。",
   "sysDeviceStatusUpdateFailed": "设备状态暂时无法更新。请刷新列表。",
   "sysDeviceTargetChangedRefetch": "目标设备连接已变化，请重新获取地址。",
@@ -1570,6 +1604,7 @@
   "sysDeviceWirelessPairingUnknown": "暂时无法确认手机是否支持无线配对。请在手机设置中查看。",
   "sysDeviceWirelessSetupFailed": "设备未确认在指定端口开启 IP 连接。",
   "sysErrorActivityStartRejected": "手机没有打开这个界面。请解锁手机后再试，或在手机画面里直接打开。",
+  "sysErrorAdbServerUnavailable": "电脑上的 ADB 服务没有启动成功。安卓互联会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。",
   "sysErrorAtomicSaveUnavailable": "当前位置无法完成原件的安全保存。请检查本机暂存位置后重试。",
   "sysErrorAudioFocusDenied": "声音目前无法播放。请先暂停本机正在播放的媒体。",
   "sysErrorAuthorizationRequired": "请解锁手机并允许 USB 或无线调试，然后重试。",
@@ -1625,7 +1660,6 @@
   "sysIdentityFileMismatch": "身份文件与未完成事务不一致，已阻止连接；请核对本机存储。",
   "sysIdentityInvalidDeviceId": "设备标识无效。",
   "sysIdentityInvalidKey": "私钥须为 RSA-2048、指数 65537 的有效 PEM。",
-  "sysIdentityKeyChangedReauthorize": "授权密钥已改变，需要重新授权。",
   "sysIdentityKeyFileChanged": "私钥文件已改变，未完成绑定。",
   "sysIdentityKeyFileCommitUnknown": "私钥文件提交结果未知，请核对后继续。",
   "sysIdentityKeyFileTooLarge": "私钥文件不能超过 32 KiB。",
@@ -1777,7 +1811,6 @@
   },
   "sysLinkRecordStateInvalid": "设备记录的状态无效。",
   "sysLinkRecordTransportInvalid": "设备记录的连接方式无效。",
-  "sysLinkRestoredRecordReauthorize": "此记录来自恢复，请在被控手机重新核验授权。",
   "sysLinkScrcpyQueryClosed": "scrcpy 清单查询所有者已关闭。",
   "sysLinkSelfDevice": "这台手机就是正在运行安卓互联的手机，不能连接自己。",
   "sysLinkSetupCandidateTransport": "设置候选仅支持 USB 或已配对 TLS。",
@@ -1901,6 +1934,38 @@
   "sysSettingsSavedApplyUnknown": "设置已保存，当前设备应用结果尚未确认。",
   "sysSettingsVersionInvalid": "设置版本无效。",
   "sysSettingsWriteUnknown": "设置提交结果未知，请重新读取后核对。",
+  "sysSizeBytes": "{size} B",
+  "@sysSizeBytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeGigabytes": "{size} GB",
+  "@sysSizeGigabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeKilobytes": "{size} KB",
+  "@sysSizeKilobytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeMegabytes": "{size} MB",
+  "@sysSizeMegabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "sysSystemSettingsNotOpened": "系统设置没有打开。",
   "sysUsbNoPermissionFacts": "USB 平台没有提供有效的原权限事实。",
   "sysUsbNoRecoveryReceipt": "USB 平台没有返回恢复回执。",
@@ -1911,6 +1976,14 @@
   "sysWindowNotProvided": "当前宿主未提供独立窗口能力。",
   "sysWindowOpenFailed": "系统未能打开独立窗口。",
   "sysWindowUnresponsive": "远控窗口已失去响应，请切回工作台重试。",
+  "sysControlStopTimedOut": "画面没能及时停止，可能是连接已断开。窗口已关闭，手机重新连上后会自动清理。",
+  "@sysControlStopTimedOut": {
+    "description": "控制会话的停止超过期限（常见于断网）时显示的原因。"
+  },
+  "sysErrorOldConnectionClosing": "上一条连接还在收尾，手机可能暂时连不上。会自动重试，手机恢复后即可连接。",
+  "@sysErrorOldConnectionClosing": {
+    "description": "连接或断开时旧连接收尾超过期限的提示。"
+  },
   "devicesTransportWirelessDebugging": "无线调试",
   "devicesTransportWirelessDebuggingEndpoint": "无线调试 · {endpoint}",
   "@devicesTransportWirelessDebuggingEndpoint": {
@@ -2397,6 +2470,16 @@
   "setupCancelFailed": "暂时无法取消连接。请点「重试取消」。",
   "setupConnectionChanged": "设备连接已变化，请重新获取地址。",
   "setupAddressReadEnded": "本次地址读取已结束。",
+  "devicesRemovedTitle": "这台设备已移除",
+  "devicesRemovedMessage": "它的记录已从本机删除，这里的内容不再可用。需要时可以在设备列表重新添加。",
+  "devicesStopping": "正在停止…",
+  "devicesDisconnecting": "正在断开…",
+  "@devicesStopping": {
+    "description": "设备卡片按钮：已确认停止连接，正在等待旧连接收尾。"
+  },
+  "@devicesDisconnecting": {
+    "description": "设备卡片按钮：已确认断开，正在等待旧连接收尾。"
+  },
   "filesStorageAvailable": "{available} / {total} 可用",
   "@filesStorageAvailable": {
     "placeholders": {
@@ -2449,7 +2532,7 @@
       }
     }
   },
-  "filesDeleteConfirm": "同意",
+  "filesDeleteConfirm": "删除",
   "filesDeleteNeedsReconnect": "设备已断开，重连后才能删除",
   "filesSend": "发送",
   "filesSendToPhone": "发送到手机",
@@ -2622,6 +2705,14 @@
   },
   "filesSearchCancelled": "已停止 · 保留 {count} 项",
   "@filesSearchCancelled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSearchInterrupted": "连接断开 · 保留 {count} 项，重连后自动重新搜索",
+  "@filesSearchInterrupted": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -3292,6 +3383,15 @@
   "settingsUpdateServiceTimeout": "连接更新服务超时或中断。请稍后重试。",
   "settingsUpdateServiceUnavailable": "更新服务暂时不可用。请稍后重试。",
   "settingsUpdateServiceUnverified": "无法验证更新服务。请稍后重试。",
+  "settingsUpdateCheckFailed": "检查更新没有完成。请稍后重试。",
+  "settingsUpdateVersionUnknown": "读不到当前安装的版本，无法判断是否需要更新。最新版本是 {version}。",
+  "@settingsUpdateVersionUnknown": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpToDate": "已是最新版本",
   "settingsFoundVersion": "发现 {version}",
   "@settingsFoundVersion": {

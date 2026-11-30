@@ -6,33 +6,33 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/router/models/remote_control_intent.dart';
-import 'package:scrcpy_connect/router/models/remote_launch_intent.dart';
-import 'package:scrcpy_connect/router/desktop_remote_window.dart';
-import 'package:scrcpy_connect/core/platform/desktop_window.dart';
-import 'package:scrcpy_connect/core/control/control_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/control/last_screen_sleep.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart' show appSnackBar;
-import 'package:scrcpy_connect/widgets/remote_failure.dart';
-import 'package:scrcpy_connect/core/platform/platform_window_host.dart';
-import 'package:scrcpy_connect/core/platform/window_host_provider.dart';
-import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
-import 'package:scrcpy_connect/router/mobile_remote_window.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
-import 'package:scrcpy_connect/pages/apps/widgets/phone_app_icon.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/adaptive_window.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/router/models/remote_control_intent.dart';
+import 'package:fscrcpy/router/models/remote_launch_intent.dart';
+import 'package:fscrcpy/router/desktop_remote_window.dart';
+import 'package:fscrcpy/core/platform/desktop_window.dart';
+import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
+import 'package:fscrcpy/core/control/last_screen_sleep.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/widgets/dialogs.dart' show appSnackBar;
+import 'package:fscrcpy/widgets/remote_failure.dart';
+import 'package:fscrcpy/core/platform/platform_window_host.dart';
+import 'package:fscrcpy/core/platform/window_host_provider.dart';
+import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
+import 'package:fscrcpy/router/mobile_remote_window.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
+import 'package:fscrcpy/pages/apps/widgets/phone_app_icon.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/adaptive_window.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 typedef RemoteWindowTarget = ({String deviceId, String? packageName});
 
@@ -133,6 +133,21 @@ class RemoteWindowsState extends State<RemoteWindows>
     if (widget.desktopWindow) WidgetsBinding.instance.addObserver(this);
   }
 
+  Locale? _titleLocale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 窗口标题交给了系统；切换界面语言后要重新交一次，否则标题栏和任务栏停在旧语言。
+    final locale = Localizations.maybeLocaleOf(context);
+    if (_titleLocale != null && locale != _titleLocale) {
+      for (final pane in _windows.values) {
+        pane.desktop?.setTitle(pane.title);
+      }
+    }
+    _titleLocale = locale;
+  }
+
   @override
   void didChangeViewFocus(ViewFocusEvent event) {
     final ownView = View.of(context).viewId;
@@ -222,7 +237,7 @@ class RemoteWindowsState extends State<RemoteWindows>
         if (device != null) created.deviceLabel = deviceName(device);
         final native = MobileRemoteWindow(
           deviceId: target.deviceId,
-          title: created.title,
+          title: () => created.title,
           location: mobileLocation,
           extra: mobileExtra,
           aspectRatio: screenSize?.aspectRatio,

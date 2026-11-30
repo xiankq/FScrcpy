@@ -5,26 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/widgets/content_arrival.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_history_notifier.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library_provider.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_notifier.dart';
-import 'package:scrcpy_connect/pages/files/file_actions.dart';
-import 'package:scrcpy_connect/pages/gallery/widgets/gallery_date_grid.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_action_bar.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/widgets/content_arrival.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/gallery/gallery_history_notifier.dart';
+import 'package:fscrcpy/core/gallery/gallery_library_provider.dart';
+import 'package:fscrcpy/core/gallery/gallery_notifier.dart';
+import 'package:fscrcpy/pages/files/file_actions.dart';
+import 'package:fscrcpy/pages/gallery/widgets/gallery_date_grid.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/glass/glass_action_bar.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class GalleryPage extends HookConsumerWidget {
   const GalleryPage({super.key, required this.device});
@@ -175,7 +175,10 @@ class GalleryPage extends HookConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      StateNote(error, icon: LucideIcons.circleAlert),
+                      StateNote(
+                        context.text(error),
+                        icon: LucideIcons.circleAlert,
+                      ),
                       const SizedBox(height: DesignTokens.spacingMd),
                       AppButton(
                         icon: AppIcons.refresh,
@@ -226,7 +229,7 @@ class GalleryPage extends HookConsumerWidget {
                           icon: LucideIcons.imageOff,
                           scene: EmptyScene.alert,
                           title: context.l10n.galleryReadFailed,
-                          message: error,
+                          message: context.text(error),
                           action: AppButton(
                             label: context.l10n.galleryRetry,
                             role: AppButtonRole.primary,

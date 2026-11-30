@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_codec/media_codec.dart';
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/control/media_capture.dart';
-import 'package:scrcpy_connect/core/media/audio_player.dart';
-import 'package:scrcpy_connect/core/media/audio_platform.dart';
-import 'package:scrcpy_connect/core/media/media_playback.dart';
-import 'package:scrcpy_connect/core/media/models/audio_output_event.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_changed.dart';
-import 'package:scrcpy_connect/core/media/models/audio_format.dart';
-import 'package:scrcpy_connect/core/media/remote_audio.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/widgets/remote_audio_views.dart';
+import 'package:fscrcpy/core/control/media_capture.dart';
+import 'package:fscrcpy/core/media/audio_player.dart';
+import 'package:fscrcpy/core/media/audio_platform.dart';
+import 'package:fscrcpy/core/media/media_playback.dart';
+import 'package:fscrcpy/core/media/models/audio_output_event.dart';
+import 'package:fscrcpy/core/media/models/device_audio_changed.dart';
+import 'package:fscrcpy/core/media/models/audio_format.dart';
+import 'package:fscrcpy/core/media/remote_audio.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/widgets/remote_audio_views.dart';
 
 void main() {
   test('播放链直接交付原输出回执，焦点丢失需要明确恢复且旧焦点不能影响新租约', () async {

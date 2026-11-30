@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/files/models/file_kind.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/core/files/models/file_kind.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 
 /// 文件夹的格式图形与格式色（Ardot 文件格式 37:1032「文件夹」）。
 const folderKindIcon = LucideIcons.folder;

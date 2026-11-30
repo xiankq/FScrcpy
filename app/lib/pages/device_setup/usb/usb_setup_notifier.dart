@@ -1,11 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 import 'models/usb_setup_state.dart';
 
@@ -87,21 +87,36 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
           phase: .cleanupRequired,
           result: matches ? known : null,
           message: matches
-              ? l10n.setupUsbPreviousPending
-              : l10n.setupUsbOtherPhone,
+              ? AppText(
+                  'setupUsbPreviousPending',
+                  (l10n) => l10n.setupUsbPreviousPending,
+                )
+              : AppText(
+                  'setupUsbOtherPhone',
+                  (l10n) => l10n.setupUsbOtherPhone,
+                ),
         );
       } else if (error case RequestFailure(code: 'auth_failed')) {
         // 本次握手已结束并释放 USB；重新检查会在新的 CNXN 上再次提交公钥，手机随之重新弹窗。
         owner.attempt = null;
         state = UsbSetupState(
           phase: .authorizationRequired,
-          message: l10n.setupUsbAuthFailed,
+          message: AppText(
+            'setupUsbAuthFailed',
+            (l10n) => l10n.setupUsbAuthFailed,
+          ),
         );
       } else {
         owner.attempt = null;
         state = UsbSetupState(
           phase: .failed,
-          message: failureMessage(error, fallback: l10n.setupUsbConnectFailed),
+          message: failureText(
+            error,
+            fallback: AppText(
+              'setupUsbConnectFailed',
+              (l10n) => l10n.setupUsbConnectFailed,
+            ),
+          ),
         );
       }
     }
@@ -142,14 +157,23 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
       owner.attempt = null;
       state = state.copyWith(
         phase: .cancelled,
-        message: l10n.setupUsbCheckCancelled,
+        message: AppText(
+          'setupUsbCheckCancelled',
+          (l10n) => l10n.setupUsbCheckCancelled,
+        ),
       );
       await ref.read(deviceListProvider.notifier).refresh();
     } catch (error) {
       if (_current(owner) && identical(owner.attempt, attempt)) {
         state = state.copyWith(
           phase: .cleanupRequired,
-          message: failureMessage(error, fallback: l10n.setupUsbCancelFailed),
+          message: failureText(
+            error,
+            fallback: AppText(
+              'setupUsbCancelFailed',
+              (l10n) => l10n.setupUsbCancelFailed,
+            ),
+          ),
         );
       }
     } finally {

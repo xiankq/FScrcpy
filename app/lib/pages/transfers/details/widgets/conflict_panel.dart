@@ -1,17 +1,17 @@
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/banner.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/form_controls.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/utils/formatters.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/banner.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/form_controls.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 同名文件处理（Ardot T5 2:1698 / 2:1828）：警告横幅、两个版本、处理方式单选与「继续」。
 ///
@@ -55,9 +55,11 @@ class ConflictPanel extends HookWidget {
       if (policy == .replace &&
           (!await confirm(
                 context,
-                context.l10n.transfersReplaceQuestion(replaceLabel),
-                context.l10n.transfersReplaceMessage(destinationLabel, name),
-                action: context.l10n.transfersReplace,
+                (AppLocalizations l10n) =>
+                    l10n.transfersReplaceQuestion(replaceLabel),
+                (AppLocalizations l10n) =>
+                    l10n.transfersReplaceMessage(destinationLabel, name),
+                action: (AppLocalizations l10n) => l10n.transfersReplace,
                 danger: true,
               ) ||
               !context.mounted)) {

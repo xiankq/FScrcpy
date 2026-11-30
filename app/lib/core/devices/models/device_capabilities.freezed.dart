@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DeviceCapability {
 
- DeviceFeature get feature; DeviceFeatureStatus get status; String get reason;
+ DeviceFeature get feature; DeviceFeatureStatus get status; AppText get reason;
 /// Create a copy of DeviceCapability
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $DeviceCapabilityCopyWith<$Res>  {
   factory $DeviceCapabilityCopyWith(DeviceCapability value, $Res Function(DeviceCapability) _then) = _$DeviceCapabilityCopyWithImpl;
 @useResult
 $Res call({
- DeviceFeature feature, DeviceFeatureStatus status, String reason
+ DeviceFeature feature, DeviceFeatureStatus status, AppText reason
 });
 
 
@@ -73,7 +73,7 @@ class _$DeviceCapabilityCopyWithImpl<$Res>
 feature: null == feature ? _self.feature : feature // ignore: cast_nullable_to_non_nullable
 as DeviceFeature,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as DeviceFeatureStatus,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
-as String,
+as AppText,
   ));
 }
 
@@ -158,7 +158,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DeviceFeature feature,  DeviceFeatureStatus status,  String reason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DeviceFeature feature,  DeviceFeatureStatus status,  AppText reason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeviceCapability() when $default != null:
 return $default(_that.feature,_that.status,_that.reason);case _:
@@ -179,7 +179,7 @@ return $default(_that.feature,_that.status,_that.reason);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DeviceFeature feature,  DeviceFeatureStatus status,  String reason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DeviceFeature feature,  DeviceFeatureStatus status,  AppText reason)  $default,) {final _that = this;
 switch (_that) {
 case _DeviceCapability():
 return $default(_that.feature,_that.status,_that.reason);case _:
@@ -199,7 +199,7 @@ return $default(_that.feature,_that.status,_that.reason);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DeviceFeature feature,  DeviceFeatureStatus status,  String reason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DeviceFeature feature,  DeviceFeatureStatus status,  AppText reason)?  $default,) {final _that = this;
 switch (_that) {
 case _DeviceCapability() when $default != null:
 return $default(_that.feature,_that.status,_that.reason);case _:
@@ -219,7 +219,7 @@ class _DeviceCapability implements DeviceCapability {
 
 @override final  DeviceFeature feature;
 @override final  DeviceFeatureStatus status;
-@override final  String reason;
+@override final  AppText reason;
 
 /// Create a copy of DeviceCapability
 /// with the given fields replaced by the non-null parameter values.
@@ -253,7 +253,7 @@ abstract mixin class _$DeviceCapabilityCopyWith<$Res> implements $DeviceCapabili
   factory _$DeviceCapabilityCopyWith(_DeviceCapability value, $Res Function(_DeviceCapability) _then) = __$DeviceCapabilityCopyWithImpl;
 @override @useResult
 $Res call({
- DeviceFeature feature, DeviceFeatureStatus status, String reason
+ DeviceFeature feature, DeviceFeatureStatus status, AppText reason
 });
 
 
@@ -275,7 +275,7 @@ class __$DeviceCapabilityCopyWithImpl<$Res>
 feature: null == feature ? _self.feature : feature // ignore: cast_nullable_to_non_nullable
 as DeviceFeature,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as DeviceFeatureStatus,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
-as String,
+as AppText,
   ));
 }
 

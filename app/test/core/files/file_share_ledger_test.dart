@@ -1,16 +1,16 @@
-import 'package:scrcpy_connect/core/files/file_publication_leases.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
-import 'package:scrcpy_connect/core/files/models/shared_source_file.dart';
+import 'package:fscrcpy/core/files/file_publication_leases.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
+import 'package:fscrcpy/core/files/models/shared_source_file.dart';
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/file_share_ledger.dart';
-import 'package:scrcpy_connect/core/files/models/incoming_share.dart';
-import 'package:scrcpy_connect/core/files/models/share_inbox_event.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_share_ledger.dart';
+import 'package:fscrcpy/core/files/models/incoming_share.dart';
+import 'package:fscrcpy/core/files/models/share_inbox_event.dart';
 
 void main() {
   const shareId = '00000000-0000-4000-8000-000000000001';

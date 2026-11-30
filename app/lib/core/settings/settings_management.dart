@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
-export 'package:scrcpy_connect/core/settings/models/preferences.dart';
+export 'package:fscrcpy/core/settings/models/preferences.dart';
 
 abstract interface class SettingsManagement {
   Future<Preferences> read();

@@ -2,16 +2,22 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library_provider.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/pages/gallery/gallery_page.dart';
-import 'package:scrcpy_connect/pages/gallery/widgets/gallery_media_tile.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/core/content/content_preview.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/gallery/gallery_library.dart';
+import 'package:fscrcpy/core/gallery/gallery_library_provider.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/pages/gallery/gallery_page.dart';
+import 'package:fscrcpy/pages/gallery/widgets/gallery_media_tile.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -20,14 +26,16 @@ const _device = DeviceSnapshot(id: 'phone', guid: 'guid');
 void main() {
   Future<GlobalKey<NavigatorState>> pumpApp(
     WidgetTester tester,
-    _Library library,
-  ) async {
+    _Library library, {
+    List<Override> overrides = const [],
+  }) async {
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           galleryLibraryProvider.overrideWithValue(library),
           recoveryStateProvider.overrideWith(FixedRecovery.new),
+          ...overrides,
         ],
         child: MaterialApp(
           theme: ConnectTokens.theme(Brightness.light),
@@ -113,16 +121,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(tile('new.jpg'), findsOneWidget);
   });
+
+  testWidgets('设备断开时点「取回原件」说明需要重连，不会毫无反应', (tester) async {
+    final library = _Library();
+    final transfers = _Transfers();
+    final navigator = await pumpApp(
+      tester,
+      library,
+      overrides: [
+        deviceListProvider.overrideWith(
+          () => FixedDeviceList(
+            devices: const [
+              DeviceSnapshot(
+                id: 'phone',
+                guid: 'guid',
+                status: DeviceConnectionStatus.offline,
+              ),
+            ],
+          ),
+        ),
+        contentReaderProvider.overrideWithValue(_PendingContent()),
+        fileTransfersProvider.overrideWithValue(transfers),
+      ],
+    );
+    await openGallery(tester, navigator);
+    library.reads.single.add([_photo('first.jpg', canOpen: true)]);
+    await library.reads.single.close();
+    await tester.pump();
+
+    await tester.tap(find.text('选择'));
+    await tester.pump();
+    await tester.tap(tile('first.jpg'));
+    await tester.pump();
+    await tester.tap(find.text('取回原件'));
+    await tester.pump();
+
+    expect(find.text('设备已断开，请重连后再取回原文件。'), findsWidgets);
+    expect(transfers.started, 0);
+  });
 }
 
-FileCatalogEntry _photo(String name) => FileCatalogEntry(
-  name: name,
-  path: '/sdcard/DCIM/$name',
-  // 不加载缩略图，避免测试依赖缩略图队列。
-  canOpen: false,
-  mime: 'image/jpeg',
-  modified: DateTime(2026, 11, 19, 12).millisecondsSinceEpoch ~/ 1000,
-);
+FileCatalogEntry _photo(String name, {bool canOpen = false}) =>
+    FileCatalogEntry(
+      name: name,
+      path: '/sdcard/DCIM/$name',
+      // 默认不加载缩略图，避免测试依赖缩略图队列。
+      canOpen: canOpen,
+      mime: 'image/jpeg',
+      modified: DateTime(2026, 11, 19, 12).millisecondsSinceEpoch ~/ 1000,
+    );
 
 class _Library implements GalleryLibrary {
   final reads = <StreamController<List<FileCatalogEntry>>>[];
@@ -133,4 +180,42 @@ class _Library implements GalleryLibrary {
     reads.add(read);
     return read.stream;
   }
+}
+
+class _PendingContent implements ContentReader {
+  @override
+  Future<CachedContent> thumbnail({
+    required String deviceId,
+    required String path,
+    required String operationId,
+    int maxSize = 256,
+  }) => Completer<CachedContent>().future;
+
+  @override
+  Future<void> cancelThumbnail({
+    required String deviceId,
+    required String operationId,
+  }) async {}
+
+  @override
+  Future<void> releaseLease(String leaseId) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Transfers implements FileTransfers {
+  int started = 0;
+
+  @override
+  Future<FileTransferSubmission> startTransfer(
+    FileTransferPlan plan, {
+    String? shareId,
+  }) {
+    started++;
+    return Completer<FileTransferSubmission>().future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

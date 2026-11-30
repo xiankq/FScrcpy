@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UsbSetupState {
 
- UsbSetupPhase get phase; UsbSetupResult? get result; String? get message;
+ UsbSetupPhase get phase; UsbSetupResult? get result; AppText? get message;
 /// Create a copy of UsbSetupState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $UsbSetupStateCopyWith<$Res>  {
   factory $UsbSetupStateCopyWith(UsbSetupState value, $Res Function(UsbSetupState) _then) = _$UsbSetupStateCopyWithImpl;
 @useResult
 $Res call({
- UsbSetupPhase phase, UsbSetupResult? result, String? message
+ UsbSetupPhase phase, UsbSetupResult? result, AppText? message
 });
 
 
@@ -73,7 +73,7 @@ class _$UsbSetupStateCopyWithImpl<$Res>
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as UsbSetupPhase,result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as UsbSetupResult?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 /// Create a copy of UsbSetupState
@@ -170,7 +170,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( UsbSetupPhase phase,  UsbSetupResult? result,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( UsbSetupPhase phase,  UsbSetupResult? result,  AppText? message)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UsbSetupState() when $default != null:
 return $default(_that.phase,_that.result,_that.message);case _:
@@ -191,7 +191,7 @@ return $default(_that.phase,_that.result,_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( UsbSetupPhase phase,  UsbSetupResult? result,  String? message)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( UsbSetupPhase phase,  UsbSetupResult? result,  AppText? message)  $default,) {final _that = this;
 switch (_that) {
 case _UsbSetupState():
 return $default(_that.phase,_that.result,_that.message);case _:
@@ -211,7 +211,7 @@ return $default(_that.phase,_that.result,_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( UsbSetupPhase phase,  UsbSetupResult? result,  String? message)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( UsbSetupPhase phase,  UsbSetupResult? result,  AppText? message)?  $default,) {final _that = this;
 switch (_that) {
 case _UsbSetupState() when $default != null:
 return $default(_that.phase,_that.result,_that.message);case _:
@@ -231,7 +231,7 @@ class _UsbSetupState extends UsbSetupState {
 
 @override@JsonKey() final  UsbSetupPhase phase;
 @override final  UsbSetupResult? result;
-@override final  String? message;
+@override final  AppText? message;
 
 /// Create a copy of UsbSetupState
 /// with the given fields replaced by the non-null parameter values.
@@ -265,7 +265,7 @@ abstract mixin class _$UsbSetupStateCopyWith<$Res> implements $UsbSetupStateCopy
   factory _$UsbSetupStateCopyWith(_UsbSetupState value, $Res Function(_UsbSetupState) _then) = __$UsbSetupStateCopyWithImpl;
 @override @useResult
 $Res call({
- UsbSetupPhase phase, UsbSetupResult? result, String? message
+ UsbSetupPhase phase, UsbSetupResult? result, AppText? message
 });
 
 
@@ -287,7 +287,7 @@ class __$UsbSetupStateCopyWithImpl<$Res>
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as UsbSetupPhase,result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as UsbSetupResult?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 

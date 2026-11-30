@@ -113,6 +113,15 @@ final class FrbNativeAdbApi
         };
         throw AdbException(code, error.message);
       }
+      // 服务失败是以稳定代码开头的字符串，冒号后只是诊断文字；只按代码分类。
+      // 链路在操作前已关闭或在操作中途被对端关闭、重置，都是断线，不是内部错误。
+      if (error is String &&
+          const {
+            'adb_transport_closed',
+            'adb_connection_closed',
+          }.contains(error.split(':').first)) {
+        throw AdbException('disconnected', error);
+      }
       throw AdbException('native_adb', error.toString());
     }
   }
@@ -526,6 +535,9 @@ final class FrbNativeAdbApi
   @override
   Future<void> disconnect(String id) =>
       _nativeCall(native.adbDisconnect(connectionId: id));
+  @override
+  Future<void> abortConnection(String id) =>
+      _nativeCall(native.adbAbortConnection(connectionId: id));
   @override
   Future<String> pair(
     String address,

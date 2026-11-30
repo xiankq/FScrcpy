@@ -1,13 +1,13 @@
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_delivery.dart';
-import 'package:scrcpy_connect/core/files/file_export_service.dart';
-import 'package:scrcpy_connect/core/files/file_selection_requests.dart';
-import 'package:scrcpy_connect/core/files/system_document_backend.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
-import 'package:scrcpy_connect/core/files/models/document_event.dart';
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
-import 'package:scrcpy_connect/utils/ordered_disposal.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_delivery.dart';
+import 'package:fscrcpy/core/files/file_export_service.dart';
+import 'package:fscrcpy/core/files/file_selection_requests.dart';
+import 'package:fscrcpy/core/files/system_document_backend.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
+import 'package:fscrcpy/core/files/models/document_event.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
+import 'package:fscrcpy/utils/ordered_disposal.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 系统文档的准入、持久交付与执行资源所有者。
 /// 查询和取消借用已有执行端；首次实际导入、导出或释放来源才创建它。

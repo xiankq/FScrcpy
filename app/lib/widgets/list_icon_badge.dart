@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 
 /// designs/design.md「功能色」：功能入口色块的底色，明暗主题相同。
 abstract final class FunctionTone {

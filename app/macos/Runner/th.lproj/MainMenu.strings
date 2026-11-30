@@ -1,0 +1,131 @@
+/* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
+/* "Fscrcpy" */
+"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "Find" */
+"1b7-l0-nxx.title" = "ค้นหา";
+/* "Transformations" */
+"2oI-Rn-ZJC.title" = "การแปลง";
+/* "Spelling" */
+"3IN-sU-3Bg.title" = "การสะกด";
+/* "Speech" */
+"3rS-ZA-NoH.title" = "เสียงพูด";
+/* "Find" */
+"4EN-yA-p0u.title" = "ค้นหา";
+/* "Enter Full Screen" */
+"4J7-dP-txa.title" = "เข้าสู่โหมดเต็มหน้าจอ";
+/* "Quit Fscrcpy" */
+"4sb-4s-VLi.title" = "ออกจาก Fscrcpy";
+/* "Edit" */
+"5QF-Oa-p0T.title" = "แก้ไข";
+/* "About Fscrcpy" */
+"5kV-Vb-QxS.title" = "เกี่ยวกับ Fscrcpy";
+/* "Redo" */
+"6dh-zS-Vam.title" = "ทำซ้ำ";
+/* "Correct Spelling Automatically" */
+"78Y-hA-62v.title" = "แก้ไขการสะกดโดยอัตโนมัติ";
+/* "Substitutions" */
+"9ic-FL-obx.title" = "การแทนที่";
+/* "Smart Copy/Paste" */
+"9yt-4B-nSM.title" = "คัดลอก/วางอัจฉริยะ";
+/* "Main Menu" */
+"AYu-sK-qS6.title" = "เมนูหลัก";
+/* "Preferences…" */
+"BOF-NM-1cW.title" = "การตั้งค่า…";
+/* "Spelling and Grammar" */
+"Dv1-io-Yv7.title" = "การสะกดและไวยากรณ์";
+/* "Help" */
+"EPT-qC-fAb.title" = "วิธีใช้";
+/* "Substitutions" */
+"FeM-D8-WVr.title" = "การแทนที่";
+/* "View" */
+"H8h-7b-M4v.title" = "มุมมอง";
+/* "Text Replacement" */
+"HFQ-gK-NFA.title" = "การแทนที่ข้อความ";
+/* "Show Spelling and Grammar" */
+"HFo-cy-zxI.title" = "แสดงการสะกดและไวยากรณ์";
+/* "View" */
+"HyV-fh-RgO.title" = "มุมมอง";
+/* "Show All" */
+"Kd2-mp-pUS.title" = "แสดงทั้งหมด";
+/* "Bring All to Front" */
+"LE2-aR-0XJ.title" = "นำทั้งหมดมาด้านหน้า";
+/* "Services" */
+"NMo-om-nkz.title" = "บริการ";
+/* "Minimize" */
+"OY7-WF-poV.title" = "ย่อ";
+/* "Hide Fscrcpy" */
+"Olw-nP-bQN.title" = "ซ่อน Fscrcpy";
+/* "Find Previous" */
+"OwM-mh-QMV.title" = "ค้นหาก่อนหน้า";
+/* "Stop Speaking" */
+"Oyz-dy-DGm.title" = "หยุดพูด";
+/* "Fscrcpy" */
+"QvC-M9-y7g.title" = "Fscrcpy";
+/* "Zoom" */
+"R4o-n2-Eq4.title" = "ซูม";
+/* "Select All" */
+"Ruw-6m-B2m.title" = "เลือกทั้งหมด";
+/* "Jump to Selection" */
+"S0p-oC-mLd.title" = "ข้ามไปยังส่วนที่เลือก";
+/* "Window" */
+"Td7-aD-5lo.title" = "หน้าต่าง";
+/* "Capitalize" */
+"UEZ-Bs-lqG.title" = "ขึ้นต้นด้วยตัวพิมพ์ใหญ่";
+/* "Hide Others" */
+"Vdr-fp-XzO.title" = "ซ่อนรายการอื่น";
+/* "Edit" */
+"W48-6f-4Dl.title" = "แก้ไข";
+/* "Paste and Match Style" */
+"WeT-3V-zwk.title" = "วางและจับคู่ลักษณะ";
+/* "Find…" */
+"Xz5-n4-O0W.title" = "ค้นหา…";
+/* "Find and Replace…" */
+"YEy-JH-Tfz.title" = "ค้นหาและแทนที่…";
+/* "Start Speaking" */
+"Ynk-f8-cLZ.title" = "เริ่มพูด";
+/* "Window" */
+"aUF-d1-5bR.title" = "หน้าต่าง";
+/* "Use Selection for Find" */
+"buJ-ug-pKt.title" = "ใช้ส่วนที่เลือกสำหรับค้นหา";
+/* "Transformations" */
+"c8a-y6-VQd.title" = "การแปลง";
+/* "Smart Links" */
+"cwL-P1-jid.title" = "ลิงก์อัจฉริยะ";
+/* "Make Lower Case" */
+"d9M-CD-aMd.title" = "ทำเป็นตัวพิมพ์เล็ก";
+/* "Undo" */
+"dRJ-4n-Yzg.title" = "เลิกทำ";
+/* "Paste" */
+"gVA-U4-sdL.title" = "วาง";
+/* "Smart Quotes" */
+"hQb-2v-fYv.title" = "เครื่องหมายคำพูดอัจฉริยะ";
+/* "Check Document Now" */
+"hz2-CU-CR7.title" = "ตรวจสอบเอกสารตอนนี้";
+/* "Services" */
+"hz9-B4-Xy5.title" = "บริการ";
+/* "Check Grammar With Spelling" */
+"mK6-2p-4JG.title" = "ตรวจสอบไวยากรณ์พร้อมกับการสะกด";
+/* "Delete" */
+"pa3-QI-u2k.title" = "ลบ";
+/* "Find Next" */
+"q09-fT-Sye.title" = "ค้นหาถัดไป";
+/* "Help" */
+"rJ0-wn-3NY.title" = "วิธีใช้";
+/* "Check Spelling While Typing" */
+"rbD-Rh-wIN.title" = "ตรวจสอบการสะกดขณะป้อน";
+/* "Smart Dashes" */
+"rgM-f4-ycn.title" = "เส้นประอัจฉริยะ";
+/* "Data Detectors" */
+"tRr-pd-1PS.title" = "ตัวตรวจหาข้อมูล";
+/* "Fscrcpy" */
+"uQy-DD-JDr.title" = "Fscrcpy";
+/* "Cut" */
+"uRl-iY-unG.title" = "ตัด";
+/* "Make Upper Case" */
+"vmV-6d-7jI.title" = "ทำเป็นตัวพิมพ์ใหญ่";
+/* "Copy" */
+"x3v-GG-iWU.title" = "คัดลอก";
+/* "Speech" */
+"xrE-MZ-jX0.title" = "เสียงพูด";
+/* "Show Substitutions" */
+"z6F-FW-3nz.title" = "แสดงการแทนที่";

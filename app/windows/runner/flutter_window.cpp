@@ -14,9 +14,9 @@
 class SystemTypography {
  public:
   explicit SystemTypography(flutter::BinaryMessenger* messenger)
-      : methods_(messenger, "dev.scrcpyconnect/system_typography",
+      : methods_(messenger, "com.fscrcpy.app/system_typography",
                  &flutter::StandardMethodCodec::GetInstance()),
-        events_(messenger, "dev.scrcpyconnect/system_typography/events",
+        events_(messenger, "com.fscrcpy.app/system_typography/events",
                 &flutter::StandardMethodCodec::GetInstance()) {
     methods_.SetMethodCallHandler(
         [this](const flutter::MethodCall<flutter::EncodableValue>& call,

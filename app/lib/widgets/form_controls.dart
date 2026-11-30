@@ -1,9 +1,10 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 
 /// 开关（Ardot 37:550）：52×32 轨道，命中区高 44。
 class ConnectSwitch extends StatelessWidget {
@@ -167,6 +168,9 @@ const _iconSegmentGap = DesignTokens.spacingXxs;
 const _segmentThumbDuration = Duration(milliseconds: 250);
 
 /// 分段（Ardot 37:641）：胶囊轨道，选中项为 primary 胶囊，250 毫秒滑到目标项。
+///
+/// 各项等宽；固有宽度为最宽标签所需宽度乘以项数，放在 [IntrinsicWidth] 或行尾时
+/// 按实际标签量出宽度。标签单行，放不下时先缩小再省略。
 class ConnectSegmentedControl<T> extends StatelessWidget {
   const ConnectSegmentedControl({
     super.key,
@@ -196,6 +200,40 @@ class ConnectSegmentedControl<T> extends StatelessWidget {
 
   /// 行尾用的紧凑分段：区块高 36，标签 `footnote`，与行尾按钮同高。
   final bool compact;
+
+  /// 选中项的标签样式（加重到 600），各项按它量宽。
+  static TextStyle _emphasizedStyle(AppTypography type, bool compact) => compact
+      ? type.footnote.copyWith(fontWeight: type.label.fontWeight)
+      : type.label;
+
+  static double _segmentPadding(bool compact) =>
+      compact ? DesignTokens.spacingSm : DesignTokens.spacingXs;
+
+  /// 不带图标的分段在当前语言和字号下让每项标签都排一行所需的总宽度：
+  /// 最宽标签（按选中时的字重）加项内距，乘以项数，再加轨道内距。
+  /// 调用方用它决定分段放在行尾还是移到行下方。
+  static double naturalWidth(
+    BuildContext context,
+    Iterable<String> labels, {
+    bool compact = false,
+  }) {
+    final style = _emphasizedStyle(AppTypography.of(context), compact);
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    var widest = 0.0;
+    for (final label in labels) {
+      painter
+        ..text = TextSpan(text: label, style: style)
+        ..layout();
+      if (painter.width > widest) widest = painter.width;
+    }
+    painter.dispose();
+    return labels.length * (widest + 2 * _segmentPadding(compact)) +
+        2 * DesignTokens.componentSegmentedPadding;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -316,12 +354,25 @@ class _Segment extends StatelessWidget {
           )
         : selected
         ? type.label.copyWith(color: foreground)
-        : type.subheadline.copyWith(color: foreground);
-    final text = AnimatedDefaultTextStyle(
-      duration: reduce ? Duration.zero : shortTransitionDuration,
-      style: style,
-      textAlign: TextAlign.center,
-      child: Text(label, textAlign: TextAlign.center),
+        : type.control.copyWith(color: foreground);
+    // 选中项加重到 600；按加重后的宽度占位，切换选中时分段宽度不变。
+    final emphasized = ConnectSegmentedControl._emphasizedStyle(type, compact);
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: emphasized),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final emphasizedWidth = painter.width;
+    painter.dispose();
+    final text = ConstrainedBox(
+      constraints: BoxConstraints(minWidth: emphasizedWidth),
+      child: AnimatedDefaultTextStyle(
+        duration: reduce ? Duration.zero : shortTransitionDuration,
+        style: style,
+        textAlign: TextAlign.center,
+        child: SingleLineText(label, textAlign: TextAlign.center),
+      ),
     );
     final iconColor = !enabled
         ? colors.disabled
@@ -340,9 +391,7 @@ class _Segment extends StatelessWidget {
           constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: compact
-                  ? DesignTokens.spacingSm
-                  : DesignTokens.spacingXs,
+              horizontal: ConnectSegmentedControl._segmentPadding(compact),
               vertical: DesignTokens.spacingXxs,
             ),
             // 高度只取内容与 minHeight：放进行尾等有界高度的槽时不撑满。

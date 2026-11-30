@@ -1,14 +1,14 @@
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_readiness_provider.dart';
-import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/media/audio_sources_provider.dart';
-import 'package:scrcpy_connect/widgets/remote_views.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
+import 'package:fscrcpy/core/media/audio_sources_provider.dart';
+import 'package:fscrcpy/widgets/remote_views.dart';
 
 import 'exit_handle.dart';
 
@@ -28,7 +28,7 @@ class RemoteAudioControl extends HookConsumerWidget {
     final queryProvider = audioSourcesProvider(deviceId: deviceId);
     final query = ref.watch(queryProvider);
     final busy = useValueNotifier(false, [sourceOwner, deviceId]);
-    final failure = useValueNotifier<String?>(null, [sourceOwner, deviceId]);
+    final failure = useValueNotifier<AppText?>(null, [sourceOwner, deviceId]);
     useValueListenable(busy);
     useValueListenable(failure);
     bool ownsScope() =>
@@ -73,7 +73,7 @@ class RemoteAudioControl extends HookConsumerWidget {
         : unsupported
         ? context.l10n.controlAudioRequiresAndroid11
         : uncertain
-        ? failure.value ??
+        ? failure.value?.of(context.l10n) ??
               failureMessage(
                 query.error,
                 fallback: context.l10n.controlAudioReadFailed,
@@ -122,9 +122,12 @@ class RemoteAudioControl extends HookConsumerWidget {
                 if (ownsScope()) failure.value = null;
               } catch (error) {
                 if (ownsScope()) {
-                  failure.value = failureMessage(
+                  failure.value = failureText(
                     error,
-                    fallback: l10n.controlAudioChangeFailed,
+                    fallback: AppText(
+                      'controlAudioChangeFailed',
+                      (l10n) => l10n.controlAudioChangeFailed,
+                    ),
                   );
                 }
               } finally {

@@ -5,20 +5,20 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/document_limits.dart';
-import 'package:scrcpy_connect/core/files/file_document_cache.dart';
-import 'package:scrcpy_connect/core/files/file_document_scope.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/file_selection_requests.dart';
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
-import 'package:scrcpy_connect/core/files/models/document_event.dart';
-import 'package:scrcpy_connect/core/files/models/provider_document.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
-import 'package:scrcpy_connect/core/files/system_document_backend.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/document_limits.dart';
+import 'package:fscrcpy/core/files/file_document_cache.dart';
+import 'package:fscrcpy/core/files/file_document_scope.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_selection_requests.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
+import 'package:fscrcpy/core/files/models/document_event.dart';
+import 'package:fscrcpy/core/files/models/provider_document.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
+import 'package:fscrcpy/core/files/system_document_backend.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/files/document_limits.dart';
+export 'package:fscrcpy/core/files/document_limits.dart';
 
 typedef DocumentsJson = Map<String, dynamic>;
 typedef DocumentsRequest = Future<DocumentsJson> Function(

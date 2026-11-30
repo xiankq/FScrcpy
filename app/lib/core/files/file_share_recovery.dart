@@ -4,9 +4,9 @@ import 'dart:math';
 
 import 'package:adb/adb.dart';
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_share_owner.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_share_owner.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 typedef SharePlatformRequest = Future<Map<String, dynamic>> Function(
   String command,

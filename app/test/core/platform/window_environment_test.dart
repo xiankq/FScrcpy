@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
-import 'package:scrcpy_connect/core/platform/window_environment.dart';
-import 'package:scrcpy_connect/widgets/adaptive_window.dart';
+import 'package:fscrcpy/core/platform/window_environment.dart';
+import 'package:fscrcpy/widgets/adaptive_window.dart';
 
 void main() {
   test('classifies the available window, not the physical device', () {

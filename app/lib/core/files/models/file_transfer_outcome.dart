@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/files/models/file_transfer_record.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_record.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
 
 /// 执行已有回执；资源排空后恢复这些结果，不覆盖迟到的实际字节进度。
 final class FileTransferOutcome {

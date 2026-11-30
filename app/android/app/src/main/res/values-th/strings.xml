@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Fscrcpy</string>
+    <string name="channel_connections">การเชื่อมต่อและกิจกรรมของอุปกรณ์</string>
+    <string name="notification_keepalive_title">Fscrcpy กำลังให้อุปกรณ์ทำงานต่อ</string>
+    <string name="notification_keepalive_text">กำลังรักษาการเชื่อมต่อ การค้นหา และกิจกรรมของอุปกรณ์</string>
+    <string name="notification_keepalive_stop">หยุดกิจกรรมของอุปกรณ์</string>
+    <string name="channel_audio">เสียงของอุปกรณ์</string>
+    <string name="notification_audio_title">Fscrcpy กำลังเล่นเสียงของอุปกรณ์</string>
+    <string name="notification_audio_text">กลับไปที่แอปเพื่อปรับหรือหยุดเสียงของอุปกรณ์</string>
+    <string name="usb_chooser_title">เลือกโทรศัพท์ที่จะควบคุม</string>
+    <string name="usb_default_device">โทรศัพท์ Android</string>
+    <string name="open_with">เปิดด้วยแอปอื่น</string>
+    <string name="shared_file_fallback_name">ไฟล์ที่แชร์ %1$d</string>
+</resources>

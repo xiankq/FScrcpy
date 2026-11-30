@@ -1,10 +1,10 @@
-import 'package:scrcpy_connect/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
 
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 有界、无链接的暂存树核验。容量不明时拒绝新增，不猜测可删除内容。
 Future<int> sourceTreeBytes(

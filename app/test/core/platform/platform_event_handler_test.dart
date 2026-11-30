@@ -1,20 +1,20 @@
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/models/platform_share_notice.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/models/platform_share_notice.dart';
 
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/device_reconnect_service.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/devices/models/connections_stopped.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/platform/platform_event_handler.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/background_policy.dart';
-import 'package:scrcpy_connect/core/platform/models/background_event.dart';
-import 'package:scrcpy_connect/core/platform/models/background_status.dart';
-import 'package:scrcpy_connect/core/media/audio_platform.dart';
+import 'package:fscrcpy/core/devices/device_reconnect_service.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/devices/models/connections_stopped.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/platform/platform_event_handler.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/background_policy.dart';
+import 'package:fscrcpy/core/platform/models/background_event.dart';
+import 'package:fscrcpy/core/platform/models/background_status.dart';
+import 'package:fscrcpy/core/media/audio_platform.dart';
 
 void main() {
   for (final failing in ['connections', 'publish', 'media']) {

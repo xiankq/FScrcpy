@@ -50,6 +50,17 @@ final class FrbNativeScrcpyApi
   );
 
   @override
+  Future<int> cleanConnectionResidue({
+    required String retiredConnectionId,
+    required String connectionId,
+  }) => nativeScrcpyCall(
+    () => native.scrcpyCleanConnectionResidue(
+      retiredConnectionId: retiredConnectionId,
+      connectionId: connectionId,
+    ),
+  );
+
+  @override
   Future<ScrcpySessionInfo> startControl(String sessionId) async => _info(
     await nativeScrcpyCall(
       () => native.scrcpyStartControl(sessionId: sessionId),

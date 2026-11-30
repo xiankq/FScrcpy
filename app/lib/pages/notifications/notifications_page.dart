@@ -2,29 +2,29 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/devices/device_notifications.dart';
-import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/pages/notifications/widgets/notification_card.dart';
-import 'package:scrcpy_connect/router/navigation.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/async_content.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/widgets/system_notifications.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/devices/device_notifications.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/pages/notifications/widgets/notification_card.dart';
+import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/async_content.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/widgets/system_notifications.dart';
 
 class NotificationsPage extends HookConsumerWidget {
   const NotificationsPage({super.key, required this.device});
@@ -38,11 +38,12 @@ class NotificationsPage extends HookConsumerWidget {
     );
     final enablingAlerts = useState(false);
     final alertStatus = alerts.status;
+    // 主控没有系统提醒（Windows、Linux）时不提供入口，应用内通知照常可用。
     final showEnableAlerts =
-        settings.notificationAlerts != true ||
-        !alertStatus.supported ||
-        alertStatus.permissionGranted != true ||
-        alertStatus.notificationChannelEnabled == false;
+        alertStatus.supported &&
+        (settings.notificationAlerts != true ||
+            alertStatus.permissionGranted != true ||
+            alertStatus.notificationChannelEnabled == false);
     // 被带去系统设置后，回到前台时重新读取权限，按钮按新状态显示或隐藏。
     useEffect(() {
       final listener = AppLifecycleListener(onResume: alerts.refreshStatus);
@@ -65,9 +66,10 @@ class NotificationsPage extends HookConsumerWidget {
           case .needsSettings:
             if (await confirm(
                   context,
-                  context.l10n.pagesAlertsNotAllowedTitle,
-                  context.l10n.pagesAlertsNotAllowedMessage,
-                  action: context.l10n.pagesOpenSettingsAction,
+                  (AppLocalizations l10n) => l10n.pagesAlertsNotAllowedTitle,
+                  (AppLocalizations l10n) => l10n.pagesAlertsNotAllowedMessage,
+                  action: (AppLocalizations l10n) =>
+                      l10n.pagesOpenSettingsAction,
                 ) &&
                 context.mounted &&
                 !await alerts.openSettings() &&
@@ -81,7 +83,9 @@ class NotificationsPage extends HookConsumerWidget {
             final reason = alerts.status.reason;
             feedback(
               context,
-              reason.isEmpty ? context.l10n.pagesAlertsNotGranted : reason,
+              reason == null
+                  ? context.l10n.pagesAlertsNotGranted
+                  : context.text(reason),
             );
         }
       } catch (error) {

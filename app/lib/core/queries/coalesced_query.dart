@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 合并在途核验；只返回最后一次失效之后的回执，不保存展示状态。
 final class CoalescedQuery<T> {

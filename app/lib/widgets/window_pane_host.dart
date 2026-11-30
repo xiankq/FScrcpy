@@ -3,10 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:foldable/foldable.dart';
-import 'package:scrcpy_connect/core/platform/foldable_window_environment.dart';
-import 'package:scrcpy_connect/core/platform/window_environment.dart';
-import 'package:scrcpy_connect/widgets/window_environment_media.dart';
-import 'package:scrcpy_connect/widgets/window_environment_scope.dart';
+import 'package:fscrcpy/core/platform/foldable_window_environment.dart';
+import 'package:fscrcpy/core/platform/window_environment.dart';
+import 'package:fscrcpy/widgets/window_environment_media.dart';
+import 'package:fscrcpy/widgets/window_environment_scope.dart';
 
 /// Keeps a single-window layout inside one safe sub-screen when a horizontal
 /// fold or hinge divides the view (for example, tabletop posture).

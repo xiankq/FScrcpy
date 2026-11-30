@@ -1,18 +1,18 @@
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:scrcpy_connect/router/models/remote_control_intent.dart';
+import 'package:fscrcpy/router/models/remote_control_intent.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
-import 'package:scrcpy_connect/router/models/remote_launch_intent.dart';
-import 'package:scrcpy_connect/router/remote_windows.dart';
-import 'package:scrcpy_connect/router/route_resource_resolver_provider.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
+import 'package:fscrcpy/router/models/remote_launch_intent.dart';
+import 'package:fscrcpy/router/remote_windows.dart';
+import 'package:fscrcpy/router/route_resource_resolver_provider.dart';
 
 /// 明确打开意图仅保存在内存中，恢复 URL 不能创建新流；已有会话按身份重新查找。
 Future<void> openRemoteRoute(

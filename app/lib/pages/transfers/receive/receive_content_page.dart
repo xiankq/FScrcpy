@@ -1,38 +1,38 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/files/transfer_query_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/hooks/use_transfer_cache_lease.dart';
-import 'package:scrcpy_connect/pages/transfers/details/widgets/conflict_panel.dart';
-import 'package:scrcpy_connect/pages/transfers/widgets/transfer_progress.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/utils/formatters.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/async_content.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/pages/transfers/export/document_export_page.dart';
-import 'package:scrcpy_connect/widgets/documents/file_delivery_path.dart';
-import 'package:scrcpy_connect/widgets/documents/original_file_header.dart';
-import 'package:scrcpy_connect/widgets/documents/open_prepared_file.dart';
-import 'package:scrcpy_connect/widgets/documents/system_file_share_form.dart';
-import 'package:scrcpy_connect/widgets/file_transfer_labels.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/media_cache_blocker.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/transfer_query_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/hooks/use_transfer_cache_lease.dart';
+import 'package:fscrcpy/pages/transfers/details/widgets/conflict_panel.dart';
+import 'package:fscrcpy/pages/transfers/widgets/transfer_progress.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/async_content.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/pages/transfers/export/document_export_page.dart';
+import 'package:fscrcpy/widgets/documents/file_delivery_path.dart';
+import 'package:fscrcpy/widgets/documents/original_file_header.dart';
+import 'package:fscrcpy/widgets/documents/open_prepared_file.dart';
+import 'package:fscrcpy/widgets/documents/system_file_share_form.dart';
+import 'package:fscrcpy/widgets/file_transfer_labels.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/media_cache_blocker.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 准备原件时任务身份保持不变，缓存下载完成后才作为明确系统交付的来源。
 class ReceiveContentPage extends HookConsumerWidget {
@@ -57,9 +57,16 @@ class ReceiveContentPage extends HookConsumerWidget {
     final provider = transferDetailsProvider(task.id);
     final query = ref.watch(provider);
     final source = ref.watch(fileTransfersProvider);
-    Future<void> refresh() => ref
-        .refresh(provider.future)
-        .then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    // 暂存保护申请失败后，「刷新文件状态」连同保护一起重新申请。
+    final leaseAttempt = useState(0);
+    final leaseFailed = useRef(false);
+    Future<void> refresh() {
+      if (leaseFailed.value) leaseAttempt.value++;
+      return ref
+          .refresh(provider.future)
+          .then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    }
+
     final owner = useMemoized(Object.new, [source, task.id]);
     final currentOwner = useRef(owner)..value = owner;
     final pageContext = context;
@@ -99,7 +106,9 @@ class ReceiveContentPage extends HookConsumerWidget {
             final cacheLease = useTransferCacheLease(
               ref,
               current.canExport || current.status.isActive ? taskId : null,
+              attempt: leaseAttempt.value,
             );
+            leaseFailed.value = cacheLease.hasError;
             final ready =
                 (!query.isLoading && !query.hasError && query.hasValue) &&
                 current.canExport &&
@@ -119,7 +128,7 @@ class ReceiveContentPage extends HookConsumerWidget {
               } catch (error) {
                 if (ownsView()) {
                   shareResult.value = (
-                    message: failureMessage(
+                    message: (l10n) => failureMessage(
                       error,
                       fallback: l10n.transfersShareUnconfirmed,
                     ),
@@ -355,11 +364,12 @@ class ReceiveContentPage extends HookConsumerWidget {
                           : () async {
                               if (!await confirm(
                                     context,
-                                    context.l10n.transfersCancelPrepareTitle,
-                                    context.l10n.transfersCancelPrepareMessage,
-                                    action: context
-                                        .l10n
-                                        .transfersCancelThisTransfer,
+                                    (AppLocalizations l10n) =>
+                                        l10n.transfersCancelPrepareTitle,
+                                    (AppLocalizations l10n) =>
+                                        l10n.transfersCancelPrepareMessage,
+                                    action: (AppLocalizations l10n) =>
+                                        l10n.transfersCancelThisTransfer,
                                   ) ||
                                   !context.mounted) {
                                 return;
@@ -394,7 +404,7 @@ class ReceiveContentPage extends HookConsumerWidget {
                     const MediaCacheBlocker(),
                   if (canShare) ...[
                     if (shareResult.value != null)
-                      StateNote(shareResult.value!.message),
+                      StateNote(shareResult.value!.message(context.l10n)),
                     if (shareResult.value?.needsRecipientCheck == true)
                       SettingsGroup(
                         children: [

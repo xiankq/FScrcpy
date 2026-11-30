@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/control/remote_display_settings.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/control/remote_display_settings.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/widgets/choice_picker.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/widgets/choice_picker.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 Future<void> chooseScreenRatio(
   BuildContext context,
@@ -30,7 +30,7 @@ Future<void> chooseScreenRatio(
   };
   final choice = await showChoicePicker<ScreenAspectRatio>(
     context: context,
-    title: context.l10n.controlAspectRatio,
+    title: (AppLocalizations l10n) => l10n.controlAspectRatio,
     options: options.keys,
     label: (option) => options[option]!,
     isSelected: (option) =>

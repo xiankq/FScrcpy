@@ -1,32 +1,34 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/clipboard/remote_clipboard.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
-import 'package:scrcpy_connect/core/devices/models/device_notification.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/incoming_shares.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/settings/settings_management.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/app_presentation_host.dart';
-import 'package:scrcpy_connect/core/notifications/system_notification_sink.dart';
-import 'package:scrcpy_connect/core/notifications/system_notification_sink_provider.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_capabilities_provider.dart';
+import 'package:fscrcpy/core/clipboard/remote_clipboard.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_notification.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/incoming_shares.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/settings_management.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/widgets/app_presentation_host.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink_provider.dart';
 
 void main() {
+  _languageTest();
   testWidgets('类型化来电呈现电话入口，后台前迟到的呈现不打开，新回执可重试', (tester) async {
     final events = StreamController<RuntimeEvent>.broadcast(sync: true);
     addTearDown(events.close);
@@ -153,6 +155,36 @@ void main() {
 }
 
 /// 挂载首页和 `/devices/:deviceId/$target` 两条路由，目标页显示目标设备。
+// 防回归：Android 系统设置里的提醒渠道名只在启动时按当时的语言登记，切换语言后不变。
+void _languageTest() {
+  testWidgets('切换界面语言后重新登记系统提醒渠道名称', (tester) async {
+    final events = StreamController<RuntimeEvent>.broadcast(sync: true);
+    final sink = _NotificationSink();
+    final locale = ValueNotifier(appChineseLocale);
+    addTearDown(() async {
+      locale.dispose();
+      await events.close();
+      await sink.clicks.close();
+    });
+    await _pumpHost(
+      tester,
+      events: events,
+      target: 'notifications',
+      device: const DeviceSnapshot(id: 'device', status: .connected),
+      settings: Preferences(),
+      sink: sink,
+      locale: locale,
+    );
+    await tester.pumpAndSettle();
+    expect(sink.languageUpdates, 0);
+
+    locale.value = appEnglishLocale;
+    await tester.pumpAndSettle();
+
+    expect(sink.languageUpdates, 1);
+  });
+}
+
 Future<GoRouter> _pumpHost(
   WidgetTester tester, {
   required StreamController<RuntimeEvent> events,
@@ -160,6 +192,7 @@ Future<GoRouter> _pumpHost(
   required DeviceSnapshot device,
   required Preferences settings,
   required SystemNotificationSink sink,
+  ValueNotifier<Locale>? locale,
 }) async {
   final label = target == 'calls' ? '通话目标' : '通知目标';
   final navigator = GlobalKey<NavigatorState>();
@@ -205,13 +238,19 @@ Future<GoRouter> _pumpHost(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp.router(
-        theme: ConnectTokens.theme(Brightness.light),
-        routerConfig: router,
-        builder: (_, child) => AppPresentationHost(
-          navigator: navigator,
-          router: router,
-          child: child!,
+      child: ValueListenableBuilder(
+        valueListenable: locale ?? ValueNotifier(appChineseLocale),
+        builder: (context, current, _) => MaterialApp.router(
+          theme: ConnectTokens.theme(Brightness.light),
+          locale: current,
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          routerConfig: router,
+          builder: (_, child) => AppPresentationHost(
+            navigator: navigator,
+            router: router,
+            child: child!,
+          ),
         ),
       ),
     ),
@@ -253,4 +292,7 @@ final class _NotificationSink extends NoopSystemNotificationSink {
       const SystemNotificationStatus(supported: true, permissionGranted: true);
   @override
   Future<void> show(SystemNotice notice) async => shown.add(notice);
+  int languageUpdates = 0;
+  @override
+  Future<void> updateLanguage() async => languageUpdates++;
 }

@@ -4,17 +4,17 @@ import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show Override;
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/pages/device_setup/wireless/models/wireless_setup_state.dart';
-import 'package:scrcpy_connect/pages/device_setup/wireless/wireless_setup_notifier.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/models/device_endpoint.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/pages/device_setup/wireless/models/wireless_setup_state.dart';
+import 'package:fscrcpy/pages/device_setup/wireless/wireless_setup_notifier.dart';
 
 void main() {
   test('确认前只核验来源，提交绑定原连接且重复确认不重发', () async {
@@ -60,7 +60,7 @@ void main() {
     await fixture.actions.submit(plan);
     expect(fixture.setup.calls, isEmpty);
     expect(fixture.state.phase, WirelessSetupPhase.failed);
-    expect(fixture.state.error, contains('连接已变化'));
+    expect(fixture.state.error.toString(), contains('连接已变化'));
     expect(fixture.state.notice, isNull);
   });
 
@@ -72,7 +72,7 @@ void main() {
     expect(await preparing, isNull);
     expect(fixture.state.phase, WirelessSetupPhase.idle);
     expect(fixture.state.addresses.single.address, '192.0.2.2');
-    expect(fixture.state.notice, contains('重新选择'));
+    expect(fixture.state.notice.toString(), contains('重新选择'));
     expect(fixture.setup.calls, isEmpty);
   });
 
@@ -152,7 +152,7 @@ void main() {
       const RequestFailure('cancelled', 'late'),
     );
     await submitting;
-    expect(fixture.state.error, contains('重试取消'));
+    expect(fixture.state.error.toString(), contains('重试取消'));
     expect(
       await fixture.actions.prepare(address: plan.address, port: plan.port),
       isNull,

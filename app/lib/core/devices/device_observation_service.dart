@@ -1,18 +1,20 @@
 import 'dart:async';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/companion/companion_service.dart';
-import 'package:scrcpy_connect/core/companion/companion_update.dart';
-import 'package:scrcpy_connect/core/devices/device_assessment.dart';
-import 'package:scrcpy_connect/core/devices/device_calls.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/device_notifications.dart';
-import 'package:scrcpy_connect/core/devices/device_observation.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/companion/companion_service.dart';
+import 'package:fscrcpy/core/companion/companion_update.dart';
+import 'package:fscrcpy/core/devices/device_assessment.dart';
+import 'package:fscrcpy/core/devices/device_calls.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_notifications.dart';
+import 'package:fscrcpy/core/devices/device_observation.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 
 DeviceNotificationsSnapshot _unknownNotifications(
   String device,
@@ -37,7 +39,7 @@ DeviceCallsSnapshot _unknownCalls(
 DeviceCapability _unknownCapability(
   DeviceFeature feature,
   DeviceObservationPhase phase,
-  String reason,
+  AppText reason,
 ) => DeviceCapability(
   feature: feature,
   status: phase == .stopped ? .stopped : .unknown,
@@ -47,7 +49,12 @@ DeviceCapability _unknownCapability(
 final class _Observation {
   _Observation(this.device, this.wanted)
     : phase = wanted ? .waitingConnection : .stopped {
-    clear(l10n.sysDeviceObservationNotStarted);
+    clear(
+      AppText(
+        'sysDeviceObservationNotStarted',
+        (l10n) => l10n.sysDeviceObservationNotStarted,
+      ),
+    );
   }
   final String device;
   bool wanted;
@@ -68,17 +75,17 @@ final class _Observation {
   bool get limited =>
       notifications.status == .limited || calls.status == .limited;
 
-  void clear(String reason) {
+  void clear(AppText reason) {
     for (final section in revisions.keys) {
       revisions[section] = revisions[section]! + 1;
     }
-    notifications = _unknownNotifications(device, phase, reason);
-    calls = _unknownCalls(device, phase, reason);
+    notifications = _unknownNotifications(device, phase, '$reason');
+    calls = _unknownCalls(device, phase, '$reason');
     notificationCapability = _unknownCapability(.notifications, phase, reason);
     callCapability = _unknownCapability(.calls, phase, reason);
   }
 
-  void invalidate(String reason) {
+  void invalidate(AppText reason) {
     epoch++;
     retry?.cancel();
     retry = null;
@@ -232,7 +239,10 @@ final class DeviceObservationService
           _unknownCapability(
             feature,
             snapshot.phase,
-            l10n.sysDeviceObservationStale,
+            AppText(
+              'sysDeviceObservationStale',
+              (l10n) => l10n.sysDeviceObservationStale,
+            ),
           ),
     ]);
   }
@@ -247,11 +257,31 @@ final class DeviceObservationService
     return DeviceCapability(
       feature: feature,
       status: status,
-      reason:
-          raw['reason'] as String? ??
-          (status == .available
-              ? l10n.sysDeviceLiveStatusVerified
-              : l10n.sysDeviceLiveStatusUnavailable),
+      // 手机端的 reason 是中文诊断文字；说明按状态在本机生成。
+      reason: switch (status) {
+        .available => AppText(
+          'sysDeviceLiveStatusVerified',
+          (l10n) => l10n.sysDeviceLiveStatusVerified,
+        ),
+        .stopped => AppText(
+          'sysDeviceObservationStopped',
+          (l10n) => l10n.sysDeviceObservationStopped,
+        ),
+        .limited ||
+        .unavailable when raw['live'] == true && feature == .calls => AppText(
+          'sysDeviceCallsAggregateOnly',
+          (l10n) => l10n.sysDeviceCallsAggregateOnly,
+        ),
+        .limited when raw['live'] == true && raw['truncated'] == true =>
+          AppText(
+            'sysDeviceNotificationsPartial',
+            (l10n) => l10n.sysDeviceNotificationsPartial,
+          ),
+        _ => AppText(
+          'sysDeviceLiveStatusUnavailable',
+          (l10n) => l10n.sysDeviceLiveStatusUnavailable,
+        ),
+      },
     );
   }
 
@@ -462,8 +492,14 @@ final class DeviceObservationService
     state.intentCommitted = false;
     state.invalidate(
       wanted
-          ? l10n.sysDeviceObservationStarting
-          : l10n.sysDeviceObservationStopped,
+          ? AppText(
+              'sysDeviceObservationStarting',
+              (l10n) => l10n.sysDeviceObservationStarting,
+            )
+          : AppText(
+              'sysDeviceObservationStopped',
+              (l10n) => l10n.sysDeviceObservationStopped,
+            ),
     );
     final epoch = state.epoch;
     return _serial(device, () async {
@@ -610,7 +646,10 @@ final class DeviceObservationService
               for (final call in raw['calls']! as List<Object?>)
                 {
                   ...call! as Map<String, Object?>,
-                  'deviceName': _record(state.device).name,
+                  'deviceName': deviceDisplayName(
+                    _record(state.device).name,
+                    _record(state.device).model,
+                  ),
                 },
             ],
           });
@@ -789,8 +828,11 @@ final class DeviceObservationService
         : DeviceObservationPhase.failed;
     state.clear(
       error is CompanionException
-          ? error.message
-          : l10n.sysDeviceObservationIncomplete,
+          ? AppText.verbatim(error.message)
+          : AppText(
+              'sysDeviceObservationIncomplete',
+              (l10n) => l10n.sysDeviceObservationIncomplete,
+            ),
     );
     _publish(device);
     state.retry?.cancel();
@@ -809,7 +851,12 @@ final class DeviceObservationService
         if (_closed || _paused || state.epoch != epoch || !state.wanted) return;
         final connection = companion.currentConnection(device);
         if (connection == null) return;
-        state.invalidate(l10n.sysDeviceObservationRechecking);
+        state.invalidate(
+          AppText(
+            'sysDeviceObservationRechecking',
+            (l10n) => l10n.sysDeviceObservationRechecking,
+          ),
+        );
         _track(_bind(device, state, connection, state.epoch, allowStart: true))
             .ignore();
       },
@@ -821,28 +868,51 @@ final class DeviceObservationService
       _track(_connectionChanged(device));
   Future<void> _connectionChanged(String device) async {
     final state = _state(device), old = _observations[device]?.connection;
-    state.invalidate(l10n.sysDeviceObservationConnectionChanged);
+    state.invalidate(
+      AppText(
+        'sysDeviceObservationConnectionChanged',
+        (l10n) => l10n.sysDeviceObservationConnectionChanged,
+      ),
+    );
     final epoch = state.epoch;
     state.connection = null;
     _publish(device);
-    if (old != null) await companion.stopForConnection(device, old);
-    if (_closed ||
-        _paused ||
-        !state.wanted ||
-        !state.intentCommitted ||
-        state.epoch != epoch) {
-      return;
+    // 旧连接清理失败不能挡住新连接上的观察：照常绑定（部署前会再试一次清理，
+    // 仍失败时按退避自动重试），清理失败在绑定之后单独报告。
+    Object? cleanupFailure;
+    StackTrace? cleanupTrace;
+    if (old != null) {
+      try {
+        await companion.stopForConnection(device, old);
+      } catch (error, stack) {
+        cleanupFailure = error;
+        cleanupTrace = stack;
+      }
     }
-    final connection = companion.currentConnection(device);
-    if (connection != null) {
-      await _bind(device, state, connection, epoch, allowStart: true);
+    if (!_closed &&
+        !_paused &&
+        state.wanted &&
+        state.intentCommitted &&
+        state.epoch == epoch) {
+      final connection = companion.currentConnection(device);
+      if (connection != null) {
+        await _bind(device, state, connection, epoch, allowStart: true);
+      }
+    }
+    if (cleanupFailure != null) {
+      Error.throwWithStackTrace(cleanupFailure, cleanupTrace!);
     }
   }
 
   void pause() {
     _paused = true;
     for (final entry in _observations.entries) {
-      entry.value.invalidate(l10n.sysDeviceLiveStatePaused);
+      entry.value.invalidate(
+        AppText(
+          'sysDeviceLiveStatePaused',
+          (l10n) => l10n.sysDeviceLiveStatePaused,
+        ),
+      );
       _publish(entry.key);
     }
   }
@@ -874,7 +944,12 @@ final class DeviceObservationService
   ) async {
     final state = _observations[device];
     if (state != null && identical(state.connection, connection)) {
-      state.invalidate(l10n.sysDeviceObservationConnectionStopped);
+      state.invalidate(
+        AppText(
+          'sysDeviceObservationConnectionStopped',
+          (l10n) => l10n.sysDeviceObservationConnectionStopped,
+        ),
+      );
       state.connection = null;
       _publish(device);
     }
@@ -885,7 +960,9 @@ final class DeviceObservationService
   Future<void> forget(String device) async {
     final state = _observations.remove(device);
     if (state == null) return;
-    state.invalidate(l10n.sysDeviceRecordDeleted);
+    state.invalidate(
+      AppText('sysDeviceRecordDeleted', (l10n) => l10n.sysDeviceRecordDeleted),
+    );
     final connection = state.connection;
     if (connection != null) {
       await companion.stopForConnection(device, connection);
@@ -896,7 +973,12 @@ final class DeviceObservationService
     if (_closing case final pending?) return pending;
     _closed = true;
     for (final state in _observations.values) {
-      state.invalidate(l10n.sysDeviceObservationOwnerClosed);
+      state.invalidate(
+        AppText(
+          'sysDeviceObservationOwnerClosed',
+          (l10n) => l10n.sysDeviceObservationOwnerClosed,
+        ),
+      );
     }
     return _closing = _close().catchError((Object error, StackTrace stack) {
       _closing = null;

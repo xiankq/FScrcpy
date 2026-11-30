@@ -4,7 +4,7 @@ import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private let engineGroup = FlutterEngineGroup(name: "scrcpy_connect", project: nil)
+  private let engineGroup = FlutterEngineGroup(name: "fscrcpy", project: nil)
   private var workbenchEngine: FlutterEngine?
   private var workbenchSession: UISceneSession?
   private var workbenchMessenger: FlutterBinaryMessenger?
@@ -66,7 +66,7 @@ import UserNotifications
   func remoteSceneDestroyed(_ id: String) {
     remoteSessions.removeValue(forKey: id)
     guard let messenger = workbenchMessenger else { return }
-    FlutterMethodChannel(name: "dev.scrcpyconnect/window_lifecycle", binaryMessenger: messenger)
+    FlutterMethodChannel(name: "com.fscrcpy.app/window_lifecycle", binaryMessenger: messenger)
       .invokeMethod("destroyed", arguments: id)
   }
 
@@ -83,14 +83,14 @@ import UserNotifications
         windowIdProvider: windowIdProvider)
     }
     let environmentChannel = FlutterEventChannel(
-      name: "dev.scrcpyconnect/window_environment/events",
+      name: "com.fscrcpy.app/window_environment/events",
       binaryMessenger: messenger)
     environmentChannel.setStreamHandler(environmentEvents)
     if let engine = engine {
       environmentEventHandlers[ObjectIdentifier(engine)] = environmentEvents
     }
     let platform = FlutterMethodChannel(
-      name: "dev.scrcpyconnect/platform", binaryMessenger: messenger)
+      name: "com.fscrcpy.app/platform", binaryMessenger: messenger)
     platform.setMethodCallHandler { [weak self] call, result in
       guard let self = self else {
         result(FlutterError(code: "app_unavailable", message: "应用宿主已结束。", details: nil))
@@ -186,7 +186,7 @@ import UserNotifications
       return
     }
     windowRequests[id] = [result]
-    let activity = NSUserActivity(activityType: "dev.scrcpyconnect.remote-window")
+    let activity = NSUserActivity(activityType: "com.fscrcpy.app.remote-window")
     activity.title = arguments["title"] as? String
     activity.targetContentIdentifier = id
     activity.userInfo = ["initialRoute": initialRoute, "windowId": id]
@@ -244,11 +244,11 @@ private final class SystemVisualPreferences: NSObject, FlutterPlugin, FlutterStr
   static func register(with registrar: FlutterPluginRegistrar) {
     let instance = SystemVisualPreferences()
     let methods = FlutterMethodChannel(
-      name: "dev.scrcpyconnect/visual_preferences", binaryMessenger: registrar.messenger())
+      name: "com.fscrcpy.app/visual_preferences", binaryMessenger: registrar.messenger())
     registrar.addMethodCallDelegate(instance, channel: methods)
     registrar.publish(instance)
     let events = FlutterEventChannel(
-      name: "dev.scrcpyconnect/visual_preferences/events", binaryMessenger: registrar.messenger())
+      name: "com.fscrcpy.app/visual_preferences/events", binaryMessenger: registrar.messenger())
     events.setStreamHandler(instance)
   }
 

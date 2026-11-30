@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/models/device_facts.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/models/device_facts.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 void main() {
   test('被控手机与本机 boot_id 相同即连到了自己，拒绝连接', () {

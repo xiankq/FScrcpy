@@ -6,6 +6,7 @@ add_executable(${BINARY_NAME} WIN32
   "background_tray.cpp"
   "desktop_window_chrome.cpp"
   "flutter_window.cpp"
+  "localized_strings.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"

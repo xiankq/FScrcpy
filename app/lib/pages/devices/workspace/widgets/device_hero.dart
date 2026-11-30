@@ -1,22 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/pages/devices/workspace/widgets/device_summary.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/router/navigation.dart';
-import 'package:scrcpy_connect/router/remote_windows.dart';
-import 'package:scrcpy_connect/widgets/devices/device_access.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-
-/// 两个按钮并排所需的最小行宽（按文字缩放折算），不足时上下排列。
-const _stackedActionsWidth = 240.0;
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/pages/devices/workspace/widgets/device_summary.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/router/remote_windows.dart';
+import 'package:fscrcpy/widgets/devices/device_access.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/adaptive_button_row.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
 
 class DeviceHero extends HookConsumerWidget {
   const DeviceHero({super.key, required this.device, this.pane = false});
@@ -48,14 +46,37 @@ class DeviceHero extends HookConsumerWidget {
         : null;
     final unauthorized = device.status == DeviceConnectionStatus.unauthorized;
     final connecting = busy.value || deviceConnectionInProgress(device);
+    // 有连接意图的离线设备正在等待自动重连：和设备列表一样提供「停止连接」。
+    final waiting =
+        device.status == .offline && hasDeviceConnectionIntent(device);
+    // 停止要等旧连接收尾，期间显示「正在停止…」，不只是变灰。
+    final stopping = useState(false);
     final id = device.id;
+    Future<void> stop() async {
+      try {
+        await stopDeviceConnection(
+          context,
+          ref,
+          device,
+          onConfirmed: () {
+            if (context.mounted) stopping.value = true;
+          },
+        );
+      } finally {
+        if (context.mounted) stopping.value = false;
+      }
+    }
+
     final mainAction = AppButton(
       role: AppButtonRole.primary,
-      expand: true,
-      onPressed: connecting
+      onPressed: stopping.value
+          ? null
+          : connecting
           ? busy.value && !deviceConnectionInProgress(device)
                 ? null
-                : () => stopDeviceConnection(context, ref, device)
+                : stop
+          : waiting
+          ? stop
           : () async {
               if (online) {
                 await openRemoteRoute(context, deviceId: id);
@@ -68,8 +89,12 @@ class DeviceHero extends HookConsumerWidget {
                 }
               }
             },
-      label: connecting
+      label: stopping.value
+          ? context.l10n.devicesStopping
+          : connecting
           ? context.l10n.devicesCancelConnection
+          : waiting
+          ? context.l10n.devicesStopConnectionAction
           : online
           ? context.l10n.devicesOpenPhoneScreen
           : unauthorized
@@ -79,7 +104,6 @@ class DeviceHero extends HookConsumerWidget {
           : context.l10n.devicesConnect,
     );
     final details = AppButton(
-      expand: true,
       onPressed: () => DeviceDetailsRoute(deviceId: id).push<void>(context),
       label: context.l10n.devicesDetailsTitle,
     );
@@ -105,26 +129,10 @@ class DeviceHero extends HookConsumerWidget {
               pane: pane,
             ),
             const SizedBox(height: DesignTokens.spacingXl),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final scale = MediaQuery.textScalerOf(context).scale(1);
-                return constraints.maxWidth / scale < _stackedActionsWidth
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          mainAction,
-                          const SizedBox(height: DesignTokens.spacingMd),
-                          details,
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(child: mainAction),
-                          const SizedBox(width: DesignTokens.spacingMd),
-                          Expanded(child: details),
-                        ],
-                      );
-              },
+            // 两个标签都能在半宽里排一行时并排，否则上下排列、各自撑满。
+            AdaptiveButtonRow(
+              spacing: DesignTokens.spacingMd,
+              children: [mainAction, details],
             ),
           ],
         ),

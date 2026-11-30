@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/files/document_operation_notifier.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/models/document_event.dart';
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/files/document_operation_notifier.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/models/document_event.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -80,7 +80,7 @@ void main() {
     await actions.importDirectory();
     expect(documents.imports, hasLength(1));
     expect(container.read(provider).result?.managedSourceId, 'retained');
-    expect(container.read(provider).error, contains('上次选择的文件仍在使用'));
+    expect(container.read(provider).error.toString(), contains('上次选择的文件仍在使用'));
     expect(container.read(provider).busy, isFalse);
     documents.releaseFailure = null;
     final retry = actions.importDirectory();

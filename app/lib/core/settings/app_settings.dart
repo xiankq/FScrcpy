@@ -1,22 +1,21 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/control/video_quality_policy.dart'
+import 'package:fscrcpy/core/control/video_quality_policy.dart'
     show VideoQualityPolicy;
-import 'package:scrcpy_connect/core/devices/device_metadata_transfer.dart';
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart'
+import 'package:fscrcpy/core/devices/device_metadata_transfer.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart'
     show DeviceRecordsFailure;
-import 'package:scrcpy_connect/core/devices/models/device_records_import.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart'
-    show RequestFailure;
-import 'package:scrcpy_connect/core/settings/metadata_management.dart';
-import 'package:scrcpy_connect/core/settings/preference_codec.dart';
-import 'package:scrcpy_connect/core/settings/preference_schema.dart';
-import 'package:scrcpy_connect/core/settings/settings_management.dart';
-import 'package:scrcpy_connect/core/settings/settings_storage.dart';
-import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/device_records_import.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
+import 'package:fscrcpy/core/settings/metadata_management.dart';
+import 'package:fscrcpy/core/settings/preference_codec.dart';
+import 'package:fscrcpy/core/settings/preference_schema.dart';
+import 'package:fscrcpy/core/settings/settings_management.dart';
+import 'package:fscrcpy/core/settings/settings_storage.dart';
+import 'package:fscrcpy/core/settings/models/settings_changed.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 const _devicePreferences = {'deviceQuality', 'deviceSettings', 'appOpenModes'};
 
@@ -85,6 +84,47 @@ final class AppSettings implements MetadataManagement, SettingsManagement {
       PreferenceCodec.encodeChanges(PreferenceChanges(deviceQuality: devices)),
     );
     await _publishAndApply();
+  });
+
+  /// 同一台手机的两条记录合并后，把 [from] 的设备偏好并入 [into]；[into] 已设置的项优先。
+  /// 启动时合并旧记录传 [publish] 为 false：此时页面尚未订阅，初始快照直接读取已保存的值。
+  Future<void> mergeDevicePreferences({
+    required String from,
+    required String into,
+    bool publish = true,
+  }) => _enqueue(() async {
+    _requireActive();
+    final current = settings;
+    Map<String, T>? moved<T>(
+      Map<String, T> values,
+      T Function(T old, T kept) combine,
+    ) {
+      final old = values[from];
+      if (old == null) return null;
+      final kept = values[into];
+      return Map.of(values)
+        ..remove(from)
+        ..[into] = kept == null ? old : combine(old, kept);
+    }
+
+    final changes = PreferenceChanges(
+      deviceSettings: moved(
+        current.deviceSettings,
+        (old, kept) => old.merge(kept),
+      ),
+      deviceQuality: moved(current.deviceQuality, (_, kept) => kept),
+      appOpenModes: moved(
+        current.appOpenModes,
+        (old, kept) => {...old, ...kept},
+      ),
+    );
+    if (changes.deviceSettings == null &&
+        changes.deviceQuality == null &&
+        changes.appOpenModes == null) {
+      return;
+    }
+    await preferences.update(PreferenceCodec.encodeChanges(changes));
+    if (publish) onChanged(SettingsChanged(settings));
   });
 
   /// 设备遗忘成功后清理持久偏好；失败时仅重试本方法，不重复遗忘设备。

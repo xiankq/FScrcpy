@@ -1,23 +1,24 @@
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/async_content.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/devices/device_status.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/async_content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/devices/device_status.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
 
 /// 读取中行尾值占位宽度（约为常见值的宽度）。
 const _valuePlaceholderWidth = 96.0;
@@ -69,16 +70,8 @@ class DeviceDetailsPage extends ConsumerWidget {
         : input
         ? yes
         : no;
-    String bytes(int? input) {
-      if (input == null || input < 0) return unavailable;
-      const megabyte = 1024 * 1024;
-      const gigabyte = 1024 * megabyte;
-      if (input < gigabyte) {
-        return '${(input / megabyte).toStringAsFixed(0)} MB';
-      }
-      final value = (input / gigabyte).toStringAsFixed(1);
-      return '${value.replaceFirst(zeroFraction, '')} GB';
-    }
+    String size(int? input) =>
+        input == null || input < 0 ? unavailable : bytes(input);
 
     Widget buildDetails(
       BuildContext context,
@@ -126,7 +119,10 @@ class DeviceDetailsPage extends ConsumerWidget {
           DeviceDetailSection.battery,
           context.l10n.devicesDetailBattery,
           [
-            (context.l10n.devicesDetailBatteryLevel, shown(battery.level, '%')),
+            (
+              context.l10n.devicesDetailBatteryLevel,
+              battery.level == null ? unavailable : percent(battery.level!),
+            ),
             (
               context.l10n.devicesDetailChargingStatus,
               deviceBatteryStatusLabel(battery.status) ?? unavailable,
@@ -214,15 +210,15 @@ class DeviceDetailsPage extends ConsumerWidget {
             (
               context.l10n.devicesDetailRam,
               context.l10n.devicesDetailCapacity(
-                bytes(memory.totalBytes),
-                bytes(memory.availableBytes),
+                size(memory.totalBytes),
+                size(memory.availableBytes),
               ),
             ),
             (
               context.l10n.devicesDetailSharedStorage,
               context.l10n.devicesDetailCapacity(
-                bytes(storage.totalBytes),
-                bytes(storage.availableBytes),
+                size(storage.totalBytes),
+                size(storage.availableBytes),
               ),
             ),
             (

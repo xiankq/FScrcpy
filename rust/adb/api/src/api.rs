@@ -1249,7 +1249,7 @@ pub async fn adb_service(
         let result = tokio::select! { _=op.stop.cancelled()=>return,
         result=tokio::time::timeout(options.timeout,work)=>result.unwrap_or_else(|_|Err("adb_service_timeout".into())) };
         if let Err(error) = result {
-            send_event(&send, Err(error), &op.stop).await;
+            send_event(&send, Err(service_failure(&client, error)), &op.stop).await;
         }
     });
     Ok(id)
@@ -1552,7 +1552,7 @@ pub async fn adb_reverse(
         let result = tokio::select! {_=op.stop.cancelled()=>return,
         result=tokio::time::timeout(options.timeout,work)=>result.unwrap_or_else(|_|Err("adb_reverse_timeout".into()))};
         if let Err(error) = result {
-            send_event(&send, Err(error), &op.stop).await;
+            send_event(&send, Err(service_failure(&client, error)), &op.stop).await;
         }
     });
     Ok(id)
@@ -2081,6 +2081,21 @@ pub async fn adb_claim_connection(connection_id: String) -> Result<AdbDeviceInfo
     connection_claim::claim(&connection_id, Duration::from_secs(7)).await
 }
 /// 先同步撤销准入；只有自有 worker 和本机关闭帧均释放后才删除连接登记。
+/// 健康监测已判定对端无响应时，先切断本机传输：登记保留，事实改为已关闭。
+/// 之后的活动清理走「连接已关闭」路径，不再等待一条收不到回复的链路；
+/// 登记与本机资源仍由 [adb_disconnect] 精确回收。找不到登记视为已断开。
+pub fn adb_abort_connection(connection_id: String) {
+    let client = registry()
+        .lock()
+        .expect("adb registry")
+        .connections
+        .get(&connection_id)
+        .map(|connection| connection.client.clone());
+    if let Some(client) = client {
+        client.close();
+    }
+}
+
 pub async fn adb_disconnect(connection_id: String) -> Result<(), AdbConnectionError> {
     disconnect_with_timeout(&connection_id, Duration::from_secs(7))
         .await
@@ -2248,6 +2263,17 @@ async fn reclaim_operation_if_idle(
         .consumer
         .cancel_if_idle_at(now, idle, &operation.stop)
         && cancel_with_timeout(id, cleanup_timeout).await.is_ok()
+}
+/// 服务失败交给 Dart 的字符串以稳定代码开头，冒号后只是诊断文字。
+const TRANSPORT_CLOSED: &str = "adb_transport_closed";
+/// 执行中途整条传输被对端关闭或重置时，读写报出的可能是 Closed、I/O 或「流未给出终态」等任意形式；
+/// 以本连接已经关闭为准统一报告 TRANSPORT_CLOSED，Dart 据此当作断线，而不是未知的原生错误。
+fn service_failure(client: &Client, error: String) -> String {
+    if client.is_closed() && !error.starts_with(TRANSPORT_CLOSED) {
+        format!("{TRANSPORT_CLOSED}: {error}")
+    } else {
+        error
+    }
 }
 async fn send_event(
     send: &Events,
@@ -2434,7 +2460,7 @@ pub async fn adb_shell(
         };
         let result = tokio::select! { _=stop.cancelled()=>return, result=tokio::time::timeout(options.timeout,work)=>result.unwrap_or_else(|_|Err("adb_shell_timeout".into())) };
         if let Err(error) = result {
-            send_event(&send, Err(error), &stop).await;
+            send_event(&send, Err(service_failure(&client, error)), &stop).await;
         }
     });
     Ok(id)
@@ -2647,4 +2673,51 @@ pub async fn adb_local_commit(
     expected_identity: LocalFileIdentity,
 ) -> Result<LocalFileIdentity, LocalFileError> {
     local_files::commit(scope_id, copy_id, destination, expected_identity).await
+}
+
+#[cfg(test)]
+mod service_failure_tests {
+    use super::*;
+    use interop_adb::protocol::{self, Frame};
+
+    // 防回归：被控端 adbd 在身份探测 shell 执行中关闭整条传输（如 flush 超时）时，
+    // 失败曾以诊断文字交给 Dart，被归为 native_adb，自动重连随之清除连接意图。
+    #[tokio::test]
+    async fn shell_reports_transport_closed_when_device_drops_the_link_mid_command() {
+        let (host, mut device) = tokio::io::duplex(1 << 16);
+        let adbd = tokio::spawn(async move {
+            let connect = Frame::read(&mut device, 1 << 20, true).await.unwrap();
+            assert_eq!(connect.command, protocol::CNXN);
+            Frame::new(
+                protocol::CNXN,
+                protocol::VERSION,
+                protocol::MAX_PAYLOAD as u32,
+                b"device::features=shell_v2;\0".to_vec(),
+            )
+            .write(&mut device)
+            .await
+            .unwrap();
+            let open = Frame::read(&mut device, 1 << 20, true).await.unwrap();
+            assert_eq!(open.command, protocol::OPEN);
+            Frame::new(protocol::OKAY, 100, open.arg0, Vec::new())
+                .write(&mut device)
+                .await
+                .unwrap();
+            // 命令已开始执行，尚未写出任何输出或退出状态时整条传输被对端关闭。
+            drop(device);
+        });
+        let client = Client::connect_transport(host, ConnectOptions::default())
+            .await
+            .unwrap();
+        let device = insert(client, "emulator-5554".into()).unwrap();
+        let operation = adb_shell(device.id, "getprop".into(), 5_000).await.unwrap();
+        adbd.await.unwrap();
+        let Err(error) = adb_service_next(operation).await else {
+            panic!("shell must fail after the transport closed");
+        };
+        assert!(
+            error.starts_with(&format!("{TRANSPORT_CLOSED}:")),
+            "{error}"
+        );
+    }
 }

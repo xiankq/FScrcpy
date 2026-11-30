@@ -2,23 +2,23 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
-import 'package:scrcpy_connect/core/platform/background_status_provider.dart';
-import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/platform/system_settings.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/widgets/system_notifications.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
+import 'package:fscrcpy/core/platform/background_status_provider.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/system_settings.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/widgets/system_notifications.dart';
 
 import '../widgets/settings_row.dart';
 
@@ -131,9 +131,12 @@ class BackgroundPage extends HookConsumerWidget {
         case .needsSettings:
           if (!await confirm(
                 context,
-                context.l10n.settingsNotificationsNotAllowedTitle,
-                context.l10n.settingsNotificationsNotAllowedMessage,
-                action: context.l10n.settingsOpenSettingsAction,
+                (AppLocalizations l10n) =>
+                    l10n.settingsNotificationsNotAllowedTitle,
+                (AppLocalizations l10n) =>
+                    l10n.settingsNotificationsNotAllowedMessage,
+                action: (AppLocalizations l10n) =>
+                    l10n.settingsOpenSettingsAction,
               ) ||
               !context.mounted) {
             return;
@@ -145,12 +148,10 @@ class BackgroundPage extends HookConsumerWidget {
             );
           }
         case .unavailable:
-          feedback(
-            context,
-            alerts.status.reason.isEmpty
-                ? context.l10n.settingsSystemAlertsUnavailable
-                : alerts.status.reason,
-          );
+          feedback(context, switch (alerts.status.reason) {
+            final reason? => context.text(reason),
+            null => context.l10n.settingsSystemAlertsUnavailable,
+          });
       }
     }
 
@@ -254,7 +255,7 @@ class BackgroundPage extends HookConsumerWidget {
               ),
             ],
           ),
-          if (status.reason.isNotEmpty) StateNote(status.reason),
+          if (status.reason case final reason?) StateNote(context.text(reason)),
         ],
       ),
     );

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/files/file_transfer_scheduler.dart';
+import 'package:fscrcpy/core/files/file_transfer_scheduler.dart';
 
 void main() {
   test('按入队顺序分配两个名额，失败也释放名额', () async {

@@ -2,20 +2,21 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:foldable/foldable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
-import 'package:scrcpy_connect/widgets/adaptive_window.dart';
-import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/widgets/adaptive_window.dart';
+import 'package:fscrcpy/widgets/desktop_window_frame.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 底部导航底边距取 21 与底部安全区中的较大值（designs/design.md「底部导航」）。
 const _dockBottomMargin = 21.0;
@@ -590,12 +591,9 @@ class _NavigationDestination extends StatelessWidget {
                         width: _railItemSize,
                         child: Opacity(
                           opacity: 1 - expansion,
-                          child: Text(
+                          child: SingleLineText(
                             label,
                             textAlign: TextAlign.center,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.clip,
                             style: railLabel,
                           ),
                         ),
@@ -611,13 +609,7 @@ class _NavigationDestination extends StatelessWidget {
                           alignment: AlignmentDirectional.centerStart,
                           child: Opacity(
                             opacity: expansion,
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.clip,
-                              style: sideLabel,
-                            ),
+                            child: SingleLineText(label, style: sideLabel),
                           ),
                         ),
                       ),

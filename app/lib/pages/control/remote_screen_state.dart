@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:scrcpy_connect/pages/control/remote_window.dart';
+import 'package:fscrcpy/pages/control/remote_window.dart';
 
 /// 当前远控窗口的屏幕状态轮询；旧连接的迟到回执不能更新当前画面。
 class RemoteScreenState {

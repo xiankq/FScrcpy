@@ -51,7 +51,7 @@ abstract mixin class $PreferencesStateCopyWith<$Res>  {
   factory $PreferencesStateCopyWith(PreferencesState value, $Res Function(PreferencesState) _then) = _$PreferencesStateCopyWithImpl;
 @useResult
 $Res call({
- Preferences? values, String? error
+ Preferences? values, AppText? error
 });
 
 
@@ -72,7 +72,7 @@ class _$PreferencesStateCopyWithImpl<$Res>
   return _then(PreferencesState(
 values: freezed == values ? _self.values! : values // ignore: cast_nullable_to_non_nullable
 as Preferences?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 /// Create a copy of PreferencesState

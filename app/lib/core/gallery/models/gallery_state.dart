@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 part 'gallery_state.freezed.dart';
 
@@ -10,6 +11,6 @@ abstract class GalleryState with _$GalleryState {
     @Default([]) List<FileCatalogEntry> items,
     @Default(false) bool loading,
     @Default(false) bool loaded,
-    String? error,
+    AppText? error,
   }) = _GalleryState;
 }

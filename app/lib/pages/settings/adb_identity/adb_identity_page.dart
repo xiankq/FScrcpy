@@ -1,28 +1,29 @@
 import 'dart:typed_data';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/identity/adb_identity_validation.dart';
-import 'package:scrcpy_connect/core/identity/adb_private_key_file_failure.dart';
-import 'package:scrcpy_connect/core/identity/models/authorization_identity.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/identity/adb_identity_validation.dart';
+import 'package:fscrcpy/core/identity/adb_private_key_file_failure.dart';
+import 'package:fscrcpy/core/identity/models/authorization_identity.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/identity/identity_management_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/connection_content.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/input_field.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
+import 'package:fscrcpy/core/identity/identity_management_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/connection_content.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/input_field.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
 
 import '../widgets/settings_row.dart';
 
@@ -39,19 +40,20 @@ class AdbIdentityPage extends HookConsumerWidget {
     useValueListenable(revision);
     final busy = useValueNotifier<bool>(false, [source]);
     useValueListenable(busy);
-    final failure = useValueNotifier<String?>(null, [source]);
+    // 结果说明按当前界面语言显示：失败保存原错误，成功保存「已更新」这件事。
+    final failure = useValueNotifier<Object?>(null, [source]);
     useValueListenable(failure);
-    final notice = useValueNotifier<String?>(null, [source]);
+    final notice = useValueNotifier<bool>(false, [source]);
     useValueListenable(notice);
     final future = useMemoized(source.readGlobal, [source, revision.value]);
     final result = useFuture(future, preserveState: false);
     final data = result.data;
-    final warning = context.l10n.settingsIdentityChangeWarning;
+    String warning(AppLocalizations l10n) => l10n.settingsIdentityChangeWarning;
     Future<void> change(Future<AuthorizationIdentity> Function() update) async {
       if (!ownsScope() || busy.value) return;
       busy.value = true;
       failure.value = null;
-      notice.value = null;
+      notice.value = false;
       try {
         final response = await update();
         if (response.fingerprint.isEmpty) {
@@ -63,14 +65,11 @@ class AdbIdentityPage extends HookConsumerWidget {
         if (!ownsScope()) return;
         await ref.read(deviceListProvider.notifier).refresh();
         if (!context.mounted || !ownsScope()) return;
-        notice.value = context.l10n.settingsIdentityUpdated;
+        notice.value = true;
         revision.value++;
       } catch (error) {
         if (ownsScope()) {
-          failure.value = failureMessage(
-            error,
-            fallback: l10n.settingsIdentityUpdateFailed,
-          );
+          failure.value = error;
         }
       } finally {
         if (ownsScope()) busy.value = false;
@@ -84,9 +83,10 @@ class AdbIdentityPage extends HookConsumerWidget {
       if (pem == null || !context.mounted || !ownsScope()) return;
       if (!await confirmConnectionChange(
             context,
-            context.l10n.settingsIdentityImportTitle,
+            (AppLocalizations l10n) => l10n.settingsIdentityImportTitle,
             warning,
-            action: context.l10n.settingsIdentityImportAction,
+            action: (AppLocalizations l10n) =>
+                l10n.settingsIdentityImportAction,
           ) ||
           !context.mounted ||
           !ownsScope()) {
@@ -98,9 +98,9 @@ class AdbIdentityPage extends HookConsumerWidget {
     Future<void> resetIdentity() async {
       if (!await confirmConnectionChange(
             context,
-            context.l10n.settingsIdentityResetTitle,
+            (AppLocalizations l10n) => l10n.settingsIdentityResetTitle,
             warning,
-            action: context.l10n.settingsIdentityResetAction,
+            action: (AppLocalizations l10n) => l10n.settingsIdentityResetAction,
             danger: true,
           ) ||
           !context.mounted ||
@@ -139,7 +139,9 @@ class AdbIdentityPage extends HookConsumerWidget {
                           Builder(
                             builder: (context) => TextButton(
                               onPressed: () => Navigator.pop(context),
-                              child: Text(context.l10n.settingsDoneAction),
+                              child: SingleLineText(
+                                context.l10n.settingsDoneAction,
+                              ),
                             ),
                           ),
                         ],
@@ -162,8 +164,14 @@ class AdbIdentityPage extends HookConsumerWidget {
                 fallback: context.l10n.settingsIdentityReadFailed,
               ),
             ),
-          if (failure.value case final error?) StateNote(error),
-          if (notice.value case final message?) StateNote(message),
+          if (failure.value case final error?)
+            StateNote(
+              failureMessage(
+                error,
+                fallback: context.l10n.settingsIdentityUpdateFailed,
+              ),
+            ),
+          if (notice.value) StateNote(context.l10n.settingsIdentityUpdated),
           const SizedBox(height: DesignTokens.componentListSectionGap),
           // 危险动作：页面上的通栏胶囊（design.md「列表」危险动作）。
           AppButton(
@@ -195,10 +203,13 @@ class _PrivateKeyInput extends HookWidget {
   const _PrivateKeyInput();
   @override
   Widget build(BuildContext context) {
-    final key = useMemoized(GlobalKey<FormState>.new);
     final pem = useTextEditingController();
+    useListenable(pem);
     final loading = useState(false);
-    final fileError = useState<String?>(null);
+    final fileError = useState<AppText?>(null);
+    // 用户点过「检查并替换」或选了文件后才显示格式问题；问题在显示时按界面语言生成。
+    final checking = useState(false);
+    final problem = checking.value ? validateAdbPrivateKeyPem(pem.text) : null;
     Future<void> pickFile() async {
       if (loading.value) return;
       loading.value = true;
@@ -208,13 +219,13 @@ class _PrivateKeyInput extends HookWidget {
         );
         if (!context.mounted || file == null) return;
         if ((file.lengthSync() ?? 0) > maxAdbPrivateKeyBytes) {
-          throw AdbPrivateKeyFileFailure(l10n.settingsKeyFileTooLarge);
+          throw const AdbPrivateKeyFileFailure(_keyFileTooLarge);
         }
         final bytes = BytesBuilder(copy: false);
         await for (final chunk in file.readAsByteStream()) {
           if (!context.mounted) return;
           if (bytes.length + chunk.length > maxAdbPrivateKeyBytes) {
-            throw AdbPrivateKeyFileFailure(l10n.settingsKeyFileTooLarge);
+            throw const AdbPrivateKeyFileFailure(_keyFileTooLarge);
           }
           bytes.add(chunk);
         }
@@ -222,12 +233,15 @@ class _PrivateKeyInput extends HookWidget {
         if (!context.mounted) return;
         pem.text = text;
         fileError.value = null;
-        key.currentState!.validate();
+        checking.value = true;
       } on AdbPrivateKeyFileFailure catch (error) {
         if (context.mounted) fileError.value = error.message;
       } catch (_) {
         if (context.mounted) {
-          fileError.value = context.l10n.settingsSelectedFileUnreadable;
+          fileError.value = AppText(
+            'settingsSelectedFileUnreadable',
+            (l10n) => l10n.settingsSelectedFileUnreadable,
+          );
         }
       } finally {
         if (context.mounted) loading.value = false;
@@ -245,7 +259,8 @@ class _PrivateKeyInput extends HookWidget {
         onPressed: loading.value
             ? null
             : () {
-                if (key.currentState!.validate()) {
+                checking.value = true;
+                if (validateAdbPrivateKeyPem(pem.text) == null) {
                   Navigator.pop(context, normalizeAdbPrivateKeyPem(pem.text));
                 }
               },
@@ -254,20 +269,19 @@ class _PrivateKeyInput extends HookWidget {
         child: GroupedListView(
           padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
           children: [
-            Form(
-              key: key,
-              child: AppTextField(
-                label: context.l10n.settingsPrivateKeyLabel,
-                hintText: context.l10n.settingsPrivateKeyHint,
-                controller: pem,
-                enabled: !loading.value,
-                onChanged: (_) => fileError.value = null,
-                minLines: 5,
-                maxLines: 10,
-                sensitive: true,
-                errorText: fileError.value,
-                validator: validateAdbPrivateKeyPem,
-              ),
+            AppTextField(
+              label: context.l10n.settingsPrivateKeyLabel,
+              hintText: context.l10n.settingsPrivateKeyHint,
+              controller: pem,
+              enabled: !loading.value,
+              onChanged: (_) => fileError.value = null,
+              minLines: 5,
+              maxLines: 10,
+              sensitive: true,
+              errorText: switch (problem ?? fileError.value) {
+                final text? => context.text(text),
+                null => null,
+              },
             ),
             const SizedBox(height: DesignTokens.componentListSectionGap),
             SettingsGroup(
@@ -290,3 +304,10 @@ class _PrivateKeyInput extends HookWidget {
     );
   }
 }
+
+const _keyFileTooLarge = AppText(
+  'settingsKeyFileTooLarge',
+  _keyFileTooLargeText,
+);
+String _keyFileTooLargeText(AppLocalizations l10n) =>
+    l10n.settingsKeyFileTooLarge;

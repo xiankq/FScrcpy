@@ -25,13 +25,17 @@
 
 | 平台 | 选哪个文件 |
 | --- | --- |
-| Windows | x64 或 ARM64 的安装器 `.exe`；不想安装就下载 `.zip`，完整解压后运行 `Fscrcpy.exe` |
-| macOS | Apple 芯片或 Intel 的 `.dmg`，把「安卓互联」拖进「应用程序」。预览版未经 Apple 公证，首次打开需要在「系统设置 › 隐私与安全性」里允许 |
+| Windows | x64 或 ARM64 的安装器 `.exe`；不想安装就下载 `.zip`，完整解压后运行 `Fscrcpy.exe`。安装器没有签名，SmartScreen 拦截时点「更多信息 › 仍要运行」 |
+| macOS | Apple 芯片或 Intel 的 `.dmg`，把「安卓互联」拖进「应用程序」。应用未经 Apple 公证，首次打开前在终端运行 `xattr -dr com.apple.quarantine "/Applications/Fscrcpy.app"`，或者先打开一次，再到「系统设置 › 隐私与安全性」点「仍要打开」 |
 | Linux | x64 或 ARM64 的 AppImage、DEB、RPM 或 tar.gz |
 | Android | 按 CPU 架构选 APK；不确定就下载 `android-universal.apk` |
 | iOS / iPadOS | 预览版只能在 Apple 芯片 Mac 的模拟器里运行；真机安装需要自行签名 |
 
 桌面版自带 ADB，不用另外安装。每个文件的详细区别见[下载包说明](docs/releasing.md)。
+
+### 校验
+
+每个发布文件都附有 GitHub 构建来源证明，可以用 `gh attestation verify 文件名 --repo xiankq/scrcpy-connect` 确认它由本仓库的 GitHub Actions 构建；也可以对照发布页的 `SHA256SUMS` 核对 SHA-256。
 
 ## 第一次连接
 
