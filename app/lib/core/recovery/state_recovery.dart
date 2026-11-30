@@ -17,12 +17,20 @@ class StateRecovery {
     required this.emit,
     required this.isDisposed,
     this.timeout = const Duration(seconds: 12),
-  });
+    Timer Function(Duration delay, void Function() run)? schedule,
+  }) : _schedule = schedule ?? Timer.new;
 
   final Future<RuntimeSnapshot> Function(bool Function() current) read;
   final void Function(RecoveryEvent event) emit;
   final bool Function() isDisposed;
   final Duration timeout;
+
+  /// 核验失败后按退避自动重试；门禁保持关闭，界面显示「正在自动重试」并可立即重试。
+  final Timer Function(Duration delay, void Function() run) _schedule;
+  static const _retryInitial = Duration(seconds: 1);
+  static const _retryMax = Duration(seconds: 30);
+  Timer? _retry;
+  int _failures = 0;
   Future<RuntimeSnapshot>? _running;
   int _epoch = 0, _watermark = -1, _observed = -1, _gaps = 0;
   int _localRevision = 0;
@@ -70,6 +78,8 @@ class StateRecovery {
       return Future.error(RequestFailure('cancelled', l10n.coreRecoveryEnded));
     }
     if (_running case final existing?) return existing;
+    _retry?.cancel();
+    _retry = null;
     _pending = true;
     final epoch = ++_epoch;
     final result = Completer<RuntimeSnapshot>();
@@ -117,6 +127,7 @@ class StateRecovery {
           rethrow;
         }
         if (identical(_running, result.future)) _running = null;
+        _failures = 0;
         result.complete(snapshot);
         return;
       }
@@ -132,14 +143,32 @@ class StateRecovery {
         } catch (_) {
           // 失败通知再次抛错时仍须以原始失败结算，不能留下悬空操作。
         }
+        _scheduleRetry();
       }
       if (identical(_running, result.future)) _running = null;
       result.completeError(error, stack);
     }
   }
 
+  void _scheduleRetry() {
+    _retry?.cancel();
+    var delay = _retryInitial * (1 << _failures.clamp(0, 5));
+    if (delay > _retryMax) delay = _retryMax;
+    _failures++;
+    _retry = _schedule(delay, () {
+      _retry = null;
+      if (_disposed || isDisposed() || !_pending || _running != null) return;
+      // 失败已通过 RecoveryFailed 发布；下一次失败会再安排重试。
+      unawaited(
+        refresh().then<void>((_) {}, onError: (Object _, StackTrace _) {}),
+      );
+    });
+  }
+
   void dispose() {
     _disposed = true;
     _epoch++;
+    _retry?.cancel();
+    _retry = null;
   }
 }

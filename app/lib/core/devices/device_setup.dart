@@ -1,7 +1,6 @@
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
-import 'package:fscrcpy/core/errors/request_failure.dart'
-    show RequestFailure;
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
 import 'package:fscrcpy/core/identity/models/setup_identity.dart';
 
 export 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';

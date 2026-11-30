@@ -36,6 +36,13 @@ enum FileTransferStatus {
   };
 }
 
+/// 设备断开造成的中断：同一设备重新连上后自动从头继续，等待期间用户可以放弃。
+const transferDisconnectedCode = 'device_disconnected';
+
+bool transferAwaitsReconnect(FileTransferStatus status, String? errorCode) =>
+    status == FileTransferStatus.interrupted &&
+    errorCode == transferDisconnectedCode;
+
 enum FileTransferKind { file, directory, symlink, unsupported }
 
 /// 查询只交付不可变快照；任务执行及资源回收仍由传输所有者管理。

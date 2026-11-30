@@ -38,11 +38,12 @@ class NotificationsPage extends HookConsumerWidget {
     );
     final enablingAlerts = useState(false);
     final alertStatus = alerts.status;
+    // 主控没有系统提醒（Windows、Linux）时不提供入口，应用内通知照常可用。
     final showEnableAlerts =
-        settings.notificationAlerts != true ||
-        !alertStatus.supported ||
-        alertStatus.permissionGranted != true ||
-        alertStatus.notificationChannelEnabled == false;
+        alertStatus.supported &&
+        (settings.notificationAlerts != true ||
+            alertStatus.permissionGranted != true ||
+            alertStatus.notificationChannelEnabled == false);
     // 被带去系统设置后，回到前台时重新读取权限，按钮按新状态显示或隐藏。
     useEffect(() {
       final listener = AppLifecycleListener(onResume: alerts.refreshStatus);
@@ -65,9 +66,10 @@ class NotificationsPage extends HookConsumerWidget {
           case .needsSettings:
             if (await confirm(
                   context,
-                  context.l10n.pagesAlertsNotAllowedTitle,
-                  context.l10n.pagesAlertsNotAllowedMessage,
-                  action: context.l10n.pagesOpenSettingsAction,
+                  (AppLocalizations l10n) => l10n.pagesAlertsNotAllowedTitle,
+                  (AppLocalizations l10n) => l10n.pagesAlertsNotAllowedMessage,
+                  action: (AppLocalizations l10n) =>
+                      l10n.pagesOpenSettingsAction,
                 ) &&
                 context.mounted &&
                 !await alerts.openSettings() &&
@@ -81,7 +83,9 @@ class NotificationsPage extends HookConsumerWidget {
             final reason = alerts.status.reason;
             feedback(
               context,
-              reason.isEmpty ? context.l10n.pagesAlertsNotGranted : reason,
+              reason == null
+                  ? context.l10n.pagesAlertsNotGranted
+                  : context.text(reason),
             );
         }
       } catch (error) {

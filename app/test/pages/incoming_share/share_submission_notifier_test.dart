@@ -118,7 +118,7 @@ void main() {
     await first;
     expect(container.read(provider).pushed, isTrue);
     expect(container.read(provider).copied, isFalse);
-    expect(container.read(provider).error, contains('未能把文字复制到手机'));
+    expect(container.read(provider).error.toString(), contains('未能把文字复制到手机'));
     final retry = submit();
     expect(directories.reads, hasLength(1));
     expect(transfers.starts, hasLength(1));
@@ -198,7 +198,7 @@ void main() {
     await sending;
     expect(transfers.starts, isEmpty);
     expect(clipboard.writes, isEmpty);
-    expect(container.read(provider).error, contains('手机连接已变化'));
+    expect(container.read(provider).error.toString(), contains('手机连接已变化'));
     expect(container.read(provider).busy, isFalse);
   });
 
@@ -209,7 +209,7 @@ void main() {
     );
     await sending;
     expect(transfers.starts, isEmpty);
-    expect(container.read(provider).error, contains('请重新选择'));
+    expect(container.read(provider).error.toString(), contains('请重新选择'));
   });
 
   testWidgets('分享页面独立提交，完成后关闭自身并打开传输中心', (tester) async {

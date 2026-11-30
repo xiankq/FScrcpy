@@ -286,6 +286,13 @@ final class AdbServices {
     return _bindings().connectionFacts((await _resolve(device)).id);
   }
 
+  /// 对端已无响应时先切断本机传输，让依赖它的清理按「连接已关闭」收尾，不再等待回复。
+  /// 不移除连接登记；精确回收仍由客户端的 disconnect 负责。
+  Future<void> abortConnection(AdbDevice device) async {
+    _checkOpen();
+    await _bindings().abortConnection((await _resolve(device)).id);
+  }
+
   /// 探测单次服务 OPEN，不消费服务数据，也不产生重试、阈值或连接健康政策。
   /// 取消只关闭本次探针；调用方仍须显式 close 确认回收，失败可用同句柄重试。
   /// 创建迟到且无法回收时抛 [AdbOpenProbeCleanupFailure]，保留其中的 probe 精确重试。

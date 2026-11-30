@@ -1399,8 +1399,32 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     );
   }
 
+  /// 停止有期限：链路断开时原生收尾可能等不到回复。超时后会话改为「停止未确认」的失败状态并发布，
+  /// 调用方收到同样的失败；原停止继续收尾，完成后仍发布「已停止」，再次停止会接着等它。
   Future<void> _stop(_LogicalSession slot, {bool keepLaunchRecord = false}) {
-    if (slot.stopping case final pending?) return pending;
+    final stopping =
+        slot.stopping ?? _beginStop(slot, keepLaunchRecord: keepLaunchRecord);
+    return stopping.timeout(
+      policy.stopTimeout,
+      onTimeout: () {
+        if (identical(slot.stopping, stopping) &&
+            slot.state.status == VideoSessionStatus.stopping) {
+          slot.state = slot.state.copyWith(
+            status: VideoSessionStatus.failed,
+            failureCode: 'stop_unconfirmed',
+            reason: l10n.sysControlStopTimedOut,
+          );
+          _changed(slot, .failed);
+        }
+        _fail('stop_unconfirmed', l10n.sysControlStopTimedOut);
+      },
+    );
+  }
+
+  Future<void> _beginStop(
+    _LogicalSession slot, {
+    required bool keepLaunchRecord,
+  }) {
     slot.revoked = true;
     slot.permit?.cancel();
     slot.initial.cancel();
@@ -1465,6 +1489,16 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     }();
     return slot.stopping = result.catchError((Object error, StackTrace stack) {
       slot.stopping = null;
+      // 停止失败也要让界面看到终态，不能一直显示「停止中」；再次停止会重试原收尾。
+      if (slot.state.status == VideoSessionStatus.stopping ||
+          slot.state.failureCode == 'stop_unconfirmed') {
+        slot.state = slot.state.copyWith(
+          status: VideoSessionStatus.failed,
+          failureCode: 'cleanup_unconfirmed',
+          reason: l10n.sysControlCaptureClosingUnconfirmed,
+        );
+        _changed(slot, .failed);
+      }
       Error.throwWithStackTrace(error, stack);
     });
   }

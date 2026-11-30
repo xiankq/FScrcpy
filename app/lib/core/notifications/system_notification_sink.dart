@@ -10,6 +10,9 @@ abstract interface class SystemNotificationSink {
   Future<bool> openSettings();
   Future<void> show(SystemNotice notice);
   Future<void> cancel(int id);
+
+  /// 按当前界面语言更新系统里显示的提醒渠道名称和说明（Android 通知设置里可见）。
+  Future<void> updateLanguage();
 }
 
 class NoopSystemNotificationSink implements SystemNotificationSink {
@@ -29,4 +32,6 @@ class NoopSystemNotificationSink implements SystemNotificationSink {
   Future<void> show(SystemNotice notice) async {}
   @override
   Future<void> cancel(int id) async {}
+  @override
+  Future<void> updateLanguage() async {}
 }

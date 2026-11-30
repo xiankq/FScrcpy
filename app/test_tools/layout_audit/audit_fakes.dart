@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:fscrcpy/core/activities/activities_provider.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:fscrcpy/core/activities/activity_management_provider.dart';
 import 'package:fscrcpy/core/devices/device_apps.dart';
 import 'package:fscrcpy/core/devices/device_assessment.dart';
@@ -185,8 +186,6 @@ List<Override> auditOverrides({
               running: true,
               batteryRestricted: false,
               notificationPermission: true,
-              title: l10n.sysBackgroundDefaultTitle,
-              reason: l10n.sysBackgroundDefaultReason,
             ),
       ),
     ),
@@ -198,9 +197,8 @@ List<Override> auditOverrides({
         buildNumber: '7',
       ),
     ),
-    systemNotificationSinkProvider.overrideWithValue(
-      const NoopSystemNotificationSink(),
-    ),
+    // 系统提醒可用但尚未允许：通知页显示「开启系统提醒」，设置里的提醒开关可点。
+    systemNotificationSinkProvider.overrideWithValue(const _AlertsNotAllowed()),
     systemSettingsProvider.overrideWithValue(
       SystemSettings(
         request: (_, _) async => {'opened': true},
@@ -543,7 +541,7 @@ class _Assessment implements DeviceAssessment {
               : feature == DeviceFeature.audio
               ? DeviceFeatureStatus.limited
               : DeviceFeatureStatus.available,
-          reason: '',
+          reason: const AppText.verbatim(''),
         ),
     ],
   );
@@ -578,6 +576,18 @@ class _Calls implements DeviceCalls {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _AlertsNotAllowed extends NoopSystemNotificationSink {
+  const _AlertsNotAllowed();
+  @override
+  Future<SystemNotificationStatus> status() async =>
+      const SystemNotificationStatus(
+        supported: true,
+        permissionGranted: false,
+        canRequest: true,
+        canOpenSettings: true,
+      );
 }
 
 class _Notifications implements DeviceNotifications {
@@ -693,10 +703,10 @@ class _Activities implements ActivityManagement {
     ) => ActivitySnapshot(
       target: target,
       deviceId: device.id,
-      deviceName: device.name!,
-      name: name,
+      deviceName: AppText.verbatim(device.name!),
+      name: AppText.verbatim(name),
       status: status,
-      stopImpact: impact,
+      stopImpact: AppText.verbatim(impact),
     );
     return ActivityCollection(
       activities: [

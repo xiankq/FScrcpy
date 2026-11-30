@@ -11,10 +11,12 @@
 | 平台 | 架构 | Actions 试打包 | GitHub 公开预览 | 正式发布 |
 | --- | --- | --- | --- | --- |
 | Android | arm64-v8a、armeabi-v7a、x86_64、通用 | 调试 APK | 4 个同签名、同构建号的 APK | 使用发布签名 |
-| Windows | x64、ARM64 | 安装器 EXE、便携 ZIP（未签名） | 同试打包；配好 SignPath 后程序和安装器经 SignPath 签名 | 同公开预览 |
+| Windows | x64、ARM64 | 未签名的安装器 EXE、便携 ZIP | 同试打包 | 同试打包 |
 | Linux | x64、ARM64 | AppImage、DEB、RPM、tar.gz | 同试打包 | 同试打包 |
-| macOS | Apple 芯片、Intel | 两个 DMG | 两个未经公证的 DMG | 配好 Developer ID 和公证后发布两个 DMG |
+| macOS | Apple 芯片、Intel | 两个 DMG（应用只做临时签名，未经 Apple 公证） | 同试打包 | 同试打包 |
 | iOS 和 iPadOS | arm64 | Apple 芯片 Mac 用的模拟器包、未签名的 iPhoneOS 编译归档 | 同试打包 | 通过 TestFlight 或 App Store 分发 |
+
+桌面包不使用付费或第三方代码签名：Windows、Linux 包不签名，macOS 应用只有构建时的临时签名（ad-hoc）、不做 Apple 公证。用户首次打开的方法写在 [README](../README.md#下载)。只有 Android 用项目自己的密钥签名。
 
 CI（`ci.yml`）在 PR 以及 `main`、`dev` 分支上运行，检查生成物、代码格式、静态分析和测试。试打包会校验原生库、运行资源和应用标识，并在对应的运行器上试装、卸载 Windows 安装器和 Linux DEB。启动和实际使用仍需要下载后在真实设备上验证。
 
@@ -32,17 +34,17 @@ CI（`ci.yml`）在 PR 以及 `main`、`dev` 分支上运行，检查生成物�
    - 公开预览：设置仓库变量 `PUBLIC_PREVIEWS_ENABLED=true`，推送 `v0.2.0-preview.1`。
    - 正式发布：设置 `PUBLIC_RELEASES_ENABLED=true`，推送 `v0.2.0`。
    - 各平台打包和该提交在 `main` 上的推送 CI 同时进行，两者都成功才会公开。两种标签使用同一个应用基础版本和同一套发布签名。
-4. **Release** 工作流出现审核请求时，核对标签和签名来源后批准。配好 Windows 签名时，Windows 打包任务还会在 SignPath 等你批准两次签名请求（见[开启 Windows 签名](release-owner-checklist.md#开启-windows-签名)）。公开前工作流为每个附件生成 GitHub 构建来源证明。工作流先把附件上传到草稿，核对 GitHub 返回的完整附件清单和 SHA-256，再公开。预览标记为 **Pre-release**；正式版标记为 **Latest**，并附带应用更新清单。
+4. **Release** 工作流出现审核请求时，核对标签和签名来源后批准。公开前工作流为每个附件生成 GitHub 构建来源证明。工作流先把附件上传到草稿，核对 GitHub 返回的完整附件清单和 SHA-256，再公开。预览标记为 **Pre-release**；正式版标记为 **Latest**，并附带应用更新清单。
 5. 从 Releases 页面下载并验证：
    - Android：先装上一个已发布版本，再覆盖安装新版。
    - Windows：安装、卸载，以及便携版启动。
    - Linux：安装包和 AppImage。
-   - macOS：把下载的 DMG 拖进「应用程序」并启动。
+   - macOS：把下载的 DMG 拖进「应用程序」，按 [README](../README.md#下载) 的首次打开方法启动。
 
 发布页按操作系统和架构列出直达下载链接。
 
 - 公开预览：18 个客户端安装包和 2 个 iOS 编译归档，另附媒体对应源码和 `SHA256SUMS`。
-- 正式版：启用 macOS 时有 18 个客户端安装包，并提供 `release-feed.json`（更新清单）。更新清单保留上一版本的记录；应用从更新入口打开对应的下载页面，由用户自己安装。
+- 正式版：18 个客户端安装包，另附媒体对应源码、`SHA256SUMS` 和 `release-feed.json`（更新清单）。更新清单保留上一版本的记录；应用从更新入口打开对应的下载页面，由用户自己安装。
 
 覆盖升级要求以下标识保持不变：Android 应用 ID、Apple Bundle ID、Linux 和 Windows 的系统应用标识、应用数据目录。改这些标识之前，先检查数据迁移、系统授权和覆盖安装。
 

@@ -150,13 +150,18 @@ class DeviceAppsPage extends HookConsumerWidget {
 }
 
 /// 宫格项高度：上下内距、图标、间距和一行随系统缩放的 `caption` 标签。
+///
+/// 标签高度按实际排版量出：缩放后的行高会取整到像素，直接相乘会差零点几点。
 double _cellHeight(BuildContext context) {
-  final caption = AppTypography.of(context).caption;
-  return 2 * _cellPadding +
-      _iconSize +
-      _labelGap +
-      MediaQuery.textScalerOf(context)
-          .scale(caption.fontSize! * caption.height!);
+  final painter = TextPainter(
+    text: TextSpan(text: 'Ag', style: AppTypography.of(context).caption),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final label = painter.height;
+  painter.dispose();
+  return 2 * _cellPadding + _iconSize + _labelGap + label;
 }
 
 /// 全部应用的宫格卡片：`card` 圆角 24，按 78 点列宽等分列数，每行高随文字缩放。

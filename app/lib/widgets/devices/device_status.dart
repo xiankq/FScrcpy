@@ -24,7 +24,7 @@ class DeviceStatus extends StatelessWidget {
 
 /// 连接方式；网络连接带上地址和端口，方便区分同一台手机的不同连接。
 String deviceTransportLabel(DeviceSnapshot device) {
-  final endpoint = _endpoint(device);
+  final endpoint = deviceEndpointLabel(device);
   return switch (device.transport) {
     .usb => 'USB',
     .tls =>
@@ -39,7 +39,10 @@ String deviceTransportLabel(DeviceSnapshot device) {
   };
 }
 
-String? _endpoint(DeviceSnapshot device) {
+/// 网络连接的「地址:端口」（IPv6 加方括号）；没有地址时为 null。
+///
+/// 显示时作为不可拆开的整体（`textKeepingToken`），不能从地址中间换行。
+String? deviceEndpointLabel(DeviceSnapshot device) {
   final address = device.address;
   if (address == null || address.isEmpty) return null;
   final host = address.contains(':') ? '[$address]' : address;

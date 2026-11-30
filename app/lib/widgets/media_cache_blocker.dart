@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/content/cache_status_provider.dart';
 import 'package:fscrcpy/core/content/content_cache_failure.dart';
@@ -39,7 +40,8 @@ class MediaCacheBlocker extends HookConsumerWidget {
         identical(ref.read(contentCacheControlProvider), cache);
     final busy = useValueNotifier(false, [cache]);
     useValueListenable(busy);
-    final outcome = useValueNotifier<String?>(null, [cache]);
+    // 结果说明按当前界面语言显示，切换语言后跟着换。
+    final outcome = useValueNotifier<Localized?>(null, [cache]);
     useValueListenable(outcome);
     final status = ref.watch(cacheStatusProvider);
     final reclaimable = status.value?.reclaimableBytes ?? 0;
@@ -58,9 +60,11 @@ class MediaCacheBlocker extends HookConsumerWidget {
                 : () async {
                     if (!await confirm(
                           context,
-                          context.l10n.commonCacheCleanTitle,
-                          context.l10n.commonCacheCleanMessage,
-                          action: context.l10n.commonCacheCleanConfirm,
+                          (AppLocalizations l10n) => l10n.commonCacheCleanTitle,
+                          (AppLocalizations l10n) =>
+                              l10n.commonCacheCleanMessage,
+                          action: (AppLocalizations l10n) =>
+                              l10n.commonCacheCleanConfirm,
                         ) ||
                         (!context.mounted || !ownsScope())) {
                       return;
@@ -69,15 +73,14 @@ class MediaCacheBlocker extends HookConsumerWidget {
                     try {
                       final deleted = await cache.clear();
                       if ((!context.mounted || !ownsScope())) return;
-                      outcome.value = context.l10n.commonCacheFreed(
-                        bytes(deleted),
-                      );
+                      outcome.value = (l10n) =>
+                          l10n.commonCacheFreed(bytes(deleted));
                       ref.invalidate(cacheStatusProvider);
                     } catch (error) {
                       if (ownsScope()) {
-                        outcome.value = failureMessage(
+                        outcome.value = (l10n) => failureMessage(
                           error,
-                          fallback: context.l10n.commonCacheCleanFailed,
+                          fallback: l10n.commonCacheCleanFailed,
                         );
                       }
                     } finally {
@@ -90,7 +93,7 @@ class MediaCacheBlocker extends HookConsumerWidget {
                   : context.l10n.commonCacheCleanAction,
             ),
           ),
-        if (outcome.value != null) StateNote(outcome.value!),
+        if (outcome.value case final text?) StateNote(text(context.l10n)),
         if (onReduceSelection != null)
           TextButton(
             onPressed: busy.value ? null : onReduceSelection,
@@ -135,11 +138,11 @@ Future<void> showMediaCacheAdmissionFailure(
             Navigator.pop(context);
             onOpenPhone();
           },
-          child: Text(context.l10n.commonHandleOnPhone),
+          child: SingleLineText(context.l10n.commonHandleOnPhone),
         ),
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: Text(context.l10n.commonBack),
+        child: SingleLineText(context.l10n.commonBack),
       ),
     ],
   ),

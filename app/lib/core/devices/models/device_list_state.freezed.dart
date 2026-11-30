@@ -51,7 +51,7 @@ abstract mixin class $DeviceListStateCopyWith<$Res>  {
   factory $DeviceListStateCopyWith(DeviceListState value, $Res Function(DeviceListState) _then) = _$DeviceListStateCopyWithImpl;
 @useResult
 $Res call({
- List<DeviceSnapshot> devices, bool loading, String? error
+ List<DeviceSnapshot> devices, bool loading, AppText? error
 });
 
 
@@ -73,7 +73,7 @@ class _$DeviceListStateCopyWithImpl<$Res>
 devices: null == devices ? _self.devices : devices // ignore: cast_nullable_to_non_nullable
 as List<DeviceSnapshot>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 

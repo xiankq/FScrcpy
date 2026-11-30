@@ -13,6 +13,7 @@ import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/form_controls.dart';
@@ -87,9 +88,12 @@ class SettingsPage extends HookConsumerWidget {
               case .needsSettings:
                 if (!await confirm(
                       context,
-                      context.l10n.settingsAlertsNotAllowedTitle,
-                      context.l10n.settingsAlertsNotAllowedMessage,
-                      action: context.l10n.settingsOpenSettingsAction,
+                      (AppLocalizations l10n) =>
+                          l10n.settingsAlertsNotAllowedTitle,
+                      (AppLocalizations l10n) =>
+                          l10n.settingsAlertsNotAllowedMessage,
+                      action: (AppLocalizations l10n) =>
+                          l10n.settingsOpenSettingsAction,
                     ) ||
                     !context.mounted ||
                     !current()) {
@@ -108,9 +112,9 @@ class SettingsPage extends HookConsumerWidget {
                 final reason = alerts.status.reason;
                 feedback(
                   context,
-                  reason.isEmpty
+                  reason == null
                       ? context.l10n.settingsAlertsNotAllowedYet
-                      : reason,
+                      : context.text(reason),
                 );
                 return;
             }
@@ -161,26 +165,21 @@ class SettingsPage extends HookConsumerWidget {
     final enabled = !busy.value && preferences.error == null;
     final status = background.value;
     final alertStatus = alerts.status;
-    // 外观分段与标题同行；大字时放不下，移到行下方。
-    // 英文分段更宽，窄屏上同样移到行下方，避免标题被挤断。
-    final chinese = Localizations.localeOf(context).languageCode == 'zh';
-    final inlineAppearance =
-        MediaQuery.textScalerOf(context)
-                .scale(DesignTokens.typographyBodyFontSize) <=
-            DesignTokens.typographyBodyFontSize * 1.3 &&
-        (chinese || MediaQuery.sizeOf(context).width >= 440);
-    final appearance = ConnectSegmentedControl<Appearance>(
-      compact: inlineAppearance,
-      options: [
-        (Appearance.system, context.l10n.settingsAppearanceSystem),
-        (Appearance.light, context.l10n.settingsAppearanceLight),
-        (Appearance.dark, context.l10n.settingsAppearanceDark),
-      ],
-      selected: settings.appearance,
-      onSelected: enabled
-          ? (next) => update(() => save(PreferenceChanges(appearance: next)))
-          : null,
-    );
+    final appearanceOptions = [
+      (Appearance.system, context.l10n.settingsAppearanceSystem),
+      (Appearance.light, context.l10n.settingsAppearanceLight),
+      (Appearance.dark, context.l10n.settingsAppearanceDark),
+    ];
+    ConnectSegmentedControl<Appearance> appearance({required bool compact}) =>
+        ConnectSegmentedControl<Appearance>(
+          compact: compact,
+          options: appearanceOptions,
+          selected: settings.appearance,
+          onSelected: enabled
+              ? (next) =>
+                    update(() => save(PreferenceChanges(appearance: next)))
+              : null,
+        );
     // 未选择过时使用本平台的默认档位，不单独提供「跟随平台」选项。
     final effectiveGlass = settings.glassEffects == GlassEffects.automatic
         ? platformGlassEffects(Theme.of(context).platform)
@@ -188,7 +187,7 @@ class SettingsPage extends HookConsumerWidget {
     Future<void> chooseGlassEffects() async {
       final selected = await showChoicePicker<GlassEffects>(
         context: context,
-        title: context.l10n.settingsGlassTitle,
+        title: (AppLocalizations l10n) => l10n.settingsGlassTitle,
         options: const [
           GlassEffects.premium,
           GlassEffects.standard,
@@ -209,7 +208,7 @@ class SettingsPage extends HookConsumerWidget {
     Future<void> chooseLanguage() async {
       final selected = await showChoicePicker<AppLanguage>(
         context: context,
-        title: context.l10n.languageTitle,
+        title: (AppLocalizations l10n) => l10n.languageTitle,
         options: AppLanguage.values,
         label: languageLabel,
         isSelected: (language) => settings.language == language,
@@ -232,42 +231,62 @@ class SettingsPage extends HookConsumerWidget {
           DesignTokens.componentPagePadding,
         ),
         children: [
-          if (preferences.error case final error?) StateNote(error),
+          if (preferences.error case final error?)
+            StateNote(context.text(error)),
           SectionTitle(context.l10n.settingsPreferencesSection, first: true),
           SettingsGroup(
             children: [
-              if (inlineAppearance)
-                SettingsRow(
-                  icon: LucideIcons.sun,
-                  color: FunctionTone.display,
-                  title: context.l10n.settingsAppearanceTitle,
-                  trailing: SizedBox(
-                    width: Localizations.localeOf(context).languageCode == 'zh'
-                        ? _appearanceSegmentsWidth
-                        : _appearanceSegmentsWidthLatin,
-                    child: appearance,
-                  ),
-                )
-              else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SettingsRow(
+              // 外观分段：标题和量出的紧凑分段在一行里放得下时放在行尾，否则移到行下方。
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final title = context.l10n.settingsAppearanceTitle;
+                  final segments = ConnectSegmentedControl.naturalWidth(
+                    context,
+                    [for (final (_, label) in appearanceOptions) label],
+                    compact: true,
+                  );
+                  final needed =
+                      tileRowSeparatorIndent +
+                      _textWidth(
+                        context,
+                        title,
+                        AppTypography.of(context).body,
+                      ) +
+                      DesignTokens.componentListRowGap +
+                      segments +
+                      DesignTokens.componentListRowPadding;
+                  if (needed <= constraints.maxWidth) {
+                    return SettingsRow(
                       icon: LucideIcons.sun,
                       color: FunctionTone.display,
-                      title: context.l10n.settingsAppearanceTitle,
-                    ),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        tileRowSeparatorIndent,
-                        0,
-                        DesignTokens.componentListRowPadding,
-                        DesignTokens.spacingMd,
+                      title: title,
+                      trailing: SizedBox(
+                        width: segments,
+                        child: appearance(compact: true),
                       ),
-                      child: appearance,
-                    ),
-                  ],
-                ),
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SettingsRow(
+                        icon: LucideIcons.sun,
+                        color: FunctionTone.display,
+                        title: title,
+                      ),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          tileRowSeparatorIndent,
+                          0,
+                          DesignTokens.componentListRowPadding,
+                          DesignTokens.spacingMd,
+                        ),
+                        child: appearance(compact: false),
+                      ),
+                    ],
+                  );
+                },
+              ),
               SettingsRow(
                 icon: LucideIcons.languages,
                 color: FunctionTone.display,
@@ -383,11 +402,17 @@ String _glassEffectsLabel(GlassEffects mode) => switch (mode) {
   GlassEffects.off => l10n.settingsGlassOff,
 };
 
-/// 行尾外观分段宽度：三个两字标签的紧凑分段。
-const _appearanceSegmentsWidth = 156.0;
-
-/// 英文「System / Light / Dark」比两字中文宽。
-const _appearanceSegmentsWidthLatin = 212.0;
+double _textWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
 
 bool _runsInTray(BackgroundStatus? status) =>
     const {'macos', 'windows', 'linux'}.contains(status?.platform);

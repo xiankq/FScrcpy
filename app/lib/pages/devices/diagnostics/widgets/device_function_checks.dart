@@ -45,7 +45,7 @@ class DeviceFunctionChecks extends ConsumerWidget {
             for (final cap in capabilities)
               AppListRow(
                 title: Text(_featureName(cap.feature)),
-                subtitle: cap.reason.isEmpty ? null : Text(cap.reason),
+                subtitle: Text(context.text(cap.reason)),
                 value: _statusText(cap.status),
                 trailing: Icon(
                   switch (cap.status) {

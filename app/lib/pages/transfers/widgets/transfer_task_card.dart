@@ -1,3 +1,4 @@
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/settings/locale_format.dart';
 
 import 'dart:io';
@@ -164,12 +165,8 @@ class TransferTaskCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-                            child: Text(
-                              title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.headline,
-                            ),
+                            // 文件名只在词间换行，长词改为单行省略。
+                            child: WordSafeText(title, style: type.headline),
                           ),
                           if (status != null) ...[
                             const SizedBox(width: DesignTokens.spacingSm),

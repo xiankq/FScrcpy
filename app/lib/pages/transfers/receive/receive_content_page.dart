@@ -57,9 +57,16 @@ class ReceiveContentPage extends HookConsumerWidget {
     final provider = transferDetailsProvider(task.id);
     final query = ref.watch(provider);
     final source = ref.watch(fileTransfersProvider);
-    Future<void> refresh() => ref
-        .refresh(provider.future)
-        .then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    // 暂存保护申请失败后，「刷新文件状态」连同保护一起重新申请。
+    final leaseAttempt = useState(0);
+    final leaseFailed = useRef(false);
+    Future<void> refresh() {
+      if (leaseFailed.value) leaseAttempt.value++;
+      return ref
+          .refresh(provider.future)
+          .then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    }
+
     final owner = useMemoized(Object.new, [source, task.id]);
     final currentOwner = useRef(owner)..value = owner;
     final pageContext = context;
@@ -99,7 +106,9 @@ class ReceiveContentPage extends HookConsumerWidget {
             final cacheLease = useTransferCacheLease(
               ref,
               current.canExport || current.status.isActive ? taskId : null,
+              attempt: leaseAttempt.value,
             );
+            leaseFailed.value = cacheLease.hasError;
             final ready =
                 (!query.isLoading && !query.hasError && query.hasValue) &&
                 current.canExport &&
@@ -119,7 +128,7 @@ class ReceiveContentPage extends HookConsumerWidget {
               } catch (error) {
                 if (ownsView()) {
                   shareResult.value = (
-                    message: failureMessage(
+                    message: (l10n) => failureMessage(
                       error,
                       fallback: l10n.transfersShareUnconfirmed,
                     ),
@@ -355,11 +364,12 @@ class ReceiveContentPage extends HookConsumerWidget {
                           : () async {
                               if (!await confirm(
                                     context,
-                                    context.l10n.transfersCancelPrepareTitle,
-                                    context.l10n.transfersCancelPrepareMessage,
-                                    action: context
-                                        .l10n
-                                        .transfersCancelThisTransfer,
+                                    (AppLocalizations l10n) =>
+                                        l10n.transfersCancelPrepareTitle,
+                                    (AppLocalizations l10n) =>
+                                        l10n.transfersCancelPrepareMessage,
+                                    action: (AppLocalizations l10n) =>
+                                        l10n.transfersCancelThisTransfer,
                                   ) ||
                                   !context.mounted) {
                                 return;
@@ -394,7 +404,7 @@ class ReceiveContentPage extends HookConsumerWidget {
                     const MediaCacheBlocker(),
                   if (canShare) ...[
                     if (shareResult.value != null)
-                      StateNote(shareResult.value!.message),
+                      StateNote(shareResult.value!.message(context.l10n)),
                     if (shareResult.value?.needsRecipientCheck == true)
                       SettingsGroup(
                         children: [

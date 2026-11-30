@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
 
@@ -25,7 +26,7 @@ abstract class UsbSetupState with _$UsbSetupState {
   const factory UsbSetupState({
     @Default(UsbSetupPhase.idle) UsbSetupPhase phase,
     UsbSetupResult? result,
-    String? message,
+    AppText? message,
   }) = _UsbSetupState;
 
   bool get hasPendingAttempt => switch (phase) {

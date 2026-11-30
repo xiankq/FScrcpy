@@ -109,7 +109,7 @@ class DevicesPage extends HookConsumerWidget {
                               padding: contentPadding,
                               sliver: SliverToBoxAdapter(
                                 child: StateNote(
-                                  appDeviceError,
+                                  context.text(appDeviceError),
                                   icon: LucideIcons.circleAlert,
                                 ),
                               ),

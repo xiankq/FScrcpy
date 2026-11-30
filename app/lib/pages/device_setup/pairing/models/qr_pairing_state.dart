@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
 
@@ -23,7 +24,7 @@ abstract class QrPairingState with _$QrPairingState {
     String? payload,
     DateTime? expiresAt,
     PairingReceipt? receipt,
-    String? message,
+    AppText? message,
   }) = _QrPairingState;
 
   bool get busy => phase == .generating || phase == .cancelling;

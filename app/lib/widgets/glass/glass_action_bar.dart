@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 
@@ -72,7 +73,7 @@ class GlassActionBarButton extends StatelessWidget {
         children: [
           icon,
           const SizedBox(height: DesignTokens.spacingXxs),
-          Text(label, textAlign: TextAlign.center),
+          SingleLineText(label, textAlign: TextAlign.center),
         ],
       ),
     );

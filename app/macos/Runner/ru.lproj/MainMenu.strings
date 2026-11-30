@@ -1,0 +1,131 @@
+/* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
+/* "Fscrcpy" */
+"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "Find" */
+"1b7-l0-nxx.title" = "Найти";
+/* "Transformations" */
+"2oI-Rn-ZJC.title" = "Преобразования";
+/* "Spelling" */
+"3IN-sU-3Bg.title" = "Правописание";
+/* "Speech" */
+"3rS-ZA-NoH.title" = "Речь";
+/* "Find" */
+"4EN-yA-p0u.title" = "Найти";
+/* "Enter Full Screen" */
+"4J7-dP-txa.title" = "Войти в полноэкранный режим";
+/* "Quit Fscrcpy" */
+"4sb-4s-VLi.title" = "Завершить Fscrcpy";
+/* "Edit" */
+"5QF-Oa-p0T.title" = "Правка";
+/* "About Fscrcpy" */
+"5kV-Vb-QxS.title" = "О программе Fscrcpy";
+/* "Redo" */
+"6dh-zS-Vam.title" = "Повторить";
+/* "Correct Spelling Automatically" */
+"78Y-hA-62v.title" = "Автоматически исправлять орфографию";
+/* "Substitutions" */
+"9ic-FL-obx.title" = "Замены";
+/* "Smart Copy/Paste" */
+"9yt-4B-nSM.title" = "Смарт-копирование/вставка";
+/* "Main Menu" */
+"AYu-sK-qS6.title" = "Главное меню";
+/* "Preferences…" */
+"BOF-NM-1cW.title" = "Настройки…";
+/* "Spelling and Grammar" */
+"Dv1-io-Yv7.title" = "Правописание и грамматика";
+/* "Help" */
+"EPT-qC-fAb.title" = "Справка";
+/* "Substitutions" */
+"FeM-D8-WVr.title" = "Замены";
+/* "View" */
+"H8h-7b-M4v.title" = "Вид";
+/* "Text Replacement" */
+"HFQ-gK-NFA.title" = "Замена текста";
+/* "Show Spelling and Grammar" */
+"HFo-cy-zxI.title" = "Показать правописание и грамматику";
+/* "View" */
+"HyV-fh-RgO.title" = "Вид";
+/* "Show All" */
+"Kd2-mp-pUS.title" = "Показать все";
+/* "Bring All to Front" */
+"LE2-aR-0XJ.title" = "Все окна — на передний план";
+/* "Services" */
+"NMo-om-nkz.title" = "Службы";
+/* "Minimize" */
+"OY7-WF-poV.title" = "Свернуть";
+/* "Hide Fscrcpy" */
+"Olw-nP-bQN.title" = "Скрыть Fscrcpy";
+/* "Find Previous" */
+"OwM-mh-QMV.title" = "Найти предыдущее";
+/* "Stop Speaking" */
+"Oyz-dy-DGm.title" = "Остановить воспроизведение";
+/* "Fscrcpy" */
+"QvC-M9-y7g.title" = "Fscrcpy";
+/* "Zoom" */
+"R4o-n2-Eq4.title" = "Изменить масштаб";
+/* "Select All" */
+"Ruw-6m-B2m.title" = "Выбрать все";
+/* "Jump to Selection" */
+"S0p-oC-mLd.title" = "Перейти к выбранному";
+/* "Window" */
+"Td7-aD-5lo.title" = "Окно";
+/* "Capitalize" */
+"UEZ-Bs-lqG.title" = "Каждое Слово С Прописной";
+/* "Hide Others" */
+"Vdr-fp-XzO.title" = "Скрыть остальные";
+/* "Edit" */
+"W48-6f-4Dl.title" = "Правка";
+/* "Paste and Match Style" */
+"WeT-3V-zwk.title" = "Вставить и согласовать стиль";
+/* "Find…" */
+"Xz5-n4-O0W.title" = "Найти…";
+/* "Find and Replace…" */
+"YEy-JH-Tfz.title" = "Найти и заменить…";
+/* "Start Speaking" */
+"Ynk-f8-cLZ.title" = "Начать воспроизведение";
+/* "Window" */
+"aUF-d1-5bR.title" = "Окно";
+/* "Use Selection for Find" */
+"buJ-ug-pKt.title" = "Искать выделенное";
+/* "Transformations" */
+"c8a-y6-VQd.title" = "Преобразования";
+/* "Smart Links" */
+"cwL-P1-jid.title" = "Смарт-ссылки";
+/* "Make Lower Case" */
+"d9M-CD-aMd.title" = "Все строчные";
+/* "Undo" */
+"dRJ-4n-Yzg.title" = "Отменить";
+/* "Paste" */
+"gVA-U4-sdL.title" = "Вставить";
+/* "Smart Quotes" */
+"hQb-2v-fYv.title" = "Смарт-кавычки";
+/* "Check Document Now" */
+"hz2-CU-CR7.title" = "Проверить документ сейчас";
+/* "Services" */
+"hz9-B4-Xy5.title" = "Службы";
+/* "Check Grammar With Spelling" */
+"mK6-2p-4JG.title" = "Проверять грамматику и орфографию";
+/* "Delete" */
+"pa3-QI-u2k.title" = "Удалить";
+/* "Find Next" */
+"q09-fT-Sye.title" = "Найти следующее";
+/* "Help" */
+"rJ0-wn-3NY.title" = "Справка";
+/* "Check Spelling While Typing" */
+"rbD-Rh-wIN.title" = "Проверять орфографию при вводе";
+/* "Smart Dashes" */
+"rgM-f4-ycn.title" = "Смарт-тире";
+/* "Data Detectors" */
+"tRr-pd-1PS.title" = "Детекторы данных";
+/* "Fscrcpy" */
+"uQy-DD-JDr.title" = "Fscrcpy";
+/* "Cut" */
+"uRl-iY-unG.title" = "Вырезать";
+/* "Make Upper Case" */
+"vmV-6d-7jI.title" = "ВСЕ ПРОПИСНЫЕ";
+/* "Copy" */
+"x3v-GG-iWU.title" = "Скопировать";
+/* "Speech" */
+"xrE-MZ-jX0.title" = "Речь";
+/* "Show Substitutions" */
+"z6F-FW-3nz.title" = "Показать замены";

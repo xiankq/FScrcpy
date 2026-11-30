@@ -2,8 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fscrcpy/core/control/models/session_activity.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 
-export 'package:fscrcpy/core/settings/models/preferences.dart'
-    show VideoCodec;
+export 'package:fscrcpy/core/settings/models/preferences.dart' show VideoCodec;
 
 part 'video_quality.freezed.dart';
 part 'video_quality.g.dart';

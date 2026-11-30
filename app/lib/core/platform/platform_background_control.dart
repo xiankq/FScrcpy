@@ -39,23 +39,7 @@ final class PlatformBackgroundControl implements BackgroundControl {
 
     check();
     if (!Platform.isAndroid) {
-      return BackgroundStatus(
-        platform: Platform.operatingSystem,
-        title: Platform.isIOS
-            ? l10n.sysBackgroundIosTitle
-            : Platform.isMacOS || Platform.isWindows || Platform.isLinux
-            ? l10n.sysBackgroundDesktopTitle
-            : l10n.sysBackgroundUnknownTitle,
-        reason: Platform.isIOS
-            ? l10n.sysBackgroundIosReason
-            : Platform.isMacOS
-            ? l10n.sysBackgroundMacosReason
-            : Platform.isWindows
-            ? l10n.sysBackgroundWindowsReason
-            : Platform.isLinux
-            ? l10n.sysBackgroundLinuxReason
-            : l10n.sysBackgroundUnknownReason,
-      );
+      return BackgroundStatus(platform: Platform.operatingSystem);
     }
     try {
       final result = await _request(method, params);

@@ -226,9 +226,9 @@ class UsbSetupPage extends HookConsumerWidget {
           },
         ),
       ),
-    if (state.message != null) StateNote(state.message!),
+    if (state.message != null) StateNote(context.text(state.message!)),
     if (state.result case UsbSelectionRequired(:final message?))
-      if (message != state.message) StateNote(message),
+      if (message != state.message?.of(context.l10n)) StateNote(message),
   ];
   final trailing = <Widget>[
     if (!embedded)

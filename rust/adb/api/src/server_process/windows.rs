@@ -1,4 +1,6 @@
 //! 使用精确进程 HANDLE 和继承白名单，ACK 不借用任何标准流。
+//! 每个子进程在创建时原子加入进程级 kill-on-close Job：宿主以任何方式退出（含崩溃、任务管理器结束），
+//! 内核关闭最后一个 Job 句柄并终止其中全部进程，含目标自己再派生的子进程。
 use super::*;
 use std::{
     collections::BTreeMap,
@@ -7,9 +9,13 @@ use std::{
         io::{AsRawHandle, FromRawHandle, OwnedHandle},
     },
     ptr,
+    sync::Mutex,
 };
 use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
-use windows_sys::Win32::{Foundation::*, System::Threading::*};
+use windows_sys::Win32::{
+    Foundation::*,
+    System::{JobObjects::*, Threading::*},
+};
 
 pub(in crate::api) struct Process {
     handle: OwnedHandle,
@@ -58,15 +64,46 @@ impl Drop for Process {
         }
     }
 }
+/// 宿主生命周期内唯一的 Job 句柄。它不可继承、从不关闭，只在宿主进程结束时由内核关闭。
+static JOB: Mutex<Option<OwnedHandle>> = Mutex::new(None);
+fn job() -> io::Result<HANDLE> {
+    let mut slot = JOB.lock().expect("ADB 进程 Job");
+    if let Some(job) = slot.as_ref() {
+        return Ok(job.as_raw_handle());
+    }
+    let raw = unsafe { CreateJobObjectW(ptr::null(), ptr::null()) };
+    if raw.is_null() {
+        return Err(io::Error::last_os_error());
+    }
+    let job = unsafe { OwnedHandle::from_raw_handle(raw) };
+    let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+    // 不设 BREAKAWAY_OK：目标派生的进程同样留在 Job 中。
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if unsafe {
+        SetInformationJobObject(
+            job.as_raw_handle(),
+            JobObjectExtendedLimitInformation,
+            (&limits as *const JOBOBJECT_EXTENDED_LIMIT_INFORMATION).cast(),
+            std::mem::size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+        )
+    } == 0
+    {
+        return Err(io::Error::last_os_error());
+    }
+    let handle = job.as_raw_handle();
+    *slot = Some(job);
+    Ok(handle)
+}
 struct Attributes {
     storage: Vec<usize>,
     initialized: bool,
 }
 impl Attributes {
-    fn new(handles: &[HANDLE]) -> io::Result<Self> {
+    /// `handles` 与 `jobs` 必须比返回值活得久：属性表只保存它们的地址。
+    fn new(handles: &[HANDLE], jobs: &[HANDLE]) -> io::Result<Self> {
         let mut bytes = 0;
         unsafe {
-            InitializeProcThreadAttributeList(ptr::null_mut(), 1, 0, &mut bytes);
+            InitializeProcThreadAttributeList(ptr::null_mut(), 2, 0, &mut bytes);
         }
         if bytes == 0 {
             return Err(io::Error::last_os_error());
@@ -75,7 +112,7 @@ impl Attributes {
             storage: vec![0; bytes.div_ceil(std::mem::size_of::<usize>())],
             initialized: false,
         };
-        if unsafe { InitializeProcThreadAttributeList(value.as_mut(), 1, 0, &mut bytes) } == 0 {
+        if unsafe { InitializeProcThreadAttributeList(value.as_mut(), 2, 0, &mut bytes) } == 0 {
             return Err(io::Error::last_os_error());
         }
         value.initialized = true;
@@ -86,6 +123,21 @@ impl Attributes {
                 PROC_THREAD_ATTRIBUTE_HANDLE_LIST as usize,
                 handles.as_ptr().cast(),
                 std::mem::size_of_val(handles),
+                ptr::null_mut(),
+                ptr::null(),
+            )
+        } == 0
+        {
+            return Err(io::Error::last_os_error());
+        }
+        // Windows 10 起支持；进程在第一条指令前已属于 Job，不存在先运行后加入的窗口。
+        if unsafe {
+            UpdateProcThreadAttribute(
+                value.as_mut(),
+                0,
+                PROC_THREAD_ATTRIBUTE_JOB_LIST as usize,
+                jobs.as_ptr().cast(),
+                std::mem::size_of_val(jobs),
                 ptr::null_mut(),
                 ptr::null(),
             )
@@ -232,7 +284,8 @@ pub(super) async fn spawn(
     if let Some((_, child)) = &ack {
         handles.push(child.as_raw_handle());
     }
-    let mut attributes = Attributes::new(&handles)?;
+    let jobs = [job()?];
+    let mut attributes = Attributes::new(&handles, &jobs)?;
     let mut startup = STARTUPINFOEXW::default();
     startup.StartupInfo.cb = std::mem::size_of::<STARTUPINFOEXW>() as u32;
     startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;

@@ -26,6 +26,7 @@ import 'package:fscrcpy/core/files/models/file_transfer_summary.dart';
 import 'package:fscrcpy/core/files/models/file_transfer_event.dart';
 import 'package:uuid/uuid.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// 持有传输任务、日志、来源租约与精确执行回收；目录快照和文件变更各自独立。
 class FileTransferService implements FileTransfers {
@@ -281,7 +282,100 @@ class FileTransferService implements FileTransfers {
     return result.future;
   }
 
+  /// 设备断开或用户断开连接：停下这台设备的全部传输。被停下的任务不是用户取消，
+  /// 记为「已中断」并等设备重新连上后自动继续（见 [resumeDevice]）。
   Future<void> _cancelDevice(String device) async {
+    final stopped = <String>{
+      for (final task in _tasks.values)
+        if (task.record.deviceId == device && !_terminal(task.record.status))
+          task.record.id,
+    };
+    try {
+      await _stopDevice(device, stopped);
+    } finally {
+      await _markDisconnected(stopped);
+    }
+  }
+
+  Future<void> _markDisconnected(Set<String> ids) async {
+    for (final id in ids) {
+      final task = _tasks[id];
+      if (task == null ||
+          task.record.status != FileTransferStatus.cancelled ||
+          task.record.cleanupPending == true ||
+          task.record.errorCode == 'result_unknown') {
+        continue;
+      }
+      task.record = task.record.copyWith(
+        status: FileTransferStatus.interrupted,
+        errorCode: transferDisconnectedCode,
+        error: l10n.coreTransferDeviceDisconnected,
+      );
+      await _save(task);
+    }
+  }
+
+  /// 设备重新连上：从头继续因断开而中断的任务（逐项重新核对来源和目标）。
+  /// 某项无法继续时保留为失败结果和原因，由用户在任务详情里处理。
+  Future<void> resumeDevice(String device) {
+    if (_resuming[device] case final pending?) return pending;
+    final work = _resumeDevice(device).whenComplete(() {
+      _resuming.remove(device);
+    });
+    _resuming[device] = work;
+    return work;
+  }
+
+  final _resuming = <String, Future<void>>{};
+
+  Future<void> _resumeDevice(String device) async {
+    if (_deviceStops[device] case final stopping?) {
+      try {
+        await stopping;
+      } catch (_) {
+        // 停止未确认的任务保留各自的待核对状态，不在这里继续。
+      }
+    }
+    final waiting =
+        _tasks.values
+            .where(
+              (t) =>
+                  t.record.deviceId == device &&
+                  transferAwaitsReconnect(t.record.status, t.record.errorCode),
+            )
+            .toList()
+          ..sort((a, b) {
+            final batch = a.record.batchId.compareTo(b.record.batchId);
+            return batch != 0
+                ? batch
+                : a.record.itemIndex.compareTo(b.record.itemIndex);
+          });
+    for (final task in waiting) {
+      if (_closed) return;
+      if (!transferAwaitsReconnect(task.record.status, task.record.errorCode)) {
+        continue;
+      }
+      try {
+        await restartTransfer(task.record.id);
+      } catch (error) {
+        if (_closed ||
+            !transferAwaitsReconnect(
+              task.record.status,
+              task.record.errorCode,
+            )) {
+          continue;
+        }
+        task.record = task.record.copyWith(
+          status: FileTransferStatus.failed,
+          errorCode: error is FileFailure ? error.code : 'transfer_failed',
+          error: error is FileFailure ? error.message : '$error',
+        );
+        await _save(task);
+      }
+    }
+  }
+
+  Future<void> _stopDevice(String device, Set<String> stopped) async {
     // 首次等待前封住新传输，并撤销本设备所有已受理准备。
     // 终态任务可能已从历史移除，worker 的设备归属仍由批次保留到真实收尾。
     final workers = _batchStates.values
@@ -303,9 +397,14 @@ class FileTransferService implements FileTransfers {
     );
     final prepared = (() async {
       await Future.wait(preparing.map(_closePreparation));
-      await _cancelTasks(
-        _tasks.values.where((t) => t.record.deviceId == device).toList(),
-      );
+      final late = _tasks.values
+          .where((t) => t.record.deviceId == device)
+          .toList();
+      stopped.addAll([
+        for (final task in late)
+          if (!_terminal(task.record.status)) task.record.id,
+      ]);
+      await _cancelTasks(late);
     })();
     await Future.wait([prepared, transfers, ...workers, publications]);
   }
@@ -393,7 +492,9 @@ class FileTransferService implements FileTransfers {
         !uncertain &&
         !changing;
     final canCancel =
-        !_terminal(task.record.status) || task.record.cleanupPending == true;
+        !_terminal(task.record.status) ||
+        task.record.cleanupPending == true ||
+        transferAwaitsReconnect(task.record.status, task.record.errorCode);
     final canExport =
         task.record.direction == FileTransferDirection.pull &&
         task.record.status == FileTransferStatus.completed &&
@@ -804,16 +905,29 @@ class FileTransferService implements FileTransfers {
       _stopBatchEdits(tasks, _cancelSettledTasks);
 
   Future<void> _cancelSettledTasks(List<_TransferTask> tasks) async {
-    final active = tasks.where((t) => !_terminal(t.record.status)).toList();
+    final active = tasks
+        .where(
+          (t) =>
+              !_terminal(t.record.status) ||
+              transferAwaitsReconnect(t.record.status, t.record.errorCode),
+        )
+        .toList();
     for (final task in active) {
       final running = _batchStates[task.record.batchId]?.activeTask;
       final token = running?.taskId == task.record.id
           ? running?.cancellation
           : null;
+      // 放弃等待重连的任务：结果是用户取消，不再随重连继续。
+      final abandoned = transferAwaitsReconnect(
+        task.record.status,
+        task.record.errorCode,
+      );
       task.record = task.record.copyWith(
         status: token == null
             ? FileTransferStatus.cancelled
             : FileTransferStatus.cancelling,
+        errorCode: abandoned ? 'cancelled' : task.record.errorCode,
+        error: abandoned ? l10n.coreTransferCancelled : task.record.error,
       );
       token?.cancel();
     }
@@ -865,15 +979,18 @@ class FileTransferService implements FileTransfers {
         CacheProtection(
           path: task.record.destination,
           name: task.record.name,
-          sourceLabel: task.record.deviceId,
+          sourceDeviceId: task.record.deviceId,
           sourcePath: task.record.source,
           transferId: task.record.id,
           canExport: _projection(task).canExport,
           reason:
               task.record.errorCode == 'result_unknown' ||
                   task.record.partialDestinationPossible == true
-              ? l10n.coreTransferPullResultPending
-              : l10n.coreTransferInUse,
+              ? AppText(
+                  'coreTransferPullResultPending',
+                  (l10n) => l10n.coreTransferPullResultPending,
+                )
+              : AppText('coreTransferInUse', (l10n) => l10n.coreTransferInUse),
         ),
   ];
 
@@ -1208,23 +1325,30 @@ class FileTransferService implements FileTransfers {
         await _runTask(task, token);
       } on FileFailure catch (e) {
         _retainExecution(task, e);
+        final unknown =
+            task.record.saveMode == 'committing' &&
+            e.code != 'atomic_save_unavailable' &&
+            e.code != 'conflict';
+        // 复制途中连接断开：与设备停止一样记为可续传的中断，不当作失败。
+        final disconnected = !unknown && isDeviceDisconnectFailure(e.code);
         final status = switch (e.code) {
+          _ when disconnected => FileTransferStatus.interrupted,
           'conflict' => FileTransferStatus.conflict,
           'cancelled' => FileTransferStatus.cancelled,
           _ => FileTransferStatus.failed,
         };
-        final errorCode =
-            (status == FileTransferStatus.failed ||
-                    status == FileTransferStatus.cancelled) &&
-                task.record.saveMode == 'committing' &&
-                e.code != 'atomic_save_unavailable'
+        final errorCode = disconnected
+            ? transferDisconnectedCode
+            : (status == FileTransferStatus.failed ||
+                      status == FileTransferStatus.cancelled) &&
+                  unknown
             ? 'result_unknown'
             : e.code;
         task.record = task.record.copyWith(
           status: status,
           errorCode: errorCode,
           partialDestinationPossible: errorCode == 'result_unknown',
-          error: e.message,
+          error: disconnected ? l10n.coreTransferDeviceDisconnected : e.message,
         );
         _retainFailedTaskOutcome(task, token);
         await _save(task);

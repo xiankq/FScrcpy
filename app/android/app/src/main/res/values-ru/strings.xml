@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Fscrcpy</string>
+    <string name="channel_connections">Подключения и действия устройств</string>
+    <string name="notification_keepalive_title">Fscrcpy поддерживает подключения</string>
+    <string name="notification_keepalive_text">Подключения, поиск устройств и текущие действия активны.</string>
+    <string name="notification_keepalive_stop">Остановить работу</string>
+    <string name="channel_audio">Звук устройства</string>
+    <string name="notification_audio_title">Fscrcpy воспроизводит звук устройства</string>
+    <string name="notification_audio_text">Вернитесь в приложение, чтобы изменить или выключить звук.</string>
+    <string name="usb_chooser_title">Выберите телефон для управления</string>
+    <string name="usb_default_device">Android-телефон</string>
+    <string name="open_with">Открыть в другом приложении</string>
+    <string name="shared_file_fallback_name">Общий файл %1$d</string>
+</resources>

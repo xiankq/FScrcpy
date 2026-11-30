@@ -162,9 +162,9 @@ class ConnectionFormPage extends HookConsumerWidget {
       if ((configuring || reauthorizing) &&
           !await confirmConnectionChange(
             context,
-            context.l10n.setupApplyConfigTitle,
-            context.l10n.setupApplyConfigMessage,
-            action: context.l10n.setupApplyAndConnect,
+            (l10n) => l10n.setupApplyConfigTitle,
+            (l10n) => l10n.setupApplyConfigMessage,
+            action: (l10n) => l10n.setupApplyAndConnect,
           )) {
         return false;
       }

@@ -4,6 +4,7 @@ import 'package:fscrcpy/core/devices/device_capability_facts_reader.dart';
 import 'package:fscrcpy/core/devices/models/device_capability_observation.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// 根据明确的执行事实组装产品功能说明，不分派底层 JSON 探测命令。
 class DeviceCapabilityPolicy implements DeviceAssessment {
@@ -83,7 +84,7 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
     void add(
       DeviceFeature feature,
       DeviceFeatureStatus status,
-      String reason,
+      AppText reason,
     ) => entries.add(
       DeviceCapability(feature: feature, status: status, reason: reason),
     );
@@ -96,10 +97,19 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .available
           : .limited,
       !connected
-          ? l10n.sysDeviceConnectFirst
+          ? AppText(
+              'sysDeviceConnectFirst',
+              (l10n) => l10n.sysDeviceConnectFirst,
+            )
           : shell.succeeded && shell.text == 'interop-capability-check'
-          ? l10n.sysDeviceShellVerified
-          : l10n.sysDeviceShellUnavailable,
+          ? AppText(
+              'sysDeviceShellVerified',
+              (l10n) => l10n.sysDeviceShellVerified,
+            )
+          : AppText(
+              'sysDeviceShellUnavailable',
+              (l10n) => l10n.sysDeviceShellUnavailable,
+            ),
     );
     add(
       .files,
@@ -109,10 +119,19 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .available
           : .limited,
       !connected
-          ? l10n.sysDeviceConnectFirst
+          ? AppText(
+              'sysDeviceConnectFirst',
+              (l10n) => l10n.sysDeviceConnectFirst,
+            )
           : observed.observation('sync').succeeded
-          ? l10n.sysDeviceFileServiceVerified
-          : l10n.sysDeviceFilesUnreadable,
+          ? AppText(
+              'sysDeviceFileServiceVerified',
+              (l10n) => l10n.sysDeviceFileServiceVerified,
+            )
+          : AppText(
+              'sysDeviceFilesUnreadable',
+              (l10n) => l10n.sysDeviceFilesUnreadable,
+            ),
     );
     add(
       .wirelessPairing,
@@ -124,12 +143,18 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .unknown
           : .needsSetup,
       api != null && api < 30
-          ? l10n.sysDeviceUsbTcpHint
+          ? AppText('sysDeviceUsbTcpHint', (l10n) => l10n.sysDeviceUsbTcpHint)
           : observed.record.guid != null
-          ? l10n.sysDevicePairedHint
+          ? AppText('sysDevicePairedHint', (l10n) => l10n.sysDevicePairedHint)
           : api == null
-          ? l10n.sysDeviceWirelessPairingUnknown
-          : l10n.sysDeviceEnableWirelessDebugging,
+          ? AppText(
+              'sysDeviceWirelessPairingUnknown',
+              (l10n) => l10n.sysDeviceWirelessPairingUnknown,
+            )
+          : AppText(
+              'sysDeviceEnableWirelessDebugging',
+              (l10n) => l10n.sysDeviceEnableWirelessDebugging,
+            ),
     );
     final streaming = observed.streaming;
     add(
@@ -142,12 +167,24 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .available
           : .limited,
       api != null && api < 21
-          ? l10n.sysDeviceMirrorRequiresLollipop
+          ? AppText(
+              'sysDeviceMirrorRequiresLollipop',
+              (l10n) => l10n.sysDeviceMirrorRequiresLollipop,
+            )
           : !connected || api == null
-          ? l10n.sysDeviceNotConnectedOrVersionUnknown
+          ? AppText(
+              'sysDeviceNotConnectedOrVersionUnknown',
+              (l10n) => l10n.sysDeviceNotConnectedOrVersionUnknown,
+            )
           : streaming
-          ? l10n.sysDeviceVideoSessionActive
-          : l10n.sysDeviceOpenScreenToCheck,
+          ? AppText(
+              'sysDeviceVideoSessionActive',
+              (l10n) => l10n.sysDeviceVideoSessionActive,
+            )
+          : AppText(
+              'sysDeviceOpenScreenToCheck',
+              (l10n) => l10n.sysDeviceOpenScreenToCheck,
+            ),
     );
     add(
       .clipboard,
@@ -159,8 +196,14 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .limited
           : .unknown,
       api != null && api < 21
-          ? l10n.sysDeviceTextChannelRequiresLollipop
-          : l10n.sysDeviceTextChannelHint,
+          ? AppText(
+              'sysDeviceTextChannelRequiresLollipop',
+              (l10n) => l10n.sysDeviceTextChannelRequiresLollipop,
+            )
+          : AppText(
+              'sysDeviceTextChannelHint',
+              (l10n) => l10n.sysDeviceTextChannelHint,
+            ),
     );
     final packages = observed.observation('packages');
     final packageReadable =
@@ -173,10 +216,19 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .available
           : .limited,
       !connected
-          ? l10n.sysDeviceAppsProbeNotConnected
+          ? AppText(
+              'sysDeviceAppsProbeNotConnected',
+              (l10n) => l10n.sysDeviceAppsProbeNotConnected,
+            )
           : packageReadable
-          ? l10n.sysDeviceAppsReadHint
-          : l10n.sysDeviceAppsUnreadable,
+          ? AppText(
+              'sysDeviceAppsReadHint',
+              (l10n) => l10n.sysDeviceAppsReadHint,
+            )
+          : AppText(
+              'sysDeviceAppsUnreadable',
+              (l10n) => l10n.sysDeviceAppsUnreadable,
+            ),
     );
     final playing = observed.audioPlaying;
     add(
@@ -187,10 +239,19 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
           ? .unavailable
           : .unknown,
       playing
-          ? l10n.sysDeviceAudioPlaying
+          ? AppText(
+              'sysDeviceAudioPlaying',
+              (l10n) => l10n.sysDeviceAudioPlaying,
+            )
           : api != null && api < 30
-          ? l10n.sysDeviceAudioRequiresAndroid11
-          : l10n.sysDeviceAudioCheckHint,
+          ? AppText(
+              'sysDeviceAudioRequiresAndroid11',
+              (l10n) => l10n.sysDeviceAudioRequiresAndroid11,
+            )
+          : AppText(
+              'sysDeviceAudioCheckHint',
+              (l10n) => l10n.sysDeviceAudioCheckHint,
+            ),
     );
     for (final key in [DeviceFeature.notifications, DeviceFeature.calls]) {
       final feature = observed.observationCapabilities
@@ -199,10 +260,21 @@ class DeviceCapabilityPolicy implements DeviceAssessment {
       add(
         key,
         feature?.status ?? .unknown,
-        feature?.reason ?? l10n.sysDeviceStatusUnreadable,
+        feature?.reason ??
+            AppText(
+              'sysDeviceStatusUnreadable',
+              (l10n) => l10n.sysDeviceStatusUnreadable,
+            ),
       );
     }
-    add(.background, .unknown, l10n.sysDeviceBackgroundHint);
+    add(
+      .background,
+      .unknown,
+      AppText(
+        'sysDeviceBackgroundHint',
+        (l10n) => l10n.sysDeviceBackgroundHint,
+      ),
+    );
     // 丢弃读取期间已经被替换的设备事实。
     await observed.assertCurrent();
     return DeviceCapabilities(

@@ -243,6 +243,9 @@ abstract interface class NativeAdbApi {
     String? handshakeId,
   });
   Future<void> disconnect(String id);
+
+  /// 切断本机传输但保留登记：之后 [connectionFacts] 报告 closed，[disconnect] 仍负责回收。
+  Future<void> abortConnection(String id);
   Future<String> pair(
     String address,
     String password,

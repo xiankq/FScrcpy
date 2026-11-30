@@ -82,7 +82,9 @@ class TransferExportActions extends ConsumerWidget {
                       ref,
                       (current.localPath ?? ''),
                     );
-                    if (context.mounted) feedback(context, result.message);
+                    if (context.mounted) {
+                      feedback(context, result.message(context.l10n));
+                    }
                   } catch (error) {
                     if (context.mounted) {
                       feedback(

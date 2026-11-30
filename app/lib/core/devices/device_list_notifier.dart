@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
+
 import 'dart:async';
 
 import 'package:fscrcpy/core/errors/failure_message.dart';
@@ -11,8 +13,6 @@ import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 import 'device_capabilities_provider.dart';
 import 'device_reader.dart';
-
-import 'package:fscrcpy/core/settings/app_locale.dart';
 
 part 'device_list_notifier.g.dart';
 
@@ -49,9 +49,12 @@ class DeviceListNotifier extends _$DeviceListNotifier {
     final errors = session.connectionErrors.listen((error) {
       if (!_current(owner)) return;
       state = state.copyWith(
-        error: failureMessage(
+        error: failureText(
           error,
-          fallback: l10n.sysDeviceStatusUpdateFailed,
+          fallback: AppText(
+            'sysDeviceStatusUpdateFailed',
+            (l10n) => l10n.sysDeviceStatusUpdateFailed,
+          ),
         ),
       );
       unawaited(refresh());
@@ -86,17 +89,32 @@ class DeviceListNotifier extends _$DeviceListNotifier {
     final owner = _owner!;
     if (!_current(owner)) return;
     final requestId = ++owner.request;
+    final refreshId = ++owner.refresh;
     state = state.copyWith(loading: true);
     try {
       final result = await owner.source.readDevices();
-      if (!_current(owner) || requestId != owner.request) return;
+      if (!_current(owner)) return;
+      if (requestId != owner.request) {
+        // 结果已被更新的事件或快照作废；最后一次刷新仍要结束读取中，不能等下一个列表事件。
+        if (refreshId == owner.refresh) state = state.copyWith(loading: false);
+        return;
+      }
       state = state.copyWith(devices: result, loading: false, error: null);
     } catch (error) {
-      if (_current(owner) && requestId == owner.request) {
+      if (!_current(owner)) return;
+      if (requestId == owner.request) {
         state = state.copyWith(
           loading: false,
-          error: failureMessage(error, fallback: l10n.sysDeviceListReadFailed),
+          error: failureText(
+            error,
+            fallback: AppText(
+              'sysDeviceListReadFailed',
+              (l10n) => l10n.sysDeviceListReadFailed,
+            ),
+          ),
         );
+      } else if (refreshId == owner.refresh) {
+        state = state.copyWith(loading: false);
       }
     }
   }
@@ -112,5 +130,6 @@ final class _DeviceListOwner {
   final StateSubscription session;
   final DeviceReader source;
   int request = 0;
+  int refresh = 0;
   bool disposed = false;
 }

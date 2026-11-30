@@ -69,7 +69,7 @@ void main() {
     final pending = actions.createDirectory('first');
     mutations.pending.single.completeError(StateError('failed'));
     expect(await pending, isFalse);
-    expect(container.read(provider).error, contains('请刷新列表后查看结果'));
+    expect(container.read(provider).error.toString(), contains('请刷新列表后查看结果'));
     expect(container.read(provider).busy, isFalse);
     final retried = actions.createDirectory('second');
     expect(container.read(provider).error, isNull);
@@ -110,6 +110,33 @@ void main() {
       ) as _Directory)._refreshes,
       0,
     );
+  });
+
+  test('发送登记期间连接换代：仍算已发送，不能再提交一次造成重复传输', () async {
+    const items = [
+      FileTransferSelection(
+        source: '/local/file',
+        destination: '/sdcard/Download/file',
+      ),
+    ];
+    final sent = actions.send(items);
+    readiness = const DeviceReadiness(connectionId: 'two', status: .connected);
+    container.invalidate(readinessSource);
+    await container.pump();
+    expect(container.read(provider).busy, isTrue);
+    expect(await container.read(provider.notifier).send(items), isFalse);
+    expect(transfers.plans, hasLength(1));
+
+    transfers.pending.complete(
+      const FileTransferSubmission(
+        batchId: 'batch',
+        transferId: 'task',
+        itemCount: 1,
+        status: .queued,
+      ),
+    );
+    expect(await sent, isTrue);
+    expect(container.read(provider).busy, isFalse);
   });
 
   test('未核验目录或离线设备拒绝新操作，不调用核心执行能力', () async {

@@ -12,16 +12,19 @@ part of 'gallery_notifier.dart';
 // ignore_for_file: type=lint, type=warning
 /// 一个相册页的照片和视频。首次读取边到边显示；已有内容时读完再整批替换，
 /// 浏览中不会被半份结果打乱。读取失败保留已显示的内容。
+/// 读取跟随设备连接：连接变化时停止旧连接上的读取，重新连上后自动再读一次。
 
 @ProviderFor(GalleryNotifier)
 final galleryProvider = GalleryNotifierFamily._();
 
 /// 一个相册页的照片和视频。首次读取边到边显示；已有内容时读完再整批替换，
 /// 浏览中不会被半份结果打乱。读取失败保留已显示的内容。
+/// 读取跟随设备连接：连接变化时停止旧连接上的读取，重新连上后自动再读一次。
 final class GalleryNotifierProvider
     extends $NotifierProvider<GalleryNotifier, GalleryState> {
   /// 一个相册页的照片和视频。首次读取边到边显示；已有内容时读完再整批替换，
   /// 浏览中不会被半份结果打乱。读取失败保留已显示的内容。
+  /// 读取跟随设备连接：连接变化时停止旧连接上的读取，重新连上后自动再读一次。
   GalleryNotifierProvider._({
     required GalleryNotifierFamily super.from,
     required (DeviceSnapshot, {Object scope}) super.argument,
@@ -66,10 +69,11 @@ final class GalleryNotifierProvider
   }
 }
 
-String _$galleryNotifierHash() => r'eb6132e7773235fd448125597781f0923318ff25';
+String _$galleryNotifierHash() => r'4281d0e2103e05c64b2054bd3e32206d4a774df6';
 
 /// 一个相册页的照片和视频。首次读取边到边显示；已有内容时读完再整批替换，
 /// 浏览中不会被半份结果打乱。读取失败保留已显示的内容。
+/// 读取跟随设备连接：连接变化时停止旧连接上的读取，重新连上后自动再读一次。
 
 final class GalleryNotifierFamily extends $Family
     with
@@ -91,6 +95,7 @@ final class GalleryNotifierFamily extends $Family
 
   /// 一个相册页的照片和视频。首次读取边到边显示；已有内容时读完再整批替换，
   /// 浏览中不会被半份结果打乱。读取失败保留已显示的内容。
+  /// 读取跟随设备连接：连接变化时停止旧连接上的读取，重新连上后自动再读一次。
 
   GalleryNotifierProvider call(
     DeviceSnapshot device, {
@@ -103,6 +108,7 @@ final class GalleryNotifierFamily extends $Family
 
 /// 一个相册页的照片和视频。首次读取边到边显示；已有内容时读完再整批替换，
 /// 浏览中不会被半份结果打乱。读取失败保留已显示的内容。
+/// 读取跟随设备连接：连接变化时停止旧连接上的读取，重新连上后自动再读一次。
 
 abstract class _$GalleryNotifier extends $Notifier<GalleryState> {
   late final _$args = ref.$arg as (DeviceSnapshot, {Object scope});

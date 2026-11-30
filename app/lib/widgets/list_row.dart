@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/devices/device_identity.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 
 /// 分组卡片中自带分隔线起点的行。分隔线从标题文字起点开始。
 abstract interface class GroupedRow {
@@ -24,6 +27,15 @@ const _deviceRowVerticalPadding = DesignTokens.spacingMd;
 
 /// 行尾值最多占行宽的比例，保证标题仍有空间。
 const _valueMaxWidthFactor = .44;
+
+/// 标题很长时，行尾值至少保留到能放下它最长一个词的宽度，但不超过这个值。
+const _valueMinTextWidth = 96.0;
+
+/// 给标题让路时行尾值文字至少还剩的宽度。
+const _valueReadableWidth = 64.0;
+
+/// 量出的词宽与实际断行之间的余量（字形取整、省略号排版）。
+const _wordSlack = 4.0;
 
 /// 分隔线起点：行内距 + 前导宽 + 前导与标题间距。
 double listRowSeparatorIndent(double? leadingWidth) => leadingWidth == null
@@ -153,6 +165,57 @@ class AppListRow extends StatelessWidget implements GroupedRow {
               },
   );
 
+  /// 行尾值最多占行宽的 [_valueMaxWidthFactor]，并且给标题留出它最长的一个词，
+  /// 免得「Connection」这类单词被拆成两行；值本身可以在词间换到两行。
+  double _valueMaxWidth(
+    BuildContext context,
+    double rowWidth,
+    TextStyle titleStyle,
+    Widget? arrow,
+  ) {
+    final share = rowWidth * _valueMaxWidthFactor;
+    final text = switch (title) {
+      Text(:final data) => data,
+      WordSafeText(:final data) => data,
+      _ => null,
+    };
+    if (text == null) return share;
+    final padding =
+        (contentPadding ??
+                const EdgeInsets.symmetric(
+                  horizontal: DesignTokens.componentListRowPadding,
+                ))
+            .horizontal;
+    final leadingSpace = leading == null
+        ? 0.0
+        : separatorIndent - DesignTokens.componentListRowPadding;
+    final after = trailing != null || arrow != null
+        ? listRowTrailingSlot + _trailingGap
+        : 0.0;
+    final room =
+        rowWidth -
+        padding -
+        leadingSpace -
+        DesignTokens.componentListRowGap -
+        longestWordWidth(context, text, titleStyle) -
+        _wordSlack;
+    // 标题优先：保证标题最长的词不被拆开，其余宽度给值；值至少放得下它最长的一个词，
+    // 但不超过 [_valueMinTextWidth]。
+    final valueStyle = AppTypography.of(context).subheadline;
+    final valueWord = longestWordWidth(context, value!, valueStyle);
+    final valueLine =
+        _singleLineWidth(context, value!, valueStyle) + _wordSlack;
+    final wordText = math.min(
+      math.max(valueWord + _wordSlack, _valueReadableWidth),
+      _valueMinTextWidth,
+    );
+    // 标题是用户数据（设备名、文件名）时它可以按词换行或省略，短状态优先保持一行。
+    final valueText = title is WordSafeText && after + valueLine <= share
+        ? math.max(wordText, valueLine)
+        : wordText;
+    return math.min(share, math.max(room, after + valueText));
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -177,7 +240,7 @@ class AppListRow extends StatelessWidget implements GroupedRow {
       if (value case final label?) {
         return _TrailingValue(
           label: label,
-          maxWidth: rowWidth * _valueMaxWidthFactor,
+          maxWidth: _valueMaxWidth(context, rowWidth, type.body, arrow),
           style: type.subheadline.copyWith(
             color: enabled ? colors.textSecondary : colors.disabled,
           ),
@@ -222,7 +285,7 @@ class AppListRow extends StatelessWidget implements GroupedRow {
         style: type.body.copyWith(color: titleColor),
         maxLines: titleMaxLines,
         overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
-        child: title,
+        child: title is Text ? WordFitText(title as Text) : title,
       ),
       subtitle: subtitle == null
           ? null
@@ -287,4 +350,16 @@ class _TrailingValue extends StatelessWidget {
       ),
     );
   }
+}
+
+double _singleLineWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
 }

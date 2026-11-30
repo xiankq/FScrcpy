@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fscrcpy/widgets/adaptive_button_row.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What went wrong with a piece of text.
@@ -25,7 +27,12 @@ enum IssueKind {
   stacked('control moved below its label'),
 
   /// A row of buttons was wrapped onto several lines.
-  buttonsWrapped('buttons wrapped onto several lines');
+  buttonsWrapped('buttons wrapped onto several lines'),
+
+  /// A [SingleLineText] label shrank noticeably (scale below
+  /// [squeezedScale]) or was ellipsized: the translation is too long for its
+  /// slot and should be shortened.
+  squeezed('single-line label squeezed');
 
   const IssueKind(this.label);
   final String label;
@@ -43,6 +50,8 @@ final class Finding {
     this.maxLines,
     this.detail,
     this.source,
+    this.scale,
+    this.ellipsized = false,
   });
 
   final IssueKind kind;
@@ -61,6 +70,12 @@ final class Finding {
   /// `lib/...dart:line` of the widget that reported a layout error.
   final String? source;
 
+  /// Drawing scale of a [SingleLineText] label (1 = full size).
+  final double? scale;
+
+  /// The [SingleLineText] label hit its minimum scale and lost its end.
+  final bool ellipsized;
+
   /// Filled in by the report from the ARB reverse map.
   List<String> keys = const [];
 
@@ -78,12 +93,17 @@ final class Finding {
     'maxLines': maxLines,
     'detail': detail,
     'source': source,
+    'ellipsized': ellipsized,
+    'scale': scale == null ? null : (scale! * 100).roundToDouble() / 100,
   };
 }
 
 extension on double {
   double roundTo1() => (this * 10).roundToDouble() / 10;
 }
+
+/// [SingleLineText] labels drawn below this scale are reported as squeezed.
+const squeezedScale = singleLineComfortScale;
 
 /// Roles whose labels must stay on one line.
 const _singleLineRoles = {
@@ -126,6 +146,8 @@ final class LayoutInspector {
           _paragraph(object, screen, findings);
         } else if (object is RenderWrap) {
           _wrap(object, screen, findings);
+        } else if (object is RenderAdaptiveButtonRow) {
+          _buttonRow(object, findings);
         }
         object.visitChildren(visit);
       }
@@ -155,6 +177,10 @@ final class LayoutInspector {
     final element = _elementOf(p);
     final role = element == null ? 'text' : _roleOf(element);
     final chain = element == null ? const <String>[] : _chain(element);
+    if (_singleLine(p) case final fit?) {
+      _singleLineLabel(p, fit, text, role, chain, out);
+      return;
+    }
     final constraints = p.constraints;
     final widthMatters = p.softWrap || p.overflow == TextOverflow.ellipsis;
     final available = constraints.maxWidth.isFinite
@@ -265,6 +291,49 @@ final class LayoutInspector {
     }
   }
 
+  /// The [SingleLineText] that lays out [p], if any (a semantics wrapper may
+  /// sit in between).
+  static RenderSingleLineText? _singleLine(RenderParagraph p) {
+    RenderObject? current = p.parent;
+    for (var depth = 0; current != null && depth < 3; depth++) {
+      if (current is RenderSingleLineText) return current;
+      current = current.parent;
+    }
+    return null;
+  }
+
+  /// Single-line labels never wrap; report them only when they had to shrink
+  /// noticeably or were ellipsized.
+  void _singleLineLabel(
+    RenderParagraph p,
+    RenderSingleLineText fit,
+    String text,
+    String role,
+    List<String> chain,
+    List<Finding> out,
+  ) {
+    if (!fit.hasSize) return;
+    if (!fit.ellipsized && fit.scale >= squeezedScale) return;
+    final available = fit.constraints.maxWidth;
+    out.add(
+      Finding(
+        kind: IssueKind.squeezed,
+        text: text,
+        role: role == 'text' ? 'label' : role,
+        chain: chain,
+        available: available.isFinite ? available : fit.size.width,
+        needed: fit.naturalWidth,
+        lines: 1,
+        maxLines: 1,
+        scale: fit.scale,
+        ellipsized: fit.ellipsized,
+        detail: fit.ellipsized
+            ? 'ellipsized at scale ${fit.scale.toStringAsFixed(2)}'
+            : 'drawn at scale ${fit.scale.toStringAsFixed(2)}',
+      ),
+    );
+  }
+
   /// Icon fonts draw private-use code points; they never wrap.
   static final _iconOnly = RegExp(
     r'^[\u{E000}-\u{F8FF}\u{F0000}-\u{10FFFF}\s]+$',
@@ -274,8 +343,10 @@ final class LayoutInspector {
   static final _letter = RegExp(r'[\p{L}\p{N}\p{M}]', unicode: true);
 
   /// Scripts where a break between two characters is normal.
+  // 汉字、假名可以在任意字之间换行；泰文、老挝文、高棉文、缅甸文不用空格分词，
+  // 换行位置由系统按词典决定，也不算拆词。
   static final _breakable = RegExp(
-    r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}　-〿＀-￯]',
+    r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}　-〿＀-￯]',
     unicode: true,
   );
 
@@ -420,6 +491,30 @@ final class LayoutInspector {
         ),
       );
     }
+  }
+
+  /// An [AdaptiveButtonRow] whose labels did not fit side by side.
+  void _buttonRow(RenderAdaptiveButtonRow row, List<Finding> out) {
+    if (!row.hasSize || !row.stacked) return;
+    final labels = <String>[];
+    void find(RenderObject object) {
+      if (object is RenderParagraph) labels.add(object.text.toPlainText());
+      object.visitChildren(find);
+    }
+
+    row.visitChildren(find);
+    if (labels.length < 2) return;
+    final e = _elementOf(row);
+    out.add(
+      Finding(
+        kind: IssueKind.stacked,
+        text: labels.join(' | '),
+        role: 'button row',
+        chain: e == null ? const [] : _chain(e),
+        available: row.size.width,
+        detail: 'buttons stacked: a label does not fit in an equal share',
+      ),
+    );
   }
 
   /// A segmented control that is not the trailing part of a row while the row

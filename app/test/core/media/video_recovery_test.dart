@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +32,7 @@ void main() {
     fixture.stopping = stopped.future;
     var complete = false;
     final failing = fixture.recovery
-        .fail(fixture.outputs['session']!, 'ended')
+        .fail(fixture.outputs['session']!, const AppText.verbatim('ended'))
         .then((_) => complete = true);
     expect(fixture.outputs, isEmpty);
     final failure = fixture.events.single as VideoOutputFailed;
@@ -214,7 +216,7 @@ VideoOutputFailed _failure({
 }) => VideoOutputFailed(
   sessionId: 'session',
   deviceId: device,
-  reason: 'ended',
+  reason: const AppText.verbatim('ended'),
   captureGeneration: capture,
   generation: renderer,
 );

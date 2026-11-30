@@ -15,6 +15,7 @@ import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 import 'package:fscrcpy/widgets/page_frame_metrics.dart';
 import 'package:fscrcpy/widgets/page_search_morph.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/workspace_toolbar.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 
@@ -168,8 +169,6 @@ class _PageFrameState extends State<PageFrame>
     });
   }
 
-  int _headerLines(PageFrameMetrics metrics) => metrics.compactBox ? 1 : 2;
-
   TextStyle _titleStyle(BuildContext context, PageFrameMetrics metrics) {
     if (widget.titleStyle case final style?) return style;
     final type = AppTypography.of(context);
@@ -195,7 +194,8 @@ class _PageFrameState extends State<PageFrame>
       style: _titleStyle(context, metrics),
       direction: Directionality.of(context),
       scaler: MediaQuery.textScalerOf(context),
-      maxLines: _headerLines(metrics),
+      // 页头标题始终单行（design.md「页面结构」）。
+      maxLines: 1,
       maxWidth: width,
     );
     return (height + DesignTokens.spacingMd).clamp(
@@ -246,13 +246,7 @@ class _PageFrameState extends State<PageFrame>
     );
     final titleStyle = _titleStyle(context, metrics);
     final headerTitle =
-        widget.titleContent ??
-        Text(
-          widget.title,
-          maxLines: _headerLines(metrics),
-          overflow: TextOverflow.ellipsis,
-          style: titleStyle,
-        );
+        widget.titleContent ?? SingleLineText(widget.title, style: titleStyle);
     // 页头与搜索层始终是同一结构，开合搜索不重建页头按钮，焦点与快捷键保持有效。
     // AppBar 自己让出状态栏，搜索层要扣掉同一段，胶囊才落在页头那一行。
     // 搜索开合逐帧只重建这一层；页头本身作为 child 传入，不随动画重建。

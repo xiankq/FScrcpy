@@ -21,8 +21,7 @@ import 'package:fscrcpy/pages/devices/workspace/device_workspace_page.dart';
 import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/router/app_router.dart';
-import 'package:fscrcpy/styles/generated/design_tokens.g.dart'
-    show AppIcons;
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart' show AppIcons;
 import 'package:fscrcpy/router/route_resource_resolver_provider.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';

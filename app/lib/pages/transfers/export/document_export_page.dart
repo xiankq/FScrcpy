@@ -169,7 +169,10 @@ class DocumentExportPage extends HookConsumerWidget {
           DocumentConflictPanel(operationId: owner),
       ],
       if (operation.error != null)
-        StateNote(operation.error!, icon: LucideIcons.circleAlert),
+        StateNote(
+          context.text(operation.error!),
+          icon: LucideIcons.circleAlert,
+        ),
       if (operation.refreshing) StateNote(context.l10n.transfersCheckingSaved),
       if (!operation.loaded || status == 'pending' || unknown)
         AppButton(
@@ -251,9 +254,12 @@ class DocumentExportPage extends HookConsumerWidget {
               : () async {
                   if (!await confirm(
                         context,
-                        context.l10n.transfersSaveAnotherTitle,
-                        context.l10n.transfersSaveAnotherMessage,
-                        action: context.l10n.transfersChooseNewLocation,
+                        (AppLocalizations l10n) =>
+                            l10n.transfersSaveAnotherTitle,
+                        (AppLocalizations l10n) =>
+                            l10n.transfersSaveAnotherMessage,
+                        action: (AppLocalizations l10n) =>
+                            l10n.transfersChooseNewLocation,
                       ) ||
                       !context.mounted ||
                       !currentOperation()) {

@@ -1,3 +1,4 @@
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/notifications/models/system_notice.dart';
 
 import 'dart:async';
@@ -49,6 +50,23 @@ class AppPresentationHost extends HookConsumerWidget {
     final lifecycle = useAppLifecycleState();
     final systemNotifications = useSystemNotifications(context, ref);
     useStream(systemNotifications.changes);
+    // 切换界面语言（应用内或跟随系统）后，系统设置里的提醒渠道名称跟着换。
+    final locale = Localizations.maybeLocaleOf(context);
+    final shownLocale = useRef(locale);
+    useEffect(() {
+      if (shownLocale.value == locale) return null;
+      shownLocale.value = locale;
+      systemNotifications.languageChanged().catchError(
+        (Object error, StackTrace stack) => FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stack,
+            library: 'system notifications',
+          ),
+        ),
+      );
+      return null;
+    }, [systemNotifications, locale]);
     useOnAppLifecycleStateChange((previous, current) {
       // 暂停后可能不再绘制下一帧，因此在生命周期回调中立即更新提醒资格。
       systemNotifications.setForeground(current == AppLifecycleState.resumed);
@@ -93,11 +111,14 @@ class AppPresentationHost extends HookConsumerWidget {
               context: context,
               builder: (context) => AppAlertDialog(
                 title: Text(context.l10n.commonNotificationExpired),
-                content: Text(activation.reason),
+                content: Text(switch (activation.reason) {
+                  final reason? => context.text(reason),
+                  null => context.l10n.sysNotifyAlertUnavailable,
+                }),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text(context.l10n.commonGotIt),
+                    child: SingleLineText(context.l10n.commonGotIt),
                   ),
                 ],
               ),

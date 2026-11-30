@@ -1,0 +1,131 @@
+/* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
+/* "Fscrcpy" */
+"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "Find" */
+"1b7-l0-nxx.title" = "Rechercher";
+/* "Transformations" */
+"2oI-Rn-ZJC.title" = "Transformations";
+/* "Spelling" */
+"3IN-sU-3Bg.title" = "Orthographe";
+/* "Speech" */
+"3rS-ZA-NoH.title" = "Parole";
+/* "Find" */
+"4EN-yA-p0u.title" = "Rechercher";
+/* "Enter Full Screen" */
+"4J7-dP-txa.title" = "Passer en mode plein écran";
+/* "Quit Fscrcpy" */
+"4sb-4s-VLi.title" = "Quitter Fscrcpy";
+/* "Edit" */
+"5QF-Oa-p0T.title" = "Édition";
+/* "About Fscrcpy" */
+"5kV-Vb-QxS.title" = "À propos de Fscrcpy";
+/* "Redo" */
+"6dh-zS-Vam.title" = "Rétablir";
+/* "Correct Spelling Automatically" */
+"78Y-hA-62v.title" = "Corriger l’orthographe automatiquement";
+/* "Substitutions" */
+"9ic-FL-obx.title" = "Substitutions";
+/* "Smart Copy/Paste" */
+"9yt-4B-nSM.title" = "Copier/coller intelligent";
+/* "Main Menu" */
+"AYu-sK-qS6.title" = "Menu principal";
+/* "Preferences…" */
+"BOF-NM-1cW.title" = "Préférences…";
+/* "Spelling and Grammar" */
+"Dv1-io-Yv7.title" = "Orthographe et grammaire";
+/* "Help" */
+"EPT-qC-fAb.title" = "Aide";
+/* "Substitutions" */
+"FeM-D8-WVr.title" = "Substitutions";
+/* "View" */
+"H8h-7b-M4v.title" = "Présentation";
+/* "Text Replacement" */
+"HFQ-gK-NFA.title" = "Remplacement de texte";
+/* "Show Spelling and Grammar" */
+"HFo-cy-zxI.title" = "Afficher l’orthographe et la grammaire";
+/* "View" */
+"HyV-fh-RgO.title" = "Présentation";
+/* "Show All" */
+"Kd2-mp-pUS.title" = "Tout afficher";
+/* "Bring All to Front" */
+"LE2-aR-0XJ.title" = "Tout ramener au premier plan";
+/* "Services" */
+"NMo-om-nkz.title" = "Services";
+/* "Minimize" */
+"OY7-WF-poV.title" = "Placer dans le Dock";
+/* "Hide Fscrcpy" */
+"Olw-nP-bQN.title" = "Masquer Fscrcpy";
+/* "Find Previous" */
+"OwM-mh-QMV.title" = "Rechercher le précédent";
+/* "Stop Speaking" */
+"Oyz-dy-DGm.title" = "Arrêter la lecture";
+/* "Fscrcpy" */
+"QvC-M9-y7g.title" = "Fscrcpy";
+/* "Zoom" */
+"R4o-n2-Eq4.title" = "Réduire/agrandir";
+/* "Select All" */
+"Ruw-6m-B2m.title" = "Tout sélectionner";
+/* "Jump to Selection" */
+"S0p-oC-mLd.title" = "Aller à la sélection";
+/* "Window" */
+"Td7-aD-5lo.title" = "Fenêtre";
+/* "Capitalize" */
+"UEZ-Bs-lqG.title" = "Majuscules en début de mot";
+/* "Hide Others" */
+"Vdr-fp-XzO.title" = "Masquer les autres";
+/* "Edit" */
+"W48-6f-4Dl.title" = "Édition";
+/* "Paste and Match Style" */
+"WeT-3V-zwk.title" = "Coller et adapter le style";
+/* "Find…" */
+"Xz5-n4-O0W.title" = "Rechercher…";
+/* "Find and Replace…" */
+"YEy-JH-Tfz.title" = "Rechercher et remplacer…";
+/* "Start Speaking" */
+"Ynk-f8-cLZ.title" = "Commencer la lecture";
+/* "Window" */
+"aUF-d1-5bR.title" = "Fenêtre";
+/* "Use Selection for Find" */
+"buJ-ug-pKt.title" = "Rechercher la sélection";
+/* "Transformations" */
+"c8a-y6-VQd.title" = "Transformations";
+/* "Smart Links" */
+"cwL-P1-jid.title" = "Liens intelligents";
+/* "Make Lower Case" */
+"d9M-CD-aMd.title" = "Minuscules";
+/* "Undo" */
+"dRJ-4n-Yzg.title" = "Annuler";
+/* "Paste" */
+"gVA-U4-sdL.title" = "Coller";
+/* "Smart Quotes" */
+"hQb-2v-fYv.title" = "Guillemets intelligents";
+/* "Check Document Now" */
+"hz2-CU-CR7.title" = "Vérifier le document maintenant";
+/* "Services" */
+"hz9-B4-Xy5.title" = "Services";
+/* "Check Grammar With Spelling" */
+"mK6-2p-4JG.title" = "Vérifier la grammaire et l’orthographe";
+/* "Delete" */
+"pa3-QI-u2k.title" = "Supprimer";
+/* "Find Next" */
+"q09-fT-Sye.title" = "Rechercher le suivant";
+/* "Help" */
+"rJ0-wn-3NY.title" = "Aide";
+/* "Check Spelling While Typing" */
+"rbD-Rh-wIN.title" = "Vérifier l’orthographe lors de la saisie";
+/* "Smart Dashes" */
+"rgM-f4-ycn.title" = "Tirets intelligents";
+/* "Data Detectors" */
+"tRr-pd-1PS.title" = "Détecteurs de données";
+/* "Fscrcpy" */
+"uQy-DD-JDr.title" = "Fscrcpy";
+/* "Cut" */
+"uRl-iY-unG.title" = "Couper";
+/* "Make Upper Case" */
+"vmV-6d-7jI.title" = "Majuscules";
+/* "Copy" */
+"x3v-GG-iWU.title" = "Copier";
+/* "Speech" */
+"xrE-MZ-jX0.title" = "Parole";
+/* "Show Substitutions" */
+"z6F-FW-3nz.title" = "Afficher les substitutions";

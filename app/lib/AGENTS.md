@@ -60,11 +60,20 @@
 - 控件用按用途命名的 token 取颜色、字体和尺寸：`AppColors`、`AppTypography`（`styles/theme.dart`）和 `DesignTokens`（`styles/generated/design_tokens.g.dart`）。不写颜色字面量，`generate.mjs --check` 会报出硬编码颜色。
 - 视觉数值只在 [design.md](../../designs/design.md) 里改，再按[生成说明](../../scripts/design_tokens/README.md)重新生成 `styles/generated/`。
 - 改共享控件时的设计稿核对和运行验证项见[设计规则](../../designs/AGENTS.md)。
+- 按钮、分段、chip、导航、底栏、页头标题和组头的文字用 `widgets/single_line_text.dart` 的 `SingleLineText`（单行，放不下先缩小再省略）；文件名、设备名等用户数据用 `WordSafeText`，地址这类不可拆的片段用 `textKeepingToken`。并排按钮用 `AdaptiveButtonRow` 按量出的宽度决定并排或上下排列。规则见 [design.md「按钮」「列表」](../../designs/design.md#按钮)。
 
 ## 文案与语言
 
-- 用户看得到的文字都来自生成的 `AppLocalizations`：控件里用 `context.l10n.xxx`（`styles/locale.dart`），`core/` 和其他没有 `BuildContext` 的地方用 `l10n.xxx`（`core/settings/app_locale.dart`，`core/` 不能导入 `styles/`）。
-- 文案按模块写在 `app/l10n_parts/<模块>_{zh,en}.json`，键名以模块前缀开头；改完在 `app/` 下运行 `python3 l10n_parts/merge.py` 合并并生成。不要直接改 `lib/l10n/` 下的文件。
+- 用户看得到的文字都来自生成的 `AppLocalizations`，并且在显示时才按当时的界面语言生成，切换语言（应用内或跟随系统）后已经显示的内容、打开着的对话框和弹层都跟着换：
+  - 控件在 build 里用 `context.l10n.xxx`（`styles/locale.dart`），不把生成好的文字存进 hook、Notifier 状态或模型。
+  - `core/` 交给界面的文字（状态、快照里的原因和说明）用 `AppText`（`core/settings/app_text.dart`）：能力层决定说什么，界面用 `context.text(value)` 显示。用户数据（设备名、文件名）用 `AppText.verbatim`。
+  - 保存在状态里的失败用 `failureText(error, fallback: …)`；当场提示用 `failureMessage`。异常的 `message` 只用于诊断，不直接显示。
+  - `confirm`、`confirmConnectionChange`、`showChoicePicker` 的标题、正文、按钮只接受 `Localized`（`(l10n) => l10n.xxx`；`AppText` 传 `value.of`），在弹层里按当前语言生成。
+  - 设备记录等持久化数据里只存代码，不存说明文字。
+  - `l10n.xxx`（`core/settings/app_locale.dart`）只用在当场交给系统、不再保留的文字：系统提醒正文、诊断说明。
+- 文案按模块写在 `app/l10n_parts/<模块>_<语言>.json`，简体中文是模板，键名以模块前缀开头。新增或改动文案时所有语言一起改；单个语言用 `python3 l10n_parts/check_lang.py <语言>` 检查，全部改完在 `app/` 下运行 `python3 l10n_parts/merge.py --strict` 合并并生成。不要直接改 `lib/l10n/` 下的文件。
+- 系统界面文字（通知、托盘、菜单栏、权限说明）的来源是 `app/l10n_parts/native/<语言>.json`，改动后同步到各平台的资源文件。
+- 按钮、分段、标签页和小标题在各语言下都要单行显示；改了这类文案或布局后跑一次布局检查（`flutter test --no-pub test_tools/layout_audit`）。
 - 给用户看的数字、文件大小、百分比和日期用 `core/settings/locale_format.dart` 按界面语言格式化，不手拼 `月/日`、`KB`、`%`；数量相关的说法用 ICU 复数。
 - 中文用简体；英文是给英文用户写的界面文案，不逐字翻译。诊断事件名、错误码、发给手机的命令不翻译。
 - 测试环境的系统语言固定为简体中文（`test/flutter_test_config.dart`），测试按中文断言。

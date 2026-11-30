@@ -6,12 +6,12 @@ import 'package:fscrcpy/l10n/generated/app_localizations.dart';
 export 'package:fscrcpy/l10n/generated/app_localizations.dart'
     show AppLocalizations;
 
-/// 简体中文固定为中国大陆区域，繁体中文为台湾区域，日期、时间和系统控件按对应格式显示。
+/// 简体中文固定为中国大陆区域；繁体中文只有一种，用语兼顾台湾和港澳。
+/// 其他语言也各只有一种，不分地区。
 const appChineseLocale = Locale('zh', 'CN');
 const appTraditionalChineseLocale = Locale.fromSubtags(
   languageCode: 'zh',
   scriptCode: 'Hant',
-  countryCode: 'TW',
 );
 const appEnglishLocale = Locale('en');
 
@@ -24,8 +24,10 @@ const _locales = {
   AppLanguage.es: Locale('es'),
   AppLanguage.fr: Locale('fr'),
   AppLanguage.de: Locale('de'),
-  AppLanguage.pt: Locale('pt', 'BR'),
+  AppLanguage.pt: Locale('pt'),
   AppLanguage.ru: Locale('ru'),
+  AppLanguage.vi: Locale('vi'),
+  AppLanguage.th: Locale('th'),
 };
 
 final List<Locale> appSupportedLocales = List.unmodifiable(_locales.values);
@@ -41,8 +43,10 @@ String appLanguageName(AppLanguage language) => switch (language) {
   AppLanguage.es => 'Español',
   AppLanguage.fr => 'Français',
   AppLanguage.de => 'Deutsch',
-  AppLanguage.pt => 'Português (Brasil)',
+  AppLanguage.pt => 'Português',
   AppLanguage.ru => 'Русский',
+  AppLanguage.vi => 'Tiếng Việt',
+  AppLanguage.th => 'ไทย',
 };
 
 /// 用户选择的语言；跟随系统时返回 null，由 [resolveAppLocale] 按系统语言挑选。
@@ -61,10 +65,10 @@ Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> _) {
 
 Locale? _match(Locale locale) {
   if (locale.languageCode == 'zh') {
+    // 繁体字形或台湾、香港、澳门地区用繁体，其余用简体。
     final traditional =
         locale.scriptCode == 'Hant' ||
-        (locale.scriptCode == null &&
-            const {'TW', 'HK', 'MO'}.contains(locale.countryCode));
+        const {'TW', 'HK', 'MO'}.contains(locale.countryCode);
     return traditional ? appTraditionalChineseLocale : appChineseLocale;
   }
   for (final supported in _locales.values) {

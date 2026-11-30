@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
 import 'package:fscrcpy/core/devices/models/device_battery.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
@@ -151,6 +154,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('连接配置'), findsOneWidget);
     expect(find.text('移除此设备'), findsOneWidget);
+  });
+
+  // 防回归：断网时旧连接收尾要等一阵，卡片按钮直接变灰、文字不变，用户不知道是否点上了。
+  testWidgets('停止连接等待收尾时卡片按钮显示正在停止', (tester) async {
+    final management = _HangingManagement();
+    await _show(
+      tester,
+      const DevicesPage(),
+      devices: [_offline.copyWith(autoReconnect: true)],
+      management: management,
+    );
+    await tester.tap(find.text('停止连接'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('停止连接').last);
+    await tester.pump();
+
+    expect(management.stops, [_offline.id]);
+    expect(find.text('正在停止…'), findsOneWidget);
+    management.result.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('正在停止…'), findsNothing);
+  });
+
+  // 防回归：用户在连接途中点「停止连接」后，原连接以「已取消」结束，又弹出一条错误横幅。
+  testWidgets('用户停止后原连接以已取消结束，不弹出错误提示', (tester) async {
+    await _show(
+      tester,
+      const DevicesPage(),
+      devices: [_offline],
+      connections: _Connections(
+        failure: const RequestFailure('cancelled', '连接已取消。'),
+      ),
+    );
+    await tester.tap(find.text('连接'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('页头搜索取得焦点，关闭后恢复标题、完整列表和同一滚动区', (tester) async {
@@ -419,6 +458,7 @@ Future<void> _show(
   List<DeviceSnapshot> devices = const [],
   _Connections? connections,
   DeviceInspection? inspection,
+  DeviceManagement? management,
   bool reducedMotion = true,
   bool loading = false,
   Size size = const Size(390, 844),
@@ -440,6 +480,8 @@ Future<void> _show(
         ),
         if (inspection != null)
           deviceInspectionProvider.overrideWithValue(inspection),
+        if (management != null)
+          deviceManagementProvider.overrideWithValue(management),
         runtimeEventsProvider.overrideWithValue(const Stream.empty()),
         recoveryStateProvider.overrideWith(FixedRecovery.new),
         preferencesProvider.overrideWith(FixedPreferences.new),
@@ -499,6 +541,8 @@ class _Devices extends DeviceListNotifier {
 }
 
 class _Connections implements DeviceConnectionControl {
+  _Connections({this.failure});
+  final Object? failure;
   final starts = <String>[];
 
   @override
@@ -509,9 +553,23 @@ class _Connections implements DeviceConnectionControl {
     AdbCancellation? cancellation,
   }) async {
     starts.add(deviceId);
+    if (failure case final error?) throw error;
     return DeviceConnectionReceipt(
       device: _offline.copyWith(status: .connected),
     );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _HangingManagement implements DeviceManagement {
+  final stops = <String>[];
+  final result = Completer<void>();
+  @override
+  Future<void> disconnectDevice(String id) {
+    stops.add(id);
+    return result.future;
   }
 
   @override

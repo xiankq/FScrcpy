@@ -108,11 +108,10 @@ class ActivitiesPage extends HookConsumerWidget {
                 padding: const EdgeInsets.symmetric(
                   horizontal: DesignTokens.componentListHeaderPadding,
                 ),
-                child: Text(
-                  activities.firstOrNull?.deviceName ??
-                      context.l10n.pagesThisDevice,
-                  style: type.footnote.copyWith(color: colors.textSecondary),
-                ),
+                child: Text(switch (activities.firstOrNull?.deviceName) {
+                  final name? => context.text(name),
+                  null => context.l10n.pagesThisDevice,
+                }, style: type.footnote.copyWith(color: colors.textSecondary)),
               ),
               WorkspaceCallCard(device: device),
               if (unresolved.isNotEmpty) ...[
@@ -135,7 +134,7 @@ class ActivitiesPage extends HookConsumerWidget {
                         key: ValueKey(activity.target),
                         icon: LucideIcons.activity,
                         color: FunctionTone.connection,
-                        title: activity.name,
+                        title: context.text(activity.name),
                         trailing: AppTooltip(
                           message: statusText(activity.status),
                           child: AppButton(
@@ -143,12 +142,13 @@ class ActivitiesPage extends HookConsumerWidget {
                             onPressed: () async {
                               if (await confirm(
                                     context,
-                                    context.l10n.pagesActivityStopTitle(
-                                      activity.name,
-                                    ),
-                                    activity.stopImpact,
-                                    action:
-                                        context.l10n.pagesActivityStopAction,
+                                    (AppLocalizations l10n) =>
+                                        l10n.pagesActivityStopTitle(
+                                          activity.name.of(l10n),
+                                        ),
+                                    activity.stopImpact.of,
+                                    action: (AppLocalizations l10n) =>
+                                        l10n.pagesActivityStopAction,
                                   ) &&
                                   context.mounted &&
                                   ownsScope()) {
@@ -297,9 +297,12 @@ class _PendingLaunch extends HookConsumerWidget {
                       : () => run(() async {
                           if (!await confirm(
                                 context,
-                                context.l10n.pagesLaunchCloseTitle,
-                                context.l10n.pagesLaunchCloseMessage,
-                                action: context.l10n.pagesLaunchCloseAction,
+                                (AppLocalizations l10n) =>
+                                    l10n.pagesLaunchCloseTitle,
+                                (AppLocalizations l10n) =>
+                                    l10n.pagesLaunchCloseMessage,
+                                action: (AppLocalizations l10n) =>
+                                    l10n.pagesLaunchCloseAction,
                               ) ||
                               !context.mounted ||
                               !ownsScope()) {

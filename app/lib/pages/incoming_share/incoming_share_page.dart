@@ -194,7 +194,10 @@ class IncomingSharePage extends HookConsumerWidget {
       if (submission.pushed) StateNote(context.l10n.pagesShareFilesSubmitted),
       if (submission.copied) StateNote(context.l10n.pagesShareTextCopied),
       if (submission.error != null)
-        StateNote(submission.error!, icon: LucideIcons.circleAlert),
+        StateNote(
+          context.text(submission.error!),
+          icon: LucideIcons.circleAlert,
+        ),
       const SizedBox(height: DesignTokens.spacingMd),
       if (submission.busy)
         const Padding(

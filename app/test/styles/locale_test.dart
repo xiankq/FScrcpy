@@ -14,16 +14,20 @@ void main() {
       ]),
       appTraditionalChineseLocale,
     );
+    expect(resolve(const [Locale('zh', 'HK')]), appTraditionalChineseLocale);
+    expect(resolve(const [Locale('zh', 'MO')]), appTraditionalChineseLocale);
     expect(resolve(const [Locale('zh', 'SG')]), const Locale('zh', 'CN'));
     expect(resolve(const [Locale('zh')]), const Locale('zh', 'CN'));
     expect(resolve(const [Locale('ja', 'JP')]), const Locale('ja'));
-    expect(resolve(const [Locale('pt', 'PT')]), const Locale('pt', 'BR'));
+    expect(resolve(const [Locale('pt', 'PT')]), const Locale('pt'));
+    expect(resolve(const [Locale('pt', 'BR')]), const Locale('pt'));
+    expect(resolve(const [Locale('es', 'MX')]), const Locale('es'));
     // 首选语言不支持时按系统列表的下一个；都不支持才用英文。
     expect(
-      resolve(const [Locale('th'), Locale('de', 'AT')]),
+      resolve(const [Locale('sw'), Locale('de', 'AT')]),
       const Locale('de'),
     );
-    expect(resolve(const [Locale('th')]), const Locale('en'));
+    expect(resolve(const [Locale('sw')]), const Locale('en'));
     expect(appLocaleFor(AppLanguage.system), isNull);
     expect(appLocaleFor(AppLanguage.en), const Locale('en'));
   });

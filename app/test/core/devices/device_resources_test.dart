@@ -156,6 +156,216 @@ void main() {
     expect(client.dials.map((dial) => dial.authorize), [false, true]);
   });
 
+  // 防回归：看画面时 Wi-Fi 断开，健康监测退休了旧连接，但手机不可达时旧连接上的活动收不了尾。
+  // 自动重连先要排空旧连接，这次失败被当成「未知错误」清掉了连接意图，手机回来后也不再重连。
+  test('旧连接尚未收尾时自动重连失败仍保留连接意图，收尾成功后自动连上', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    var phoneReachable = true;
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {
+        if (!phoneReachable) throw StateError('手机上的任务未确认退出');
+      },
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await devices.connectDevice(record.id);
+    final dropped = devices.current(record.id)!;
+
+    phoneReachable = false;
+    await expectLater(
+      devices.retireUnhealthy(
+        record.id,
+        dropped,
+        reason: 'health_response_timeout',
+      ),
+      throwsA(isA<StateError>()),
+    );
+    devices.setReconnectOwner('owner', true);
+    await expectLater(
+      devices.connectAutomatically(record.id, 'auto-1', 'owner'),
+      throwsA(anything),
+    );
+    final waiting = devices.readDevice(record.id);
+    expect(waiting.status, DeviceConnectionStatus.offline);
+    expect(waiting.autoReconnect, isTrue);
+    expect(client.connects, 1);
+
+    phoneReachable = true;
+    await devices.connectAutomatically(record.id, 'auto-2', 'owner');
+    expect(
+      devices.readDevice(record.id).status,
+      DeviceConnectionStatus.connected,
+    );
+    expect(client.disconnected, [dropped.device.id]);
+  });
+
+  // 防回归：已用无线连过的手机再插 USB，记录被改成 USB 并丢掉无线地址；拔线后不再自动重连。
+  test('无线记录改用 USB 连接时保留无线地址，拔线后仍是等待重连的无线设备', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await devices.connectDevice(record.id);
+
+    final usb = await devices.admitSetupCandidate(
+      deviceId: record.id,
+      identity: await resources.identities.prepareSetup(deviceId: record.id),
+      transport: DeviceTransport.usb,
+      open: (client, _) => client.connect('usb'),
+    );
+    expect(usb.device.transport, DeviceTransport.usb);
+    expect(devices.readDevices(), hasLength(1));
+
+    await devices.retireUnhealthy(
+      record.id,
+      devices.current(record.id)!,
+      reason: 'transport_closed',
+    );
+    final unplugged = devices.readDevice(record.id);
+    expect(unplugged.status, DeviceConnectionStatus.offline);
+    expect(unplugged.transport, DeviceTransport.tcp);
+    expect(unplugged.address, '192.0.2.1');
+    expect(unplugged.port, 5555);
+    expect(unplugged.autoReconnect, isTrue);
+  });
+
+  // 防回归：同一台手机经 USB 和无线各加了一次，列表里出现两台设备，偏好分散在两条记录上。
+  test('新加的连接核验出是已有手机时合并为一台，沿用原名称和位置并迁移偏好', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    final merges = <({String from, String into})>[];
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+      onMerged: (from, into) async => merges.add((from: from, into: into)),
+    );
+    addTearDown(devices.close);
+    final usb = await devices.admitSetupCandidate(
+      identity: await resources.identities.prepareSetup(),
+      transport: DeviceTransport.usb,
+      open: (client, _) => client.connect('usb'),
+    );
+    await devices.renameDevice(usb.deviceId, '我的手机');
+    await devices.disconnectDevice(usb.deviceId);
+    final other = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.9', port: 5555),
+    );
+
+    final wifi = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    final connected = await devices.connectDevice(wifi.id);
+
+    expect(devices.readDevices().map((device) => device.id), [
+      wifi.id,
+      other.id,
+    ]);
+    expect(connected.device.name, '我的手机');
+    expect(connected.device.status, DeviceConnectionStatus.connected);
+    expect(merges, [(from: usb.deviceId, into: wifi.id)]);
+  });
+
+  // 防回归：同一台手机留有两条记录时，「添加设备 → USB」每次都报「多条记录匹配 USB 序列号」且无从选择。
+  test('USB 检查遇到同一手机的多条记录时连上较早的那条，并把其余记录合并进来', () async {
+    final resources = await _resources();
+    final client = _AttachedUsbClient(_WirelessFacts());
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+    );
+    addTearDown(devices.close);
+    final discovery = DeviceDiscovery();
+    await discovery.close();
+    final setup = DeviceConnectionService(
+      devices: devices,
+      discovery: discovery,
+      clientForIdentity: (_) => client,
+      releaseIdentityClient: (_) async {},
+      policy: const ConnectionPolicy(),
+      isStateUnverified: () => false,
+    );
+    addTearDown(setup.dispose);
+    final first = await resources.records.add(
+      address: '',
+      port: 0,
+      transport: DeviceTransport.usb,
+      serial: 'phone',
+    );
+    await resources.records.add(
+      address: '192.0.2.1',
+      port: 5555,
+      serial: 'phone',
+    );
+
+    final result = await setup.connectUsb(attemptId: 'usb-check');
+
+    expect(result.deviceId, first.id);
+    final listed = devices.readDevices();
+    expect(listed.map((device) => device.id), [first.id]);
+    expect(listed.single.transport, DeviceTransport.usb);
+    expect(resources.records.current.find(first.id)!.address, '192.0.2.1');
+  });
+
+  // 防回归：手机重启后自动重连时，恢复上次残留的伴生或显示设置暂时失败，连接意图被清掉，
+  // 设备从「等待重连」变成「离线」，之后再也不自动连接。
+  test('自动重连时恢复上次残留暂时失败，保留连接意图并在下次尝试连上', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    var recoveryFails = true;
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {
+        if (recoveryFails) throw StateError('上次残留的伴生暂时无法清理');
+      },
+      stopActivities: (_, _) async {},
+    );
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    await resources.records.setAutoReconnect(record.id, true);
+    devices.setReconnectOwner('owner', true);
+
+    await expectLater(
+      devices.connectAutomatically(record.id, 'auto-1', 'owner'),
+      throwsA(isA<StateError>()),
+    );
+    final waiting = devices.readDevice(record.id);
+    expect(waiting.status, DeviceConnectionStatus.offline);
+    expect(waiting.autoReconnect, isTrue);
+
+    recoveryFails = false;
+    await devices.connectAutomatically(record.id, 'auto-2', 'owner');
+    expect(
+      devices.readDevice(record.id).status,
+      DeviceConnectionStatus.connected,
+    );
+  });
+
   // 防回归：首次 USB 连接失败或被拒后，每次重新检查都会多留下一条「Android 设备」。
   test('首次 USB 连接失败不留下新建记录，重试成功后只有一条设备', () async {
     final resources = await _resources();
@@ -934,6 +1144,19 @@ final class _WirelessClient implements AdbClient {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('不应调用其他连接能力：${invocation.memberName}');
+}
+
+/// 桌面官方服务器的 USB 枚举：只接着一台序列号为 phone 的手机。
+final class _AttachedUsbClient extends _WirelessClient
+    implements AdbTransportDiscovery {
+  _AttachedUsbClient(super.api);
+  @override
+  Future<List<AdbTransport>> transports({
+    Duration timeout = const Duration(seconds: 3),
+    AdbCancellation? cancellation,
+  }) async => const [
+    AdbTransport(serial: 'phone', state: 'device', usbPath: 'usb:1-1'),
+  ];
 }
 
 final class _QueryUpload implements NativeAdbApi {

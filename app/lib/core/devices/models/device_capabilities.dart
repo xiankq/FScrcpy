@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fscrcpy/core/devices/models/device_capability_observation.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
@@ -42,7 +43,7 @@ abstract class DeviceCapability with _$DeviceCapability {
   const factory DeviceCapability({
     required DeviceFeature feature,
     required DeviceFeatureStatus status,
-    required String reason,
+    required AppText reason,
   }) = _DeviceCapability;
 }
 

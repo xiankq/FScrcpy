@@ -41,7 +41,7 @@ class SystemFileShareForm extends HookConsumerWidget {
     final attempted = useState(false);
     final needsRecipientCheck = useState(false);
     final reviewed = useState(false);
-    final outcome = useState<String?>(null);
+    final outcome = useState<Localized?>(null);
     final ready = transferId == null || lease.hasData && !lease.hasError;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,7 +70,8 @@ class SystemFileShareForm extends HookConsumerWidget {
               ),
             ),
           if (!ready && !lease.hasError) const ContentLoadingIndicator(),
-          if (outcome.value != null) StateNote(outcome.value!),
+          if (outcome.value case final outcome?)
+            StateNote(outcome(context.l10n)),
           if (needsRecipientCheck.value && !busy.value)
             CheckboxListTile(
               value: reviewed.value,
@@ -103,9 +104,9 @@ class SystemFileShareForm extends HookConsumerWidget {
                     } catch (error) {
                       if (context.mounted) {
                         needsRecipientCheck.value = true;
-                        outcome.value = failureMessage(
+                        outcome.value = (l10n) => failureMessage(
                           error,
-                          fallback: context.l10n.filesShareUnconfirmed,
+                          fallback: l10n.filesShareUnconfirmed,
                         );
                       }
                     } finally {
@@ -131,7 +132,11 @@ bool get supportsSystemDocumentSave => const {
   TargetPlatform.linux,
 }.contains(defaultTargetPlatform);
 
-typedef PreparedFileShareReceipt = ({String message, bool needsRecipientCheck});
+/// [message] 在显示时按当前界面语言生成。
+typedef PreparedFileShareReceipt = ({
+  Localized message,
+  bool needsRecipientCheck,
+});
 
 /// 完整原件在系统接收应用读取期间继续受到暂存保护。
 Future<PreparedFileShareReceipt> sharePreparedFile(
@@ -149,7 +154,10 @@ Future<PreparedFileShareReceipt> sharePreparedFile(
   await cache.retain(localPath, ifManaged: true);
   if (!context.mounted ||
       !identical(ref.read(contentCacheControlProvider), cache)) {
-    return (message: l10n.filesShareRetained, needsRecipientCheck: false);
+    return (
+      message: (AppLocalizations l10n) => l10n.filesShareRetained,
+      needsRecipientCheck: false,
+    );
   }
   final render = context.findRenderObject();
   final origin = render is RenderBox && render.hasSize
@@ -183,15 +191,15 @@ Future<PreparedFileShareReceipt> sharePreparedFile(
   }
   return switch (status) {
     ShareResultStatus.success => (
-      message: l10n.filesShareDelivered,
+      message: (AppLocalizations l10n) => l10n.filesShareDelivered,
       needsRecipientCheck: true,
     ),
     ShareResultStatus.dismissed => (
-      message: l10n.filesShareDismissed,
+      message: (AppLocalizations l10n) => l10n.filesShareDismissed,
       needsRecipientCheck: false,
     ),
     ShareResultStatus.unavailable => (
-      message: l10n.filesShareUnconfirmedOpen,
+      message: (AppLocalizations l10n) => l10n.filesShareUnconfirmedOpen,
       needsRecipientCheck: true,
     ),
   };

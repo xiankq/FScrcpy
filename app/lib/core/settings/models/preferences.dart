@@ -8,7 +8,7 @@ enum Appearance { light, dark, system }
 
 /// 界面语言。`system` 跟随系统：中文系统用简体中文，其他语言用英文。
 /// 界面语言。`system` 按系统首选语言挑选；其余各项固定使用对应语言。
-enum AppLanguage { system, zh, zhHant, en, ja, ko, es, fr, de, pt, ru }
+enum AppLanguage { system, zh, zhHant, en, ja, ko, es, fr, de, pt, ru, vi, th }
 
 enum GlassEffects { automatic, premium, standard, off }
 

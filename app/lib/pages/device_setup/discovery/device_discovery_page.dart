@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/core/devices/connection_validation.dart';
 import 'package:fscrcpy/core/devices/device_discovery_provider.dart';
@@ -135,12 +136,12 @@ class _DiscoveredRow extends StatelessWidget implements GroupedRow {
       icon: LucideIcons.smartphone,
       backgroundColor: FunctionTone.device,
     ),
-    title: Text(
+    title: WordSafeText(
       device.instance.isEmpty
           ? context.l10n.setupNearbyAndroidDevice
           : device.instance,
     ),
-    subtitle: Text(_endpointLabel(device.endpoints.firstOrNull)),
+    subtitle: SingleLineText(_endpointLabel(device.endpoints.firstOrNull)),
     value: device.kind == .pairing
         ? context.l10n.setupAwaitingPairing
         : device.trusted

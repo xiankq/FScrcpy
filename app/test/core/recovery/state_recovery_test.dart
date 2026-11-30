@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/events/runtime_events.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_event.dart';
 import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
 import 'package:fscrcpy/core/recovery/state_recovery.dart';
 import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
@@ -146,6 +148,77 @@ void main() {
     expect(delivered.whereType<RecoveryCompleted>(), isEmpty);
     await recovery.refresh();
     expect((delivered.last as RecoveryCompleted).snapshot.sequence, 2);
+  });
+
+  // 防回归：核验失败后一直停在「未核验」，连接、画面都被拒绝，只能等用户点「重新检查」。
+  test('核验失败后按退避自动重试，成功后解除门禁并重置间隔', () async {
+    final timers = <({Duration delay, void Function() run})>[];
+    var failing = 2;
+    final emitted = <RecoveryEvent>[];
+    final recovery = StateRecovery(
+      read: (_) async {
+        if (failing > 0) {
+          failing--;
+          throw const RequestFailure('state_busy', 'busy');
+        }
+        return snapshot(1);
+      },
+      emit: emitted.add,
+      isDisposed: () => false,
+      schedule: (delay, run) {
+        timers.add((delay: delay, run: run));
+        return Timer(const Duration(days: 1), () {});
+      },
+    );
+    addTearDown(recovery.dispose);
+    await expectLater(recovery.refresh(), throwsA(isA<RequestFailure>()));
+    expect(recovery.pending, isTrue);
+    expect(timers.single.delay, const Duration(seconds: 1));
+
+    timers.single.run();
+    await Future<void>.delayed(Duration.zero);
+    expect(timers.last.delay, const Duration(seconds: 2));
+    timers.last.run();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(recovery.pending, isFalse);
+    expect(emitted.last, isA<RecoveryCompleted>());
+    expect(timers, hasLength(2));
+    failing = 1;
+    await expectLater(recovery.refresh(), throwsA(isA<RequestFailure>()));
+    expect(timers.last.delay, const Duration(seconds: 1));
+  });
+
+  // 防回归：传输进度每 100 毫秒一条，被当作状态变化，核验连续四次重读后以「状态持续变化」失败。
+  test('传输进度不打断状态核验', () async {
+    late StateRecovery recovery;
+    late RuntimeEvents events;
+    events = RuntimeEvents(
+      acceptState: ({required sequence, required telemetry}) =>
+          recovery.accept(sequence: sequence, telemetry: telemetry),
+      onState: (_) {},
+      beforePublish: (_) {},
+      afterState: (_) {},
+      handlePlatform: (_) async {},
+      isDisposed: () => false,
+      onLocalStateChanged: () => recovery.noteLocalStateChange(),
+    );
+    var progress = 0;
+    recovery = StateRecovery(
+      read: (_) async {
+        final snapshotted = snapshot(events.cursor.sequence);
+        events.publishEvent(FileTransferProgress('transfer', ++progress));
+        return snapshotted;
+      },
+      emit: (_) {},
+      isDisposed: () => false,
+    );
+    addTearDown(recovery.dispose);
+    addTearDown(events.close);
+
+    await recovery.refresh();
+
+    expect(recovery.pending, isFalse);
   });
 }
 

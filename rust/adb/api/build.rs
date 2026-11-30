@@ -5,7 +5,8 @@ fn main() {
     println!("cargo:rerun-if-changed=supervisor/protocol.rs");
     let target = env::var("TARGET").expect("Cargo TARGET");
     let os = env::var("CARGO_CFG_TARGET_OS").expect("Cargo target OS");
-    if os != "linux" && os != "android" {
+    // macOS 没有 memfd，监督器由运行时写入用户私有临时目录后执行，见 README「官方 server 的进程生命周期」。
+    if os != "linux" && os != "android" && os != "macos" {
         return;
     }
     let linker_key = format!(
@@ -18,7 +19,8 @@ fn main() {
     let linker = env::var("RUSTC_LINKER")
         .ok()
         .or_else(|| env::var(&linker_key).ok());
-    if env::var("HOST").expect("Cargo HOST") != target && linker.is_none() {
+    // Apple 目标由 rustc 向系统 cc 传 -arch，跨架构（通用二进制）无需另配 linker。
+    if env::var("HOST").expect("Cargo HOST") != target && linker.is_none() && os != "macos" {
         panic!("交叉编译监督器必须明确提供目标 linker：{linker_key}");
     }
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo OUT_DIR"))

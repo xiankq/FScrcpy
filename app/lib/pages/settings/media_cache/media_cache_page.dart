@@ -38,7 +38,7 @@ class MediaCachePage extends HookConsumerWidget {
     final query = ref.watch(cacheStatusProvider);
     final busy = useValueNotifier(false, [cache]);
     useValueListenable(busy);
-    final outcome = useValueNotifier<String?>(null, [cache]);
+    final outcome = useValueNotifier<Localized?>(null, [cache]);
     useValueListenable(outcome);
     final data = query.asData?.value;
     final reclaimable = data?.reclaimableBytes ?? 0;
@@ -46,9 +46,12 @@ class MediaCachePage extends HookConsumerWidget {
     Future<void> clear() async {
       if (!await confirm(
             context,
-            context.l10n.settingsCacheClearTitle(_size(reclaimable)),
-            context.l10n.settingsCacheClearMessage(_size(protected)),
-            action: context.l10n.settingsCacheClearAction(_size(reclaimable)),
+            (AppLocalizations l10n) =>
+                l10n.settingsCacheClearTitle(_size(reclaimable)),
+            (AppLocalizations l10n) =>
+                l10n.settingsCacheClearMessage(_size(protected)),
+            action: (AppLocalizations l10n) =>
+                l10n.settingsCacheClearAction(_size(reclaimable)),
             danger: true,
           ) ||
           (!context.mounted || !ownsScope())) {
@@ -59,8 +62,8 @@ class MediaCachePage extends HookConsumerWidget {
         final deleted = await cache.clear();
         if ((!context.mounted || !ownsScope())) return;
         outcome.value = deleted == 0
-            ? context.l10n.settingsCacheNothingReclaimed
-            : context.l10n.settingsCacheReclaimed(_size(deleted));
+            ? (l10n) => l10n.settingsCacheNothingReclaimed
+            : (l10n) => l10n.settingsCacheReclaimed(_size(deleted));
         ref.invalidate(cacheStatusProvider);
       } catch (error) {
         if (context.mounted && ownsScope()) {
@@ -163,7 +166,7 @@ class MediaCachePage extends HookConsumerWidget {
                         // 只有这一行随来源设备的名称变化重建。
                         Consumer(
                           builder: (context, ref, _) => Text(
-                            '${_cacheSourceLabel(ref.watch(deviceListProvider.select((state) => state.device(item.sourceLabel))), item)} · ${_size(item.bytes)}',
+                            '${_cacheSourceLabel(context, ref.watch(deviceListProvider.select((state) => state.device(item.sourceDeviceId ?? ''))), item)} · ${_size(item.bytes)}',
                             style: type.subheadline.copyWith(
                               color: colors.textSecondary,
                             ),
@@ -176,7 +179,7 @@ class MediaCachePage extends HookConsumerWidget {
                               color: colors.textSecondary,
                             ),
                           ),
-                        StateNote(item.reason),
+                        StateNote(context.text(item.reason)),
                         Wrap(
                           spacing: DesignTokens.spacingSm,
                           runSpacing: DesignTokens.spacingSm,
@@ -214,7 +217,10 @@ class MediaCachePage extends HookConsumerWidget {
                                                 item.localPath,
                                               );
                                           if (context.mounted && ownsScope()) {
-                                            feedback(context, result.message);
+                                            feedback(
+                                              context,
+                                              result.message(context.l10n),
+                                            );
                                           }
                                         } catch (error) {
                                           if (context.mounted && ownsScope()) {
@@ -242,7 +248,7 @@ class MediaCachePage extends HookConsumerWidget {
                     ),
                   ),
                 ),
-              if (outcome.value != null) StateNote(outcome.value!),
+              if (outcome.value case final text?) StateNote(text(context.l10n)),
               const SizedBox(height: DesignTokens.componentListSectionGap),
               // 危险动作：页面上的通栏胶囊（design.md「列表」危险动作）。
               AppButton(
@@ -264,5 +270,8 @@ class MediaCachePage extends HookConsumerWidget {
 
 String _size(int amount) => bytes(amount);
 
-String _cacheSourceLabel(DeviceSnapshot? device, ProtectedCacheItem item) =>
-    device == null ? item.sourceLabel : deviceName(device);
+String _cacheSourceLabel(
+  BuildContext context,
+  DeviceSnapshot? device,
+  ProtectedCacheItem item,
+) => device == null ? context.text(item.sourceLabel) : deviceName(device);

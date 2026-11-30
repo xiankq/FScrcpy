@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/content_arrival.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/files/file_directory_notifier.dart';
@@ -129,7 +130,7 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
                                   icon: folderKindIcon,
                                   backgroundColor: folderKindColor,
                                 ),
-                                title: Text(directory.name),
+                                title: WordSafeText(directory.name),
                                 chevron: true,
                                 enabled: enabled,
                                 onTap: !enabled

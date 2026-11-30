@@ -91,8 +91,10 @@ isolate 重启后，用原生层保存的当前 lease（本包的授权凭证）
 
 ## 进程监督
 
-- Linux：监督官方 ADB 进程需要 pidfd、可执行 memfd 和 `/proc/self/fd`。
-- Windows：使用原生进程句柄。
-- macOS：目前没有同样精确的监督方式。
+应用启动的官方 ADB 进程（server 和 CLI 命令）不会比应用进程活得久，应用崩溃、被强杀或被任务管理器结束时也一样。各平台做法见 [Rust ADB](../../rust/adb/README.md#官方-adb-进程的生命周期)。
+
+- Linux：需要 pidfd、可执行 memfd 和 `/proc/self/fd`。
+- macOS：需要能在当前用户的私有临时目录里执行监督器。
+- Windows：需要 Windows 10 及以上（`PROC_THREAD_ATTRIBUTE_JOB_LIST`）。
 
 构建方式见[脚本说明](../../scripts/README.md)。

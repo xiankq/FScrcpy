@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/platform/app_info.dart';
 import 'package:fscrcpy/core/platform/app_release.dart';
 import 'package:fscrcpy/core/platform/app_update_provider.dart';
@@ -34,10 +35,13 @@ class AppUpdatesPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final read = ref.watch(appInfoReaderProvider);
     final channel = ref.watch(appUpdateReaderProvider);
-    final info = useFuture(useMemoized(read, [read]));
+    // 读取失败后点「检查」时重新读一次已安装的版本。
+    final infoAttempt = useState(0);
+    final info = useFuture(useMemoized(read, [read, infoAttempt.value]));
     final releases = useState<List<AppRelease>>([]);
     final checking = useState(false);
-    final status = useState<String?>(null);
+    // 检查结果按当前界面语言显示，切换语言后跟着换。
+    final status = useState<String Function(AppLocalizations)?>(null);
     final installed = info.data;
     final newer = installed == null
         ? null
@@ -97,6 +101,16 @@ class AppUpdatesPage extends HookConsumerWidget {
       );
     }
 
+    Future<void> openChannel(AppRelease release) =>
+        performAction(context, () async {
+          if (!await launchUrl(
+            release.url,
+            mode: LaunchMode.externalApplication,
+          )) {
+            throw StateError('无法打开更新页面。');
+          }
+        }, failure: context.l10n.settingsOpenUpdatePageFailed);
+
     Future<void> present(AppRelease latest, AppInfo current) async {
       final result = await showAppDialog<String>(
         context: context,
@@ -104,59 +118,79 @@ class AppUpdatesPage extends HookConsumerWidget {
       );
       if (!context.mounted) return;
       if (result == 'history') showHistory();
-      if (result == 'open') {
-        await performAction(context, () async {
-          if (!await launchUrl(
-            latest.url,
-            mode: LaunchMode.externalApplication,
-          )) {
-            throw StateError('无法打开更新页面。');
-          }
-        }, failure: context.l10n.settingsOpenUpdatePageFailed);
-      }
+      if (result == 'open') await openChannel(latest);
     }
 
     Future<void> check() async {
       if (checking.value) return;
       if (channel == null) {
-        status.value = context.l10n.settingsUpdateCheckUnavailable;
+        status.value = (l10n) => l10n.settingsUpdateCheckUnavailable;
         return;
       }
-      if (installed == null) return;
       checking.value = true;
-      status.value = context.l10n.settingsChecking;
+      status.value = (l10n) => l10n.settingsChecking;
+      final AppInfo? current;
       final List<AppRelease> accepted;
       try {
+        current = await _installedVersion(read, info);
         accepted = await channel();
-      } on Exception catch (error) {
+      } catch (error, stack) {
+        if (!context.mounted) return;
         final reason = switch (error) {
-          FormatException() => l10n.settingsUpdateRecordsUnreadable,
-          SocketException() ||
-          TimeoutException() => l10n.settingsUpdateServiceTimeout,
-          HttpException() => l10n.settingsUpdateServiceUnavailable,
-          TlsException() => l10n.settingsUpdateServiceUnverified,
+          FormatException() => (
+            AppLocalizations l10n,
+          ) => l10n.settingsUpdateRecordsUnreadable,
+          SocketException() || TimeoutException() => (
+            AppLocalizations l10n,
+          ) => l10n.settingsUpdateServiceTimeout,
+          HttpException() => (
+            AppLocalizations l10n,
+          ) => l10n.settingsUpdateServiceUnavailable,
+          TlsException() => (
+            AppLocalizations l10n,
+          ) => l10n.settingsUpdateServiceUnverified,
           _ => null,
         };
-        if (reason == null) rethrow;
-        if (context.mounted) status.value = reason;
+        status.value = reason ?? (l10n) => l10n.settingsUpdateCheckFailed;
+        // 意料之外的错误照常交给全局错误处理，保留堆栈。
+        if (reason == null) {
+          FlutterError.reportError(
+            FlutterErrorDetails(
+              exception: error,
+              stack: stack,
+              library: 'app updates',
+            ),
+          );
+        }
         return;
       } finally {
         if (context.mounted) checking.value = false;
       }
       if (!context.mounted) return;
+      if (current == null) infoAttempt.value++;
       AppRelease? latest;
       for (final release in accepted) {
-        if (release.isNewerThan(installed) &&
+        if ((current == null || release.isNewerThan(current)) &&
             (latest == null || release.compareTo(latest) > 0)) {
           latest = release;
         }
       }
       releases.value = accepted;
-      status.value = latest == null
-          ? context.l10n.settingsUpToDate
-          : context.l10n.settingsFoundVersion(latest.version);
-      if (latest != null) await present(latest, installed);
+      final found = latest;
+      status.value = found == null
+          ? (current == null
+                ? (l10n) => l10n.settingsUpdateCheckFailed
+                : (l10n) => l10n.settingsUpToDate)
+          : current == null
+          ? (l10n) => l10n.settingsUpdateVersionUnknown(found.version)
+          : (l10n) => l10n.settingsFoundVersion(found.version);
+      if (found != null && current != null) await present(found, current);
     }
+
+    // 读不到已安装的版本时，最新版本只能交给用户自己判断。
+    final latestUnverified = installed != null || releases.value.isEmpty
+        ? null
+        : releases.value.reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
 
     return PageFrame(
       title: context.l10n.settingsAboutTitle,
@@ -186,7 +220,9 @@ class AppUpdatesPage extends HookConsumerWidget {
                   backgroundColor: FunctionTone.utility,
                 ),
                 title: Text(context.l10n.settingsCheckForUpdatesTitle),
-                subtitle: status.value == null ? null : Text(status.value!),
+                subtitle: status.value == null
+                    ? null
+                    : Text(status.value!(context.l10n)),
                 trailing: checking.value
                     ? null
                     : AppButton(
@@ -204,6 +240,13 @@ class AppUpdatesPage extends HookConsumerWidget {
                     newer.version,
                   ),
                   onTap: () => present(newer, installed),
+                ),
+              if (latestUnverified case final release?)
+                ActionRow(
+                  icon: LucideIcons.externalLink,
+                  color: FunctionTone.transfer,
+                  title: context.l10n.settingsOpenReleaseChannelAction,
+                  onTap: () => openChannel(release),
                 ),
               AppListRow(
                 leading: const ListIconBadge(
@@ -402,11 +445,13 @@ class _UpdatePrompt extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: later,
-            child: Text(context.l10n.settingsLaterAction),
+            child: SingleLineText(context.l10n.settingsLaterAction),
           ),
           FilledButton(
             onPressed: open,
-            child: Text(context.l10n.settingsOpenReleaseChannelAction),
+            child: SingleLineText(
+              context.l10n.settingsOpenReleaseChannelAction,
+            ),
           ),
         ],
       );
@@ -498,5 +543,18 @@ class _UpdatePrompt extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// 已读到版本时直接用；还在读或读取失败时再读一次，仍读不到返回 null，检查照常进行。
+Future<AppInfo?> _installedVersion(
+  Future<AppInfo> Function() read,
+  AsyncSnapshot<AppInfo> info,
+) async {
+  if (info.data case final current?) return current;
+  try {
+    return await read();
+  } catch (_) {
+    return null;
   }
 }

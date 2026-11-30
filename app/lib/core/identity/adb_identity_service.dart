@@ -509,7 +509,7 @@ final class AdbIdentityService {
         (record) => record.copyWith(
           status: 'unauthorized',
           autoReconnect: false,
-          reason: l10n.sysIdentityKeyChangedReauthorize,
+          reason: 'identity_changed',
         ),
       );
     }

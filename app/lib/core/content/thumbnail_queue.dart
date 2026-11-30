@@ -3,8 +3,7 @@ import 'dart:collection';
 
 import 'package:fscrcpy/core/content/content_cache_lease.dart';
 import 'package:fscrcpy/core/content/models/cached_content.dart';
-import 'package:fscrcpy/core/errors/request_failure.dart'
-    show RequestFailure;
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
 import 'package:uuid/uuid.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
 

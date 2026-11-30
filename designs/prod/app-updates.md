@@ -64,7 +64,7 @@ Windows 安装向导：随应用安装内置 ADB，支持离线安装。首次�
 ## 构建渠道配置
 
 - 正式版用 `--dart-define=APP_UPDATE_FEED=<HTTPS 地址>` 指定更新清单地址，从 GitHub 最新 Release 下载稳定版清单。
-- Android、Linux、Windows 和已启用签名渠道的 macOS 共用一份清单，用户在版本页面上选择自己的平台。
+- Android、Linux、Windows 和 macOS 共用一份清单，用户在版本页面上选择自己的平台。
 - 清单是 JSON 数组，每条包含：稳定版 `version`、整数 `build`、ISO 8601 格式的 `publishedAt`、字符串数组 `notes`、HTTPS 渠道入口 `url`，可选的安装包大小 `bytes`。
 - 兼容性筛选和安装由发布渠道负责。
 - 公开预览版和试打包构建没有配置清单地址，「检查更新」处显示渠道尚未配置。

@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
+
 import 'dart:convert';
 
 import 'system_notice.dart';
@@ -60,9 +62,11 @@ class SystemNotificationActivation {
   const SystemNotificationActivation({
     required this.target,
     required this.available,
-    this.reason = '',
+    this.reason,
   });
   final SystemNotificationTarget target;
   final bool available;
-  final String reason;
+
+  /// 给用户看的说明；没有可说明的情况时为 null。
+  final AppText? reason;
 }

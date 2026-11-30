@@ -58,7 +58,11 @@ Future<void> retrieveFile(
   if (!privateCache && directory == null) return;
   directory ??= (await receivedDirectory()).path;
   if (!context.mounted) return;
-  if (!ready()) return;
+  if (!ready()) {
+    // 选目录期间断开或换了连接：说明原因，不让按钮看起来毫无反应。
+    if (current()) feedback(context, context.l10n.filesRetrieveDisconnected);
+    return;
+  }
   final result = await _pull(
     context,
     transfers,
@@ -114,7 +118,14 @@ Future<void> retrieveSelection(
       ref.read(deviceReadinessProvider(device.id)).ready &&
       ref.read(deviceReadinessProvider(device.id)) == admission &&
       (canSubmit?.call() ?? true);
-  if (!ready()) return;
+  if (!ready()) {
+    // 相册的取回按钮不随连接禁用；断开时说明原因，不能毫无反应。
+    // 文件页另有不可提交的原因，由它的批量栏显示。
+    if (current() && !ref.read(deviceReadinessProvider(device.id)).ready) {
+      feedback(context, context.l10n.filesRetrieveDisconnected);
+    }
+    return;
+  }
   if (files.any((file) => !file.canOpen || file.path?.isNotEmpty != true)) {
     feedback(context, context.l10n.filesSomeCantOpen);
     return;
@@ -126,7 +137,13 @@ Future<void> retrieveSelection(
           dialogTitle: context.l10n.filesSaveOriginalsTitle(files.length),
         );
   if (directory == null || !context.mounted) return;
-  if (!ready()) return;
+  if (!ready()) {
+    if (current() &&
+        ref.read(deviceReadinessProvider(device.id)) != admission) {
+      feedback(context, context.l10n.filesRetrieveDisconnected);
+    }
+    return;
+  }
   final result = await _pull(
     context,
     transfers,

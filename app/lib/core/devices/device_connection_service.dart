@@ -631,15 +631,12 @@ class DeviceConnectionService implements DeviceSetup {
     _check(flow);
     final serial = selector ?? usbSerial;
     if (flow.deviceId == null && serial != null && serial.isNotEmpty) {
+      // 同一台手机只应有一条记录；旧版本留下多条时连上列表里较早的那条，
+      // 连接核验后其余同序列号的记录会并入它，不让用户在无法区分的记录间选择。
       final matches = devices.records.current.devices
           .where((record) => record.serial == serial)
+          .take(1)
           .toList();
-      if (matches.length > 1) {
-        throw RequestFailure(
-          'usb_selection_required',
-          l10n.sysDeviceUsbSelectionRequired,
-        );
-      }
       if (matches.length == 1) {
         if (identity is DedicatedSetupIdentity) {
           throw RequestFailure(

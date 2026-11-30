@@ -54,6 +54,55 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // 防回归：读取更新记录遇到意料之外的错误时，「正在检查…」一直留在页面上。
+  testWidgets('检查遇到意外错误时结束「正在检查…」，说明原因并能重试', (tester) async {
+    var attempts = 0;
+    await _showUpdates(
+      tester,
+      size: const Size(390, 844),
+      readReleases: () async {
+        attempts++;
+        throw const _UnexpectedFailure();
+      },
+    );
+
+    await tester.tap(find.text('检查'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isA<_UnexpectedFailure>());
+    expect(find.text('正在检查…'), findsNothing);
+    expect(find.text('检查更新没有完成。请稍后重试。'), findsOneWidget);
+    await tester.tap(find.text('检查'));
+    await tester.pumpAndSettle();
+    tester.takeException();
+    expect(attempts, 2);
+  });
+
+  // 防回归：读不到已安装的版本时点「检查」没有任何反应。
+  testWidgets('读不到已安装的版本时仍能检查，并说明最新版本和前往渠道', (tester) async {
+    await _showUpdates(
+      tester,
+      size: const Size(390, 844),
+      readInfo: () async => throw StateError('package info'),
+      readReleases: () async => [
+        AppRelease(
+          version: '0.2.0',
+          build: 1,
+          publishedAt: DateTime(2026, 11),
+          notes: const [],
+          url: Uri.parse('https://example.com/releases/0.2.0'),
+        ),
+      ],
+    );
+    expect(find.text('读取失败'), findsOneWidget);
+
+    await tester.tap(find.text('检查'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('读不到当前安装的版本，无法判断是否需要更新。最新版本是 0.2.0。'), findsOneWidget);
+    expect(find.text('前往发布渠道'), findsOneWidget);
+  });
+
   testWidgets('窄屏双倍字号下当前版本和构建号随行增高', (tester) async {
     await _showUpdates(
       tester,
@@ -75,6 +124,7 @@ Future<void> _showUpdates(
   Brightness brightness = Brightness.light,
   double textScale = 1,
   Future<List<AppRelease>> Function()? readReleases,
+  Future<AppInfo> Function()? readInfo,
 }) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -85,12 +135,13 @@ Future<void> _showUpdates(
     ProviderScope(
       overrides: [
         appInfoReaderProvider.overrideWithValue(
-          () async => const AppInfo(
-            appName: '安卓互联',
-            packageName: 'com.fscrcpy.app',
-            version: '0.1.0',
-            buildNumber: '5',
-          ),
+          readInfo ??
+              () async => const AppInfo(
+                appName: '安卓互联',
+                packageName: 'com.fscrcpy.app',
+                version: '0.1.0',
+                buildNumber: '5',
+              ),
         ),
         recoveryStateProvider.overrideWith(FixedRecovery.new),
         appUpdateReaderProvider.overrideWithValue(readReleases),
@@ -107,4 +158,8 @@ Future<void> _showUpdates(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+class _UnexpectedFailure implements Exception {
+  const _UnexpectedFailure();
 }

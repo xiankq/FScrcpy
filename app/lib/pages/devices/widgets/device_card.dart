@@ -18,6 +18,7 @@ import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/devices/device_access.dart';
 import 'package:fscrcpy/widgets/devices/device_identity.dart';
 import 'package:fscrcpy/widgets/devices/device_status.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 
 /// 设备名旁至少要留的宽度（按文字缩放折算）。
 const _minTitleWidth = 96.0;
@@ -96,7 +97,22 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
       }
     }
 
-    void stop() => run(() => stopDeviceConnection(context, ref, current));
+    // 停止或断开要等旧连接收尾（断网时可能要十几秒）；按钮改为「正在停止/断开…」，不只是变灰。
+    final stopping = useState<bool?>(null);
+    void stop() => run(() async {
+      try {
+        await stopDeviceConnection(
+          context,
+          ref,
+          current,
+          onConfirmed: () {
+            if (context.mounted) stopping.value = connected;
+          },
+        );
+      } finally {
+        if (context.mounted) stopping.value = null;
+      }
+    });
     void configure() =>
         DeviceConnectionRoute(deviceId: device.id).push<void>(context);
     void remove() => run(() async {
@@ -192,9 +208,17 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
       detail = deviceTransportLabel(current);
     }
     final identity = DeviceIdentity(device: current, compact: compact);
-    final subtitle = Text(detail == null ? status : '$status · $detail');
+    // 地址作为整体换行，不从中间断开。
+    final subtitle = Text.rich(
+      textKeepingToken(
+        detail == null ? status : '$status · $detail',
+        current.transport == .usb ? null : deviceEndpointLabel(current),
+      ),
+    );
     final name = deviceName(current);
     final actionLabel = switch (current.status) {
+      _ when stopping.value == true => context.l10n.devicesDisconnecting,
+      _ when stopping.value == false => context.l10n.devicesStopping,
       .connected => context.l10n.devicesOpenScreen,
       _ when starting.value && !inProgress => context.l10n.devicesConnecting,
       .failed => context.l10n.devicesRetry,
@@ -234,10 +258,7 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
                   constraints.maxWidth -
                   _rowChromeWidth -
                   _textWidth(context, actionLabel, type.label, scaler);
-              final longestWord = name
-                  .split(RegExp(r'\s+'))
-                  .map((word) => _textWidth(context, word, type.body, scaler))
-                  .fold(0.0, (a, b) => a > b ? a : b);
+              final longestWord = longestWordWidth(context, name, type.body);
               final stacked =
                   titleWidth < scaler.scale(_minTitleWidth) ||
                   titleWidth < longestWord;

@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'system_notification_sink.dart';
 
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// 仅适配系统机制；对象所有权、隐私与导航由协调器维护，回调不执行远程命令。
 class LocalNotificationSink implements SystemNotificationSink {
@@ -52,32 +53,7 @@ class LocalNotificationSink implements SystemNotificationSink {
       },
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
-    final android = _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    if (android != null) {
-      await android.createNotificationChannel(
-        AndroidNotificationChannel(
-          notificationChannel,
-          l10n.sysNotifyChannelNotifications,
-          description: l10n.sysNotifyChannelNotificationsDescription,
-          importance: Importance.defaultImportance,
-          playSound: false,
-          enableVibration: false,
-        ),
-      );
-      await android.createNotificationChannel(
-        AndroidNotificationChannel(
-          callChannel,
-          l10n.sysNotifyChannelCalls,
-          description: l10n.sysNotifyChannelCallsDescription,
-          importance: Importance.high,
-          playSound: false,
-          enableVibration: false,
-        ),
-      );
-    }
+    await _createChannels();
     // 新进程无法核验旧观察状态；只移除本模块的通知，保留连接服务 2101 等其他所有者。
     if (!kIsWeb &&
         const [
@@ -95,6 +71,43 @@ class LocalNotificationSink implements SystemNotificationSink {
     }
   }
 
+  /// Android 对已有渠道再次登记时只更新名称和说明，保留用户改过的重要性与开关。
+  Future<void> _createChannels() async {
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android == null) return;
+    await android.createNotificationChannel(
+      AndroidNotificationChannel(
+        notificationChannel,
+        l10n.sysNotifyChannelNotifications,
+        description: l10n.sysNotifyChannelNotificationsDescription,
+        importance: Importance.defaultImportance,
+        playSound: false,
+        enableVibration: false,
+      ),
+    );
+    await android.createNotificationChannel(
+      AndroidNotificationChannel(
+        callChannel,
+        l10n.sysNotifyChannelCalls,
+        description: l10n.sysNotifyChannelCallsDescription,
+        importance: Importance.high,
+        playSound: false,
+        enableVibration: false,
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateLanguage() async {
+    final initializing = _initializing;
+    if (initializing == null) return;
+    await initializing;
+    await _createChannels();
+  }
+
   void _activate(String? payload) {
     if (payload != null && payload.isNotEmpty && payload.length <= 4096) {
       _activations.add(payload);
@@ -107,7 +120,12 @@ class LocalNotificationSink implements SystemNotificationSink {
   @override
   Future<SystemNotificationStatus> status() async {
     if (kIsWeb) {
-      return SystemNotificationStatus(reason: l10n.sysNotifyUnavailable);
+      return SystemNotificationStatus(
+        reason: AppText(
+          'sysNotifyUnavailable',
+          (l10n) => l10n.sysNotifyUnavailable,
+        ),
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -130,8 +148,14 @@ class LocalNotificationSink implements SystemNotificationSink {
           canRequest: allowed != true,
           canOpenSettings: true,
           reason: allowed == true
-              ? l10n.sysNotifyAllowedAndroid
-              : l10n.sysNotifyNotAllowedAndroid,
+              ? AppText(
+                  'sysNotifyAllowedAndroid',
+                  (l10n) => l10n.sysNotifyAllowedAndroid,
+                )
+              : AppText(
+                  'sysNotifyNotAllowedAndroid',
+                  (l10n) => l10n.sysNotifyNotAllowedAndroid,
+                ),
         );
       case TargetPlatform.iOS:
         final ios = _plugin
@@ -149,11 +173,19 @@ class LocalNotificationSink implements SystemNotificationSink {
         return _appleStatus(permission);
       case TargetPlatform.windows:
         return SystemNotificationStatus(
-          reason: l10n.sysNotifyUnavailableWindows,
+          reason: AppText(
+            'sysNotifyUnavailableWindows',
+            (l10n) => l10n.sysNotifyUnavailableWindows,
+          ),
         );
       case TargetPlatform.linux:
       case TargetPlatform.fuchsia:
-        return SystemNotificationStatus(reason: l10n.sysNotifyUnavailable);
+        return SystemNotificationStatus(
+          reason: AppText(
+            'sysNotifyUnavailable',
+            (l10n) => l10n.sysNotifyUnavailable,
+          ),
+        );
     }
   }
 
@@ -164,8 +196,11 @@ class LocalNotificationSink implements SystemNotificationSink {
         canRequest: value?.isEnabled != true,
         canOpenSettings: true,
         reason: value?.isEnabled == true
-            ? l10n.sysNotifyAllowed
-            : l10n.sysNotifyNotAllowed,
+            ? AppText('sysNotifyAllowed', (l10n) => l10n.sysNotifyAllowed)
+            : AppText(
+                'sysNotifyNotAllowed',
+                (l10n) => l10n.sysNotifyNotAllowed,
+              ),
       );
 
   @override

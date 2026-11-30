@@ -108,22 +108,24 @@ class ControlSettingsPage extends HookConsumerWidget {
       }
     }
 
+    // 标题和选项文字在弹层里按当时的界面语言生成，打开期间切换语言会跟着换。
     Future<void> choose(
-      String title,
-      Map<int, String> labels,
+      Localized title,
+      Map<int, String> Function(AppLocalizations) labels,
       int selected,
       String Function(int) fallback,
       VideoQualityPatch Function(int) patch,
     ) async {
       // 0 表示「原画」，固定排在最后；已保存的非标准值也列出并标为选中。
-      final options = ({...labels.keys, selected}..remove(0)).toList()
-        ..sort()
-        ..add(0);
+      final options =
+          ({...labels(context.l10n).keys, selected}..remove(0)).toList()
+            ..sort()
+            ..add(0);
       final next = await showChoicePicker<int>(
         context: context,
         title: title,
         options: options,
-        label: (option) => labels[option] ?? fallback(option),
+        label: (option) => labels(context.l10n)[option] ?? fallback(option),
         isSelected: (option) => option == selected,
       );
       if (next != null && next != selected && context.mounted) {
@@ -185,8 +187,8 @@ class ControlSettingsPage extends HookConsumerWidget {
                 onTap: applying.value
                     ? null
                     : () => choose(
-                        context.l10n.controlClarity,
-                        _clarity(context.l10n),
+                        (l10n) => l10n.controlClarity,
+                        _clarity,
                         current.maxSize,
                         (size) => '${size}P',
                         (size) => VideoQualityPatch(maxSize: size),
@@ -201,8 +203,8 @@ class ControlSettingsPage extends HookConsumerWidget {
                 onTap: applying.value
                     ? null
                     : () => choose(
-                        context.l10n.controlFrameRateLimit,
-                        _frameRates(context.l10n),
+                        (l10n) => l10n.controlFrameRateLimit,
+                        _frameRates,
                         current.maxFps,
                         (fps) => '$fps FPS',
                         (fps) => VideoQualityPatch(maxFps: fps),

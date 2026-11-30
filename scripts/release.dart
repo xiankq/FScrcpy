@@ -18,7 +18,6 @@ Future<void> main(List<String> arguments) async {
     ..addOption('tag', mandatory: true)
     ..addOption('repository')
     ..addOption('packages')
-    ..addFlag('macos', negatable: false)
     ..addOption('previous-feed')
     ..addOption('output')
     ..addOption('notes');
@@ -111,9 +110,8 @@ Future<void> main(List<String> arguments) async {
             'fscrcpy-$tag-windows-$arch-portable.zip',
         'package-windows-$arch/windows-$arch-release-setup.exe':
             'fscrcpy-$tag-windows-$arch-setup.exe',
-        if (preview || args.flag('macos'))
-          'package-macos-$arch/macos-$arch-release.dmg':
-              'fscrcpy-$tag-macos-$arch.dmg',
+        'package-macos-$arch/macos-$arch-release.dmg':
+            'fscrcpy-$tag-macos-$arch.dmg',
       },
       if (preview) ...{
         'package-ios-simulator-arm64/ios-simulator-arm64-debug.tar.gz':
@@ -156,8 +154,7 @@ Future<void> main(List<String> arguments) async {
           ),
           ('linux', 'Linux', ['x64', 'arm64']),
           ('windows', 'Windows', ['x64', 'arm64']),
-          if (preview || args.flag('macos'))
-            ('macos', 'macOS', ['arm64', 'x64']),
+          ('macos', 'macOS', ['arm64', 'x64']),
         ])
           for (final arch in arches)
             '| $title | $arch | ${artifacts.values.where((name) => name.startsWith('fscrcpy-$tag-$platform-$arch.') || name.startsWith('fscrcpy-$tag-$platform-$arch-')).map((name) {
@@ -176,8 +173,11 @@ Future<void> main(List<String> arguments) async {
         ],
       ];
       File(notePath).writeAsStringSync(
-        '${preview ? '这是公开预览版。macOS 安装包未经 Apple 公证。'
-                  'iPhoneOS 归档需要 Apple 签名才能安装到真机。\n\n' : ''}'
+        '${preview ? '这是公开预览版。iPhoneOS 归档需要 Apple 签名才能安装到真机。\n\n' : ''}'
+        '桌面安装包没有签名，macOS 应用未经 Apple 公证。macOS 首次打开前运行 '
+        '`xattr -dr com.apple.quarantine "/Applications/Fscrcpy.app"`，'
+        '或在「系统设置 › 隐私与安全性」里点「仍要打开」；'
+        'Windows SmartScreen 拦截时点「更多信息 › 仍要运行」。\n\n'
         '$notes\n\n## 下载\n\n${rows.join("\n")}\n\n'
         '[安装和校验说明](https://github.com/$repository/blob/$tag/docs/releasing.md) · '
         '[SHA256SUMS]($download/SHA256SUMS)\n\n'

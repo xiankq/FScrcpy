@@ -150,7 +150,9 @@ class FilesPage extends HookConsumerWidget {
     final actionState = ref.watch(actionsProvider);
     final actions = ref.read(actionsProvider.notifier);
     ref.listen(actionsProvider, (_, next) {
-      if (next.error case final error?) feedback(context, error);
+      if (next.error case final error?) {
+        feedback(context, context.text(error));
+      }
     });
     final busy = actionState.busy;
     final rootFilter = useState(FileTypeFilter.all);
@@ -422,12 +424,15 @@ class FilesPage extends HookConsumerWidget {
                         : () async {
                             if (await confirm(
                                   context,
-                                  context.l10n.filesDeleteTitle(chosen.length),
-                                  context.l10n.filesDeleteMessage(
-                                    deviceName(device),
-                                    path.value,
-                                  ),
-                                  action: context.l10n.filesDeleteConfirm,
+                                  (AppLocalizations l10n) =>
+                                      l10n.filesDeleteTitle(chosen.length),
+                                  (AppLocalizations l10n) =>
+                                      l10n.filesDeleteMessage(
+                                        deviceName(device),
+                                        path.value,
+                                      ),
+                                  action: (AppLocalizations l10n) =>
+                                      l10n.filesDeleteConfirm,
                                   danger: true,
                                 ) &&
                                 context.mounted) {

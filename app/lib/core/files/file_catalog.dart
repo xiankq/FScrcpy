@@ -236,6 +236,8 @@ final class FileCatalog implements FileSearch, FileDirectories {
           );
         } on FileFailure catch (e) {
           if (e.code == 'cancelled') rethrow;
+          // 连接断开时剩下的目录都会失败，不把它们逐个记成读取问题。
+          if (isDeviceDisconnectFailure(e.code)) rethrow;
           scan.issue(path, e.code, e.message);
           continue;
         }
@@ -293,7 +295,9 @@ final class FileCatalog implements FileSearch, FileDirectories {
           ? .partial
           : .completed;
     } on FileFailure catch (e) {
-      if (e.code == 'cancelled') {
+      if (scan.interrupted || isDeviceDisconnectFailure(e.code)) {
+        scan.status = .interrupted;
+      } else if (e.code == 'cancelled') {
         scan.status = scan.timedOut ? .partial : .cancelled;
       } else {
         scan.issue(scan.root, e.code, e.message);
@@ -339,9 +343,11 @@ final class FileCatalog implements FileSearch, FileDirectories {
     }
   }
 
+  /// 设备断开：停下它的搜索，结果记为「已中断」而不是用户停止。
   Future<void> cancelDevice(String device) async {
     final scans = _scans.values.where((s) => s.device == device).toList();
     for (final scan in scans) {
+      if (scan.status == .running) scan.interrupted = true;
       scan.cancellation.cancel();
     }
     await Future.wait(scans.map((s) => s.worker));
@@ -370,7 +376,7 @@ class _Scan {
   FileSearchStatus status = .running;
   int visited = 0, visitedDirectories = 0;
   String currentDirectory = '';
-  bool limited = false, timedOut = false;
+  bool limited = false, timedOut = false, interrupted = false;
   Future<void> worker = Future.value();
   void issue(String path, String code, String reason) {
     if (issues.length < 128) {

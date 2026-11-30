@@ -77,7 +77,13 @@ class ShareSubmissionNotifier extends _$ShareSubmissionNotifier {
     } catch (error) {
       if (_current(owner)) {
         state = state.copyWith(
-          error: failureMessage(error, fallback: l10n.pagesShareCancelFailed),
+          error: failureText(
+            error,
+            fallback: AppText(
+              'pagesShareCancelFailed',
+              (l10n) => l10n.pagesShareCancelFailed,
+            ),
+          ),
         );
       }
     } finally {
@@ -182,11 +188,17 @@ class ShareSubmissionNotifier extends _$ShareSubmissionNotifier {
     } catch (error) {
       if (_current(owner)) {
         state = state.copyWith(
-          error: failureMessage(
+          error: failureText(
             error,
             fallback: sendingText
-                ? l10n.pagesShareCopyTextFailed
-                : l10n.pagesShareSendFailed,
+                ? AppText(
+                    'pagesShareCopyTextFailed',
+                    (l10n) => l10n.pagesShareCopyTextFailed,
+                  )
+                : AppText(
+                    'pagesShareSendFailed',
+                    (l10n) => l10n.pagesShareSendFailed,
+                  ),
           ),
         );
       }

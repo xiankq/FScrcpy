@@ -4,6 +4,7 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/file_browser.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
 /// 两列入口之间的间距（Ardot F1 2:1321 类型入口：行列间距 8）。
@@ -29,29 +30,45 @@ class FileTypeFilterGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final itemWidth = (constraints.maxWidth - _entryGap) / 2;
+      final entries = [
+        (
+          FileTypeFilter.documents,
+          context.l10n.filesTypeDocuments,
+          FileKind.documents,
+        ),
+        (FileTypeFilter.images, context.l10n.filesTypeImages, FileKind.images),
+        (FileTypeFilter.videos, context.l10n.filesTypeVideos, FileKind.videos),
+        (FileTypeFilter.audio, context.l10n.filesTypeAudio, FileKind.audio),
+      ];
+      // 两列时每个名称都要排得下一行（允许略微缩小）；放不下（长译文、大字）时改为一列。
+      final half = (constraints.maxWidth - _entryGap) / 2;
+      final labelRoom =
+          half -
+          _entryPadding.horizontal -
+          DesignTokens.componentIconTileSize -
+          _entryGlyphGap;
+      final style = AppTypography.of(context).body;
+      final painter = TextPainter(
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      );
+      var widest = 0.0;
+      for (final (_, label, _) in entries) {
+        painter
+          ..text = TextSpan(text: label, style: style)
+          ..layout();
+        if (painter.width > widest) widest = painter.width;
+      }
+      painter.dispose();
+      final itemWidth = widest * singleLineComfortScale <= labelRoom
+          ? half
+          : constraints.maxWidth;
       return Wrap(
         spacing: _entryGap,
         runSpacing: _entryGap,
         children: [
-          for (final (filter, label, kind) in [
-            (
-              FileTypeFilter.documents,
-              context.l10n.filesTypeDocuments,
-              FileKind.documents,
-            ),
-            (
-              FileTypeFilter.images,
-              context.l10n.filesTypeImages,
-              FileKind.images,
-            ),
-            (
-              FileTypeFilter.videos,
-              context.l10n.filesTypeVideos,
-              FileKind.videos,
-            ),
-            (FileTypeFilter.audio, context.l10n.filesTypeAudio, FileKind.audio),
-          ])
+          for (final (filter, label, kind) in entries)
             _FileTypeTile(
               width: itemWidth,
               filter: filter,
@@ -130,7 +147,7 @@ class _FileTypeTile extends StatelessWidget {
                   ),
                   const SizedBox(width: _entryGlyphGap),
                   Expanded(
-                    child: Text(
+                    child: SingleLineText(
                       label,
                       style: type.body.copyWith(
                         color: selected

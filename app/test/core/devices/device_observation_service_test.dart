@@ -135,7 +135,10 @@ void main() {
         .singleWhere((value) => value.feature == DeviceFeature.calls);
     expect(capability.status, DeviceFeatureStatus.unavailable);
     // 手机端的说明不直接显示，按状态换成本机文案。
-    expect(capability.reason, '当前只能同步系统聚合通话状态；具体通话的安全定位尚未完成，请在手机原电话应用接听或挂断。');
+    expect(
+      capability.reason.toString(),
+      '当前只能同步系统聚合通话状态；具体通话的安全定位尚未完成，请在手机原电话应用接听或挂断。',
+    );
     fixture.connection = DeviceConnection(
       client: fixture.client,
       device: const AdbDevice(
@@ -196,6 +199,31 @@ void main() {
         ),
       ),
     );
+  });
+
+  // 防回归：重连时旧连接上的伴生程序没清理掉，新连接上的通知和来电观察就不再开始，
+  // 只能等用户手动点「刷新」。
+  test('重连时旧连接清理失败，新连接上的观察仍自动恢复并报告清理失败', () async {
+    final fixture = await _Observation.open();
+    await fixture.owner.startObservation(fixture.device);
+    fixture.connection = DeviceConnection(
+      client: fixture.client,
+      device: const AdbDevice(
+        id: 'successor',
+        serial: 'phone',
+        state: 'device',
+      ),
+    );
+    fixture.client.failingShells = 1;
+
+    await expectLater(
+      fixture.owner.connectionChanged(fixture.device),
+      throwsA(isA<StateError>()),
+    );
+
+    final snapshot = fixture.owner.currentSnapshot(fixture.device);
+    expect(snapshot.phase, DeviceObservationPhase.observing);
+    expect(snapshot.notificationsLive, isTrue);
   });
 }
 
@@ -278,6 +306,9 @@ final class _Client implements AdbClient {
   }
   @override
   late final AdbServices services;
+
+  /// 接下来这么多次 shell 命令失败，模拟旧连接上的清理没有完成。
+  int failingShells = 0;
   @override
   Stream<AdbShellEvent> shell(
     AdbDevice device,
@@ -285,6 +316,10 @@ final class _Client implements AdbClient {
     Duration timeout = const Duration(minutes: 5),
     AdbCancellation? cancellation,
   }) async* {
+    if (failingShells > 0) {
+      failingShells--;
+      throw StateError('cleanup failed');
+    }
     yield AdbShellEvent(
       .stdout,
       utf8.encode(command.startsWith('rm -f') ? 'removed' : 'released:absent'),

@@ -11,8 +11,7 @@ export 'package:fscrcpy/core/platform/window_environment_codec.dart'
     show WindowEnvironmentCodec;
 export 'package:fscrcpy/widgets/window_environment_scope.dart'
     show WindowEnvironmentScope;
-export 'package:fscrcpy/widgets/window_pane_host.dart'
-    show WindowPaneHost;
+export 'package:fscrcpy/widgets/window_pane_host.dart' show WindowPaneHost;
 
 /// Reads the current Flutter view rather than a device or screen singleton.
 WindowEnvironment windowEnvironmentOf(BuildContext context) {

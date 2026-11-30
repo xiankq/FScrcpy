@@ -25,8 +25,10 @@ class RunningApps extends HookConsumerWidget {
     final online = device.status == DeviceConnectionStatus.connected;
     final provider = runningDeviceAppsProvider(id);
     final result = online ? ref.watch(provider) : null;
+    // 定时器和生命周期回调会持有首次构建的闭包；按调用时的读取状态判断，不用构建时的结果。
     void refresh() {
-      if (result?.isLoading != true) ref.invalidate(provider);
+      if (!context.mounted || !online) return;
+      if (!ref.read(provider).isLoading) ref.invalidate(provider);
     }
 
     useOnAppLifecycleStateChange((previous, next) {

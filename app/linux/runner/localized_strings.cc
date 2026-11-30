@@ -10,7 +10,16 @@ namespace {
 const LocalizedStrings kStrings[] = {
     {"en", "Fscrcpy", "Show Fscrcpy", "Quit Fscrcpy"},
     {"zh-Hans", "安卓互联", "显示安卓互联", "退出安卓互联"},
-    // 待补：zh-Hant、ja、ko、es、fr、de、pt（巴西葡萄牙语）、ru。
+    {"zh-Hant", "安卓互聯", "顯示安卓互聯", "結束安卓互聯"},
+    {"ja", "Fscrcpy", "Fscrcpy を表示", "Fscrcpy を終了"},
+    {"ko", "Fscrcpy", "Fscrcpy 보기", "Fscrcpy 종료"},
+    {"es", "Fscrcpy", "Mostrar Fscrcpy", "Salir de Fscrcpy"},
+    {"fr", "Fscrcpy", "Afficher Fscrcpy", "Quitter Fscrcpy"},
+    {"de", "Fscrcpy", "Fscrcpy anzeigen", "Fscrcpy beenden"},
+    {"pt", "Fscrcpy", "Mostrar Fscrcpy", "Sair do Fscrcpy"},
+    {"ru", "Fscrcpy", "Показать Fscrcpy", "Выйти из Fscrcpy"},
+    {"vi", "Fscrcpy", "Hiện Fscrcpy", "Thoát Fscrcpy"},
+    {"th", "Fscrcpy", "แสดง Fscrcpy", "ออกจาก Fscrcpy"},
 };
 
 // 语言名（如 zh_TW.UTF-8、zh_CN、en_US@euro、C）转成表的键：

@@ -37,6 +37,7 @@ class RemoteSessionLifecycle {
   final void Function() onChanged, onFocusLost;
   final _connection = RemoteConnectionRecovery();
   bool _retired = false;
+  bool _reopenAfterCheck = false;
   int _reconciliationGeneration = 0;
 
   bool get _current => !_retired && window.isCurrent;
@@ -61,8 +62,13 @@ class RemoteSessionLifecycle {
       await checkAppLaunch();
       return null;
     }
-    if ((!recoveringConnection && presentation.reconcileOnly) ||
+    if ((!recoveringConnection &&
+            presentation.reconcileOnly &&
+            !presentation.sessionEnded) ||
         reconciliationPending()) {
+      // 用户按一次「检查连接」要完成整件事：核验结束后由 [takeReopenAfterCheck]
+      // 接着恢复原会话，原会话已结束时重新打开。
+      _reopenAfterCheck = !recoveringConnection;
       await reconcileState();
       return null;
     }
@@ -89,6 +95,13 @@ class RemoteSessionLifecycle {
     window.presentation.deferStart();
     onChanged();
     return false;
+  }
+
+  /// 核验完成时消耗用户在核验前按下的重新连接；只消耗一次。
+  bool takeReopenAfterCheck() {
+    final reopen = _reopenAfterCheck && _current;
+    _reopenAfterCheck = false;
+    return reopen;
   }
 
   void viewed() {
@@ -135,8 +148,9 @@ class RemoteSessionLifecycle {
       case RecoveryStarted():
         markStateUnknown();
         return .handled;
-      case RecoveryFailed(:final reason):
-        markStateUnknown(reason: reason);
+      case RecoveryFailed():
+        // 底层原因只进诊断；用户看到的是统一的核对失败说明。
+        markStateUnknown(reason: (l10n) => l10n.commonRecoveryCheckFailed);
         return .handled;
       case RecoveryCompleted(:final snapshot):
         final changed = presentation.reconcile(
@@ -153,7 +167,7 @@ class RemoteSessionLifecycle {
     }
   }
 
-  int markStateUnknown({String? reason, VideoSessionView? initialSession}) {
+  int markStateUnknown({Localized? reason, VideoSessionView? initialSession}) {
     _reconciliationGeneration++;
     onFocusLost();
     final presentation = window.presentation;
@@ -179,7 +193,8 @@ class RemoteSessionLifecycle {
       if (_current &&
           generation == _reconciliationGeneration &&
           window.presentation.acceptsReconciliation(epoch)) {
-        window.presentation.reportError(remoteFailure(failure));
+        _reopenAfterCheck = false;
+        window.presentation.reportError((_) => remoteFailure(failure));
         onChanged();
       }
     }
@@ -196,8 +211,9 @@ class RemoteSessionLifecycle {
   void retire() {
     if (_retired) return;
     _retired = true;
+    _reopenAfterCheck = false;
     _connection.stop();
-    markStateUnknown(reason: l10n.controlSourceChanged);
+    markStateUnknown(reason: (l10n) => l10n.controlSourceChanged);
   }
 
   void dispose() {

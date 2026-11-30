@@ -378,27 +378,108 @@ void main() {
       FileTransferStatus.cancelled,
     );
     // 同设备的在途任务仍正常排空；被取消批次没有在名额释放后复活。
+    // 断线停止不是用户取消：在途任务记为「已中断」，等设备重连后继续。
     await transfers.cancelDevice('device');
     expect(executor.copies, hasLength(2));
-    expect(
-      (await transfers.readTransfer(first.transferId!)).status,
-      FileTransferStatus.cancelled,
-    );
-    expect(
-      (await transfers.readTransfer(second.transferId!)).status,
-      FileTransferStatus.cancelled,
-    );
+    for (final id in [first.transferId!, second.transferId!]) {
+      final interrupted = await transfers.readTransfer(id);
+      expect(interrupted.status, FileTransferStatus.interrupted);
+      expect(interrupted.errorCode, transferDisconnectedCode);
+    }
     await transfers.close();
     final durable = await FileTransferJournal(directory).load();
-    expect(
-      durable.values.every(
-        (record) => record.status == FileTransferStatus.cancelled,
-      ),
-      isTrue,
-    );
+    expect(durable[waiting.transferId]!.status, FileTransferStatus.cancelled);
+    expect(durable[first.transferId]!.status, FileTransferStatus.interrupted);
+    expect(durable[second.transferId]!.status, FileTransferStatus.interrupted);
   });
 
-  test('实际传输所有者的持久变更和进度共用业务水位，并直接驱动文件查询失效', () async {
+  test('断线中断的传输在设备重连后自动从头继续并完成', () async {
+    final directory = await Directory.systemTemp.createTemp('transfer-resume-');
+    final executor = _ConcurrentExecutor();
+    final transfers = await FileTransferService.open(
+      executor: executor,
+      dataDirectory: directory,
+    );
+    addTearDown(() async {
+      for (final copy in executor.copies) {
+        if (!copy.isCompleted) copy.complete(3);
+      }
+      await transfers.close();
+      await directory.delete(recursive: true);
+    });
+    final submitted = await transfers.startTransfer(_plan());
+    await executor.started(1);
+    await transfers.cancelDevice('device');
+    final waiting = await transfers.readTransfer(submitted.transferId!);
+    expect(waiting.status, FileTransferStatus.interrupted);
+    // 等待重连期间仍可由用户放弃。
+    expect(waiting.canCancel, isTrue);
+
+    await transfers.resumeDevice('device');
+    await executor.started(2);
+    final completed = transfers.events
+        .asyncMap((_) => transfers.readTransfer(submitted.transferId!))
+        .firstWhere((snapshot) => snapshot.status == .completed);
+    executor.copies.last.complete(3);
+    expect((await completed).errorCode, isNull);
+  });
+
+  test('复制途中报连接断开也记为可续传的中断，而不是失败', () async {
+    final directory = await Directory.systemTemp.createTemp('transfer-drop-');
+    final executor = _ConcurrentExecutor();
+    final transfers = await FileTransferService.open(
+      executor: executor,
+      dataDirectory: directory,
+    );
+    addTearDown(() async {
+      for (final copy in executor.copies) {
+        if (!copy.isCompleted) copy.complete(3);
+      }
+      await transfers.close();
+      await directory.delete(recursive: true);
+    });
+    final submitted = await transfers.startTransfer(_plan());
+    await executor.started(1);
+    final settled = transfers.events
+        .asyncMap((_) => transfers.readTransfer(submitted.transferId!))
+        .firstWhere((snapshot) => !snapshot.status.isActive);
+    executor.copies.single.completeError(
+      const FileFailure('disconnected', 'transport closed'),
+    );
+    final interrupted = await settled;
+    expect(interrupted.status, FileTransferStatus.interrupted);
+    expect(interrupted.errorCode, transferDisconnectedCode);
+  });
+
+  test('用户放弃等待重连的传输后，重连不再继续', () async {
+    final directory = await Directory.systemTemp.createTemp('transfer-drop-');
+    final executor = _ConcurrentExecutor();
+    final transfers = await FileTransferService.open(
+      executor: executor,
+      dataDirectory: directory,
+    );
+    addTearDown(() async {
+      for (final copy in executor.copies) {
+        if (!copy.isCompleted) copy.complete(3);
+      }
+      await transfers.close();
+      await directory.delete(recursive: true);
+    });
+    final submitted = await transfers.startTransfer(_plan());
+    await executor.started(1);
+    await transfers.cancelDevice('device');
+    await transfers.cancelTransfer(
+      FileTransferTarget.task(submitted.transferId!),
+    );
+    final cancelled = await transfers.readTransfer(submitted.transferId!);
+    expect(cancelled.status, FileTransferStatus.cancelled);
+    expect(cancelled.canCancel, isFalse);
+
+    await transfers.resumeDevice('device');
+    expect(executor.copies, hasLength(1));
+  });
+
+  test('实际传输所有者的持久变更推进业务水位，进度只是遥测，二者都直接驱动文件查询失效', () async {
     final directory = await Directory.systemTemp.createTemp('transfer-events-');
     final executor = _Executor();
     final transfers = await FileTransferService.open(
@@ -494,9 +575,12 @@ void main() {
       received.map((event) => event.sequence),
       List.generate(received.length, (index) => index + 1),
     );
+    // 进度不在状态快照里，不推进业务版本，传输期间的状态核验不会被打断。
     expect(events.cursor, (
       sequence: received.length,
-      revision: received.length,
+      revision:
+          received.length -
+          received.where((event) => event.data is FileTransferProgress).length,
     ));
     expect(changes.length, received.length);
     final journal = await File('${directory.path}/file_tasks.v2.journal')
@@ -624,6 +708,15 @@ final class _Resource implements FileExecutionResource {
 final class _ConcurrentExecutor extends _Executor {
   final copies = <Completer<int>>[];
   final bothStarted = Completer<void>();
+  final _waits = <(int, Completer<void>)>[];
+
+  /// 等到第 [count] 次复制开始。
+  Future<void> started(int count) {
+    if (copies.length >= count) return Future.value();
+    final reached = Completer<void>();
+    _waits.add((count, reached));
+    return reached.future;
+  }
 
   @override
   Future<int> copy(
@@ -638,6 +731,12 @@ final class _ConcurrentExecutor extends _Executor {
     final copied = Completer<int>();
     copies.add(copied);
     if (copies.length == 2) bothStarted.complete();
+    for (final (count, reached) in _waits.toList()) {
+      if (copies.length >= count) {
+        _waits.remove((count, reached));
+        reached.complete();
+      }
+    }
     final remove = cancellation.onCancel(() {
       if (!copied.isCompleted) {
         copied.completeError(const FileFailure('cancelled', '已取消'));

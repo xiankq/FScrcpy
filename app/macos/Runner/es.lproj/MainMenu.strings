@@ -1,0 +1,131 @@
+/* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
+/* "Fscrcpy" */
+"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "Find" */
+"1b7-l0-nxx.title" = "Buscar";
+/* "Transformations" */
+"2oI-Rn-ZJC.title" = "Transformaciones";
+/* "Spelling" */
+"3IN-sU-3Bg.title" = "Ortografía";
+/* "Speech" */
+"3rS-ZA-NoH.title" = "Voz";
+/* "Find" */
+"4EN-yA-p0u.title" = "Buscar";
+/* "Enter Full Screen" */
+"4J7-dP-txa.title" = "Entrar en pantalla completa";
+/* "Quit Fscrcpy" */
+"4sb-4s-VLi.title" = "Salir de Fscrcpy";
+/* "Edit" */
+"5QF-Oa-p0T.title" = "Edición";
+/* "About Fscrcpy" */
+"5kV-Vb-QxS.title" = "Acerca de Fscrcpy";
+/* "Redo" */
+"6dh-zS-Vam.title" = "Rehacer";
+/* "Correct Spelling Automatically" */
+"78Y-hA-62v.title" = "Corregir ortografía automáticamente";
+/* "Substitutions" */
+"9ic-FL-obx.title" = "Sustituciones";
+/* "Smart Copy/Paste" */
+"9yt-4B-nSM.title" = "Copiar/pegar inteligente";
+/* "Main Menu" */
+"AYu-sK-qS6.title" = "Menú principal";
+/* "Preferences…" */
+"BOF-NM-1cW.title" = "Preferencias…";
+/* "Spelling and Grammar" */
+"Dv1-io-Yv7.title" = "Ortografía y gramática";
+/* "Help" */
+"EPT-qC-fAb.title" = "Ayuda";
+/* "Substitutions" */
+"FeM-D8-WVr.title" = "Sustituciones";
+/* "View" */
+"H8h-7b-M4v.title" = "Visualización";
+/* "Text Replacement" */
+"HFQ-gK-NFA.title" = "Sustitución de texto";
+/* "Show Spelling and Grammar" */
+"HFo-cy-zxI.title" = "Mostrar ortografía y gramática";
+/* "View" */
+"HyV-fh-RgO.title" = "Visualización";
+/* "Show All" */
+"Kd2-mp-pUS.title" = "Mostrar todo";
+/* "Bring All to Front" */
+"LE2-aR-0XJ.title" = "Traer todo al frente";
+/* "Services" */
+"NMo-om-nkz.title" = "Servicios";
+/* "Minimize" */
+"OY7-WF-poV.title" = "Minimizar";
+/* "Hide Fscrcpy" */
+"Olw-nP-bQN.title" = "Ocultar Fscrcpy";
+/* "Find Previous" */
+"OwM-mh-QMV.title" = "Buscar anterior";
+/* "Stop Speaking" */
+"Oyz-dy-DGm.title" = "Detener locución";
+/* "Fscrcpy" */
+"QvC-M9-y7g.title" = "Fscrcpy";
+/* "Zoom" */
+"R4o-n2-Eq4.title" = "Zoom";
+/* "Select All" */
+"Ruw-6m-B2m.title" = "Seleccionar todo";
+/* "Jump to Selection" */
+"S0p-oC-mLd.title" = "Ir a la selección";
+/* "Window" */
+"Td7-aD-5lo.title" = "Ventana";
+/* "Capitalize" */
+"UEZ-Bs-lqG.title" = "Poner en mayúscula inicial";
+/* "Hide Others" */
+"Vdr-fp-XzO.title" = "Ocultar otros";
+/* "Edit" */
+"W48-6f-4Dl.title" = "Edición";
+/* "Paste and Match Style" */
+"WeT-3V-zwk.title" = "Pegar con el mismo estilo";
+/* "Find…" */
+"Xz5-n4-O0W.title" = "Buscar…";
+/* "Find and Replace…" */
+"YEy-JH-Tfz.title" = "Buscar y reemplazar…";
+/* "Start Speaking" */
+"Ynk-f8-cLZ.title" = "Iniciar locución";
+/* "Window" */
+"aUF-d1-5bR.title" = "Ventana";
+/* "Use Selection for Find" */
+"buJ-ug-pKt.title" = "Buscar selección";
+/* "Transformations" */
+"c8a-y6-VQd.title" = "Transformaciones";
+/* "Smart Links" */
+"cwL-P1-jid.title" = "Enlaces inteligentes";
+/* "Make Lower Case" */
+"d9M-CD-aMd.title" = "Convertir en minúsculas";
+/* "Undo" */
+"dRJ-4n-Yzg.title" = "Deshacer";
+/* "Paste" */
+"gVA-U4-sdL.title" = "Pegar";
+/* "Smart Quotes" */
+"hQb-2v-fYv.title" = "Comillas inteligentes";
+/* "Check Document Now" */
+"hz2-CU-CR7.title" = "Comprobar documento ahora";
+/* "Services" */
+"hz9-B4-Xy5.title" = "Servicios";
+/* "Check Grammar With Spelling" */
+"mK6-2p-4JG.title" = "Comprobar gramática y ortografía";
+/* "Delete" */
+"pa3-QI-u2k.title" = "Eliminar";
+/* "Find Next" */
+"q09-fT-Sye.title" = "Buscar siguiente";
+/* "Help" */
+"rJ0-wn-3NY.title" = "Ayuda";
+/* "Check Spelling While Typing" */
+"rbD-Rh-wIN.title" = "Comprobar ortografía al escribir";
+/* "Smart Dashes" */
+"rgM-f4-ycn.title" = "Guiones inteligentes";
+/* "Data Detectors" */
+"tRr-pd-1PS.title" = "Detectores de datos";
+/* "Fscrcpy" */
+"uQy-DD-JDr.title" = "Fscrcpy";
+/* "Cut" */
+"uRl-iY-unG.title" = "Cortar";
+/* "Make Upper Case" */
+"vmV-6d-7jI.title" = "Convertir en mayúsculas";
+/* "Copy" */
+"x3v-GG-iWU.title" = "Copiar";
+/* "Speech" */
+"xrE-MZ-jX0.title" = "Voz";
+/* "Show Substitutions" */
+"z6F-FW-3nz.title" = "Mostrar sustituciones";

@@ -46,6 +46,15 @@
   "settingsUpdateServiceTimeout": "连接更新服务超时或中断。请稍后重试。",
   "settingsUpdateServiceUnavailable": "更新服务暂时不可用。请稍后重试。",
   "settingsUpdateServiceUnverified": "无法验证更新服务。请稍后重试。",
+  "settingsUpdateCheckFailed": "检查更新没有完成。请稍后重试。",
+  "settingsUpdateVersionUnknown": "读不到当前安装的版本，无法判断是否需要更新。最新版本是 {version}。",
+  "@settingsUpdateVersionUnknown": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "settingsUpToDate": "已是最新版本",
   "settingsFoundVersion": "发现 {version}",
   "@settingsFoundVersion": {

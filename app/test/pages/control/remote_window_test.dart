@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -169,7 +171,7 @@ void main() {
       deviceId: device,
       captureGeneration: capture,
       generation: generation,
-      reason: 'decoder failed',
+      reason: const AppText.verbatim('decoder failed'),
     );
     for (final event in [
       failure(session: 'other'),

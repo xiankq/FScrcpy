@@ -1,6 +1,5 @@
 import 'package:fscrcpy/core/control/video_display.dart';
-import 'package:fscrcpy/core/errors/request_failure.dart'
-    show RequestFailure;
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
 import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 在当前编码器上限内求解产品宽高比，并保留偶数像素及极窄视口的比例。

@@ -103,9 +103,9 @@ class TabContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = reduceMotionOf(context)
-        ? Duration.zero
-        : shortTransitionDuration;
+    // 减少动态时直接换内容：零时长的 AnimatedSize 会在自己的排版中再次标脏。
+    if (reduceMotionOf(context)) return child;
+    const duration = shortTransitionDuration;
     return ClipRect(
       child: AnimatedSize(
         duration: duration,
@@ -119,10 +119,7 @@ class TabContent extends StatelessWidget {
             fit: StackFit.passthrough,
             clipBehavior: Clip.none,
             children: [
-              for (final child in [
-                if (duration != Duration.zero) ...previous,
-                ?current,
-              ])
+              for (final child in [...previous, ?current])
                 Positioned(
                   key: child.key,
                   top: child == current ? null : 0,

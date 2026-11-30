@@ -9,6 +9,7 @@ import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/devices/device_identity.dart';
 import 'package:fscrcpy/widgets/devices/device_status.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 
 /// 工作台概览的上半部（Ardot 37:1510「概览」）：左侧 `title1` 设备名、系统版本、
 /// 电量与连接方式，右侧手机轮廓，间距 16。
@@ -58,6 +59,7 @@ class DeviceSummary extends StatelessWidget {
       String? accessibilityLabel,
       Color? iconColor,
       bool emphasized = false,
+      String? token,
     }) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -68,10 +70,14 @@ class DeviceSummary extends StatelessWidget {
         ),
         const SizedBox(width: DesignTokens.spacingSm),
         Flexible(
-          child: Text(
-            value,
-            style: emphasized ? type.label : type.subheadline,
-            semanticsLabel: accessibilityLabel,
+          // 地址作为整体换行，自身放不下一行时缩小或省略，不从中间断开。
+          child: Text.rich(
+            textKeepingToken(
+              value,
+              token,
+              style: emphasized ? type.label : type.subheadline,
+            ),
+            semanticsLabel: accessibilityLabel ?? value,
           ),
         ),
       ],
@@ -123,6 +129,7 @@ class DeviceSummary extends StatelessWidget {
                       transport == .usb
                           ? context.l10n.devicesUsbDebugging
                           : deviceTransportLabel(device),
+                      token: deviceEndpointLabel(device),
                     ),
                 ],
               ),

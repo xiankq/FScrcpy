@@ -17,6 +17,7 @@ import 'package:fscrcpy/core/media/models/video_texture.dart';
 import 'package:fscrcpy/core/media/video_player.dart';
 import 'package:fscrcpy/core/media/video_screenshots.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// 持有本机视频输出及未确认释放的旧输出；捕获协调器拥有远端控制会话与编码进程。
 class VideoOutputService {
@@ -165,15 +166,27 @@ class VideoOutputService {
             _playerFailed(
               entry,
               event.code == 'media_source_ended'
-                  ? l10n.coreVideoInputEnded
-                  : l10n.coreVideoOutputFailed,
+                  ? AppText(
+                      'coreVideoInputEnded',
+                      (l10n) => l10n.coreVideoInputEnded,
+                    )
+                  : AppText(
+                      'coreVideoOutputFailed',
+                      (l10n) => l10n.coreVideoOutputFailed,
+                    ),
             );
           default:
             break;
         }
       },
       onError: (Object _, StackTrace _) {
-        _playerFailed(entry, l10n.coreVideoPlayerEventsInterrupted);
+        _playerFailed(
+          entry,
+          AppText(
+            'coreVideoPlayerEventsInterrupted',
+            (l10n) => l10n.coreVideoPlayerEventsInterrupted,
+          ),
+        );
       },
     );
     final opening = entry.player.open(endpoint);
@@ -218,9 +231,9 @@ class VideoOutputService {
     return _receipt(entry);
   }
 
-  void _playerFailed(_Output entry, String reason) {
+  void _playerFailed(_Output entry, AppText reason) {
     if (!_owns(entry) || entry.closed || _disposed || isDisposed()) return;
-    entry.terminalFailure = RequestFailure('video_failed', reason);
+    entry.terminalFailure = RequestFailure('video_failed', '$reason');
     entry.cancel();
     if (entry.texture != null) {
       emit(

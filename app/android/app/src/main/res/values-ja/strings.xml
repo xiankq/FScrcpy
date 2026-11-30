@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Fscrcpy</string>
+    <string name="channel_connections">デバイスの接続とアクティビティ</string>
+    <string name="notification_keepalive_title">Fscrcpy がデバイスをアクティブに保っています</string>
+    <string name="notification_keepalive_text">デバイスの接続、検出、進行中のアクティビティを維持しています。</string>
+    <string name="notification_keepalive_stop">アクティビティを停止</string>
+    <string name="channel_audio">デバイスの音声</string>
+    <string name="notification_audio_title">Fscrcpy がデバイスの音声を再生しています</string>
+    <string name="notification_audio_text">アプリに戻ると、音声の調整や停止ができます。</string>
+    <string name="usb_chooser_title">操作するスマートフォンを選択</string>
+    <string name="usb_default_device">Android スマートフォン</string>
+    <string name="open_with">別のアプリで開く</string>
+    <string name="shared_file_fallback_name">共有ファイル-%1$d</string>
+</resources>

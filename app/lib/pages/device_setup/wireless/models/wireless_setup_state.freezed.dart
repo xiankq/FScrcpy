@@ -291,7 +291,7 @@ as int,
 /// @nodoc
 mixin _$WirelessSetupState {
 
- WirelessSetupPhase get phase; List<DeviceNetworkAddress> get addresses; WirelessSwitchRequest? get confirmation; WirelessReceipt? get result; String? get error; String? get notice;
+ WirelessSetupPhase get phase; List<DeviceNetworkAddress> get addresses; WirelessSwitchRequest? get confirmation; WirelessReceipt? get result; AppText? get error; AppText? get notice;
 /// Create a copy of WirelessSetupState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -327,7 +327,7 @@ abstract mixin class $WirelessSetupStateCopyWith<$Res>  {
   factory $WirelessSetupStateCopyWith(WirelessSetupState value, $Res Function(WirelessSetupState) _then) = _$WirelessSetupStateCopyWithImpl;
 @useResult
 $Res call({
- WirelessSetupPhase phase, List<DeviceNetworkAddress> addresses, WirelessSwitchRequest? confirmation, WirelessReceipt? result, String? error, String? notice
+ WirelessSetupPhase phase, List<DeviceNetworkAddress> addresses, WirelessSwitchRequest? confirmation, WirelessReceipt? result, AppText? error, AppText? notice
 });
 
 
@@ -351,8 +351,8 @@ as WirelessSetupPhase,addresses: null == addresses ? _self.addresses : addresses
 as List<DeviceNetworkAddress>,confirmation: freezed == confirmation ? _self.confirmation : confirmation // ignore: cast_nullable_to_non_nullable
 as WirelessSwitchRequest?,result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as WirelessReceipt?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,notice: freezed == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,notice: freezed == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
+as AppText?,
   ));
 }
 /// Create a copy of WirelessSetupState
@@ -461,7 +461,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( WirelessSetupPhase phase,  List<DeviceNetworkAddress> addresses,  WirelessSwitchRequest? confirmation,  WirelessReceipt? result,  String? error,  String? notice)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( WirelessSetupPhase phase,  List<DeviceNetworkAddress> addresses,  WirelessSwitchRequest? confirmation,  WirelessReceipt? result,  AppText? error,  AppText? notice)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WirelessSetupState() when $default != null:
 return $default(_that.phase,_that.addresses,_that.confirmation,_that.result,_that.error,_that.notice);case _:
@@ -482,7 +482,7 @@ return $default(_that.phase,_that.addresses,_that.confirmation,_that.result,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( WirelessSetupPhase phase,  List<DeviceNetworkAddress> addresses,  WirelessSwitchRequest? confirmation,  WirelessReceipt? result,  String? error,  String? notice)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( WirelessSetupPhase phase,  List<DeviceNetworkAddress> addresses,  WirelessSwitchRequest? confirmation,  WirelessReceipt? result,  AppText? error,  AppText? notice)  $default,) {final _that = this;
 switch (_that) {
 case _WirelessSetupState():
 return $default(_that.phase,_that.addresses,_that.confirmation,_that.result,_that.error,_that.notice);case _:
@@ -502,7 +502,7 @@ return $default(_that.phase,_that.addresses,_that.confirmation,_that.result,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( WirelessSetupPhase phase,  List<DeviceNetworkAddress> addresses,  WirelessSwitchRequest? confirmation,  WirelessReceipt? result,  String? error,  String? notice)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( WirelessSetupPhase phase,  List<DeviceNetworkAddress> addresses,  WirelessSwitchRequest? confirmation,  WirelessReceipt? result,  AppText? error,  AppText? notice)?  $default,) {final _that = this;
 switch (_that) {
 case _WirelessSetupState() when $default != null:
 return $default(_that.phase,_that.addresses,_that.confirmation,_that.result,_that.error,_that.notice);case _:
@@ -530,8 +530,8 @@ class _WirelessSetupState extends WirelessSetupState {
 
 @override final  WirelessSwitchRequest? confirmation;
 @override final  WirelessReceipt? result;
-@override final  String? error;
-@override final  String? notice;
+@override final  AppText? error;
+@override final  AppText? notice;
 
 /// Create a copy of WirelessSetupState
 /// with the given fields replaced by the non-null parameter values.
@@ -565,7 +565,7 @@ abstract mixin class _$WirelessSetupStateCopyWith<$Res> implements $WirelessSetu
   factory _$WirelessSetupStateCopyWith(_WirelessSetupState value, $Res Function(_WirelessSetupState) _then) = __$WirelessSetupStateCopyWithImpl;
 @override @useResult
 $Res call({
- WirelessSetupPhase phase, List<DeviceNetworkAddress> addresses, WirelessSwitchRequest? confirmation, WirelessReceipt? result, String? error, String? notice
+ WirelessSetupPhase phase, List<DeviceNetworkAddress> addresses, WirelessSwitchRequest? confirmation, WirelessReceipt? result, AppText? error, AppText? notice
 });
 
 
@@ -589,8 +589,8 @@ as WirelessSetupPhase,addresses: null == addresses ? _self._addresses : addresse
 as List<DeviceNetworkAddress>,confirmation: freezed == confirmation ? _self.confirmation : confirmation // ignore: cast_nullable_to_non_nullable
 as WirelessSwitchRequest?,result: freezed == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as WirelessReceipt?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,notice: freezed == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,notice: freezed == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
+as AppText?,
   ));
 }
 

@@ -56,7 +56,8 @@ class RemoteRecoveryPanel extends StatelessWidget {
       ? l10n.controlRecheck
       : presentation.appLaunchUnknown
       ? l10n.controlReadOnlyCheck
-      : presentation.appLaunchClosed
+      // 原会话已关闭或核验确认已结束，按钮会重新打开画面。
+      : presentation.appLaunchClosed || presentation.sessionEnded
       ? l10n.controlReopen
       : waitingForFirstFrame
       ? l10n.commonRetry

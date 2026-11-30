@@ -9,37 +9,56 @@ import 'package:fscrcpy/core/settings/preference_schema.dart';
 import 'request_failure.dart';
 
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// Converts a failure at the point where it is shown. The caller supplies copy
 /// for the action in progress. Native messages and persisted error text can
 /// contain system details and must not become visible by default.
-String failureMessage(Object? error, {required String fallback}) {
-  final code = switch (error) {
-    RequestFailure(:final code) ||
-    FileFailure(:final code) ||
-    ContentCacheFailure(:final code) ||
-    PlatformException(:final code) ||
-    AdbException(:final code) ||
-    ScrcpyException(:final code) ||
-    PreferenceFailure(:final code) ||
-    SetupIssue(:final code) => code,
-    LocalFileException(:final code) => code.name,
-    _ => null,
-  };
+String failureMessage(Object? error, {required String fallback}) =>
+    _failureMessage(l10n, error, fallback);
+
+/// 保存在状态里的失败说明：显示时按当时的界面语言生成，切换语言后跟着换。
+AppText failureText(Object? error, {required AppText fallback}) => AppText(
+  'failure',
+  (localizations) =>
+      _failureMessage(localizations, error, fallback.of(localizations)),
+  [_failureCode(error), error is PlatformException, fallback],
+);
+
+String? _failureCode(Object? error) => switch (error) {
+  RequestFailure(:final code) ||
+  FileFailure(:final code) ||
+  ContentCacheFailure(:final code) ||
+  PlatformException(:final code) ||
+  AdbException(:final code) ||
+  ScrcpyException(:final code) ||
+  PreferenceFailure(:final code) ||
+  SetupIssue(:final code) => code,
+  LocalFileException(:final code) => code.name,
+  _ => null,
+};
+
+String _failureMessage(AppLocalizations l10n, Object? error, String fallback) {
+  final code = _failureCode(error);
   // 主控平台通道报出的拒绝是本机系统拒绝；其余 permission_denied 都是读写某个文件位置被拒绝。
   if (code == 'permission_denied' && error is PlatformException) {
     return l10n.sysErrorHostPermissionDenied;
   }
-  return failureCodeMessage(code, fallback: fallback);
+  return _codeMessage(l10n, code, fallback);
 }
 
 /// Used when a saved result has a code but no exception object.
 String failureCodeMessage(String? code, {required String fallback}) =>
+    _codeMessage(l10n, code, fallback);
+
+String _codeMessage(AppLocalizations l10n, String? code, String fallback) =>
     switch (code) {
+      'state_unverified' => l10n.sysDeviceStateVerifying,
       'disconnected' ||
       'device_unavailable' ||
       'stale_connection' => l10n.sysErrorPhoneDisconnected,
       'connection_changed' => l10n.sysErrorConnectionChanged,
+      'device_disconnected' => l10n.coreTransferDeviceDisconnected,
       'device_identity_mismatch' => l10n.sysErrorWrongPhone,
       'self_device' => l10n.sysErrorSelfDevice,
       'missing_share' => l10n.sysErrorShareEnded,
@@ -81,6 +100,7 @@ String failureCodeMessage(String? code, {required String fallback}) =>
       'expired' => l10n.sysErrorExpired,
       'usb_unsupported' => l10n.sysErrorUsbUnsupported,
       'desktop_adb_missing' => l10n.sysErrorDesktopAdbMissing,
+      'adb_server_unavailable' => l10n.sysErrorAdbServerUnavailable,
       'audio_focus_denied' => l10n.sysErrorAudioFocusDenied,
       'clipboard_not_text' => l10n.sysErrorClipboardNotText,
       'clipboard_locked' => l10n.sysErrorClipboardLocked,
@@ -92,6 +112,8 @@ String failureCodeMessage(String? code, {required String fallback}) =>
       'share_submission_unknown' ||
       'close_failed' ||
       'cleanupUnconfirmed' => l10n.sysErrorResultUnknown,
+      'connection_cleanup_unconfirmed' => l10n.sysErrorOldConnectionClosing,
+      'stop_unconfirmed' => l10n.sysControlStopTimedOut,
       final String code when code.endsWith('_cleanup_unconfirmed') =>
         l10n.sysErrorCleanupUnconfirmed,
       _ => fallback,

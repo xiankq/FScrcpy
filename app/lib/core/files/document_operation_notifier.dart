@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
@@ -10,7 +11,6 @@ import 'package:fscrcpy/core/files/models/document_event.dart';
 import 'package:fscrcpy/core/files/models/document_operation_state.dart';
 import 'package:fscrcpy/core/files/models/document_selection.dart';
 import 'package:fscrcpy/core/files/system_documents.dart';
-import 'package:fscrcpy/core/settings/app_locale.dart';
 
 part 'document_operation_notifier.g.dart';
 
@@ -113,9 +113,12 @@ class DocumentOperationNotifier extends _$DocumentOperationNotifier {
       if (_current(owner) && generation == owner.readGeneration) {
         state = state.copyWith(
           loaded: false,
-          error: failureMessage(
+          error: failureText(
             failure,
-            fallback: l10n.coreDocumentLastSaveUnreadable,
+            fallback: AppText(
+              'coreDocumentLastSaveUnreadable',
+              (l10n) => l10n.coreDocumentLastSaveUnreadable,
+            ),
           ),
         );
       }
@@ -200,13 +203,22 @@ class DocumentOperationNotifier extends _$DocumentOperationNotifier {
       if (_current(owner) && owner.operationId == id) {
         reread = owner.exportSource != null;
         state = state.copyWith(
-          error: failureMessage(
+          error: failureText(
             failure,
             fallback: exporting
-                ? l10n.coreDocumentSaveUnconfirmed
+                ? AppText(
+                    'coreDocumentSaveUnconfirmed',
+                    (l10n) => l10n.coreDocumentSaveUnconfirmed,
+                  )
                 : !previousReleased
-                ? l10n.coreDocumentPreviousSelectionInUse
-                : l10n.coreDocumentImportFailed,
+                ? AppText(
+                    'coreDocumentPreviousSelectionInUse',
+                    (l10n) => l10n.coreDocumentPreviousSelectionInUse,
+                  )
+                : AppText(
+                    'coreDocumentImportFailed',
+                    (l10n) => l10n.coreDocumentImportFailed,
+                  ),
           ),
           result: exporting
               ? DocumentOutcome(
@@ -245,9 +257,12 @@ class DocumentOperationNotifier extends _$DocumentOperationNotifier {
     } catch (failure) {
       if (_current(owner)) {
         state = state.copyWith(
-          error: failureMessage(
+          error: failureText(
             failure,
-            fallback: l10n.coreDocumentCancelUnconfirmed,
+            fallback: AppText(
+              'coreDocumentCancelUnconfirmed',
+              (l10n) => l10n.coreDocumentCancelUnconfirmed,
+            ),
           ),
           cancelling: false,
         );

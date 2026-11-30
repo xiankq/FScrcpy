@@ -75,6 +75,7 @@ final class DeviceResources {
     required this.onDevicesChanged,
     required this.onObservationChanged,
     required this.stopWork,
+    this.onDeviceMerged,
   }) : _connectionPolicy = policy,
        _isAppDisposed = isDisposed;
 
@@ -113,6 +114,9 @@ final class DeviceResources {
   final void Function(DeviceListChanged) onDevicesChanged;
   final void Function(DeviceObservationEvent) onObservationChanged;
   final Future<void> Function(String, DeviceConnection, bool) stopWork;
+
+  /// 同一台手机的旧记录并入保留记录后，由应用迁移按设备 ID 保存的偏好。
+  final Future<void> Function(String from, String into)? onDeviceMerged;
   final _observedConnections = <String, DeviceConnection>{};
   final _deviceTaskConnections = <DeviceConnection>{};
   final _cleanup = <Future<void>>{};
@@ -286,9 +290,19 @@ final class DeviceResources {
         await _displays.recover(connection, cancellation: cancellation);
       },
       onConnected: (id, connection) => _health.start(id, connection),
+      onCleanupIssue: (_, error) => diagnostics?.record(
+        DiagnosticArea.connection,
+        'connection.abort.failed',
+        level: LogLevel.warning,
+        fields: {'errorType': error.runtimeType.toString()},
+      ),
       policy: _connectionPolicy,
       burstMode: _burstMode,
       onChanged: onDevicesChanged,
+      onMerged: (from, into) async {
+        await _observationInstance?.forget(from);
+        await onDeviceMerged?.call(from, into);
+      },
     );
   }
 
@@ -387,6 +401,7 @@ final class DeviceResources {
     required void Function(DeviceListChanged) onDevicesChanged,
     required void Function(DeviceObservationEvent) onObservationChanged,
     required Future<void> Function(String, DeviceConnection, bool) stopWork,
+    Future<void> Function(String from, String into)? onDeviceMerged,
   }) async {
     await recoverConnections();
     final records = await DeviceRecordStorage.open(directory: directory);
@@ -414,6 +429,7 @@ final class DeviceResources {
       onDevicesChanged: onDevicesChanged,
       onObservationChanged: onObservationChanged,
       stopWork: stopWork,
+      onDeviceMerged: onDeviceMerged,
     );
     owner._identities = await AdbIdentityService.open(
       directory: directory,

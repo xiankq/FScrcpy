@@ -23,8 +23,7 @@ import 'package:fscrcpy/router/models/remote_launch_intent.dart';
 import 'package:uuid/uuid.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
-String mobileRemoteWindowPort(String id) =>
-    'com.fscrcpy.app.remoteWindow.$id';
+String mobileRemoteWindowPort(String id) => 'com.fscrcpy.app.remoteWindow.$id';
 
 /// The workbench retains the logical window and grants the scene one playback
 /// renderer. The child does not acquire an ADB or application scope.
@@ -109,7 +108,9 @@ final class MobileRemoteWindow {
   final PlatformWindowHost host;
   final double? aspectRatio;
   final double navigationHeight;
-  final String title;
+
+  /// 每次打开窗口时按当前界面语言生成标题。
+  final String Function() title;
   late final VideoSessions _video;
   late final AppWindowVisibility _visibility;
   late final ClipboardFocusLease _clipboard;
@@ -128,7 +129,7 @@ final class MobileRemoteWindow {
   Future<bool> show() async {
     final receipt = await host.open(
       windowId: id,
-      title: title,
+      title: title(),
       aspectRatio: aspectRatio,
       navigationHeight: navigationHeight,
     );

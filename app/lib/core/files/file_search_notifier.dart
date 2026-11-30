@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/file_search.dart';
@@ -21,6 +23,13 @@ class FileSearchNotifier extends _$FileSearchNotifier {
   FileSearchState build(String deviceId, {required Object scope}) {
     final access = ref.watch(fileSearchSourceProvider);
     final owner = _owner = _SearchOwner(access, deviceId);
+    // 断线中断的搜索：设备重新连上后按原条件自动重新搜索，用户不必再点一次。
+    ref.listen(deviceReadinessProvider(deviceId), (previous, next) {
+      if (!next.ready || previous == next) return;
+      final result = state.result;
+      if (state.starting || result?.status != .interrupted) return;
+      unawaited(start(result!.query, result.filter, path: result.path));
+    });
     ref.onDispose(() {
       owner.disposed = true;
       owner.generation++;
@@ -80,9 +89,12 @@ class FileSearchNotifier extends _$FileSearchNotifier {
       if (_current(owner, generation)) {
         state = state.copyWith(
           starting: false,
-          error: failureMessage(
+          error: failureText(
             error,
-            fallback: l10n.coreFileOpsSearchStartFailed,
+            fallback: AppText(
+              'coreFileOpsSearchStartFailed',
+              (l10n) => l10n.coreFileOpsSearchStartFailed,
+            ),
           ),
         );
       }
@@ -133,9 +145,12 @@ class FileSearchNotifier extends _$FileSearchNotifier {
       if (_current(owner, generation) &&
           readGeneration == owner.readGeneration) {
         state = state.copyWith(
-          error: failureMessage(
+          error: failureText(
             error,
-            fallback: l10n.coreFileOpsSearchContinueFailed,
+            fallback: AppText(
+              'coreFileOpsSearchContinueFailed',
+              (l10n) => l10n.coreFileOpsSearchContinueFailed,
+            ),
           ),
         );
       }
@@ -157,9 +172,12 @@ class FileSearchNotifier extends _$FileSearchNotifier {
       if (_current(owner, generation)) {
         state = state.copyWith(
           stopping: false,
-          error: failureMessage(
+          error: failureText(
             error,
-            fallback: l10n.coreFileOpsSearchStopUnconfirmed,
+            fallback: AppText(
+              'coreFileOpsSearchStopUnconfirmed',
+              (l10n) => l10n.coreFileOpsSearchStopUnconfirmed,
+            ),
           ),
         );
       }

@@ -1,8 +1,7 @@
 import 'package:adb/adb.dart' show AdbException;
 import 'package:fscrcpy/core/devices/models/device_record.dart'
     show DeviceRecordsFailure;
-import 'package:fscrcpy/core/errors/request_failure.dart'
-    show RequestFailure;
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
 import 'package:fscrcpy/core/identity/adb_identity_service.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
 

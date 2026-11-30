@@ -66,7 +66,7 @@ class FileSearchTypeField extends StatelessWidget {
     onPressed: () async {
       final next = await showChoicePicker<FileCatalogFilter>(
         context: context,
-        title: context.l10n.filesChooseFileType,
+        title: (AppLocalizations l10n) => l10n.filesChooseFileType,
         options: fileSearchFilters.keys,
         label: (option) => fileSearchFilters[option]!,
         isSelected: (option) => option == value,

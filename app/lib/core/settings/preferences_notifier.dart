@@ -11,7 +11,7 @@ import 'package:fscrcpy/core/settings/models/preferences_state.dart';
 import 'settings_capabilities_provider.dart';
 import 'settings_management.dart';
 
-import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 part 'preferences_notifier.g.dart';
 
@@ -77,7 +77,13 @@ class PreferencesNotifier extends _$PreferencesNotifier {
     } catch (error) {
       if (_current(owner) && requestId == owner.request) {
         state = state.copyWith(
-          error: failureMessage(error, fallback: l10n.sysSettingsReadFailed),
+          error: failureText(
+            error,
+            fallback: AppText(
+              'sysSettingsReadFailed',
+              (l10n) => l10n.sysSettingsReadFailed,
+            ),
+          ),
         );
       }
     }

@@ -77,7 +77,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonRecoveryCheckFailed =>
-      'Couldn\'t confirm the phone\'s connection. Check again.';
+      'Couldn\'t confirm the phone\'s connection yet. Retrying automatically — or check again now.';
 
   @override
   String get commonRecoveryChecking => 'Checking the phone\'s connection…';
@@ -190,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonStatusAuthorizing => 'Tap \"Allow\" on the phone';
 
   @override
-  String get commonStatusNeedsReauthorize => 'Authorize again';
+  String get commonStatusNeedsReauthorize => 'Needs authorization';
 
   @override
   String get commonStatusAvailable => 'Available';
@@ -348,6 +348,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get commonTransferInterruptedKept =>
       'Interrupted, finished parts kept';
+
+  @override
+  String get commonTransferAwaitingReconnect =>
+      'Interrupted, continues when reconnected';
 
   @override
   String get commonTransferStoppedKept => 'Stopped, finished parts kept';
@@ -620,14 +624,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlScreenAndPhone => 'Screen and phone display';
 
   @override
-  String get controlShowNavigationKeys => 'Show navigation buttons';
+  String get controlShowNavigationKeys => 'Show navigation bar';
 
   @override
-  String get controlWakeOnStart => 'Turn on screen when a view opens';
+  String get controlWakeOnStart => 'Wake screen on open';
 
   @override
-  String get controlSleepOnLastClose =>
-      'Turn off screen when the last view closes';
+  String get controlSleepOnLastClose => 'Screen off on last close';
 
   @override
   String get controlStayAwake => 'Keep phone awake';
@@ -2035,6 +2038,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreTransferCancelled => 'File task canceled.';
 
   @override
+  String get coreTransferDeviceDisconnected =>
+      'The phone disconnected, so the transfer stopped. It will continue when the phone reconnects.';
+
+  @override
   String get coreTransferResourcesUnreleased =>
       'File resources haven\'t been confirmed as released.';
 
@@ -3017,7 +3024,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Closes only this control session. The app keeps running on the phone and isn\'t force-stopped.';
 
   @override
-  String get coreActivitiesObservation => 'Notification and call monitoring';
+  String get coreActivitiesObservation => 'Notifications & calls';
 
   @override
   String get coreActivitiesObservationStopImpact =>
@@ -3095,7 +3102,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coreRecoveryVerifying =>
-      'Rechecking the phone\'s status. Try again when it finishes.';
+      'Checking the phone\'s connection. This continues automatically — try again in a moment.';
 
   @override
   String get coreRecoveryEnded => 'State recovery ended.';
@@ -3817,10 +3824,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Audio forwarding requires Android 11 or later.';
 
   @override
-  String get sysDeviceAuthIdentityChanged =>
-      'The authorization identity on this device changed. Authorize again.';
-
-  @override
   String get sysDeviceBackgroundHint =>
       'Background running depends on this device\'s system permissions, battery policy and current activity.';
 
@@ -4279,7 +4282,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sysDeviceStateVerifying =>
-      'Rechecking the phone status. Try again when it finishes.';
+      'Checking the phone\'s connection. This continues automatically — try again in a moment.';
 
   @override
   String get sysDeviceStatusUnreadable =>
@@ -4416,6 +4419,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysErrorActivityStartRejected =>
       'The phone didn’t open this screen. Unlock the phone and try again, or open it on the phone screen.';
+
+  @override
+  String get sysErrorAdbServerUnavailable =>
+      'The ADB service on this computer didn’t start. Fscrcpy will try again on the next connection. If it keeps failing, check whether security software is blocking adb, or restart the computer.';
 
   @override
   String get sysErrorAtomicSaveUnavailable =>
@@ -4629,10 +4636,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysIdentityInvalidKey =>
       'The private key must be a valid RSA-2048 PEM key with exponent 65537.';
-
-  @override
-  String get sysIdentityKeyChangedReauthorize =>
-      'The authorization key changed. Authorize again.';
 
   @override
   String get sysIdentityKeyFileChanged =>
@@ -5040,10 +5043,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysLinkRecordTransportInvalid =>
       'Invalid connection type in device record.';
-
-  @override
-  String get sysLinkRestoredRecordReauthorize =>
-      'This record was restored. Authorize again on the phone.';
 
   @override
   String get sysLinkScrcpyQueryClosed => 'The scrcpy list query is closed.';
@@ -5468,6 +5467,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The remote window stopped responding. Switch back to the workbench and try again.';
 
   @override
+  String get sysControlStopTimedOut =>
+      'The screen didn\'t stop in time — the connection may have dropped. The window is closed, and cleanup will finish automatically when the phone reconnects.';
+
+  @override
+  String get sysErrorOldConnectionClosing =>
+      'The previous connection is still closing — the phone may be out of reach. We\'ll keep retrying, and it will connect once the phone is back.';
+
+  @override
   String get devicesTransportWirelessDebugging => 'Wireless debugging';
 
   @override
@@ -5509,7 +5516,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Connect the phone to use this feature. Device info and connection preferences are still available.';
 
   @override
-  String get devicesReauthorizeAction => 'Authorize again';
+  String get devicesReauthorizeAction => 'Authorize';
 
   @override
   String get devicesConnectAction => 'Connect';
@@ -5634,7 +5641,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesDisplayAndControl => 'Display and control';
 
   @override
-  String get devicesClipboardSync => 'Sync clipboard automatically';
+  String get devicesClipboardSync => 'Auto-sync clipboard';
 
   @override
   String get devicesClipboardSyncSubtitle =>
@@ -5740,7 +5747,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesDetailNetwork => 'Network and connection';
 
   @override
-  String get devicesDetailCurrentConnection => 'Current connection';
+  String get devicesDetailCurrentConnection => 'Connection';
 
   @override
   String get devicesDetailAddress => 'Address';
@@ -5755,11 +5762,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesDetailRam => 'Memory';
 
   @override
-  String get devicesDetailSharedStorage => 'Shared storage';
+  String get devicesDetailSharedStorage => 'Storage';
 
   @override
   String devicesDetailCapacity(String total, String available) {
-    return '$total · $available available';
+    return '$total · $available free';
   }
 
   @override
@@ -5795,7 +5802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get devicesDetailsTitle => 'Device details';
+  String get devicesDetailsTitle => 'Details';
 
   @override
   String get devicesRefresh => 'Refresh';
@@ -6018,7 +6025,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesCancelConnection => 'Cancel';
 
   @override
-  String get devicesOpenPhoneScreen => 'Open phone screen';
+  String get devicesOpenPhoneScreen => 'Open screen';
 
   @override
   String get devicesRunningApps => 'Running';
@@ -6196,7 +6203,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupConnectionSettings => 'Connection';
 
   @override
-  String get setupReauthorize => 'Authorize again';
+  String get setupReauthorize => 'Authorize';
 
   @override
   String get setupNearbyDevices => 'Nearby devices';
@@ -6302,7 +6309,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use the address and port from the phone\'s main Wireless debugging page.';
 
   @override
-  String get setupModePairingCode => 'Pairing code';
+  String get setupModePairingCode => 'Code';
 
   @override
   String get setupModeQr => 'QR code';
@@ -6539,7 +6546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupAwaitingPairing => 'Ready to pair';
 
   @override
-  String get setupTrusted => 'Already paired';
+  String get setupTrusted => 'Paired';
 
   @override
   String get setupNeedsAuthorization => 'Needs authorization';
@@ -6640,6 +6647,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupAddressReadEnded => 'Address reading ended.';
+
+  @override
+  String get devicesRemovedTitle => 'This phone was removed';
+
+  @override
+  String get devicesRemovedMessage =>
+      'Its record was deleted from this device, so this page is no longer available. You can add it again from the phone list.';
+
+  @override
+  String get devicesStopping => 'Stopping…';
+
+  @override
+  String get devicesDisconnecting => 'Disconnecting…';
 
   @override
   String filesStorageAvailable(String available, String total) {
@@ -7061,6 +7081,17 @@ class AppLocalizationsEn extends AppLocalizations {
       one: 'kept 1 item',
     );
     return 'Stopped · $_temp0';
+  }
+
+  @override
+  String filesSearchInterrupted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'kept $count items',
+      one: 'kept 1 item',
+    );
+    return 'Disconnected · $_temp0, searches again when reconnected';
   }
 
   @override
@@ -7635,8 +7666,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Asks again. The original can\'t be recovered';
 
   @override
-  String get transfersApplyToRest =>
-      'Apply to other conflicts in this transfer';
+  String get transfersApplyToRest => 'Apply to remaining conflicts';
 
   @override
   String get transfersContinue => 'Continue';
@@ -7724,7 +7754,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transfersDeviceFallback => 'Phone';
 
   @override
-  String get transfersRetrievingOriginal => 'Retrieving original';
+  String get transfersRetrievingOriginal => 'Retrieving';
 
   @override
   String get transfersSending => 'Sending';
@@ -7825,7 +7855,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transfersResultUnknown => 'Result unconfirmed';
 
   @override
-  String get transfersPending => 'Needs action';
+  String get transfersPending => 'Pending';
 
   @override
   String get transfersConflictOnPhone =>
@@ -8263,7 +8293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppearanceTitle => 'Appearance';
 
   @override
-  String get settingsKeepAliveTitle => 'Stay connected in background';
+  String get settingsKeepAliveTitle => 'Stay connected';
 
   @override
   String get settingsKeepAliveAlways => 'Always on';
@@ -8287,7 +8317,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMediaCacheTitle => 'Media cache';
 
   @override
-  String get settingsDataPreferencesTitle => 'Device records and restore';
+  String get settingsDataPreferencesTitle => 'Records and restore';
 
   @override
   String get settingsAdbIdentityTitle => 'Authorization key';
@@ -8348,6 +8378,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsUpdateServiceUnverified =>
       'Couldn\'t verify the update service. Try again later.';
+
+  @override
+  String get settingsUpdateCheckFailed =>
+      'Couldn\'t finish checking for updates. Try again later.';
+
+  @override
+  String settingsUpdateVersionUnknown(String version) {
+    return 'Couldn\'t read the installed version, so it\'s unclear whether you need to update. The latest version is $version.';
+  }
 
   @override
   String get settingsUpToDate => 'Up to date';
@@ -8457,7 +8496,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRestarting => 'Turning back on…';
 
   @override
-  String get settingsRestartKeepAlive => 'Turn background connection back on';
+  String get settingsRestartKeepAlive => 'Resume background connection';
 
   @override
   String get settingsSystemLimitsSection => 'System restrictions';
@@ -8486,7 +8525,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSystemAlertsSection => 'System alerts';
 
   @override
-  String get settingsAlertPermissionTitle => 'Notification and call permission';
+  String get settingsAlertPermissionTitle => 'Notification and call access';
 
   @override
   String get settingsAllowed => 'Allowed';
@@ -8523,7 +8562,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsIdentityResetAction => 'Reset identity';
 
   @override
-  String get settingsFingerprintTitle => 'This device\'s fingerprint';
+  String get settingsFingerprintTitle => 'Key fingerprint';
 
   @override
   String get settingsNotRead => 'Not read';

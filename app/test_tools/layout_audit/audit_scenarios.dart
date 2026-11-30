@@ -94,8 +94,6 @@ List<AuditScenario> auditScenarios() {
           stopReason: BackgroundStopReason.system,
           batteryRestricted: true,
           autostartSettings: true,
-          title: 'Background stopped',
-          reason: 'The system ended the background connection.',
         ),
       ),
     ),

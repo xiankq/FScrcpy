@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
 import 'package:fscrcpy/pages/files/widgets/file_kind_style.dart';
@@ -55,7 +56,7 @@ class FolderListTile extends StatelessWidget {
         icon: folderKindIcon,
         backgroundColor: folderKindColor,
       ),
-      title: Text(folder.name),
+      title: WordSafeText(folder.name),
       titleMaxLines: 2,
       subtitle: date.isEmpty ? null : Text(date),
       trailing: selectionActive
@@ -107,7 +108,7 @@ class FileListTile extends StatelessWidget {
       title: Tooltip(
         triggerMode: TooltipTriggerMode.manual,
         message: (file.path ?? ''),
-        child: Text(file.name),
+        child: WordSafeText(file.name),
       ),
       titleMaxLines: 2,
       subtitle: unavailableReason != null

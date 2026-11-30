@@ -30,7 +30,7 @@ Future<void> chooseScreenRatio(
   };
   final choice = await showChoicePicker<ScreenAspectRatio>(
     context: context,
-    title: context.l10n.controlAspectRatio,
+    title: (AppLocalizations l10n) => l10n.controlAspectRatio,
     options: options.keys,
     label: (option) => options[option]!,
     isSelected: (option) =>

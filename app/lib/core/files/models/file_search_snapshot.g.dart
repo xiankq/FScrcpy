@@ -85,4 +85,5 @@ const _$FileSearchStatusEnumMap = {
   FileSearchStatus.partial: 'partial',
   FileSearchStatus.cancelled: 'cancelled',
   FileSearchStatus.failed: 'failed',
+  FileSearchStatus.interrupted: 'interrupted',
 };

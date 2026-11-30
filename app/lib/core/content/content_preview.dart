@@ -7,8 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:fscrcpy/core/content/content_cache.dart';
 import 'package:fscrcpy/core/content/models/cached_content.dart';
 import 'package:fscrcpy/core/content/thumbnail_jobs.dart';
-import 'package:fscrcpy/core/errors/request_failure.dart'
-    show RequestFailure;
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
 import 'package:fscrcpy/core/files/file_cache_leases.dart';
 import 'package:fscrcpy/core/files/models/file_cache_reservation.dart';
 import 'package:fscrcpy/core/files/file_cancellation.dart';
@@ -210,16 +209,15 @@ final class ContentPreview implements ContentReader {
 
   Future<void> cancelDevice(String device) {
     _stoppingDevices.add(device);
+    // 收尾失败的任务留在 _active 由下次停止或关闭重试；设备准入无论成败都要恢复，
+    // 否则重连后这台设备的预览和缩略图会一直被当作「已关闭」拒绝。
     return _deviceClosings[device] ??=
         _stopTasks(
-              _active.values.where((task) => task.device == device).toList(),
-            )
-            .then((_) {
-              _stoppingDevices.remove(device);
-            })
-            .whenComplete(() {
-              _deviceClosings.remove(device);
-            });
+          _active.values.where((task) => task.device == device).toList(),
+        ).whenComplete(() {
+          _stoppingDevices.remove(device);
+          _deviceClosings.remove(device);
+        });
   }
 
   Future<void> close() {

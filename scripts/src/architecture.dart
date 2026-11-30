@@ -580,8 +580,7 @@ final class _ApplicationEventAliases {
     if (!uri.hasScheme) {
       return p.normalize(p.absolute(p.join(p.dirname(path), uri.path)));
     }
-    if (uri.scheme == 'package' &&
-        uri.pathSegments.firstOrNull == 'fscrcpy') {
+    if (uri.scheme == 'package' && uri.pathSegments.firstOrNull == 'fscrcpy') {
       return p.normalize(p.joinAll([_lib!, ...uri.pathSegments.skip(1)]));
     }
     return null;

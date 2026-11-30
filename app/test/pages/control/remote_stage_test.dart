@@ -84,7 +84,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(drawCalls(#drawPath), hasLength(3));
 
-    presentation.failOperation('未收到手机画面。');
+    presentation.failOperation((_) => '未收到手机画面。');
     await show();
     expect(find.text('未收到手机画面。'), findsOneWidget);
     expect(find.text('未能启动画面服务'), findsOneWidget);

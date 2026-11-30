@@ -55,9 +55,11 @@ class ConflictPanel extends HookWidget {
       if (policy == .replace &&
           (!await confirm(
                 context,
-                context.l10n.transfersReplaceQuestion(replaceLabel),
-                context.l10n.transfersReplaceMessage(destinationLabel, name),
-                action: context.l10n.transfersReplace,
+                (AppLocalizations l10n) =>
+                    l10n.transfersReplaceQuestion(replaceLabel),
+                (AppLocalizations l10n) =>
+                    l10n.transfersReplaceMessage(destinationLabel, name),
+                action: (AppLocalizations l10n) => l10n.transfersReplace,
                 danger: true,
               ) ||
               !context.mounted)) {

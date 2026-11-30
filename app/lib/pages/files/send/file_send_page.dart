@@ -293,7 +293,8 @@ class FileSendPage extends HookConsumerWidget {
                 onPressed: () =>
                     ref.read(fileDirectoryProvider(target).notifier).refresh(),
               ),
-            if (operation.error case final message?) StateNote(message),
+            if (operation.error case final message?)
+              StateNote(context.text(message)),
           ],
         ),
       ),

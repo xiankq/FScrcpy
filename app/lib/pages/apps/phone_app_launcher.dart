@@ -147,10 +147,11 @@ Future<AppOpenMode?> _chooseMode(
 }) {
   final colors = AppColors.of(context);
   final type = AppTypography.of(context);
-  final phone = hasIndependentWindow
+  // 按传入控件的界面语言取文字；弹窗和抽屉用自己的 context，打开期间切换语言会跟着换。
+  String phoneLabel(BuildContext context) => hasIndependentWindow
       ? context.l10n.pagesAppMoveToPhone
       : context.l10n.pagesAppOpenOnPhone;
-  final window = hasIndependentWindow
+  String windowLabel(BuildContext context) => hasIndependentWindow
       ? context.l10n.pagesAppSwitchToWindow
       : context.l10n.pagesAppOpenWindow;
   final anchor = source?.mounted == true ? source!.findRenderObject() : null;
@@ -178,8 +179,8 @@ Future<AppOpenMode?> _chooseMode(
           ),
         ),
         for (final (mode, label, icon) in [
-          (AppOpenMode.phone, phone, AppIcons.navigationDevices),
-          (AppOpenMode.window, window, LucideIcons.panelsTopLeft),
+          (AppOpenMode.phone, phoneLabel(context), AppIcons.navigationDevices),
+          (AppOpenMode.window, windowLabel(context), LucideIcons.panelsTopLeft),
         ])
           liquid.GlassMenuItem(
             title: label,
@@ -205,7 +206,7 @@ Future<AppOpenMode?> _chooseMode(
         expand: true,
         onPressed: () => Navigator.pop(context, AppOpenMode.phone),
         icon: AppIcons.navigationDevices,
-        label: phone,
+        label: phoneLabel(context),
       ),
       AppButton(
         expand: true,
@@ -213,7 +214,7 @@ Future<AppOpenMode?> _chooseMode(
             ? () => Navigator.pop(context, AppOpenMode.window)
             : null,
         icon: LucideIcons.panelsTopLeft,
-        label: window,
+        label: windowLabel(context),
       ),
       if (!windowAvailable)
         Text(

@@ -53,7 +53,7 @@ DeviceRecord _record(Map<String, Object?> entry) => DeviceRecord.fromJson({
   for (final field in ['guid', 'serial', 'model', 'androidVersion', 'apiLevel'])
     field: entry[field],
   'status': 'unauthorized',
-  'reason': l10n.sysLinkRestoredRecordReauthorize,
+  'reason': 'record_restored',
 });
 Object? _canonical(Object? value) {
   if (value is Map) {

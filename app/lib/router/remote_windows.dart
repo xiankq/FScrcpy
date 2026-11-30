@@ -133,6 +133,21 @@ class RemoteWindowsState extends State<RemoteWindows>
     if (widget.desktopWindow) WidgetsBinding.instance.addObserver(this);
   }
 
+  Locale? _titleLocale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 窗口标题交给了系统；切换界面语言后要重新交一次，否则标题栏和任务栏停在旧语言。
+    final locale = Localizations.maybeLocaleOf(context);
+    if (_titleLocale != null && locale != _titleLocale) {
+      for (final pane in _windows.values) {
+        pane.desktop?.setTitle(pane.title);
+      }
+    }
+    _titleLocale = locale;
+  }
+
   @override
   void didChangeViewFocus(ViewFocusEvent event) {
     final ownView = View.of(context).viewId;
@@ -222,7 +237,7 @@ class RemoteWindowsState extends State<RemoteWindows>
         if (device != null) created.deviceLabel = deviceName(device);
         final native = MobileRemoteWindow(
           deviceId: target.deviceId,
-          title: created.title,
+          title: () => created.title,
           location: mobileLocation,
           extra: mobileExtra,
           aspectRatio: screenSize?.aspectRatio,

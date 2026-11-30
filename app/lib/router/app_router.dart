@@ -48,6 +48,7 @@ import 'package:fscrcpy/router/models/remote_control_intent.dart';
 import 'package:fscrcpy/router/models/remote_launch_intent.dart';
 import 'package:fscrcpy/router/route_observers.dart';
 import 'package:fscrcpy/router/route_resource_resolver_provider.dart';
+import 'package:fscrcpy/pages/route_error/removed_device_page.dart';
 import 'package:fscrcpy/router/route_resource_view.dart';
 import 'package:fscrcpy/widgets/navigation_scaffold.dart';
 import 'package:fscrcpy/widgets/tab_transition.dart';
@@ -143,12 +144,16 @@ Widget _deviceRecord(
     identity: identity,
     preserveContent: ['remote', 'remote-app', 'remote-session'].contains(name),
     load: () => _resources(context).device(deviceId),
+    // 画面页自己处理设备失效；其余页面在设备被移除后不再显示旧快照。
     builder: (context, device) =>
         ['remote', 'remote-app', 'remote-session'].contains(name)
         ? build(context, state, device)
-        : VisibleDeviceFocus(
-            deviceId: AppNavigationShell.isVisible(context) ? device.id : '',
-            child: build(context, state, device),
+        : RemovedDeviceGuard(
+            deviceId: device.id,
+            child: VisibleDeviceFocus(
+              deviceId: AppNavigationShell.isVisible(context) ? device.id : '',
+              child: build(context, state, device),
+            ),
           ),
   );
 }
@@ -348,7 +353,10 @@ class AddDeviceRoute extends _AppPageRoute with $AddDeviceRoute {
         : RouteResourceView(
             identity: 'reauthorize:$id',
             load: () => resources.device(id),
-            builder: (_, device) => AddDevicePage(initialDevice: device),
+            builder: (_, device) => RemovedDeviceGuard(
+              deviceId: device.id,
+              child: AddDevicePage(initialDevice: device),
+            ),
           );
   }
 }
@@ -373,7 +381,8 @@ class WirelessGuideRoute extends _AppPageRoute with $WirelessGuideRoute {
         : RouteResourceView(
             identity: 'wireless:$id',
             load: () => resources.device(id),
-            builder: (_, device) => guide(device),
+            builder: (_, device) =>
+                RemovedDeviceGuard(deviceId: device.id, child: guide(device)),
           );
   }
 }
@@ -417,7 +426,8 @@ class ConnectionFormRoute extends _AppPageRoute with $ConnectionFormRoute {
         : RouteResourceView(
             identity: 'connection:$id',
             load: () => resources.device(id),
-            builder: (_, record) => form(record),
+            builder: (_, record) =>
+                RemovedDeviceGuard(deviceId: record.id, child: form(record)),
           );
   }
 }

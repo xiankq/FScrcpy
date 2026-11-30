@@ -164,7 +164,7 @@ class FileSearchPage extends HookConsumerWidget {
                       child: Text(_dirtyLine(result), style: note),
                     ),
                   if (searchState.error != null) ...[
-                    StateNote(searchState.error!),
+                    StateNote(context.text(searchState.error!)),
                     if (searchState.searchId != null)
                       AppButton(
                         label: context.l10n.filesRefreshSearchResults,
@@ -307,6 +307,7 @@ String _searchStatusTitle(FileSearchStatus status, int count) =>
       .completed => l10n.filesSearchCompleted(count),
       .partial => l10n.filesSearchPartial(count),
       .cancelled => l10n.filesSearchCancelled(count),
+      .interrupted => l10n.filesSearchInterrupted(count),
       .failed => l10n.filesSearchFailed(count),
       .unknown || .running => l10n.filesSearchRunning(count),
     };

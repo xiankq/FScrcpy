@@ -183,7 +183,7 @@ class DocumentImportPage extends HookConsumerWidget {
       ],
       if (operation.error != null)
         StateNote(
-          operation.error!,
+          context.text(operation.error!),
           icon: LucideIcons.circleAlert,
           color: colors.error,
         ),
@@ -247,13 +247,16 @@ class DocumentImportPage extends HookConsumerWidget {
                   : () async {
                       if (!await confirm(
                             context,
-                            context.l10n.filesSendThisFolderQuestion,
-                            context.l10n.filesSendFolderMessage(
-                              name,
-                              deviceName(device),
-                              target,
-                            ),
-                            action: context.l10n.filesConfirmSend,
+                            (AppLocalizations l10n) =>
+                                l10n.filesSendThisFolderQuestion,
+                            (AppLocalizations l10n) =>
+                                l10n.filesSendFolderMessage(
+                                  name,
+                                  deviceName(device),
+                                  target,
+                                ),
+                            action: (AppLocalizations l10n) =>
+                                l10n.filesConfirmSend,
                           ) ||
                           (!context.mounted || !ownsScope())) {
                         return;

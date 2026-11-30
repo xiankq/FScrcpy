@@ -28,7 +28,7 @@ class RemoteAudioControl extends HookConsumerWidget {
     final queryProvider = audioSourcesProvider(deviceId: deviceId);
     final query = ref.watch(queryProvider);
     final busy = useValueNotifier(false, [sourceOwner, deviceId]);
-    final failure = useValueNotifier<String?>(null, [sourceOwner, deviceId]);
+    final failure = useValueNotifier<AppText?>(null, [sourceOwner, deviceId]);
     useValueListenable(busy);
     useValueListenable(failure);
     bool ownsScope() =>
@@ -73,7 +73,7 @@ class RemoteAudioControl extends HookConsumerWidget {
         : unsupported
         ? context.l10n.controlAudioRequiresAndroid11
         : uncertain
-        ? failure.value ??
+        ? failure.value?.of(context.l10n) ??
               failureMessage(
                 query.error,
                 fallback: context.l10n.controlAudioReadFailed,
@@ -122,9 +122,12 @@ class RemoteAudioControl extends HookConsumerWidget {
                 if (ownsScope()) failure.value = null;
               } catch (error) {
                 if (ownsScope()) {
-                  failure.value = failureMessage(
+                  failure.value = failureText(
                     error,
-                    fallback: l10n.controlAudioChangeFailed,
+                    fallback: AppText(
+                      'controlAudioChangeFailed',
+                      (l10n) => l10n.controlAudioChangeFailed,
+                    ),
                   );
                 }
               } finally {

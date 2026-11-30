@@ -75,7 +75,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonRecheck => '重新检查';
 
   @override
-  String get commonRecoveryCheckFailed => '暂时无法确认手机的连接状态。请重新检查。';
+  String get commonRecoveryCheckFailed => '暂时无法确认手机的连接状态，正在自动重试。也可以立即重新检查。';
 
   @override
   String get commonRecoveryChecking => '正在检查手机的连接状态，请稍候。';
@@ -334,6 +334,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get commonTransferInterruptedKept => '已中断，已完成部分保留';
+
+  @override
+  String get commonTransferAwaitingReconnect => '已中断，重连后自动继续';
 
   @override
   String get commonTransferStoppedKept => '已停止，已完成部分保留';
@@ -1757,6 +1760,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreTransferCancelled => '文件任务已取消。';
 
   @override
+  String get coreTransferDeviceDisconnected => '手机连接断开，传输已中断。重新连上后会自动继续。';
+
+  @override
   String get coreTransferResourcesUnreleased => '文件执行资源尚未确认释放。';
 
   @override
@@ -2621,7 +2627,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreRecoveryClosed => '状态恢复所有者已关闭。';
 
   @override
-  String get coreRecoveryVerifying => '正在重新核验设备状态，完成后再操作。';
+  String get coreRecoveryVerifying => '正在核对手机的连接状态，完成后会自动继续，请稍后再试。';
 
   @override
   String get coreRecoveryEnded => '状态恢复已结束。';
@@ -3215,9 +3221,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysDeviceAudioRequiresAndroid11 => '声音转发要求 Android 11或更新版本。';
 
   @override
-  String get sysDeviceAuthIdentityChanged => '本机授权身份已改变，需要重新授权。';
-
-  @override
   String get sysDeviceBackgroundHint => '后台保持由主控系统权限、电量策略与当前活动决定。';
 
   @override
@@ -3589,7 +3592,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysDeviceSpecifyNotification => '请指定当前通知。';
 
   @override
-  String get sysDeviceStateVerifying => '正在重新核验设备状态，完成后再操作。';
+  String get sysDeviceStateVerifying => '正在核对手机的连接状态，完成后会自动继续，请稍后再试。';
 
   @override
   String get sysDeviceStatusUnreadable => '暂时无法读取状态。请打开对应页面检查。';
@@ -3697,6 +3700,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get sysErrorActivityStartRejected =>
       '手机没有打开这个界面。请解锁手机后再试，或在手机画面里直接打开。';
+
+  @override
+  String get sysErrorAdbServerUnavailable =>
+      '电脑上的 ADB 服务没有启动成功。安卓互联会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。';
 
   @override
   String get sysErrorAtomicSaveUnavailable => '当前位置无法完成原件的安全保存。请检查本机暂存位置后重试。';
@@ -3865,9 +3872,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysIdentityInvalidKey => '私钥须为 RSA-2048、指数 65537 的有效 PEM。';
-
-  @override
-  String get sysIdentityKeyChangedReauthorize => '授权密钥已改变，需要重新授权。';
 
   @override
   String get sysIdentityKeyFileChanged => '私钥文件已改变，未完成绑定。';
@@ -4198,9 +4202,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysLinkRecordTransportInvalid => '设备记录的连接方式无效。';
-
-  @override
-  String get sysLinkRestoredRecordReauthorize => '此记录来自恢复，请在被控手机重新核验授权。';
 
   @override
   String get sysLinkScrcpyQueryClosed => 'scrcpy 清单查询所有者已关闭。';
@@ -4549,6 +4550,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysWindowUnresponsive => '远控窗口已失去响应，请切回工作台重试。';
+
+  @override
+  String get sysControlStopTimedOut => '画面没能及时停止，可能是连接已断开。窗口已关闭，手机重新连上后会自动清理。';
+
+  @override
+  String get sysErrorOldConnectionClosing =>
+      '上一条连接还在收尾，手机可能暂时连不上。会自动重试，手机恢复后即可连接。';
 
   @override
   String get devicesTransportWirelessDebugging => '无线调试';
@@ -5631,6 +5639,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupAddressReadEnded => '本次地址读取已结束。';
 
   @override
+  String get devicesRemovedTitle => '这台设备已移除';
+
+  @override
+  String get devicesRemovedMessage => '它的记录已从本机删除，这里的内容不再可用。需要时可以在设备列表重新添加。';
+
+  @override
+  String get devicesStopping => '正在停止…';
+
+  @override
+  String get devicesDisconnecting => '正在断开…';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '$available / $total 可用';
   }
@@ -5693,7 +5713,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get filesDeleteConfirm => '同意';
+  String get filesDeleteConfirm => '删除';
 
   @override
   String get filesDeleteNeedsReconnect => '设备已断开，重连后才能删除';
@@ -5989,6 +6009,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String filesSearchCancelled(int count) {
     return '已停止 · 保留 $count 项';
+  }
+
+  @override
+  String filesSearchInterrupted(int count) {
+    return '连接断开 · 保留 $count 项，重连后自动重新搜索';
   }
 
   @override
@@ -7086,6 +7111,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsUpdateServiceUnverified => '无法验证更新服务。请稍后重试。';
 
   @override
+  String get settingsUpdateCheckFailed => '检查更新没有完成。请稍后重试。';
+
+  @override
+  String settingsUpdateVersionUnknown(String version) {
+    return '读不到当前安装的版本，无法判断是否需要更新。最新版本是 $version。';
+  }
+
+  @override
   String get settingsUpToDate => '已是最新版本';
 
   @override
@@ -8149,5 +8182,8330 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String pagesShareConnectedVia(String transport) {
     return '已连接 · $transport';
+  }
+}
+
+/// The translations for Chinese, using the Han script (`zh_Hant`).
+class AppLocalizationsZhHant extends AppLocalizationsZh {
+  AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get appName => '安卓互聯';
+
+  @override
+  String get languageTitle => '語言';
+
+  @override
+  String get languageSystem => '系統';
+
+  @override
+  String get commonActionFailed => '操作未完成，請稍後再試。';
+
+  @override
+  String get commonSave => '儲存';
+
+  @override
+  String get commonCancel => '取消';
+
+  @override
+  String get commonConfirm => '確認';
+
+  @override
+  String get commonDone => '完成';
+
+  @override
+  String get commonClose => '關閉';
+
+  @override
+  String get commonRetry => '重試';
+
+  @override
+  String get commonBack => '返回';
+
+  @override
+  String get commonGotIt => '知道了';
+
+  @override
+  String get commonLoading => '讀取中';
+
+  @override
+  String get commonLoadingContent => '載入中';
+
+  @override
+  String get commonSearch => '搜尋';
+
+  @override
+  String get commonClear => '清除';
+
+  @override
+  String get commonClearSearch => '清除搜尋';
+
+  @override
+  String get commonCloseSearch => '關閉搜尋';
+
+  @override
+  String get commonEmptyTitle => '目前沒有內容';
+
+  @override
+  String get commonTryAgainLater => '請稍後再試。';
+
+  @override
+  String get commonRecheck => '重新檢查';
+
+  @override
+  String get commonRecoveryCheckFailed => '暫時無法確認手機的連線狀態，正在自動重試。也可以立即重新檢查。';
+
+  @override
+  String get commonRecoveryChecking => '正在檢查手機的連線狀態，請稍候。';
+
+  @override
+  String get commonMinimize => '最小化';
+
+  @override
+  String get commonRestore => '還原';
+
+  @override
+  String get commonMaximize => '最大化';
+
+  @override
+  String get commonNavDevices => '裝置';
+
+  @override
+  String get commonNavTransfers => '傳輸';
+
+  @override
+  String get commonNavSettings => '設定';
+
+  @override
+  String get commonNotificationExpired => '這則通知已失效';
+
+  @override
+  String get commonIncomingCallFallback => '來電';
+
+  @override
+  String commonIncomingCallBanner(String device, String caller) {
+    return '$device · $caller\n聲音仍在手機上';
+  }
+
+  @override
+  String get commonViewCall => '查看來電';
+
+  @override
+  String get commonAudioStopUnconfirmed => '目前無法確認手機聲音是否已停止，請先檢查聲音狀態。';
+
+  @override
+  String get commonAudioPlayFailed => '無法播放手機聲音，請檢查手機連線後再試。';
+
+  @override
+  String get commonViewReleased => '這個畫面已被釋放。';
+
+  @override
+  String get commonInternalStorage => '內部儲存空間';
+
+  @override
+  String get commonDeviceRoot => '裝置根目錄';
+
+  @override
+  String get commonDeviceFiles => '裝置檔案';
+
+  @override
+  String get commonInternalStorageRoot => '內部儲存空間根目錄';
+
+  @override
+  String get commonFileUnavailable => '無法開啟這個檔案，請在手機上確認檔案是否仍可存取。';
+
+  @override
+  String get commonRemoteActionFailed => '手機螢幕操作未完成，請檢查手機連線後再試。';
+
+  @override
+  String get commonRemoteUnsupported => '目前的平台尚未提供即時畫面，請在手機上繼續操作。';
+
+  @override
+  String get commonAndroidDevice => 'Android 裝置';
+
+  @override
+  String get commonStatusWaitingReconnect => '等待重新連線';
+
+  @override
+  String get commonStatusOffline => '離線';
+
+  @override
+  String get commonStatusConnected => '已連線';
+
+  @override
+  String get commonStatusChecking => '檢查中';
+
+  @override
+  String get commonStatusConnecting => '連線中';
+
+  @override
+  String get commonStatusReconnecting => '正在恢復連線';
+
+  @override
+  String get commonStatusPaired => '已配對，尚未連線';
+
+  @override
+  String get commonStatusNeedsRepair => '需要重新配對';
+
+  @override
+  String get commonStatusNeedsAllowOnPhone => '需在手機上重新允許';
+
+  @override
+  String get commonStatusUnchecked => '尚未檢查';
+
+  @override
+  String get commonStatusFailed => '失敗';
+
+  @override
+  String get commonStatusAuthorizing => '請在手機上點按「允許」';
+
+  @override
+  String get commonStatusNeedsReauthorize => '需要重新授權';
+
+  @override
+  String get commonStatusAvailable => '可用';
+
+  @override
+  String get commonStatusLimited => '受限';
+
+  @override
+  String get commonStatusUnavailable => '無法使用';
+
+  @override
+  String get commonStatusNeedsSetup => '需要設定';
+
+  @override
+  String get commonStatusCompleted => '已完成';
+
+  @override
+  String get commonStatusCancelled => '已取消';
+
+  @override
+  String get commonStatusRunning => '傳輸中';
+
+  @override
+  String get commonStatusPending => '等待中';
+
+  @override
+  String get commonStatusQueued => '等待傳輸';
+
+  @override
+  String get commonStatusFinalizing => '正在驗證並儲存';
+
+  @override
+  String get commonStatusInterrupted => '已中斷，待核對';
+
+  @override
+  String get commonStatusSkipped => '已略過';
+
+  @override
+  String get commonStatusReady => '畫面可用';
+
+  @override
+  String get commonStatusActive => '進行中';
+
+  @override
+  String get commonStatusRinging => '來電響鈴中';
+
+  @override
+  String get commonStatusDialing => '撥號中';
+
+  @override
+  String get commonStatusHolding => '通話保留中';
+
+  @override
+  String get commonStatusEnded => '已結束';
+
+  @override
+  String get commonStatusStarting => '啟動中';
+
+  @override
+  String get commonStatusPlaying => '播放中';
+
+  @override
+  String get commonStatusStopped => '已停止';
+
+  @override
+  String get commonStatusPaused => '已暫停';
+
+  @override
+  String get commonStatusConflict => '待處理同名檔案';
+
+  @override
+  String get commonStatusPartial => '部分完成';
+
+  @override
+  String get commonStatusPartialFailure => '部分傳輸失敗';
+
+  @override
+  String get commonStatusCompletedWithSkips => '部分內容已略過';
+
+  @override
+  String get commonStatusUnverified => '狀態待驗證';
+
+  @override
+  String get commonBatteryCharging => '充電中';
+
+  @override
+  String get commonBatteryDischarging => '使用電池中';
+
+  @override
+  String get commonBatteryNotCharging => '已接上電源，未充電';
+
+  @override
+  String get commonBatteryFull => '已充滿';
+
+  @override
+  String get commonControlledDevice => '受控裝置';
+
+  @override
+  String get commonThisDevice => '本機';
+
+  @override
+  String get commonLocalCache => '本機暫存';
+
+  @override
+  String commonTransferListPush(String device) {
+    return '本機 → $device';
+  }
+
+  @override
+  String commonTransferListPull(String device) {
+    return '$device → 本機';
+  }
+
+  @override
+  String commonTransferDetailPush(String device) {
+    return '傳送 · 本機 → $device';
+  }
+
+  @override
+  String commonTransferDetailPullCache(String device) {
+    return '接收 · $device → 本機暫存';
+  }
+
+  @override
+  String commonTransferDetailPull(String device) {
+    return '接收 · $device → 本機';
+  }
+
+  @override
+  String get commonTransferUnknownResult => '目前無法確認哪些檔案已傳輸完成。請先查看目的地，再決定是否重試。';
+
+  @override
+  String get commonTransferPausedHint => '傳輸已暫停。檢查手機連線後即可繼續傳輸。';
+
+  @override
+  String get commonTransferInterruptedHint => '傳輸已中斷，已完成的部分會保留。請查看詳細資料後再繼續。';
+
+  @override
+  String get commonTransferPartialHint => '只傳輸了部分檔案。請在詳細資料中查看哪些檔案未完成。';
+
+  @override
+  String get commonTransferFailedHint => '傳輸未能完成。請檢查手機連線和目的地後再試。';
+
+  @override
+  String get commonTransferResultPending => '結果待確認';
+
+  @override
+  String get commonTransferFailed => '傳輸失敗';
+
+  @override
+  String get commonTransferInterruptedKept => '已中斷，已保留完成的部分';
+
+  @override
+  String get commonTransferAwaitingReconnect => '已中斷，重新連上後自動繼續';
+
+  @override
+  String get commonTransferStoppedKept => '已停止，已保留完成的部分';
+
+  @override
+  String commonTransferCompletedSize(String size) {
+    return '已完成 · $size';
+  }
+
+  @override
+  String get commonTransferCompletedSkipped => '已完成 · 部分內容已略過';
+
+  @override
+  String commonTransferCompletedSkippedSize(String size) {
+    return '已完成 · 部分內容已略過 · $size';
+  }
+
+  @override
+  String get commonTransferPartialCheck => '部分完成，請查看各項結果';
+
+  @override
+  String commonTransferPartialProgress(String progress) {
+    return '部分完成 · $progress';
+  }
+
+  @override
+  String get commonTransferPartialFailureCheck => '部分傳輸失敗，請查看各項結果';
+
+  @override
+  String commonTransferPartialFailureProgress(String progress) {
+    return '部分傳輸失敗 · $progress';
+  }
+
+  @override
+  String get commonCacheStatusFailed => '目前無法查看哪些檔案可以清理。請檢查本機儲存空間後再試。';
+
+  @override
+  String get commonCacheNothingToClean => '目前沒有可清理的暫存檔案。使用中的檔案會保留。';
+
+  @override
+  String get commonCacheCleanTitle => '要清理暫存檔案嗎？';
+
+  @override
+  String get commonCacheCleanMessage => '將清理本機上不再需要的暫存檔案。使用中的檔案和手機上的原始檔案會保留。';
+
+  @override
+  String get commonCacheCleanConfirm => '清理';
+
+  @override
+  String commonCacheFreed(String size) {
+    return '已釋放 $size。你可以重試，或減少選取的檔案。';
+  }
+
+  @override
+  String get commonCacheCleanFailed => '無法清理暫存檔案。請關閉使用中的檔案後再試。';
+
+  @override
+  String get commonCacheCleaning => '正在清理…';
+
+  @override
+  String get commonCacheCleanAction => '清理暫存檔案';
+
+  @override
+  String get commonCacheReduceSelection => '返回並減少選取';
+
+  @override
+  String get commonCachePrepareFailedTitle => '目前無法準備原始檔案';
+
+  @override
+  String get commonCachePrepareFailed => '無法準備暫存檔案，請檢查本機儲存空間。';
+
+  @override
+  String get commonHandleOnPhone => '在手機上處理';
+
+  @override
+  String get controlWakeStaleConnection => '這次開啟螢幕要求所屬的連線已變更，請核對目前畫面。';
+
+  @override
+  String get controlWakeUnconfirmed => '目前無法確認螢幕是否已開啟，請先查看手機。';
+
+  @override
+  String get controlScreenshotFailed => '無法擷取螢幕畫面。請等手機畫面恢復後再試。';
+
+  @override
+  String get controlAppWindowOpenFailed => '無法開啟獨立 App 畫面，請在手機螢幕上繼續操作。';
+
+  @override
+  String get controlRatioUnconfirmed => '目前無法確認畫面比例是否已更新，請先查看手機畫面。';
+
+  @override
+  String get controlCloseLaunchTitle => '要關閉這次的開啟記錄嗎？';
+
+  @override
+  String get controlCloseLaunchMessage =>
+      '應用程式可能已在手機上執行。這只會關閉本次控制工作階段，並保留實際的任務。之後可以選擇重新開啟，但這可能會移動現有的任務。';
+
+  @override
+  String get controlCloseLaunchConfirm => '關閉';
+
+  @override
+  String get controlSleepUnconfirmed => '目前無法確認手機螢幕是否已關閉，請先查看手機。';
+
+  @override
+  String get controlWindowCloseUnconfirmed => '目前無法確認視窗是否已關閉，請先查看「目前活動」。';
+
+  @override
+  String get controlWindowClosedCheckAutoSleep => '視窗已關閉。請在手機上確認自動關閉螢幕是否已恢復。';
+
+  @override
+  String get controlConnectionUnverified => '連線狀態待核對';
+
+  @override
+  String get controlPhoneScreenClosed => '手機畫面已關閉，需要時可隨時重新開啟。';
+
+  @override
+  String get controlPhoneScreenDisconnected => '手機畫面已中斷連線，請檢查手機連線後再試。';
+
+  @override
+  String get controlSessionNotThisWindow => '現有的工作階段不屬於這個控制視窗。';
+
+  @override
+  String get controlIntentNotThisWindow => '這個開啟要求不屬於這個控制視窗。';
+
+  @override
+  String get controlReceiptNotThisWindow => '這個工作階段回條不屬於這個控制視窗。';
+
+  @override
+  String get controlConnectionNotConfirmed => '尚未確認目前的裝置連線。';
+
+  @override
+  String get controlForegroundUnknown => '無法確認手機目前的前景應用程式。';
+
+  @override
+  String get controlForegroundNoTask => '目前的前景內容沒有可接續的應用程式任務。';
+
+  @override
+  String get controlForegroundChanged => '手機的前景應用程式已變更，請再試一次。';
+
+  @override
+  String get controlRendererNotReady => '尚未確認恢復後的畫面，請重新檢查。';
+
+  @override
+  String get controlScreenPresenceUnconfirmed => '目前無法確認手機畫面是否仍可使用，請檢查連線。';
+
+  @override
+  String get controlPhoneScreenOpenFailed => '無法開啟手機畫面，請檢查手機連線後再試。';
+
+  @override
+  String get controlAppOpenUnconfirmed => '目前無法確認應用程式是否已開啟，請先查看手機螢幕。';
+
+  @override
+  String get controlLaunchRecordClosed => '這次的開啟記錄已關閉，手機上的應用程式任務已保留。你可以選擇重新開啟。';
+
+  @override
+  String get controlRecheckingActivity => '正在重新核對活動狀態，完成前會暫停操作。';
+
+  @override
+  String get controlRestoreFailed => '無法恢復原本的畫面，請先查看「目前活動」。';
+
+  @override
+  String get controlDisplaySettingsFailed => '無法變更畫面設定，請在「畫面與控制」中重試。';
+
+  @override
+  String get controlSourceChanged => '畫面來源已變更，請關閉此頁面後重新開啟。';
+
+  @override
+  String get controlInputBusy => '操作太快了，請稍候再試。';
+
+  @override
+  String get controlKeepAwakeUnconfirmed => '目前無法確認手機是否會保持螢幕開啟，請先查看手機。';
+
+  @override
+  String get controlClarity320 => '320P（流暢）';
+
+  @override
+  String get controlClarity720 => '720P（均衡）';
+
+  @override
+  String get controlClarity1080 => '1080P（清晰）';
+
+  @override
+  String get controlClarity1920 => '1920P（超清晰）';
+
+  @override
+  String get controlOriginalQuality => '原始畫質';
+
+  @override
+  String get controlCodecUnknown => '目前無法確認手機支援哪些影片格式。';
+
+  @override
+  String get controlCodecNoEncoder => '手機無法使用目前的影片格式，畫面可能無法開啟。';
+
+  @override
+  String get controlCodecNoDecoder => '本機無法播放目前的影片格式，畫面可能無法開啟。';
+
+  @override
+  String get controlCodecUnverified => '目前無法確認本機能否播放目前的影片格式。';
+
+  @override
+  String controlSettingsPartiallyApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '設定已儲存，有 $count 個畫面未能套用。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get controlSettingsSaveFailed => '無法儲存畫面設定，請稍後再試。';
+
+  @override
+  String get controlSettingsTitle => '畫面與控制';
+
+  @override
+  String controlSettingsWindowFailed(String name) {
+    return '「$name」的畫面設定未能更新，請關閉該視窗後重新開啟。';
+  }
+
+  @override
+  String get controlClarity => '解析度';
+
+  @override
+  String get controlFrameRateLimit => '幀率上限';
+
+  @override
+  String get controlActiveScreens => '使用中的畫面';
+
+  @override
+  String get controlScreenAndPhone => '畫面與手機螢幕';
+
+  @override
+  String get controlShowNavigationKeys => '顯示導覽按鈕';
+
+  @override
+  String get controlWakeOnStart => '開啟新畫面時開啟螢幕';
+
+  @override
+  String get controlSleepOnLastClose => '關閉最後一個畫面時關閉螢幕';
+
+  @override
+  String get controlStayAwake => '保持手機螢幕開啟';
+
+  @override
+  String get controlScreenLayout => '螢幕版面配置';
+
+  @override
+  String get controlAspectRatio => '畫面比例';
+
+  @override
+  String get controlRatioOriginal => '原始比例';
+
+  @override
+  String get controlRatioAutomatic => '自動填滿可用空間';
+
+  @override
+  String get controlRatioCustom => '自訂';
+
+  @override
+  String get controlRatioCustomTitle => '自訂畫面比例';
+
+  @override
+  String get controlRatioCustomLabel => '寬:高，例如 9:16，範圍 1:5 至 5:1';
+
+  @override
+  String get controlRatioInvalid => '請輸入有效的寬:高，範圍為 1:5 至 5:1。';
+
+  @override
+  String get controlRatioSaved => '畫面比例已儲存，將套用至新畫面。';
+
+  @override
+  String get controlRatioSaveFailed => '無法變更畫面比例，請檢查手機連線後再試。';
+
+  @override
+  String get controlScreenshotSaveTitle => '儲存螢幕截圖';
+
+  @override
+  String get controlScreenshotLastFrame => '最後畫面';
+
+  @override
+  String get controlScreenshotCurrentFrame => '目前畫面';
+
+  @override
+  String get controlScreenshot => '截圖';
+
+  @override
+  String controlScreenshotFileName(String id) {
+    return '螢幕截圖-$id';
+  }
+
+  @override
+  String get controlScreenshotUnavailable => '這張螢幕截圖已無法使用，請返回手機畫面重新截圖。';
+
+  @override
+  String get controlScreenshotPausedSemantics => '暫停前最後收到的畫面截圖';
+
+  @override
+  String get controlScreenshotCurrentSemantics => '目前收到的畫面截圖';
+
+  @override
+  String get controlScreenshotThumbnailFailed => '無法顯示預覽，但仍可嘗試儲存原始截圖。';
+
+  @override
+  String controlScreenshotPixels(int width, int height) {
+    return '$width × $height 像素';
+  }
+
+  @override
+  String get controlScreenshotCached => '螢幕截圖已存放在本機暫存，尚未儲存。';
+
+  @override
+  String get controlScreenshotPausedNote => '這是暫停前最後收到的畫面，並非手機目前的即時畫面。';
+
+  @override
+  String get controlScreenshotScaledNote => '受到尺寸限制，螢幕截圖已等比例縮小。';
+
+  @override
+  String get controlScreenshotSave => '儲存到檔案';
+
+  @override
+  String get controlPhone => '手機';
+
+  @override
+  String get controlAppWindowOpenFailedTitle => '無法開啟獨立 App 畫面';
+
+  @override
+  String get controlPhoneScreenOpenFailedTitle => '無法開啟手機螢幕';
+
+  @override
+  String get controlSessionEnded => '控制工作階段已結束';
+
+  @override
+  String get controlAdjustIncomplete => '畫面調整未完成';
+
+  @override
+  String get controlPaused => '已暫停';
+
+  @override
+  String get controlScreenOpenFailedTitle => '無法開啟畫面';
+
+  @override
+  String get controlRecheck => '重新核對';
+
+  @override
+  String get controlReadOnlyCheck => '僅檢查';
+
+  @override
+  String get controlReopen => '重新開啟';
+
+  @override
+  String get controlCheckConnection => '檢查連線';
+
+  @override
+  String get controlManageActivities => '管理目前活動';
+
+  @override
+  String get controlMoveToPhoneScreen => '移回手機螢幕';
+
+  @override
+  String get controlCloseLaunchRecord => '關閉開啟記錄';
+
+  @override
+  String get controlResumesAfterReconnect => '連線恢復後，手機畫面會繼續顯示。';
+
+  @override
+  String controlStepConnected(String device) {
+    return '已連線至 $device';
+  }
+
+  @override
+  String get controlStepServiceStarted => '已啟動畫面服務';
+
+  @override
+  String get controlStepServiceFailed => '無法啟動畫面服務';
+
+  @override
+  String get controlStepServiceStarting => '正在啟動畫面服務…';
+
+  @override
+  String get controlStepFirstFrame => '接收第一幀';
+
+  @override
+  String get controlStepFirstFrameFailed => '未收到第一幀';
+
+  @override
+  String get controlStepFirstFrameReceiving => '正在接收第一幀…';
+
+  @override
+  String get controlNavHome => '主畫面';
+
+  @override
+  String get controlNavRecents => '總覽';
+
+  @override
+  String get controlAudioRecheck => '重新核對手機聲音';
+
+  @override
+  String get controlAudioRetryCleanup => '重試聲音清理';
+
+  @override
+  String get controlAudioResume => '恢復手機聲音';
+
+  @override
+  String get controlAudioPlay => '播放手機聲音';
+
+  @override
+  String get controlAudioMute => '將手機聲音靜音';
+
+  @override
+  String get controlAudioConnectionUnverified => '連線未確認，聲音狀態待核對';
+
+  @override
+  String get controlAudioRequiresAndroid11 => '手機聲音需要 Android 11 以上版本';
+
+  @override
+  String get controlAudioReadFailed => '無法讀取手機聲音狀態，請檢查連線後再試。';
+
+  @override
+  String get controlAudioPreviousNotEnded => '上一次播放尚未完全結束。請先停止手機聲音，再重新播放。';
+
+  @override
+  String get controlAudioChecking => '正在核對聲音狀態';
+
+  @override
+  String get controlAudioMutedLocally => '本機已靜音，不影響手機上的擷取';
+
+  @override
+  String get controlAudioPendingResume => '手機聲音待恢復';
+
+  @override
+  String get controlAudioPlaying => '正在播放手機聲音';
+
+  @override
+  String get controlAudioNotPlaying => '手機聲音尚未播放。';
+
+  @override
+  String get controlAudioLabel => '手機聲音';
+
+  @override
+  String controlAudioDescription(String action, String status) {
+    return '$action。$status';
+  }
+
+  @override
+  String get controlAudioChangeFailed => '無法變更手機聲音設定，請檢查手機連線後再試。';
+
+  @override
+  String get controlCancelWaiting => '停止等待';
+
+  @override
+  String get controlSwitchWindow => '切換視窗';
+
+  @override
+  String get controlOpenFailedStage => '無法開啟';
+
+  @override
+  String get controlOpeningAppWindow => '正在開啟獨立 App 畫面';
+
+  @override
+  String get controlOpeningPhoneScreen => '正在開啟手機螢幕';
+
+  @override
+  String get controlAdjustingScreen => '正在調整畫面…';
+
+  @override
+  String get controlWakeScreen => '開啟螢幕';
+
+  @override
+  String controlDevicePhoneScreen(String device) {
+    return '$device · 手機螢幕';
+  }
+
+  @override
+  String controlExpandTools(String device, String connection) {
+    return '展開畫面工具，$device，$connection';
+  }
+
+  @override
+  String controlToolsLabel(String mode) {
+    return '畫面工具，$mode';
+  }
+
+  @override
+  String get controlModeAppWindow => '獨立 App';
+
+  @override
+  String get controlModeFullScreen => '整機畫面';
+
+  @override
+  String get controlSleep => '關閉螢幕';
+
+  @override
+  String get controlConvertToAppWindow => '轉為獨立 App';
+
+  @override
+  String get controlKeyboard => '鍵盤';
+
+  @override
+  String get controlRotate => '旋轉';
+
+  @override
+  String get controlCloseScreen => '關閉畫面';
+
+  @override
+  String get controlCollapseTools => '收起畫面工具';
+
+  @override
+  String get routerDevice => '裝置';
+
+  @override
+  String get routerRemoteWindows => '遠端控制視窗';
+
+  @override
+  String get routerPhoneScreen => '手機螢幕';
+
+  @override
+  String get routerBackToWorkbench => '返回工作台';
+
+  @override
+  String get routerShowCurrentOnly => '僅顯示目前畫面';
+
+  @override
+  String get routerLoadingDevice => '正在讀取裝置';
+
+  @override
+  String get routerPairWithCurrent => '與目前畫面並排';
+
+  @override
+  String get routerLocationUnavailable => '無法開啟這個頁面，請從裝置清單重新選擇功能。';
+
+  @override
+  String get routerRemoteRestoreFailed => '無法恢復手機畫面。請返回裝置工作台，點按「開啟手機螢幕」。';
+
+  @override
+  String get routerSessionUnavailable => '這個畫面已無法使用，請返回裝置工作台重新開啟。';
+
+  @override
+  String get routerContentNotFound => '找不到這個項目，請返回裝置清單重新選擇。';
+
+  @override
+  String get routerScreenshotExpired => '這張螢幕截圖已失效，請返回手機畫面重新截圖。';
+
+  @override
+  String get routerNothingToSave => '沒有可儲存的檔案，請先在「傳輸」中查看結果。';
+
+  @override
+  String get routerSessionGone => '原本的控制工作階段已無法使用。';
+
+  @override
+  String get routerWindowLostScreen => '這個控制視窗已失去原本的畫面，請返回工作台重新開啟。';
+
+  @override
+  String get routerPageOpenFailed => '無法開啟此頁面，請返回上一頁後再試。';
+
+  @override
+  String get routerMissingDevice => '未指定裝置，請從裝置清單重新開啟。';
+
+  @override
+  String get routerDeviceRemoved => '裝置記錄已移除或無法讀取，請返回裝置清單重新選擇。';
+
+  @override
+  String get routerTransferMissing => '這筆傳輸記錄已不存在，請在「傳輸」中重新選擇。';
+
+  @override
+  String get routerSessionEnded => '這個控制工作階段已結束，請從裝置工作台開啟新的畫面。';
+
+  @override
+  String get routerInvalidPath => '檔案位置無效，請從檔案清單重新開啟。';
+
+  @override
+  String get routerFileUnverifiable => '無法驗證檔案所屬的裝置或資料夾，請返回並重新整理資料夾。';
+
+  @override
+  String get routerFileMissing => '檔案已移動、移除或無法讀取，請返回並重新整理資料夾。';
+
+  @override
+  String get routerShareMissing => '這次分享已處理，或不在本機的佇列中，請重新從系統分享。';
+
+  @override
+  String get routerSourceChanged => '此頁面的來源已變更，請重新檢查此頁面。';
+
+  @override
+  String controlOpeningSemantics(String device, String stage) {
+    return '$device，$stage';
+  }
+
+  @override
+  String get coreFilesExecutorClosed => '檔案操作已停止接受新工作。';
+
+  @override
+  String get coreFilesConnectionRevoked => '原本的連線已不再接受檔案操作。';
+
+  @override
+  String get coreFilesStagingReleaseUnconfirmed => '無法確認暫存檔案控制代碼已完全釋放。';
+
+  @override
+  String get coreFilesMetadataMissing => '無法取得檔案詳細資料。';
+
+  @override
+  String get coreFilesDirectoryOverLimit => '資料夾清單超過要求的上限。';
+
+  @override
+  String get coreFilesStagingHandleOpen => '這個暫存路徑仍有未釋放的控制代碼。';
+
+  @override
+  String get coreFilesSourceSnapshotMismatch => '來源檔案與選取時不同，或無法驗證。';
+
+  @override
+  String get coreFilesTransferByteReceiptMissing => '傳輸已結束，但缺少最終位元組數。';
+
+  @override
+  String get coreFilesTransferHandleMissing => '傳輸已完成，但缺少對應的暫存檔案控制代碼。';
+
+  @override
+  String get coreFilesSourceSnapshotMissing => '無法取得來源檔案的快照。';
+
+  @override
+  String get coreFilesLocalPathNotAbsolute => '本機路徑必須是絕對路徑。';
+
+  @override
+  String get coreFilesMkdirConflict => '要建立資料夾的位置已有同名項目。';
+
+  @override
+  String get coreFilesUnsupportedChange => '不支援這項檔案變更。';
+
+  @override
+  String get coreFilesStagingHandleExpired => '暫存檔案控制代碼已失效，無法依路徑重新開啟。';
+
+  @override
+  String get coreFilesReceiptMissingCheckTarget => '未收到檔案操作的結果，請檢查目的地。';
+
+  @override
+  String get coreFilesChangesSequential => '同一批檔案變更必須逐項執行。';
+
+  @override
+  String get coreFilesSelectionIdentityMissing => '無法識別所選檔案，請重新選取。';
+
+  @override
+  String get coreFilesChangeReceiptMissing => '未收到變更結果，請檢查目的地；系統不會自動重試。';
+
+  @override
+  String coreFilesChangeCleanupUnconfirmed(Object error) {
+    return '無法確認檔案變更的資源已釋放：$error';
+  }
+
+  @override
+  String get coreFilesExecutionStopped => '檔案操作已停止。';
+
+  @override
+  String coreFilesExecutionNotExited(Object error) {
+    return '檔案操作尚未完全結束：$error';
+  }
+
+  @override
+  String get coreFilesPreviewReadStopped => '預覽讀取已停止。';
+
+  @override
+  String get coreDocumentLastSaveUnreadable => '無法讀取上次的儲存結果，請先查看儲存位置。';
+
+  @override
+  String get coreDocumentSaveUnconfirmed => '目前無法確認檔案是否已儲存，請先查看儲存位置。';
+
+  @override
+  String get coreDocumentPreviousSelectionInUse => '上次選取的檔案仍在使用中，請稍後再試。';
+
+  @override
+  String get coreDocumentImportFailed => '無法匯入所選項目，請重新選取檔案。';
+
+  @override
+  String get coreDocumentCancelUnconfirmed => '目前無法確認是否已取消，請先檢查操作結果。';
+
+  @override
+  String get coreFilesTaskCancelled => '檔案工作已取消。';
+
+  @override
+  String get coreCatalogClosed => '檔案瀏覽已關閉。';
+
+  @override
+  String get coreCatalogInvalidPaging => '分頁或排序選項無效。';
+
+  @override
+  String get coreCatalogSearchQueryRequired => '請輸入最多 256 位元組的檔案名稱，或選擇檔案類型。';
+
+  @override
+  String get coreCatalogSearchLimit => '進行中的搜尋或掃描過多。';
+
+  @override
+  String get coreCatalogSearchIdInvalid => '搜尋 ID 無效。';
+
+  @override
+  String get coreCatalogSearchScopeMismatch => '這項搜尋屬於另一個資料夾。';
+
+  @override
+  String get coreCatalogSearchRootNotFolder => '搜尋位置不是資料夾。';
+
+  @override
+  String get coreCatalogFolderOverLimit => '資料夾內的項目超過 4096 個。';
+
+  @override
+  String get coreCatalogInvalidFileName => '檔案名稱無法顯示為有效文字。';
+
+  @override
+  String get coreCatalogDepthLimit => '已達資料夾深度上限（32 層）。';
+
+  @override
+  String get coreCatalogSearchExpired => '這項搜尋已過期。';
+
+  @override
+  String get coreCatalogSearchDeviceMismatch => '這項搜尋屬於另一部手機。';
+
+  @override
+  String get coreCatalogInvalidPage => '分頁選項無效。';
+
+  @override
+  String get coreDeliveryRecordInvalid => '儲存記錄無效，已保留原始檔案。';
+
+  @override
+  String get coreDeliveryLocalOriginal => '本機上的原始檔案';
+
+  @override
+  String get coreDeliveryPhoneOriginal => '從手機取得的原始檔案';
+
+  @override
+  String get coreDeliverySystemSaveRunning => '系統儲存進行中';
+
+  @override
+  String get coreDeliverySystemSaveUnchecked => '系統儲存結果待核對，原始檔案會繼續保留';
+
+  @override
+  String get coreDeliveryRecordNotFound => '找不到這筆儲存記錄。';
+
+  @override
+  String get coreDeliveryReceiptMismatch => '這個儲存結果屬於另一項操作。';
+
+  @override
+  String get coreDeliveryAlreadyFinished => '這次儲存已完成，請檢查已儲存的內容。';
+
+  @override
+  String get coreDeliveryBusy => '這個項目正在儲存，請等待結果。';
+
+  @override
+  String get coreDeliveryAlreadySaved => '這個項目已經儲存。';
+
+  @override
+  String get coreDeliveryReviewRequired => '請先檢查上次的目的地，再重新儲存。';
+
+  @override
+  String get coreDeliveryOperationReused => '重新儲存需要新的操作 ID。';
+
+  @override
+  String get coreDeliveryCapacity => '儲存記錄已滿，請保留目前的快取。';
+
+  @override
+  String get coreDeliveryRecordOverCapacity => '儲存記錄超出容量，已保留原始檔案。';
+
+  @override
+  String coreDeliveryFieldInvalid(String field) {
+    return '儲存欄位缺少或無效：$field';
+  }
+
+  @override
+  String get coreDeliveryKindInvalid => '儲存類型無效。';
+
+  @override
+  String get coreDeliveryStatusInvalid => '儲存結果狀態無效。';
+
+  @override
+  String get coreDeliveryNameInvalid => '儲存結果名稱無效。';
+
+  @override
+  String get coreDeliveryCountInvalid => '儲存結果數量無效。';
+
+  @override
+  String get coreDeliveryErrorFieldInvalid => '儲存錯誤欄位無效。';
+
+  @override
+  String get coreDeliveryResultNotObject => '儲存結果必須是物件。';
+
+  @override
+  String get coreDeliveryFlagInvalid => '儲存結果標記無效。';
+
+  @override
+  String get coreDeliveryErrorsInvalid => '儲存錯誤詳細資料無效。';
+
+  @override
+  String get coreDeliveryErrorNotObject => '儲存錯誤詳細資料必須是物件。';
+
+  @override
+  String get coreDeliveryDesktopOriginalsOnly => '這個選項只能儲存本電腦上的原始檔案。';
+
+  @override
+  String get coreDeliveryDesktopNoImportSource => '這個選項沒有受管理的匯入來源。';
+
+  @override
+  String get coreDeliveryDesktopBusy => '上次儲存尚未完成，或尚未確認清理。';
+
+  @override
+  String get coreDeliveryOriginalInvalid => '原始檔案的類型或名稱無效。';
+
+  @override
+  String get coreDeliveryNoLocalLocation => '系統未傳回本機的儲存位置。';
+
+  @override
+  String get coreDeliveryLocationInsideOriginal => '儲存位置不能位於原始檔案內。';
+
+  @override
+  String get coreDeliveryOriginalKindChanged => '原始檔案的類型已變更，未寫入任何內容。';
+
+  @override
+  String coreDeliveryDesktopCopyCloseUnconfirmed(Object error) {
+    return '無法確認複製資源已關閉：$error';
+  }
+
+  @override
+  String get coreDeliverySaveCancelledKept => '已取消儲存，現有內容已保留。';
+
+  @override
+  String get coreDocumentConflictUnresolved => '請選擇如何處理同名項目。';
+
+  @override
+  String get coreDeliveryTreeLimit => '原始檔案超過資料夾、深度或路徑上限，請分批儲存。';
+
+  @override
+  String get coreDeliveryUnsafeName => '資料夾中有無法安全儲存的名稱。';
+
+  @override
+  String get coreDeliveryByteLimit => '原始檔案超過系統儲存上限，請分批儲存。';
+
+  @override
+  String get coreDeliveryStorageFull => '所選位置的空間不足或無法檢查，未寫入任何內容。';
+
+  @override
+  String get coreDeliverySymlinksNotSaved => '不會儲存符號連結和特殊檔案。';
+
+  @override
+  String get coreDeliveryOriginalChangedDuringCopy => '複製期間原始檔案有變更，請檢查已儲存的內容。';
+
+  @override
+  String get coreDeliveryInvalidAbsoluteLocation => '請選擇有效的絕對檔案位置。';
+
+  @override
+  String get coreDeliveryDesktopCancelled => '已取消這次儲存。';
+
+  @override
+  String get coreFilesDirectoryOwnerUnverified => '無法驗證資料夾清單的來源，請重新檢查。';
+
+  @override
+  String get coreDocumentCacheRootNotFolder => '文件暫存位置不是一般資料夾。';
+
+  @override
+  String get coreDocumentCacheLegacyOverBudget => '舊的文件暫存超過檢查上限。';
+
+  @override
+  String get coreDocumentCacheFullKept => '文件暫存已滿，現有來源已保留。';
+
+  @override
+  String get coreDocumentCacheFull => '文件暫存已滿。';
+
+  @override
+  String get coreDocumentSourceIdInvalid => '文件來源 ID 無效。';
+
+  @override
+  String get coreDocumentCacheNoContent => '未產生任何文件暫存內容。';
+
+  @override
+  String get coreDocumentCacheOverTotal => '文件暫存超過總容量，未發布的來源會保留以供清理。';
+
+  @override
+  String get coreDocumentSourceUnavailable => '文件來源尚未就緒，或已歸還。';
+
+  @override
+  String get coreDocumentSourceOwnerMixed => '請將不同擁有者的暫存來源分開提交。';
+
+  @override
+  String get coreDocumentServiceClosing => '文件服務正在關閉。';
+
+  @override
+  String get coreDocumentPlatformTakeoverPending => '平台文件資源尚未接管。';
+
+  @override
+  String get coreDocumentSystemSaveUnsupported => '這個平台目前尚不支援儲存到系統位置。';
+
+  @override
+  String get coreDocumentRecoveryUnconfirmed => '尚未確認文件平台接管，請重試復原；不會讀取快取。';
+
+  @override
+  String get coreDocumentPlatformGenerationInvalid => '文件平台世代無效。';
+
+  @override
+  String get coreDocumentPlatformGenerationUnconfirmed => '文件平台尚未確認新世代。';
+
+  @override
+  String get coreDocumentNoLocalStaging => '系統未提供本機的暫存位置。';
+
+  @override
+  String get coreDocumentResourceNameInvalid => '文件資源名稱無效。';
+
+  @override
+  String get coreDocumentScreenshotsLocationInvalid => '螢幕截圖資料庫位置無效。';
+
+  @override
+  String get coreDocumentNameUnsafe => '文件名稱包含不安全的路徑字元。';
+
+  @override
+  String get coreDocumentPageClosed => '頁面已關閉。';
+
+  @override
+  String get coreDocumentBusy => '已有檔案選取或複製正在進行，請先完成或取消。';
+
+  @override
+  String get coreDocumentOperationIdReused => '請使用新的檔案操作 ID。';
+
+  @override
+  String get coreDocumentPlatformNotTakenOver => '文件平台尚未接管。';
+
+  @override
+  String get coreDocumentSourceKindMismatch => '來源類型與所選的儲存方式不符。';
+
+  @override
+  String get coreDocumentNoLocation => '系統未傳回文件位置。';
+
+  @override
+  String get coreDocumentNoReadable => '系統未傳回任何可讀取的文件。';
+
+  @override
+  String get coreDocumentSelectionLimit => '最多可選取 1000 個檔案，請分批匯入。';
+
+  @override
+  String get coreDocumentChooseReadableFolder => '請選擇可讀取的一般資料夾。';
+
+  @override
+  String get coreDocumentSelectedFiles => '所選檔案';
+
+  @override
+  String get coreDocumentPickerReturnedFolder => '檔案選擇器傳回了資料夾，請改用「傳送本機資料夾」。';
+
+  @override
+  String coreDocumentSelectedFileNumber(int number) {
+    return '所選檔案 $number';
+  }
+
+  @override
+  String get coreDocumentProviderCannotCreate =>
+      '所選的提供者資料夾不允許建立項目，已保留本機上的暫存檔案。';
+
+  @override
+  String get coreDocumentProviderTimeout => '系統文件提供者未及時回應，請檢查已完成的內容。';
+
+  @override
+  String get coreDocumentPlatformReleaseUnconfirmed => '無法確認平台文件資源已釋放。';
+
+  @override
+  String get coreDocumentOperationReleaseUnconfirmed =>
+      '無法確認文件操作已釋放。請再次嘗試關閉，不會重新複製。';
+
+  @override
+  String get coreDocumentPlatformCancelUnconfirmed => '無法確認平台文件已取消。';
+
+  @override
+  String get coreDocumentProviderTreeLimit => '提供者資料夾超過項目上限，請分批處理。';
+
+  @override
+  String get coreDocumentProviderLoading => '文件提供者尚未載入完資料夾，請稍後重新選取。';
+
+  @override
+  String get coreDocumentProviderPagingIncomplete => '提供者未完整列出資料夾內容。';
+
+  @override
+  String get coreDocumentStreamReleased => '系統文件串流已釋放，因此無法確認是否完成。';
+
+  @override
+  String get coreDocumentStreamCloseUnconfirmed =>
+      '無法確認系統文件串流已關閉。請檢查已完成的內容；系統不會自動重試。';
+
+  @override
+  String get coreDocumentProviderCycle => '提供者重複傳回同一份文件，因此未繼續追蹤。';
+
+  @override
+  String get coreDocumentVirtualSkipped => '不會自動轉換或下載虛擬文件。';
+
+  @override
+  String get coreDocumentProviderDuplicateName => '提供者傳回同名項目，未合併或覆寫。';
+
+  @override
+  String get coreDocumentFolderChangedDuringCopy => '複製期間資料夾有變更，快照未完整確認。';
+
+  @override
+  String get coreDocumentLocalStagingFull => '本機暫存空間不足，未下載這個檔案。';
+
+  @override
+  String get coreDocumentSourceChangedDuringCopy => '複製期間來源檔案有變更，未提交暫存檔案。';
+
+  @override
+  String get coreDocumentSaveCancelledKept => '已取消儲存，已完成的內容已保留。';
+
+  @override
+  String get coreDocumentTargetCreateChanged => '目的地資料夾建立項目的權限已變更。';
+
+  @override
+  String get coreDocumentCreateUncertain => '無法確認文件已建立。請檢查目的地資料夾；系統不會自動重試。';
+
+  @override
+  String get coreDocumentProviderReturnedExisting =>
+      '提供者傳回了現有文件、不同類型或已變更的名稱。未寫入任何內容，請檢查是否有空白項目。';
+
+  @override
+  String get coreDocumentCreateNameRace => '建立期間出現另一個同名項目。未寫入任何內容，請檢查是否有空白項目。';
+
+  @override
+  String get coreDocumentSourceReplacedAfterScan => '掃描後有來源項目被替換，未讀取替換後的內容。';
+
+  @override
+  String get coreDocumentSourceFolderChangedBeforeScan => '掃描前來源資料夾已變更。';
+
+  @override
+  String get coreDocumentUnknownName => '未知名稱';
+
+  @override
+  String get coreDocumentSourceItemChanged => '建立資料夾快照後，有來源項目已變更。';
+
+  @override
+  String get coreDocumentSymlinksNotFollowed => '不會自動追蹤符號連結和特殊檔案。';
+
+  @override
+  String get coreDocumentSourceFolderChangedDuringSave =>
+      '儲存期間來源資料夾有變更，已儲存的項目會保留。';
+
+  @override
+  String get coreDocumentSourceKindChanged => '來源檔案類型已變更，未追蹤符號連結。';
+
+  @override
+  String get coreDocumentTargetNotEmpty => '目的地不是剛建立的空白文件，未覆寫現有內容。';
+
+  @override
+  String get coreDocumentProviderNoWrite => '提供者不允許寫入，已保留本機上的暫存檔案。';
+
+  @override
+  String get coreDocumentSourceChangedDuringSave => '儲存期間來源檔案有變更，目的地的內容可能不完整。';
+
+  @override
+  String get coreDocumentLengthMismatch => '提供者回報的儲存大小不符。請檢查目的地；已保留本機上的暫存檔案。';
+
+  @override
+  String get coreDocumentOperationCancelled => '操作已取消。';
+
+  @override
+  String get coreDocumentCopyTimeout => '複製系統文件已超過十分鐘。已完成的內容已保留，請分批處理。';
+
+  @override
+  String get coreDocumentTreeLimit => '資料夾超過項目上限，請分批處理。';
+
+  @override
+  String get coreDocumentTreeDepthLimit => '資料夾超過項目、深度或路徑上限，請分批處理。';
+
+  @override
+  String coreFileOpsCleanupUnconfirmed(String cause) {
+    return '尚未確認檔案資源已釋放：$cause';
+  }
+
+  @override
+  String get coreExportStopped => '儲存到系統的作業已停止。';
+
+  @override
+  String get coreExportOperationReused => '請使用新的儲存操作 ID。';
+
+  @override
+  String get coreExportReceiptMissing => '儲存結果未能可靠記錄，請重新檢查。';
+
+  @override
+  String get coreMutationSelectionIdentityMissing => '無法識別所選檔案，請重新選取。';
+
+  @override
+  String get coreMutationClosed => '檔案變更已關閉。';
+
+  @override
+  String get coreMutationPreviousUnreleased => '這部手機先前的變更尚未確認釋放。';
+
+  @override
+  String get coreMutationExecutorUnsupported => '執行器無法將檔案變更固定到其所屬連線。';
+
+  @override
+  String get coreMutationSelectionCount => '請選取 1 至 1000 個項目。';
+
+  @override
+  String coreMutationResultNotReplayable(Object error) {
+    return '無法重新執行檔案變更結果，且尚未確認資源已釋放：$error';
+  }
+
+  @override
+  String coreMutationStillCleaning(Object error) {
+    return '仍在清理檔案變更，請再次嘗試停止：$error';
+  }
+
+  @override
+  String get coreShareHostUnsupported => '這部裝置無法接收系統分享。';
+
+  @override
+  String get coreFileOpsConnectionClosed => '連線畫面已關閉。';
+
+  @override
+  String get coreFileOpsDeviceRequired => '請指定手機。';
+
+  @override
+  String get coreTransferRequired => '請指定傳輸。';
+
+  @override
+  String get coreFileOpsStateVerifying => '正在重新檢查手機狀態，完成後再試。';
+
+  @override
+  String get coreFileOpsInvalidName => '名稱無效。';
+
+  @override
+  String get coreFileOpsInvalidDevicePath => '手機路徑無效。';
+
+  @override
+  String get coreShareSourceOwnerNotConfigured => '尚未設定來源擁有者。';
+
+  @override
+  String get coreFileOpsClosed => '檔案存取已關閉。';
+
+  @override
+  String get coreFileOpsSearchOwnerUnverified => '無法驗證這項搜尋，請重新搜尋。';
+
+  @override
+  String get coreFileOpsSearchStartFailed => '無法開始搜尋，請檢查手機連線後再試。';
+
+  @override
+  String get coreFileOpsSearchResultOwnerUnverified =>
+      '無法驗證這些結果的來源，不會顯示其他位置的結果。';
+
+  @override
+  String get coreFileOpsSearchContinueFailed => '無法繼續搜尋，請檢查手機連線後再試。';
+
+  @override
+  String get coreFileOpsSearchStopUnconfirmed => '目前無法確認搜尋是否已停止，請先重新整理結果。';
+
+  @override
+  String get coreFileOpsAwaitingLocation => '這項工作仍在等待選擇位置。';
+
+  @override
+  String get coreShareStagingRootInvalid => '暫存資料夾名稱無效。';
+
+  @override
+  String get coreShareFolderIsLinkOrFile => '分享資料夾不能是連結或檔案。';
+
+  @override
+  String get coreShareFolderRedirected => '分享資料夾指向其他位置。';
+
+  @override
+  String get coreShareOwnerReplaced => '另一個擁有者已接管這項分享。';
+
+  @override
+  String get coreShareIdInvalidOrExists => '分享 ID 無效或已存在。';
+
+  @override
+  String get coreShareStagingBusy => '分享暫存已滿，或有待檢查的來源。現有工作不會被刪除。';
+
+  @override
+  String get coreShareTextTooLong => '分享的文字或類型過長。';
+
+  @override
+  String get coreShareFolderOccupied => '這個分享 ID 的資料夾已被使用。';
+
+  @override
+  String get coreShareImportEnded => '分享匯入已結束。';
+
+  @override
+  String get coreShareTooManyFiles => '分享的檔案過多。';
+
+  @override
+  String get coreShareFileRecordInvalid => '分享檔案記錄無效。';
+
+  @override
+  String get coreShareFileReplaced => '分享的檔案已被替換，或大小已變更。';
+
+  @override
+  String get coreShareExceedsStaging => '分享內容大於暫存空間。';
+
+  @override
+  String get coreShareStillCopying => '分享仍在複製中，請先等待原生範圍清空。';
+
+  @override
+  String get coreShareImportIncomplete => '分享的檔案尚未匯入完成。';
+
+  @override
+  String get coreShareLeasesFull => '分享租用已滿。';
+
+  @override
+  String get coreShareBatchIdInvalid => '發布批次 ID 無效。';
+
+  @override
+  String get coreSharePushOnly => '分享來源只能傳送到手機。';
+
+  @override
+  String get coreShareSubmitAll => '請提交這次分享的所有檔案。';
+
+  @override
+  String get coreShareSubmissionMismatch => '這次分享已使用不同的傳輸設定。';
+
+  @override
+  String get coreShareSubmissionPending => '這次分享已有工作或待檢查的結果，不會再次發布。';
+
+  @override
+  String get coreShareSubmissionPendingNoReset => '仍有提交待檢查，無法重設。';
+
+  @override
+  String get coreShareLeaseMissing => '分享租用不存在。';
+
+  @override
+  String get coreShareReceiptMismatch => '分享工作回條與其綁定不符。';
+
+  @override
+  String get coreShareImportInterrupted => '上次分享匯入已中斷，請重新分享。';
+
+  @override
+  String get coreShareSourceGone => '分享來源已不存在。';
+
+  @override
+  String get coreShareLimitsInvalid => '分享容量設定無效。';
+
+  @override
+  String get coreShareTakeoverUnconfirmed => '尚未確認接管分享資源。請再試一次；不會讀取或清理來源。';
+
+  @override
+  String get coreShareStagingUnavailable => '系統未提供可信任的分享暫存位置。';
+
+  @override
+  String get coreShareGenerationUnconfirmed => '分享平台尚未確認新世代。';
+
+  @override
+  String get coreShareServiceClosed => '分享來源服務已關閉。';
+
+  @override
+  String get coreShareIntakeStopped => '分享匯入已不再接受項目。';
+
+  @override
+  String get coreShareImportCancelled => '分享匯入已取消。';
+
+  @override
+  String get coreSharePlatformUnconfirmed => '分享平台尚未確認這項操作，請再試一次。';
+
+  @override
+  String get coreShareQueueInvalid => '分享佇列格式無效。';
+
+  @override
+  String get coreShareStopping => '這項分享正在停止或移除。';
+
+  @override
+  String get coreShareQueueFull => '分享匯入佇列已滿，請稍後再試。';
+
+  @override
+  String get coreShareSourceLimit => '一次最多可分享 32 個來源。';
+
+  @override
+  String get coreShareDescriptorInvalid => '系統來源描述元無效。';
+
+  @override
+  String get coreShareStagingSpaceLow => '無法確認暫存資料夾的可用空間，或空間不足。';
+
+  @override
+  String get coreShareImportTimeout => '分享匯入逾時。';
+
+  @override
+  String get coreShareOpenCancelUnconfirmed => '尚未確認已取消開啟分享。';
+
+  @override
+  String get coreShareDescriptorUnreleased => '尚未確認原始分享描述元已釋放。';
+
+  @override
+  String get coreShareHandoffUnconfirmed => '尚未確認分享交接回條。';
+
+  @override
+  String get coreShareIdInvalid => '分享 ID 無效。';
+
+  @override
+  String get coreShareBeingStopped => '這項分享正在停止。';
+
+  @override
+  String get coreShareQueuedCancelled => '排入佇列的分享已取消。';
+
+  @override
+  String get coreShareDefaultFileName => '分享的檔案';
+
+  @override
+  String get coreShareStorageCommitUnconfirmed =>
+      '尚未確認分享儲存空間的提交。請清空工作後重新開啟；這個擁有者已無法再寫入。';
+
+  @override
+  String get coreShareStorageCleanupUnconfirmed =>
+      '尚未確認分享儲存空間的提交或清理。原始來源已保留，不允許再寫入。';
+
+  @override
+  String get coreShareRootReplaced => '分享根資料夾已被替換為連結或其他類型。';
+
+  @override
+  String get coreShareLeaseFolderIsLink => '分享租用資料夾不能是連結。';
+
+  @override
+  String get coreShareSourceFolderReplaced => '分享來源資料夾已被替換。';
+
+  @override
+  String get coreShareStagingTreeLimit => '暫存資料夾超過檢查上限，現有來源已保留。';
+
+  @override
+  String get coreShareStagingFull => '暫存已達總容量，現有來源已保留。';
+
+  @override
+  String get coreShareStagingUnverifiable => '暫存中有連結或無法驗證的來源。';
+
+  @override
+  String get coreShareStagingPathNotAbsolute => '暫存來源必須使用絕對路徑。';
+
+  @override
+  String get coreTransferLogTailIncomplete => '工作記錄的結尾不完整，已保留原始檔案。';
+
+  @override
+  String get coreTransferLogSequenceInvalid => '工作記錄的序號或版本無效。';
+
+  @override
+  String get coreTransferIdentityInvalid => '工作識別資訊或嘗試世代無效。';
+
+  @override
+  String get coreTransferLegacyVersionUnsupported => '不支援舊版工作儲存格式。';
+
+  @override
+  String get coreTransferLegacyIdInvalid => '舊工作 ID 無效或重複。';
+
+  @override
+  String get coreTransferLegacyCheckpointMissing => '舊工作記錄缺少檢查點，或結尾不完整。';
+
+  @override
+  String get coreTransferLegacyLogGap => '舊工作記錄不連續。';
+
+  @override
+  String get coreTransferLegacyLogMissing => '舊工作記錄缺少項目。';
+
+  @override
+  String get coreTransferLegacyIdMismatch => '舊工作記錄中的工作 ID 不一致。';
+
+  @override
+  String get coreTransferLegacyOverridesNewer => '舊世代覆寫了較新的工作記錄。';
+
+  @override
+  String coreTransferRecordUnrecoverable(Object error) {
+    return '無法復原工作記錄：$error';
+  }
+
+  @override
+  String get coreTransferLogWriteFailed => '先前寫入記錄失敗，檔案工作無法繼續。';
+
+  @override
+  String get coreShareLeaseExecutorNotConfigured => '尚未設定分享來源租用執行器。';
+
+  @override
+  String get coreTransferCacheLeasesPending => '部分快取租用尚未確認，因此無法卸除快取擁有者。';
+
+  @override
+  String get coreTransferReceiptMissing => '上次提交或取消未收到回條。請檢查目的地；系統不會自動重試。';
+
+  @override
+  String get coreTransferRuntimeClosed => '檔案執行階段已關閉。';
+
+  @override
+  String get coreTransferPreviousStopping => '這部手機先前的傳輸正在停止或等待清理。';
+
+  @override
+  String get coreTransferNotFound => '傳輸不存在。';
+
+  @override
+  String get coreTransferCleanupReceiptUnknown =>
+      '上次清理的回條不明。這個擁有者沒有原始控制代碼，因此無法確認已取消。';
+
+  @override
+  String coreTransferResourcesUnreleasedDetail(String failure) {
+    return '尚未確認傳輸資源已釋放：$failure';
+  }
+
+  @override
+  String coreTransferFirstBatchBudgetUnreleased(Object error) {
+    return '尚未確認第一批次的配額已釋放：$error';
+  }
+
+  @override
+  String get coreTransferBatchBusy => '這個批次正在變更或清理，請等待完成。';
+
+  @override
+  String coreTransferBatchBudgetUnreleased(Object error) {
+    return '尚未確認批次受理配額已釋放：$error';
+  }
+
+  @override
+  String get coreTransferBatchNotFound => '批次不存在。';
+
+  @override
+  String get coreTransferPullResultPending => '取得原始檔案的結果待核對';
+
+  @override
+  String get coreTransferInUse => '預覽、傳輸或準備作業正在使用';
+
+  @override
+  String get coreTransferSelectionInvalid => '傳輸選取項目或衝突選項無效。';
+
+  @override
+  String get coreTransferPrivateCacheNotConfigured => '尚未設定私人快取執行器。';
+
+  @override
+  String get coreTransferPublishNeedsNewBatch => '發布必須使用新的獨立批次。';
+
+  @override
+  String get coreTransferTreeLimit => '選取項目超過 10,000 個、64 層或 16 MiB 路徑的上限。';
+
+  @override
+  String get coreTransferDuplicateDestination => '同一項工作不能寫入同一個目的地兩次。';
+
+  @override
+  String get coreTransferSourceNotAbsolute => '來源必須是本機上的絕對路徑。';
+
+  @override
+  String get coreTransferDestinationNotAbsolute => '目的地必須是本機上的絕對路徑。';
+
+  @override
+  String get coreTransferFolderTooLarge => '所選資料夾的項目過多。';
+
+  @override
+  String get coreTransferUnsafeFileName => '資料夾中有無法安全表示的檔案名稱。';
+
+  @override
+  String get coreTransferCancelled => '檔案工作已取消。';
+
+  @override
+  String get coreTransferDeviceDisconnected => '手機連線中斷，傳輸已中斷。重新連上後會自動繼續。';
+
+  @override
+  String get coreTransferResourcesUnreleased => '尚未確認檔案資源已釋放。';
+
+  @override
+  String get coreTransferSourceIdentityMissing => '缺少原始來源的識別資訊，請重新選取。';
+
+  @override
+  String get coreTransferSourceChanged => '來源檔案在選取後已變更，請重新選取。';
+
+  @override
+  String get coreTransferDestinationParentChanged =>
+      '目的地的上層資料夾已變更。不允許透過連結或特殊檔案寫入。';
+
+  @override
+  String get coreTransferConflictAsk => '目的地已存在，請選擇如何處理衝突。';
+
+  @override
+  String get coreTransferCantReplace => '無法取代資料夾、連結和特殊檔案。';
+
+  @override
+  String get coreTransferNoFreeName => '找不到未使用的目的地名稱。';
+
+  @override
+  String coreTransferCleanupFailed(Object error) {
+    return '清理失敗：$error';
+  }
+
+  @override
+  String coreTransferExecutionAndCleanupFailed(String failure, Object error) {
+    return '執行失敗：$failure；清理失敗：$error';
+  }
+
+  @override
+  String get coreTransferRestartUnreleased => '尚未確認傳輸資源已釋放，因此無法重新執行工作。';
+
+  @override
+  String get coreTransferRestartUnsafe => '無法安全重試這項工作，請檢查結果或重新選取。';
+
+  @override
+  String get coreTransferRemoveUnreleased => '尚未確認傳輸資源已釋放，因此無法移除工作。';
+
+  @override
+  String get coreTransferStopBatchFirst => '請先停止整個批次。';
+
+  @override
+  String get coreTransferHoldPrivateCacheOnly => '只有取回至私人快取的傳輸可以保留。';
+
+  @override
+  String get coreTransferCacheCleared => '快取已清除。';
+
+  @override
+  String get coreFileOpsDocumentServiceClosing => '文件服務正在關閉。';
+
+  @override
+  String get coreFileOpsSystemDocumentUnsupported =>
+      '這個平台尚不支援這項系統文件操作。請使用系統的檔案分享，並在接收的應用程式中檢查。';
+
+  @override
+  String get coreTransferReceiptWrongTask => '傳輸回條不屬於這項工作。';
+
+  @override
+  String get coreFileOpsSelectionReadFailed => '無法讀取所選位置。';
+
+  @override
+  String get coreTransferPlanPathsRequired => '傳輸的來源和目的地必須是路徑。';
+
+  @override
+  String get coreSharePlatformNoticeInvalid => '平台分享通知格式無效。';
+
+  @override
+  String get coreFileOpsProviderDocumentInvalid =>
+      '系統文件提供者傳回無效的文件資料，未將其視為空白資料夾。';
+
+  @override
+  String get coreAudioOutputOwnerMissing => '缺少聲音輸出擁有者。';
+
+  @override
+  String get coreAudioIdentityInvalid => '聲音識別資訊無效。';
+
+  @override
+  String get coreAudioOutputWrongDevice => '這個聲音輸出不屬於這部手機。';
+
+  @override
+  String get coreAudioPreviousOutputNotReleased => '先前的聲音輸出尚未釋放，請先再次嘗試停止。';
+
+  @override
+  String get coreAudioOutputLimitReached => '聲音輸出過多。';
+
+  @override
+  String get coreAudioInputNotNativeSource => '聲音輸入不是有效的原生來源。';
+
+  @override
+  String get coreAudioPlayerInputFailed => '聲音播放器回報媒體輸入失敗。';
+
+  @override
+  String get coreAudioPlayerEventsInterrupted => '聲音播放器的事件連線已中斷。';
+
+  @override
+  String get coreAudioPlayerFormatUnsupported => '播放器未提供所需的 48 kHz 立體聲 PCM。';
+
+  @override
+  String get coreAudioInputClosedBeforeConfirmed => '聲音輸入在確認播放前已結束。';
+
+  @override
+  String get coreAudioUpdatesTooFrequent => '聲音更新過於頻繁，請稍後再試。';
+
+  @override
+  String get coreAudioVolumeOutOfRange => '音量必須介於 0 到 1 之間。';
+
+  @override
+  String get coreAudioBackgroundNotConfirmed => '系統尚未確認可在背景播放媒體。';
+
+  @override
+  String get coreAudioFocusNotGranted => '系統未授予音訊焦點，因此尚未開始播放。';
+
+  @override
+  String get coreAudioFocusLeaseNotReleased => '音訊焦點尚未釋放，請再次嘗試關閉。';
+
+  @override
+  String get coreAudioFocusRequestPending => '先前的音訊焦點要求尚未完成，請再次嘗試關閉。';
+
+  @override
+  String get coreAudioBackgroundRequestPending => '先前的背景聲音要求尚未完成，請再次嘗試關閉。';
+
+  @override
+  String get coreAudioForegroundServiceNotConfirmed =>
+      '系統尚未確認媒體前景服務，因此聲音不會在背景播放。';
+
+  @override
+  String get coreAudioOutputNotReleased => '聲音輸出尚未釋放，請再次嘗試關閉。';
+
+  @override
+  String get coreAudioOutputEnded => '聲音輸出已結束。';
+
+  @override
+  String get coreAudioPlaybackNotVerified => '無法確認聲音確實正在播放。';
+
+  @override
+  String get coreAudioOutputNotConfirmed => '尚未確認聲音輸出。';
+
+  @override
+  String get coreAudioOperationEnded => '這項聲音操作已結束。';
+
+  @override
+  String get coreAudioNativeSourceMissing => '沒有有效的原生聲音來源。';
+
+  @override
+  String get coreAudioDeviceIdMissing => '沒有有效的手機 ID。';
+
+  @override
+  String get coreAudioVolumeOrMuteInvalid => '音量或靜音狀態無效。';
+
+  @override
+  String get coreAudioCaptureNotReady => '手機聲音擷取尚未就緒。';
+
+  @override
+  String get coreAudioPlayerStateNotConfirmed => '播放器尚未確認實際的聲音狀態。';
+
+  @override
+  String get coreAudioRequiresAndroid11 => '擷取手機聲音需要 Android 11 以上版本。';
+
+  @override
+  String get coreAudioConnectionReplaced => '手機連線已被取代，請先停止舊的聲音來源。';
+
+  @override
+  String get coreAudioSourceConnecting => '這部手機的聲音來源正在連線。';
+
+  @override
+  String get coreAudioCaptureEventsEnded => '聲音擷取的事件連線已結束。';
+
+  @override
+  String get coreAudioCaptureNoPcm => '聲音擷取尚未提供 PCM 來源。';
+
+  @override
+  String get coreAudioDeviceSourceEnded => '這部手機的聲音來源已結束。';
+
+  @override
+  String get coreAudioGenerationInvalid => '聲音輸出世代無效。';
+
+  @override
+  String get coreAudioSourceOwnerClosed => '聲音來源擁有者已關閉。';
+
+  @override
+  String get coreAudioPlayerNotReady => '聲音播放器尚未就緒。';
+
+  @override
+  String get coreAudioNativeSourceInvalid => '原生聲音來源的格式或地址無效。';
+
+  @override
+  String get coreAudioNativeOutputNotConfirmed => '原生聲音輸出尚未確認任何播放資料。';
+
+  @override
+  String get coreAudioSessionRequired => '請先開啟這部手機的螢幕或獨立 App 畫面。';
+
+  @override
+  String get coreAudioSourceRequired => '請先連線這部手機的聲音來源。';
+
+  @override
+  String get coreAudioSourceReconnected => '手機的聲音來源已重新連線。';
+
+  @override
+  String get coreMediaConnectionViewClosed => '連線畫面已關閉。';
+
+  @override
+  String get coreMediaScreenIdentityInvalid => '畫面識別資訊無效。';
+
+  @override
+  String get coreMediaStateVerifying => '正在重新檢查手機狀態，完成後再試。';
+
+  @override
+  String get coreMediaAudioSourceIdentityInvalid => '聲音來源識別資訊無效。';
+
+  @override
+  String get coreMediaRecoveryEnded => '狀態復原已結束。';
+
+  @override
+  String coreVideoDecoderUnavailable(String codec) {
+    return '本機沒有 $codec 解碼器，請選擇其他影片編碼。';
+  }
+
+  @override
+  String get coreMediaOwnerClosed => '媒體擁有者已關閉。';
+
+  @override
+  String get coreVideoSessionEndedUnexpectedly => '手機的畫面連線意外結束，請重新開啟。';
+
+  @override
+  String get coreVideoOpenStopped => '已停止開啟，畫面不會重新啟動。';
+
+  @override
+  String get coreAudioStopped => '聲音已停止，不會重新啟動。';
+
+  @override
+  String get coreVideoStopped => '畫面已停止，不會重新啟動。';
+
+  @override
+  String get coreMediaStartNotFinished => '先前的媒體啟動尚未完成，請再次嘗試關閉。';
+
+  @override
+  String get coreAudioSystemOperationIncomplete => '系統聲音操作未完成。';
+
+  @override
+  String get coreVideoOutputSessionMismatch => '影片輸出與現有工作階段不符。';
+
+  @override
+  String get coreVideoOutputLimitReached => '影片輸出過多。';
+
+  @override
+  String get coreVideoInputCodecMismatch => '媒體輸入類型或編碼與影片輸出不符。';
+
+  @override
+  String get coreVideoInputEnded => '影片輸入已結束。';
+
+  @override
+  String get coreVideoPlayerEventsInterrupted => '影片播放器的事件連線已中斷，或傳送了無效資料。';
+
+  @override
+  String get coreVideoPlayerInvalidTexture => '播放器傳回無效的影片尺寸或紋理。';
+
+  @override
+  String get coreVideoInputWrongDevice => '新的影片輸入不屬於這部手機。';
+
+  @override
+  String get coreVideoInputExpired => '新的影片輸入已過期。';
+
+  @override
+  String get coreVideoReconfigurePending => '請等待目前的重新設定完成，或提供較新的畫面版本。';
+
+  @override
+  String get coreVideoUpdatesTooFrequent => '影片更新過於頻繁，請稍後再試。';
+
+  @override
+  String get coreVideoAdjusting => '畫面仍在調整中，請稍後再試。';
+
+  @override
+  String get coreVideoReadingFrame => '正在讀取目前畫面，請稍後再試。';
+
+  @override
+  String get coreVideoNoFrame => '目前沒有可儲存的畫面。';
+
+  @override
+  String get coreVideoScreenshotFolderNotReady => '螢幕截圖資料夾尚未就緒。';
+
+  @override
+  String get coreVideoFrameReadFailed => '無法讀取畫面幀。';
+
+  @override
+  String get coreVideoCodecVerified => '已成功解碼這種編碼的畫面幀。';
+
+  @override
+  String get coreVideoCodecUnverified => '請開啟影片串流，以確認本機能否解碼。';
+
+  @override
+  String get coreVideoOutputNotReleased => '影片輸出尚未釋放，請透過其擁有者再試一次。';
+
+  @override
+  String get coreVideoPrepareTimedOut => '影片設定逾時，目前畫面維持不變。';
+
+  @override
+  String get coreVideoOutputInitFailed => '本機的影片輸出無法啟動或完成操作。';
+
+  @override
+  String get coreVideoOutputTimedOut => '未能及時確認影片輸出。';
+
+  @override
+  String get coreVideoOutputFailed => '影片輸出未完成，請檢查媒體輸入。';
+
+  @override
+  String get coreVideoOutputEnded => '這個影片輸出已結束。';
+
+  @override
+  String get coreVideoOperationEnded => '這項影片操作已結束，不會恢復先前的畫面。';
+
+  @override
+  String get coreVideoSourceIdentityInvalid => '影片來源識別資訊無效。';
+
+  @override
+  String get coreVideoVersionInvalid => '影片版本無效。';
+
+  @override
+  String get coreVideoNativeSourceMissing => '沒有有效的原生影片來源。';
+
+  @override
+  String get coreVideoCodecUnknown => '未知的影片編碼。';
+
+  @override
+  String get coreVideoScreenshotEncodeFailed => '無法完成螢幕截圖編碼。';
+
+  @override
+  String get coreVideoSessionMissing => '沒有控制工作階段。';
+
+  @override
+  String get coreVideoOpenScreenFirst => '請先開啟這部手機的即時畫面。';
+
+  @override
+  String get coreVideoSessionAmbiguous => '這部手機有多個控制工作階段，請選擇特定畫面。';
+
+  @override
+  String get coreVideoDeviceIdMissing => '缺少手機 ID。';
+
+  @override
+  String get coreVideoOpenCancelled => '已取消開啟畫面。';
+
+  @override
+  String get coreVideoSettingsCancelled => '已取消畫面設定。';
+
+  @override
+  String get coreVideoSettingsSavedConnectionChanged =>
+      '設定已儲存。手機連線已變更，因此未重建目前畫面。';
+
+  @override
+  String get coreVideoCurrentScreen => '目前畫面';
+
+  @override
+  String get coreVideoSettingsSavedUnverified => '畫面設定已儲存，但無法檢查目前畫面，請再次套用。';
+
+  @override
+  String get coreVideoRebuildWrongScreen => '重建回條不屬於這部手機的畫面。';
+
+  @override
+  String get coreVideoSettingsSaved => '畫面設定已儲存。';
+
+  @override
+  String get coreVideoSettingsApplied => '目前和之後的畫面都會使用這些設定。';
+
+  @override
+  String get coreVideoSettingsPartlyApplied => '畫面設定已儲存，部分已開啟的畫面尚未套用。';
+
+  @override
+  String get coreVideoRemoteInputEnded => '手機的影片輸入已結束。';
+
+  @override
+  String coreVideoRecoveryFailed(Object error) {
+    return '無法恢復畫面，請重新開啟：$error';
+  }
+
+  @override
+  String get coreVideoAppLaunchUncertain => '應用程式可能已在手機上開啟，請先檢查這筆記錄。';
+
+  @override
+  String get coreVideoWindowClosed => '遠端視窗已關閉。';
+
+  @override
+  String get coreCompanionAdmissionStopped => '互聯服務已不再接受要求。';
+
+  @override
+  String get coreCompanionStartupTimedOut => '互聯服務啟動逾時。';
+
+  @override
+  String get coreCompanionStartupOutputTooLarge => '啟動輸出超過上限。';
+
+  @override
+  String get coreCompanionStartupIdMissing => '缺少啟動識別資訊。';
+
+  @override
+  String get coreCompanionNoStartupReceipt => '互聯服務未回報已啟動。';
+
+  @override
+  String get coreCompanionUploadIncomplete => '互聯服務上傳不完整。';
+
+  @override
+  String coreCompanionUploadCloseUnconfirmed(Object error) {
+    return '無法確認上傳工作階段已關閉：$error';
+  }
+
+  @override
+  String get coreCompanionProcessEnded => '服務程序已結束。';
+
+  @override
+  String get coreCompanionDisconnected => '互聯服務已中斷連線。';
+
+  @override
+  String get coreCompanionProtocolMismatch => '互聯服務的通訊協定或 shell 身分不符。';
+
+  @override
+  String get coreCompanionErrorReceiptInvalid => '互聯服務傳送了無效的錯誤回條。';
+
+  @override
+  String get coreCompanionResultReceiptMissing => '互聯服務未傳送結果。';
+
+  @override
+  String get coreCompanionEventsTooSlow => '互聯服務事件處理過慢，需要重新檢查。';
+
+  @override
+  String get coreCompanionMessageTypeInvalid => '互聯服務訊息類型無效。';
+
+  @override
+  String get coreCompanionNotStarted => '互聯服務尚未啟動。';
+
+  @override
+  String get coreCompanionTooManyRequests => '進行中的互聯服務要求過多。';
+
+  @override
+  String get coreCompanionRequestTooLarge => '互聯服務要求超過上限。';
+
+  @override
+  String get coreCompanionWriteIncomplete => '寫入互聯服務未完成。';
+
+  @override
+  String get coreCompanionActionResultUnknown => '動作已送出，但結果未確認。系統不會自動重試。';
+
+  @override
+  String coreCompanionRequestIncomplete(String code) {
+    return '互聯服務要求未完成：$code。';
+  }
+
+  @override
+  String get coreCompanionStartupClosed => '互聯服務啟動已關閉。';
+
+  @override
+  String get coreCompanionChildNotExited => '無法確認互聯服務子程序已結束。';
+
+  @override
+  String coreCompanionMediaChildNotExited(Object error) {
+    return '無法確認媒體子程序已結束，已保留通過驗證的通道以供重試：$error';
+  }
+
+  @override
+  String get coreCompanionProcessIdentityMissing =>
+      '未收到確切的程序識別資訊，因此無法確認手機端已結束。';
+
+  @override
+  String get coreCompanionDeploymentNotRemoved => '無法確認部署路徑已移除。';
+
+  @override
+  String get coreCompanionPhoneTasksNotExited =>
+      '無法確認手機上的背景服務或媒體工作已結束，請檢查手機連線後再試。';
+
+  @override
+  String get coreCompanionMessageTooLarge => '互聯服務訊息超過上限。';
+
+  @override
+  String get coreCompanionMessageTruncated => '互聯服務訊息未完整收到就已中斷。';
+
+  @override
+  String get coreCompanionInvalidJson => '互聯服務傳回無效的 JSON 物件。';
+
+  @override
+  String coreCompanionRemoteCheckFailed(Object exitCode) {
+    return '手機上的檢查失敗：$exitCode。';
+  }
+
+  @override
+  String get coreCompanionRemoteCheckOutputTooLarge => '手機上檢查的輸出超過上限。';
+
+  @override
+  String get coreCompanionIdentityUnconfirmed => '無法確認先前互聯服務的身分，因此已停止清理。';
+
+  @override
+  String get coreCompanionExitUnconfirmed => '無法確認先前的互聯服務已結束。';
+
+  @override
+  String get coreCompanionFilesNotRemoved => '無法確認互聯服務的檔案已移除。';
+
+  @override
+  String get coreCompanionRecoveryPathConflict => '先前互聯服務路徑的復原身分有衝突。';
+
+  @override
+  String get coreCompanionRecoverySerialMismatch => '手機序號與互聯服務的復原記錄不符。';
+
+  @override
+  String get coreCompanionRecoveryLockNotFile => '互聯服務的復原鎖定不是一般檔案。';
+
+  @override
+  String get coreCompanionRecoveryIoUnconfirmed => '無法確認互聯服務復原記錄已讀取或寫入，清理仍待處理。';
+
+  @override
+  String get coreCompanionRecoveryRecordNotFile => '互聯服務復原記錄不是一般檔案，已保留原始路徑。';
+
+  @override
+  String get coreCompanionRecoveryRecordTooLarge => '互聯服務復原記錄過大。';
+
+  @override
+  String get coreCompanionRecoveryRecordVersionInvalid =>
+      '互聯服務復原記錄的格式或版本無效，已保留原始檔案。';
+
+  @override
+  String get coreCompanionRecoveryTooManyEntries => '互聯服務復原項目過多。';
+
+  @override
+  String get coreCompanionRecoveryEntryInvalid => '互聯服務復原項目無效，已保留原始檔案。';
+
+  @override
+  String get coreCompanionRecoveryIdentityFormatInvalid => '互聯服務復原部署身分的格式無效。';
+
+  @override
+  String get coreCompanionRecoveryDuplicatePath => '互聯服務復原中有重複的部署路徑。';
+
+  @override
+  String get coreCompanionRecoveryRecordCorrupt => '互聯服務復原記錄已損毀，已保留原始檔案。';
+
+  @override
+  String get coreCompanionRecoveryIdentityInvalid => '互聯服務復原部署身分無效，已保留原始檔案。';
+
+  @override
+  String get coreCompanionRecoveryDeviceIdentityInvalid => '互聯服務復原中的手機身分無效。';
+
+  @override
+  String get coreCompanionNoConnection => '這部手機目前沒有可用的連線。';
+
+  @override
+  String get coreCompanionConnectionChanged => '互聯服務的連線已變更。';
+
+  @override
+  String get coreCompanionCleanupIdentityMissing => '缺少原始手機身分，因此無法移交互聯服務的清理工作。';
+
+  @override
+  String get coreCompanionConnectionAdmissionStopped => '手機連線已不再接受要求。';
+
+  @override
+  String get coreCompanionNotEstablished => '這個連線尚未建立互聯服務。';
+
+  @override
+  String get coreCompanionDeviceConnectionChanged => '手機連線已變更。';
+
+  @override
+  String get coreCompanionEnded => '互聯服務已結束。';
+
+  @override
+  String coreCompanionDeployCleanupFailed(Object cleanup) {
+    return '部署失敗，且其資源尚未關閉：$cleanup';
+  }
+
+  @override
+  String get coreCompanionFailed => '手機上的互聯服務發生錯誤。';
+
+  @override
+  String get coreCompanionMediaDeploymentUnreachable =>
+      '無法存取先前媒體工作的部署，因此無法確認它已在手機上結束。';
+
+  @override
+  String get coreCompanionReceiptNotObject => '互聯服務回條不是物件。';
+
+  @override
+  String get coreCompanionOwnerClosed => '互聯服務擁有者已關閉。';
+
+  @override
+  String get coreCacheConfigUnconfirmed => '無法確認媒體快取設定已儲存。請恢復儲存空間後重新開啟快取。';
+
+  @override
+  String get coreCacheOwnershipCorrupt => '媒體快取擁有權記錄已損毀。';
+
+  @override
+  String get coreCacheConfigNotFile => '快取設定不是一般檔案。';
+
+  @override
+  String get coreCacheOwnerClosed => '應用程式快取已關閉。';
+
+  @override
+  String get coreCacheDirectoryLocked => '已登記的原始檔案快取資料夾不能以其他資料夾取代。';
+
+  @override
+  String get coreCacheKeepRegisteredOnly => '只能保留已登記媒體快取中的內容。';
+
+  @override
+  String get coreCacheEvicted => '這個媒體快取已清除，請重新取得。';
+
+  @override
+  String get coreCacheKeepFileOrFolderOnly => '只能保留一般檔案或資料夾。';
+
+  @override
+  String get coreCacheKeepPathCount => '保留的快取路徑必須為 1 至 2000 個。';
+
+  @override
+  String get coreCacheLeaseLimit => '開啟的快取租用過多。';
+
+  @override
+  String get coreCacheTargetOutside => '目標不在已登記的快取資料夾中。';
+
+  @override
+  String get coreCacheTargetBusy => '目標快取正由其他操作使用中，請使用新的下載位置。';
+
+  @override
+  String get coreCacheBudgetOverlap => '寫入配額不能重複涵蓋同一路徑或其子資料夾。';
+
+  @override
+  String get coreCacheLeaseIdInvalid => '快取租用 ID 必須是 UUID。';
+
+  @override
+  String get coreCacheBudgetPositive => '快取配額必須是正整數。';
+
+  @override
+  String get coreCacheOutgoingOnly => '只能登記應用程式快取中的 outgoing 資料夾，不能登記應用程式根資料夾。';
+
+  @override
+  String get coreCacheKeepPathOutside => '保留的路徑不在受管理的快取資料夾中。';
+
+  @override
+  String get coreCacheSourceUnverified => '暫時無法驗證來源';
+
+  @override
+  String get coreCacheSharedInUse => '接收的應用程式可能仍在使用這個檔案，因此暫時保留';
+
+  @override
+  String get coreCacheInUse => '預覽、傳輸或準備作業正在使用';
+
+  @override
+  String get coreCacheShareNoReceipt => '系統分享無法可靠地回報讀取完成，因此會保留已分享的快取檔案。';
+
+  @override
+  String get coreCacheShareRecordsFull => '媒體分享記錄已滿，請先保留目前的原始檔案。';
+
+  @override
+  String get coreCachePathAbsolute => '快取路徑必須是不含相對部分的絕對路徑。';
+
+  @override
+  String get coreCachePathNoLinks => '快取路徑不能經過符號連結或一般檔案。';
+
+  @override
+  String get coreCacheBytesNonNegative => '快取位元組數必須是非負整數。';
+
+  @override
+  String get coreCacheOwnershipTooLarge => '媒體快取擁有權記錄過大。';
+
+  @override
+  String get coreContentLeft => '你已離開這個內容。';
+
+  @override
+  String get coreContentDeviceIdInvalid => '裝置 ID 無效。';
+
+  @override
+  String get coreContentCacheOwnerClosed => '媒體快取已關閉。';
+
+  @override
+  String get coreThumbnailSizeRange => '縮圖尺寸必須介於 64 到 512 之間。';
+
+  @override
+  String get coreContentRequestLimit => '這部手機進行中的媒體要求已達上限。';
+
+  @override
+  String get coreContentOperationEnded => '這項媒體操作已結束或取消，請使用新的操作 ID。';
+
+  @override
+  String get coreContentOperationIdLimit => '這個工作階段的媒體操作 ID 已達上限。';
+
+  @override
+  String get coreContentPreviewUnsupported => '檔案執行器不支援精確的預覽生命週期。';
+
+  @override
+  String get coreContentPreviewNotFile => '預覽來源必須是一般檔案。';
+
+  @override
+  String get coreContentPreviewChanged => '預覽來源檔案已變更，請重新開啟。';
+
+  @override
+  String get coreContentPreviewBytesMismatch => '預覽傳輸大小不符。';
+
+  @override
+  String get coreContentPreviewTypeUnknown => '尚無法辨識這個檔案的媒體類型，因此不會為了縮圖下載原始檔案。';
+
+  @override
+  String get coreThumbnailSourceChanged => '產生期間媒體來源或縮圖類型已變更。';
+
+  @override
+  String get coreThumbnailSourceChangedRetry => '媒體來源已變更，請重新取得縮圖。';
+
+  @override
+  String get coreContentMetadataLimit => '媒體快取中繼資料超過上限。';
+
+  @override
+  String get coreContentOperationIdUuid => '媒體操作 ID 必須是 UUID。';
+
+  @override
+  String get coreContentRequestTimeout => '媒體要求花費的時間過長。';
+
+  @override
+  String get coreThumbnailJobsClosed => '媒體工作已關閉。';
+
+  @override
+  String get coreThumbnailJobInvalid => '媒體類型或尺寸無效。';
+
+  @override
+  String get coreThumbnailJobEnded => '媒體操作已結束或取消，請使用新的 ID。';
+
+  @override
+  String get coreThumbnailJobLimit => '這部手機進行中的媒體工作已達上限。';
+
+  @override
+  String get coreThumbnailJobAdmissionStopped => '原本的連線已停止接受媒體工作。';
+
+  @override
+  String get coreThumbnailJobTimeout => '媒體工作花費的時間過長。';
+
+  @override
+  String get coreThumbnailJobCancelled => '媒體工作已取消，不會發布這次的結果。';
+
+  @override
+  String get coreThumbnailJobConnectionChanged => '這項媒體工作的連線已變更。';
+
+  @override
+  String get coreThumbnailRemoteExitUnconfirmed => '手機的媒體程序尚未確認已結束。';
+
+  @override
+  String get coreThumbnailStopUnverified => '無法驗證媒體工作已在手機上停止或完成其要求，請再次嘗試停止。';
+
+  @override
+  String get coreThumbnailJobStopped => '媒體工作已停止，不會發布任何結果。';
+
+  @override
+  String get coreThumbnailJobDeviceInvalid => '媒體工作的裝置 ID 無效。';
+
+  @override
+  String get coreThumbnailQueueFull => '等待中的縮圖過多，請稍後再試。';
+
+  @override
+  String get coreThumbnailRequestCancelled => '縮圖要求已取消。';
+
+  @override
+  String get coreCacheKeepPathInvalid => '媒體快取中保留的路徑無效。';
+
+  @override
+  String get coreCacheBytesOverCapacity => '快取位元組數超過容量。';
+
+  @override
+  String get coreThumbnailTooLarge => '縮圖資料超過大小上限。';
+
+  @override
+  String get coreThumbnailSizeOutOfRange => '縮圖大於要求的尺寸。';
+
+  @override
+  String get coreThumbnailDataMissing => '縮圖資料遺失或超過大小上限。';
+
+  @override
+  String get coreThumbnailEncodingInvalid => '縮圖編碼無效。';
+
+  @override
+  String get coreThumbnailMismatch => '縮圖的摘要、大小或尺寸不符。';
+
+  @override
+  String get coreThumbnailJpegInvalid => '縮圖的 JPEG 結構或尺寸無效。';
+
+  @override
+  String get coreThumbnailSourceMetadataInvalid => '縮圖來源中繼資料無效。';
+
+  @override
+  String get coreThumbnailSourceTimeInvalid => '縮圖來源的時間精確度無效。';
+
+  @override
+  String get coreGalleryReadFailed => '無法讀取手機相簿，請檢查手機連線後再試。';
+
+  @override
+  String get coreGalleryDataAfterEnd => '手機指令在結束後仍持續傳送資料。';
+
+  @override
+  String get coreGalleryReadInterrupted => '讀取相簿時在完成前中斷。';
+
+  @override
+  String get coreGalleryNoMedia => '手機的媒體庫未傳回任何相片或影片。';
+
+  @override
+  String get coreActivitiesAndroidDevice => 'Android 裝置';
+
+  @override
+  String get coreActivitiesConnection => '手機連線';
+
+  @override
+  String get coreActivitiesConnectionStopImpact =>
+      '中斷這部手機的連線，並停止其控制工作階段和傳輸。不影響其他手機。';
+
+  @override
+  String get coreActivitiesSessionStopImpact =>
+      '只關閉這個控制工作階段。應用程式會繼續在手機上執行，不會被強制停止。';
+
+  @override
+  String get coreActivitiesObservation => '通知與來電監看';
+
+  @override
+  String get coreActivitiesObservationStopImpact => '只停止這部手機的通知與來電監看。';
+
+  @override
+  String get coreActivitiesAudio => '手機聲音';
+
+  @override
+  String get coreActivitiesAudioStopImpact => '只停止這部手機上的這個聲音來源，連線和其他活動會繼續執行。';
+
+  @override
+  String get coreActivitiesTransferStopImpact => '只取消這項傳輸，已完成的檔案不會復原。';
+
+  @override
+  String get coreActivitiesBusy => '應用程式狀態持續變化，暫時無法取得完整的活動清單，請再試一次。';
+
+  @override
+  String get coreActivitiesAudioSourceRequired => '請指定聲音來源。';
+
+  @override
+  String get coreActivitiesAudioSourceEnded => '這個聲音來源已結束。';
+
+  @override
+  String get coreActivitiesAppClosed => '應用程式已關閉。';
+
+  @override
+  String get coreActivitiesInvalidTarget => '活動無效。';
+
+  @override
+  String get coreClipboardVerifyingPaused => '正在檢查手機狀態，剪貼簿同步已暫停。';
+
+  @override
+  String get coreClipboardWriteUnverified =>
+      '無法驗證本機剪貼簿已更新，因此已暫停自動同步。請檢查系統的貼上權限後再試。';
+
+  @override
+  String get coreClipboardPhoneLocked => '手機已鎖定，請解鎖後重新檢查。';
+
+  @override
+  String get coreClipboardPhoneDenied => '手機系統目前不允許存取剪貼簿，請在手機上處理。';
+
+  @override
+  String get coreClipboardNotText => '手機剪貼簿中不是文字，因此未同步。';
+
+  @override
+  String get coreClipboardLocalDenied => '本機系統目前不允許存取剪貼簿。';
+
+  @override
+  String get coreClipboardLocalUnreadable => '無法讀取本機剪貼簿中的文字，已暫停自動同步。';
+
+  @override
+  String get coreClipboardCheckTimeout => '剪貼簿檢查逾時，請確認兩端的內容。';
+
+  @override
+  String get coreClipboardSyncIncomplete => '剪貼簿同步未完成，請檢查兩端的內容。';
+
+  @override
+  String get coreRecoverySnapshotBusy => '應用程式狀態持續變化，暫時無法取得完整快照，請再試一次。';
+
+  @override
+  String get coreRecoveryClosed => '狀態復原已關閉。';
+
+  @override
+  String get coreRecoveryVerifying => '正在核對手機的連線狀態，完成後會自動繼續，請稍後再試。';
+
+  @override
+  String get coreRecoveryEnded => '狀態復原已結束。';
+
+  @override
+  String get coreRecoverySnapshotStale => '狀態快照已過期。';
+
+  @override
+  String get coreRecoveryBusy => '狀態持續變化，無法驗證，請再試一次。';
+
+  @override
+  String get coreRecoverySnapshotNoVersion => '狀態快照缺少有效的版本。';
+
+  @override
+  String get coreRecoverySnapshotMediaInvalid => '狀態快照中有無效或重複的媒體 ID。';
+
+  @override
+  String get coreLifecycleConnectionViewClosed => '連線畫面已關閉。';
+
+  @override
+  String get coreQueryClosed => '查詢已關閉。';
+
+  @override
+  String coreCacheSpaceUnknown(String size) {
+    return '需要 $size，但無法驗證本機的可用空間。請檢查儲存空間後再試。';
+  }
+
+  @override
+  String coreCacheBudgetExceeded(String size, String available, String advice) {
+    return '需要 $size，可用空間為 $available。$advice受保護的原始檔案會保留。';
+  }
+
+  @override
+  String coreCacheBudgetReclaimable(String size) {
+    return '可清除 $size 的暫存檔案，或減少選取後再試。';
+  }
+
+  @override
+  String get coreCacheBudgetNothingReclaimable =>
+      '目前沒有可清除的項目。請減少選取、在手機上開啟，或改用其他傳輸方式。';
+
+  @override
+  String coreCacheSpaceChanged(String size, String available) {
+    return '需要 $size，可用空間為 $available。暫存空間已變更，請減少選取或在手機上開啟。';
+  }
+
+  @override
+  String coreContentReleaseUnconfirmed(Object error) {
+    return '媒體工作或快取保護尚未確認釋放：$error';
+  }
+
+  @override
+  String get sysAppAdbBinaryMismatch => '應用程式已使用另一組 ADB 執行檔初始化。';
+
+  @override
+  String get sysAppAlreadyInitialized => '此引擎已有應用程式工作階段，請沿用現有執行個體。';
+
+  @override
+  String get sysAppConnectionPolicyMismatch => '應用程式正在使用不同的連線政策，請重新啟動應用程式。';
+
+  @override
+  String get sysAppDataReadFailed => '目前無法讀取應用程式資料，請再試一次。';
+
+  @override
+  String get sysAppRuntimeDirectoryMismatch => '應用程式正在使用不同的私人資料夾，請重新啟動應用程式。';
+
+  @override
+  String get sysBackgroundActionIncomplete => '系統背景操作未完成。';
+
+  @override
+  String get sysBackgroundAndroidReasonFailure => '系統目前不允許應用程式在背景保持連線。';
+
+  @override
+  String get sysBackgroundAndroidReasonOff => '背景活動已關閉。離開應用程式後，連線可能會中斷。';
+
+  @override
+  String get sysBackgroundAndroidReasonRequested => '正在等待系統允許應用程式在背景保持連線。';
+
+  @override
+  String get sysBackgroundAndroidReasonRunning =>
+      '應用程式會嘗試在背景保持連線，但省電功能或網路變化可能使其中斷。';
+
+  @override
+  String get sysBackgroundAndroidReasonRunningBattery =>
+      '背景連線已開啟，但電池用量受到限制，系統可能會將其結束。';
+
+  @override
+  String get sysBackgroundAndroidReasonSystem => '系統已結束背景連線。返回安卓互聯時會重新啟動。';
+
+  @override
+  String get sysBackgroundAndroidReasonSystemBattery =>
+      '系統已結束背景連線。返回安卓互聯時會重新啟動。由於安卓互聯的電池用量受到限制，系統可能會再次將其結束。';
+
+  @override
+  String get sysBackgroundAndroidReasonUser => '你已從通知中停止裝置活動。';
+
+  @override
+  String get sysBackgroundAndroidTitleIdle => '背景活動尚未啟動';
+
+  @override
+  String get sysBackgroundAndroidTitleRestricted => '受到系統限制';
+
+  @override
+  String get sysBackgroundAndroidTitleRunning => '正在保持裝置活動';
+
+  @override
+  String get sysBackgroundAndroidTitleStarting => '正在啟動背景活動';
+
+  @override
+  String get sysBackgroundAndroidTitleStopped => '背景活動已停止';
+
+  @override
+  String get sysBackgroundDefaultReason =>
+      '尚未確認本機的背景支援。請讓應用程式保持在前景，並核對各項活動的實際狀態。';
+
+  @override
+  String get sysBackgroundDefaultTitle => '系統背景條件';
+
+  @override
+  String get sysBackgroundDesktopTitle => '關閉視窗後繼續執行';
+
+  @override
+  String get sysBackgroundIosReason => '離開應用程式後，連線、傳輸和通知可能會暫停。請返回應用程式查看進度。';
+
+  @override
+  String get sysBackgroundIosTitle => 'iOS 背景限制';
+
+  @override
+  String get sysBackgroundLinuxReason =>
+      '關閉主視窗後，安卓互聯會留在系統匣中，持續保持連線和傳輸。從系統匣選單選擇「結束安卓互聯」即可結束。如果看不到系統匣圖示，再次開啟安卓互聯即可回到主視窗。如果系統缺少 AppIndicator，關閉主視窗會直接結束應用程式。';
+
+  @override
+  String get sysBackgroundMacosReason =>
+      '關閉主視窗後，安卓互聯會留在選單列中，持續保持連線和傳輸。從選單列選擇「結束安卓互聯」或按下 ⌘Q 即可結束。電腦睡眠時，連線可能會暫停。';
+
+  @override
+  String get sysBackgroundStatusInvalid => '無法驗證系統背景狀態。';
+
+  @override
+  String get sysBackgroundStatusInvalidRetry => '無法驗證系統背景狀態，請重新檢查。';
+
+  @override
+  String get sysBackgroundUnknownReason => '無法確認連線能否在背景保持。請讓應用程式保持在前景。';
+
+  @override
+  String get sysBackgroundUnknownTitle => '背景狀態不明';
+
+  @override
+  String get sysBackgroundWindowsReason =>
+      '關閉主視窗後，安卓互聯會留在工作列的通知區域中，持續保持連線和傳輸。從系統匣圖示選單選擇「結束安卓互聯」即可結束。電腦睡眠時，連線可能會暫停。';
+
+  @override
+  String get sysContinueInMainWindow => '請在主視窗的「遠端控制視窗」中繼續。';
+
+  @override
+  String get sysControlActionRevoked => '動作已取消，請在手機上檢查結果。';
+
+  @override
+  String get sysControlAmbiguousWindow => '請選擇要使用的視窗。';
+
+  @override
+  String get sysControlAppOpenCapacity => '應用程式開啟記錄過多，請先檢查並關閉待處理的記錄。';
+
+  @override
+  String get sysControlAppOpenClosed => '這個開啟要求已關閉或需要核對，不接受延遲傳回的結果。';
+
+  @override
+  String get sysControlAppOpenHandled => '這個開啟要求已處理。';
+
+  @override
+  String get sysControlAppOpenMayBeSubmitted =>
+      '應用程式可能已在開啟中。請先檢查手機並關閉這筆記錄，再重新開啟。';
+
+  @override
+  String get sysControlAppOpenNotFound => '找不到這筆應用程式開啟記錄。';
+
+  @override
+  String get sysControlAppOpenOwnerReplaced => '這筆應用程式開啟記錄已被較新的要求接管。';
+
+  @override
+  String get sysControlAppOpenPending => '應用程式開啟結果需要核對，不會再次傳送要求。';
+
+  @override
+  String get sysControlAppOpenRevoked => '已取消這次應用程式開啟。';
+
+  @override
+  String get sysControlAppOpenRevokedAlready => '這次應用程式開啟已經取消。';
+
+  @override
+  String get sysControlAppOpenSaveUnconfirmed => '無法確認應用程式開啟記錄已儲存，請重新開啟以檢查。';
+
+  @override
+  String get sysControlAppOpenStorageInvalid => '應用程式開啟記錄無效或來自不支援的版本，已保留原始檔案。';
+
+  @override
+  String get sysControlAppOpenStorageUnknown =>
+      '無法確認應用程式開啟記錄已儲存。請重新開啟以檢查，不要重複傳送開啟要求。';
+
+  @override
+  String get sysControlAppOpenUnconfirmed => '無法確認應用程式開啟訊息已送出。';
+
+  @override
+  String get sysControlAppOpenWriteUnconfirmed => '無法確認開啟訊息已送出。';
+
+  @override
+  String get sysControlAppOpenWrongDevice => '這筆應用程式開啟記錄不屬於所選手機。';
+
+  @override
+  String get sysControlAppTaskChanged => '應用程式的任務已變更，因此不會重新開啟應用程式。';
+
+  @override
+  String get sysControlCaptureClosed => '畫面擷取已關閉。';
+
+  @override
+  String get sysControlCaptureClosingUnconfirmed => '舊的擷取已撤銷，但尚未確認關閉，因此無法恢復視窗。';
+
+  @override
+  String get sysControlCaptureRevoked => '這項擷取操作已取消，請在手機上檢查結果。';
+
+  @override
+  String get sysControlCaptureSlotsFull => '沒有可用來替換擷取的資源。';
+
+  @override
+  String get sysControlClipboardConnectionStopped => '剪貼簿所屬的連線已停止。';
+
+  @override
+  String get sysControlClipboardMismatch => '手機剪貼簿與傳送的內容不符，請自行檢查。';
+
+  @override
+  String get sysControlClipboardPaused => '畫面已失去焦點，或自動剪貼簿同步已暫停。';
+
+  @override
+  String get sysControlClipboardScreenChanged => '剪貼簿所屬的畫面已停止或變更。';
+
+  @override
+  String get sysControlClipboardUnconfirmed => '手機尚未確認已寫入剪貼簿。';
+
+  @override
+  String get sysControlConnectionReplacedQuery => '手機連線已變更，這個結果已過期。';
+
+  @override
+  String get sysControlConnectionReplacedWindow => '手機連線已變更，這個視窗已無法再使用。';
+
+  @override
+  String get sysControlConnectionUiClosed => '連線畫面已關閉。';
+
+  @override
+  String get sysControlDecoderUnverified => '尚未檢查本機的解碼支援。';
+
+  @override
+  String get sysControlDisplayBusy => '顯示或畫質變更仍在進行中。';
+
+  @override
+  String sysControlDisplayChangeIncomplete(Object detail) {
+    return '未能完整確認顯示變更：$detail';
+  }
+
+  @override
+  String get sysControlDisplayChangeTimeout => '確認顯示變更逾時。已保留租用，以便停止。';
+
+  @override
+  String sysControlDisplayCommandIncomplete(Object detail) {
+    return '顯示指令未完成：$detail';
+  }
+
+  @override
+  String sysControlDisplayCommandNotReleased(Object error) {
+    return '已中斷連線手機的顯示指令尚未釋放：$error';
+  }
+
+  @override
+  String get sysControlDisplayDetachDrainOnly => '連線已中斷，只能釋放本機的顯示串流。';
+
+  @override
+  String get sysControlDisplayIdAmbiguous => '擷取記錄回報了不只一個顯示器。';
+
+  @override
+  String get sysControlDisplayIdUnverified => '無法從擷取記錄確認獨立顯示器。';
+
+  @override
+  String get sysControlDisplayLeaseCaptureOpen => '擷取尚未關閉，因此無法釋放顯示器。';
+
+  @override
+  String get sysControlDisplayLeaseDrainOnly => '顯示租用只能釋放本機資源。';
+
+  @override
+  String get sysControlDisplayLeaseNotStarted => '顯示租用尚未啟動或已撤銷。';
+
+  @override
+  String get sysControlDisplayLeaseReleasePending => '顯示已恢復，但手機上的租用記錄尚未釋放。';
+
+  @override
+  String get sysControlDisplayLeaseRevoked => '顯示租用已不再接受變更。';
+
+  @override
+  String get sysControlDisplayLeaseStartedOrRevoked => '顯示租用已啟動或已撤銷。';
+
+  @override
+  String get sysControlDisplayMetricsUnavailable =>
+      '無法讀取手機的螢幕尺寸和密度，未變更獨立 App 畫面。';
+
+  @override
+  String get sysControlDisplayMonitorMissing => '顯示監控目前無法使用。';
+
+  @override
+  String get sysControlDisplayOverrideRestorePending => '尚未確認已恢復原始螢幕尺寸。';
+
+  @override
+  String get sysControlDisplayReceiptOwnerConflict => '回條與已知的擁有者衝突。';
+
+  @override
+  String get sysControlDisplayReceiptOwnerInvalid => '回條的擁有者格式無效。';
+
+  @override
+  String get sysControlDisplayReceiptOwnerReplace => '回條試圖取代原本的恢復擁有者。';
+
+  @override
+  String get sysControlDisplayRestoreConnectionOpen => '連線尚未關閉，因此無法延後恢復顯示。';
+
+  @override
+  String sysControlDisplayRestoreUnsettled(Object error) {
+    return '手機顯示的恢復尚未完成：$error';
+  }
+
+  @override
+  String get sysControlDisplaySizeRange => '手機顯示的寬度和高度必須介於 320 到 4096 像素之間。';
+
+  @override
+  String get sysControlDisplayUnverified => '尚未確認獨立 App 畫面的顯示器。';
+
+  @override
+  String get sysControlEncoderUnavailable => '手機沒有適用於所選格式的編碼器，目前的視窗會繼續執行。';
+
+  @override
+  String get sysControlInputConnectionChanged => '輸入所屬的手機連線已變更。';
+
+  @override
+  String get sysControlInputQueueUnconfirmed => '尚未確認先前的輸入已送出。';
+
+  @override
+  String get sysControlInputSizeMismatch => '輸入尺寸與目前的擷取不符。';
+
+  @override
+  String get sysControlInvalidDeviceId => '裝置 ID 無效。';
+
+  @override
+  String get sysControlInvalidEncoderName => '影片編碼器名稱無效。';
+
+  @override
+  String get sysControlInvalidPackage => '應用程式套件名稱無效。';
+
+  @override
+  String get sysControlInvalidPressure => '觸控壓力無效。';
+
+  @override
+  String get sysControlInvalidQualityPreset => '畫質預設值無效。';
+
+  @override
+  String get sysControlInvalidScroll => '捲動距離無效。';
+
+  @override
+  String get sysControlInvalidTarget => '控制目標無效。';
+
+  @override
+  String get sysControlKeepAwakeEnded => '保持螢幕開啟所需的視窗或連線已結束。';
+
+  @override
+  String get sysControlKeepAwakeEventsEnded => '保持螢幕開啟的事件連線已結束。';
+
+  @override
+  String get sysControlKeepAwakeOwnerClosed => '保持螢幕開啟功能已關閉。';
+
+  @override
+  String get sysControlKeepAwakePartial => '設定已儲存，但保持螢幕開啟尚未完全套用。';
+
+  @override
+  String get sysControlKeepAwakeRejected => '手機未接受保持螢幕開啟的要求。';
+
+  @override
+  String get sysControlKeepAwakeServiceEnded => '保持螢幕開啟服務已結束。';
+
+  @override
+  String get sysControlKeepAwakeStopRetry => '保持螢幕開啟尚未確認已停止，請再試一次。';
+
+  @override
+  String get sysControlKeepAwakeStopUnconfirmed => '保持螢幕開啟尚未確認已停止。';
+
+  @override
+  String get sysControlKeepAwakeTimeout => '保持螢幕開啟未能及時就緒。';
+
+  @override
+  String get sysControlMediaNotReady => '擷取未提供第一個關鍵幀和媒體來源。';
+
+  @override
+  String get sysControlMissingCaptureGeneration => '缺少擷取世代。';
+
+  @override
+  String get sysControlMissingCaptureIdentity => '缺少影片擷取識別資訊。';
+
+  @override
+  String get sysControlMissingPackageName => '缺少有效的 packageName。';
+
+  @override
+  String sysControlMissingValidValue(Object key) {
+    return '缺少有效的 $key。';
+  }
+
+  @override
+  String get sysControlNoConnection => '這部手機目前沒有可用的連線。';
+
+  @override
+  String get sysControlPhoneScreen => '手機螢幕';
+
+  @override
+  String get sysControlPhysicalDisplayHeld => '另一個視窗仍在控制這部手機的顯示器，請確認該視窗已停止。';
+
+  @override
+  String get sysControlPhysicalSizeRestorePending => '尚未確認已恢復螢幕尺寸。已保留租用，以便重試。';
+
+  @override
+  String get sysControlPhysicalSizeUnverified => '尚未確認實體螢幕尺寸，因此無法變更。';
+
+  @override
+  String get sysControlQualityBusy => '請等待上一個畫面完成連線。';
+
+  @override
+  String get sysControlQualityCleanupPending => '上一次畫質變更尚未釋放，請先再次嘗試停止。';
+
+  @override
+  String get sysControlQualityOutOfRange => '畫質設定超出範圍。';
+
+  @override
+  String get sysControlQualityOutputFailed => '無法在本機顯示新畫面，請再次嘗試變更畫質。';
+
+  @override
+  String get sysControlQualityQueueTimeout => '變更畫質逾時，目前的視窗會繼續執行。';
+
+  @override
+  String get sysControlQualityRebuilding => '正在變更畫質，不接受舊畫面的輸入。';
+
+  @override
+  String get sysControlQualitySwitchUnconfirmed =>
+      '尚未確認畫質變更已完成或任務已恢復，請先再次嘗試停止。';
+
+  @override
+  String get sysControlQualityTargetNotReady => '新畫質的擷取尚未就緒。';
+
+  @override
+  String get sysControlQueryRevoked => '已取消這次功能檢查。';
+
+  @override
+  String get sysControlRatioAuto => '自動調整';
+
+  @override
+  String get sysControlRatioOriginal => '原始比例';
+
+  @override
+  String get sysControlReceiptMissingOrTimeout => '回條遺失或等待逾時';
+
+  @override
+  String get sysControlRendererNotReady => '畫面尚未連接到檢視。';
+
+  @override
+  String get sysControlSameAppOnly => '獨立 App 畫面只能開啟同一個應用程式。';
+
+  @override
+  String get sysControlScreenRebuilt => '畫面已重建，因此已取消舊畫面的要求。';
+
+  @override
+  String get sysControlShellFailed => '手機回報指令執行失敗。';
+
+  @override
+  String get sysControlShellInvalidUtf8 => '手機指令傳回了無效的 UTF-8。';
+
+  @override
+  String get sysControlShellNoExitCode => '手機未傳回結束代碼，因此無法確認指令結果。';
+
+  @override
+  String get sysControlStaleFrameReceipt => '舊渲染器的畫面幀回條已失效。';
+
+  @override
+  String get sysControlStaleRenderer => '舊渲染器無法取代新的渲染器。';
+
+  @override
+  String get sysControlStateVerifying => '正在重新檢查手機狀態，完成後再試。';
+
+  @override
+  String get sysControlSupervisorEnded => '監督程序已結束';
+
+  @override
+  String get sysControlTaskMoveFailed => '系統未確認已移動應用程式任務。';
+
+  @override
+  String get sysControlTaskUnverified => '無法識別獨立 App 畫面的任務，因此未重新啟動應用程式。';
+
+  @override
+  String get sysControlTextInvalid => '文字過長或含有無效字元。';
+
+  @override
+  String get sysControlUnicodePasteUnsupported => '這部手機不支援從剪貼簿貼上 Unicode 文字。';
+
+  @override
+  String sysControlValueOutOfRange(Object key) {
+    return '$key 超出範圍。';
+  }
+
+  @override
+  String get sysControlVideoCaptureNotReady => '視窗尚未取得影片擷取。';
+
+  @override
+  String get sysControlVideoInputReplaced => '影片輸入已被替換。';
+
+  @override
+  String get sysControlVideoSourceMissing => '擷取未提供影片來源。';
+
+  @override
+  String get sysControlVirtualDisplayInvalid => '獨立 App 畫面尺寸或編碼器上限無效。';
+
+  @override
+  String get sysControlWindowAndroidUnsupported => '這部手機的 Android 版本不支援這個視窗。';
+
+  @override
+  String get sysControlWindowIdInUse => '這個視窗 ID 已被其他操作使用。';
+
+  @override
+  String get sysControlWindowLimit => '開啟的視窗過多。';
+
+  @override
+  String get sysControlWindowNotFound => '找不到這個視窗。';
+
+  @override
+  String get sysControlWindowOperationCanceled => '這項視窗操作已取消或逾時。';
+
+  @override
+  String get sysControlWindowOrRecordNotFound => '找不到這個視窗或其待處理記錄。';
+
+  @override
+  String get sysControlWindowOwnerClosed => '視窗擁有者已關閉。';
+
+  @override
+  String get sysControlWindowStartCleanup => '視窗無法啟動，且其擷取尚未釋放，請再次嘗試停止。';
+
+  @override
+  String get sysControlWindowStopped => '視窗已停止。';
+
+  @override
+  String get sysDeviceAddressChanged => '手機的網路地址已變更，請重新選擇。';
+
+  @override
+  String get sysDeviceAddressInvalid => '地址無效，請對照手機上顯示的地址';
+
+  @override
+  String get sysDeviceAddressNoScheme => '請分別輸入地址和連接埠，不需加上 http://';
+
+  @override
+  String get sysDeviceAddressOctetRange => '地址中的每組數字都必須介於 0 到 255 之間';
+
+  @override
+  String get sysDeviceAddressRequired => '請輸入手機上顯示的地址';
+
+  @override
+  String get sysDeviceAppClosed => '應用程式已關閉。';
+
+  @override
+  String get sysDeviceAppTargetRequired => '請指定有效的應用程式套件名稱和使用者。';
+
+  @override
+  String get sysDeviceAppTaskUserMissing => '應用程式任務缺少目前使用者的有效身分。';
+
+  @override
+  String get sysDeviceAppsProbeNotConnected => '手機尚未連線，因此無法檢查應用程式功能。';
+
+  @override
+  String get sysDeviceAppsReadHint =>
+      '已讀取手機的套件清單。獨立 App 畫面需要 Android 10 以上版本；應用程式能否開啟仍取決於系統和應用程式本身。';
+
+  @override
+  String get sysDeviceAppsReadStale => '手機連線已變更，先前的應用程式清單已不適用。';
+
+  @override
+  String get sysDeviceAppsUnreadable => '目前無法讀取手機上的應用程式，請解鎖手機後再試。';
+
+  @override
+  String get sysDeviceAttemptIdInvalid => '連線嘗試 ID 無效。';
+
+  @override
+  String get sysDeviceAudioCheckHint => '請開啟手機畫面並開啟手機聲音，以檢查能否播放。';
+
+  @override
+  String get sysDeviceAudioPlaying => '這部手機已在本機上有使用中的播放器。擷取仍受應用程式內容限制。';
+
+  @override
+  String get sysDeviceAudioRequiresAndroid11 => '聲音轉送需要 Android 11 以上版本。';
+
+  @override
+  String get sysDeviceBackgroundHint => '能否在背景執行，取決於本機的系統權限、電池政策和目前的活動。';
+
+  @override
+  String get sysDeviceCallScreenUnconfirmed => '手機尚未確認開啟通話畫面的要求。';
+
+  @override
+  String get sysDeviceCallsAggregateOnly =>
+      '只會同步手機的整體通話狀態。請在手機的「電話」應用程式中接聽或結束通話。';
+
+  @override
+  String get sysDeviceCapabilityClosed => '裝置功能已關閉。';
+
+  @override
+  String get sysDeviceCheckStale => '檢查期間手機的連線、地址或授權已變更，請重新檢查。';
+
+  @override
+  String get sysDeviceCommandDataAfterEnd => '手機指令在結束後仍持續傳回資料。';
+
+  @override
+  String get sysDeviceCommandNoFinalState => '手機指令未傳回完整的最終狀態。';
+
+  @override
+  String get sysDeviceCommandOutputLimit => '手機指令的輸出超過上限。';
+
+  @override
+  String get sysDeviceCompanionDisconnected => '與手機服務的連線已失效。';
+
+  @override
+  String get sysDeviceConnectFirst => '請先連線手機。';
+
+  @override
+  String sysDeviceConnectFlowCleanupPending(Object error) {
+    return '尚未確認連線資源已釋放：$error';
+  }
+
+  @override
+  String get sysDeviceConnectFlowExpired => '這次連線嘗試已過期。';
+
+  @override
+  String get sysDeviceConnectFlowStopped => '這次連線嘗試已停止。';
+
+  @override
+  String get sysDeviceConnectionArgsInvalid => '連線設定無效。';
+
+  @override
+  String get sysDeviceConnectionCoordinatorReleased => '連線協調器已釋放。';
+
+  @override
+  String get sysDeviceConnectionExpired => '這個連線已失效。';
+
+  @override
+  String get sysDeviceConnectionIdInvalid => '連線 ID 無效。';
+
+  @override
+  String get sysDeviceConnectionIdentityPending => '目前連線的技術識別資訊尚無法取得。';
+
+  @override
+  String get sysDeviceConnectionOwnerClosed => '連線擁有者已關閉。';
+
+  @override
+  String get sysDeviceConnectionReplaced => '手機連線已關閉或被取代。';
+
+  @override
+  String get sysDeviceConnectionReplacedReread => '連線已被取代或關閉，請重新讀取手機資料。';
+
+  @override
+  String get sysDeviceConnectionUiClosed => '連線畫面已關閉。';
+
+  @override
+  String get sysDeviceConnectionUnverifiable => '無法驗證目前的手機連線。';
+
+  @override
+  String get sysDeviceDataNotUtf8 => '手機資料不是有效的 UTF-8。';
+
+  @override
+  String get sysDeviceDataReadCancelled => '已取消讀取手機資料。';
+
+  @override
+  String get sysDeviceDefaultName => 'Android 裝置';
+
+  @override
+  String get sysDeviceDiscoveryCacheLimit => '探索快取中的端點過多。';
+
+  @override
+  String get sysDeviceDiscoveryCancelled => '已取消探索。';
+
+  @override
+  String get sysDeviceDiscoveryChanged => '探索到的端點已變更，請重新檢查。';
+
+  @override
+  String sysDeviceDiscoveryCleanupPending(Object error) {
+    return '尚未確認探索資源已釋放：$error';
+  }
+
+  @override
+  String get sysDeviceDiscoveryEnded => '探索已結束，或被較新的要求取代。';
+
+  @override
+  String get sysDeviceDiscoveryEndpointLimit => '這次查詢探索到的端點過多。';
+
+  @override
+  String sysDeviceDiscoveryOpenFailed(Object error) {
+    return '無法啟動多點傳送探索：$error';
+  }
+
+  @override
+  String get sysDeviceDiscoveryOwnerClosed => '探索擁有者已關閉。';
+
+  @override
+  String get sysDeviceDiscoveryResponseLimit => '這次查詢的探索回應過多。';
+
+  @override
+  String get sysDeviceDiscoveryServiceLimit => '這次查詢探索到的服務過多。';
+
+  @override
+  String get sysDeviceDiscoveryStartTimeout => '多點傳送探索啟動逾時。';
+
+  @override
+  String get sysDeviceDiscoverySuperseded => '已被較新的探索要求取代。';
+
+  @override
+  String get sysDeviceDiscoveryTargetLimit => '服務目標過多。';
+
+  @override
+  String get sysDeviceEnableWirelessDebugging => '請在手機上開啟「無線偵錯」並完成配對。';
+
+  @override
+  String get sysDeviceExitReceiptInvalidBytes => '手機的結束回應含有無效位元組。';
+
+  @override
+  String get sysDeviceFileServiceVerified =>
+      '已透過目前的連線驗證檔案服務，但仍受 Android 檔案權限限制。';
+
+  @override
+  String get sysDeviceFilesUnreadable => '目前無法讀取手機上的檔案，請檢查手機連線和檔案存取權限。';
+
+  @override
+  String get sysDeviceForegroundUnknown => '無法判斷手機螢幕上顯示的是哪個應用程式。';
+
+  @override
+  String get sysDeviceIconInvalid => '手機傳來的應用程式圖示無效。';
+
+  @override
+  String get sysDeviceIconMismatch => '應用程式圖示不屬於已驗證的應用程式和使用者。';
+
+  @override
+  String get sysDeviceIdFactoryInvalid => '裝置 ID 產生器傳回了無效或重複的 ID。';
+
+  @override
+  String get sysDeviceIdInvalid => '裝置 ID 無效。';
+
+  @override
+  String get sysDeviceIdMissing => '缺少裝置 ID。';
+
+  @override
+  String get sysDeviceIdentityFingerprintInvalid => '授權身分指紋無效。';
+
+  @override
+  String get sysDeviceIdentityMetadataCorrupt => '裝置身分資料已損毀。';
+
+  @override
+  String get sysDeviceImportEnded => '這次裝置匯入已結束。';
+
+  @override
+  String get sysDeviceImportHistoryFull => '本機的匯入記錄已滿，無法安全地新增檔案。';
+
+  @override
+  String get sysDeviceImportLedgerInvalid => '匯入帳冊無效，已保留原始檔案。';
+
+  @override
+  String get sysDeviceImportLedgerMissing => '缺少匯入帳冊，已保留原始檔案。';
+
+  @override
+  String get sysDeviceListCorrupt => '裝置清單已損毀，已保留原始檔案。';
+
+  @override
+  String get sysDeviceListReadFailed => '無法讀取手機清單，請重新整理後再試。';
+
+  @override
+  String get sysDeviceLiveStatePaused => '即時狀態需要重新檢查，動作已暫停。';
+
+  @override
+  String get sysDeviceLiveStatusUnavailable => '目前沒有可驗證的即時狀態，請在該功能的頁面中檢查。';
+
+  @override
+  String get sysDeviceLiveStatusVerified => '目前的連線已驗證此功能的即時狀態。';
+
+  @override
+  String get sysDeviceLocalRecordGone => '本機上已不存在這部手機的記錄。';
+
+  @override
+  String get sysDeviceMdnsUnavailableHint => '如果無法使用 mDNS，仍可手動輸入可連上的連線地址。';
+
+  @override
+  String get sysDeviceMirrorRequiresLollipop => '完整手機控制需要 Android 5.0 以上版本。';
+
+  @override
+  String get sysDeviceNetworkPermissionDenied =>
+      '本機尚未授予網路權限。請先檢查系統權限；手動輸入地址也無法略過權限。';
+
+  @override
+  String get sysDeviceNetworkStatesIndependent => '網路可達、配對和連線是各自獨立的狀態。';
+
+  @override
+  String get sysDeviceNoConnection => '這部手機目前沒有可用的連線。';
+
+  @override
+  String get sysDeviceNotConnectedOrVersionUnknown =>
+      '手機未連線，或尚未讀取其 Android 版本。';
+
+  @override
+  String get sysDeviceNotificationsPartial => '部分通知未同步，請在手機上查看。';
+
+  @override
+  String get sysDeviceObservationConnectionChanged => '連線已變更，即時內容等待重新檢查。';
+
+  @override
+  String get sysDeviceObservationConnectionStopped => '連線已停止，即時監看內容已失效。';
+
+  @override
+  String get sysDeviceObservationFieldInvalid => '監看區段的欄位類型無效。';
+
+  @override
+  String get sysDeviceObservationIncomplete => '即時監看未完成。';
+
+  @override
+  String get sysDeviceObservationIntentReplaced => '這項監看要求已被取代。';
+
+  @override
+  String get sysDeviceObservationNotStarted => '目前連線的即時監看尚未啟動。';
+
+  @override
+  String get sysDeviceObservationOwnerClosed => '監看擁有者已關閉。';
+
+  @override
+  String get sysDeviceObservationReceiptStale => '這個監看結果所屬的連線或要求已變更。';
+
+  @override
+  String get sysDeviceObservationRechecking => '正在重新檢查即時監看。';
+
+  @override
+  String get sysDeviceObservationRequired => '請先驗證這部手機的即時監看。';
+
+  @override
+  String get sysDeviceObservationSectionInvalid => '監看區段不是有效的即時快照。';
+
+  @override
+  String get sysDeviceObservationSnapshotNoSections => '監看快照沒有任何區段。';
+
+  @override
+  String get sysDeviceObservationStale => '即時監看連線已失效，等待重新檢查。';
+
+  @override
+  String get sysDeviceObservationStarting => '正在啟動即時監看。';
+
+  @override
+  String get sysDeviceObservationStopUnknown => '尚未確認監看已停止。';
+
+  @override
+  String get sysDeviceObservationStopped => '已停止通知與來電監看。';
+
+  @override
+  String get sysDeviceObservationSwitchUnknown => '尚未確認手機已切換監看接聽程式。';
+
+  @override
+  String get sysDeviceObservationTargetStale => '監看目標已失效，未傳遞舊結果。';
+
+  @override
+  String get sysDeviceOldConnectionNotReleased => '尚未確認舊連線已釋放，請先再次嘗試中斷連線。';
+
+  @override
+  String get sysDeviceOpenScreenToCheck => '開啟手機螢幕，即可檢查顯示和操作是否正常。';
+
+  @override
+  String get sysDeviceOperationCancelled => '已取消這項手機操作。';
+
+  @override
+  String get sysDeviceOrConnectionIdInvalid => '裝置或連線 ID 無效。';
+
+  @override
+  String get sysDevicePairedHint => '已配對。連線狀態會另外檢查。';
+
+  @override
+  String get sysDevicePairingCodeSixDigits => '請輸入 6 位數配對碼。';
+
+  @override
+  String get sysDevicePairingPortDiffers => '配對連接埠與連線連接埠不同。';
+
+  @override
+  String get sysDevicePairingServiceInvalid => '配對服務名稱無效。';
+
+  @override
+  String get sysDevicePhoneAppUnconfirmed => '手機尚未確認開啟「電話」應用程式的要求。';
+
+  @override
+  String get sysDevicePhoneEntryClosed => '通話功能已關閉。';
+
+  @override
+  String get sysDevicePortMustBeInRange => '連接埠必須介於 1 到 65535 之間。';
+
+  @override
+  String get sysDevicePortRange => '連接埠範圍為 1–65535';
+
+  @override
+  String get sysDevicePortRequired => '請輸入連接埠號碼';
+
+  @override
+  String get sysDevicePropsIncomplete => '手機屬性回應不完整或格式錯誤。';
+
+  @override
+  String get sysDevicePropsInvalid => '手機屬性含有無效或過長的內容。';
+
+  @override
+  String get sysDeviceQueryInterrupted => '手機查詢在完成前中斷。';
+
+  @override
+  String get sysDeviceQueryUnavailable => '手機無法提供這項資料。';
+
+  @override
+  String get sysDeviceRecordCountExceeded => '裝置記錄過多。';
+
+  @override
+  String get sysDeviceRecordDeleted => '裝置記錄已刪除。';
+
+  @override
+  String get sysDeviceRecordGone => '裝置記錄已不存在。';
+
+  @override
+  String get sysDeviceRecordIdInvalid => '裝置記錄 ID 無效。';
+
+  @override
+  String get sysDeviceRecordIdsInconsistent => '裝置 ID 重複，或身分綁定指向未知的記錄。';
+
+  @override
+  String get sysDeviceRecordsCapacityExceeded => '新增這筆記錄會超出容量，請先清理本機上的記錄。';
+
+  @override
+  String get sysDeviceRecordsCorrupt => '裝置記錄已損毀，已保留原始檔案。';
+
+  @override
+  String get sysDeviceRecordsFileMissing => '找不到裝置記錄檔案，請檢查本機的儲存空間。';
+
+  @override
+  String get sysDeviceRecordsTooLarge => '裝置記錄超出容量。';
+
+  @override
+  String get sysDeviceRecordsVersionInvalid => '裝置記錄版本無效，已保留原始檔案。';
+
+  @override
+  String get sysDeviceRecordsVersionNewer => '裝置記錄來自較新的版本，請更新應用程式。';
+
+  @override
+  String get sysDeviceRunningAppsUnavailable => '手機未提供有效的執行中應用程式清單。';
+
+  @override
+  String get sysDeviceSerialMissing => '缺少原始手機的序號，因此無法切換連線。';
+
+  @override
+  String get sysDeviceShellUnavailable => '手機已連線，但無法執行偵錯指令。請解鎖手機後重新檢查。';
+
+  @override
+  String get sysDeviceShellVerified => '已透過目前的授權連線驗證 shell。';
+
+  @override
+  String get sysDeviceSnapshotGenerationStale => '即時快照已過期。';
+
+  @override
+  String get sysDeviceSpecifyDevice => '請指定手機。';
+
+  @override
+  String get sysDeviceSpecifyNotification => '請指定目前的通知。';
+
+  @override
+  String get sysDeviceStateVerifying => '正在核對手機的連線狀態，完成後會自動繼續，請稍後再試。';
+
+  @override
+  String get sysDeviceStatusUnreadable => '目前無法讀取狀態，請開啟相關頁面檢查。';
+
+  @override
+  String get sysDeviceStatusUpdateFailed => '目前無法更新手機狀態，請重新整理清單。';
+
+  @override
+  String get sysDeviceTargetChangedRefetch => '手機連線已變更，請重新取得地址。';
+
+  @override
+  String get sysDeviceTargetConnectionChanged => '目標連線已變更。';
+
+  @override
+  String get sysDeviceTcpListenTimeout => '已開啟 IP 監聽，但手機尚未連線。請檢查地址和連接埠。';
+
+  @override
+  String get sysDeviceTcpTimeout => 'TCP 連線逾時。';
+
+  @override
+  String get sysDeviceTextChannelHint =>
+      'scrcpy 文字通道取決於取得焦點的畫面、實際讀回結果和本機的前景權限。';
+
+  @override
+  String get sysDeviceTextChannelRequiresLollipop => '文字通道需要 Android 5.0 以上版本。';
+
+  @override
+  String get sysDeviceTransferOwnerClosed => '裝置轉移擁有者已關閉。';
+
+  @override
+  String get sysDeviceUpdateCantChangeId => '更新無法變更裝置 ID。';
+
+  @override
+  String get sysDeviceUsbDescriptorUnsupported => '本機不支援 Android USB 授權描述元。';
+
+  @override
+  String get sysDeviceUsbEnumUnsupported => '這個平台無法列出 USB 裝置。';
+
+  @override
+  String get sysDeviceUsbIdentityReadOnly => '這部 USB 手機已有記錄，請在該記錄中管理授權。';
+
+  @override
+  String get sysDeviceUsbSelectionRequired => '有多筆記錄符合這個 USB 序號，請選擇原本的手機。';
+
+  @override
+  String get sysDeviceUsbSerialInvalid => 'USB 序號無效。';
+
+  @override
+  String get sysDeviceUsbTcpHint =>
+      '手機的 Android 版本低於 11。你可以透過已授權的 USB 連線啟用 IP 連線。';
+
+  @override
+  String get sysDeviceVideoSessionActive => '這部手機已有使用中的影片控制工作階段。';
+
+  @override
+  String get sysDeviceWakeCancelled => '已取消喚醒。';
+
+  @override
+  String get sysDeviceWakeCancelledNoReplay => '已取消喚醒，系統不會自動重試。';
+
+  @override
+  String get sysDeviceWakeCleanupPending => '尚未確認上次喚醒的資源已釋放。請先嘗試中斷連線；無法再次傳送要求。';
+
+  @override
+  String get sysDeviceWakeConnectionChanged => '這次喚醒要求所屬的連線已變更，請檢查目前畫面。';
+
+  @override
+  String get sysDeviceWakeExitIncomplete => '喚醒的結束回應不完整。';
+
+  @override
+  String get sysDeviceWakeLegacyNoEof => '舊版喚醒通道未傳回完整的 EOF，因此無法確認指令結果。';
+
+  @override
+  String get sysDeviceWakeLegacyNoExit => '舊版喚醒缺少完整的結束回應，系統不會自動重試。';
+
+  @override
+  String get sysDeviceWakeNoExitCode => '手機未提供結束代碼，因此無法確認喚醒指令結果。';
+
+  @override
+  String get sysDeviceWakeNoExitReceipt => '喚醒指令沒有結束回應。';
+
+  @override
+  String get sysDeviceWakeNoFinalState => '喚醒指令未傳回明確的最終狀態，系統不會自動重試。';
+
+  @override
+  String get sysDeviceWakeOutputLimit => '喚醒指令的輸出過多，結果未確認。';
+
+  @override
+  String get sysDeviceWakeReceiptInvalid => '喚醒指令傳回了無效的回應。';
+
+  @override
+  String get sysDeviceWakeRejected => '手機拒絕執行喚醒指令。';
+
+  @override
+  String get sysDeviceWakeResourcesPending => '尚未確認喚醒資源已釋放，請再次嘗試清理。';
+
+  @override
+  String get sysDeviceWakeStopped => '已停止喚醒手機。';
+
+  @override
+  String get sysDeviceWirelessPairingUnknown => '無法確認手機是否支援無線配對，請查看手機的設定。';
+
+  @override
+  String get sysDeviceWirelessSetupFailed => '手機未確認在指定連接埠開啟 IP 連線。';
+
+  @override
+  String get sysErrorActivityStartRejected =>
+      '手機沒有開啟這個畫面。請解鎖手機後再試，或直接在手機畫面中開啟。';
+
+  @override
+  String get sysErrorAdbServerUnavailable =>
+      '電腦上的 ADB 服務沒有啟動成功。安卓互聯會在下次連線時自動重試；如果一直失敗，請檢查防毒軟體是否攔截了 adb，或重新開機後再試。';
+
+  @override
+  String get sysErrorAtomicSaveUnavailable => '無法將原始檔案安全地儲存到這個位置。請檢查本機暫存位置後再試。';
+
+  @override
+  String get sysErrorAudioFocusDenied => '目前無法播放聲音。請先暫停本機正在播放的媒體。';
+
+  @override
+  String get sysErrorAuthorizationRequired => '請解鎖手機並允許「USB 偵錯」或「無線偵錯」，然後再試一次。';
+
+  @override
+  String get sysErrorCacheFull => '暫存檔案空間不足。請在「設定」中清除媒體暫存後再試。';
+
+  @override
+  String get sysErrorCacheUnavailable => '暫存檔案已無法使用，請重新從手機取得。';
+
+  @override
+  String get sysErrorCleanupUnconfirmed => '上一個動作尚未完全結束，請先檢查目前的狀態。';
+
+  @override
+  String get sysErrorClipboardLocked => '目前無法讀取剪貼簿，請解鎖裝置後再試。';
+
+  @override
+  String get sysErrorClipboardNotText => '剪貼簿中沒有可傳送的文字。';
+
+  @override
+  String get sysErrorConnectionChanged => '手機連線已變更。請確認目前連線的手機後再試。';
+
+  @override
+  String get sysErrorDesktopAdbMissing =>
+      '安卓互聯內建的 ADB 檔案遺失。請重新安裝安卓互聯，或重新解壓縮完整的免安裝版。';
+
+  @override
+  String get sysErrorDevicePermissionDenied =>
+      '手機系統封鎖了這項操作。請解鎖手機後再試，或直接在手機畫面中操作。';
+
+  @override
+  String get sysErrorExpired => '這個要求已過期，請重新開始。';
+
+  @override
+  String get sysErrorHostPermissionDenied =>
+      '本機系統未允許安卓互聯執行這項操作。請在系統提示或「設定」中允許後再試。';
+
+  @override
+  String get sysErrorIdentityResultInvalid => '無法確認密鑰是否已更新，請重新開啟此頁面檢查。';
+
+  @override
+  String get sysErrorInvalidFilename => '無法讀取這個檔案名稱。請在手機上重新命名後再重新整理。';
+
+  @override
+  String get sysErrorInvalidPairingCode => '請輸入手機上顯示的 6 位數配對碼。';
+
+  @override
+  String get sysErrorInvalidPort => '請輸入 1 到 65535 之間的連接埠號碼。';
+
+  @override
+  String get sysErrorMetadataFileTooLarge => '裝置記錄檔案過大，請選擇不超過 1 MB 的檔案。';
+
+  @override
+  String get sysErrorMissingDirectory => '找不到接收檔案的資料夾，請重新選擇。';
+
+  @override
+  String get sysErrorNameConflict => '這裡已有同名的檔案或資料夾，請使用其他名稱或位置。';
+
+  @override
+  String get sysErrorNotAFile => '這個項目不是檔案，請選擇檔案。';
+
+  @override
+  String get sysErrorNotAFolder => '這個項目不是資料夾，請選擇其他位置。';
+
+  @override
+  String get sysErrorNotFound => '找不到所選項目。請重新整理清單後重新選取。';
+
+  @override
+  String get sysErrorPermissionDenied => '沒有權限存取這個位置，請改用其他位置。';
+
+  @override
+  String get sysErrorPhoneAppUnavailable => '手機上沒有可開啟的「電話」應用程式，請在手機畫面中處理。';
+
+  @override
+  String get sysErrorPhoneDisconnected => '手機已中斷連線，請重新連線後再試。';
+
+  @override
+  String get sysErrorResultUnknown => '無法確認動作是否已完成。請先檢查結果，再決定是否重試。';
+
+  @override
+  String get sysErrorSelectionChanged => '所選項目已變更。請重新整理清單後重新選取。';
+
+  @override
+  String get sysErrorSelfDevice => '這就是正在執行安卓互聯的手機，無法連線到自己。請連線其他手機。';
+
+  @override
+  String get sysErrorShareEmptySelection => '請選擇要傳送的檔案或文字。';
+
+  @override
+  String get sysErrorShareEnded => '這次分享已結束，請返回原本的應用程式重新分享。';
+
+  @override
+  String get sysErrorShareImporting => '正在讀取分享的內容，請稍候。';
+
+  @override
+  String get sysErrorStorageFull => '本機儲存空間不足，請釋放空間後再試。';
+
+  @override
+  String get sysErrorStorageVersion => '本機資料來自較新的版本，請更新應用程式後再試。';
+
+  @override
+  String get sysErrorUsbUnsupported => '本機無法透過 USB 新增手機，請選擇其他連線方式。';
+
+  @override
+  String get sysErrorWrongPhone => '已連線到另一部手機，請確認連線的是哪部手機。';
+
+  @override
+  String get sysIdentityAlreadyBound => '這部裝置已有專屬身分。';
+
+  @override
+  String get sysIdentityBindingUnconfirmed => '專屬身分綁定尚未完整確認。請重新開啟並檢查後再提交。';
+
+  @override
+  String get sysIdentityBusy => '正在檢查或清理授權身分，請稍後再重新連線。';
+
+  @override
+  String get sysIdentityCandidateCancelled => '這個候選身分已取消，無法儲存。';
+
+  @override
+  String get sysIdentityCandidateChanged => '專屬候選身分已變更。';
+
+  @override
+  String get sysIdentityCandidateEnded => '專屬候選身分已結束。';
+
+  @override
+  String get sysIdentityCandidateMaterialChanged => '專屬候選密鑰已變更。';
+
+  @override
+  String get sysIdentityChangePending => '上次的身分變更仍需檢查或清理。';
+
+  @override
+  String get sysIdentityChangedAfterPublish => '儲存後身分檔案又有變更，請重新檢查。';
+
+  @override
+  String get sysIdentityChangedConnectionStopped => '授權身分已變更，這次連線無法繼續。';
+
+  @override
+  String get sysIdentityChangedWhileReading => '讀取期間授權身分已變更。';
+
+  @override
+  String get sysIdentityCommitUnknown => '無法確認身分已儲存。請重新開啟並檢查後再提交。';
+
+  @override
+  String get sysIdentityDeviceRecordGone => '這部裝置的本機記錄已不存在。';
+
+  @override
+  String get sysIdentityEncryptedKey => '不支援加密的私鑰，請使用未加密的 PEM 私鑰';
+
+  @override
+  String get sysIdentityEnterPem => '請輸入 PEM 私鑰';
+
+  @override
+  String get sysIdentityFileChanged => '授權身分檔案已變更，請重新檢查。';
+
+  @override
+  String get sysIdentityFileMismatch => '身分檔案與未完成的變更不符，已封鎖連線。請檢查本機儲存空間。';
+
+  @override
+  String get sysIdentityInvalidDeviceId => '裝置 ID 無效。';
+
+  @override
+  String get sysIdentityInvalidKey => '私鑰必須是有效的 RSA-2048 PEM 密鑰，且指數為 65537。';
+
+  @override
+  String get sysIdentityKeyFileChanged => '私鑰檔案已變更，因此綁定未完成。';
+
+  @override
+  String get sysIdentityKeyFileCommitUnknown => '無法確認私鑰檔案已儲存，請檢查後再繼續。';
+
+  @override
+  String get sysIdentityKeyFileTooLarge => '私鑰檔案不能大於 32 KiB。';
+
+  @override
+  String get sysIdentityKeyFileUnreadable => '無法讀取這個密鑰檔案，請選擇 PEM 格式的私鑰檔案。';
+
+  @override
+  String get sysIdentityKeyTextInvalid => '私鑰必須是不超過 32 KiB 的 PEM 文字。';
+
+  @override
+  String get sysIdentityKeyTextInvalidShort => '私鑰文字無效。';
+
+  @override
+  String get sysIdentityKeyTooLarge => '私鑰不能大於 32 KiB';
+
+  @override
+  String get sysIdentityLegacyFileCorrupt => '舊的身分檔案已損毀，已保留原始檔案。';
+
+  @override
+  String get sysIdentityLegacyFileTooLarge => '舊的身分檔案過大。';
+
+  @override
+  String get sysIdentityMaterialMissing => '缺少已綁定的授權身分，不會改用其他密鑰。';
+
+  @override
+  String get sysIdentityMissing => '缺少授權身分。';
+
+  @override
+  String get sysIdentityOverwritten => '其他寫入作業變更了授權身分，請重新檢查。';
+
+  @override
+  String get sysIdentityOwnerClosed => '授權身分擁有者已關閉。';
+
+  @override
+  String get sysIdentityPemInvalid => 'PEM 私鑰格式無效';
+
+  @override
+  String get sysIdentityPublicKeyGiven => '需要 PEM 私鑰，而不是公鑰';
+
+  @override
+  String get sysIdentityReadOnly => '現有裝置的授權身分為唯讀。';
+
+  @override
+  String get sysIdentityRecordIncomplete => '私鑰已儲存，但身分記錄未完整儲存。請重新開啟並檢查後再提交。';
+
+  @override
+  String get sysIdentityRemoveDeviceFirst => '請先移除裝置記錄。';
+
+  @override
+  String get sysIdentitySelectionEnded => '這次身分選擇已結束。';
+
+  @override
+  String get sysIdentitySelectionOtherDevice => '這次身分選擇屬於另一部裝置。';
+
+  @override
+  String get sysIdentitySourceIncomplete => '身分來源記錄未完整儲存，請重新開啟並檢查。';
+
+  @override
+  String get sysIdentityTransactionCorrupt => '身分變更記錄已損毀，已保留原始檔案。請檢查本機儲存空間。';
+
+  @override
+  String get sysIdentityTransactionPending => '上次的身分變更尚未確認，請先檢查或再次嘗試清理。';
+
+  @override
+  String get sysIdentityTransactionUnconfirmed => '上次的身分變更尚未確認。';
+
+  @override
+  String get sysIdentityTransactionVersion => '身分變更記錄來自較新的版本，請更新應用程式。已保留原始檔案。';
+
+  @override
+  String get sysLinkAdbIncomplete => 'ADB 操作未完成，請檢查手機的連線。';
+
+  @override
+  String get sysLinkAddressEmpty => '地址不能空白。';
+
+  @override
+  String get sysLinkAddressInvalidPortSeparate => '地址無效，請另外輸入連接埠。';
+
+  @override
+  String get sysLinkAdmissionCleanupUnconfirmed => '無法接受連線，且尚未確認已釋放，請再次嘗試中斷連線。';
+
+  @override
+  String get sysLinkAppListUnparsable => '手機未傳回可讀取的應用程式清單。';
+
+  @override
+  String get sysLinkAttemptIdInUse => '這個連線嘗試 ID 仍在使用中。';
+
+  @override
+  String get sysLinkAutoConnectStopped => '這部手機已關閉自動連線。';
+
+  @override
+  String get sysLinkCandidateClosed => '連線已關閉，或沒有連線識別資訊。';
+
+  @override
+  String get sysLinkCandidateClosedAfterAdmission => '連線在準備期間關閉，或沒有連線識別資訊。';
+
+  @override
+  String get sysLinkConfigKeyMismatch => '這個連線的密鑰與你的選擇不符。';
+
+  @override
+  String get sysLinkConfigSaving => '正在儲存連線設定，請稍後再試。';
+
+  @override
+  String get sysLinkConnectionExpired => '這個連線已失效。';
+
+  @override
+  String get sysLinkCoordinatorClosed => '裝置協調器已關閉。';
+
+  @override
+  String get sysLinkDeployIdentityInUse => '這個暫時部署仍由先前的查詢佔用。';
+
+  @override
+  String get sysLinkDeviceListInvalid => '裝置清單無效或過長。';
+
+  @override
+  String get sysLinkDiscoveryChanged => '探索到的端點已變更，請重新檢查。';
+
+  @override
+  String get sysLinkDiscoveryGuidMismatch => '探索到的 GUID 與原本的手機不符。';
+
+  @override
+  String get sysLinkDiscoveryNeedsGuid => '只有已儲存可信任 GUID 的無線手機才能使用探索。';
+
+  @override
+  String get sysLinkDiscoveryNeedsPairingGuid => '無線探索需要已儲存的配對 GUID。';
+
+  @override
+  String get sysLinkDiscoveryNotConfigured => '尚未設定無線探索。';
+
+  @override
+  String get sysLinkDiscoveryNotOriginalTls => '探索到的服務不是原本手機的 TLS 服務。';
+
+  @override
+  String get sysLinkDiscoveryPending => '尚未找到這支已配對手機目前的端點。';
+
+  @override
+  String get sysLinkDiscoveryRequired => '請先找到這部手機目前的無線端點。';
+
+  @override
+  String get sysLinkEncoderEntryInvalid => '手機傳回了無效的編碼器項目。';
+
+  @override
+  String get sysLinkEncoderListTooLarge => '手機的編碼器清單超過上限。';
+
+  @override
+  String get sysLinkEncoderListUnrecognized => '手機未傳回可辨識的編碼器清單。';
+
+  @override
+  String get sysLinkEndpointInUse => '這個端點仍由同一個 ADB 用戶端使用，無法另外重複使用。';
+
+  @override
+  String get sysLinkGuidMultipleRecords => '這個 GUID 符合多筆記錄，請選擇原本的手機。';
+
+  @override
+  String get sysLinkHostStopping => '正在中斷手機連線，請在清理完成後再試。';
+
+  @override
+  String get sysLinkIdentityMismatch => '已連線的手機與原本的不符，請檢查手機。';
+
+  @override
+  String get sysLinkIdentityUnverified => '無法驗證原本的手機，請檢查其授權和連線。';
+
+  @override
+  String get sysLinkImportRecordCorrupt => '匯入記錄已損毀，已保留原始檔案。';
+
+  @override
+  String get sysLinkInvalidAttemptId => '連線嘗試 ID 無效。';
+
+  @override
+  String get sysLinkInvalidDeviceId => '裝置 ID 無效。';
+
+  @override
+  String get sysLinkInvalidPairingGuid => '配對 GUID 無效。';
+
+  @override
+  String get sysLinkInvalidPort => '連線連接埠無效。';
+
+  @override
+  String get sysLinkInvalidReconnectOwnerId => '重新連線協調器 ID 無效。';
+
+  @override
+  String get sysLinkInvalidRecordId => '裝置記錄 ID 無效。';
+
+  @override
+  String get sysLinkIpv6Invalid => 'IPv6 地址無效。';
+
+  @override
+  String get sysLinkKeyMismatchAfterAdmission => '準備完成後，連線密鑰與你的選擇不符。';
+
+  @override
+  String get sysLinkListNotUtf8 => '手機的清單不是有效的 UTF-8。';
+
+  @override
+  String get sysLinkListQueryCancelled => '已取消手機清單查詢。';
+
+  @override
+  String get sysLinkListQueryClosed => '清單查詢已不再接受要求。';
+
+  @override
+  String get sysLinkListQueryIncompleteState => '清單查詢未傳回完整的最終狀態。';
+
+  @override
+  String get sysLinkListQueryNoFinalState => '清單查詢沒有最終狀態。';
+
+  @override
+  String get sysLinkListQueryTimeout => '手機清單查詢逾時。';
+
+  @override
+  String get sysLinkManualEndpointTransport => '手動端點僅支援 TCP 或 TLS。';
+
+  @override
+  String get sysLinkNameLength => '裝置名稱必須是 1 到 80 個可見字元。';
+
+  @override
+  String get sysLinkNewDeviceClientOrder => '新手機會在綁定密鑰後取得用戶端，無法預先設定暫時密鑰用戶端。';
+
+  @override
+  String get sysLinkNoConnection => '這部手機目前沒有可用的連線。';
+
+  @override
+  String sysLinkNoScrcpyServer(Object label) {
+    return '沒有可用的 scrcpy 伺服器，因此無法查詢$label。';
+  }
+
+  @override
+  String get sysLinkOperationCancelled => '已取消這項裝置操作。';
+
+  @override
+  String get sysLinkPairingGuidMismatch => '配對目標與原本手機的 GUID 不符。';
+
+  @override
+  String get sysLinkPairingIdentityMismatch => '配對時使用的密鑰不是這部手機綁定的密鑰。';
+
+  @override
+  String get sysLinkPortRange => '連線連接埠必須介於 1 到 65535 之間。';
+
+  @override
+  String get sysLinkQueryApps => '已安裝的應用程式';
+
+  @override
+  String get sysLinkQueryCheckNotSuccessful => '查詢程序檢查未傳回成功的最終狀態。';
+
+  @override
+  String get sysLinkQueryCheckOutputTooLarge => '查詢程序檢查的輸出超過上限。';
+
+  @override
+  String sysLinkQueryCommandUnconfirmed(Object label) {
+    return '系統未確認$label查詢指令已成功。';
+  }
+
+  @override
+  String get sysLinkQueryEncoders => '編碼器';
+
+  @override
+  String get sysLinkQueryExitUnconfirmed => '尚未確認查詢程序已結束。';
+
+  @override
+  String get sysLinkQueryExitedEarly => '查詢在回報啟動識別資訊前就已結束。';
+
+  @override
+  String get sysLinkQueryFinalStateBounds => '查詢的最終狀態界限無效。';
+
+  @override
+  String get sysLinkQueryFinalStateInvalid => '查詢的最終狀態無效或重複。';
+
+  @override
+  String sysLinkQueryNotReclaimed(Object label, Object error) {
+    return '$label查詢的程序或串流尚未回收：$error';
+  }
+
+  @override
+  String get sysLinkQueryOutputTooLarge => '手機的查詢輸出超過上限。';
+
+  @override
+  String get sysLinkQueryStartIdentityInvalid => '查詢的啟動識別資訊無效。';
+
+  @override
+  String get sysLinkQueryStartIdentityMissing => '查詢的啟動識別資訊遺失或不完整。';
+
+  @override
+  String get sysLinkQueryStartNoExitProof => 'START 可能已送出，但尚未確認程序已結束。';
+
+  @override
+  String get sysLinkReconnectOwnerMissing => '自動重新連線協調器已釋放，或尚未取得租用。';
+
+  @override
+  String sysLinkRecordBoolFieldInvalid(Object field) {
+    return '裝置記錄中的是非欄位無效：$field。';
+  }
+
+  @override
+  String get sysLinkRecordContentInvalid => '裝置記錄內容無效。';
+
+  @override
+  String sysLinkRecordFieldInvalid(Object field) {
+    return '裝置記錄欄位無效：$field。';
+  }
+
+  @override
+  String get sysLinkRecordFieldNameInvalid => '裝置記錄中的欄位名稱無效。';
+
+  @override
+  String get sysLinkRecordFileTooLarge => '裝置記錄檔案大於 1 MB。';
+
+  @override
+  String get sysLinkRecordFormatUnsupported => '不支援這個裝置記錄的格式或版本。';
+
+  @override
+  String get sysLinkRecordMissing => '本機上已不存在這部手機的記錄。';
+
+  @override
+  String get sysLinkRecordNotObject => '裝置記錄必須是物件。';
+
+  @override
+  String sysLinkRecordNumberFieldInvalid(Object field) {
+    return '裝置記錄中的數字欄位無效：$field。';
+  }
+
+  @override
+  String get sysLinkRecordStateInvalid => '裝置記錄狀態無效。';
+
+  @override
+  String get sysLinkRecordTransportInvalid => '裝置記錄中的連線類型無效。';
+
+  @override
+  String get sysLinkScrcpyQueryClosed => 'scrcpy 清單查詢已關閉。';
+
+  @override
+  String get sysLinkSelfDevice => '這就是正在執行安卓互聯的手機，無法連線到自己。';
+
+  @override
+  String get sysLinkSetupCandidateTransport => '設定僅支援 USB 或已配對的 TLS 連線。';
+
+  @override
+  String get sysLinkSetupIdentityMismatch => '設定時未使用這部手機綁定的密鑰。';
+
+  @override
+  String get sysLinkSetupStoppedByHost => '應用程式已停止這個設定連線。';
+
+  @override
+  String get sysLinkShellArgInvalid => 'Shell 參數含有無效字元。';
+
+  @override
+  String get sysLinkStopReplaced => '停止動作已被較新的連線動作取代。';
+
+  @override
+  String get sysLinkTargetConnectionChanged => '手機的連線已變更。';
+
+  @override
+  String get sysLinkTcpCandidateMismatch => 'TCP 連線不是切換前驗證過的手機。';
+
+  @override
+  String get sysLinkTcpMissingSerial => '切換到 TCP 需要原本手機經驗證的序號。';
+
+  @override
+  String get sysLinkTcpPortRange => 'TCP 連接埠必須介於 1 到 65535 之間。';
+
+  @override
+  String get sysLinkTempFileDeleteUnconfirmed => '系統未確認已刪除暫時查詢檔案。';
+
+  @override
+  String get sysLinkTempFileDeleteUnknown => '刪除暫時查詢檔案的結果不明。';
+
+  @override
+  String get sysLinkTlsCandidateNeedsVerification =>
+      'TLS 連線需要原始記錄、配對 GUID 和世代檢查。';
+
+  @override
+  String get sysLinkTlsNoOriginalGuid => 'TLS 連線未傳回原本手機的 GUID。';
+
+  @override
+  String get sysLinkTlsNoPairingGuid => 'TLS 連線未傳回這次配對的 GUID。';
+
+  @override
+  String get sysLinkUnauthorizedStartReturned => '未獲准啟動的查詢傳回了最終狀態。';
+
+  @override
+  String sysLinkUploadCloseUnconfirmed(Object error) {
+    return '尚未確認上傳工作階段已關閉，已保留控制代碼以便重試：$error';
+  }
+
+  @override
+  String sysLinkUploadNoReceipt(Object label) {
+    return '為$label查詢上傳伺服器時未傳回完整的回條。';
+  }
+
+  @override
+  String sysLinkUploadUnconfirmed(Object error) {
+    return '上傳或其關閉未完整確認，已保留工作階段以便停止時檢查：$error';
+  }
+
+  @override
+  String get sysLinkUsbAccessIncomplete => 'USB 存取未完成，請重新檢查。';
+
+  @override
+  String get sysLinkUsbAccessNotAllowed => '尚未允許 USB 存取。';
+
+  @override
+  String get sysLinkUsbAuthStopped => 'USB 授權已停止。';
+
+  @override
+  String get sysLinkUsbCleanupUnconfirmed =>
+      '系統尚未確認 USB 資源已釋放。請保留權限和 ID 後再試一次。';
+
+  @override
+  String get sysLinkUsbDescriptorLeaseRequired => 'USB 描述元和系統租用都必須有效。';
+
+  @override
+  String get sysLinkUsbDescriptorStopped => 'USB 描述元傳遞已停止。';
+
+  @override
+  String get sysLinkUsbNeedsPlatformFlow => 'USB 連線必須經過裝置選擇和授權流程。';
+
+  @override
+  String get sysLinkUsbReceiptMismatch => 'USB 授權結果不屬於這次權限要求。';
+
+  @override
+  String get sysLinkUsbRecoveryPending => '本機的 USB 資源復原尚未完成。';
+
+  @override
+  String get sysLinkUsbSerialInvalid => 'USB 序號無效。';
+
+  @override
+  String get sysLinkUseConfigVerification => '手機連線期間，請使用連線設定檢查。';
+
+  @override
+  String get sysNotifyAlertUnavailable => '這則通知已無法使用，請在應用程式中查看手機的最新狀態。';
+
+  @override
+  String get sysNotifyAllowed => '已允許通知，顯示方式由系統通知設定決定。';
+
+  @override
+  String get sysNotifyAllowedAndroid => '已允許通知，但勿擾模式和各類別設定仍可能影響顯示方式。';
+
+  @override
+  String get sysNotifyChannelCalls => '手機來電通知';
+
+  @override
+  String get sysNotifyChannelCallsDescription => '開啟安卓互聯即可查看來電。不會自動接聽或開啟麥克風';
+
+  @override
+  String get sysNotifyChannelNotifications => '手機通知';
+
+  @override
+  String get sysNotifyChannelNotificationsDescription =>
+      '手機上仍有效的通知。內容僅能在安卓互聯中查看';
+
+  @override
+  String get sysNotifyEnableFailed => '目前無法開啟系統通知，請檢查系統通知設定。';
+
+  @override
+  String get sysNotifyIncomingCallTitle => '手機來電';
+
+  @override
+  String get sysNotifyNewNotificationTitle => '手機有新通知';
+
+  @override
+  String get sysNotifyNotAllowed => '尚未允許通知。請要求權限或開啟系統設定。';
+
+  @override
+  String get sysNotifyNotAllowedAndroid => '系統通知未獲允許或已關閉，但不影響手機連線和即時更新。';
+
+  @override
+  String get sysNotifyOpenApp => '開啟安卓互聯';
+
+  @override
+  String get sysNotifyOpenToView => '開啟安卓互聯即可查看';
+
+  @override
+  String get sysNotifyPermissionUnreadable => '無法讀取通知權限，請檢查系統設定。';
+
+  @override
+  String get sysNotifyStatusUnknown => '無法確認系統通知是否已開啟，請檢查通知設定。';
+
+  @override
+  String get sysNotifyUnavailable => '本機目前無法顯示系統通知，請在應用程式中查看。';
+
+  @override
+  String get sysNotifyUnavailableWindows => '目前無法在 Windows 上顯示系統通知，請在應用程式中查看。';
+
+  @override
+  String get sysPlatformAppInfoNotProvided => '目前無法取得應用程式資訊，請重新啟動應用程式後再試。';
+
+  @override
+  String get sysPlatformAppInfoUnreadable => '無法讀取已安裝的應用程式資訊，請重新啟動應用程式後再試。';
+
+  @override
+  String get sysPlatformAppSessionClosed => '應用程式工作階段已關閉。';
+
+  @override
+  String get sysPlatformAppVersionMissing => '已安裝的應用程式沒有可驗證的版本資訊。';
+
+  @override
+  String get sysPlatformBackgroundPolicyClosed => '背景政策已關閉。';
+
+  @override
+  String get sysPlatformClosed => '應用程式平台已關閉。';
+
+  @override
+  String get sysPlatformHostCapabilityMissing => '主機缺少復原和清空資源所需的功能。';
+
+  @override
+  String get sysPlatformHostClientReclaiming => '正在回收這個身分用戶端，請先再次嘗試關閉。';
+
+  @override
+  String get sysPlatformHostConnectionForeign => '要復原的連線屬於其他主機，因此已保留但未變更。';
+
+  @override
+  String get sysPlatformHostCreateCleanup => '尚未確認已清理上一個主機，因此無法啟動替代伺服器。';
+
+  @override
+  String get sysPlatformHostExecutableMismatch => '執行中主機的執行檔資料夾無法變更。';
+
+  @override
+  String get sysPlatformHostIdentityChanged => '執行中主機的授權身分已變更，因此無法取代或重複使用伺服器。';
+
+  @override
+  String get sysPlatformHostIdentityCleanup => '尚未確認已清理身分主機，請先再次嘗試關閉應用程式主機。';
+
+  @override
+  String get sysPlatformHostInitCleanup => '應用程式主機設定失敗，部分原生資源可能未關閉。你可以重試清理。';
+
+  @override
+  String get sysPlatformHostPolicyMismatch => '執行中的應用程式主機使用不同的連線政策，請重新啟動應用程式。';
+
+  @override
+  String get sysPlatformHostRecordMismatch => '主機身分記錄與其私人資源資料夾不符。';
+
+  @override
+  String get sysPlatformHostRecoveryDirInvalid => '主機復原資料夾不是一般資料夾。';
+
+  @override
+  String get sysPlatformHostRecoveryUnconfirmed => '缺少主機標記並不代表舊連線已回收，已保留以便重試。';
+
+  @override
+  String get sysPlatformHostServerMismatch => '原本的伺服器與其已登記的身分或資料夾不符。';
+
+  @override
+  String get sysPlatformHostServerMissing => '原本的伺服器記錄遺失或不唯一，因此無法啟動替代伺服器。';
+
+  @override
+  String get sysPlatformHostStale => '應用程式主機已被較新的擁有者接管。';
+
+  @override
+  String get sysSettingsConflict => '設定已被其他動作變更，請重新檢查。';
+
+  @override
+  String get sysSettingsConflictPreview => '設定已被其他動作變更，請重新預覽。';
+
+  @override
+  String get sysSettingsFileMissing => '找不到設定檔，請重新檢查本機儲存空間。';
+
+  @override
+  String get sysSettingsForgetApplyUnknown => '已忘記裝置並清除其偏好設定，但尚未確認應用程式通知或背景政策。';
+
+  @override
+  String get sysSettingsForgetCleanupPending => '已忘記裝置，但未清除其偏好設定。你可以再次嘗試清除。';
+
+  @override
+  String get sysSettingsForgetCleanupUnknown => '已忘記裝置，但無法確認偏好設定已清除。請重新載入並檢查。';
+
+  @override
+  String get sysSettingsImportPrefsNotSaved => '已匯入裝置記錄，但未儲存全域偏好設定。請檢查目前的設定。';
+
+  @override
+  String get sysSettingsImportPrefsUnknown =>
+      '已匯入裝置記錄，但無法確認全域偏好設定已儲存。請重新預覽同一個檔案，不要重複匯入。';
+
+  @override
+  String get sysSettingsImportUnknown => '匯入結果需要檢查。請重新預覽同一個檔案；系統不會自動再次新增裝置記錄。';
+
+  @override
+  String sysSettingsInvalidValue(Object key) {
+    return '設定值無效：$key';
+  }
+
+  @override
+  String get sysSettingsLegacyCorrupt => '舊的設定記錄已損毀。';
+
+  @override
+  String get sysSettingsLegacyRecordsInvalid => '舊的裝置記錄格式無效。';
+
+  @override
+  String get sysSettingsLocalRecordCorrupt => '本機設定記錄已損毀，已保留原始檔案。';
+
+  @override
+  String get sysSettingsLocalRecordTooLarge => '本機設定記錄過大。';
+
+  @override
+  String get sysSettingsMigrationMustBeObject => '遷移的偏好設定必須是物件。';
+
+  @override
+  String get sysSettingsMustBeObject => '設定必須是物件。';
+
+  @override
+  String get sysSettingsOwnerClosed => '應用程式設定擁有者已關閉。';
+
+  @override
+  String get sysSettingsReadFailed => '無法讀取設定，請重新開啟應用程式。';
+
+  @override
+  String get sysSettingsRecordInvalid => '設定記錄的格式或版本無效。';
+
+  @override
+  String get sysSettingsRecordTooLarge => '設定記錄過大。';
+
+  @override
+  String get sysSettingsRecordsNewer => '裝置記錄來自較新的版本，請更新應用程式。';
+
+  @override
+  String get sysSettingsResetUnknownKey => '重設內容包含未知的設定。';
+
+  @override
+  String get sysSettingsSavedApplyUnknown => '設定已儲存，但尚未確認已套用至目前的裝置。';
+
+  @override
+  String get sysSettingsVersionInvalid => '設定版本無效。';
+
+  @override
+  String get sysSettingsWriteUnknown => '無法確認設定已儲存，請重新載入並檢查。';
+
+  @override
+  String sysSizeBytes(String size) {
+    return '$size B';
+  }
+
+  @override
+  String sysSizeGigabytes(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String sysSizeKilobytes(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String sysSizeMegabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get sysSystemSettingsNotOpened => '無法開啟系統設定。';
+
+  @override
+  String get sysUsbNoPermissionFacts => 'USB 平台未提供有效的權限資訊。';
+
+  @override
+  String get sysUsbNoRecoveryReceipt => 'USB 平台未傳回復原結果。';
+
+  @override
+  String get sysUsbOldAccessUnsealed => 'USB 平台尚未確認舊的存取權已關閉。';
+
+  @override
+  String get sysUsbReclaimUnconfirmed => '尚未確認已回收 USB 資源，請使用同一部裝置再試一次。';
+
+  @override
+  String get sysUsbRecoveryUnconfirmed => '尚未確認 USB 復原。';
+
+  @override
+  String get sysWindowNativeUnsupported => '這部裝置不支援獨立的原生視窗。';
+
+  @override
+  String get sysWindowNotProvided => '這部裝置無法使用獨立視窗。';
+
+  @override
+  String get sysWindowOpenFailed => '系統無法開啟獨立視窗。';
+
+  @override
+  String get sysWindowUnresponsive => '遠端控制視窗已停止回應，請切換回工作台後再試。';
+
+  @override
+  String get sysControlStopTimedOut => '畫面沒能及時停止，可能是連線已中斷。視窗已關閉，手機重新連上後會自動清理。';
+
+  @override
+  String get sysErrorOldConnectionClosing =>
+      '上一條連線還在收尾，手機可能暫時連不上。會自動重試，手機恢復後即可連線。';
+
+  @override
+  String get devicesTransportWirelessDebugging => '無線偵錯';
+
+  @override
+  String devicesTransportWirelessDebuggingEndpoint(String endpoint) {
+    return '無線偵錯 · $endpoint';
+  }
+
+  @override
+  String get devicesTransportIp => 'IP 連線';
+
+  @override
+  String devicesTransportIpEndpoint(String endpoint) {
+    return 'IP 連線 · $endpoint';
+  }
+
+  @override
+  String get devicesTransportUnknown => '連線方式不明';
+
+  @override
+  String get devicesOfflineNoLastSeen => '離線 · 最近無連線記錄';
+
+  @override
+  String devicesOfflineLastSeen(String time) {
+    return '離線 · 上次連線 $time';
+  }
+
+  @override
+  String get devicesConnectingRetryLater => '手機正在連線，請稍後再試。';
+
+  @override
+  String get devicesPhoneNotAuthorized => '手機尚未授權';
+
+  @override
+  String get devicesNotConnected => '手機尚未連線';
+
+  @override
+  String get devicesConnectToUseFeature => '請連線手機後再使用這項功能。裝置資訊和連線偏好設定仍可查看。';
+
+  @override
+  String get devicesReauthorizeAction => '重新授權';
+
+  @override
+  String get devicesConnectAction => '連線';
+
+  @override
+  String get devicesConnectFailedFallback => '無法連線到手機。請確認手機已開機，然後再試一次。';
+
+  @override
+  String devicesDisconnectTitle(String name) {
+    return '要中斷與「$name」的連線嗎？';
+  }
+
+  @override
+  String devicesStopConnectionTitle(String name) {
+    return '要停止連線到「$name」嗎？';
+  }
+
+  @override
+  String get devicesDisconnectMessage =>
+      '這會停止連線和自動重新連線，並關閉這部手機的控制視窗。進行中的傳輸和其他活動可能會中斷。裝置記錄和已儲存的檔案會保留，你之後可以再次連線。';
+
+  @override
+  String get devicesDisconnectAction => '中斷連線';
+
+  @override
+  String get devicesStopConnectionAction => '停止連線';
+
+  @override
+  String get devicesDisconnectUnconfirmed => '目前無法確認手機是否已中斷連線，請查看裝置清單。';
+
+  @override
+  String devicesRemoveTitle(String name) {
+    return '要移除「$name」嗎？';
+  }
+
+  @override
+  String get devicesRemoveMessage =>
+      '這會中斷手機連線，並刪除本機上的裝置記錄和偏好設定。已儲存的檔案會保留。如要撤銷手機對本機的偵錯授權，請在手機的偵錯設定中操作。';
+
+  @override
+  String get devicesRemoveAction => '移除裝置';
+
+  @override
+  String get devicesRemoveUnconfirmed => '目前無法確認裝置是否已移除，請查看裝置清單。';
+
+  @override
+  String get devicesAddDevice => '新增裝置';
+
+  @override
+  String get devicesTitle => '裝置';
+
+  @override
+  String get devicesSearchHint => '搜尋名稱或型號';
+
+  @override
+  String get devicesSearchEmptyTitle => '找不到裝置';
+
+  @override
+  String get devicesSearchEmptyMessage => '請試試其他名稱或型號。';
+
+  @override
+  String get devicesClearSearch => '清除搜尋';
+
+  @override
+  String get devicesManagement => '管理裝置';
+
+  @override
+  String get devicesWelcomeTitle => '新增第一部手機';
+
+  @override
+  String get devicesWelcomeMessage => '使用配對碼、QR 碼、USB 或 IP 地址連線手機。';
+
+  @override
+  String get devicesSwitchToIp => '切換為 IP 連線';
+
+  @override
+  String get devicesWorkbenchTitle => '工作台';
+
+  @override
+  String get devicesOpenUnavailableConnecting => '無法開啟，手機正在連線。';
+
+  @override
+  String get devicesOpenUnavailableOffline => '無法開啟，請先連線手機。';
+
+  @override
+  String get devicesClipboardSyncConfirmTitle => '要開啟剪貼簿同步嗎？';
+
+  @override
+  String get devicesClipboardSyncConfirmMessage =>
+      '操作手機畫面時，新複製的文字會在兩端雙向同步，包括驗證碼和密碼。';
+
+  @override
+  String get devicesClipboardSyncConfirmAction => '開啟';
+
+  @override
+  String get devicesClipboardSyncFailed => '無法變更剪貼簿同步，請再試一次。';
+
+  @override
+  String get devicesName => '裝置名稱';
+
+  @override
+  String get devicesRenameHint => '只會變更這個清單中的名稱';
+
+  @override
+  String get devicesRenameFailed => '無法儲存裝置名稱，請再試一次。';
+
+  @override
+  String get devicesConnectionSettings => '連線';
+
+  @override
+  String get devicesConnectionDiagnostics => '連線診斷';
+
+  @override
+  String get devicesDisplayAndControl => '畫面與控制';
+
+  @override
+  String get devicesClipboardSync => '自動同步剪貼簿';
+
+  @override
+  String get devicesClipboardSyncSubtitle => '連線時雙向同步複製的文字';
+
+  @override
+  String get devicesDisconnectDevice => '中斷手機連線';
+
+  @override
+  String get devicesValueUnavailable => '無法取得';
+
+  @override
+  String get devicesDetailSystem => '裝置與系統';
+
+  @override
+  String get devicesDetailModel => '型號';
+
+  @override
+  String get devicesDetailBrandProduct => '品牌 / 產品';
+
+  @override
+  String get devicesDetailHardware => '硬體';
+
+  @override
+  String get devicesDetailSecurityPatch => '安全性修補程式';
+
+  @override
+  String get devicesDetailAbi => 'CPU 架構';
+
+  @override
+  String get devicesDetailBuild => '版本號碼';
+
+  @override
+  String get devicesDetailSerial => '序號';
+
+  @override
+  String get devicesDetailBattery => '電池與電源';
+
+  @override
+  String get devicesDetailBatteryLevel => '電池電量';
+
+  @override
+  String get devicesDetailChargingStatus => '充電狀態';
+
+  @override
+  String get devicesDetailBatteryHealth => '電池健康度';
+
+  @override
+  String get devicesBatteryHealthGood => '良好';
+
+  @override
+  String get devicesBatteryHealthOverheat => '過熱';
+
+  @override
+  String get devicesBatteryHealthDead => '電池失效';
+
+  @override
+  String get devicesBatteryHealthOverVoltage => '電壓過高';
+
+  @override
+  String get devicesBatteryHealthFailure => '電池異常';
+
+  @override
+  String get devicesBatteryHealthCold => '溫度過低';
+
+  @override
+  String get devicesDetailTemperature => '溫度';
+
+  @override
+  String get devicesDetailVoltage => '電壓';
+
+  @override
+  String get devicesDetailPhysicalScreen => '手機螢幕';
+
+  @override
+  String get devicesScreenOn => '開啟';
+
+  @override
+  String get devicesScreenOff => '關閉';
+
+  @override
+  String get devicesDetailLockState => '鎖定狀態';
+
+  @override
+  String get devicesLocked => '已鎖定';
+
+  @override
+  String get devicesUnlocked => '未鎖定';
+
+  @override
+  String get devicesDetailDisplay => '螢幕與顯示';
+
+  @override
+  String get devicesDetailResolution => '解析度';
+
+  @override
+  String get devicesDetailDensity => '密度';
+
+  @override
+  String get devicesDetailRefreshRate => '螢幕更新率';
+
+  @override
+  String get devicesDetailNetwork => '網路與連線';
+
+  @override
+  String get devicesDetailCurrentConnection => '目前連線';
+
+  @override
+  String get devicesDetailAddress => '地址';
+
+  @override
+  String get devicesDetailPort => '連接埠';
+
+  @override
+  String get devicesDetailMemory => '記憶體與儲存空間';
+
+  @override
+  String get devicesDetailRam => '記憶體';
+
+  @override
+  String get devicesDetailSharedStorage => '共用儲存空間';
+
+  @override
+  String devicesDetailCapacity(String total, String available) {
+    return '$total · 可用 $available';
+  }
+
+  @override
+  String get devicesDetailCpuCores => 'CPU 核心';
+
+  @override
+  String get devicesDetailCoresUnit => ' 核心';
+
+  @override
+  String get devicesDetailSectionFailed => '無法讀取這項資訊，請檢查手機連線後重新整理。';
+
+  @override
+  String get devicesDetailStorageUnavailable => '無法取得儲存空間資訊';
+
+  @override
+  String get devicesDetailScreenStateUnavailable => '無法取得螢幕與鎖定狀態';
+
+  @override
+  String get devicesDetailStale => '手機已中斷連線，以下是上次讀取的資訊。';
+
+  @override
+  String devicesDetailStaleWithTime(String time) {
+    return '手機已中斷連線，以下是上次讀取的資訊。\n上次連線 $time';
+  }
+
+  @override
+  String devicesDetailUpdatedAt(String time) {
+    return '更新時間：$time';
+  }
+
+  @override
+  String get devicesDetailsTitle => '裝置詳情';
+
+  @override
+  String get devicesRefresh => '重新整理';
+
+  @override
+  String get devicesDetailsEmpty => '無法讀取裝置資訊';
+
+  @override
+  String get devicesFeatureChecksEmpty => '無法檢查功能';
+
+  @override
+  String get devicesFeatureChecksNeedConnection => '請連線手機，以檢查有哪些功能可用。';
+
+  @override
+  String get devicesFeatureAvailable => '可用';
+
+  @override
+  String get devicesFeatureLimited => '受限';
+
+  @override
+  String get devicesFeatureUnavailable => '無法使用';
+
+  @override
+  String get devicesFeatureNeedsSetup => '需要設定';
+
+  @override
+  String get devicesFeatureNotChecked => '尚未檢查';
+
+  @override
+  String get devicesFeatureStopped => '已停止';
+
+  @override
+  String get devicesFeatureUnverified => '待檢查';
+
+  @override
+  String get devicesFeatureShell => '授權';
+
+  @override
+  String get devicesFeatureFiles => '檔案';
+
+  @override
+  String get devicesFeatureWirelessPairing => '無線連線';
+
+  @override
+  String get devicesFeatureScreen => '手機畫面';
+
+  @override
+  String get devicesFeatureClipboard => '文字剪貼簿';
+
+  @override
+  String get devicesFeatureApps => '手機應用程式';
+
+  @override
+  String get devicesFeatureAudio => '手機聲音';
+
+  @override
+  String get devicesFeatureNotifications => '即時通知';
+
+  @override
+  String get devicesFeatureCalls => '通話';
+
+  @override
+  String get devicesFeatureBackground => '背景執行';
+
+  @override
+  String get devicesRecheck => '重新檢查';
+
+  @override
+  String get devicesDiagnosticsEmpty => '無法完成診斷';
+
+  @override
+  String get devicesCheckConnected => '手機已連線';
+
+  @override
+  String get devicesCheckNeedsReauth => '需要重新授權';
+
+  @override
+  String get devicesCheckConnectedMessage => '已建立連線。';
+
+  @override
+  String get devicesCheckReauthMessage => '請在手機上重新授權，然後檢查連線。';
+
+  @override
+  String get devicesCheckNotConnectedMessage => '請檢查網路或 USB，然後連線手機。';
+
+  @override
+  String get devicesCheckUsbUnsupported => '這個平台無法使用 USB';
+
+  @override
+  String get devicesCheckUsbConnected => '已透過 USB 連線';
+
+  @override
+  String get devicesCheckUsbNeedsCheck => '請檢查 USB 連線';
+
+  @override
+  String get devicesCheckUsbUnsupportedMessage => '請改用無線連線，並在手機上配對。';
+
+  @override
+  String get devicesCheckUsbMessage => '請使用支援資料傳輸的 USB 線，解鎖手機並允許 USB 偵錯。';
+
+  @override
+  String get devicesCheckNetworkDenied => '未允許存取區域網路';
+
+  @override
+  String get devicesCheckReachable => '可連上地址';
+
+  @override
+  String get devicesCheckUnreachable => '無法連上手機的地址';
+
+  @override
+  String get devicesCheckNetworkUnchecked => '尚未檢查網路路徑';
+
+  @override
+  String get devicesCheckNetworkDeniedMessage =>
+      '請在「系統設定」中允許安卓互聯存取區域網路，然後重新檢查。';
+
+  @override
+  String get devicesCheckReachableMessage => '可連上地址，但仍需確認授權和連線。';
+
+  @override
+  String get devicesCheckUnreachableMessage =>
+      '請確認兩部裝置連上同一個 Wi-Fi，再核對手機上的地址和連接埠。';
+
+  @override
+  String get devicesCheckNetworkUncheckedMessage => '請核對地址和連接埠，然後重新檢查。';
+
+  @override
+  String get devicesCheckIdentityReady => '授權身分已就緒';
+
+  @override
+  String get devicesCheckIdentityUnreadable => '無法讀取本機的偵錯授權';
+
+  @override
+  String get devicesCheckIdentityUnknown => '無法確認本機的偵錯授權';
+
+  @override
+  String get devicesCheckIdentityReadyMessage => '結果以手機上的授權為準。';
+
+  @override
+  String get devicesCheckIdentityMessage => '請檢查本機的偵錯設定，並在手機上允許偵錯。';
+
+  @override
+  String devicesCurrentEndpoint(String address, String port) {
+    return '地址：$address · 連接埠：$port';
+  }
+
+  @override
+  String get devicesPortNotRecorded => '未記錄';
+
+  @override
+  String get devicesConnectionChecks => '連線檢查';
+
+  @override
+  String get devicesConnectionProblem => '連線發生問題。請確認手機已開機，然後依照下方步驟重新連線。';
+
+  @override
+  String get devicesOpenLocalNetworkSettings => '開啟區域網路設定';
+
+  @override
+  String get devicesOpenLocalNetworkSettingsFailed =>
+      '無法開啟「系統設定」。請在「隱私權與安全性」中允許安卓互聯存取區域網路。';
+
+  @override
+  String get devicesFeatureChecks => '功能檢查';
+
+  @override
+  String get devicesShortcutGallery => '相簿';
+
+  @override
+  String get devicesShortcutNotifications => '通知';
+
+  @override
+  String get devicesStartConnection => '連線';
+
+  @override
+  String get devicesRemoveThisDevice => '移除這部裝置';
+
+  @override
+  String get devicesConnectionFailed => '連線失敗';
+
+  @override
+  String devicesLastSeenToday(String time) {
+    return '今天 $time';
+  }
+
+  @override
+  String devicesLastSeenYesterday(String time) {
+    return '昨天 $time';
+  }
+
+  @override
+  String get devicesOpenScreen => '開啟螢幕';
+
+  @override
+  String get devicesConnecting => '連線中';
+
+  @override
+  String get devicesRetry => '重試';
+
+  @override
+  String get devicesConnect => '連線';
+
+  @override
+  String get devicesActionsSemantics => '裝置動作';
+
+  @override
+  String get devicesCancelConnection => '取消';
+
+  @override
+  String get devicesOpenPhoneScreen => '開啟手機螢幕';
+
+  @override
+  String get devicesRunningApps => '執行中';
+
+  @override
+  String get devicesAllApps => '所有應用程式';
+
+  @override
+  String get devicesLoadFailedRetry => '無法載入，重試';
+
+  @override
+  String get devicesNoRunningApps => '沒有執行中的應用程式';
+
+  @override
+  String get devicesRunningAppsOffline => '連線後即可查看執行中的應用程式。';
+
+  @override
+  String get devicesFavoritesNeedConnection => '連線手機後即可新增常用應用程式。';
+
+  @override
+  String get devicesFavoriteApps => '常用應用程式';
+
+  @override
+  String get devicesAddFavoriteApps => '新增常用應用程式';
+
+  @override
+  String get devicesEdit => '編輯';
+
+  @override
+  String get devicesManageFavoriteApps => '管理常用應用程式';
+
+  @override
+  String get devicesDone => '完成';
+
+  @override
+  String get devicesMoveUp => '上移';
+
+  @override
+  String get devicesMoveDown => '下移';
+
+  @override
+  String get devicesReorderHint => '拖曳控點即可重新排序。使用螢幕閱讀器時，請使用「上移」和「下移」。';
+
+  @override
+  String get devicesChooseApps => '選擇應用程式';
+
+  @override
+  String devicesSelectedCount(int count) {
+    return '已選取 $count 個';
+  }
+
+  @override
+  String get devicesChooseFavoriteApps => '選擇常用應用程式';
+
+  @override
+  String get devicesAppsUnavailable => '無法載入應用程式';
+
+  @override
+  String get devicesBatteryUnavailable => '無法取得電量';
+
+  @override
+  String devicesBatteryLevel(int level) {
+    return '電量 $level%';
+  }
+
+  @override
+  String devicesBatteryAccessibility(String level, String status) {
+    return '$level，$status';
+  }
+
+  @override
+  String get devicesUsbDebugging => 'USB 偵錯';
+
+  @override
+  String get devicesUnknownCaller => '未知來電者';
+
+  @override
+  String devicesCallSubtitle(String device, String status) {
+    return '$device · $status\n聲音仍在手機上';
+  }
+
+  @override
+  String get setupPairedOtherPhone => '這次配對對應到另一部手機，請檢查後重新配對。';
+
+  @override
+  String get setupPairedCheckConnection => '已配對，請檢查手機的連線狀態。';
+
+  @override
+  String get setupPairedAndConnected => '已配對並連線。';
+
+  @override
+  String get setupPairedConnectFailed => '已配對，但無法連線到手機。請確認兩部裝置連上同一個 Wi-Fi。';
+
+  @override
+  String get setupPairedNotConnected => '已配對，尚未連線';
+
+  @override
+  String get setupQrExpired => 'QR 碼已過期，請重新產生。';
+
+  @override
+  String get setupQrPairingFailed => '無法配對。請重新產生 QR 碼，並在手機上再掃描一次。';
+
+  @override
+  String get setupQrCancelledKeptPairing => '已取消掃描，手機上的配對會保留。';
+
+  @override
+  String get setupQrCancelled => '已取消掃描，你可以重新產生 QR 碼。';
+
+  @override
+  String get setupPreviousPairingPending => '上一次配對尚未完成，請檢查目前的狀態。';
+
+  @override
+  String get setupAddDevice => '新增裝置';
+
+  @override
+  String get setupQrGenerateHint => '點按「重新產生」以取得配對 QR 碼。';
+
+  @override
+  String get setupQrScanHint => '在手機上開啟「無線偵錯」，選擇「使用 QR 碼配對裝置」，然後掃描這個 QR 碼。';
+
+  @override
+  String get setupEditConnectionInfo => '編輯連線資訊';
+
+  @override
+  String get setupUsePairingCode => '使用配對碼';
+
+  @override
+  String get setupRegenerate => '重新產生';
+
+  @override
+  String get setupMissingDevice => '請先確認要設定哪部手機。';
+
+  @override
+  String get setupConfigurationUnverified => '尚未驗證原本手機的連線設定，請重新檢查。';
+
+  @override
+  String get setupCancelledKeptPairing => '已取消連線，手機上的配對會保留。';
+
+  @override
+  String get setupAttemptCancelled => '已取消嘗試。';
+
+  @override
+  String get setupCancelUnconfirmed => '目前無法確認連線是否已取消，請檢查手機的連線狀態。';
+
+  @override
+  String get setupApplyConfigTitle => '要套用連線設定嗎？';
+
+  @override
+  String get setupApplyConfigMessage =>
+      '將沿用這部手機的授權身分並驗證目標。目前的連線和活動可能會中斷。驗證成功後才會更新裝置記錄。';
+
+  @override
+  String get setupApplyAndConnect => '套用並連線';
+
+  @override
+  String get setupPairAndConnect => '配對並連線';
+
+  @override
+  String get setupConnectDevice => '連線';
+
+  @override
+  String get setupConnectionSettings => '連線';
+
+  @override
+  String get setupReauthorize => '重新授權';
+
+  @override
+  String get setupNearbyDevices => '附近的裝置';
+
+  @override
+  String get setupPairingHelp => '配對碼說明';
+
+  @override
+  String get setupQrHelp => 'QR 碼說明';
+
+  @override
+  String get setupUsbHelp => 'USB 連線說明';
+
+  @override
+  String get setupIpHelp => 'IP 連線說明';
+
+  @override
+  String get setupPairingHelpTitle => '配對碼說明';
+
+  @override
+  String get setupPairingHelpStep1 => '在手機上開啟「開發人員選項」和「無線偵錯」。';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      '選擇「使用配對碼配對裝置」，然後在安卓互聯中輸入配對視窗顯示的地址、連接埠和 6 位數配對碼。';
+
+  @override
+  String get setupPairingHelpStep3 => '在連線完成前，請讓兩部裝置保持在同一個可互通的網路中。';
+
+  @override
+  String get setupQrHelpTitle => 'QR 碼說明';
+
+  @override
+  String get setupQrHelpStep1 => '在手機上開啟「開發人員選項」中的「無線偵錯」。';
+
+  @override
+  String get setupQrHelpStep2 => '選擇「使用 QR 碼配對裝置」，然後掃描安卓互聯顯示的 QR 碼。';
+
+  @override
+  String get setupQrHelpStep3 => '請保持「無線偵錯」頁面開啟，直到手機出現在工作台中。';
+
+  @override
+  String get setupUsbHelpStep1 => '使用支援資料傳輸的 USB 線連接兩部裝置。';
+
+  @override
+  String get setupUsbHelpStep2 => '在手機上開啟「開發人員選項」和「USB 偵錯」。';
+
+  @override
+  String get setupUsbHelpStep3 => '允許本機存取 USB 裝置，並在手機上確認偵錯授權。';
+
+  @override
+  String get setupIpHelpStep1Legacy => '先透過 USB 授權偵錯，然後在裝置設定中開啟 IP 連線。';
+
+  @override
+  String get setupIpHelpStep1 => '在手機上開啟「開發人員選項」中的「無線偵錯」。';
+
+  @override
+  String get setupIpHelpStep2 => '輸入手機的地址和目前的連接埠。';
+
+  @override
+  String get setupIpHelpStep3 => '請保持網路可互通。未加密的 IP 偵錯僅適用於可信任的網路。';
+
+  @override
+  String get setupPhoneAddress => '手機地址';
+
+  @override
+  String get setupIpOrHost => 'IP 地址或主機名稱';
+
+  @override
+  String get setupPairingPort => '配對連接埠';
+
+  @override
+  String get setupConnectionPort => '連接埠';
+
+  @override
+  String get setupPairingCodeLabel => '6 位數配對碼';
+
+  @override
+  String get setupPairingCodeInvalid => '請輸入手機上顯示的 6 位數配對碼';
+
+  @override
+  String get setupPairingCodeHint => '在手機上開啟「無線偵錯」，然後選擇「使用配對碼配對裝置」。';
+
+  @override
+  String get setupLegacyTcpHint => '僅能連線到已授權的手機。請輸入目前的地址，並僅在可信任的網路中使用。';
+
+  @override
+  String get setupWirelessHint => '請使用手機「無線偵錯」主頁面上的地址和連接埠。';
+
+  @override
+  String get setupModePairingCode => '配對碼';
+
+  @override
+  String get setupModeQr => 'QR 碼';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupAuthRejectedLegacy => '手機未允許偵錯。請點按「重試」，然後在手機的提示中點按「允許」。';
+
+  @override
+  String get setupAuthRejected => '手機尚未授權本機，請重新配對。';
+
+  @override
+  String get setupPairingTimeout => '手機未及時回應。請重新開啟配對視窗，並使用新的連接埠和配對碼。';
+
+  @override
+  String get setupConnectTimeout => '手機未及時回應。請檢查地址和連接埠，並確認兩部裝置連上同一個 Wi-Fi。';
+
+  @override
+  String get setupPairingAuthFailed => '配對失敗。請使用手機目前顯示的配對連接埠和配對碼。';
+
+  @override
+  String get setupPairingInterrupted => '配對中斷。請確認手機上的配對視窗仍開啟，然後再試一次。';
+
+  @override
+  String get setupPairingFailed => '無法配對。請開啟手機上的配對視窗，並檢查連接埠和配對碼。';
+
+  @override
+  String get setupConnectFailed => '無法連線到手機。請確認兩部裝置連上同一個 Wi-Fi，再檢查地址和連接埠。';
+
+  @override
+  String get setupCancellingConnection => '正在取消';
+
+  @override
+  String get setupTapAllowOnPhone => '請在手機上點按「允許」';
+
+  @override
+  String get setupConnecting => '連線中';
+
+  @override
+  String get setupCheckConnection => '請檢查連線';
+
+  @override
+  String get setupConnectionFailed => '連線失敗';
+
+  @override
+  String get setupApprovalPrompt =>
+      '手機正在顯示偵錯授權提示，點按「允許」即可繼續。如果你點按了「拒絕」或沒看到提示，請點按「重新檢查」。';
+
+  @override
+  String get setupEndingAttempt => '正在結束這次連線嘗試';
+
+  @override
+  String get setupVerifyingConnection => '正在檢查手機的連線狀態';
+
+  @override
+  String get setupPairingAndLocating => '正在配對並尋找手機的地址';
+
+  @override
+  String get setupEstablishing => '正在連線到手機';
+
+  @override
+  String get setupIdentityMismatch => '裝置身分不符';
+
+  @override
+  String get setupConnectedUnconfirmed => '無法確認手機是否已連線。';
+
+  @override
+  String get setupRecheck => '重新檢查';
+
+  @override
+  String get setupRetryConnection => '重試';
+
+  @override
+  String get setupGoBackEdit => '返回編輯';
+
+  @override
+  String get setupCancelConnection => '取消';
+
+  @override
+  String get setupNotSavedPhone => '這不是已儲存的手機，請檢查 IP 地址。';
+
+  @override
+  String get setupThisDevice => '本機';
+
+  @override
+  String get setupPhone => '手機';
+
+  @override
+  String get setupUsbCheckingSupport => '正在檢查本機的 USB 支援…';
+
+  @override
+  String get setupUsbUnsupportedTitle => '本機不支援 USB';
+
+  @override
+  String get setupUsbUnsupportedMessage => '你可以使用「無線偵錯」連線手機。';
+
+  @override
+  String get setupSwitchToPairingCode => '使用配對碼';
+
+  @override
+  String get setupChecking => '正在檢查…';
+
+  @override
+  String get setupCancelling => '正在取消…';
+
+  @override
+  String get setupWaitingCleanup => '等待清理完成';
+
+  @override
+  String get setupCheckConnectionAction => '檢查連線';
+
+  @override
+  String get setupUsbChecking => '正在檢查 USB';
+
+  @override
+  String get setupUsbDenied => '手機上未允許 USB 偵錯';
+
+  @override
+  String get setupUsbDetected => '已偵測到 USB 裝置';
+
+  @override
+  String get setupUsbNotDetected => '未偵測到 USB 裝置';
+
+  @override
+  String get setupConnectPhone => '連接手機';
+
+  @override
+  String get setupUsbApprovalMessage =>
+      '手機正在顯示「允許 USB 偵錯嗎？」。如果你點按了「拒絕」或沒看到提示，請點按「重新檢查」。';
+
+  @override
+  String get setupUsbCheckingMessage => '如果本機或手機要求權限，請點按「允許」。';
+
+  @override
+  String get setupUsbDeniedMessage => '重新檢查後，手機會再次顯示授權提示。';
+
+  @override
+  String get setupUsbDetectedMessage => '選擇下方的裝置以繼續 USB 授權。';
+
+  @override
+  String get setupUsbNotDetectedMessage => '請檢查 USB 線和手機上的「USB 偵錯」，然後重新檢查。';
+
+  @override
+  String get setupUsbIdleMessage => '請使用支援資料傳輸的 USB 線連接手機。';
+
+  @override
+  String get setupRetryCancel => '重試取消';
+
+  @override
+  String get setupCancelCheck => '取消檢查';
+
+  @override
+  String get setupUseWireless => '改用無線連線';
+
+  @override
+  String setupUsbDeviceNumbered(int number) {
+    return 'USB 裝置 $number';
+  }
+
+  @override
+  String get setupUsbIdentityMismatch => 'USB 連線的不是原本的手機，請重新檢查。';
+
+  @override
+  String get setupUsbPreviousPending => '上一次 USB 連線尚未完成，請檢查目前的狀態。';
+
+  @override
+  String get setupUsbOtherPhone => '已連線到另一部手機，請確認 USB 線連接的是哪部手機。';
+
+  @override
+  String get setupUsbAuthFailed =>
+      '手機未允許 USB 偵錯。請點按「重新檢查」，然後在手機的「允許 USB 偵錯嗎？」提示中點按「允許」。';
+
+  @override
+  String get setupUsbConnectFailed => '無法透過 USB 連線。請解鎖手機，並確認已開啟「USB 偵錯」。';
+
+  @override
+  String get setupUsbCheckCancelled => '已取消檢查。';
+
+  @override
+  String get setupUsbCancelFailed => '無法取消 USB 檢查，請點按「重試取消」。';
+
+  @override
+  String get setupDiscoverTitle => '尋找裝置';
+
+  @override
+  String get setupRefresh => '重新整理';
+
+  @override
+  String get setupDiscoverUnavailable => '無法搜尋裝置';
+
+  @override
+  String get setupDiscoverFailure => '請將手機和本機連上同一個 Wi-Fi，並在手機上開啟「無線偵錯」。';
+
+  @override
+  String get setupDiscoverEmptyTitle => '找不到裝置';
+
+  @override
+  String get setupDiscoverEmptyMessage => '請檢查手機上的「無線偵錯」和網路，然後重新搜尋。';
+
+  @override
+  String get setupSearchAgain => '重新搜尋';
+
+  @override
+  String get setupNearbyAndroidDevice => '附近的 Android 裝置';
+
+  @override
+  String get setupAwaitingPairing => '可配對';
+
+  @override
+  String get setupTrusted => '已配對';
+
+  @override
+  String get setupNeedsAuthorization => '需要授權';
+
+  @override
+  String get setupEndpointUnavailable => '無法取得地址';
+
+  @override
+  String get setupAddressChanged => '手機的網路地址已變更，請重新選擇。';
+
+  @override
+  String get setupSwitchConfirmTitle => '要切換並連線嗎？';
+
+  @override
+  String setupSwitchConfirmMessage(String port, String address) {
+    return '將在已授權的手機上開啟連接埠 $port，然後由安卓互聯連線到 $address。目前的連線、畫面和活動將會中斷。這個方式不使用「無線偵錯」的加密，請僅在可信任的網路中使用。驗證成功後才會更新裝置記錄。';
+  }
+
+  @override
+  String get setupSwitchAndConnect => '切換並連線';
+
+  @override
+  String get setupSwitchToIpTitle => '切換為 IP 連線';
+
+  @override
+  String get setupSwitching => '正在切換…';
+
+  @override
+  String get setupCancelSwitch => '取消切換';
+
+  @override
+  String get setupChooseAddressRequired => '請選擇手機目前的網路地址';
+
+  @override
+  String get setupTargetAddress => '手機網路地址';
+
+  @override
+  String get setupNoAddresses => '沒有可用的地址';
+
+  @override
+  String get setupChooseAddress => '選擇網路地址';
+
+  @override
+  String get setupNoAddressesNote => '這部手機沒有網路地址。請將手機連上網路後重新整理。';
+
+  @override
+  String get setupLoadingAddresses => '載入中…';
+
+  @override
+  String get setupRefreshAddresses => '重新整理地址';
+
+  @override
+  String get setupSwitchWarning => '切換會中斷目前的連線和活動，請僅在可信任的網路中使用。';
+
+  @override
+  String get setupSwitchedToIp => '已切換為 IP 連線';
+
+  @override
+  String get setupAddressNotFound => '找不到手機的網路地址，請確認手機已連上 Wi-Fi。';
+
+  @override
+  String get setupInvalidPort => '請輸入有效的連接埠。';
+
+  @override
+  String get setupAddressReadFailed => '無法讀取手機的網路地址，請檢查 USB 連線。';
+
+  @override
+  String get setupIpSwitchUnverified => '尚未驗證原本手機的 IP 連線，請檢查其連線狀態。';
+
+  @override
+  String get setupSwitchFailed => '無法切換為無線連線。請保持 USB 連接，並檢查手機的 Wi-Fi。';
+
+  @override
+  String get setupRecordUnconfirmed => '尚未確認裝置記錄已更新，偵錯服務可能已重新啟動。請檢查連線狀態。';
+
+  @override
+  String get setupSwitchCancelledRestarted => '已取消切換。偵錯服務可能已重新啟動，請檢查目前的連線狀態。';
+
+  @override
+  String get setupSwitchCancelled => '已取消切換。';
+
+  @override
+  String get setupCancelFailed => '無法取消，請點按「重試取消」。';
+
+  @override
+  String get setupConnectionChanged => '手機的連線已變更，請重新整理地址。';
+
+  @override
+  String get setupAddressReadEnded => '地址讀取已結束。';
+
+  @override
+  String get devicesRemovedTitle => '這台手機已移除';
+
+  @override
+  String get devicesRemovedMessage => '它的記錄已從本機刪除，這裡的內容不再可用。需要時可以在手機清單重新新增。';
+
+  @override
+  String get devicesStopping => '正在停止…';
+
+  @override
+  String get devicesDisconnecting => '正在中斷…';
+
+  @override
+  String filesStorageAvailable(String available, String total) {
+    return '可用 $available，共 $total';
+  }
+
+  @override
+  String get filesRefreshNeedsConnection => '請確認手機已連線，然後重新整理這個資料夾。';
+
+  @override
+  String get filesOpenLocationFailed => '無法開啟這個位置，請檢查手機連線後再試。';
+
+  @override
+  String get filesRename => '重新命名';
+
+  @override
+  String get filesNameInvalidChars => '名稱不能包含 / 或 \\';
+
+  @override
+  String get filesSelectionMissing => '找不到所選檔案。請重新整理清單後重新選取。';
+
+  @override
+  String filesSelectedCount(int count) {
+    return '已選取 $count 項';
+  }
+
+  @override
+  String get filesTitle => '檔案';
+
+  @override
+  String get filesExitSelection => '結束選取';
+
+  @override
+  String get filesDeselectAll => '取消全選';
+
+  @override
+  String get filesSelectAll => '全選';
+
+  @override
+  String get filesRetrieveNeedsReconnect => '手機已中斷連線，重新連線後才能取回原始檔案';
+
+  @override
+  String get filesRefreshFolderFirst => '請先重新整理這個資料夾';
+
+  @override
+  String get filesSomeSelectedMissing => '部分所選檔案已找不到，請重新選取';
+
+  @override
+  String get filesSelectFilesFirst => '請先選取檔案';
+
+  @override
+  String get filesSelectionNotRetrievable => '目前無法取回所選項目';
+
+  @override
+  String filesDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '要刪除 $count 個項目嗎？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesDeleteMessage(String device, String path) {
+    return '所選項目將從「$device」的 $path 中刪除。';
+  }
+
+  @override
+  String get filesDeleteConfirm => '刪除';
+
+  @override
+  String get filesDeleteNeedsReconnect => '手機已中斷連線，重新連線後才能刪除';
+
+  @override
+  String get filesSend => '傳送';
+
+  @override
+  String get filesSendToPhone => '傳送到手機';
+
+  @override
+  String get filesMore => '更多';
+
+  @override
+  String get filesMoreActions => '更多檔案動作';
+
+  @override
+  String get filesSelect => '選取';
+
+  @override
+  String get filesNewFolder => '新增資料夾';
+
+  @override
+  String get filesFolderName => '資料夾名稱';
+
+  @override
+  String get filesCreate => '建立';
+
+  @override
+  String get filesFolderNameInvalidChars => '資料夾名稱不能包含 / 或 \\';
+
+  @override
+  String get filesRefresh => '重新整理';
+
+  @override
+  String get filesDirectoryReadFailedTitle => '無法讀取這個資料夾';
+
+  @override
+  String get filesFolderReadFailed => '無法讀取這個資料夾，請檢查手機連線後再試。';
+
+  @override
+  String get filesRecheck => '重新檢查';
+
+  @override
+  String get filesDisconnectedKeptState =>
+      '手機已中斷連線。目前的檔案和選取項目會保留，重新連線並重新整理後即可繼續。';
+
+  @override
+  String get filesRefreshFailedStale =>
+      '無法重新整理這個資料夾，目前顯示的是上次載入的內容。請重新整理後再進行變更。';
+
+  @override
+  String get filesSelectionPartlyMissing => '部分所選檔案已找不到。請重新全選，或結束選取後重新整理。';
+
+  @override
+  String get filesSearchFiles => '搜尋檔案';
+
+  @override
+  String get filesSearchThisFolder => '搜尋這個資料夾';
+
+  @override
+  String get filesPhoneStorage => '手機儲存空間';
+
+  @override
+  String filesLoadedScope(int loaded) {
+    String _temp0 = intl.Intl.pluralLogic(
+      loaded,
+      locale: localeName,
+      other: '已載入 $loaded 個項目',
+    );
+    return '$_temp0。動作只會套用到已載入的項目；「全選」不包含尚未載入的內容。';
+  }
+
+  @override
+  String filesLoadedScopeWithTotal(int loaded, int total) {
+    return '已載入 $loaded 個項目，共 $total 個。動作只會套用到已載入的項目；「全選」不包含尚未載入的內容。';
+  }
+
+  @override
+  String get filesNoMatchesInFolder => '這個資料夾中沒有符合的項目';
+
+  @override
+  String get filesFolderEmpty => '這個資料夾是空的';
+
+  @override
+  String get filesNothingToShow => '這個資料夾中沒有可顯示的內容';
+
+  @override
+  String get filesTypeFilterHint => '檔案類型篩選只會套用到這個資料夾中的檔案，資料夾維持原位。';
+
+  @override
+  String filesEmptySendHint(String path) {
+    return '將本機的檔案傳送到 $path，或建立資料夾。';
+  }
+
+  @override
+  String get filesClearFilter => '清除篩選';
+
+  @override
+  String get filesSendFiles => '傳送檔案';
+
+  @override
+  String filesNoFilesOfType(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'documents': '文件',
+      'images': '圖片',
+      'videos': '影片',
+      'audio': '音訊檔案',
+      'other': '檔案',
+    });
+    return '這個資料夾中沒有$_temp0。資料夾不受類型篩選影響。';
+  }
+
+  @override
+  String get filesTypeAll => '全部';
+
+  @override
+  String get filesTypeDocuments => '文件';
+
+  @override
+  String get filesTypeImages => '圖片';
+
+  @override
+  String get filesTypeVideos => '影片';
+
+  @override
+  String get filesTypeAudio => '音訊';
+
+  @override
+  String get filesShareUnsupported => '本機無法分享。你可以改為取回並儲存原始檔案。';
+
+  @override
+  String get filesRetrieveDisconnected => '手機已中斷連線，請重新連線後再取回原始檔案。';
+
+  @override
+  String get filesChooseSaveLocation => '選擇儲存位置';
+
+  @override
+  String get filesRetrievingForShare => '正在取回原始檔案，完成後請從傳輸詳細資料中分享';
+
+  @override
+  String get filesRetrievingToCache => '正在取回至暫存空間，完成後可儲存到系統位置';
+
+  @override
+  String get filesTransferStarted => '已開始傳輸，請在「傳輸」中查看結果';
+
+  @override
+  String get filesSomeCantOpen => '部分所選檔案無法開啟，請改用其他檔案。';
+
+  @override
+  String filesSaveOriginalsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '儲存 $count 個原始檔案',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesRetrieveStartFailed => '無法開始取回檔案，請檢查手機連線後再試。';
+
+  @override
+  String get filesActionUnconfirmed => '無法確認動作是否已完成，請重新整理清單以檢查。';
+
+  @override
+  String get filesChooseTargetFolder => '選擇目的地資料夾';
+
+  @override
+  String get filesUseThisFolder => '使用這個資料夾';
+
+  @override
+  String get filesCantVerifyFolder => '無法驗證這個資料夾，請重新整理後重新選擇。';
+
+  @override
+  String get filesRefreshFolder => '重新整理資料夾';
+
+  @override
+  String filesFoldersIn(String folder) {
+    return '「$folder」中的資料夾';
+  }
+
+  @override
+  String get filesNoSubfolders => '沒有子資料夾';
+
+  @override
+  String get filesFolderReadFailedTitle => '無法讀取這個資料夾';
+
+  @override
+  String get filesCheckConnectionRetry => '請檢查手機連線後再試。';
+
+  @override
+  String filesWillSendTo(String device, String path) {
+    return '檔案將傳送到 $device · $path';
+  }
+
+  @override
+  String get filesKindPdf => 'PDF 檔案';
+
+  @override
+  String get filesKindArchive => '壓縮檔';
+
+  @override
+  String get filesKindVideo => '影片';
+
+  @override
+  String filesKindVideoWithExtension(String extension) {
+    return '$extension 影片';
+  }
+
+  @override
+  String get filesKindAudio => '音訊';
+
+  @override
+  String get filesKindImage => '圖片';
+
+  @override
+  String get filesKindFile => '檔案';
+
+  @override
+  String filesKindFileWithExtension(String extension) {
+    return '$extension 檔案';
+  }
+
+  @override
+  String get filesDetailsTitle => '檔案詳細資料';
+
+  @override
+  String get filesRetrieveOriginal => '取回原始檔案';
+
+  @override
+  String get filesShare => '分享';
+
+  @override
+  String get filesSize => '大小';
+
+  @override
+  String get filesModified => '修改時間';
+
+  @override
+  String get filesSourceDevice => '來源裝置';
+
+  @override
+  String get filesLocation => '位置';
+
+  @override
+  String get filesStopping => '正在停止…';
+
+  @override
+  String get filesSearchStarting => '正在開始搜尋…';
+
+  @override
+  String get filesStopSearch => '停止搜尋';
+
+  @override
+  String get filesSearch => '搜尋';
+
+  @override
+  String get filesFileName => '檔案名稱';
+
+  @override
+  String get filesFileNameHint => '輸入檔案名稱';
+
+  @override
+  String get filesSearchTooLong => '搜尋內容過長，請縮短檔案名稱。';
+
+  @override
+  String get filesRefreshSearchResults => '重新整理結果';
+
+  @override
+  String get filesSearchEmptyTitle => '尋找手機上的檔案';
+
+  @override
+  String get filesSearchEmptyMessage =>
+      '依名稱搜尋，也可選擇類型。搜尋只會讀取名稱，結果會隨著檢查可存取的資料夾逐步顯示。';
+
+  @override
+  String get filesSearchLocationFailed => '無法搜尋這個位置，請檢查手機上的檔案存取權限。';
+
+  @override
+  String get filesNoMatchingFiles => '沒有符合的檔案';
+
+  @override
+  String get filesNoMatchesInScope => '已檢查的資料夾中沒有符合的項目';
+
+  @override
+  String get filesInternalStorage => '手機內部儲存空間';
+
+  @override
+  String get filesCurrentFolderAndSubfolders => '這個資料夾及子資料夾';
+
+  @override
+  String get filesCurrentFolderAndItsSubfolders => '這個資料夾及其子資料夾';
+
+  @override
+  String filesSearchCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '找到 $count 個項目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesSearchPartial(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '找到 $count 個項目',
+    );
+    return '部分搜尋 · $_temp0';
+  }
+
+  @override
+  String filesSearchCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $count 個項目',
+    );
+    return '已停止 · $_temp0';
+  }
+
+  @override
+  String filesSearchInterrupted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $count 個項目，重新連上後自動重新搜尋',
+    );
+    return '連線中斷 · $_temp0';
+  }
+
+  @override
+  String filesSearchFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '找到 $count 個項目',
+    );
+    return '搜尋未完成 · $_temp0';
+  }
+
+  @override
+  String filesSearchRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已找到 $count 個項目',
+    );
+    return '搜尋中 · $_temp0';
+  }
+
+  @override
+  String filesSearchChecked(String scope, String folders, String entries) {
+    return '$scope · 已檢查 $folders 個資料夾 / $entries 個項目';
+  }
+
+  @override
+  String filesSearchCheckingPath(String path) {
+    return '正在檢查 $path';
+  }
+
+  @override
+  String get filesSearchResultsGrow => '檢查更多資料夾後，會顯示更多結果。';
+
+  @override
+  String filesSearchSkippedRestUnsearched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已略過 $count 個沒有存取權的資料夾',
+    );
+    return '$_temp0；其餘資料夾未搜尋。';
+  }
+
+  @override
+  String filesSearchSkippedIncomplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已略過 $count 個沒有存取權的資料夾',
+    );
+    return '$_temp0；結果不完整。';
+  }
+
+  @override
+  String get filesSearchRestUnsearched => '其餘資料夾未搜尋。';
+
+  @override
+  String filesSearchIssues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 個檔案或資料夾無法搜尋',
+    );
+    return '$_temp0，結果可能不完整。';
+  }
+
+  @override
+  String get filesSearchCriteriaChanged => '搜尋條件已變更，以下是上次搜尋的結果。點按「搜尋」即可更新。';
+
+  @override
+  String filesSearchCriteriaChangedFrom(String previous) {
+    return '搜尋條件已變更，以下仍是「$previous」的結果。點按「搜尋」即可更新。';
+  }
+
+  @override
+  String get filesCurrentFolderStorageRoot => '目前資料夾：手機儲存空間 /';
+
+  @override
+  String filesCurrentFolderPath(String path) {
+    return '目前資料夾：$path /';
+  }
+
+  @override
+  String get filesTypeAllTypes => '所有類型';
+
+  @override
+  String get filesTypeArchives => '壓縮檔';
+
+  @override
+  String get filesTypeFolders => '資料夾';
+
+  @override
+  String get filesChooseFileType => '選擇檔案類型';
+
+  @override
+  String get filesDeviceRoot => '裝置根目錄';
+
+  @override
+  String get filesUnnamedFile => '未命名檔案';
+
+  @override
+  String filesCurrentFolderLabel(String directory) {
+    return '目前資料夾 · $directory';
+  }
+
+  @override
+  String get filesDelete => '刪除';
+
+  @override
+  String get filesSwitchToList => '以清單顯示';
+
+  @override
+  String get filesSwitchToGrid => '以格狀顯示';
+
+  @override
+  String get filesSelectItem => '選取';
+
+  @override
+  String get filesViewAndSort => '檢視與排序';
+
+  @override
+  String get filesSort => '排序方式';
+
+  @override
+  String get filesSortName => '名稱';
+
+  @override
+  String get filesSortType => '類型';
+
+  @override
+  String get filesOrder => '順序';
+
+  @override
+  String get filesAscending => '遞增';
+
+  @override
+  String get filesDescending => '遞減';
+
+  @override
+  String get filesLayout => '版面配置';
+
+  @override
+  String get filesList => '清單';
+
+  @override
+  String get filesGrid => '格狀';
+
+  @override
+  String get filesInternalStorageShort => '內部儲存空間';
+
+  @override
+  String get filesImportReadyTitle => '傳送資料夾';
+
+  @override
+  String get filesImportReadTitle => '資料夾內容';
+
+  @override
+  String get filesImportChooseHint => '請先選擇本機上的資料夾。傳送前會列出其中的檔案、子資料夾和無法傳送的項目。';
+
+  @override
+  String get filesImportReviewHint => '請檢查檔案、子資料夾和無法讀取的項目，然後傳送到手機。';
+
+  @override
+  String get filesChooseFolder => '選擇資料夾';
+
+  @override
+  String get filesChooseFolderAgain => '選擇其他資料夾';
+
+  @override
+  String get filesImportStructureNote => '資料夾結構和空白資料夾會保留，不會追蹤符號連結。';
+
+  @override
+  String get filesSendTo => '傳送到';
+
+  @override
+  String get filesWaitingForSystemRead => '正在等待系統選擇器或讀取內容…';
+
+  @override
+  String get filesCancelling => '正在取消…';
+
+  @override
+  String get filesCancelRead => '取消讀取';
+
+  @override
+  String get filesImportPartial => '只讀取了部分內容，請先檢查';
+
+  @override
+  String get filesImportStaged => '已複製到暫存空間，尚未傳送';
+
+  @override
+  String get filesImportCancelled => '已取消選擇';
+
+  @override
+  String get filesImportNothing => '目前沒有可傳送的內容';
+
+  @override
+  String filesContentSummary(int files, int folders, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$files 個檔案',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$folders 個資料夾',
+    );
+    return '$_temp0 · $_temp1 · $size';
+  }
+
+  @override
+  String filesSkippedCount(int count) {
+    return '已略過 $count 項';
+  }
+
+  @override
+  String filesSendLocation(String target) {
+    return '目的地：$target';
+  }
+
+  @override
+  String get filesImportInvalid => '系統未提供有效的資料夾名稱、路徑或內容，請重新選擇。';
+
+  @override
+  String get filesImportConfirmPartial => '我已檢查，只傳送已讀取的內容';
+
+  @override
+  String get filesStartingTransfer => '正在開始傳輸…';
+
+  @override
+  String get filesSendReviewed => '傳送已檢查的內容';
+
+  @override
+  String get filesSendThisFolder => '傳送這個資料夾';
+
+  @override
+  String get filesSendThisFolderQuestion => '要傳送這個資料夾嗎？';
+
+  @override
+  String filesSendFolderMessage(String name, String device, String target) {
+    return '「$name」將傳送到「$device」的 $target。每個同名項目都會請你確認，不會自動覆寫。';
+  }
+
+  @override
+  String get filesConfirmSend => '傳送';
+
+  @override
+  String get filesItemUnreadable => '系統無法讀取這個項目，請重新選擇檔案。';
+
+  @override
+  String get filesChooseFolderToSend => '選擇要傳送的資料夾';
+
+  @override
+  String get filesFolderNeedsName => '請選擇有名稱的資料夾。';
+
+  @override
+  String get filesSelectedUnreadable => '無法讀取所選檔案，請在系統檔案選擇器中重新選擇。';
+
+  @override
+  String get filesSomeSelectedUnreadable => '部分所選檔案無法讀取，只會顯示可傳送的檔案。';
+
+  @override
+  String get filesConfirmSendTitle => '檢查並傳送';
+
+  @override
+  String filesSendFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '傳送 $count 個檔案',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesChooseFiles => '選擇檔案';
+
+  @override
+  String get filesTargetDevice => '目的地手機';
+
+  @override
+  String get filesTargetFolder => '目的地資料夾';
+
+  @override
+  String get filesLocalContent => '本機內容';
+
+  @override
+  String filesFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個檔案',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesCantConfirmTarget => '無法確認目的地資料夾，請重新整理或選擇其他資料夾。';
+
+  @override
+  String get filesRefreshTargetFolder => '重新整理目的地資料夾';
+
+  @override
+  String get filesSystemCopy => '系統副本';
+
+  @override
+  String get filesDeliveryStaged => '已複製到暫存空間';
+
+  @override
+  String get filesDeliveryStaging => '正在複製到暫存空間';
+
+  @override
+  String get filesDeliveryPending => '尚未開始';
+
+  @override
+  String get filesDeliveryComplete => '已完成';
+
+  @override
+  String get filesDeliveryAttention => '需要檢查';
+
+  @override
+  String filesDeliverySemantics(
+    String source,
+    String stage,
+    String system,
+    String state,
+  ) {
+    return '$source，$stage，$system$state';
+  }
+
+  @override
+  String get filesLocalStaging => '本機暫存';
+
+  @override
+  String get filesSourcePhone => '手機';
+
+  @override
+  String filesShareRoute(String source) {
+    return '$source → 本機暫存 → 接收的應用程式';
+  }
+
+  @override
+  String get filesShareNotSavedNote => '原始檔案尚未儲存到系統位置。選擇接收的應用程式後，系統會提供一份副本給它。';
+
+  @override
+  String get filesShareSheetUnsupported => '這個系統沒有檔案分享功能，請改為儲存到系統位置。';
+
+  @override
+  String get filesShareFolderUnsupported =>
+      '系統分享無法傳遞資料夾。請返回手機選擇單一檔案，或使用其他傳輸方式。';
+
+  @override
+  String get filesTempFileUnavailable => '暫存檔案已無法使用，請重新從手機取回。';
+
+  @override
+  String get filesShareAgainConfirm => '我已檢查接收的應用程式，仍要再次分享';
+
+  @override
+  String get filesShareUnconfirmed => '無法確認分享是否已完成，請先檢查接收的應用程式。';
+
+  @override
+  String get filesOpeningShare => '正在開啟分享功能…';
+
+  @override
+  String get filesShareAgain => '再次分享';
+
+  @override
+  String get filesSystemShare => '分享';
+
+  @override
+  String get filesShareUnsupportedSave => '這個系統無法分享檔案，請改為儲存到系統位置。';
+
+  @override
+  String get filesShareRetained => '已保留原始檔案，請返回傳輸詳細資料繼續分享。';
+
+  @override
+  String get filesShareDelivered => '檔案已交給所選的應用程式，請開啟該應用程式查看。';
+
+  @override
+  String get filesShareDismissed => '已關閉分享功能，暫存副本會保留。';
+
+  @override
+  String get filesShareUnconfirmedOpen => '無法確認分享是否已完成，請開啟接收的應用程式查看。';
+
+  @override
+  String get filesConflictReadFailed => '無法讀取同名項目的處理方式，請重新檢查。';
+
+  @override
+  String get filesConflictUnconfirmed => '無法確認同名項目是否已處理，請先檢查結果。';
+
+  @override
+  String get filesConflictTitle => '已有同名項目';
+
+  @override
+  String get filesConflictKeepBothNote => '選擇「保留兩者」會為這個檔案取新名稱。';
+
+  @override
+  String get filesConflictApplyToRest => '套用到這次儲存的其他同名項目';
+
+  @override
+  String get filesKeepBoth => '保留兩者';
+
+  @override
+  String get filesSkipItem => '略過';
+
+  @override
+  String get filesCancelSave => '取消儲存';
+
+  @override
+  String filesChooseSaveLocationFor(String name) {
+    return '選擇「$name」的儲存位置';
+  }
+
+  @override
+  String transfersNameGroup(String name, int count) {
+    return '$name 等 $count 項';
+  }
+
+  @override
+  String transfersNameBatch(String name, int count) {
+    return '$name · $count 項';
+  }
+
+  @override
+  String get transfersClearTitle => '要清除已結束的傳輸嗎？';
+
+  @override
+  String get transfersClearMessage => '手機上的原始檔案、已儲存的檔案和取回的暫存檔案都會保留。';
+
+  @override
+  String get transfersClear => '清除記錄';
+
+  @override
+  String get transfersClearFailed => '無法清除傳輸記錄，請重新整理清單後再試。';
+
+  @override
+  String get transfersRefresh => '重新整理傳輸';
+
+  @override
+  String get transfersActive => '進行中';
+
+  @override
+  String get transfersFinished => '已結束';
+
+  @override
+  String get transfersNoFinished => '沒有已結束的傳輸';
+
+  @override
+  String get transfersNoActive => '沒有進行中的傳輸';
+
+  @override
+  String get transfersFinishedHint => '已完成、失敗和已取消的傳輸會顯示在這裡。';
+
+  @override
+  String get transfersActiveHint => '傳送或接收檔案時，可在這裡查看進度。';
+
+  @override
+  String get transfersTitle => '傳輸';
+
+  @override
+  String get transfersReadFailed => '目前無法載入傳輸';
+
+  @override
+  String get transfersSourceFallback => '來源';
+
+  @override
+  String get transfersDestinationFallback => '目的地';
+
+  @override
+  String get transfersReplaceOnPhone => '取代手機上的檔案';
+
+  @override
+  String get transfersReplaceLocal => '取代本機上的檔案';
+
+  @override
+  String transfersReplaceQuestion(String action) {
+    return '要$action嗎？';
+  }
+
+  @override
+  String transfersReplaceMessage(String destination, String name) {
+    return '$destination 上的「$name」將被這個檔案取代，原始檔案將無法復原。';
+  }
+
+  @override
+  String get transfersReplace => '取代';
+
+  @override
+  String get transfersSameName => '名稱衝突';
+
+  @override
+  String transfersExistingFileBanner(String destination, String name) {
+    return '已有名為「$name」的檔案 · $destination';
+  }
+
+  @override
+  String get transfersTwoVersions => '兩個版本';
+
+  @override
+  String get transfersThisSend => '這次傳送';
+
+  @override
+  String get transfersThisRetrieve => '這次取回';
+
+  @override
+  String transfersExistingFile(String destination) {
+    return '現有檔案 · $destination';
+  }
+
+  @override
+  String get transfersResolution => '處理方式';
+
+  @override
+  String get transfersKeepBoth => '保留兩者';
+
+  @override
+  String get transfersSkipItem => '略過';
+
+  @override
+  String get transfersSkipKeepPhone => '保留手機上的檔案，不傳送這個檔案';
+
+  @override
+  String get transfersSkipKeepLocal => '保留本機上的檔案，不取回這個檔案';
+
+  @override
+  String get transfersReplaceNeedsConfirm => '會再次詢問，原始檔案將無法復原';
+
+  @override
+  String get transfersApplyToRest => '套用到這次傳輸的其他衝突';
+
+  @override
+  String get transfersContinue => '繼續';
+
+  @override
+  String get transfersStagedNotSaved => '已取回至暫存空間，但尚未儲存到系統位置。系統可能會清除暫存檔案。';
+
+  @override
+  String transfersSavedTo(String path) {
+    return '已儲存至 $path';
+  }
+
+  @override
+  String get transfersSaveToSystem => '儲存到系統位置';
+
+  @override
+  String get transfersFolderRetrievedSaveHint =>
+      '已取回資料夾。儲存到系統位置後，即可在檔案應用程式中查看。';
+
+  @override
+  String get transfersFolderRetrievedViewHint => '已取回資料夾，請在儲存位置查看。';
+
+  @override
+  String get transfersOpenWithLocalApp => '在本機上開啟';
+
+  @override
+  String get transfersShareOpenFailed => '無法開啟分享功能，你可以先儲存檔案。';
+
+  @override
+  String get transfersSystemShare => '分享';
+
+  @override
+  String get transfersPartialSaveNote => '只取回了部分檔案，現在儲存只會儲存這些檔案。';
+
+  @override
+  String get transfersSavePartial => '儲存已取回的檔案';
+
+  @override
+  String get transfersStopRemaining => '停止其餘檔案';
+
+  @override
+  String get transfersStop => '停止傳輸';
+
+  @override
+  String get transfersCancelRemainingTitle => '要取消其餘的項目嗎？';
+
+  @override
+  String get transfersCancelTitle => '要取消這項傳輸嗎？';
+
+  @override
+  String get transfersCancelMessage => '已完成的項目會保留。未完成的暫存項目會被清除，不會儲存為完整檔案。';
+
+  @override
+  String get transfersCancelRemaining => '取消其餘項目';
+
+  @override
+  String get transfersCancel => '取消傳輸';
+
+  @override
+  String get transfersRetry => '重新傳輸';
+
+  @override
+  String get transfersRetryTitle => '要從頭重新傳輸嗎？';
+
+  @override
+  String get transfersRetryMessage =>
+      '將從 0 開始，並重新檢查來源和目的地。如果來源已變更，你需要再次確認；現有內容不會用來接續傳輸。';
+
+  @override
+  String get transfersDetailsTitle => '傳輸詳細資料';
+
+  @override
+  String get transfersRecheck => '重新檢查結果';
+
+  @override
+  String get transfersResultReadFailed => '目前無法載入傳輸結果';
+
+  @override
+  String get transfersDeviceFallback => '手機';
+
+  @override
+  String get transfersRetrievingOriginal => '正在取回原始檔案';
+
+  @override
+  String get transfersSending => '傳送中';
+
+  @override
+  String transfersDirectionSend(String direction) {
+    return '傳送 · $direction';
+  }
+
+  @override
+  String transfersDirectionRetrieve(String direction) {
+    return '取回 · $direction';
+  }
+
+  @override
+  String transfersToLocalStaging(String device) {
+    return '$device → 本機暫存';
+  }
+
+  @override
+  String get transfersFolderCreatedChecking => '已建立資料夾，正在檢查其中的檔案。';
+
+  @override
+  String get transfersCantSave => '目前無法儲存這個檔案，請先查看傳輸結果。';
+
+  @override
+  String get transfersTempFileUnavailableSaveShare =>
+      '暫存檔案已無法使用。請重新從手機取回，再儲存或分享。';
+
+  @override
+  String get transfersThisFile => '檔案';
+
+  @override
+  String get transfersLocation => '位置';
+
+  @override
+  String get transfersPhoneFolder => '手機資料夾';
+
+  @override
+  String get transfersSource => '來源';
+
+  @override
+  String get transfersCheckUnfinished => '請在清單中開啟每個未完成的項目並檢查，然後再試一次。';
+
+  @override
+  String get transfersSkippedSpecial => '部分連結或特殊檔案無法複製，已略過。請查看各項結果。';
+
+  @override
+  String get transfersTransferring => '傳輸中';
+
+  @override
+  String get transfersProgress => '傳輸進度';
+
+  @override
+  String get transfersStopRemoveTitle => '要停止並移除這項傳輸嗎？';
+
+  @override
+  String get transfersRemoveTitle => '要移除這項傳輸嗎？';
+
+  @override
+  String get transfersStopRemoveMessage => '將先停止傳輸再移除。已完成的部分和檔案會保留。';
+
+  @override
+  String get transfersStopRemoveMessageUnsaved =>
+      '將先停止傳輸再移除。已完成的部分和檔案會保留。之後將無法從這裡儲存未儲存的暫存內容。';
+
+  @override
+  String get transfersRemoveMessage => '只會移除這筆記錄，不會刪除已儲存的檔案。';
+
+  @override
+  String get transfersRemoveMessageUnsaved =>
+      '只會移除這筆記錄，不會刪除已儲存的檔案。之後將無法從這裡儲存未儲存的暫存內容。';
+
+  @override
+  String get transfersStopRemove => '停止並移除';
+
+  @override
+  String get transfersRemove => '移除';
+
+  @override
+  String get transfersStoppingThenRemove => '正在停止，停止後即可移除。';
+
+  @override
+  String get transfersUpdateFailed => '無法更新這項傳輸，請先查看其目前狀態。';
+
+  @override
+  String get transfersStopping => '正在停止…';
+
+  @override
+  String get transfersResultUnknown => '結果未確認';
+
+  @override
+  String get transfersPending => '需要處理';
+
+  @override
+  String get transfersConflictOnPhone => '手機上已有同名檔案';
+
+  @override
+  String get transfersConflictLocal => '本機上已有同名檔案';
+
+  @override
+  String get transfersActions => '傳輸動作';
+
+  @override
+  String get transfersViewDetails => '查看詳細資料';
+
+  @override
+  String get transfersStopRemoveEllipsis => '停止並移除…';
+
+  @override
+  String get transfersRetrieveFile => '取回檔案';
+
+  @override
+  String get transfersShareOriginal => '分享原始檔案';
+
+  @override
+  String get transfersSaveOriginal => '儲存原始檔案';
+
+  @override
+  String get transfersOriginalReadFailed => '目前無法載入原始檔案';
+
+  @override
+  String get transfersCheckRecord => '請查看傳輸記錄，確認檔案是否已取回。';
+
+  @override
+  String get transfersShareUnconfirmed => '無法確認分享是否已完成，請先檢查接收的應用程式。';
+
+  @override
+  String get transfersOwnershipTitle => '請確認這個原始檔案的來源';
+
+  @override
+  String get transfersOwnershipMessage => '這筆記錄不是這次取回的暫存副本。請返回原本的手機重新選擇。';
+
+  @override
+  String get transfersSourcePhone => '手機';
+
+  @override
+  String get transfersOpenWithThisDevice => '在本機上開啟';
+
+  @override
+  String get transfersShareWithSystem => '分享';
+
+  @override
+  String get transfersReopenShare => '再次分享';
+
+  @override
+  String get transfersViewThisTransfer => '查看傳輸';
+
+  @override
+  String get transfersPreparingOriginal => '正在準備原始檔案';
+
+  @override
+  String get transfersOriginalReady => '原始檔案已就緒';
+
+  @override
+  String get transfersReceivingApp => '接收的應用程式';
+
+  @override
+  String get transfersSystemCopy => '系統副本';
+
+  @override
+  String get transfersSizeUnknown => '大小不明';
+
+  @override
+  String get transfersCancelThisTransfer => '取消傳輸';
+
+  @override
+  String get transfersCancelPrepareTitle => '要停止準備原始檔案嗎？';
+
+  @override
+  String get transfersCancelPrepareMessage =>
+      '只會取消這項傳輸，已完成的內容會保留，不會刪除手機上的原始檔案。';
+
+  @override
+  String get transfersTempFileUnavailable => '暫存檔案已無法使用，請重新從手機取回。';
+
+  @override
+  String get transfersShareAgainConfirm => '我已檢查接收的應用程式，仍要再次分享';
+
+  @override
+  String get transfersFolderShareAndroid => '請先將資料夾儲存到系統位置，再從檔案應用程式中選擇要分享的內容。';
+
+  @override
+  String get transfersFolderShareUnsupported =>
+      '本機目前無法將暫存資料夾儲存到系統位置。請在手機上處理，或從「檔案」選擇其他傳輸方式。';
+
+  @override
+  String get transfersViewThisTransferDetails => '查看傳輸詳細資料';
+
+  @override
+  String get transfersRefreshFileStatus => '重新整理檔案狀態';
+
+  @override
+  String get transfersShareOriginalTitle => '分享原始檔案';
+
+  @override
+  String get transfersPartialSaveCheck => '只取回了部分檔案，儲存前請檢查缺少哪些檔案。';
+
+  @override
+  String get transfersSaveFooter => '選擇系統位置來儲存副本。系統確認寫入後才會顯示為已儲存。暫存副本會保留。';
+
+  @override
+  String get transfersWaitingForSystemWrite => '正在等待系統選擇器或寫入結果…';
+
+  @override
+  String get transfersCancelling => '正在取消…';
+
+  @override
+  String get transfersCancelSave => '取消儲存';
+
+  @override
+  String get transfersCheckingSaved => '正在檢查這個檔案是否已儲存…';
+
+  @override
+  String get transfersCheckSaveResult => '檢查儲存結果';
+
+  @override
+  String get transfersSaveConfirmed => '已儲存';
+
+  @override
+  String get transfersSavePartialReview => '已部分儲存，請檢查';
+
+  @override
+  String get transfersSaveNothing => '未儲存任何內容';
+
+  @override
+  String get transfersSaveIncomplete => '儲存未完成，請檢查';
+
+  @override
+  String get transfersSaveCancelled => '已取消選擇位置';
+
+  @override
+  String get transfersSaveNotStarted => '儲存未開始';
+
+  @override
+  String get transfersSavePending => '上次儲存尚未完成';
+
+  @override
+  String get transfersSaveNoReceipt => '尚未收到儲存確認';
+
+  @override
+  String get transfersCloudSyncNote => '如果儲存到雲端儲存空間，請在該應用程式中查看同步狀態。';
+
+  @override
+  String transfersSystemName(String name) {
+    return '儲存為：$name';
+  }
+
+  @override
+  String transfersContentSummary(int files, int folders, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      files,
+      locale: localeName,
+      other: '$files 個檔案',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: '$folders 個資料夾',
+    );
+    return '$_temp0 · $_temp1 · $size';
+  }
+
+  @override
+  String transfersSkippedCount(int count) {
+    return '已略過 $count 項';
+  }
+
+  @override
+  String get transfersCheckBeforeRepeat => '請先在系統的檔案應用程式中檢查實際內容。現有結果不會自動重複寫入。';
+
+  @override
+  String get transfersPartialDestination =>
+      '系統位置可能已留下部分內容，請在系統的檔案應用程式中檢查。暫存副本未刪除。';
+
+  @override
+  String get transfersResaveConfirm => '我已檢查系統的檔案應用程式，仍要再次儲存';
+
+  @override
+  String get transfersSaveAnotherTitle => '要再儲存一份嗎？';
+
+  @override
+  String get transfersSaveAnotherMessage =>
+      '這個原始檔案已儲存過。繼續後可選擇位置並另存一份副本，不會自動覆寫任何內容。';
+
+  @override
+  String get transfersChooseNewLocation => '選擇新位置';
+
+  @override
+  String get transfersSaveAnother => '再儲存一份';
+
+  @override
+  String get transfersChooseAndSave => '選擇位置並儲存';
+
+  @override
+  String get transfersChooseLocationAgain => '選擇其他位置';
+
+  @override
+  String get transfersBackToTransfers => '返回傳輸';
+
+  @override
+  String get transfersSaveResultUnconfirmed => '無法確認儲存結果，請先查看儲存位置。';
+
+  @override
+  String gallerySelectedCount(int count) {
+    return '已選取 $count 項';
+  }
+
+  @override
+  String get galleryTitle => '相簿';
+
+  @override
+  String get galleryExitSelection => '結束選取';
+
+  @override
+  String get galleryRetrieveOriginal => '取回原始檔案';
+
+  @override
+  String get galleryRefresh => '重新整理';
+
+  @override
+  String get gallerySelect => '選取';
+
+  @override
+  String get galleryRetry => '再試一次';
+
+  @override
+  String get galleryReadFailed => '無法讀取手機相簿';
+
+  @override
+  String get galleryEmptyTitle => '沒有相片或影片';
+
+  @override
+  String get galleryEmptyMessage => '手機上拍攝或儲存的相片和影片會顯示在這裡。';
+
+  @override
+  String galleryPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 張相片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 部影片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryPhotosAndVideos(String photos, String videos) {
+    return '$photos、$videos';
+  }
+
+  @override
+  String get galleryPreviewFailed => '無法預覽';
+
+  @override
+  String get galleryPreviewOpenFailed => '無法開啟預覽。請檢查手機連線，或嘗試儲存原始檔案。';
+
+  @override
+  String get galleryPreviewAgain => '重新預覽';
+
+  @override
+  String get galleryRetrieveFile => '取回檔案';
+
+  @override
+  String get galleryViewOnPhone => '在手機上查看';
+
+  @override
+  String get galleryFormatUnsupported => '無法預覽這種格式';
+
+  @override
+  String get galleryFormatUnsupportedMessage => '無法預覽這項內容。請儲存原始檔案，或在手機上查看。';
+
+  @override
+  String get galleryImageReadFailed => '無法讀取這張圖片';
+
+  @override
+  String get galleryShare => '分享';
+
+  @override
+  String get galleryFitScreen => '符合螢幕大小';
+
+  @override
+  String get galleryActualSize => '實際大小';
+
+  @override
+  String get galleryVideoTitle => '儲存影片後即可開啟';
+
+  @override
+  String get galleryVideoMessage => '無法在這裡播放影片。請儲存原始檔案，並使用其他應用程式開啟。';
+
+  @override
+  String get gallerySaveOriginal => '儲存原始檔案';
+
+  @override
+  String get galleryDateUnknown => '日期不明';
+
+  @override
+  String get galleryVideo => '影片';
+
+  @override
+  String get contentRetryThumbnail => '重新載入縮圖';
+
+  @override
+  String get contentThumbnailUnavailable => '無法顯示縮圖，請開啟檔案查看。';
+
+  @override
+  String get contentThumbnailFailed => '無法顯示縮圖，請再試一次。';
+
+  @override
+  String galleryDate(String month, String day) {
+    return '$month月$day日';
+  }
+
+  @override
+  String galleryDateWithYear(String year, String month, String day) {
+    return '$year年$month月$day日';
+  }
+
+  @override
+  String get settingsSaveFailed => '無法儲存設定，請再試一次。';
+
+  @override
+  String get settingsAlertsNotAllowedTitle => '未允許通知';
+
+  @override
+  String get settingsAlertsNotAllowedMessage =>
+      '請在系統設定中允許安卓互聯傳送通知。返回安卓互聯後，這項通知會自動開啟。';
+
+  @override
+  String get settingsOpenSettingsAction => '開啟設定';
+
+  @override
+  String get settingsOpenNotificationSettingsFailed => '無法開啟系統通知設定。';
+
+  @override
+  String get settingsAlertsNotAllowedYet => '系統尚未允許通知。';
+
+  @override
+  String get settingsBackgroundUnavailable => '無法在背景保持連線，請讓應用程式保持在前景。';
+
+  @override
+  String get settingsAppearanceSystem => '自動';
+
+  @override
+  String get settingsAppearanceLight => '淺色';
+
+  @override
+  String get settingsAppearanceDark => '深色';
+
+  @override
+  String get settingsGlassTitle => '液態玻璃';
+
+  @override
+  String get settingsTitle => '設定';
+
+  @override
+  String get settingsPreferencesSection => '偏好設定';
+
+  @override
+  String get settingsAppearanceTitle => '外觀';
+
+  @override
+  String get settingsKeepAliveTitle => '背景保持連線';
+
+  @override
+  String get settingsKeepAliveAlways => '一律開啟';
+
+  @override
+  String get settingsUnsupported => '不支援';
+
+  @override
+  String get settingsNotificationAlertsTitle => '通知提醒';
+
+  @override
+  String get settingsCallAlertsTitle => '來電提醒';
+
+  @override
+  String get settingsBackgroundRunTitle => '背景活動';
+
+  @override
+  String get settingsLocalDataSection => '本機資料';
+
+  @override
+  String get settingsMediaCacheTitle => '媒體快取';
+
+  @override
+  String get settingsDataPreferencesTitle => '裝置記錄與還原';
+
+  @override
+  String get settingsAdbIdentityTitle => '授權密鑰';
+
+  @override
+  String get settingsRuntimeLogsTitle => '日誌';
+
+  @override
+  String get settingsAboutTitle => '關於與更新';
+
+  @override
+  String get settingsGlassPremium => '最高';
+
+  @override
+  String get settingsGlassStandard => '標準';
+
+  @override
+  String get settingsGlassOff => '關閉';
+
+  @override
+  String get settingsUpdateHistoryTitle => '版本記錄';
+
+  @override
+  String get settingsNoReleaseRecords => '沒有可用的版本';
+
+  @override
+  String settingsInstalledVersion(String version) {
+    return '已安裝 $version';
+  }
+
+  @override
+  String get settingsUpdateCheckUnavailable => '這個版本無法在應用程式中檢查更新。';
+
+  @override
+  String get settingsCheckForReleaseNotes => '檢查更新即可查看版本資訊。';
+
+  @override
+  String get settingsOpenUpdatePageFailed => '無法開啟更新頁面，請檢查網路後再試。';
+
+  @override
+  String get settingsChecking => '正在檢查…';
+
+  @override
+  String get settingsUpdateRecordsUnreadable => '無法讀取版本記錄';
+
+  @override
+  String get settingsUpdateServiceTimeout => '連線至更新服務逾時或中斷，請稍後再試。';
+
+  @override
+  String get settingsUpdateServiceUnavailable => '更新服務目前無法使用，請稍後再試。';
+
+  @override
+  String get settingsUpdateServiceUnverified => '無法驗證更新服務，請稍後再試。';
+
+  @override
+  String get settingsUpdateCheckFailed => '檢查更新沒有完成。請稍後再試。';
+
+  @override
+  String settingsUpdateVersionUnknown(String version) {
+    return '讀不到目前安裝的版本，無法判斷是否需要更新。最新版本是 $version。';
+  }
+
+  @override
+  String get settingsUpToDate => '已是最新版本';
+
+  @override
+  String settingsFoundVersion(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get settingsCurrentVersionTitle => '目前版本';
+
+  @override
+  String get settingsReadFailed => '無法讀取';
+
+  @override
+  String get settingsReading => '讀取中…';
+
+  @override
+  String settingsVersionWithBuild(String version, String build) {
+    return '$version（版本號碼 $build）';
+  }
+
+  @override
+  String get settingsCheckForUpdatesTitle => '檢查更新';
+
+  @override
+  String get settingsCheckAction => '檢查';
+
+  @override
+  String settingsNewVersionAvailable(String version) {
+    return '有新版本 $version 可用';
+  }
+
+  @override
+  String get settingsAboutSection => '關於';
+
+  @override
+  String get settingsLicensesTitle => '開放原始碼授權';
+
+  @override
+  String get settingsLicenseAppName => '安卓互聯 Fscrcpy';
+
+  @override
+  String get settingsLicenseLegalese => '媒體解碼使用 FFmpeg，依據 LGPL 2.1 或更新版本授權。';
+
+  @override
+  String get settingsCrossDeviceTitle => '跨裝置連線';
+
+  @override
+  String get settingsInstalledTag => '已安裝';
+
+  @override
+  String settingsCurrentVersionShort(String version) {
+    return '目前 $version';
+  }
+
+  @override
+  String settingsPackageSize(String size) {
+    return '安裝檔 $size MB';
+  }
+
+  @override
+  String get settingsWhatsNew => '新功能';
+
+  @override
+  String get settingsViewHistoryAction => '查看版本記錄';
+
+  @override
+  String get settingsLaterAction => '稍後';
+
+  @override
+  String get settingsOpenReleaseChannelAction => '前往下載頁面';
+
+  @override
+  String get settingsRestartKeepAliveFailed => '無法重新開啟背景連線，請再試一次。';
+
+  @override
+  String get settingsOpenSystemPageFailed => '無法開啟這個系統設定頁面。請在系統設定中找到安卓互聯並進行變更。';
+
+  @override
+  String get settingsNotificationsNotAllowedTitle => '未允許通知';
+
+  @override
+  String get settingsNotificationsNotAllowedMessage =>
+      '請在系統設定中允許安卓互聯傳送通知。返回安卓互聯後會重新檢查。';
+
+  @override
+  String get settingsSystemAlertsUnavailable => '這部裝置目前無法顯示系統通知。';
+
+  @override
+  String get settingsRecheckTooltip => '重新檢查';
+
+  @override
+  String get settingsBackgroundStatusUnreadable => '無法讀取背景狀態';
+
+  @override
+  String get settingsCheckingBackground => '正在檢查背景活動';
+
+  @override
+  String get settingsRestarting => '正在重新開啟…';
+
+  @override
+  String get settingsRestartKeepAlive => '重新開啟背景連線';
+
+  @override
+  String get settingsSystemLimitsSection => '系統限制';
+
+  @override
+  String get settingsBatteryUsageTitle => '電池用量';
+
+  @override
+  String get settingsBatteryRestrictedHint =>
+      '受到限制時，系統可能會在背景結束連線。點按後選擇「不受限制」或「允許」。';
+
+  @override
+  String get settingsRestricted => '受限';
+
+  @override
+  String get settingsUnrestricted => '不受限制';
+
+  @override
+  String get settingsAutostartTitle => '自動啟動';
+
+  @override
+  String get settingsAutostartHint => '請在系統清單中允許安卓互聯自動啟動，以便系統在背景停止它後能重新連線。';
+
+  @override
+  String get settingsSystemAlertsSection => '系統通知';
+
+  @override
+  String get settingsAlertPermissionTitle => '通知與來電權限';
+
+  @override
+  String get settingsAllowed => '已允許';
+
+  @override
+  String get settingsNotAllowed => '未允許';
+
+  @override
+  String get settingsIdentityChangeWarning =>
+      '產生或匯入新的全域私鑰後，使用該密鑰的連線將會中斷，需要在手機上重新授權。使用專屬私鑰的手機不受影響。';
+
+  @override
+  String get settingsIdentityResultUnconfirmed => '無法確認密鑰是否已更新，請重新開啟此頁面檢查。';
+
+  @override
+  String get settingsIdentityUpdated => '私鑰已更新，請在手機上重新授權。';
+
+  @override
+  String get settingsIdentityUpdateFailed => '無法更新偵錯密鑰，請檢查所選檔案後再試。';
+
+  @override
+  String get settingsIdentityImportTitle => '目前的連線將會中斷';
+
+  @override
+  String get settingsIdentityImportAction => '匯入並取代';
+
+  @override
+  String get settingsIdentityResetTitle => '要重設身分嗎？';
+
+  @override
+  String get settingsIdentityResetAction => '重設身分';
+
+  @override
+  String get settingsFingerprintTitle => '本機指紋';
+
+  @override
+  String get settingsNotRead => '未讀取';
+
+  @override
+  String get settingsReadingProgress => '讀取中…';
+
+  @override
+  String get settingsDoneAction => '完成';
+
+  @override
+  String get settingsIdentityImportRowTitle => '匯入身分';
+
+  @override
+  String get settingsIdentityImportRowSubtitle => '以現有的 RSA 私鑰取代';
+
+  @override
+  String get settingsFingerprintFooter => '如果手機的「無線偵錯」中顯示相同的指紋，代表授權來自本機。';
+
+  @override
+  String get settingsIdentityReadFailed => '無法讀取偵錯密鑰，請重新開啟此頁面。';
+
+  @override
+  String get settingsIdentityResetFooter => '重設後，已授權的手機需要重新允許偵錯。';
+
+  @override
+  String get settingsUpdating => '正在更新…';
+
+  @override
+  String get settingsRefreshFingerprintAction => '重新整理指紋';
+
+  @override
+  String get settingsPickPemTitle => '選擇 PEM 私鑰檔案';
+
+  @override
+  String get settingsKeyFileTooLarge => '密鑰檔案過大，請選擇不超過 32 KB 的檔案。';
+
+  @override
+  String get settingsSelectedFileUnreadable => '無法讀取所選檔案，請重新選擇。';
+
+  @override
+  String get settingsReviewReplaceAction => '檢查影響';
+
+  @override
+  String get settingsPrivateKeyLabel => '私鑰';
+
+  @override
+  String get settingsPrivateKeyHint => '貼上 RSA 私鑰';
+
+  @override
+  String get settingsChooseFileAction => '選擇檔案';
+
+  @override
+  String get settingsLogsExported => '已匯出日誌';
+
+  @override
+  String get settingsLogsExportFailed => '無法匯出日誌，請選擇其他儲存位置。';
+
+  @override
+  String get settingsLogsClearTitle => '要清除日誌嗎？';
+
+  @override
+  String get settingsLogsClearMessage => '將刪除本機上的日誌，之後仍會記錄新事件。';
+
+  @override
+  String get settingsLogsClearAction => '清除日誌';
+
+  @override
+  String get settingsLogsCleared => '已清除日誌';
+
+  @override
+  String get settingsLogsClearFailed => '無法清除日誌，請稍後再試。';
+
+  @override
+  String get settingsLogsServiceDisabled => '這次執行未啟用日誌功能。';
+
+  @override
+  String get settingsLogsStorageUnavailable => '無法寫入本機儲存空間，只會保留最近的記憶體內日誌。';
+
+  @override
+  String get settingsLogsHistoryIncomplete => '部分日誌無法讀取，目前顯示可用的日誌。';
+
+  @override
+  String get settingsLogsEmpty => '沒有符合的日誌。';
+
+  @override
+  String get settingsLogsAllLevels => '所有層級';
+
+  @override
+  String get settingsLogsAllAreas => '所有來源';
+
+  @override
+  String get settingsLogsFileSection => '日誌檔案';
+
+  @override
+  String get settingsLogsExportAction => '匯出日誌';
+
+  @override
+  String get settingsToday => '今天';
+
+  @override
+  String get settingsCloseAction => '關閉';
+
+  @override
+  String get settingsLogsFilterTitle => '篩選日誌';
+
+  @override
+  String get settingsLogsApplyFilter => '套用';
+
+  @override
+  String get settingsLogsLevel => '層級';
+
+  @override
+  String get settingsLogsArea => '來源';
+
+  @override
+  String get settingsLogsAll => '全部';
+
+  @override
+  String get settingsLogLevelInfo => '資訊';
+
+  @override
+  String get settingsLogLevelWarning => '警告';
+
+  @override
+  String get settingsLogLevelError => '錯誤';
+
+  @override
+  String get settingsLogAreaApp => '應用程式';
+
+  @override
+  String get settingsLogAreaConnection => '連線';
+
+  @override
+  String get settingsLogAreaVideo => '畫面';
+
+  @override
+  String get settingsLogAreaAudio => '聲音';
+
+  @override
+  String get settingsLogAreaRuntime => '核心';
+
+  @override
+  String settingsLogDecoderSelected(String decoder, String mode) {
+    return '已選用解碼器：$decoder（$mode）';
+  }
+
+  @override
+  String get settingsLogHardwareDecoding => '硬體解碼';
+
+  @override
+  String get settingsLogSoftwareDecoding => '軟體解碼';
+
+  @override
+  String get settingsLogAccelerationUnknown => '硬體加速狀態不明';
+
+  @override
+  String settingsLogDecoderFailed(String decoder) {
+    return '解碼器嘗試失敗：$decoder';
+  }
+
+  @override
+  String settingsLogRequestCompleted(String command) {
+    return '操作已完成：$command';
+  }
+
+  @override
+  String settingsLogRequestFailed(String command) {
+    return '操作未完成：$command';
+  }
+
+  @override
+  String get settingsLogPlaybackFailed => '播放失敗';
+
+  @override
+  String get settingsLogOutputReleased => '已確認釋放播放器';
+
+  @override
+  String get settingsLogAppStarted => '應用程式已啟動';
+
+  @override
+  String get settingsLogBootstrapStarted => '正在初始化';
+
+  @override
+  String get settingsLogBootstrapReady => '已完成初始化';
+
+  @override
+  String get settingsLogBootstrapFailed => '初始化失敗';
+
+  @override
+  String get settingsLogFlutterError => '介面發生錯誤';
+
+  @override
+  String get settingsLogAsyncError => '背景工作發生錯誤';
+
+  @override
+  String get settingsLogAppLifecycle => '應用程式狀態已變更';
+
+  @override
+  String get settingsLogDeviceChanged => '裝置連線已變更';
+
+  @override
+  String get settingsLogDevicesChanged => '裝置狀態已變更';
+
+  @override
+  String get settingsLogSessionDisconnected => '控制工作階段已中斷連線';
+
+  @override
+  String get settingsLogSessionFailed => '控制工作階段失敗';
+
+  @override
+  String get settingsLogSessionStopped => '控制工作階段已結束';
+
+  @override
+  String get settingsLogSessionOutputFailed => '畫面輸出失敗';
+
+  @override
+  String get settingsLogAudioUpdated => '裝置聲音已變更';
+
+  @override
+  String get settingsLogDropped => '日誌功能忙碌，已捨棄部分日誌';
+
+  @override
+  String get settingsLogVideoPrepare => '影片已就緒';
+
+  @override
+  String get settingsLogVideoTexture => '已建立影片紋理';
+
+  @override
+  String get settingsLogVideoPresentation => '平台影片紋理已就緒';
+
+  @override
+  String get settingsRecordsImportFailed => '無法完成匯入記錄，請檢查所選檔案或位置後再試。';
+
+  @override
+  String get settingsRecordsFileTooLarge => '裝置記錄檔案必須小於 1 MB。';
+
+  @override
+  String get settingsRecordsAlreadyImported => '這個檔案已匯入過，已檢查本機上的記錄。';
+
+  @override
+  String get settingsRecordsImported => '已匯入裝置記錄，請在手機上重新允許偵錯。';
+
+  @override
+  String get settingsRecordsSaveFailed => '無法完成儲存記錄，請檢查所選檔案或位置後再試。';
+
+  @override
+  String settingsRecordsSavedTo(String location) {
+    return '裝置記錄已儲存至 $location';
+  }
+
+  @override
+  String get settingsRecordsReloadFailed => '無法完成重新載入記錄，請檢查所選檔案或位置後再試。';
+
+  @override
+  String get settingsRecordsImportedReloaded => '已匯入並重新載入裝置記錄。';
+
+  @override
+  String get settingsRecordsImportedNeedsReload =>
+      '已匯入裝置記錄。請點按「重新載入記錄」，不需要再次匯入。';
+
+  @override
+  String get settingsRecordsReloadAction => '重新載入記錄';
+
+  @override
+  String get settingsRecordsExportTitle => '匯出記錄';
+
+  @override
+  String get settingsRecordsExportSubtitle => '儲存為檔案，以便在其他裝置上匯入';
+
+  @override
+  String get settingsRecordsImportTitle => '匯入記錄';
+
+  @override
+  String get settingsRecordsImportSubtitle => '匯入前可預覽將新增的手機';
+
+  @override
+  String get settingsRecordsFooter => '記錄包含手機名稱、連線方式和偏好設定，但不包含手機授權。';
+
+  @override
+  String settingsCacheClearTitle(String size) {
+    return '要釋放 $size 嗎？';
+  }
+
+  @override
+  String settingsCacheClearMessage(String size) {
+    return '使用中的 $size 會保留。已清除的項目會在下次查看時重新從手機取得。';
+  }
+
+  @override
+  String settingsCacheClearAction(String size) {
+    return '清除 $size';
+  }
+
+  @override
+  String get settingsCacheNothingReclaimed => '沒有可釋放的空間，使用中的快取項目已保留。';
+
+  @override
+  String settingsCacheReclaimed(String size) {
+    return '已釋放 $size，受保護的項目已保留。';
+  }
+
+  @override
+  String get settingsCacheClearFailed => '無法清除媒體快取。請關閉使用中的檔案後再試。';
+
+  @override
+  String get settingsCacheRecheckTooltip => '重新檢查用量';
+
+  @override
+  String get settingsCacheUnreadableTitle => '無法讀取媒體快取';
+
+  @override
+  String get settingsCacheUnreadable => '無法讀取媒體快取，請再試一次。';
+
+  @override
+  String get settingsCacheUsed => '已使用';
+
+  @override
+  String get settingsCacheReclaimable => '可清除';
+
+  @override
+  String get settingsCacheReclaimableDetail => '已完成且未使用的副本';
+
+  @override
+  String get settingsCacheInUse => '使用中';
+
+  @override
+  String get settingsCacheInUseDetail => '正在傳輸或預覽，不會清除';
+
+  @override
+  String get settingsCacheReserved => '準備中';
+
+  @override
+  String get settingsCacheFooter => '清除只會刪除本機上的快取副本，手機上的原始檔案和已儲存到系統的檔案都會保留。';
+
+  @override
+  String get settingsCacheSpaceUnverified => '無法讀取本機的可用空間，請檢查儲存空間後再試。';
+
+  @override
+  String get settingsCacheProtectedSection => '受保護的原始檔案';
+
+  @override
+  String get settingsCacheViewTransfer => '查看傳輸';
+
+  @override
+  String get settingsCacheSaveToSystem => '儲存到系統位置';
+
+  @override
+  String get settingsCacheShareUnconfirmed => '無法確認分享是否已完成，請檢查接收檔案的應用程式。';
+
+  @override
+  String get settingsCacheSystemShare => '分享';
+
+  @override
+  String get settingsCacheClearing => '正在清除…';
+
+  @override
+  String get settingsCacheClearReclaimable => '清除可釋放的快取';
+
+  @override
+  String get settingsImportPreviewTitle => '匯入預覽';
+
+  @override
+  String settingsImportRecordsAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '匯入 $count 筆記錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsImportAlreadyDone => '這個檔案已匯入過';
+
+  @override
+  String settingsImportWillAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '將新增 $count 筆記錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsImportLastAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '上次新增了 $count 筆記錄',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsImportPrefsMatch => '目前的全域偏好設定與這個檔案相符。';
+
+  @override
+  String get settingsImportPrefsChanged => '全域偏好設定已變更，可在「設定」中查看目前的值。';
+
+  @override
+  String get settingsImportPrefsKept => '上次匯入保留了本機的全域偏好設定。';
+
+  @override
+  String get settingsImportAuthNote =>
+      '匯入後，每部手機仍需個別授權，且需要重新設定每部手機的畫質、電源和剪貼簿偏好設定。';
+
+  @override
+  String get settingsImportOptionsSection => '選項';
+
+  @override
+  String get settingsImportGlobalPrefs => '一併匯入全域偏好設定';
+
+  @override
+  String get settingsPrefAdbBurstMode => '連線效能';
+
+  @override
+  String get settingsPrefFileViewMode => '檔案檢視';
+
+  @override
+  String get settingsPrefFileSortKey => '檔案排序';
+
+  @override
+  String get settingsPrefFileSortAscending => '檔案遞增排序';
+
+  @override
+  String get settingsPrefQualityPreset => '預設畫質';
+
+  @override
+  String get settingsPrefMaxSize => '預設最高解析度';
+
+  @override
+  String get settingsPrefMaxFps => '預設幀率';
+
+  @override
+  String get settingsPrefVideoBitRate => '預設位元率';
+
+  @override
+  String get settingsPrefVideoCodec => '預設影片格式';
+
+  @override
+  String get settingsPrefVideoEncoder => '預設編碼器';
+
+  @override
+  String get settingsPrefGlobal => '全域偏好設定';
+
+  @override
+  String get settingsValueFollowPlatform => '跟隨平台';
+
+  @override
+  String get settingsValueOriginal => '原始畫質';
+
+  @override
+  String get settingsValueOn => '開啟';
+
+  @override
+  String get settingsValueAuto => '自動';
+
+  @override
+  String get settingsValueFollowSystem => '跟隨系統';
+
+  @override
+  String get settingsValueGrid => '格狀';
+
+  @override
+  String get settingsValueList => '清單';
+
+  @override
+  String get settingsValueName => '名稱';
+
+  @override
+  String get settingsValueSize => '大小';
+
+  @override
+  String get settingsValueModified => '修改日期';
+
+  @override
+  String get settingsValueType => '類型';
+
+  @override
+  String get settingsValueSmooth => '流暢';
+
+  @override
+  String get settingsValueBalanced => '均衡';
+
+  @override
+  String get settingsValueClear => '清晰';
+
+  @override
+  String get pagesNotificationsAlertsEnabled => '系統通知提醒已開啟';
+
+  @override
+  String get pagesAlertsNotAllowedTitle => '未允許通知';
+
+  @override
+  String get pagesAlertsNotAllowedMessage => '請在系統設定中允許安卓互聯傳送通知。返回安卓互聯後會重新檢查。';
+
+  @override
+  String get pagesOpenSettingsAction => '開啟設定';
+
+  @override
+  String get pagesOpenNotificationSettingsFailed => '無法開啟系統通知設定';
+
+  @override
+  String get pagesAlertsNotGranted => '尚未允許系統通知';
+
+  @override
+  String get pagesNotificationsEnableAlertsFailed => '無法開啟通知提醒，請在系統設定中檢查通知權限。';
+
+  @override
+  String get pagesCheckingNotificationPermission => '正在檢查通知權限…';
+
+  @override
+  String get pagesEnableSystemAlerts => '開啟系統通知';
+
+  @override
+  String get pagesNotificationsRefreshFirst => '清除通知前，請先重新整理通知清單。';
+
+  @override
+  String get pagesNotificationsNothingToClear => '沒有可清除的通知。常駐通知由手機上的應用程式管理。';
+
+  @override
+  String pagesNotificationsClearedSummary(int count, String details) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已清除 $count 則通知',
+    );
+    return '$_temp0$details。';
+  }
+
+  @override
+  String pagesNotificationsPendingDetail(int count) {
+    return '，$count 則等待手機確認';
+  }
+
+  @override
+  String pagesNotificationsFailedDetail(int count) {
+    return '，$count 則無法確認（請重新整理清單）';
+  }
+
+  @override
+  String get pagesNotificationsClearAllUnconfirmed => '無法確認哪些通知已清除，請先重新整理清單。';
+
+  @override
+  String get pagesNotificationCleared => '已清除手機上的通知。';
+
+  @override
+  String get pagesNotificationClearPending => '已送出清除要求，正在等待手機確認。';
+
+  @override
+  String get pagesNotificationClearUnconfirmed => '無法確認這則通知是否已清除，請先重新整理清單。';
+
+  @override
+  String get pagesNotificationsTitle => '通知';
+
+  @override
+  String get pagesNotificationsClearing => '正在清除通知';
+
+  @override
+  String get pagesNotificationsClearAllTooltip => '清除所有通知';
+
+  @override
+  String get pagesNotificationsSyncUnavailable => '目前無法同步通知';
+
+  @override
+  String get pagesNotificationsSyncFailure => '請確認手機已連線，或直接在手機上查看。';
+
+  @override
+  String get pagesContinueOnPhone => '在手機上繼續';
+
+  @override
+  String get pagesNotificationsOpenOnPhoneFailed => '無法在手機上開啟通知，請解鎖手機後再試。';
+
+  @override
+  String get pagesNotificationsNeedsSetup => '需要設定通知存取權';
+
+  @override
+  String get pagesNotificationsStopped => '通知同步已停止';
+
+  @override
+  String get pagesNotificationsUnreadable => '目前無法讀取手機通知';
+
+  @override
+  String get pagesNotificationsLimited => '通知同步受限';
+
+  @override
+  String get pagesNotificationsUnreadableMessage =>
+      '無法讀取手機通知。請解鎖手機後重新整理，或直接在手機上查看。';
+
+  @override
+  String get pagesViewOnPhone => '在手機上查看';
+
+  @override
+  String get pagesEnableNotificationsAndCalls => '開啟通知與來電';
+
+  @override
+  String get pagesRefreshNotifications => '重新整理通知';
+
+  @override
+  String get pagesNotificationsEmptyTitle => '目前沒有通知';
+
+  @override
+  String get pagesNotificationsEmptyMessage => '這裡只會顯示仍有效的通知，不會保留長期記錄。';
+
+  @override
+  String get pagesRefreshCurrentNotifications => '重新整理通知';
+
+  @override
+  String get pagesNotificationsPartial => '這裡只能顯示部分手機通知，其餘通知請在手機上查看。';
+
+  @override
+  String get pagesToday => '今天';
+
+  @override
+  String get pagesYesterday => '昨天';
+
+  @override
+  String get pagesNotificationOriginalMissing => '找不到原始通知，你可以開啟手機螢幕查看。';
+
+  @override
+  String get pagesNotificationOpenOnPhoneFailed => '無法在手機上開啟這則通知，請解鎖手機後再試。';
+
+  @override
+  String get pagesNow => '現在';
+
+  @override
+  String pagesMinutesAgo(int minutes) {
+    return '$minutes 分鐘前';
+  }
+
+  @override
+  String get pagesPhoneNotification => '手機通知';
+
+  @override
+  String pagesReceivedAt(String date, String time) {
+    return '收到時間：$date $time';
+  }
+
+  @override
+  String get pagesClearNotificationTooltip => '清除通知';
+
+  @override
+  String get pagesCallActionUnconfirmed => '無法確認操作是否生效，請先查看手機上的通話狀態。';
+
+  @override
+  String get pagesCallsTitle => '電話';
+
+  @override
+  String pagesCallsRingingOnPhone(String name) {
+    return '$name · 手機響鈴中';
+  }
+
+  @override
+  String pagesCallsAudioOnPhone(String name) {
+    return '$name · 聲音仍在手機上';
+  }
+
+  @override
+  String get pagesCallsStatusUnreadable => '目前無法讀取通話狀態';
+
+  @override
+  String get pagesCallsCheckConnection => '請檢查手機連線，或直接在手機上查看。';
+
+  @override
+  String get pagesCallsOpenPhoneUi => '在手機上開啟「電話」';
+
+  @override
+  String get pagesCallsOpenCallUiFailed => '無法開啟通話畫面，請直接在手機上處理。';
+
+  @override
+  String get pagesCallsObservationStopped => '來電監看已停止';
+
+  @override
+  String get pagesCallsNoCall => '目前沒有通話';
+
+  @override
+  String get pagesOpening => '正在開啟…';
+
+  @override
+  String get pagesCallsOpenPhone => '開啟「電話」';
+
+  @override
+  String get pagesCallsAnswerOnScreen => '在手機畫面上接聽';
+
+  @override
+  String get pagesCallsOpenCallScreen => '在手機上開啟通話畫面';
+
+  @override
+  String get pagesCallsReadInterrupted => '目前無法讀取通話狀態，請直接在手機上查看。';
+
+  @override
+  String get pagesCallsEnableObservation => '開啟來電監看';
+
+  @override
+  String get pagesCallsCheckStatus => '檢查通話狀態';
+
+  @override
+  String get pagesCallsUnknownCaller => '未知來電者';
+
+  @override
+  String get pagesAppsTitle => '所有應用程式';
+
+  @override
+  String get pagesAppsSearchHint => '搜尋應用程式';
+
+  @override
+  String get pagesAppsUnreadable => '目前無法讀取應用程式';
+
+  @override
+  String get pagesAppsEmptyTitle => '沒有可顯示的應用程式';
+
+  @override
+  String get pagesAppsNotFound => '找不到應用程式';
+
+  @override
+  String get pagesAppsEmptyMessage => '請連線手機，以重新載入應用程式清單。';
+
+  @override
+  String get pagesAppsSearchTip => '請試試應用程式名稱或套件名稱。';
+
+  @override
+  String get pagesRecheck => '重新檢查';
+
+  @override
+  String get pagesClearSearch => '清除搜尋';
+
+  @override
+  String get pagesAppsFooter => '點按應用程式，即可在手機螢幕或獨立 App 畫面中開啟。';
+
+  @override
+  String get pagesAppOpenUnconfirmed => '無法確認應用程式是否已開啟，請先查看手機螢幕。';
+
+  @override
+  String get pagesAppMoveToPhone => '移回手機螢幕';
+
+  @override
+  String get pagesAppOpenOnPhone => '在手機螢幕中開啟';
+
+  @override
+  String get pagesAppSwitchToWindow => '切換到獨立 App 畫面';
+
+  @override
+  String get pagesAppOpenWindow => '在獨立 App 畫面中開啟';
+
+  @override
+  String get pagesAppWindowUnsupported => '這部手機目前不支援獨立 App 畫面';
+
+  @override
+  String get pagesCancel => '取消';
+
+  @override
+  String get pagesAppIconUnavailable => '無法使用圖示';
+
+  @override
+  String get pagesAppIconLoading => '正在載入圖示';
+
+  @override
+  String get pagesActivitiesTitle => '目前活動';
+
+  @override
+  String get pagesActivitiesUnreadable => '目前無法讀取活動';
+
+  @override
+  String get pagesActivitiesEmpty => '沒有進行中的活動';
+
+  @override
+  String get pagesThisDevice => '這部手機';
+
+  @override
+  String get pagesActivitiesPendingSection => '需要檢查';
+
+  @override
+  String get pagesActivitiesOngoingSection => '進行中';
+
+  @override
+  String pagesActivityStopTitle(String name) {
+    return '要停止「$name」嗎？';
+  }
+
+  @override
+  String get pagesActivityStopAction => '停止';
+
+  @override
+  String get pagesStop => '停止';
+
+  @override
+  String get pagesWindowCloseUnconfirmed => '無法確認視窗是否已關閉，請先查看視窗。';
+
+  @override
+  String get pagesLaunchStillPending => '這次開啟仍需檢查，請在手機上查看。未重新傳送開啟要求。';
+
+  @override
+  String get pagesRecheckAction => '重新檢查';
+
+  @override
+  String get pagesLaunchCloseTitle => '要關閉這次的開啟記錄嗎？';
+
+  @override
+  String get pagesLaunchCloseMessage =>
+      '只會停止追蹤這次開啟及其擷取，手機上的應用程式任務會保留。再次開啟可能會移動現有的任務。';
+
+  @override
+  String get pagesLaunchCloseAction => '關閉記錄';
+
+  @override
+  String get pagesRouteErrorTitle => '目前無法開啟';
+
+  @override
+  String get pagesRouteErrorMessage => '無法使用這項內容';
+
+  @override
+  String get pagesBackToDevices => '返回手機清單';
+
+  @override
+  String get pagesCloseWindow => '關閉視窗';
+
+  @override
+  String get pagesReload => '重新載入';
+
+  @override
+  String get pagesRetry => '重試';
+
+  @override
+  String get pagesShareCancelFailed => '無法關閉這次分享，請稍後再試。';
+
+  @override
+  String get pagesShareAlreadyHandled => '這次分享已處理，請重新從系統分享。';
+
+  @override
+  String get pagesShareImporting => '分享的內容尚未就緒。';
+
+  @override
+  String get pagesShareEmptySelection => '請選擇要傳送的內容。';
+
+  @override
+  String get pagesShareConnectionChanged => '手機連線已變更，請重新檢查目的地。';
+
+  @override
+  String get pagesShareDirectoryUnverified => '無法驗證手機或資料夾，請重新選擇。';
+
+  @override
+  String get pagesShareCopyTextFailed => '無法將文字複製到手機，請檢查手機連線後再試。';
+
+  @override
+  String get pagesShareSendFailed => '無法傳送這次分享，請檢查手機連線後再試。';
+
+  @override
+  String get pagesShareHandledOrChanged => '這次分享已處理或來源已變更，請重新從系統分享。';
+
+  @override
+  String get pagesShareReading => '正在讀取分享的內容，完成後即可傳送。你也可以取消這次分享。';
+
+  @override
+  String pagesShareIncomingFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '傳入 $count 個檔案',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesShareWriteClipboard => '複製到手機剪貼簿';
+
+  @override
+  String get pagesShareReceiverSection => '傳送到';
+
+  @override
+  String get pagesShareNoDevices => '目前沒有已連線的手機。請重新連線手機後返回這裡選擇，或取消這次分享。';
+
+  @override
+  String get pagesShareDirectorySection => '目的地資料夾';
+
+  @override
+  String get pagesShareDirectoryLabel => '手機上的完整資料夾路徑';
+
+  @override
+  String get pagesShareDirectoryHelper => '同名檔案會在「傳輸」中等待你確認';
+
+  @override
+  String get pagesShareBrowseDirectory => '瀏覽手機資料夾';
+
+  @override
+  String pagesShareTarget(String device, String destination) {
+    return '目的地：$device · $destination';
+  }
+
+  @override
+  String get pagesShareClipboard => '剪貼簿';
+
+  @override
+  String get pagesShareFilesSubmitted => '已送出檔案傳輸，再次確認不會重複送出這些檔案。';
+
+  @override
+  String get pagesShareTextCopied => '文字已複製到手機剪貼簿。';
+
+  @override
+  String get pagesShareSendText => '傳送文字';
+
+  @override
+  String get pagesShareSendFiles => '傳送檔案';
+
+  @override
+  String get pagesShareSendToDevice => '傳送到手機';
+
+  @override
+  String get pagesSubmitting => '正在送出…';
+
+  @override
+  String get pagesShareContinue => '繼續';
+
+  @override
+  String get pagesShareConfirmSend => '傳送';
+
+  @override
+  String get pagesClose => '關閉';
+
+  @override
+  String get pagesShareReadErrors => '部分分享的內容無法讀取，請從原本的應用程式重新分享。';
+
+  @override
+  String pagesShareConnectedVia(String transport) {
+    return '已連線 · $transport';
   }
 }

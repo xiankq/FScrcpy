@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 
 /// Carries page identity and actions within the workspace.
 class WorkspaceToolbar extends StatelessWidget {
@@ -44,14 +45,7 @@ class WorkspaceToolbar extends StatelessWidget {
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         heightFactor: 1,
-        child:
-            titleContent ??
-            Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: titleStyle,
-            ),
+        child: titleContent ?? SingleLineText(title, style: titleStyle),
       ),
     );
     final leadingSlot = leading != null || hasBack;

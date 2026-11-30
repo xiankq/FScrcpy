@@ -6,6 +6,7 @@ import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 
 /// 按钮角色（Ardot 按钮 37:516、design.md「按钮」）。填充表示角色，同一角色在任何页面都长一样。
@@ -220,8 +221,10 @@ class AppButton extends StatelessWidget {
         : icon == null
         ? null
         : Icon(icon, size: glyph);
+    // 标签始终单行：放不下时先缩小，再省略（design.md「按钮」）。
+    final text = SingleLineText(label, textAlign: TextAlign.center);
     final child = leading == null
-        ? Text(label, textAlign: TextAlign.center)
+        ? text
         : Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -232,7 +235,7 @@ class AppButton extends StatelessWidget {
                     ? DesignTokens.componentButtonFilledGap
                     : _sectionGap,
               ),
-              Flexible(child: Text(label, textAlign: TextAlign.center)),
+              Flexible(child: text),
             ],
           );
     Widget button = switch (role) {

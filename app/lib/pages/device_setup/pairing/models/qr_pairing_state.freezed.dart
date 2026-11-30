@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$QrPairingState {
 
- QrPairingPhase get phase; String? get payload; DateTime? get expiresAt; PairingReceipt? get receipt; String? get message;
+ QrPairingPhase get phase; String? get payload; DateTime? get expiresAt; PairingReceipt? get receipt; AppText? get message;
 /// Create a copy of QrPairingState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $QrPairingStateCopyWith<$Res>  {
   factory $QrPairingStateCopyWith(QrPairingState value, $Res Function(QrPairingState) _then) = _$QrPairingStateCopyWithImpl;
 @useResult
 $Res call({
- QrPairingPhase phase, String? payload, DateTime? expiresAt, PairingReceipt? receipt, String? message
+ QrPairingPhase phase, String? payload, DateTime? expiresAt, PairingReceipt? receipt, AppText? message
 });
 
 
@@ -75,7 +75,7 @@ as QrPairingPhase,payload: freezed == payload ? _self.payload : payload // ignor
 as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,receipt: freezed == receipt ? _self.receipt : receipt // ignore: cast_nullable_to_non_nullable
 as PairingReceipt?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 /// Create a copy of QrPairingState
@@ -172,7 +172,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( QrPairingPhase phase,  String? payload,  DateTime? expiresAt,  PairingReceipt? receipt,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( QrPairingPhase phase,  String? payload,  DateTime? expiresAt,  PairingReceipt? receipt,  AppText? message)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _QrPairingState() when $default != null:
 return $default(_that.phase,_that.payload,_that.expiresAt,_that.receipt,_that.message);case _:
@@ -193,7 +193,7 @@ return $default(_that.phase,_that.payload,_that.expiresAt,_that.receipt,_that.me
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( QrPairingPhase phase,  String? payload,  DateTime? expiresAt,  PairingReceipt? receipt,  String? message)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( QrPairingPhase phase,  String? payload,  DateTime? expiresAt,  PairingReceipt? receipt,  AppText? message)  $default,) {final _that = this;
 switch (_that) {
 case _QrPairingState():
 return $default(_that.phase,_that.payload,_that.expiresAt,_that.receipt,_that.message);case _:
@@ -213,7 +213,7 @@ return $default(_that.phase,_that.payload,_that.expiresAt,_that.receipt,_that.me
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( QrPairingPhase phase,  String? payload,  DateTime? expiresAt,  PairingReceipt? receipt,  String? message)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( QrPairingPhase phase,  String? payload,  DateTime? expiresAt,  PairingReceipt? receipt,  AppText? message)?  $default,) {final _that = this;
 switch (_that) {
 case _QrPairingState() when $default != null:
 return $default(_that.phase,_that.payload,_that.expiresAt,_that.receipt,_that.message);case _:
@@ -235,7 +235,7 @@ class _QrPairingState extends QrPairingState {
 @override final  String? payload;
 @override final  DateTime? expiresAt;
 @override final  PairingReceipt? receipt;
-@override final  String? message;
+@override final  AppText? message;
 
 /// Create a copy of QrPairingState
 /// with the given fields replaced by the non-null parameter values.
@@ -269,7 +269,7 @@ abstract mixin class _$QrPairingStateCopyWith<$Res> implements $QrPairingStateCo
   factory _$QrPairingStateCopyWith(_QrPairingState value, $Res Function(_QrPairingState) _then) = __$QrPairingStateCopyWithImpl;
 @override @useResult
 $Res call({
- QrPairingPhase phase, String? payload, DateTime? expiresAt, PairingReceipt? receipt, String? message
+ QrPairingPhase phase, String? payload, DateTime? expiresAt, PairingReceipt? receipt, AppText? message
 });
 
 
@@ -293,7 +293,7 @@ as QrPairingPhase,payload: freezed == payload ? _self.payload : payload // ignor
 as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,receipt: freezed == receipt ? _self.receipt : receipt // ignore: cast_nullable_to_non_nullable
 as PairingReceipt?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 

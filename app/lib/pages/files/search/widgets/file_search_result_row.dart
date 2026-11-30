@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
 import 'package:fscrcpy/pages/files/widgets/file_entry_tiles.dart';
@@ -40,7 +41,7 @@ class FileSearchResultRow extends StatelessWidget {
                 ? folderKindColor
                 : fileKindColor(kind, name: file.name, mime: file.mime),
           ),
-          title: Text(file.name),
+          title: WordSafeText(file.name),
           titleMaxLines: 2,
           subtitle: reason != null
               ? FileUnavailableNote(reason)

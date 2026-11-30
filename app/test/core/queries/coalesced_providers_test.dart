@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
 import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show Override, ProviderBase;
 import 'package:fscrcpy/core/activities/activities_provider.dart';
@@ -180,10 +181,10 @@ enum _Kind {
         ActivitySnapshot(
           target: ActivityTarget.session('session-$version'),
           deviceId: 'device',
-          deviceName: 'Device',
-          name: 'Activity $version',
+          deviceName: const AppText.verbatim('Device'),
+          name: AppText.verbatim('Activity $version'),
           status: 'running',
-          stopImpact: '',
+          stopImpact: const AppText.verbatim(''),
         ),
       ],
       pendingApplications: const [],

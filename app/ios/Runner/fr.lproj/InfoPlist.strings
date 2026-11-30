@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Fscrcpy";
+"CFBundleName" = "Fscrcpy";
+"NSLocalNetworkUsageDescription" = "Permet de se connecter aux appareils Android que vous avez autorisés sur votre réseau local et de les contrôler.";

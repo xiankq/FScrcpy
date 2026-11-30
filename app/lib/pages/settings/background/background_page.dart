@@ -131,9 +131,12 @@ class BackgroundPage extends HookConsumerWidget {
         case .needsSettings:
           if (!await confirm(
                 context,
-                context.l10n.settingsNotificationsNotAllowedTitle,
-                context.l10n.settingsNotificationsNotAllowedMessage,
-                action: context.l10n.settingsOpenSettingsAction,
+                (AppLocalizations l10n) =>
+                    l10n.settingsNotificationsNotAllowedTitle,
+                (AppLocalizations l10n) =>
+                    l10n.settingsNotificationsNotAllowedMessage,
+                action: (AppLocalizations l10n) =>
+                    l10n.settingsOpenSettingsAction,
               ) ||
               !context.mounted) {
             return;
@@ -145,12 +148,10 @@ class BackgroundPage extends HookConsumerWidget {
             );
           }
         case .unavailable:
-          feedback(
-            context,
-            alerts.status.reason.isEmpty
-                ? context.l10n.settingsSystemAlertsUnavailable
-                : alerts.status.reason,
-          );
+          feedback(context, switch (alerts.status.reason) {
+            final reason? => context.text(reason),
+            null => context.l10n.settingsSystemAlertsUnavailable,
+          });
       }
     }
 
@@ -254,7 +255,7 @@ class BackgroundPage extends HookConsumerWidget {
               ),
             ],
           ),
-          if (status.reason.isNotEmpty) StateNote(status.reason),
+          if (status.reason case final reason?) StateNote(context.text(reason)),
         ],
       ),
     );

@@ -106,6 +106,23 @@ void main() {
     await retired;
     expect(events.hasListener, isFalse);
   });
+
+  // 防回归：刷新途中开始状态核验，读取结果按规则作废后 loading 一直为 true；
+  // 核验失败时不会再有列表事件，空列表停在骨架上，看不到「添加设备」。
+  test('刷新结果因核验开始而作废时结束读取中状态', () async {
+    final actions = container.read(deviceListProvider.notifier);
+    final loading = actions.refresh();
+    expect(container.read(deviceListProvider).loading, isTrue);
+    events.add(RuntimeEvent(const RecoveryStarted()));
+    source.reads.single.complete([
+      const DeviceSnapshot(id: 'old', name: 'Old'),
+    ]);
+    await loading;
+    events.add(RuntimeEvent(const RecoveryFailed('timeout')));
+
+    expect(container.read(deviceListProvider).loading, isFalse);
+    expect(container.read(deviceListProvider).devices.single.id, 'initial');
+  });
 }
 
 class _Devices implements DeviceReader {

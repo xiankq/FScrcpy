@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:foldable/foldable.dart';
@@ -590,12 +591,9 @@ class _NavigationDestination extends StatelessWidget {
                         width: _railItemSize,
                         child: Opacity(
                           opacity: 1 - expansion,
-                          child: Text(
+                          child: SingleLineText(
                             label,
                             textAlign: TextAlign.center,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.clip,
                             style: railLabel,
                           ),
                         ),
@@ -611,13 +609,7 @@ class _NavigationDestination extends StatelessWidget {
                           alignment: AlignmentDirectional.centerStart,
                           child: Opacity(
                             opacity: expansion,
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.clip,
-                              style: sideLabel,
-                            ),
+                            child: SingleLineText(label, style: sideLabel),
                           ),
                         ),
                       ),

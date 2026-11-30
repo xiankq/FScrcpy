@@ -27,20 +27,17 @@ Get it from [GitHub Releases](https://github.com/xiankq/scrcpy-connect/releases)
 
 | Platform | Which file |
 | --- | --- |
-| Windows | The x64 or ARM64 installer `.exe`. To skip installing, download the `.zip`, extract all of it and run `Fscrcpy.exe` |
-| macOS | The Apple silicon or Intel `.dmg`; drag Fscrcpy into Applications. Preview builds are not notarized, so allow the app once under System Settings › Privacy & Security |
+| Windows | The x64 or ARM64 installer `.exe`. To skip installing, download the `.zip`, extract all of it and run `Fscrcpy.exe`. The installer is unsigned; if SmartScreen blocks it, click More info › Run anyway |
+| macOS | The Apple silicon or Intel `.dmg`; drag Fscrcpy into Applications. The app is not notarized by Apple: before the first launch, run `xattr -dr com.apple.quarantine "/Applications/Fscrcpy.app"` in Terminal, or try to open it once and then click Open Anyway under System Settings › Privacy & Security |
 | Linux | x64 or ARM64 AppImage, DEB, RPM or tar.gz |
 | Android | The APK for your CPU; if unsure, `android-universal.apk` |
 | iOS / iPadOS | Preview builds run in the simulator on an Apple silicon Mac. Installing on a device requires your own signing |
 
 Desktop builds include ADB, so there is nothing else to install.
 
-### Signing and verification
+### Verification
 
-- Windows programs and installers: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Releases published before signing was set up are unsigned.
-- Every release file has a GitHub build provenance attestation: `gh attestation verify <file> --repo xiankq/scrcpy-connect` confirms it was built by this repository's GitHub Actions.
-- Code signing roles: committer, reviewer and release approver is the maintainer [xiankq](https://github.com/xiankq).
-- Privacy: the app only connects to phones you add; stable releases read the update feed from GitHub to check for new versions. It sends no information to any other network service.
+Every release file has a GitHub build provenance attestation: `gh attestation verify <file> --repo xiankq/scrcpy-connect` confirms it was built by this repository's GitHub Actions. You can also check SHA-256 hashes against `SHA256SUMS` on the release page.
 
 ## First connection
 

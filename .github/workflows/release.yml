@@ -55,15 +55,10 @@ jobs:
 
   package:
     needs: preflight
-    # SignPath reads the Windows job and downloads its unsigned artifacts with this token.
-    permissions:
-      contents: read
-      actions: read
     uses: ./.github/workflows/package.yml
     with:
       release: ${{ needs.preflight.outputs.preview == 'false' }}
       preview: ${{ needs.preflight.outputs.preview == 'true' }}
-      macos: ${{ vars.MACOS_RELEASE_ENABLED == 'true' }}
     secrets: inherit
 
   # The push to main already started CI alongside the tag's package matrix.
@@ -107,11 +102,8 @@ jobs:
       - name: Assemble and checksum the release files
         env:
           GH_TOKEN: ${{ github.token }}
-          PUBLISH_MACOS: ${{ vars.MACOS_RELEASE_ENABLED }}
           PREVIEW: ${{ needs.preflight.outputs.preview }}
         run: |
-          macos=()
-          if [[ "$PUBLISH_MACOS" == true ]]; then macos=(--macos); fi
           previous=()
           if [[ "$PREVIEW" == false ]]; then
             previous_tag="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')"
@@ -125,7 +117,7 @@ jobs:
           fi
           python3 scripts/release_media_source.py build/downloads/release-media-source.tar.gz
           dart scripts/release.dart --tag "$GITHUB_REF_NAME" --repository "$GITHUB_REPOSITORY" \
-            --packages build/downloads --output build/release --notes "$RUNNER_TEMP/release-notes.md" "${previous[@]}" "${macos[@]}"
+            --packages build/downloads --output build/release --notes "$RUNNER_TEMP/release-notes.md" "${previous[@]}"
       # Anyone can check that a download was built here: gh attestation verify <file> --repo <owner>/<repo>
       - name: Attest where the release files were built
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

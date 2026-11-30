@@ -8,7 +8,7 @@ void main() {
   testWidgets('画面中断时显示已暂停、原因和检查连接，点按后重试', (tester) async {
     final presentation = RemotePresentation()
       ..deferStart()
-      ..failInput('这台设备当前没有可用连接。', 'connection_lost');
+      ..failInput((_) => '这台设备当前没有可用连接。', 'connection_lost');
     var retries = 0;
     await tester.pumpWidget(
       MaterialApp(

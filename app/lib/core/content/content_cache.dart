@@ -14,6 +14,7 @@ import 'package:fscrcpy/core/files/file_cache_leases.dart';
 import 'package:fscrcpy/core/files/models/file_cache_reservation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 export 'package:fscrcpy/core/content/models/cache_configuration.dart'
     show defaultMediaCacheBudget;
@@ -458,7 +459,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
           CacheProtection(
             path: record.path,
             name: record.name,
-            sourceLabel: record.sourceLabel,
+            sourceDeviceId: record.sourceLabel,
             sourcePath: record.sourcePath,
           ),
     ];
@@ -496,14 +497,20 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
       );
       final reasons = matching
           .map((item) => item.reason)
-          .whereType<String>()
+          .whereType<AppText>()
           .toSet()
-          .join('；');
+          .toList();
       items.add(
         ProtectedCacheItem(
           localPath: path,
           name: source?.name ?? p.basename(path),
-          sourceLabel: source?.sourceLabel ?? l10n.coreCacheSourceUnverified,
+          sourceDeviceId: source?.sourceDeviceId,
+          sourceLabel:
+              source?.sourceLabel ??
+              AppText(
+                'coreCacheSourceUnverified',
+                (l10n) => l10n.coreCacheSourceUnverified,
+              ),
           sourcePath: source?.sourcePath,
           transferId: source?.transferId,
           bytes: files.fold<int>(
@@ -511,10 +518,19 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
             (total, file) => addCacheBytes(total, file.bytes),
           ),
           reason: external
-              ? l10n.coreCacheSharedInUse
+              ? AppText(
+                  'coreCacheSharedInUse',
+                  (l10n) => l10n.coreCacheSharedInUse,
+                )
+              : reasons.length == 1
+              ? reasons.single
               : reasons.isNotEmpty
-              ? reasons
-              : l10n.coreCacheInUse,
+              ? AppText(
+                  'coreCacheReasons',
+                  (l10n) => reasons.map((reason) => reason.of(l10n)).join('；'),
+                  reasons,
+                )
+              : AppText('coreCacheInUse', (l10n) => l10n.coreCacheInUse),
           canExport: source?.canExport ?? false,
           canShare:
               source?.canExport == true &&

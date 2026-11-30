@@ -8,8 +8,7 @@ void main() {
     File('${root.path}/pubspec.yaml').writeAsStringSync('workspace: [app]\n');
     final lib = Directory('${root.path}/app/lib/core/messages');
     lib.createSync(recursive: true);
-    File('${root.path}/app/pubspec.yaml')
-        .writeAsStringSync('name: fscrcpy\n');
+    File('${root.path}/app/pubspec.yaml').writeAsStringSync('name: fscrcpy\n');
     final payload = File('${lib.path}/payload.dart');
     final bridge = File('${lib.path}/bridge.dart');
     final consumer = File('${lib.path}/consumer.dart');

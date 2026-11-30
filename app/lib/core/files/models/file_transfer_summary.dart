@@ -51,7 +51,13 @@ List<FileTransferBatch> summarizeTransferBatches(
       interrupted: count(FileTransferStatus.interrupted),
       transferred: tasks.fold<int>(0, (n, t) => n + (t.transferred)),
       total: tasks.fold<int>(0, (n, t) => n + (t.total ?? 0)),
-      canCancel: active || tasks.any((t) => t.cleanupPending == true),
+      canCancel:
+          active ||
+          tasks.any(
+            (t) =>
+                t.cleanupPending == true ||
+                transferAwaitsReconnect(t.status, t.errorCode),
+          ),
       selectedRootCount: tasks.where((t) => t.parentId == null).length,
     );
   }).toList();

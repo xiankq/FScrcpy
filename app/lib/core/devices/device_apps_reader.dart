@@ -10,8 +10,7 @@ import 'package:fscrcpy/core/devices/device_connection.dart';
 import 'package:fscrcpy/core/devices/models/device_record.dart';
 import 'package:fscrcpy/core/devices/scrcpy_server_queries.dart';
 import 'package:fscrcpy/utils/request_slots.dart';
-import 'package:fscrcpy/core/errors/request_failure.dart'
-    show RequestFailure;
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
 import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 安装清单读取 scrcpy；后台任务和图标读取伴生协议，不互相回退。

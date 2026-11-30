@@ -119,7 +119,10 @@ class RemoteInputOwner {
             }
             if (!_disposed && outgoing == presentation.binding) {
               presentation.revokeControl();
-              presentation.failInput(error.message, error.code);
+              presentation.failInput(
+                (l10n) => l10n.controlInputBusy,
+                error.code,
+              );
               _onChanged();
             }
           },
@@ -171,7 +174,10 @@ class RemoteInputOwner {
           presentation.revokeControl();
         }
         unawaited(releaseInputs());
-        presentation.failInput(remoteFailure(error), remoteFailureCode(error));
+        presentation.failInput(
+          (_) => remoteFailure(error),
+          remoteFailureCode(error),
+        );
         _onChanged();
       }
     }

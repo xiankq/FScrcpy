@@ -175,7 +175,10 @@ class GalleryPage extends HookConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      StateNote(error, icon: LucideIcons.circleAlert),
+                      StateNote(
+                        context.text(error),
+                        icon: LucideIcons.circleAlert,
+                      ),
                       const SizedBox(height: DesignTokens.spacingMd),
                       AppButton(
                         icon: AppIcons.refresh,
@@ -226,7 +229,7 @@ class GalleryPage extends HookConsumerWidget {
                           icon: LucideIcons.imageOff,
                           scene: EmptyScene.alert,
                           title: context.l10n.galleryReadFailed,
-                          message: error,
+                          message: context.text(error),
                           action: AppButton(
                             label: context.l10n.galleryRetry,
                             role: AppButtonRole.primary,

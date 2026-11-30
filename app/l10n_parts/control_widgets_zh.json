@@ -17,7 +17,7 @@
   "commonEmptyTitle": "暂时没有内容",
   "commonTryAgainLater": "请稍后重试。",
   "commonRecheck": "重新检查",
-  "commonRecoveryCheckFailed": "暂时无法确认手机的连接状态。请重新检查。",
+  "commonRecoveryCheckFailed": "暂时无法确认手机的连接状态，正在自动重试。也可以立即重新检查。",
   "commonRecoveryChecking": "正在检查手机的连接状态，请稍候。",
   "commonMinimize": "最小化",
   "commonRestore": "还原",
@@ -145,6 +145,7 @@
   "commonTransferResultPending": "结果待确认",
   "commonTransferFailed": "传输失败",
   "commonTransferInterruptedKept": "已中断，已完成部分保留",
+  "commonTransferAwaitingReconnect": "已中断，重连后自动继续",
   "commonTransferStoppedKept": "已停止，已完成部分保留",
   "commonTransferCompletedSize": "已完成 · {size}",
   "@commonTransferCompletedSize": {

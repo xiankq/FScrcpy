@@ -389,6 +389,14 @@ Future<AdbDeviceInfo> adbClaimConnection({required String connectionId}) =>
     );
 
 /// 先同步撤销准入；只有自有 worker 和本机关闭帧均释放后才删除连接登记。
+/// 健康监测已判定对端无响应时，先切断本机传输：登记保留，事实改为已关闭。
+/// 之后的活动清理走「连接已关闭」路径，不再等待一条收不到回复的链路；
+/// 登记与本机资源仍由 [adb_disconnect] 精确回收。找不到登记视为已断开。
+Future<void> adbAbortConnection({required String connectionId}) => AdbRustLib
+    .instance
+    .api
+    .interopAdbApiApiAdbAbortConnection(connectionId: connectionId);
+
 Future<void> adbDisconnect({required String connectionId}) => AdbRustLib
     .instance
     .api

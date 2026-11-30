@@ -1,0 +1,131 @@
+/* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
+/* "Fscrcpy" */
+"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "Find" */
+"1b7-l0-nxx.title" = "Tìm";
+/* "Transformations" */
+"2oI-Rn-ZJC.title" = "Chuyển dạng";
+/* "Spelling" */
+"3IN-sU-3Bg.title" = "Chính tả";
+/* "Speech" */
+"3rS-ZA-NoH.title" = "Lời nói";
+/* "Find" */
+"4EN-yA-p0u.title" = "Tìm";
+/* "Enter Full Screen" */
+"4J7-dP-txa.title" = "Vào chế độ toàn màn hình";
+/* "Quit Fscrcpy" */
+"4sb-4s-VLi.title" = "Thoát Fscrcpy";
+/* "Edit" */
+"5QF-Oa-p0T.title" = "Sửa";
+/* "About Fscrcpy" */
+"5kV-Vb-QxS.title" = "Giới thiệu về Fscrcpy";
+/* "Redo" */
+"6dh-zS-Vam.title" = "Làm lại";
+/* "Correct Spelling Automatically" */
+"78Y-hA-62v.title" = "Tự động sửa lỗi chính tả";
+/* "Substitutions" */
+"9ic-FL-obx.title" = "Thay thế";
+/* "Smart Copy/Paste" */
+"9yt-4B-nSM.title" = "Sao chép/Dán thông minh";
+/* "Main Menu" */
+"AYu-sK-qS6.title" = "Menu chính";
+/* "Preferences…" */
+"BOF-NM-1cW.title" = "Tùy chọn…";
+/* "Spelling and Grammar" */
+"Dv1-io-Yv7.title" = "Chính tả và ngữ pháp";
+/* "Help" */
+"EPT-qC-fAb.title" = "Trợ giúp";
+/* "Substitutions" */
+"FeM-D8-WVr.title" = "Thay thế";
+/* "View" */
+"H8h-7b-M4v.title" = "Xem";
+/* "Text Replacement" */
+"HFQ-gK-NFA.title" = "Thay thế văn bản";
+/* "Show Spelling and Grammar" */
+"HFo-cy-zxI.title" = "Hiển thị chính tả và ngữ pháp";
+/* "View" */
+"HyV-fh-RgO.title" = "Xem";
+/* "Show All" */
+"Kd2-mp-pUS.title" = "Hiển thị tất cả";
+/* "Bring All to Front" */
+"LE2-aR-0XJ.title" = "Đưa tất cả ra trước";
+/* "Services" */
+"NMo-om-nkz.title" = "Dịch vụ";
+/* "Minimize" */
+"OY7-WF-poV.title" = "Thu nhỏ";
+/* "Hide Fscrcpy" */
+"Olw-nP-bQN.title" = "Ẩn Fscrcpy";
+/* "Find Previous" */
+"OwM-mh-QMV.title" = "Tìm trước đó";
+/* "Stop Speaking" */
+"Oyz-dy-DGm.title" = "Dừng đọc";
+/* "Fscrcpy" */
+"QvC-M9-y7g.title" = "Fscrcpy";
+/* "Zoom" */
+"R4o-n2-Eq4.title" = "Thu/Phóng";
+/* "Select All" */
+"Ruw-6m-B2m.title" = "Chọn tất cả";
+/* "Jump to Selection" */
+"S0p-oC-mLd.title" = "Chuyển đến lựa chọn";
+/* "Window" */
+"Td7-aD-5lo.title" = "Cửa sổ";
+/* "Capitalize" */
+"UEZ-Bs-lqG.title" = "Viết hoa chữ cái đầu";
+/* "Hide Others" */
+"Vdr-fp-XzO.title" = "Ẩn các ứng dụng khác";
+/* "Edit" */
+"W48-6f-4Dl.title" = "Sửa";
+/* "Paste and Match Style" */
+"WeT-3V-zwk.title" = "Dán và khớp kiểu";
+/* "Find…" */
+"Xz5-n4-O0W.title" = "Tìm…";
+/* "Find and Replace…" */
+"YEy-JH-Tfz.title" = "Tìm và thay thế…";
+/* "Start Speaking" */
+"Ynk-f8-cLZ.title" = "Bắt đầu đọc";
+/* "Window" */
+"aUF-d1-5bR.title" = "Cửa sổ";
+/* "Use Selection for Find" */
+"buJ-ug-pKt.title" = "Sử dụng lựa chọn để tìm";
+/* "Transformations" */
+"c8a-y6-VQd.title" = "Chuyển dạng";
+/* "Smart Links" */
+"cwL-P1-jid.title" = "Liên kết thông minh";
+/* "Make Lower Case" */
+"d9M-CD-aMd.title" = "Chuyển thành chữ thường";
+/* "Undo" */
+"dRJ-4n-Yzg.title" = "Hoàn tác";
+/* "Paste" */
+"gVA-U4-sdL.title" = "Dán";
+/* "Smart Quotes" */
+"hQb-2v-fYv.title" = "Dấu ngoặc kép thông minh";
+/* "Check Document Now" */
+"hz2-CU-CR7.title" = "Kiểm tra tài liệu ngay bây giờ";
+/* "Services" */
+"hz9-B4-Xy5.title" = "Dịch vụ";
+/* "Check Grammar With Spelling" */
+"mK6-2p-4JG.title" = "Kiểm tra ngữ pháp với chính tả";
+/* "Delete" */
+"pa3-QI-u2k.title" = "Xóa";
+/* "Find Next" */
+"q09-fT-Sye.title" = "Tìm tiếp";
+/* "Help" */
+"rJ0-wn-3NY.title" = "Trợ giúp";
+/* "Check Spelling While Typing" */
+"rbD-Rh-wIN.title" = "Kiểm tra chính tả trong khi nhập";
+/* "Smart Dashes" */
+"rgM-f4-ycn.title" = "Gạch ngang thông minh";
+/* "Data Detectors" */
+"tRr-pd-1PS.title" = "Bộ phát hiện dữ liệu";
+/* "Fscrcpy" */
+"uQy-DD-JDr.title" = "Fscrcpy";
+/* "Cut" */
+"uRl-iY-unG.title" = "Cắt";
+/* "Make Upper Case" */
+"vmV-6d-7jI.title" = "Chuyển thành chữ hoa";
+/* "Copy" */
+"x3v-GG-iWU.title" = "Sao chép";
+/* "Speech" */
+"xrE-MZ-jX0.title" = "Lời nói";
+/* "Show Substitutions" */
+"z6F-FW-3nz.title" = "Hiển thị thay thế";

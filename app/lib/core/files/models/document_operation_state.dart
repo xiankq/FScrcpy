@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fscrcpy/core/files/models/document_outcome.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 part 'document_operation_state.freezed.dart';
 
@@ -14,6 +15,6 @@ abstract class DocumentOperationState with _$DocumentOperationState {
     String? operationId,
     String? recordOperationId,
     DocumentOutcome? result,
-    String? error,
+    AppText? error,
   }) = _DocumentOperationState;
 }

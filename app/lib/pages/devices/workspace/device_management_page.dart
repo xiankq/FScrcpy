@@ -50,9 +50,9 @@ class DeviceManagementPage extends ConsumerWidget {
         if (next &&
             !await confirm(
               context,
-              context.l10n.devicesClipboardSyncConfirmTitle,
-              context.l10n.devicesClipboardSyncConfirmMessage,
-              action: context.l10n.devicesClipboardSyncConfirmAction,
+              (l10n) => l10n.devicesClipboardSyncConfirmTitle,
+              (l10n) => l10n.devicesClipboardSyncConfirmMessage,
+              action: (l10n) => l10n.devicesClipboardSyncConfirmAction,
             )) {
           return;
         }

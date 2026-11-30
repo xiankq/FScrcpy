@@ -60,7 +60,7 @@ final class QrPairingNotifierProvider
   }
 }
 
-String _$qrPairingNotifierHash() => r'0af8dcbc9ed60ea4c9988108d67a6dfc4720a2a7';
+String _$qrPairingNotifierHash() => r'd959ae8f723098498eebaf6507d2fd5f5d909d87';
 
 final class QrPairingNotifierFamily extends $Family
     with

@@ -33,7 +33,9 @@ bool transferHistoryFinished(TransferHistoryEntry row) =>
           !task.cleanupPending &&
           task.errorCode != 'result_unknown' &&
           task.status != .unknown &&
-          task.status != .paused,
+          task.status != .paused &&
+          // 断线中断的任务等设备重连后自动继续，仍算进行中。
+          !transferAwaitsReconnect(task.status, task.errorCode),
     );
 
 class TransferHistoryRow extends HookConsumerWidget {
@@ -84,17 +86,25 @@ class TransferHistoryRow extends HookConsumerWidget {
       if (!await confirm(
             context,
             active
-                ? context.l10n.transfersStopRemoveTitle
-                : context.l10n.transfersRemoveTitle,
+                ? (AppLocalizations l10n) => l10n.transfersStopRemoveTitle
+                : (AppLocalizations l10n) => l10n.transfersRemoveTitle,
             switch ((active, unsaved)) {
-              (true, true) => context.l10n.transfersStopRemoveMessageUnsaved,
-              (true, false) => context.l10n.transfersStopRemoveMessage,
-              (false, true) => context.l10n.transfersRemoveMessageUnsaved,
-              (false, false) => context.l10n.transfersRemoveMessage,
+              (true, true) => (
+                AppLocalizations l10n,
+              ) => l10n.transfersStopRemoveMessageUnsaved,
+              (true, false) => (
+                AppLocalizations l10n,
+              ) => l10n.transfersStopRemoveMessage,
+              (false, true) => (
+                AppLocalizations l10n,
+              ) => l10n.transfersRemoveMessageUnsaved,
+              (false, false) => (
+                AppLocalizations l10n,
+              ) => l10n.transfersRemoveMessage,
             },
             action: active
-                ? context.l10n.transfersStopRemove
-                : context.l10n.transfersRemove,
+                ? (AppLocalizations l10n) => l10n.transfersStopRemove
+                : (AppLocalizations l10n) => l10n.transfersRemove,
             danger: true,
           ) ||
           (!context.mounted || !ownsScope())) {

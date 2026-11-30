@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
@@ -60,11 +61,12 @@ class ConnectionContent extends StatelessWidget {
 }
 
 /// 授权与连接切换保持表单文字的可读字号。
+/// 文字参数的写法同 [confirm]。
 Future<bool> confirmConnectionChange(
   BuildContext context,
-  String title,
-  String message, {
-  required String action,
+  Localized title,
+  Localized message, {
+  required Localized action,
   bool danger = false,
 }) async =>
     await showAppDialog<bool>(
@@ -72,17 +74,17 @@ Future<bool> confirmConnectionChange(
       builder: (dialogContext) => ConnectionContent(
         child: AppAlertDialog(
           glass: true,
-          title: Text(title),
-          content: Text(message),
+          title: Text(title(dialogContext.l10n)),
+          content: Text(message(dialogContext.l10n)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(context.l10n.commonCancel),
+              child: SingleLineText(context.l10n.commonCancel),
             ),
             FilledButton(
               style: danger ? destructiveFilledStyle(dialogContext) : null,
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(action),
+              child: SingleLineText(action(dialogContext.l10n)),
             ),
           ],
         ),

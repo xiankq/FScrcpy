@@ -34,7 +34,7 @@ class WirelessSetupPage extends HookConsumerWidget {
     final form = useMemoized(GlobalKey<FormState>.new);
     final port = useTextEditingController(text: '5555');
     final selected = useState<String?>(null);
-    final selectionNotice = useState<String?>(null);
+    final addressChanged = useState(false);
     bool current() =>
         context.mounted &&
         identical(currentScope.value, scope) &&
@@ -44,15 +44,13 @@ class WirelessSetupPage extends HookConsumerWidget {
         : state.addresses.length == 1
         ? state.addresses.single.address
         : null;
-    // useEffect 的首次执行在 initHook 里，不能在里面读取 inherited widget。
-    final changedNotice = context.l10n.setupAddressChanged;
     useEffect(() {
       Future.microtask(() {
         if (!current()) return;
         final addresses = ref.read(provider).addresses;
         if (addresses.any((item) => item.address == selected.value)) return;
         if (selected.value != null && !ref.read(provider).loading) {
-          selectionNotice.value = changedNotice;
+          addressChanged.value = true;
         }
         selected.value = addresses.length == 1
             ? addresses.single.address
@@ -70,7 +68,7 @@ class WirelessSetupPage extends HookConsumerWidget {
         await offerDeviceConnection(context, ref, currentDevice);
         return;
       }
-      selectionNotice.value = null;
+      addressChanged.value = false;
       final request = await actions.prepare(
         address: choice!,
         port: int.parse(port.text.trim()),
@@ -81,12 +79,12 @@ class WirelessSetupPage extends HookConsumerWidget {
       try {
         final accepted = await confirmConnectionChange(
           context,
-          context.l10n.setupSwitchConfirmTitle,
-          context.l10n.setupSwitchConfirmMessage(
+          (l10n) => l10n.setupSwitchConfirmTitle,
+          (l10n) => l10n.setupSwitchConfirmMessage(
             '${request.port}',
             request.address,
           ),
-          action: context.l10n.setupSwitchAndConnect,
+          action: (l10n) => l10n.setupSwitchAndConnect,
         );
         if (accepted && ownsConfirmation()) await actions.submit(request);
       } finally {
@@ -173,7 +171,7 @@ class WirelessSetupPage extends HookConsumerWidget {
                             : (anchor) async {
                                 final next = await showChoicePicker<String>(
                                   context: field.context,
-                                  title: context.l10n.setupTargetAddress,
+                                  title: (l10n) => l10n.setupTargetAddress,
                                   options: options.keys,
                                   label: (option) => options[option]!,
                                   isSelected: (option) => option == choice,
@@ -214,11 +212,13 @@ class WirelessSetupPage extends HookConsumerWidget {
                     context.l10n.setupSwitchWarning,
                     style: type.footnote.copyWith(color: colors.textSecondary),
                   ),
-                  if (state.error != null) StateNote(state.error!),
-                  if (state.notice != null) StateNote(state.notice!),
-                  if (selectionNotice.value != null &&
-                      selectionNotice.value != state.notice)
-                    StateNote(selectionNotice.value!),
+                  if (state.error != null)
+                    StateNote(context.text(state.error!)),
+                  if (state.notice != null)
+                    StateNote(context.text(state.notice!)),
+                  if (addressChanged.value &&
+                      state.notice?.id != 'setupAddressChanged')
+                    StateNote(context.l10n.setupAddressChanged),
                   if (state.phase == WirelessSetupPhase.completed)
                     StateNote(context.l10n.setupSwitchedToIp),
                 ],

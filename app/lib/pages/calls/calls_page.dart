@@ -46,8 +46,16 @@ class CallsPage extends HookConsumerWidget {
     final provider = deviceCallsSnapshotProvider(device.id);
     final result = ref.watch(provider);
     void refresh() => ref.invalidate(provider);
+    // 「待核对」只属于发起请求时的那通电话：电话结束、换了一通或重连后不再显示。
+    String callKey(DeviceCallsSnapshot? snapshot) {
+      final call = snapshot?.verified == true
+          ? snapshot!.calls.firstOrNull
+          : null;
+      return '${snapshot?.observationEpoch}:${call?.id}:${call?.generation}';
+    }
+
     final operation = useValueNotifier(
-      (opening: false, failure: null as String?),
+      (opening: false, unconfirmed: null as _UnconfirmedCallUi?),
       [callAccess, device.id],
     );
     useListenable(operation);
@@ -60,7 +68,8 @@ class CallsPage extends HookConsumerWidget {
 
     Future<void> requestUi({required bool currentSystemCall}) async {
       if (operation.value.opening) return;
-      operation.value = (opening: true, failure: null);
+      final key = callKey(result.asData?.value);
+      operation.value = (opening: true, unconfirmed: null);
       try {
         if (currentSystemCall) {
           await callAccess.requestCurrentCallUi(device.id);
@@ -71,11 +80,11 @@ class CallsPage extends HookConsumerWidget {
         await openRemoteRoute(context, deviceId: device.id);
       } catch (error) {
         if (context.mounted && actionCurrent()) {
-          if (error case RequestFailure(
-            code: 'call_ui_unconfirmed',
-            :final message,
-          )) {
-            operation.value = (opening: true, failure: message);
+          if (error case RequestFailure(code: 'call_ui_unconfirmed')) {
+            operation.value = (
+              opening: true,
+              unconfirmed: (key: key, callScreen: currentSystemCall),
+            );
           } else {
             feedback(
               context,
@@ -88,7 +97,10 @@ class CallsPage extends HookConsumerWidget {
         }
       } finally {
         if (actionCurrent()) {
-          operation.value = (opening: false, failure: operation.value.failure);
+          operation.value = (
+            opening: false,
+            unconfirmed: operation.value.unconfirmed,
+          );
           if (currentSystemCall) refresh();
         }
       }
@@ -198,7 +210,13 @@ class CallsPage extends HookConsumerWidget {
                         current == null ||
                         data.canOpenSystemCallUi ||
                         data.canRetrySystemCallUi;
-                    final failure = operation.value.failure;
+                    final unconfirmed = operation.value.unconfirmed;
+                    final failure =
+                        unconfirmed == null || unconfirmed.key != callKey(data)
+                        ? null
+                        : unconfirmed.callScreen
+                        ? context.l10n.sysDeviceCallScreenUnconfirmed
+                        : context.l10n.sysDevicePhoneAppUnconfirmed;
                     final actionLabel = operation.value.opening
                         ? context.l10n.pagesOpening
                         : current == null
@@ -810,3 +828,6 @@ const _contentMaxWidth = 400.0;
 
 /// 低于此高度时响铃环收到 208，避免横屏把动作挤出首屏。
 const _compactHeight = 600.0;
+
+/// 打开手机通话界面后结果未确认：属于哪次核对的哪通电话、请求的是哪个界面。
+typedef _UnconfirmedCallUi = ({String key, bool callScreen});

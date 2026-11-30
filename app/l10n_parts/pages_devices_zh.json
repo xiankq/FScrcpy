@@ -484,5 +484,15 @@
   "setupSwitchCancelled": "已取消本次切换。",
   "setupCancelFailed": "暂时无法取消连接。请点「重试取消」。",
   "setupConnectionChanged": "设备连接已变化，请重新获取地址。",
-  "setupAddressReadEnded": "本次地址读取已结束。"
+  "setupAddressReadEnded": "本次地址读取已结束。",
+  "devicesRemovedTitle": "这台设备已移除",
+  "devicesRemovedMessage": "它的记录已从本机删除，这里的内容不再可用。需要时可以在设备列表重新添加。",
+  "devicesStopping": "正在停止…",
+  "devicesDisconnecting": "正在断开…",
+  "@devicesStopping": {
+    "description": "设备卡片按钮：已确认停止连接，正在等待旧连接收尾。"
+  },
+  "@devicesDisconnecting": {
+    "description": "设备卡片按钮：已确认断开，正在等待旧连接收尾。"
+  }
 }

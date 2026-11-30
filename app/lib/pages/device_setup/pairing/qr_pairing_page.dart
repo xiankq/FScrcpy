@@ -158,7 +158,7 @@ class QrPairingPage extends HookConsumerWidget {
       )
     else if (state.message == null)
       StateNote(context.l10n.setupQrGenerateHint),
-    if (state.message != null) StateNote(state.message!),
+    if (state.message != null) StateNote(context.text(state.message!)),
     if (hasQr) ...[
       const SizedBox(height: DesignTokens.spacingMd),
       Text(

@@ -72,9 +72,9 @@ class TransfersPage extends HookConsumerWidget {
       try {
         if (!await confirm(
               context,
-              context.l10n.transfersClearTitle,
-              context.l10n.transfersClearMessage,
-              action: context.l10n.transfersClear,
+              (AppLocalizations l10n) => l10n.transfersClearTitle,
+              (AppLocalizations l10n) => l10n.transfersClearMessage,
+              action: (AppLocalizations l10n) => l10n.transfersClear,
               danger: true,
             ) ||
             !context.mounted) {

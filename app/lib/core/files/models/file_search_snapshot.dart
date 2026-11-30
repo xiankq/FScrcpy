@@ -17,6 +17,9 @@ enum FileSearchStatus {
   partial,
   cancelled,
   failed,
+
+  /// 连接断开打断了搜索；设备重新连上后由页面自动重新搜索。
+  interrupted,
 }
 
 @freezed

@@ -13,10 +13,8 @@ import 'package:fscrcpy/widgets/devices/device_access.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/adaptive_button_row.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
-
-/// 两个按钮并排所需的最小行宽（按文字缩放折算），不足时上下排列。
-const _stackedActionsWidth = 240.0;
 
 class DeviceHero extends HookConsumerWidget {
   const DeviceHero({super.key, required this.device, this.pane = false});
@@ -51,7 +49,6 @@ class DeviceHero extends HookConsumerWidget {
     final id = device.id;
     final mainAction = AppButton(
       role: AppButtonRole.primary,
-      expand: true,
       onPressed: connecting
           ? busy.value && !deviceConnectionInProgress(device)
                 ? null
@@ -79,7 +76,6 @@ class DeviceHero extends HookConsumerWidget {
           : context.l10n.devicesConnect,
     );
     final details = AppButton(
-      expand: true,
       onPressed: () => DeviceDetailsRoute(deviceId: id).push<void>(context),
       label: context.l10n.devicesDetailsTitle,
     );
@@ -105,26 +101,10 @@ class DeviceHero extends HookConsumerWidget {
               pane: pane,
             ),
             const SizedBox(height: DesignTokens.spacingXl),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final scale = MediaQuery.textScalerOf(context).scale(1);
-                return constraints.maxWidth / scale < _stackedActionsWidth
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          mainAction,
-                          const SizedBox(height: DesignTokens.spacingMd),
-                          details,
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(child: mainAction),
-                          const SizedBox(width: DesignTokens.spacingMd),
-                          Expanded(child: details),
-                        ],
-                      );
-              },
+            // 两个标签都能在半宽里排一行时并排，否则上下排列、各自撑满。
+            AdaptiveButtonRow(
+              spacing: DesignTokens.spacingMd,
+              children: [mainAction, details],
             ),
           ],
         ),

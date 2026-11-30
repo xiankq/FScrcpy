@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/app_text.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fscrcpy/core/devices/models/device_details.dart';
 import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
@@ -37,8 +38,8 @@ abstract class WirelessSetupState with _$WirelessSetupState {
     @Default([]) List<DeviceNetworkAddress> addresses,
     WirelessSwitchRequest? confirmation,
     WirelessReceipt? result,
-    String? error,
-    String? notice,
+    AppText? error,
+    AppText? notice,
   }) = _WirelessSetupState;
 
   bool get loading => phase == .reading || phase == .preparing;

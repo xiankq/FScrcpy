@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/file_transfers.dart';
@@ -82,12 +83,13 @@ class TransferDetailsPage extends HookConsumerWidget {
             if (await confirm(
                   context,
                   batch
-                      ? context.l10n.transfersCancelRemainingTitle
-                      : context.l10n.transfersCancelTitle,
-                  context.l10n.transfersCancelMessage,
+                      ? (AppLocalizations l10n) =>
+                            l10n.transfersCancelRemainingTitle
+                      : (AppLocalizations l10n) => l10n.transfersCancelTitle,
+                  (AppLocalizations l10n) => l10n.transfersCancelMessage,
                   action: batch
-                      ? context.l10n.transfersCancelRemaining
-                      : context.l10n.transfersCancel,
+                      ? (AppLocalizations l10n) => l10n.transfersCancelRemaining
+                      : (AppLocalizations l10n) => l10n.transfersCancel,
                 ) &&
                 context.mounted) {
               await performAction(
@@ -113,9 +115,9 @@ class TransferDetailsPage extends HookConsumerWidget {
               : () async {
                   if (await confirm(
                         context,
-                        context.l10n.transfersRetryTitle,
-                        context.l10n.transfersRetryMessage,
-                        action: context.l10n.transfersRetry,
+                        (AppLocalizations l10n) => l10n.transfersRetryTitle,
+                        (AppLocalizations l10n) => l10n.transfersRetryMessage,
+                        action: (AppLocalizations l10n) => l10n.transfersRetry,
                       ) &&
                       context.mounted) {
                     await performAction(
@@ -285,7 +287,7 @@ class TransferDetailsPage extends HookConsumerWidget {
                                     ? folderKindColor
                                     : fileKindColor(kind, name: current.name),
                               ),
-                              title: Text(current.name),
+                              title: WordSafeText(current.name),
                               value: stage,
                             ),
                           ],

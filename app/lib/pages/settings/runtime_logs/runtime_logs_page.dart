@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
 import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_log_provider.dart';
@@ -80,9 +81,9 @@ class RuntimeLogsPage extends HookConsumerWidget {
     Future<void> clearLogs() async {
       if (!await confirm(
             context,
-            context.l10n.settingsLogsClearTitle,
-            context.l10n.settingsLogsClearMessage,
-            action: context.l10n.settingsLogsClearAction,
+            (AppLocalizations l10n) => l10n.settingsLogsClearTitle,
+            (AppLocalizations l10n) => l10n.settingsLogsClearMessage,
+            action: (AppLocalizations l10n) => l10n.settingsLogsClearAction,
             danger: true,
           ) ||
           !context.mounted) {
@@ -240,7 +241,9 @@ class RuntimeLogsPage extends HookConsumerWidget {
                                     context,
                                     rootNavigator: true,
                                   ).pop(),
-                                  child: Text(context.l10n.settingsCloseAction),
+                                  child: SingleLineText(
+                                    context.l10n.settingsCloseAction,
+                                  ),
                                 ),
                               ],
                             ),

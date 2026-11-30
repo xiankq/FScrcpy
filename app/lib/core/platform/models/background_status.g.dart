@@ -43,8 +43,6 @@ _BackgroundStatus _$BackgroundStatusFromJson(Map<String, dynamic> json) =>
         requested: $checkedConvert('requested', (v) => v as bool?),
         platform: $checkedConvert('platform', (v) => v as String?),
         failed: $checkedConvert('failed', (v) => v as bool?),
-        title: $checkedConvert('title', (v) => v as String? ?? ''),
-        reason: $checkedConvert('reason', (v) => v as String? ?? ''),
       );
       return val;
     });
@@ -65,8 +63,6 @@ Map<String, dynamic> _$BackgroundStatusToJson(_BackgroundStatus instance) =>
       'requested': instance.requested,
       'platform': instance.platform,
       'failed': instance.failed,
-      'title': instance.title,
-      'reason': instance.reason,
     };
 
 const _$BackgroundStopReasonEnumMap = {

@@ -198,6 +198,8 @@ final class AuditReport {
       IssueKind.truncated => 4,
       IssueKind.wrapped => 4,
       IssueKind.buttonsWrapped => 5,
+      // Ellipsized labels hide part of the text; scaled ones still read.
+      IssueKind.squeezed => f.ellipsized ? 2 : 3,
     };
     return f.kind != IssueKind.overflow && _isData(f) ? base + 10 : base;
   }
@@ -267,6 +269,7 @@ final class AuditReport {
           '  - P${priority(f)} ${f.kind.label} [${f.role}] "${_short(f.text)}"'
           ' key=${_keys(f, ',')}'
           ' avail=${_fmt(f.available)} need=${_fmt(f.needed)}'
+          '${f.scale == null ? '' : ' scale=${f.scale!.toStringAsFixed(2)}'}'
           ' | ${_list(pages)} | ${sizes.length} sizes (${sizes.first})',
         );
         if (run.error != null) out.writeln('    error: ${run.error}');
@@ -295,7 +298,10 @@ final class AuditReport {
         'Kinds: **overflow** (Flutter layout error), **word broken across '
         'lines**, **truncated** (ellipsis/clip/maxLines), **wrapped in '
         'single-line control**, **control moved below its label** (adaptive '
-        'fallback), **buttons wrapped**. `key` is the ARB key (`~key` = the '
+        'fallback), **buttons wrapped**, **single-line label squeezed** '
+        '(a label that never wraps had to shrink below 92 % or was '
+        'ellipsized; `scale` says how much — shorten the translation). '
+        '`key` is the ARB key (`~key` = the '
         'text only contains that string, `(data)` = no key: user data, fix '
         'the layout). `avail` = width the text was given, `need` = width to '
         'fit on one line.',
@@ -308,9 +314,9 @@ final class AuditReport {
         ..writeln('### Summary (deduplicated)')
         ..writeln()
         ..writeln(
-          '| P | kind | role | text | key | avail→need | pages | sizes |',
+          '| P | kind | role | text | key | avail→need | scale | pages | sizes |',
         )
-        ..writeln('| --- | --- | --- | --- | --- | --- | --- | --- |');
+        ..writeln('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
       for (final entry in _grouped(locale).entries) {
         final f = entry.value.first.$2;
         final pages = {for (final (r, _) in entry.value) r.page};
@@ -318,7 +324,9 @@ final class AuditReport {
         out.writeln(
           '| ${priority(f)} | ${f.kind.label} | ${f.role} | ${_cell(f.text)} | '
           '${_keys(f, ', ')} | '
-          '${_fmt(f.available)}→${_fmt(f.needed)} | ${_list(pages)} | '
+          '${_fmt(f.available)}→${_fmt(f.needed)} | '
+          '${f.scale == null ? '-' : f.scale!.toStringAsFixed(2)} | '
+          '${_list(pages)} | '
           '${sizes.join(', ')} |',
         );
       }

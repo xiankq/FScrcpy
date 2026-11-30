@@ -12,6 +12,8 @@ import 'package:fscrcpy/core/content/thumbnail_job_service.dart';
 import 'package:fscrcpy/core/content/models/content_cache_changed.dart';
 import 'package:fscrcpy/core/devices/device_connection.dart';
 import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/events/models/app_event.dart';
@@ -182,14 +184,9 @@ final class FileResources {
           onChanged(const ContentCacheChanged());
         }
       },
+      // 来源设备的名称由界面按设备列表显示，改名后跟着换。
       protectionDetails: () async => [
-        for (final source
-            in cacheTransfers?.cacheSources ?? <CacheProtection>[])
-          source.copyWith(
-            sourceLabel:
-                records.current.find(source.sourceLabel ?? '')?.name ??
-                source.sourceLabel,
-          ),
+        ...?cacheTransfers?.cacheSources,
         ...await deliveries.protectedSources,
       ],
     );
@@ -269,6 +266,32 @@ final class FileResources {
       if (_jobs case final jobs?) jobs.stopForConnection(deviceId, connection),
       _executor.stopForConnection(connection),
     ], eagerError: true);
+  }
+
+  /// 设备重新连上（设备列表显示已连接且当前连接可用）时，继续因断开而中断的传输。
+  void handleApplicationEvent(RuntimeEvent event) {
+    if (_closed || isDisposed()) return;
+    if (event.data case DeviceListChanged(:final devices)) {
+      for (final device in devices) {
+        if (device.status != DeviceConnectionStatus.connected) continue;
+        try {
+          requireConnection(device.id);
+        } catch (_) {
+          continue; // 列表先于连接登记更新；连接就绪后的下一次变更再继续。
+        }
+        final watch = Stopwatch()..start();
+        unawaited(
+          transfers.resumeDevice(device.id).catchError((Object error) {
+            diagnostics.fileOperationFailed(
+              'transfers.resume',
+              device.id,
+              error,
+              watch.elapsedMilliseconds,
+            );
+          }),
+        );
+      }
+    }
   }
 
   Future<String> acquireTransferCacheLease(String transferId) {

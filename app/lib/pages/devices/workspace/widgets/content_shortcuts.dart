@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/router/app_router.dart';
@@ -113,10 +114,12 @@ class ContentShortcuts extends StatelessWidget {
                                   const SizedBox(
                                     height: DesignTokens.spacingSm,
                                   ),
-                                  Text(
-                                    label,
-                                    style: type.footnote,
-                                    textAlign: TextAlign.center,
+                                  WordFitText(
+                                    Text(
+                                      label,
+                                      style: type.footnote,
+                                      textAlign: TextAlign.center,
+                                    ),
                                   ),
                                 ],
                               ),

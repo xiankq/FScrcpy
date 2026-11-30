@@ -14,7 +14,8 @@ final class RemoteNotices {
   final messengerKey = GlobalKey<ScaffoldMessengerState>();
   RemoteBinding? _binding;
   (String, String)? _errorKey;
-  String? _pending;
+  // 排队中的提示在弹出时才生成文字，排队期间切换语言也用新语言。
+  Localized? _pending;
   bool _scheduled = false;
   bool _disposed = false;
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _tail;
@@ -52,7 +53,7 @@ final class RemoteNotices {
     final key = (error.code, error.reason);
     if (_errorKey == key) return;
     _errorKey = key;
-    _pending = l10n.controlKeepAwakeUnconfirmed;
+    _pending = (l10n) => l10n.controlKeepAwakeUnconfirmed;
     flush();
   }
 
@@ -80,7 +81,7 @@ final class RemoteNotices {
         return;
       }
       _pending = null;
-      show(message);
+      show(message(l10n));
     });
     WidgetsBinding.instance.scheduleFrame();
   }

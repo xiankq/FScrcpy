@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GalleryState {
 
- List<FileCatalogEntry> get items; bool get loading; bool get loaded; String? get error;
+ List<FileCatalogEntry> get items; bool get loading; bool get loaded; AppText? get error;
 /// Create a copy of GalleryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $GalleryStateCopyWith<$Res>  {
   factory $GalleryStateCopyWith(GalleryState value, $Res Function(GalleryState) _then) = _$GalleryStateCopyWithImpl;
 @useResult
 $Res call({
- List<FileCatalogEntry> items, bool loading, bool loaded, String? error
+ List<FileCatalogEntry> items, bool loading, bool loaded, AppText? error
 });
 
 
@@ -74,7 +74,7 @@ items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nulla
 as List<FileCatalogEntry>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,loaded: null == loaded ? _self.loaded : loaded // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 
@@ -159,7 +159,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<FileCatalogEntry> items,  bool loading,  bool loaded,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<FileCatalogEntry> items,  bool loading,  bool loaded,  AppText? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GalleryState() when $default != null:
 return $default(_that.items,_that.loading,_that.loaded,_that.error);case _:
@@ -180,7 +180,7 @@ return $default(_that.items,_that.loading,_that.loaded,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<FileCatalogEntry> items,  bool loading,  bool loaded,  String? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<FileCatalogEntry> items,  bool loading,  bool loaded,  AppText? error)  $default,) {final _that = this;
 switch (_that) {
 case _GalleryState():
 return $default(_that.items,_that.loading,_that.loaded,_that.error);case _:
@@ -200,7 +200,7 @@ return $default(_that.items,_that.loading,_that.loaded,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<FileCatalogEntry> items,  bool loading,  bool loaded,  String? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<FileCatalogEntry> items,  bool loading,  bool loaded,  AppText? error)?  $default,) {final _that = this;
 switch (_that) {
 case _GalleryState() when $default != null:
 return $default(_that.items,_that.loading,_that.loaded,_that.error);case _:
@@ -227,7 +227,7 @@ class _GalleryState implements GalleryState {
 
 @override@JsonKey() final  bool loading;
 @override@JsonKey() final  bool loaded;
-@override final  String? error;
+@override final  AppText? error;
 
 /// Create a copy of GalleryState
 /// with the given fields replaced by the non-null parameter values.
@@ -261,7 +261,7 @@ abstract mixin class _$GalleryStateCopyWith<$Res> implements $GalleryStateCopyWi
   factory _$GalleryStateCopyWith(_GalleryState value, $Res Function(_GalleryState) _then) = __$GalleryStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<FileCatalogEntry> items, bool loading, bool loaded, String? error
+ List<FileCatalogEntry> items, bool loading, bool loaded, AppText? error
 });
 
 
@@ -284,7 +284,7 @@ items: null == items ? _self._items : items // ignore: cast_nullable_to_non_null
 as List<FileCatalogEntry>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,loaded: null == loaded ? _self.loaded : loaded // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as AppText?,
   ));
 }
 

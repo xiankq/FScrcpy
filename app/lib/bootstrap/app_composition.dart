@@ -19,6 +19,7 @@ import 'package:fscrcpy/core/devices/device_resources.dart';
 import 'package:fscrcpy/core/devices/models/connection_policy.dart';
 import 'package:fscrcpy/core/devices/usb_authorization.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_log_provider.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
 import 'package:fscrcpy/core/events/runtime_events.dart';
@@ -69,6 +70,7 @@ final class AppComposition {
   late final DeviceResources _connections;
   late final AppLaunchJournal _launches;
   late final FileResources _files;
+  bool _filesOpened = false;
 
   final DiagnosticLog? diagnostics;
   late final _diagnostics = DiagnosticReporter(diagnostics);
@@ -185,6 +187,7 @@ final class AppComposition {
     afterState: (event) {
       _media.handleApplicationEvent(event);
       _captureInstance?.handleApplicationEvent(event);
+      if (_filesOpened) _files.handleApplicationEvent(event);
     },
     handlePlatform: (event) => _platformEvents.handle(event),
     isDisposed: () => _isDisposed,
@@ -219,6 +222,28 @@ final class AppComposition {
     readObservations: () => _connections.currentObservations(),
     readSettings: () => _host.preferences.current.values,
   );
+
+  /// 偏好合并失败时设备记录已经合并，只留下旧 ID 下用不到的偏好；记入诊断，不打断启动或连接。
+  Future<void> _mergeDevicePreferences(
+    String from,
+    String into, {
+    bool publish = true,
+  }) async {
+    try {
+      await _preferences.mergeDevicePreferences(
+        from: from,
+        into: into,
+        publish: publish,
+      );
+    } catch (error) {
+      diagnostics?.record(
+        DiagnosticArea.app,
+        'devices.merge.preferences_failed',
+        level: LogLevel.warning,
+        fields: {'errorType': error.runtimeType.toString()},
+      );
+    }
+  }
 
   static Future<AppComposition> open(
     NativeHost host,
@@ -272,7 +297,13 @@ final class AppComposition {
           captures.stopForConnection(id, connection),
         session._files.stopForConnection(id, connection, accepted: accepted),
       ], eagerError: true),
+      onDeviceMerged: (from, into) =>
+          session._mergeDevicePreferences(from, into),
     );
+    // 旧版本为同一台手机留下的多条记录已在打开时合并；偏好随之并入保留的记录。
+    for (final (:from, :into) in connections.records.mergedOnOpen) {
+      await session._mergeDevicePreferences(from, into, publish: false);
+    }
     session._launches = await AppLaunchJournal.open(directory: host.directory);
     session._files = await FileResources.open(
       fileScopeId: host.fileScopeId,
@@ -294,6 +325,7 @@ final class AppComposition {
       attachCatalogEvents: (source) => session._events.attachFileEvents(source),
       onSharingOpened: onSharingOpened,
     );
+    session._filesOpened = true;
     session.lifecycle = AppLifecycle(
       lifetime: session._lifetime,
       closeHost: host.close,

@@ -114,7 +114,9 @@ String transferStatusDescription(FileTransferSnapshot task) {
     case .failed:
       return l10n.commonTransferFailed;
     case .interrupted:
-      return l10n.commonTransferInterruptedKept;
+      return transferAwaitsReconnect(status, task.errorCode)
+          ? l10n.commonTransferAwaitingReconnect
+          : l10n.commonTransferInterruptedKept;
     case .cancelled:
       return l10n.commonTransferStoppedKept;
     case .completed:

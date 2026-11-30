@@ -60,7 +60,7 @@ void main() {
     await fixture.actions.submit(plan);
     expect(fixture.setup.calls, isEmpty);
     expect(fixture.state.phase, WirelessSetupPhase.failed);
-    expect(fixture.state.error, contains('连接已变化'));
+    expect(fixture.state.error.toString(), contains('连接已变化'));
     expect(fixture.state.notice, isNull);
   });
 
@@ -72,7 +72,7 @@ void main() {
     expect(await preparing, isNull);
     expect(fixture.state.phase, WirelessSetupPhase.idle);
     expect(fixture.state.addresses.single.address, '192.0.2.2');
-    expect(fixture.state.notice, contains('重新选择'));
+    expect(fixture.state.notice.toString(), contains('重新选择'));
     expect(fixture.setup.calls, isEmpty);
   });
 
@@ -152,7 +152,7 @@ void main() {
       const RequestFailure('cancelled', 'late'),
     );
     await submitting;
-    expect(fixture.state.error, contains('重试取消'));
+    expect(fixture.state.error.toString(), contains('重试取消'));
     expect(
       await fixture.actions.prepare(address: plan.address, port: plan.port),
       isNull,

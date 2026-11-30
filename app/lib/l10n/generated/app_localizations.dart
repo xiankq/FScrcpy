@@ -6,7 +6,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_th.dart';
+import 'app_localizations_vi.dart';
 import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -95,8 +104,18 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('pt'),
+    Locale('ru'),
+    Locale('th'),
+    Locale('vi'),
     Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// 应用名称
@@ -228,7 +247,7 @@ abstract class AppLocalizations {
   /// No description provided for @commonRecoveryCheckFailed.
   ///
   /// In zh, this message translates to:
-  /// **'暂时无法确认手机的连接状态。请重新检查。'**
+  /// **'暂时无法确认手机的连接状态，正在自动重试。也可以立即重新检查。'**
   String get commonRecoveryCheckFailed;
 
   /// No description provided for @commonRecoveryChecking.
@@ -722,6 +741,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已中断，已完成部分保留'**
   String get commonTransferInterruptedKept;
+
+  /// No description provided for @commonTransferAwaitingReconnect.
+  ///
+  /// In zh, this message translates to:
+  /// **'已中断，重连后自动继续'**
+  String get commonTransferAwaitingReconnect;
 
   /// No description provided for @commonTransferStoppedKept.
   ///
@@ -3441,6 +3466,12 @@ abstract class AppLocalizations {
   /// **'文件任务已取消。'**
   String get coreTransferCancelled;
 
+  /// No description provided for @coreTransferDeviceDisconnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机连接断开，传输已中断。重新连上后会自动继续。'**
+  String get coreTransferDeviceDisconnected;
+
   /// No description provided for @coreTransferResourcesUnreleased.
   ///
   /// In zh, this message translates to:
@@ -5118,7 +5149,7 @@ abstract class AppLocalizations {
   /// No description provided for @coreRecoveryVerifying.
   ///
   /// In zh, this message translates to:
-  /// **'正在重新核验设备状态，完成后再操作。'**
+  /// **'正在核对手机的连接状态，完成后会自动继续，请稍后再试。'**
   String get coreRecoveryVerifying;
 
   /// No description provided for @coreRecoveryEnded.
@@ -6237,12 +6268,6 @@ abstract class AppLocalizations {
   /// **'声音转发要求 Android 11或更新版本。'**
   String get sysDeviceAudioRequiresAndroid11;
 
-  /// No description provided for @sysDeviceAuthIdentityChanged.
-  ///
-  /// In zh, this message translates to:
-  /// **'本机授权身份已改变，需要重新授权。'**
-  String get sysDeviceAuthIdentityChanged;
-
   /// No description provided for @sysDeviceBackgroundHint.
   ///
   /// In zh, this message translates to:
@@ -6972,7 +6997,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysDeviceStateVerifying.
   ///
   /// In zh, this message translates to:
-  /// **'正在重新核验设备状态，完成后再操作。'**
+  /// **'正在核对手机的连接状态，完成后会自动继续，请稍后再试。'**
   String get sysDeviceStateVerifying;
 
   /// No description provided for @sysDeviceStatusUnreadable.
@@ -7184,6 +7209,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'手机没有打开这个界面。请解锁手机后再试，或在手机画面里直接打开。'**
   String get sysErrorActivityStartRejected;
+
+  /// No description provided for @sysErrorAdbServerUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'电脑上的 ADB 服务没有启动成功。安卓互联会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。'**
+  String get sysErrorAdbServerUnavailable;
 
   /// No description provided for @sysErrorAtomicSaveUnavailable.
   ///
@@ -7514,12 +7545,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'私钥须为 RSA-2048、指数 65537 的有效 PEM。'**
   String get sysIdentityInvalidKey;
-
-  /// No description provided for @sysIdentityKeyChangedReauthorize.
-  ///
-  /// In zh, this message translates to:
-  /// **'授权密钥已改变，需要重新授权。'**
-  String get sysIdentityKeyChangedReauthorize;
 
   /// No description provided for @sysIdentityKeyFileChanged.
   ///
@@ -8156,12 +8181,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'设备记录的连接方式无效。'**
   String get sysLinkRecordTransportInvalid;
-
-  /// No description provided for @sysLinkRestoredRecordReauthorize.
-  ///
-  /// In zh, this message translates to:
-  /// **'此记录来自恢复，请在被控手机重新核验授权。'**
-  String get sysLinkRestoredRecordReauthorize;
 
   /// No description provided for @sysLinkScrcpyQueryClosed.
   ///
@@ -8816,6 +8835,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'远控窗口已失去响应，请切回工作台重试。'**
   String get sysWindowUnresponsive;
+
+  /// 控制会话的停止超过期限（常见于断网）时显示的原因。
+  ///
+  /// In zh, this message translates to:
+  /// **'画面没能及时停止，可能是连接已断开。窗口已关闭，手机重新连上后会自动清理。'**
+  String get sysControlStopTimedOut;
+
+  /// 连接或断开时旧连接收尾超过期限的提示。
+  ///
+  /// In zh, this message translates to:
+  /// **'上一条连接还在收尾，手机可能暂时连不上。会自动重试，手机恢复后即可连接。'**
+  String get sysErrorOldConnectionClosing;
 
   /// No description provided for @devicesTransportWirelessDebugging.
   ///
@@ -10887,6 +10918,30 @@ abstract class AppLocalizations {
   /// **'本次地址读取已结束。'**
   String get setupAddressReadEnded;
 
+  /// No description provided for @devicesRemovedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'这台设备已移除'**
+  String get devicesRemovedTitle;
+
+  /// No description provided for @devicesRemovedMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'它的记录已从本机删除，这里的内容不再可用。需要时可以在设备列表重新添加。'**
+  String get devicesRemovedMessage;
+
+  /// 设备卡片按钮：已确认停止连接，正在等待旧连接收尾。
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止…'**
+  String get devicesStopping;
+
+  /// 设备卡片按钮：已确认断开，正在等待旧连接收尾。
+  ///
+  /// In zh, this message translates to:
+  /// **'正在断开…'**
+  String get devicesDisconnecting;
+
   /// No description provided for @filesStorageAvailable.
   ///
   /// In zh, this message translates to:
@@ -10998,7 +11053,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesDeleteConfirm.
   ///
   /// In zh, this message translates to:
-  /// **'同意'**
+  /// **'删除'**
   String get filesDeleteConfirm;
 
   /// No description provided for @filesDeleteNeedsReconnect.
@@ -11528,6 +11583,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已停止 · 保留 {count} 项'**
   String filesSearchCancelled(int count);
+
+  /// No description provided for @filesSearchInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接断开 · 保留 {count} 项，重连后自动重新搜索'**
+  String filesSearchInterrupted(int count);
 
   /// No description provided for @filesSearchFailed.
   ///
@@ -13537,6 +13598,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'无法验证更新服务。请稍后重试。'**
   String get settingsUpdateServiceUnverified;
+
+  /// No description provided for @settingsUpdateCheckFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查更新没有完成。请稍后重试。'**
+  String get settingsUpdateCheckFailed;
+
+  /// No description provided for @settingsUpdateVersionUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'读不到当前安装的版本，无法判断是否需要更新。最新版本是 {version}。'**
+  String settingsUpdateVersionUnknown(String version);
 
   /// No description provided for @settingsUpToDate.
   ///
@@ -15559,18 +15632,59 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'ja',
+    'ko',
+    'pt',
+    'ru',
+    'th',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'th':
+      return AppLocalizationsTh();
+    case 'vi':
+      return AppLocalizationsVi();
     case 'zh':
       return AppLocalizationsZh();
   }

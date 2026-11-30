@@ -34,6 +34,9 @@ final class DeviceRecordStorage {
   final DeviceRecordsCommit _commitFile;
   late DeviceRecordsSnapshot _current;
   DeviceRecordsSnapshot get current => _current;
+
+  /// 打开时合并掉的重复记录（较晚的并入较早的）；应用据此迁移按设备 ID 保存的偏好。
+  List<({String from, String into})> mergedOnOpen = const [];
   File get file => File.fromUri(directory.uri.resolve('devices.json'));
 
   static Future<DeviceRecordStorage> open({
@@ -62,18 +65,22 @@ final class DeviceRecordStorage {
             deviceIdentityFingerprints: const {},
           );
       final fingerprint = identityFingerprint ?? original.identityFingerprint;
-      final next = _reconcileIdentities(
+      final reconciled = _reconcileIdentities(
         original,
         fingerprint,
         original.deviceIdentityFingerprints,
       );
+      // 旧版本可能为同一台手机分别留下 USB 和无线两条记录；没有存活连接的才合并。
+      final (next, merged) = _mergeStoredDuplicates(reconciled);
       // 读取损坏或新格式会在此前失败，绝不覆盖原文件。
       if (saved == null ||
           saved.version != 3 ||
-          fingerprint != original.identityFingerprint) {
+          fingerprint != original.identityFingerprint ||
+          merged.isNotEmpty) {
         await owner._write(next);
       }
       owner._current = next;
+      owner.mergedOnOpen = List.unmodifiable(merged);
     });
     return owner;
   }
@@ -174,6 +181,34 @@ final class DeviceRecordStorage {
     });
   }
 
+  /// 把已核验为同一台手机的 [from] 并入 [into]，保留 [into] 的 ID 和存活连接。
+  /// 合并后的记录放在两者中较早的位置；[from] 的身份绑定和导入回执改指向 [into]。
+  Future<DeviceRecord> mergeInto({
+    required String from,
+    required String into,
+  }) async {
+    DeviceRecord? result;
+    await _change((saved) {
+      final keep = _requireDevice(saved, into);
+      final other = _requireDevice(saved, from);
+      if (!sameVerifiedDevice(keep, other) ||
+          saved.deviceIdentityFingerprints[from] !=
+              saved.deviceIdentityFingerprints[into]) {
+        throw DeviceRecordsFailure(
+          'device_identity_mismatch',
+          l10n.sysLinkPairingGuidMismatch,
+        );
+      }
+      final merged = result = mergeDeviceRecords(
+        keep,
+        other,
+        keepIsOlder: saved.devices.indexOf(keep) < saved.devices.indexOf(other),
+      );
+      return _withMerged(saved, from: from, merged: merged);
+    });
+    return result!;
+  }
+
   /// 只保存 ADB 已给出的公开指纹，不接受或生成密钥材料。
   Future<void> bindIdentity(String id, String? fingerprint) async {
     if (fingerprint != null) _fingerprint(fingerprint);
@@ -269,22 +304,45 @@ final class DeviceRecordStorage {
           alreadyImported: true,
         );
       }
-      _checkImportCapacity(saved, metadata.devices.length);
+      _checkImportCapacity(saved, 0);
       final ids = saved.devices.map((d) => d.id).toSet();
-      final imported = <DeviceRecord>[];
+      final devices = [...saved.devices];
+      final receiptIds = <String>{};
       for (final entry in metadata.devices) {
+        // 与本机已有手机（或同一文件里前面的条目）序列号或 GUID 相同时合并，一台手机只留一条记录。
+        final probe = DeviceRecord.fromJson({
+          ...entry.toJson(),
+          'id': '00000000-0000-4000-8000-000000000000',
+        });
+        final index = devices.indexWhere(
+          (record) =>
+              sameVerifiedDevice(record, probe) &&
+              saved.deviceIdentityFingerprints[record.id] == null,
+        );
+        if (index >= 0) {
+          final existing = devices[index];
+          devices[index] = mergeDeviceRecords(
+            existing,
+            probe,
+            keepIsOlder: true,
+          );
+          receiptIds.add(existing.id);
+          continue;
+        }
+        _checkImportCapacity(saved, devices.length - saved.devices.length + 1);
         final id = _allocateId(ids);
         ids.add(id);
-        imported.add(DeviceRecord.fromJson({...entry.toJson(), 'id': id}));
+        devices.add(DeviceRecord.fromJson({...entry.toJson(), 'id': id}));
+        receiptIds.add(id);
       }
       final receipt = DeviceImportReceipt(
-        deviceIds: imported.map((d) => d.id),
+        deviceIds: receiptIds,
         importedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
         importGlobalPreferences: importGlobalPreferences,
       );
       final next = _snapshot(
         saved,
-        devices: [...saved.devices, ...imported],
+        devices: devices,
         imports: {...saved.imports, metadata.fingerprint: receipt},
       );
       await _write(next);
@@ -474,6 +532,67 @@ final class DeviceRecordStorage {
   }
 }
 
+/// 用合并后的记录替换两者中较早的位置，删去 [from]，身份绑定与导入回执改指向保留的 ID。
+DeviceRecordsSnapshot _withMerged(
+  DeviceRecordsSnapshot saved, {
+  required String from,
+  required DeviceRecord merged,
+}) {
+  final first = saved.devices.indexWhere(
+    (record) => record.id == from || record.id == merged.id,
+  );
+  final devices = <DeviceRecord>[
+    for (final (index, record) in saved.devices.indexed)
+      if (index == first)
+        merged
+      else if (record.id != from && record.id != merged.id)
+        record,
+  ];
+  return _snapshot(
+    saved,
+    devices: devices,
+    fingerprints: {...saved.deviceIdentityFingerprints}..remove(from),
+    imports: {
+      for (final entry in saved.imports.entries)
+        entry.key: DeviceImportReceipt(
+          deviceIds: {
+            for (final id in entry.value.deviceIds) id == from ? merged.id : id,
+          },
+          importedAt: entry.value.importedAt,
+          importGlobalPreferences: entry.value.importGlobalPreferences,
+        ),
+    },
+  );
+}
+
+const _liveStatuses = {'connected', 'connecting', 'authorizing'};
+
+(DeviceRecordsSnapshot, List<({String from, String into})>)
+_mergeStoredDuplicates(DeviceRecordsSnapshot saved) {
+  var snapshot = saved;
+  final merged = <({String from, String into})>[];
+  for (var i = 0; i < snapshot.devices.length; i++) {
+    for (var j = i + 1; j < snapshot.devices.length; j++) {
+      final keep = snapshot.devices[i], other = snapshot.devices[j];
+      if (!sameVerifiedDevice(keep, other) ||
+          _liveStatuses.contains(keep.status) ||
+          _liveStatuses.contains(other.status) ||
+          snapshot.deviceIdentityFingerprints[keep.id] !=
+              snapshot.deviceIdentityFingerprints[other.id]) {
+        continue;
+      }
+      snapshot = _withMerged(
+        snapshot,
+        from: other.id,
+        merged: mergeDeviceRecords(keep, other, keepIsOlder: true),
+      );
+      merged.add((from: other.id, into: keep.id));
+      j--;
+    }
+  }
+  return (snapshot, merged);
+}
+
 DeviceRecord _requireDevice(DeviceRecordsSnapshot snapshot, String id) =>
     snapshot.find(id) ??
     (throw DeviceRecordsFailure('not_found', l10n.sysDeviceLocalRecordGone));
@@ -508,7 +627,7 @@ DeviceRecordsSnapshot _reconcileIdentities(
         : device.copyWith(
             status: 'unauthorized',
             autoReconnect: false,
-            reason: l10n.sysDeviceAuthIdentityChanged,
+            reason: 'identity_changed',
           );
   }),
 );

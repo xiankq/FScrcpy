@@ -51,7 +51,7 @@ abstract mixin class $AppStateCopyWith<$Res>  {
   factory $AppStateCopyWith(AppState value, $Res Function(AppState) _then) = _$AppStateCopyWithImpl;
 @useResult
 $Res call({
- List<DeviceSnapshot> devices, Preferences? settings, List<IncomingShare> pendingShares, RuntimeEvent? lastEvent, int eventRevision, bool loading, String? deviceError, String? settingsError, String? audioError, String? focusedDeviceId, bool reconciliationPending, String? reconciliationError, RuntimeSnapshot? reconciledSnapshot
+ List<DeviceSnapshot> devices, Preferences? settings, List<IncomingShare> pendingShares, RuntimeEvent? lastEvent, int eventRevision, bool loading, AppText? deviceError, AppText? settingsError, String? audioError, String? focusedDeviceId, bool reconciliationPending, String? reconciliationError, RuntimeSnapshot? reconciledSnapshot
 });
 
 
@@ -77,8 +77,8 @@ as List<IncomingShare>,lastEvent: freezed == lastEvent ? _self.lastEvent : lastE
 as RuntimeEvent?,eventRevision: null == eventRevision ? _self.eventRevision : eventRevision // ignore: cast_nullable_to_non_nullable
 as int,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
 as bool,deviceError: freezed == deviceError ? _self.deviceError : deviceError // ignore: cast_nullable_to_non_nullable
-as String?,settingsError: freezed == settingsError ? _self.settingsError : settingsError // ignore: cast_nullable_to_non_nullable
-as String?,audioError: freezed == audioError ? _self.audioError : audioError // ignore: cast_nullable_to_non_nullable
+as AppText?,settingsError: freezed == settingsError ? _self.settingsError : settingsError // ignore: cast_nullable_to_non_nullable
+as AppText?,audioError: freezed == audioError ? _self.audioError : audioError // ignore: cast_nullable_to_non_nullable
 as String?,focusedDeviceId: freezed == focusedDeviceId ? _self.focusedDeviceId : focusedDeviceId // ignore: cast_nullable_to_non_nullable
 as String?,reconciliationPending: null == reconciliationPending ? _self.reconciliationPending : reconciliationPending // ignore: cast_nullable_to_non_nullable
 as bool,reconciliationError: freezed == reconciliationError ? _self.reconciliationError : reconciliationError // ignore: cast_nullable_to_non_nullable

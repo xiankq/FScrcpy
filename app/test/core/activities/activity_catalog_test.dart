@@ -62,7 +62,7 @@ void main() {
       'transfer:cleanup',
     ]);
     expect(
-      result.activities.every((item) => item.deviceName == 'Phone'),
+      result.activities.every((item) => item.deviceName.toString() == 'Phone'),
       isTrue,
     );
     expect(result.pendingApplications.single.sessionId, 'current');

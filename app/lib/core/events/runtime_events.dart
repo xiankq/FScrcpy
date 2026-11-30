@@ -4,8 +4,7 @@ import 'dart:collection';
 import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:fscrcpy/utils/ordered_disposal.dart';
 
-export 'package:fscrcpy/core/events/models/app_event.dart'
-    show RuntimeEvent;
+export 'package:fscrcpy/core/events/models/app_event.dart' show RuntimeEvent;
 
 /// 应用的唯一业务事件序列；水位对应 Dart 所有者已发布的状态。
 /// 媒体帧及呈现遥测不改变业务版本，持续播放不会使快照饥饿。

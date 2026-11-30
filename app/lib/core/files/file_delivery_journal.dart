@@ -10,6 +10,7 @@ import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/files/file_delivery.dart';
 import 'package:fscrcpy/core/files/system_documents.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -143,11 +144,23 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
             path: record.source.localPath,
             name: record.name,
             sourceLabel: record.source.sourceId == 'local'
-                ? l10n.coreDeliveryLocalOriginal
-                : l10n.coreDeliveryPhoneOriginal,
+                ? AppText(
+                    'coreDeliveryLocalOriginal',
+                    (l10n) => l10n.coreDeliveryLocalOriginal,
+                  )
+                : AppText(
+                    'coreDeliveryPhoneOriginal',
+                    (l10n) => l10n.coreDeliveryPhoneOriginal,
+                  ),
             reason: record.status == DocumentOutcomeStatus.pending
-                ? l10n.coreDeliverySystemSaveRunning
-                : l10n.coreDeliverySystemSaveUnchecked,
+                ? AppText(
+                    'coreDeliverySystemSaveRunning',
+                    (l10n) => l10n.coreDeliverySystemSaveRunning,
+                  )
+                : AppText(
+                    'coreDeliverySystemSaveUnchecked',
+                    (l10n) => l10n.coreDeliverySystemSaveUnchecked,
+                  ),
           ),
     ],
   );

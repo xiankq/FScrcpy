@@ -301,7 +301,9 @@ abstract final class ConnectTokens {
       fontSize: size,
       fontWeight: weight,
       height: height,
-      letterSpacing: letterSpacing,
+      // 字距为 0（design.md「文字」）；不写明时会继承 Material 基础字体的字距
+      // （如 labelSmall 的 0.5），文字比量出的宽。
+      letterSpacing: letterSpacing ?? 0,
       color: palette.text,
       fontFamily: switch (platform) {
         TargetPlatform.iOS =>

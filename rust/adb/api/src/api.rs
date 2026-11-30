@@ -2081,6 +2081,21 @@ pub async fn adb_claim_connection(connection_id: String) -> Result<AdbDeviceInfo
     connection_claim::claim(&connection_id, Duration::from_secs(7)).await
 }
 /// 先同步撤销准入；只有自有 worker 和本机关闭帧均释放后才删除连接登记。
+/// 健康监测已判定对端无响应时，先切断本机传输：登记保留，事实改为已关闭。
+/// 之后的活动清理走「连接已关闭」路径，不再等待一条收不到回复的链路；
+/// 登记与本机资源仍由 [adb_disconnect] 精确回收。找不到登记视为已断开。
+pub fn adb_abort_connection(connection_id: String) {
+    let client = registry()
+        .lock()
+        .expect("adb registry")
+        .connections
+        .get(&connection_id)
+        .map(|connection| connection.client.clone());
+    if let Some(client) = client {
+        client.close();
+    }
+}
+
 pub async fn adb_disconnect(connection_id: String) -> Result<(), AdbConnectionError> {
     disconnect_with_timeout(&connection_id, Duration::from_secs(7))
         .await

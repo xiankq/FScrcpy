@@ -527,6 +527,9 @@ final class FrbNativeAdbApi
   Future<void> disconnect(String id) =>
       _nativeCall(native.adbDisconnect(connectionId: id));
   @override
+  Future<void> abortConnection(String id) =>
+      _nativeCall(native.adbAbortConnection(connectionId: id));
+  @override
   Future<String> pair(
     String address,
     String password,

@@ -73,7 +73,7 @@ void main() {
     );
     await cancel;
     expect(container.read(provider).phase, UsbSetupPhase.cleanupRequired);
-    expect(container.read(provider).message, contains('重试取消'));
+    expect(container.read(provider).message.toString(), contains('重试取消'));
     await actions.check();
     expect(setup.calls, hasLength(1));
     final retry = actions.cancel();
@@ -121,7 +121,7 @@ void main() {
     await Future.wait([first, second]);
     expect(container.read(provider).phase, UsbSetupPhase.failed);
     expect(container.read(provider).result, isNull);
-    expect(container.read(provider).message, contains('连接到了另一台手机'));
+    expect(container.read(provider).message.toString(), contains('连接到了另一台手机'));
     expect(container.read(other).result!.deviceId, 'device');
   });
 
@@ -135,7 +135,7 @@ void main() {
     final denied = container.read(provider);
     expect(denied.phase, UsbSetupPhase.authorizationRequired);
     expect(denied.hasPendingAttempt, isFalse);
-    expect(denied.message, contains('允许'));
+    expect(denied.message.toString(), contains('允许'));
     final retry = actions.check();
     expect(setup.calls, hasLength(2));
     expect(setup.calls.last.id, isNot(setup.calls.first.id));

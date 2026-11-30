@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/widgets/adaptive_button_row.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/styles/theme.dart';
@@ -195,26 +196,11 @@ class _AlertActions extends StatelessWidget {
     );
     return Theme(
       data: scoped,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          const gap = DesignTokens.componentAlertActionsGap;
-          // 两个按钮各需容纳约 4 个 17 点字与内距；大字时改为纵排。
-          final scale = MediaQuery.textScalerOf(context);
-          final minimum =
-              2 * (scale.scale(4 * label.fontSize!) + padding.horizontal) + gap;
-          final row = actions.length == 2 && constraints.maxWidth >= minimum;
-          if (row) {
-            return Row(
-              spacing: gap,
-              children: [for (final button in actions) Expanded(child: button)],
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: gap,
-            children: actions.reversed.toList(),
-          );
-        },
+      // 每个按钮的标签都能在等分宽度里排一行时并排，主动作在右；否则纵排，取消在最下。
+      child: AdaptiveButtonRow(
+        spacing: DesignTokens.componentAlertActionsGap,
+        reverseWhenStacked: true,
+        children: actions,
       ),
     );
   }
