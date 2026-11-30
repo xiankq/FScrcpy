@@ -1,6 +1,7 @@
 /// 为桌面应用准备固定版本的 ADB 分发文件。
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -119,6 +120,7 @@ Future<bool> hasHash(File file, String expected) async =>
     await file.exists() &&
     (await sha256.bind(file.openRead()).first).toString() == expected;
 
+/// 镜像偶尔返回 5xx 或断流：临时错误按 5、15、45 秒退避重试，校验失败不重试。
 Future<File> download(
   HttpClient client,
   Uri url,
@@ -130,12 +132,64 @@ Future<File> download(
     if (await hasHash(archive, hash)) return archive;
     throw StateError('Cached ADB input SHA-256 mismatch: ${archive.path}');
   }
+  const waits = [
+    Duration(seconds: 5),
+    Duration(seconds: 15),
+    Duration(seconds: 45),
+  ];
+  for (var attempt = 0; ; attempt++) {
+    try {
+      return await _downloadOnce(client, url, archive, hash, bytes: bytes);
+    } on Object catch (error) {
+      // 4xx 等明确的拒绝不重试；HttpException 其余情况是传输中途断开。
+      final rejected =
+          error is HttpException &&
+          error.message.startsWith('ADB download HTTP');
+      final transient =
+          !rejected &&
+          (error is _TransientDownload ||
+              error is SocketException ||
+              error is TimeoutException ||
+              error is HttpException);
+      if (!transient || attempt >= waits.length) {
+        if (error is _TransientDownload) throw error.cause;
+        rethrow;
+      }
+      stderr.writeln('ADB download failed ($error), retrying: $url');
+      await Future<void>.delayed(waits[attempt]);
+    }
+  }
+}
+
+final class _TransientDownload implements Exception {
+  _TransientDownload(this.cause);
+  final HttpException cause;
+  @override
+  String toString() => cause.toString();
+}
+
+Future<File> _downloadOnce(
+  HttpClient client,
+  Uri url,
+  File archive,
+  String hash, {
+  int? bytes,
+}) async {
   final pending = File('${archive.path}.download.$pid');
   try {
     final request = await client.getUrl(url);
     final response = await request.close().timeout(const Duration(seconds: 30));
     if (response.statusCode != HttpStatus.ok) {
-      throw HttpException('ADB download HTTP ${response.statusCode}', uri: url);
+      final error = HttpException(
+        'ADB download HTTP ${response.statusCode}',
+        uri: url,
+      );
+      final code = response.statusCode;
+      await response.drain<void>().catchError((Object _) {});
+      if (code >= 500 || code == HttpStatus.tooManyRequests) {
+        throw _TransientDownload(error);
+      }
+      throw error;
     }
     var received = 0;
     final sink = pending.openWrite();
