@@ -182,7 +182,9 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
             const Duration(seconds: 10),
             cleanup: true,
           );
-          if (result.exitCode != 0) {
+          // server 没有这个传输（建连被拒绝，或断线后它已自行移除）时回复
+          // 「no such device」：要断开的已经不存在，按已断开处理。
+          if (result.exitCode != 0 && !_noSuchDevice(result)) {
             throw const AdbException('disconnect_failed');
           }
         } catch (_) {
@@ -196,6 +198,13 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
     }
     slot.retiring.clear();
   }
+
+  static bool _noSuchDevice(AdbServerCommandResult result) =>
+      result.exitCode == 1 &&
+      utf8
+          .decode(result.stderr, allowMalformed: true)
+          .trim()
+          .startsWith('error: no such device ');
 
   Future<AdbDevice> _open(
     _ConnectionSlot slot,
