@@ -6,7 +6,7 @@
   "patches": [
     {
       "file": "patches/0001-remote-decode-platform-contract.patch",
-      "sha256": "1437ad9aacede31e6b501f6e789564786f76ce0bdecdd86d61166b1613767bc0"
+      "sha256": "52da54d6b8de27addc006f0d5cdc671cd5219a0e6d6ff6a28196d834c22a8dce"
     }
   ]
 }

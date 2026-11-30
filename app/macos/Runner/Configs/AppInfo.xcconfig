@@ -1,6 +1,6 @@
 #include "../../../apple/AppIdentity.xcconfig"
 
-PRODUCT_NAME = Fscrcpy
+PRODUCT_NAME = FScrcpy
 
 // 应用信息中显示的版权文字
 PRODUCT_COPYRIGHT = Copyright © 2026 com.fscrcpy.app. All rights reserved.

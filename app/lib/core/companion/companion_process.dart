@@ -56,11 +56,11 @@ Future<void> stopCompanionProcess(
     );
   } on CompanionException catch (failure) {
     if (failure.code != 'remote_process_error') rethrow;
-    // stdin 监督器可能正在回收 Java，/proc 读取或发信号会与退出竞态。
-    // 只重新核验原 PID/starttime，不重发信号；仍存活或无法核验就保留失败。
+    // stdin 监督器可能仍在启动或回收 Java。用原 PID 和启动时刻等待确认退出，
+    // 不重发信号；等待仍受调用方的收尾时限限制。
     final status = await companionShell(
       connection,
-      '${_readIdentity(identity)}\nprint -r -- pending',
+      _waitCommand(identity),
       timeout: timeout,
     );
     if (!status.startsWith('released:')) rethrow;

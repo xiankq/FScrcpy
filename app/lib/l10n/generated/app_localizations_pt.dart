@@ -12,7 +12,7 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
-  String get appName => 'Fscrcpy';
+  String get appName => 'FScrcpy';
 
   @override
   String get languageTitle => 'Idioma';
@@ -3268,11 +3268,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysBackgroundAndroidReasonSystem =>
-      'O sistema terminou a conexão em segundo plano. É reiniciada quando voltar ao Fscrcpy.';
+      'O sistema terminou a conexão em segundo plano. É reiniciada quando voltar ao FScrcpy.';
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      'O sistema terminou a conexão em segundo plano. É reiniciada quando voltar ao Fscrcpy. O uso da bateria do Fscrcpy está restrito, por isso o sistema pode terminá-la novamente.';
+      'O sistema terminou a conexão em segundo plano. É reiniciada quando voltar ao FScrcpy. O uso da bateria do FScrcpy está restrito, por isso o sistema pode terminá-la novamente.';
 
   @override
   String get sysBackgroundAndroidReasonUser =>
@@ -3318,11 +3318,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysBackgroundLinuxReason =>
-      'Depois de fechar a janela principal, o Fscrcpy fica na área de notificação do sistema e mantém as conexões e as transferências. Para sair, escolha “Sair do Fscrcpy” no menu do ícone. Se o ícone não aparecer na área de notificação, abra novamente o Fscrcpy para voltar à janela principal. Se o sistema não tiver AppIndicator, fechar a janela principal encerra a app.';
+      'Depois de fechar a janela principal, o FScrcpy fica na área de notificação do sistema e mantém as conexões e as transferências. Para sair, escolha “Sair do FScrcpy” no menu do ícone. Se o ícone não aparecer na área de notificação, abra novamente o FScrcpy para voltar à janela principal. Se o sistema não tiver AppIndicator, fechar a janela principal encerra a app.';
 
   @override
   String get sysBackgroundMacosReason =>
-      'Depois de fechar a janela principal, o Fscrcpy fica na barra de menus e mantém as conexões e as transferências. Para sair, escolha “Encerrar Fscrcpy” na barra de menus ou pressione ⌘Q. As conexões podem ficar em pausa enquanto o computador está em repouso.';
+      'Depois de fechar a janela principal, o FScrcpy fica na barra de menus e mantém as conexões e as transferências. Para sair, escolha “Encerrar FScrcpy” na barra de menus ou pressione ⌘Q. As conexões podem ficar em pausa enquanto o computador está em repouso.';
 
   @override
   String get sysBackgroundStatusInvalid =>
@@ -3342,7 +3342,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysBackgroundWindowsReason =>
-      'Depois de fechar a janela principal, o Fscrcpy fica na área de notificação da barra de tarefas e mantém as conexões e as transferências. Para sair, escolha “Sair do Fscrcpy” no menu do ícone. As conexões podem ficar em pausa enquanto o computador está em suspensão.';
+      'Depois de fechar a janela principal, o FScrcpy fica na área de notificação da barra de tarefas e mantém as conexões e as transferências. Para sair, escolha “Sair do FScrcpy” no menu do ícone. As conexões podem ficar em pausa enquanto o computador está em suspensão.';
 
   @override
   String get sysContinueInMainWindow =>
@@ -4516,7 +4516,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysErrorAdbServerUnavailable =>
-      'O serviço ADB deste computador não foi iniciado. O Fscrcpy tentará novamente na próxima ligação. Se continuar a falhar, verifique se algum software de segurança está a bloquear o adb ou reinicie o computador.';
+      'O serviço ADB deste computador não foi iniciado. O FScrcpy tentará novamente na próxima ligação. Se continuar a falhar, verifique se algum software de segurança está a bloquear o adb ou reinicie o computador.';
 
   @override
   String get sysErrorAtomicSaveUnavailable =>
@@ -4556,7 +4556,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysErrorDesktopAdbMissing =>
-      'Os ficheiros ADB incorporados do Fscrcpy estão em falta. Reinstale o Fscrcpy ou extraia novamente o pacote portátil completo.';
+      'Os ficheiros ADB incorporados do FScrcpy estão em falta. Reinstale o FScrcpy ou extraia novamente o pacote portátil completo.';
 
   @override
   String get sysErrorDevicePermissionDenied =>
@@ -4567,7 +4567,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysErrorHostPermissionDenied =>
-      'O sistema deste dispositivo não permitiu que o Fscrcpy fizesse isto. Permita-o na mensagem do sistema ou nas Definições e tente novamente.';
+      'O sistema deste dispositivo não permitiu que o FScrcpy fizesse isto. Permita-o na mensagem do sistema ou nas Definições e tente novamente.';
 
   @override
   String get sysErrorIdentityResultInvalid =>
@@ -4631,7 +4631,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysErrorSelfDevice =>
-      'Este é o telefone onde o Fscrcpy está em execução, por isso não se pode conectar a si próprio. Conecte outro telefone.';
+      'Este é o telefone onde o FScrcpy está em execução, por isso não se pode conectar a si próprio. Conecte outro telefone.';
 
   @override
   String get sysErrorShareEmptySelection =>
@@ -5157,7 +5157,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysLinkSelfDevice =>
-      'Este é o telefone onde o Fscrcpy está em execução e não se pode conectar a si próprio.';
+      'Este é o telefone onde o FScrcpy está em execução e não se pode conectar a si próprio.';
 
   @override
   String get sysLinkSetupCandidateTransport =>
@@ -5290,14 +5290,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sysNotifyChannelCallsDescription =>
-      'Abra o Fscrcpy para ver as chamadas. As chamadas não são atendidas e o microfone não é ativado automaticamente';
+      'Abra o FScrcpy para ver as chamadas. As chamadas não são atendidas e o microfone não é ativado automaticamente';
 
   @override
   String get sysNotifyChannelNotifications => 'Notificações do telefone';
 
   @override
   String get sysNotifyChannelNotificationsDescription =>
-      'Notificações ainda ativas no telefone. O conteúdo só pode ser lido no Fscrcpy';
+      'Notificações ainda ativas no telefone. O conteúdo só pode ser lido no FScrcpy';
 
   @override
   String get sysNotifyEnableFailed =>
@@ -5318,10 +5318,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'As notificações do sistema não são permitidas ou estão desativadas. As conexões e as atualizações em direto do telefone não são afetadas.';
 
   @override
-  String get sysNotifyOpenApp => 'Abrir o Fscrcpy';
+  String get sysNotifyOpenApp => 'Abrir o FScrcpy';
 
   @override
-  String get sysNotifyOpenToView => 'Abra o Fscrcpy para ver';
+  String get sysNotifyOpenToView => 'Abra o FScrcpy para ver';
 
   @override
   String get sysNotifyPermissionUnreadable =>
@@ -6043,7 +6043,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get devicesCheckNetworkDeniedMessage =>
-      'Permita o acesso do Fscrcpy à rede local nas Definições do Sistema e verifique de novo.';
+      'Permita o acesso do FScrcpy à rede local nas Definições do Sistema e verifique de novo.';
 
   @override
   String get devicesCheckReachableMessage =>
@@ -6097,7 +6097,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get devicesOpenLocalNetworkSettingsFailed =>
-      'Não foi possível abrir as Definições do Sistema. Em Privacidade e segurança, permita o acesso do Fscrcpy à rede local.';
+      'Não foi possível abrir as Definições do Sistema. Em Privacidade e segurança, permita o acesso do FScrcpy à rede local.';
 
   @override
   String get devicesFeatureChecks => 'Verificação de funcionalidades';
@@ -6352,7 +6352,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupPairingHelpStep2 =>
-      'Escolha “Sincronize dispositivo com código de sincronização”. No Fscrcpy, insira o endereço, a porta e o código de sincronização de seis dígitos apresentados na janela de sincronização.';
+      'Escolha “Sincronize dispositivo com código de sincronização”. No FScrcpy, insira o endereço, a porta e o código de sincronização de seis dígitos apresentados na janela de sincronização.';
 
   @override
   String get setupPairingHelpStep3 =>
@@ -6367,7 +6367,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupQrHelpStep2 =>
-      'Escolha “Sincronize o dispositivo com o código QR” e leia o código apresentado no Fscrcpy.';
+      'Escolha “Sincronize o dispositivo com o código QR” e leia o código apresentado no FScrcpy.';
 
   @override
   String get setupQrHelpStep3 =>
@@ -6691,7 +6691,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String setupSwitchConfirmMessage(String port, String address) {
-    return 'A porta $port será aberta no telefone autorizado e, em seguida, o Fscrcpy estabelece a conexão com $address. A conexão, o ecrã e as atividades atuais serão interrompidos. Este método não usa a encriptação da Depuração sem fios, por isso só deve ser usado em redes confiáveis. O registo do dispositivo só é atualizado depois de a verificação ser bem-sucedida.';
+    return 'A porta $port será aberta no telefone autorizado e, em seguida, o FScrcpy estabelece a conexão com $address. A conexão, o ecrã e as atividades atuais serão interrompidos. Este método não usa a encriptação da Depuração sem fios, por isso só deve ser usado em redes confiáveis. O registo do dispositivo só é atualizado depois de a verificação ser bem-sucedida.';
   }
 
   @override
@@ -8393,7 +8393,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsAlertsNotAllowedMessage =>
-      'Permita que o Fscrcpy envie notificações nas definições do sistema. Este alerta é ativado automaticamente quando voltar ao Fscrcpy.';
+      'Permita que o FScrcpy envie notificações nas definições do sistema. Este alerta é ativado automaticamente quando voltar ao FScrcpy.';
 
   @override
   String get settingsOpenSettingsAction => 'Abrir definições';
@@ -8567,7 +8567,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsLicensesTitle => 'Licenças de código aberto';
 
   @override
-  String get settingsLicenseAppName => 'Fscrcpy';
+  String get settingsLicenseAppName => 'FScrcpy';
 
   @override
   String get settingsLicenseLegalese =>
@@ -8607,7 +8607,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsOpenSystemPageFailed =>
-      'Não foi possível abrir esta página das definições do sistema. Procure o Fscrcpy nas definições do sistema e altere-o lá.';
+      'Não foi possível abrir esta página das definições do sistema. Procure o FScrcpy nas definições do sistema e altere-o lá.';
 
   @override
   String get settingsNotificationsNotAllowedTitle =>
@@ -8615,7 +8615,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsNotificationsNotAllowedMessage =>
-      'Permita que o Fscrcpy envie notificações nas definições do sistema. O Fscrcpy verifica novamente quando voltar.';
+      'Permita que o FScrcpy envie notificações nas definições do sistema. O FScrcpy verifica novamente quando voltar.';
 
   @override
   String get settingsSystemAlertsUnavailable =>
@@ -8659,7 +8659,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsAutostartHint =>
-      'Permita o início automático do Fscrcpy na lista do sistema para que possa voltar a conectar depois de o sistema o parar em segundo plano.';
+      'Permita o início automático do FScrcpy na lista do sistema para que possa voltar a conectar depois de o sistema o parar em segundo plano.';
 
   @override
   String get settingsSystemAlertsSection => 'Alertas do sistema';
@@ -9246,7 +9246,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pagesAlertsNotAllowedMessage =>
-      'Permita que o Fscrcpy envie notificações nas definições do sistema. O Fscrcpy verifica novamente quando voltar.';
+      'Permita que o FScrcpy envie notificações nas definições do sistema. O FScrcpy verifica novamente quando voltar.';
 
   @override
   String get pagesOpenSettingsAction => 'Abrir definições';

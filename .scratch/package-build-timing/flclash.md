@@ -1,6 +1,6 @@
 # FlClash 的打包和发布流水线
 
-对照了 `chen08209/FlClash` 的主分支快照 `afe7136`、三次成功的标签发布，以及 Interconnect Preview 3 的 GitHub Actions 记录。
+对照了 `chen08209/FlClash` 的主分支快照 `afe7136`、三次成功的标签发布，以及 FScrcpy Preview 3 的 GitHub Actions 记录。
 
 ## 工作流如何减少等待
 
@@ -17,8 +17,8 @@
 | FlClash `v0.9.5-pre.1` | 2026-11-22 22:58:32–23:16:01 | [17 分 29 秒](https://github.com/chen08209/FlClash/actions/runs/45035698907) | [10 分 59 秒](https://github.com/chen08209/FlClash/actions/runs/45035698907/job/137248883699) | 1 分 48 秒 |
 | FlClash `v0.9.5-rs.1` | 2026-11-23 17:39:46–18:07:50 | [28 分 04 秒](https://github.com/chen08209/FlClash/actions/runs/45149067664) | [24 分 18 秒](https://github.com/chen08209/FlClash/actions/runs/45149067664/job/137605617656) | 1 分 24 秒 |
 | FlClash `v0.9.4` | 2026-11-19 14:54:43–15:31:15 | [36 分 32 秒](https://github.com/chen08209/FlClash/actions/runs/44475623932) | [15 分 15 秒](https://github.com/chen08209/FlClash/actions/runs/44475623932/job/135398612553) | 2 分 04 秒 |
-| Interconnect `v0.1.0-preview.3` | 2026-11-24 21:58:53–22:20:47 | [21 分 54 秒](https://github.com/xiankq/scrcpy-connect/actions/runs/45409045447) | [19 分 51 秒](https://github.com/xiankq/scrcpy-connect/actions/runs/45409045447/job/138497929281) | 1 分 14 秒 |
+| FScrcpy `v0.1.0-preview.3` | 2026-11-24 21:58:53–22:20:47 | [21 分 54 秒](https://github.com/xiankq/FScrcpy/actions/runs/45409045447) | [19 分 51 秒](https://github.com/xiankq/FScrcpy/actions/runs/45409045447/job/138497929281) | 1 分 14 秒 |
 
 `v0.9.5-rs.1` 使用另一条 Rust 核心构建路径。三次样本里，上传前最后完成的构建都是 Intel macOS。稳定版的任务约在创建运行八分钟后才开始。 [FlClash Rust 发布入口](https://github.com/chen08209/FlClash/blob/bdf83cab5e503f5dfd0aa1eedf848e0d07b7fcc8/.github/workflows/build.yaml#L369-L529) · [FlClash 稳定版运行图](https://github.com/chen08209/FlClash/actions/runs/44475623932)
 
-Interconnect Preview 3 先运行主分支 CI，再启动标签发布。Android 已经通过一次 Gradle 构建交付三个 ABI 和通用包。借鉴 FlClash 的调度后，标签预检通过即可启动平台矩阵，公开发布前再读取同一提交的主分支 CI 结果。 [Interconnect 主分支 CI](https://github.com/xiankq/scrcpy-connect/actions/runs/45406462380) · [Interconnect 标签发布](https://github.com/xiankq/scrcpy-connect/actions/runs/45409045447)
+FScrcpy Preview 3 先运行主分支 CI，再启动标签发布。Android 已经通过一次 Gradle 构建交付三个 ABI 和通用包。借鉴 FlClash 的调度后，标签预检通过即可启动平台矩阵，公开发布前再读取同一提交的主分支 CI 结果。 [FScrcpy 主分支 CI](https://github.com/xiankq/FScrcpy/actions/runs/45406462380) · [FScrcpy 标签发布](https://github.com/xiankq/FScrcpy/actions/runs/45409045447)

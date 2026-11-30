@@ -57,7 +57,7 @@ def main(bundle, prefix, arch, version):
         control.write_text(f"""Package: fscrcpy
 Version: {version}
 Architecture: {deb_arch}
-Maintainer: Fscrcpy contributors
+Maintainer: FScrcpy contributors
 Section: utils
 Priority: optional
 Depends: libc6 (>= 2.39), libgtk-3-0t64 | libgtk-3-0, libepoxy0, libdrm2, libva2, libva-drm2, libstdc++6{adb_deb_deps}
@@ -127,7 +127,7 @@ cp -a "{root}/." "%{{buildroot}}/"
             download(f"https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-{machine}",
                      runtime, RUNTIME_SHA256[machine])
             tool.chmod(0o755)
-        image = work / "Fscrcpy.AppImage"
+        image = work / "FScrcpy.AppImage"
         env = dict(os.environ, ARCH=machine, APPIMAGE_EXTRACT_AND_RUN="1")
         with stage("Linux package/AppImage"):
             subprocess.run([tool, "--runtime-file", runtime, root, image], env=env, check=True)

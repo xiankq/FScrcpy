@@ -30,7 +30,7 @@ void main() {
       MaterialApp(
         theme: ConnectTokens.theme(Brightness.light),
         builder: (context, child) =>
-            DesktopWindowFrame(title: '安卓互联', child: child!),
+            DesktopWindowFrame(title: 'FScrcpy', child: child!),
         home: PageFrame(
           title: 'USB 连接',
           onBack: () => back++,

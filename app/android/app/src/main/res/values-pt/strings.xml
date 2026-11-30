@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">Fscrcpy</string>
+    <string name="app_name">FScrcpy</string>
     <string name="channel_connections">Conexões e atividade dos dispositivos</string>
-    <string name="notification_keepalive_title">O Fscrcpy mantém os dispositivos ativos</string>
+    <string name="notification_keepalive_title">O FScrcpy mantém os dispositivos ativos</string>
     <string name="notification_keepalive_text">Mantém conexões, deteção e atividade em curso.</string>
     <string name="notification_keepalive_stop">Parar atividade</string>
     <string name="channel_audio">Áudio do dispositivo</string>
-    <string name="notification_audio_title">O Fscrcpy reproduz áudio</string>
+    <string name="notification_audio_title">O FScrcpy reproduz áudio</string>
     <string name="notification_audio_text">Volte à app para ajustar ou parar o áudio.</string>
     <string name="usb_chooser_title">Escolher o telefone a controlar</string>
     <string name="usb_default_device">Telefone Android</string>

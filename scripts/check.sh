@@ -7,6 +7,7 @@ flutter pub get --enforce-lockfile
 dart --disable-dart-dev scripts/check_architecture.dart
 dart --disable-dart-dev test/architecture_test.dart
 dart --disable-dart-dev packages/adb/test/native_hook_test.dart
+dart --disable-dart-dev packages/adb/test/official_client_test.dart
 python3 -m unittest discover -s packages/media_codec/test -p '*_test.py'
 python3 -m unittest discover -s test -p 'release_publish_test.py'
 case "$(uname -s)" in
@@ -22,7 +23,7 @@ esac
 npm ci --ignore-scripts --prefix scripts/design_tokens
 dart --disable-dart-dev servers/build.dart --check vendor companion helpers
 dart --disable-dart-dev scripts/generate.dart --check
-dart format --output=none --set-exit-if-changed app/lib app/test test scripts servers packages
+dart format --output=none --set-exit-if-changed app/lib app/test app/integration_test test scripts servers packages
 cargo fmt --all --check
 cargo fmt --manifest-path rust/media_codec/Cargo.toml --check
 cargo clippy --workspace --lib --bins -- -D warnings

@@ -2,20 +2,20 @@
 # 加语言：在 Name、Comment 下各加一行 [语言] 版本。不带地区的 [zh] 是简体，
 # 繁体用 [zh_TW]、[zh_HK]、[zh_MO]（带地区的优先于 [zh]）；葡萄牙语只用 [pt]，各地区共用。
 Type=Application
-Name=Fscrcpy
-Name[zh]=安卓互联
-Name[zh_TW]=安卓互聯
-Name[zh_HK]=安卓互聯
-Name[zh_MO]=安卓互聯
-Name[ja]=Fscrcpy
-Name[ko]=Fscrcpy
-Name[es]=Fscrcpy
-Name[fr]=Fscrcpy
-Name[de]=Fscrcpy
-Name[pt]=Fscrcpy
-Name[ru]=Fscrcpy
-Name[vi]=Fscrcpy
-Name[th]=Fscrcpy
+Name=FScrcpy
+Name[zh]=FScrcpy
+Name[zh_TW]=FScrcpy
+Name[zh_HK]=FScrcpy
+Name[zh_MO]=FScrcpy
+Name[ja]=FScrcpy
+Name[ko]=FScrcpy
+Name[es]=FScrcpy
+Name[fr]=FScrcpy
+Name[de]=FScrcpy
+Name[pt]=FScrcpy
+Name[ru]=FScrcpy
+Name[vi]=FScrcpy
+Name[th]=FScrcpy
 Comment=Control Android devices and transfer files
 Comment[zh]=控制安卓设备并传输文件
 Comment[zh_TW]=控制 Android 裝置並傳輸檔案

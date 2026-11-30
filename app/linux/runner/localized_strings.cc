@@ -8,18 +8,18 @@ namespace {
 
 // 加语言：在下面加一行，键见 LocalizedStrings::language。第一行英文是兜底。
 const LocalizedStrings kStrings[] = {
-    {"en", "Fscrcpy", "Show Fscrcpy", "Quit Fscrcpy"},
-    {"zh-Hans", "安卓互联", "显示安卓互联", "退出安卓互联"},
-    {"zh-Hant", "安卓互聯", "顯示安卓互聯", "結束安卓互聯"},
-    {"ja", "Fscrcpy", "Fscrcpy を表示", "Fscrcpy を終了"},
-    {"ko", "Fscrcpy", "Fscrcpy 보기", "Fscrcpy 종료"},
-    {"es", "Fscrcpy", "Mostrar Fscrcpy", "Salir de Fscrcpy"},
-    {"fr", "Fscrcpy", "Afficher Fscrcpy", "Quitter Fscrcpy"},
-    {"de", "Fscrcpy", "Fscrcpy anzeigen", "Fscrcpy beenden"},
-    {"pt", "Fscrcpy", "Mostrar Fscrcpy", "Sair do Fscrcpy"},
-    {"ru", "Fscrcpy", "Показать Fscrcpy", "Выйти из Fscrcpy"},
-    {"vi", "Fscrcpy", "Hiện Fscrcpy", "Thoát Fscrcpy"},
-    {"th", "Fscrcpy", "แสดง Fscrcpy", "ออกจาก Fscrcpy"},
+    {"en", "FScrcpy", "Show FScrcpy", "Quit FScrcpy"},
+    {"zh-Hans", "FScrcpy", "显示 FScrcpy", "退出 FScrcpy"},
+    {"zh-Hant", "FScrcpy", "顯示 FScrcpy", "結束 FScrcpy"},
+    {"ja", "FScrcpy", "FScrcpy を表示", "FScrcpy を終了"},
+    {"ko", "FScrcpy", "FScrcpy 보기", "FScrcpy 종료"},
+    {"es", "FScrcpy", "Mostrar FScrcpy", "Salir de FScrcpy"},
+    {"fr", "FScrcpy", "Afficher FScrcpy", "Quitter FScrcpy"},
+    {"de", "FScrcpy", "FScrcpy anzeigen", "FScrcpy beenden"},
+    {"pt", "FScrcpy", "Mostrar FScrcpy", "Sair do FScrcpy"},
+    {"ru", "FScrcpy", "Показать FScrcpy", "Выйти из FScrcpy"},
+    {"vi", "FScrcpy", "Hiện FScrcpy", "Thoát FScrcpy"},
+    {"th", "FScrcpy", "แสดง FScrcpy", "ออกจาก FScrcpy"},
 };
 
 // 语言名（如 zh_TW.UTF-8、zh_CN、en_US@euro、C）转成表的键：

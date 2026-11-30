@@ -49,6 +49,7 @@
 | 静态分析 | `flutter analyze --no-pub --fatal-infos`，要求 0 个问题 |
 | 架构检查规则 | `dart --disable-dart-dev scripts/check_architecture.dart` 和 `dart --disable-dart-dev test/architecture_test.dart` |
 | ADB 构建钩子 | `dart --disable-dart-dev packages/adb/test/native_hook_test.dart`：不用的原生库不应被构建或打包 |
+| 官方 ADB 断线清理 | `dart --disable-dart-dev packages/adb/test/official_client_test.dart` |
 | 媒体库 Apple 构建脚本 | `python3 -m unittest discover -s packages/media_codec/test -p '*_test.py'` |
 | 发布脚本 | `python3 -m unittest discover -s test -p 'release_publish_test.py'` |
 | Rust | `cargo test --workspace`。身份测试用官方 ADB/OpenSSL 固定向量，核对公钥编码、PEM 往返和授权签名 |
@@ -58,6 +59,14 @@
 macOS 的临时目录经过 `/var` 链接。单独跑涉及临时目录的测试前，先执行 `export TMPDIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)"`，和 `check.sh` 保持一致。
 
 新增其他模块的测试时，把运行命令加进 `scripts/check.sh` 和上表。
+
+### 断线重连集成测试
+
+在 macOS 上启动 Android 模拟器，确认本机 `adb devices` 显示 `emulator-5554` 在线，且其 adbd 可通过 `127.0.0.1:5555` 访问。测试使用本机已获授权的 ADB 密钥，在模拟器的下载目录创建并清理本次运行专用的测试文件。
+
+```sh
+cd app && flutter test --no-pub -d macos integration_test/real_device/reconnect_test.dart
+```
 
 ## 布局检查
 

@@ -1,10 +1,10 @@
 <p align="right">简体中文 · <a href="README.en.md">English</a></p>
 
-# 安卓互联 · Fscrcpy
+# FScrcpy
 
-![安卓互联：在电脑和平板上，直接看见并操作身边的 Android 手机](docs/assets/readme/hero-zh.jpg)
+![FScrcpy：在电脑和平板上，直接看见并操作身边的 Android 手机](docs/assets/readme/hero-zh.jpg)
 
-安卓互联让你在电脑、平板或另一部手机上，直接看见并操作身边的 Android 手机。用 USB 或无线调试连上之后，可以打开手机屏幕、管理文件、浏览相册、收发文件。手机上不需要安装任何 App，用的是 Android 自带的调试授权。
+FScrcpy 让你在电脑、平板或另一部手机上，直接看见并操作身边的 Android 手机。用 USB 或无线调试连上之后，可以打开手机屏幕、管理文件、浏览相册、收发文件。手机上不需要安装任何 App，用的是 Android 自带的调试授权。
 
 ![手机屏幕，开在电脑上](docs/assets/readme/screen-zh.jpg)
 
@@ -21,12 +21,12 @@
 
 ## 下载
 
-到 [GitHub Releases](https://github.com/xiankq/scrcpy-connect/releases) 下载。当前是预览版。
+到 [GitHub Releases](https://github.com/xiankq/FScrcpy/releases) 下载。当前是预览版。
 
 | 平台 | 选哪个文件 |
 | --- | --- |
-| Windows | x64 或 ARM64 的安装器 `.exe`；不想安装就下载 `.zip`，完整解压后运行 `Fscrcpy.exe`。安装器没有签名，SmartScreen 拦截时点「更多信息 › 仍要运行」 |
-| macOS | Apple 芯片或 Intel 的 `.dmg`，把「安卓互联」拖进「应用程序」。应用未经 Apple 公证，首次打开前在终端运行 `xattr -dr com.apple.quarantine "/Applications/Fscrcpy.app"`，或者先打开一次，再到「系统设置 › 隐私与安全性」点「仍要打开」 |
+| Windows | x64 或 ARM64 的安装器 `.exe`；不想安装就下载 `.zip`，完整解压后运行 `FScrcpy.exe`。安装器没有签名，SmartScreen 拦截时点「更多信息 › 仍要运行」 |
+| macOS | Apple 芯片或 Intel 的 `.dmg`，把「FScrcpy」拖进「应用程序」。应用未经 Apple 公证，首次打开前在终端运行 `xattr -dr com.apple.quarantine "/Applications/FScrcpy.app"`，或者先打开一次，再到「系统设置 › 隐私与安全性」点「仍要打开」 |
 | Linux | x64 或 ARM64 的 AppImage、DEB、RPM 或 tar.gz |
 | Android | 按 CPU 架构选 APK；不确定就下载 `android-universal.apk` |
 | iOS / iPadOS | 预览版只能在 Apple 芯片 Mac 的模拟器里运行；真机安装需要自行签名 |
@@ -35,13 +35,13 @@
 
 ### 校验
 
-每个发布文件都附有 GitHub 构建来源证明，可以用 `gh attestation verify 文件名 --repo xiankq/scrcpy-connect` 确认它由本仓库的 GitHub Actions 构建；也可以对照发布页的 `SHA256SUMS` 核对 SHA-256。
+仓库改名后构建的发布文件可以用 `gh attestation verify 文件名 --repo xiankq/FScrcpy` 校验 GitHub 构建来源。也可以对照对应发布页的 `SHA256SUMS` 核对文件的 SHA-256。
 
 ## 第一次连接
 
 1. 在被控的 Android 手机上打开「开发者选项」。
 2. 用 USB 连接就打开「USB 调试」；无线连接就打开「无线调试」。
-3. 在安卓互联里点「添加设备」，按提示插线、扫码或输入配对码。
+3. 在 FScrcpy 里点「添加设备」，按提示插线、扫码或输入配对码。
 4. 手机弹出授权提示时，只授权你信任的电脑。
 
 连接、配对、重连的区别见[设备连接](designs/prod/device-connection.md)。
@@ -74,7 +74,7 @@ flutter run -d <设备>
 
 ## 反馈
 
-问题和建议请[提交 issue](https://github.com/xiankq/scrcpy-connect/issues)。安全问题请按[安全报告](SECURITY.md)私下提交。
+问题和建议请[提交 issue](https://github.com/xiankq/FScrcpy/issues)。安全问题请按[安全报告](SECURITY.md)私下提交。
 
 ## 许可
 

@@ -13,13 +13,13 @@ begin() {
   printf 'INFO [macOS installer/%s] Started\n' "$step"
 }
 mkdir "$stage/root"
-staged="$stage/root/Fscrcpy.app"
-disk="$stage/Fscrcpy.dmg"
+staged="$stage/root/FScrcpy.app"
+disk="$stage/FScrcpy.dmg"
 ditto "$bundle" "$staged"
 ln -s /Applications "$stage/root/Applications"
 
 begin 'create disk image'
-hdiutil create -format UDZO -volname Fscrcpy -srcfolder "$stage/root" "$disk"
+hdiutil create -format UDZO -volname FScrcpy -srcfolder "$stage/root" "$disk"
 
 begin 'verify disk image'
 hdiutil verify "$disk"

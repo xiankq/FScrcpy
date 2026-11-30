@@ -1,6 +1,6 @@
 /* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
-/* "Fscrcpy" */
-"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "FScrcpy" */
+"1Xt-HY-uBw.title" = "FScrcpy";
 /* "Find" */
 "1b7-l0-nxx.title" = "ค้นหา";
 /* "Transformations" */
@@ -13,12 +13,12 @@
 "4EN-yA-p0u.title" = "ค้นหา";
 /* "Enter Full Screen" */
 "4J7-dP-txa.title" = "เข้าสู่โหมดเต็มหน้าจอ";
-/* "Quit Fscrcpy" */
-"4sb-4s-VLi.title" = "ออกจาก Fscrcpy";
+/* "Quit FScrcpy" */
+"4sb-4s-VLi.title" = "ออกจาก FScrcpy";
 /* "Edit" */
 "5QF-Oa-p0T.title" = "แก้ไข";
-/* "About Fscrcpy" */
-"5kV-Vb-QxS.title" = "เกี่ยวกับ Fscrcpy";
+/* "About FScrcpy" */
+"5kV-Vb-QxS.title" = "เกี่ยวกับ FScrcpy";
 /* "Redo" */
 "6dh-zS-Vam.title" = "ทำซ้ำ";
 /* "Correct Spelling Automatically" */
@@ -53,14 +53,14 @@
 "NMo-om-nkz.title" = "บริการ";
 /* "Minimize" */
 "OY7-WF-poV.title" = "ย่อ";
-/* "Hide Fscrcpy" */
-"Olw-nP-bQN.title" = "ซ่อน Fscrcpy";
+/* "Hide FScrcpy" */
+"Olw-nP-bQN.title" = "ซ่อน FScrcpy";
 /* "Find Previous" */
 "OwM-mh-QMV.title" = "ค้นหาก่อนหน้า";
 /* "Stop Speaking" */
 "Oyz-dy-DGm.title" = "หยุดพูด";
-/* "Fscrcpy" */
-"QvC-M9-y7g.title" = "Fscrcpy";
+/* "FScrcpy" */
+"QvC-M9-y7g.title" = "FScrcpy";
 /* "Zoom" */
 "R4o-n2-Eq4.title" = "ซูม";
 /* "Select All" */
@@ -117,8 +117,8 @@
 "rgM-f4-ycn.title" = "เส้นประอัจฉริยะ";
 /* "Data Detectors" */
 "tRr-pd-1PS.title" = "ตัวตรวจหาข้อมูล";
-/* "Fscrcpy" */
-"uQy-DD-JDr.title" = "Fscrcpy";
+/* "FScrcpy" */
+"uQy-DD-JDr.title" = "FScrcpy";
 /* "Cut" */
 "uRl-iY-unG.title" = "ตัด";
 /* "Make Upper Case" */

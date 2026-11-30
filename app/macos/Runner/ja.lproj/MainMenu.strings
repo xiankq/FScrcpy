@@ -1,6 +1,6 @@
 /* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
-/* "Fscrcpy" */
-"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "FScrcpy" */
+"1Xt-HY-uBw.title" = "FScrcpy";
 /* "Find" */
 "1b7-l0-nxx.title" = "検索";
 /* "Transformations" */
@@ -13,12 +13,12 @@
 "4EN-yA-p0u.title" = "検索";
 /* "Enter Full Screen" */
 "4J7-dP-txa.title" = "フルスクリーンにする";
-/* "Quit Fscrcpy" */
-"4sb-4s-VLi.title" = "Fscrcpy を終了";
+/* "Quit FScrcpy" */
+"4sb-4s-VLi.title" = "FScrcpy を終了";
 /* "Edit" */
 "5QF-Oa-p0T.title" = "編集";
-/* "About Fscrcpy" */
-"5kV-Vb-QxS.title" = "Fscrcpy について";
+/* "About FScrcpy" */
+"5kV-Vb-QxS.title" = "FScrcpy について";
 /* "Redo" */
 "6dh-zS-Vam.title" = "やり直す";
 /* "Correct Spelling Automatically" */
@@ -53,14 +53,14 @@
 "NMo-om-nkz.title" = "サービス";
 /* "Minimize" */
 "OY7-WF-poV.title" = "しまう";
-/* "Hide Fscrcpy" */
-"Olw-nP-bQN.title" = "Fscrcpy を非表示";
+/* "Hide FScrcpy" */
+"Olw-nP-bQN.title" = "FScrcpy を非表示";
 /* "Find Previous" */
 "OwM-mh-QMV.title" = "前を検索";
 /* "Stop Speaking" */
 "Oyz-dy-DGm.title" = "読み上げを停止";
-/* "Fscrcpy" */
-"QvC-M9-y7g.title" = "Fscrcpy";
+/* "FScrcpy" */
+"QvC-M9-y7g.title" = "FScrcpy";
 /* "Zoom" */
 "R4o-n2-Eq4.title" = "拡大／縮小";
 /* "Select All" */
@@ -117,8 +117,8 @@
 "rgM-f4-ycn.title" = "スマートダッシュ";
 /* "Data Detectors" */
 "tRr-pd-1PS.title" = "データ検出";
-/* "Fscrcpy" */
-"uQy-DD-JDr.title" = "Fscrcpy";
+/* "FScrcpy" */
+"uQy-DD-JDr.title" = "FScrcpy";
 /* "Cut" */
 "uRl-iY-unG.title" = "カット";
 /* "Make Upper Case" */

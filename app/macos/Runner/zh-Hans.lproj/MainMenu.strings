@@ -1,6 +1,6 @@
 /* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
-/* "Fscrcpy" */
-"1Xt-HY-uBw.title" = "安卓互联";
+/* "FScrcpy" */
+"1Xt-HY-uBw.title" = "FScrcpy";
 /* "Find" */
 "1b7-l0-nxx.title" = "查找";
 /* "Transformations" */
@@ -13,12 +13,12 @@
 "4EN-yA-p0u.title" = "查找";
 /* "Enter Full Screen" */
 "4J7-dP-txa.title" = "进入全屏幕";
-/* "Quit Fscrcpy" */
-"4sb-4s-VLi.title" = "退出安卓互联";
+/* "Quit FScrcpy" */
+"4sb-4s-VLi.title" = "退出 FScrcpy";
 /* "Edit" */
 "5QF-Oa-p0T.title" = "编辑";
-/* "About Fscrcpy" */
-"5kV-Vb-QxS.title" = "关于安卓互联";
+/* "About FScrcpy" */
+"5kV-Vb-QxS.title" = "关于 FScrcpy";
 /* "Redo" */
 "6dh-zS-Vam.title" = "重做";
 /* "Correct Spelling Automatically" */
@@ -53,14 +53,14 @@
 "NMo-om-nkz.title" = "服务";
 /* "Minimize" */
 "OY7-WF-poV.title" = "最小化";
-/* "Hide Fscrcpy" */
-"Olw-nP-bQN.title" = "隐藏安卓互联";
+/* "Hide FScrcpy" */
+"Olw-nP-bQN.title" = "隐藏 FScrcpy";
 /* "Find Previous" */
 "OwM-mh-QMV.title" = "查找上一个";
 /* "Stop Speaking" */
 "Oyz-dy-DGm.title" = "停止朗读";
-/* "Fscrcpy" */
-"QvC-M9-y7g.title" = "安卓互联";
+/* "FScrcpy" */
+"QvC-M9-y7g.title" = "FScrcpy";
 /* "Zoom" */
 "R4o-n2-Eq4.title" = "缩放";
 /* "Select All" */
@@ -117,8 +117,8 @@
 "rgM-f4-ycn.title" = "智能破折号";
 /* "Data Detectors" */
 "tRr-pd-1PS.title" = "数据检测器";
-/* "Fscrcpy" */
-"uQy-DD-JDr.title" = "安卓互联";
+/* "FScrcpy" */
+"uQy-DD-JDr.title" = "FScrcpy";
 /* "Cut" */
 "uRl-iY-unG.title" = "剪切";
 /* "Make Upper Case" */

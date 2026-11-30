@@ -1,13 +1,13 @@
 {
-  "android.app_name": "Fscrcpy",
+  "android.app_name": "FScrcpy",
   "@android.app_name": {
-    "description": "Android launcher label and app name. Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. File: android/app/src/main/res/values*/strings.xml"
+    "description": "Android launcher label and app name. Use \"FScrcpy\" in every language. File: android/app/src/main/res/values*/strings.xml"
   },
   "android.channel_connections": "Device connections and activity",
   "@android.channel_connections": {
     "description": "Android notification channel name (system notification settings). Max ~40 chars. File: android/app/src/main/res/values*/strings.xml"
   },
-  "android.notification_keepalive_title": "Fscrcpy is keeping devices active",
+  "android.notification_keepalive_title": "FScrcpy is keeping devices active",
   "@android.notification_keepalive_title": {
     "description": "Title of the ongoing notification while the app keeps device connections in the background. Max ~45 chars. File: android/app/src/main/res/values*/strings.xml"
   },
@@ -23,7 +23,7 @@
   "@android.channel_audio": {
     "description": "Android notification channel name for device audio playback. Max ~40 chars. File: android/app/src/main/res/values*/strings.xml"
   },
-  "android.notification_audio_title": "Fscrcpy is playing device audio",
+  "android.notification_audio_title": "FScrcpy is playing device audio",
   "@android.notification_audio_title": {
     "description": "Title of the ongoing notification while audio from the controlled phone plays. Max ~45 chars. File: android/app/src/main/res/values*/strings.xml"
   },
@@ -47,33 +47,33 @@
   "@android.shared_file_fallback_name": {
     "description": "File name used when a file shared into the app has no name; %1$d is the 1-based index. Keep %1$d, no slashes. Max ~25 chars. File: android/app/src/main/res/values*/strings.xml"
   },
-  "apple.infoPlist.CFBundleDisplayName": "Fscrcpy",
+  "apple.infoPlist.CFBundleDisplayName": "FScrcpy",
   "@apple.infoPlist.CFBundleDisplayName": {
-    "description": "iOS home screen / macOS Finder app name. Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. Files: ios/Runner and macos/Runner <lang>.lproj/InfoPlist.strings (same value in both)."
+    "description": "iOS home screen / macOS Finder app name. Use \"FScrcpy\" in every language. Files: ios/Runner and macos/Runner <lang>.lproj/InfoPlist.strings (same value in both)."
   },
-  "apple.infoPlist.CFBundleName": "Fscrcpy",
+  "apple.infoPlist.CFBundleName": "FScrcpy",
   "@apple.infoPlist.CFBundleName": {
-    "description": "Short bundle name (macOS menu bar app menu title). Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. Files: ios/Runner and macos/Runner <lang>.lproj/InfoPlist.strings (same value in both)."
+    "description": "Short bundle name (macOS menu bar app menu title). Use \"FScrcpy\" in every language. Files: ios/Runner and macos/Runner <lang>.lproj/InfoPlist.strings (same value in both)."
   },
   "apple.infoPlist.NSLocalNetworkUsageDescription": "Connect to and control Android devices you’ve authorized on your local network.",
   "@apple.infoPlist.NSLocalNetworkUsageDescription": {
     "description": "System permission prompt explaining local network access. One or two short sentences. Files: ios/Runner and macos/Runner <lang>.lproj/InfoPlist.strings (same value in both)."
   },
-  "macos.localizable.status_item.tooltip": "Fscrcpy",
+  "macos.localizable.status_item.tooltip": "FScrcpy",
   "@macos.localizable.status_item.tooltip": {
-    "description": "Tooltip of the macOS menu bar icon. Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. File: macos/Runner/<lang>.lproj/Localizable.strings"
+    "description": "Tooltip of the macOS menu bar icon. Use \"FScrcpy\" in every language. File: macos/Runner/<lang>.lproj/Localizable.strings"
   },
-  "macos.localizable.status_item.show": "Show Fscrcpy",
+  "macos.localizable.status_item.show": "Show FScrcpy",
   "@macos.localizable.status_item.show": {
     "description": "macOS menu bar icon menu item that brings back the main window. Max ~30 chars. File: macos/Runner/<lang>.lproj/Localizable.strings"
   },
-  "macos.localizable.status_item.quit": "Quit Fscrcpy",
+  "macos.localizable.status_item.quit": "Quit FScrcpy",
   "@macos.localizable.status_item.quit": {
     "description": "macOS menu bar icon menu item that quits the app. Max ~30 chars. File: macos/Runner/<lang>.lproj/Localizable.strings"
   },
-  "macos.mainMenu.about_fscrcpy": "About Fscrcpy",
+  "macos.mainMenu.about_fscrcpy": "About FScrcpy",
   "@macos.mainMenu.about_fscrcpy": {
-    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Contains the product name: Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language."
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Use \"FScrcpy\" in every language."
   },
   "macos.mainMenu.bring_all_to_front": "Bring All to Front",
   "@macos.mainMenu.bring_all_to_front": {
@@ -143,17 +143,17 @@
   "@macos.mainMenu.find_ellipsis": {
     "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
   },
-  "macos.mainMenu.fscrcpy": "Fscrcpy",
+  "macos.mainMenu.fscrcpy": "FScrcpy",
   "@macos.mainMenu.fscrcpy": {
-    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Contains the product name: Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language."
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Use \"FScrcpy\" in every language."
   },
   "macos.mainMenu.help": "Help",
   "@macos.mainMenu.help": {
     "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
   },
-  "macos.mainMenu.hide_fscrcpy": "Hide Fscrcpy",
+  "macos.mainMenu.hide_fscrcpy": "Hide FScrcpy",
   "@macos.mainMenu.hide_fscrcpy": {
-    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Contains the product name: Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language."
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Use \"FScrcpy\" in every language."
   },
   "macos.mainMenu.hide_others": "Hide Others",
   "@macos.mainMenu.hide_others": {
@@ -191,9 +191,9 @@
   "@macos.mainMenu.preferences_ellipsis": {
     "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
   },
-  "macos.mainMenu.quit_fscrcpy": "Quit Fscrcpy",
+  "macos.mainMenu.quit_fscrcpy": "Quit FScrcpy",
   "@macos.mainMenu.quit_fscrcpy": {
-    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Contains the product name: Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language."
+    "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text. Use \"FScrcpy\" in every language."
   },
   "macos.mainMenu.redo": "Redo",
   "@macos.mainMenu.redo": {
@@ -287,29 +287,29 @@
   "@macos.mainMenu.zoom": {
     "description": "macOS main menu bar title (standard AppKit menu; use the wording macOS itself uses in this language). Applied to macos/Runner/<lang>.lproj/MainMenu.strings for every object whose English (Base.lproj/MainMenu.xib) title is this text."
   },
-  "desktop.appName": "Fscrcpy",
+  "desktop.appName": "FScrcpy",
   "@desktop.appName": {
-    "description": "Windows and Linux main window title, Windows tray tooltip, Linux tray title. Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. Files: windows/runner/localized_strings.cpp (write non-ASCII as \\uXXXX escapes), linux/runner/localized_strings.cc (UTF-8)."
+    "description": "Windows and Linux main window title, Windows tray tooltip, Linux tray title. Use \"FScrcpy\" in every language. Files: windows/runner/localized_strings.cpp (write non-ASCII as \\uXXXX escapes), linux/runner/localized_strings.cc (UTF-8)."
   },
-  "desktop.trayShow": "Show Fscrcpy",
+  "desktop.trayShow": "Show FScrcpy",
   "@desktop.trayShow": {
     "description": "Windows/Linux tray menu item that shows the main window. Max ~30 chars. Files: windows/runner/localized_strings.cpp (write non-ASCII as \\uXXXX escapes), linux/runner/localized_strings.cc (UTF-8)."
   },
-  "desktop.trayQuit": "Quit Fscrcpy",
+  "desktop.trayQuit": "Quit FScrcpy",
   "@desktop.trayQuit": {
     "description": "Windows/Linux tray menu item that quits the app. Max ~30 chars. Files: windows/runner/localized_strings.cpp (write non-ASCII as \\uXXXX escapes), linux/runner/localized_strings.cc (UTF-8)."
   },
-  "linux.desktop.name": "Fscrcpy",
+  "linux.desktop.name": "FScrcpy",
   "@linux.desktop.name": {
-    "description": "Linux .desktop Name (app launcher). Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. File: linux/fscrcpy.desktop.in"
+    "description": "Linux .desktop Name (app launcher). Use \"FScrcpy\" in every language. File: linux/fscrcpy.desktop.in"
   },
   "linux.desktop.comment": "Control Android devices and transfer files",
   "@linux.desktop.comment": {
     "description": "Linux .desktop Comment (launcher tooltip). Max ~60 chars. File: linux/fscrcpy.desktop.in"
   },
-  "linux.metainfo.name": "Fscrcpy",
+  "linux.metainfo.name": "FScrcpy",
   "@linux.metainfo.name": {
-    "description": "AppStream app name (software centers). Product name: 安卓互联 in Simplified Chinese, 安卓互聯 in Traditional Chinese, \"Fscrcpy\" in every other language. File: linux/fscrcpy.metainfo.xml"
+    "description": "AppStream app name (software centers). Use \"FScrcpy\" in every language. File: linux/fscrcpy.metainfo.xml"
   },
   "linux.metainfo.summary": "Control Android devices and transfer files",
   "@linux.metainfo.summary": {

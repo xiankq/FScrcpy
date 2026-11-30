@@ -199,6 +199,19 @@ impl Connection {
             error => error,
         })
     }
+    async fn select_transport(&self, socket: &mut TcpStream) -> Result<()> {
+        request(
+            socket,
+            format!("host:transport-id:{}", self.transport_id).as_bytes(),
+        )
+        .await
+        .map_err(|error| match error {
+            // 这里的 FAIL 来自传输选择，表示原 transport 已不可用。
+            Error::Remote(_) | Error::AuthorizationRequired => Error::Closed,
+            error => error,
+        })
+    }
+
     /// 官方服务器只公开 smart-socket 层；FAIL 也是本次服务请求的实际响应。
     pub(crate) async fn probe_open(
         &self,
@@ -211,17 +224,7 @@ impl Connection {
         let work = bounded(options.timeout, &options.cancellation, async {
             let mut socket = TcpStream::connect(self.address).await?;
             socket.set_nodelay(true)?;
-            request(
-                &mut socket,
-                format!("host:transport-id:{}", self.transport_id).as_bytes(),
-            )
-            .await
-            .map_err(|error| match error {
-                // 此阶段选择的是已固定的精确 transport，而非打开 sync 服务。
-                // 明确 FAIL 证明该 transport 已不可用；普通 I/O/超时仍保留原语义。
-                Error::Remote(_) | Error::AuthorizationRequired => Error::Closed,
-                error => error,
-            })?;
+            self.select_transport(&mut socket).await?;
             socket
                 .write_all(format!("{:04x}", service.len()).as_bytes())
                 .await?;
@@ -259,11 +262,7 @@ impl Connection {
         bounded(options.timeout, &options.cancellation, async {
             let mut socket = TcpStream::connect(self.address).await?;
             socket.set_nodelay(true)?;
-            request(
-                &mut socket,
-                format!("host:transport-id:{}", self.transport_id).as_bytes(),
-            )
-            .await?;
+            self.select_transport(&mut socket).await?;
             request(&mut socket, service).await?;
             Stream::new(socket, cancellation, activity, completion)
         })

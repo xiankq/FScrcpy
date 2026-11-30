@@ -4,21 +4,21 @@
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
   <developer id="com.github.xiankq">
-    <name>Fscrcpy contributors</name>
+    <name>FScrcpy contributors</name>
   </developer>
-  <name>Fscrcpy</name>
-  <name xml:lang="zh-CN">安卓互联</name>
-  <name xml:lang="zh-TW">安卓互聯</name>
-  <name xml:lang="zh-HK">安卓互聯</name>
-  <name xml:lang="ja">Fscrcpy</name>
-  <name xml:lang="ko">Fscrcpy</name>
-  <name xml:lang="es">Fscrcpy</name>
-  <name xml:lang="fr">Fscrcpy</name>
-  <name xml:lang="de">Fscrcpy</name>
-  <name xml:lang="pt">Fscrcpy</name>
-  <name xml:lang="ru">Fscrcpy</name>
-  <name xml:lang="vi">Fscrcpy</name>
-  <name xml:lang="th">Fscrcpy</name>
+  <name>FScrcpy</name>
+  <name xml:lang="zh-CN">FScrcpy</name>
+  <name xml:lang="zh-TW">FScrcpy</name>
+  <name xml:lang="zh-HK">FScrcpy</name>
+  <name xml:lang="ja">FScrcpy</name>
+  <name xml:lang="ko">FScrcpy</name>
+  <name xml:lang="es">FScrcpy</name>
+  <name xml:lang="fr">FScrcpy</name>
+  <name xml:lang="de">FScrcpy</name>
+  <name xml:lang="pt">FScrcpy</name>
+  <name xml:lang="ru">FScrcpy</name>
+  <name xml:lang="vi">FScrcpy</name>
+  <name xml:lang="th">FScrcpy</name>
   <summary>Control Android devices and transfer files</summary>
   <summary xml:lang="zh-CN">控制安卓设备并传输文件</summary>
   <summary xml:lang="zh-TW">控制 Android 裝置並傳輸檔案</summary>
@@ -48,7 +48,7 @@
     <p xml:lang="th">เชื่อมต่ออุปกรณ์ Android ผ่าน USB หรือการแก้ไขข้อบกพร่องผ่าน Wi-Fi เปิดหน้าจอหรือแอปแต่ละแอป และโอนไฟล์ระหว่างอุปกรณ์</p>
   </description>
   <launchable type="desktop-id">com.fscrcpy.app.desktop</launchable>
-  <url type="homepage">https://github.com/xiankq/scrcpy-connect</url>
-  <url type="bugtracker">https://github.com/xiankq/scrcpy-connect/issues</url>
+  <url type="homepage">https://github.com/xiankq/FScrcpy</url>
+  <url type="bugtracker">https://github.com/xiankq/FScrcpy/issues</url>
   <content_rating type="oars-1.1"/>
 </component>

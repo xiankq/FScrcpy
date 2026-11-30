@@ -9,10 +9,10 @@ import 'package:fscrcpy/core/companion/models/companion_deployment_identity.dart
 import 'package:fscrcpy/core/devices/device_connection.dart';
 
 void main() {
-  test('监督器关闭期间核验失败后，重新确认原进程消失才删除部署', () async {
-    // AVD 实际回执：关闭 shell 后 /proc 核验返回 42，原进程随即消失。
+  test('监督器关闭期间核验失败后，等到原进程退出再删除部署', () async {
+    // AVD 实际回执：重连后立即退出时，进程名称还没核验通过，监督器仍在收尾。
     final client = _ShellTrace([
-      (42, ''),
+      (41, 'identity-mismatch\n'),
       (0, 'released:absent\n'),
       (0, 'removed\n'),
     ]);
@@ -23,6 +23,7 @@ void main() {
     );
     expect(client.commands, hasLength(3));
     expect(client.commands[1], contains('expected=5678'));
+    expect(client.commands[1], contains('while :; do'));
     expect(client.commands[1], isNot(contains('kill -TERM')));
     expect(client.commands.last, startsWith('rm -f -- '));
   });

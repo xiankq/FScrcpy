@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">Fscrcpy</string>
+    <string name="app_name">FScrcpy</string>
     <string name="channel_connections">Kết nối và hoạt động của thiết bị</string>
-    <string name="notification_keepalive_title">Fscrcpy đang duy trì hoạt động thiết bị</string>
+    <string name="notification_keepalive_title">FScrcpy đang duy trì hoạt động thiết bị</string>
     <string name="notification_keepalive_text">Đang duy trì kết nối, tìm kiếm thiết bị và hoạt động.</string>
     <string name="notification_keepalive_stop">Dừng hoạt động thiết bị</string>
     <string name="channel_audio">Âm thanh thiết bị</string>
-    <string name="notification_audio_title">Fscrcpy đang phát âm thanh thiết bị</string>
+    <string name="notification_audio_title">FScrcpy đang phát âm thanh thiết bị</string>
     <string name="notification_audio_text">Quay lại ứng dụng để chỉnh hoặc dừng âm thanh.</string>
     <string name="usb_chooser_title">Chọn điện thoại cần điều khiển</string>
     <string name="usb_default_device">Điện thoại Android</string>

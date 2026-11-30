@@ -1,10 +1,10 @@
 <p align="right"><a href="README.md">简体中文</a> · English</p>
 
-# Fscrcpy · 安卓互联
+# FScrcpy
 
-![Fscrcpy: see and control the Android phone next to you, right from your computer or tablet](docs/assets/readme/hero-en.jpg)
+![FScrcpy: see and control the Android phone next to you, right from your computer or tablet](docs/assets/readme/hero-en.jpg)
 
-Fscrcpy lets you see and control the Android phone next to you from a computer, a tablet or another phone. Connect over USB or wireless debugging, then open the phone's screen, browse its files and photos, and move files in both directions. Nothing needs to be installed on the phone: Fscrcpy uses Android's built-in debugging authorization.
+FScrcpy lets you see and control the Android phone next to you from a computer, a tablet or another phone. Connect over USB or wireless debugging, then open the phone's screen, browse its files and photos, and move files in both directions. Nothing needs to be installed on the phone: FScrcpy uses Android's built-in debugging authorization.
 
 > The app is available in English and Simplified Chinese and follows your system language by default; change it under Settings › Language.
 
@@ -23,12 +23,12 @@ Fscrcpy lets you see and control the Android phone next to you from a computer, 
 
 ## Download
 
-Get it from [GitHub Releases](https://github.com/xiankq/scrcpy-connect/releases). Current builds are previews.
+Get it from [GitHub Releases](https://github.com/xiankq/FScrcpy/releases). Current builds are previews.
 
 | Platform | Which file |
 | --- | --- |
-| Windows | The x64 or ARM64 installer `.exe`. To skip installing, download the `.zip`, extract all of it and run `Fscrcpy.exe`. The installer is unsigned; if SmartScreen blocks it, click More info › Run anyway |
-| macOS | The Apple silicon or Intel `.dmg`; drag Fscrcpy into Applications. The app is not notarized by Apple: before the first launch, run `xattr -dr com.apple.quarantine "/Applications/Fscrcpy.app"` in Terminal, or try to open it once and then click Open Anyway under System Settings › Privacy & Security |
+| Windows | The x64 or ARM64 installer `.exe`. To skip installing, download the `.zip`, extract all of it and run `FScrcpy.exe`. The installer is unsigned; if SmartScreen blocks it, click More info › Run anyway |
+| macOS | The Apple silicon or Intel `.dmg`; drag FScrcpy into Applications. The app is not notarized by Apple: before the first launch, run `xattr -dr com.apple.quarantine "/Applications/FScrcpy.app"` in Terminal, or try to open it once and then click Open Anyway under System Settings › Privacy & Security |
 | Linux | x64 or ARM64 AppImage, DEB, RPM or tar.gz |
 | Android | The APK for your CPU; if unsure, `android-universal.apk` |
 | iOS / iPadOS | Preview builds run in the simulator on an Apple silicon Mac. Installing on a device requires your own signing |
@@ -37,13 +37,13 @@ Desktop builds include ADB, so there is nothing else to install.
 
 ### Verification
 
-Every release file has a GitHub build provenance attestation: `gh attestation verify <file> --repo xiankq/scrcpy-connect` confirms it was built by this repository's GitHub Actions. You can also check SHA-256 hashes against `SHA256SUMS` on the release page.
+For release files built after the repository rename, run `gh attestation verify <file> --repo xiankq/FScrcpy` to verify their GitHub build provenance. You can also check the file's SHA-256 hash against `SHA256SUMS` on the corresponding release page.
 
 ## First connection
 
 1. On the Android phone, turn on Developer options.
 2. Turn on USB debugging for a cable, or Wireless debugging for Wi-Fi.
-3. In Fscrcpy, tap Add device and follow the prompts to plug in, scan the QR code or enter the pairing code.
+3. In FScrcpy, tap Add device and follow the prompts to plug in, scan the QR code or enter the pairing code.
 4. When the phone asks for authorization, only allow computers you trust.
 
 ## Run from source
@@ -65,7 +65,7 @@ The Flutter app is in `app/`. Reusable Dart APIs are in `packages/`, backed by R
 
 ## Feedback
 
-Please [open an issue](https://github.com/xiankq/scrcpy-connect/issues) for bugs and ideas. Report security problems privately as described in [SECURITY.md](SECURITY.md).
+Please [open an issue](https://github.com/xiankq/FScrcpy/issues) for bugs and ideas. Report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

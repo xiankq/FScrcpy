@@ -175,13 +175,13 @@ Future<void> main(List<String> arguments) async {
       File(notePath).writeAsStringSync(
         '${preview ? '这是公开预览版。iPhoneOS 归档需要 Apple 签名才能安装到真机。\n\n' : ''}'
         '桌面安装包没有签名，macOS 应用未经 Apple 公证。macOS 首次打开前运行 '
-        '`xattr -dr com.apple.quarantine "/Applications/Fscrcpy.app"`，'
+        '`xattr -dr com.apple.quarantine "/Applications/FScrcpy.app"`，'
         '或在「系统设置 › 隐私与安全性」里点「仍要打开」；'
         'Windows SmartScreen 拦截时点「更多信息 › 仍要运行」。\n\n'
         '$notes\n\n## 下载\n\n${rows.join("\n")}\n\n'
         '[安装和校验说明](https://github.com/$repository/blob/$tag/docs/releasing.md) · '
         '[SHA256SUMS]($download/SHA256SUMS)\n\n'
-        '安卓互联使用 LGPL 2.1 许可的 FFmpeg。'
+        'FScrcpy 使用 LGPL 2.1 许可的 FFmpeg。'
         '[对应媒体源码]($download/fscrcpy-$tag-media-source.tar.gz) · '
         '[重新构建说明](https://github.com/$repository/blob/$tag/docs/releasing.md#替换-ffmpeg-后重新构建)\n',
       );

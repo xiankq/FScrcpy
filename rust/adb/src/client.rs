@@ -1177,8 +1177,12 @@ impl Client {
             let completion = self.track_driver()?;
             let socket = tokio::select! {
                 _=self.inner.cancellation.cancelled()=>return Err(Error::Closed),
-                result=server.open(service,&options,self.inner.cancellation.clone(),self.inner.inbound_activity.clone(),Some(completion))=>result?,
+                result=server.open(service,&options,self.inner.cancellation.clone(),self.inner.inbound_activity.clone(),Some(completion))=>result,
             };
+            if matches!(socket, Err(Error::Closed)) {
+                self.close();
+            }
+            let socket = socket?;
             let (_, data) = mpsc::channel(1);
             let (_, ack) = mpsc::channel(1);
             return Ok(AdbStream {
@@ -1887,6 +1891,21 @@ impl AdbStream {
         while offset < output.len() {
             let n = self.read(&mut output[offset..]).await?;
             if n == 0 {
+                if self.server.is_some() {
+                    // 官方 server 可以在下一轮健康检查前恢复同一个 transport。
+                    // 服务提前结束时立即核对，只在原 transport 确认不可用时关闭连接。
+                    let client = Client {
+                        inner: self.inner.clone(),
+                    };
+                    if client
+                        .probe_service_open("sync:", self.options.clone())
+                        .await
+                        .is_ok_and(|facts| facts.outcome == OpenProbeOutcome::TransportClosed)
+                    {
+                        client.close();
+                        return Err(Error::Closed);
+                    }
+                }
                 return Err(Error::Protocol("truncated service response".into()));
             }
             offset += n;

@@ -12,7 +12,7 @@ class AppLocalizationsTh extends AppLocalizations {
   AppLocalizationsTh([String locale = 'th']) : super(locale);
 
   @override
-  String get appName => 'Fscrcpy';
+  String get appName => 'FScrcpy';
 
   @override
   String get languageTitle => 'ภาษา';
@@ -3150,11 +3150,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysBackgroundAndroidReasonSystem =>
-      'ระบบหยุดการเชื่อมต่อในเบื้องหลังแล้ว การเชื่อมต่อจะเริ่มใหม่เมื่อคุณกลับมาที่ Fscrcpy';
+      'ระบบหยุดการเชื่อมต่อในเบื้องหลังแล้ว การเชื่อมต่อจะเริ่มใหม่เมื่อคุณกลับมาที่ FScrcpy';
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      'ระบบหยุดการเชื่อมต่อในเบื้องหลังแล้ว การเชื่อมต่อจะเริ่มใหม่เมื่อคุณกลับมาที่ Fscrcpy การใช้งานแบตเตอรี่ของ Fscrcpy ถูกจำกัด ระบบจึงอาจหยุดการเชื่อมต่ออีก';
+      'ระบบหยุดการเชื่อมต่อในเบื้องหลังแล้ว การเชื่อมต่อจะเริ่มใหม่เมื่อคุณกลับมาที่ FScrcpy การใช้งานแบตเตอรี่ของ FScrcpy ถูกจำกัด ระบบจึงอาจหยุดการเชื่อมต่ออีก';
 
   @override
   String get sysBackgroundAndroidReasonUser =>
@@ -3196,11 +3196,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysBackgroundLinuxReason =>
-      'หลังจากปิดหน้าต่างหลัก Fscrcpy จะอยู่ในถาดระบบและเชื่อมต่อและโอนต่อไป เลือก “ออกจาก Fscrcpy” จากเมนูถาดเพื่อออก หากไม่เห็นไอคอนในถาด ให้เปิด Fscrcpy อีกครั้งเพื่อกลับไปที่หน้าต่างหลัก หากระบบไม่มี AppIndicator การปิดหน้าต่างหลักจะออกจากแอป';
+      'หลังจากปิดหน้าต่างหลัก FScrcpy จะอยู่ในถาดระบบและเชื่อมต่อและโอนต่อไป เลือก “ออกจาก FScrcpy” จากเมนูถาดเพื่อออก หากไม่เห็นไอคอนในถาด ให้เปิด FScrcpy อีกครั้งเพื่อกลับไปที่หน้าต่างหลัก หากระบบไม่มี AppIndicator การปิดหน้าต่างหลักจะออกจากแอป';
 
   @override
   String get sysBackgroundMacosReason =>
-      'หลังจากปิดหน้าต่างหลัก Fscrcpy จะอยู่ในแถบเมนูและเชื่อมต่อและโอนต่อไป เลือก “ออกจาก Fscrcpy” จากแถบเมนูหรือกด ⌘Q เพื่อออก การเชื่อมต่ออาจหยุดชั่วคราวขณะคอมพิวเตอร์อยู่ในโหมดพัก';
+      'หลังจากปิดหน้าต่างหลัก FScrcpy จะอยู่ในแถบเมนูและเชื่อมต่อและโอนต่อไป เลือก “ออกจาก FScrcpy” จากแถบเมนูหรือกด ⌘Q เพื่อออก การเชื่อมต่ออาจหยุดชั่วคราวขณะคอมพิวเตอร์อยู่ในโหมดพัก';
 
   @override
   String get sysBackgroundStatusInvalid =>
@@ -3219,7 +3219,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysBackgroundWindowsReason =>
-      'หลังจากปิดหน้าต่างหลัก Fscrcpy จะอยู่ในพื้นที่แจ้งเตือนของแถบงานและเชื่อมต่อและโอนต่อไป เลือก “ออกจาก Fscrcpy” จากเมนูของไอคอนถาดเพื่อออก การเชื่อมต่ออาจหยุดชั่วคราวขณะคอมพิวเตอร์อยู่ในโหมดพัก';
+      'หลังจากปิดหน้าต่างหลัก FScrcpy จะอยู่ในพื้นที่แจ้งเตือนของแถบงานและเชื่อมต่อและโอนต่อไป เลือก “ออกจาก FScrcpy” จากเมนูของไอคอนถาดเพื่อออก การเชื่อมต่ออาจหยุดชั่วคราวขณะคอมพิวเตอร์อยู่ในโหมดพัก';
 
   @override
   String get sysContinueInMainWindow =>
@@ -4346,7 +4346,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysErrorAdbServerUnavailable =>
-      'บริการ ADB บนคอมพิวเตอร์นี้เริ่มทำงานไม่สำเร็จ Fscrcpy จะลองใหม่เมื่อเชื่อมต่อครั้งถัดไป หากยังล้มเหลว ให้ตรวจสอบว่าซอฟต์แวร์ความปลอดภัยบล็อก adb หรือไม่ หรือรีสตาร์ทคอมพิวเตอร์';
+      'บริการ ADB บนคอมพิวเตอร์นี้เริ่มทำงานไม่สำเร็จ FScrcpy จะลองใหม่เมื่อเชื่อมต่อครั้งถัดไป หากยังล้มเหลว ให้ตรวจสอบว่าซอฟต์แวร์ความปลอดภัยบล็อก adb หรือไม่ หรือรีสตาร์ทคอมพิวเตอร์';
 
   @override
   String get sysErrorAtomicSaveUnavailable =>
@@ -4385,7 +4385,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysErrorDesktopAdbMissing =>
-      'ไม่มีไฟล์ ADB ในตัวของ Fscrcpy โปรดติดตั้ง Fscrcpy ใหม่ หรือแตกไฟล์แพ็กเกจพกพาแบบเต็มอีกครั้ง';
+      'ไม่มีไฟล์ ADB ในตัวของ FScrcpy โปรดติดตั้ง FScrcpy ใหม่ หรือแตกไฟล์แพ็กเกจพกพาแบบเต็มอีกครั้ง';
 
   @override
   String get sysErrorDevicePermissionDenied =>
@@ -4396,7 +4396,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysErrorHostPermissionDenied =>
-      'ระบบของอุปกรณ์นี้ไม่อนุญาตให้ Fscrcpy ดำเนินการนี้ โปรดอนุญาตในข้อความแจ้งของระบบหรือในการตั้งค่า แล้วลองอีกครั้ง';
+      'ระบบของอุปกรณ์นี้ไม่อนุญาตให้ FScrcpy ดำเนินการนี้ โปรดอนุญาตในข้อความแจ้งของระบบหรือในการตั้งค่า แล้วลองอีกครั้ง';
 
   @override
   String get sysErrorIdentityResultInvalid =>
@@ -4458,7 +4458,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysErrorSelfDevice =>
-      'นี่คือโทรศัพท์ที่กำลังเรียกใช้ Fscrcpy จึงเชื่อมต่อกับตัวเองไม่ได้ โปรดเชื่อมต่อโทรศัพท์เครื่องอื่น';
+      'นี่คือโทรศัพท์ที่กำลังเรียกใช้ FScrcpy จึงเชื่อมต่อกับตัวเองไม่ได้ โปรดเชื่อมต่อโทรศัพท์เครื่องอื่น';
 
   @override
   String get sysErrorShareEmptySelection => 'เลือกไฟล์หรือข้อความที่จะส่ง';
@@ -4965,7 +4965,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysLinkSelfDevice =>
-      'โทรศัพท์เครื่องนี้กำลังเรียกใช้ Fscrcpy จึงเชื่อมต่อกับตัวเองไม่ได้';
+      'โทรศัพท์เครื่องนี้กำลังเรียกใช้ FScrcpy จึงเชื่อมต่อกับตัวเองไม่ได้';
 
   @override
   String get sysLinkSetupCandidateTransport =>
@@ -5097,14 +5097,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysNotifyChannelCallsDescription =>
-      'เปิด Fscrcpy เพื่อดูสายเรียกเข้า ระบบจะไม่รับสายหรือเปิดไมโครโฟนโดยอัตโนมัติ';
+      'เปิด FScrcpy เพื่อดูสายเรียกเข้า ระบบจะไม่รับสายหรือเปิดไมโครโฟนโดยอัตโนมัติ';
 
   @override
   String get sysNotifyChannelNotifications => 'การแจ้งเตือนของโทรศัพท์';
 
   @override
   String get sysNotifyChannelNotificationsDescription =>
-      'การแจ้งเตือนที่ยังอยู่ในโทรศัพท์ อ่านเนื้อหาได้เฉพาะใน Fscrcpy';
+      'การแจ้งเตือนที่ยังอยู่ในโทรศัพท์ อ่านเนื้อหาได้เฉพาะใน FScrcpy';
 
   @override
   String get sysNotifyEnableFailed =>
@@ -5125,10 +5125,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่ได้อนุญาตหรือปิดการแจ้งเตือนของระบบอยู่ ไม่มีผลต่อการเชื่อมต่อโทรศัพท์และการอัปเดตแบบเรียลไทม์';
 
   @override
-  String get sysNotifyOpenApp => 'เปิด Fscrcpy';
+  String get sysNotifyOpenApp => 'เปิด FScrcpy';
 
   @override
-  String get sysNotifyOpenToView => 'เปิด Fscrcpy เพื่อดู';
+  String get sysNotifyOpenToView => 'เปิด FScrcpy เพื่อดู';
 
   @override
   String get sysNotifyPermissionUnreadable =>
@@ -5832,7 +5832,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devicesCheckNetworkDeniedMessage =>
-      'อนุญาตให้ Fscrcpy เข้าถึงเครือข่ายภายในในการตั้งค่าระบบ แล้วตรวจสอบอีกครั้ง';
+      'อนุญาตให้ FScrcpy เข้าถึงเครือข่ายภายในในการตั้งค่าระบบ แล้วตรวจสอบอีกครั้ง';
 
   @override
   String get devicesCheckReachableMessage =>
@@ -5885,7 +5885,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devicesOpenLocalNetworkSettingsFailed =>
-      'เปิดการตั้งค่าระบบไม่ได้ โปรดอนุญาตให้ Fscrcpy เข้าถึงเครือข่ายภายในใน “ความเป็นส่วนตัวและความปลอดภัย”';
+      'เปิดการตั้งค่าระบบไม่ได้ โปรดอนุญาตให้ FScrcpy เข้าถึงเครือข่ายภายในใน “ความเป็นส่วนตัวและความปลอดภัย”';
 
   @override
   String get devicesFeatureChecks => 'การตรวจสอบฟีเจอร์';
@@ -6139,7 +6139,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupPairingHelpStep2 =>
-      'เลือก “จับคู่อุปกรณ์ด้วยรหัสการจับคู่” แล้วป้อนที่อยู่ พอร์ต และรหัสการจับคู่ 6 หลักที่แสดงในหน้าต่างการจับคู่ลงใน Fscrcpy';
+      'เลือก “จับคู่อุปกรณ์ด้วยรหัสการจับคู่” แล้วป้อนที่อยู่ พอร์ต และรหัสการจับคู่ 6 หลักที่แสดงในหน้าต่างการจับคู่ลงใน FScrcpy';
 
   @override
   String get setupPairingHelpStep3 =>
@@ -6154,7 +6154,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupQrHelpStep2 =>
-      'เลือก “จับคู่อุปกรณ์ด้วยคิวอาร์โค้ด” แล้วสแกนรหัสที่แสดงใน Fscrcpy';
+      'เลือก “จับคู่อุปกรณ์ด้วยคิวอาร์โค้ด” แล้วสแกนรหัสที่แสดงใน FScrcpy';
 
   @override
   String get setupQrHelpStep3 =>
@@ -6473,7 +6473,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String setupSwitchConfirmMessage(String port, String address) {
-    return 'จะเปิดพอร์ต $port ในโทรศัพท์ที่ให้สิทธิ์แล้ว จากนั้น Fscrcpy จะเชื่อมต่อกับ $address การเชื่อมต่อ หน้าจอ และกิจกรรมปัจจุบันจะหยุดชะงัก วิธีนี้ไม่ใช้การเข้ารหัสของการแก้ไขข้อบกพร่องผ่าน Wi-Fi จึงควรใช้เฉพาะในเครือข่ายที่เชื่อถือได้ ข้อมูลอุปกรณ์จะอัปเดตหลังจากยืนยันสำเร็จเท่านั้น';
+    return 'จะเปิดพอร์ต $port ในโทรศัพท์ที่ให้สิทธิ์แล้ว จากนั้น FScrcpy จะเชื่อมต่อกับ $address การเชื่อมต่อ หน้าจอ และกิจกรรมปัจจุบันจะหยุดชะงัก วิธีนี้ไม่ใช้การเข้ารหัสของการแก้ไขข้อบกพร่องผ่าน Wi-Fi จึงควรใช้เฉพาะในเครือข่ายที่เชื่อถือได้ ข้อมูลอุปกรณ์จะอัปเดตหลังจากยืนยันสำเร็จเท่านั้น';
   }
 
   @override
@@ -8129,7 +8129,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsAlertsNotAllowedMessage =>
-      'อนุญาตให้ Fscrcpy ส่งการแจ้งเตือนในการตั้งค่าระบบ การแจ้งเตือนนี้จะเปิดโดยอัตโนมัติเมื่อคุณกลับมาที่ Fscrcpy';
+      'อนุญาตให้ FScrcpy ส่งการแจ้งเตือนในการตั้งค่าระบบ การแจ้งเตือนนี้จะเปิดโดยอัตโนมัติเมื่อคุณกลับมาที่ FScrcpy';
 
   @override
   String get settingsOpenSettingsAction => 'เปิดการตั้งค่า';
@@ -8301,7 +8301,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsLicensesTitle => 'ใบอนุญาตโอเพนซอร์ส';
 
   @override
-  String get settingsLicenseAppName => 'Fscrcpy';
+  String get settingsLicenseAppName => 'FScrcpy';
 
   @override
   String get settingsLicenseLegalese =>
@@ -8341,14 +8341,14 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsOpenSystemPageFailed =>
-      'เปิดหน้าการตั้งค่าระบบนี้ไม่ได้ โปรดค้นหา Fscrcpy ในการตั้งค่าระบบแล้วเปลี่ยนที่นั่น';
+      'เปิดหน้าการตั้งค่าระบบนี้ไม่ได้ โปรดค้นหา FScrcpy ในการตั้งค่าระบบแล้วเปลี่ยนที่นั่น';
 
   @override
   String get settingsNotificationsNotAllowedTitle => 'ไม่ได้อนุญาตการแจ้งเตือน';
 
   @override
   String get settingsNotificationsNotAllowedMessage =>
-      'อนุญาตให้ Fscrcpy ส่งการแจ้งเตือนในการตั้งค่าระบบ Fscrcpy จะตรวจสอบอีกครั้งเมื่อคุณกลับมา';
+      'อนุญาตให้ FScrcpy ส่งการแจ้งเตือนในการตั้งค่าระบบ FScrcpy จะตรวจสอบอีกครั้งเมื่อคุณกลับมา';
 
   @override
   String get settingsSystemAlertsUnavailable =>
@@ -8391,7 +8391,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsAutostartHint =>
-      'อนุญาตให้ Fscrcpy เปิดอัตโนมัติในรายการของระบบ เพื่อให้เชื่อมต่อใหม่ได้หลังจากระบบหยุดแอปในเบื้องหลัง';
+      'อนุญาตให้ FScrcpy เปิดอัตโนมัติในรายการของระบบ เพื่อให้เชื่อมต่อใหม่ได้หลังจากระบบหยุดแอปในเบื้องหลัง';
 
   @override
   String get settingsSystemAlertsSection => 'การแจ้งเตือนของระบบ';
@@ -8967,7 +8967,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get pagesAlertsNotAllowedMessage =>
-      'อนุญาตให้ Fscrcpy ส่งการแจ้งเตือนในการตั้งค่าระบบ Fscrcpy จะตรวจสอบอีกครั้งเมื่อคุณกลับมา';
+      'อนุญาตให้ FScrcpy ส่งการแจ้งเตือนในการตั้งค่าระบบ FScrcpy จะตรวจสอบอีกครั้งเมื่อคุณกลับมา';
 
   @override
   String get pagesOpenSettingsAction => 'เปิดการตั้งค่า';

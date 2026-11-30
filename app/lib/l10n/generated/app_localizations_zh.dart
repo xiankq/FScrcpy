@@ -12,7 +12,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => '安卓互联';
+  String get appName => 'FScrcpy';
 
   @override
   String get languageTitle => '语言';
@@ -2715,11 +2715,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '后台连接已开启，但电池使用受限制，系统可能在后台结束它。';
 
   @override
-  String get sysBackgroundAndroidReasonSystem => '系统结束了后台连接，回到安卓互联时会重新开启。';
+  String get sysBackgroundAndroidReasonSystem => '系统结束了后台连接，回到 FScrcpy 时会重新开启。';
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      '系统结束了后台连接，回到安卓互联时会重新开启。安卓互联的电池使用受限制，系统可能再次结束它。';
+      '系统结束了后台连接，回到 FScrcpy 时会重新开启。FScrcpy 的电池使用受限制，系统可能再次结束它。';
 
   @override
   String get sysBackgroundAndroidReasonUser => '你在系统通知里停止了设备活动。';
@@ -2756,11 +2756,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysBackgroundLinuxReason =>
-      '关闭主窗口后，安卓互联留在系统托盘继续保持连接和传输。从托盘菜单选「退出安卓互联」才会结束。看不到托盘图标时，再次打开安卓互联即可回到主窗口；系统缺少 AppIndicator 组件时，关闭主窗口会直接退出。';
+      '关闭主窗口后，FScrcpy 留在系统托盘继续保持连接和传输。从托盘菜单选「退出 FScrcpy」才会结束。看不到托盘图标时，再次打开 FScrcpy 即可回到主窗口；系统缺少 AppIndicator 组件时，关闭主窗口会直接退出。';
 
   @override
   String get sysBackgroundMacosReason =>
-      '关闭主窗口后，安卓互联留在菜单栏继续保持连接和传输。从菜单栏选「退出安卓互联」或按 ⌘Q 才会结束。电脑睡眠时连接可能暂停。';
+      '关闭主窗口后，FScrcpy 留在菜单栏继续保持连接和传输。从菜单栏选「退出 FScrcpy」或按 ⌘Q 才会结束。电脑睡眠时连接可能暂停。';
 
   @override
   String get sysBackgroundStatusInvalid => '未能核验系统后台状态。';
@@ -2776,7 +2776,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysBackgroundWindowsReason =>
-      '关闭主窗口后，安卓互联留在任务栏通知区域继续保持连接和传输。从托盘图标菜单选「退出安卓互联」才会结束。电脑睡眠时连接可能暂停。';
+      '关闭主窗口后，FScrcpy 留在任务栏通知区域继续保持连接和传输。从托盘图标菜单选「退出 FScrcpy」才会结束。电脑睡眠时连接可能暂停。';
 
   @override
   String get sysContinueInMainWindow => '请在主窗口的「远控窗口」中继续。';
@@ -3703,7 +3703,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysErrorAdbServerUnavailable =>
-      '电脑上的 ADB 服务没有启动成功。安卓互联会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。';
+      '电脑上的 ADB 服务没有启动成功。FScrcpy 会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。';
 
   @override
   String get sysErrorAtomicSaveUnavailable => '当前位置无法完成原件的安全保存。请检查本机暂存位置后重试。';
@@ -3734,7 +3734,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysErrorDesktopAdbMissing =>
-      '安卓互联内置的 ADB 文件缺失。请重新安装安卓互联，或重新解压完整的便携包。';
+      'FScrcpy 内置的 ADB 文件缺失。请重新安装 FScrcpy，或重新解压完整的便携包。';
 
   @override
   String get sysErrorDevicePermissionDenied =>
@@ -3745,7 +3745,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysErrorHostPermissionDenied =>
-      '本机系统没有允许安卓互联这样做。请在系统弹窗或系统设置里允许后再试。';
+      '本机系统没有允许 FScrcpy 这样做。请在系统弹窗或系统设置里允许后再试。';
 
   @override
   String get sysErrorIdentityResultInvalid => '暂时无法确认密钥是否已更新。请重新打开此页检查。';
@@ -3793,7 +3793,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysErrorSelectionChanged => '所选内容已变化。请刷新列表后重新选择。';
 
   @override
-  String get sysErrorSelfDevice => '这台手机就是正在运行安卓互联的手机，不能连接自己。请连接另一部手机。';
+  String get sysErrorSelfDevice => '这台手机就是正在运行 FScrcpy 的手机，不能连接自己。请连接另一部手机。';
 
   @override
   String get sysErrorShareEmptySelection => '请选择要发送的文件或文字。';
@@ -4207,7 +4207,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysLinkScrcpyQueryClosed => 'scrcpy 清单查询所有者已关闭。';
 
   @override
-  String get sysLinkSelfDevice => '这台手机就是正在运行安卓互联的手机，不能连接自己。';
+  String get sysLinkSelfDevice => '这台手机就是正在运行 FScrcpy 的手机，不能连接自己。';
 
   @override
   String get sysLinkSetupCandidateTransport => '设置候选仅支持 USB 或已配对 TLS。';
@@ -4316,14 +4316,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysNotifyChannelCalls => '远端来电提醒';
 
   @override
-  String get sysNotifyChannelCallsDescription => '打开安卓互联查看来电，不自动接听或开启麦克风';
+  String get sysNotifyChannelCallsDescription => '打开 FScrcpy 查看来电，不自动接听或开启麦克风';
 
   @override
   String get sysNotifyChannelNotifications => '远端实时通知';
 
   @override
   String get sysNotifyChannelNotificationsDescription =>
-      '被控设备仍有效的通知；正文仅在安卓互联中查看';
+      '被控设备仍有效的通知；正文仅在 FScrcpy 中查看';
 
   @override
   String get sysNotifyEnableFailed => '暂时无法开启系统提醒。请检查系统通知设置。';
@@ -4341,10 +4341,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysNotifyNotAllowedAndroid => '系统通知尚未允许或已关闭；手机连接与实时观察不受此设置影响。';
 
   @override
-  String get sysNotifyOpenApp => '打开安卓互联';
+  String get sysNotifyOpenApp => '打开 FScrcpy';
 
   @override
-  String get sysNotifyOpenToView => '请打开安卓互联查看';
+  String get sysNotifyOpenToView => '请打开 FScrcpy 查看';
 
   @override
   String get sysNotifyPermissionUnreadable => '无法读取通知权限。请在系统设置中检查。';
@@ -4985,7 +4985,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicesCheckNetworkUnchecked => '网络路径尚未检查';
 
   @override
-  String get devicesCheckNetworkDeniedMessage => '在系统设置里允许安卓互联访问本地网络，再重新检查。';
+  String get devicesCheckNetworkDeniedMessage =>
+      '在系统设置里允许 FScrcpy 访问本地网络，再重新检查。';
 
   @override
   String get devicesCheckReachableMessage => '地址可达，仍需确认授权与连接。';
@@ -5031,7 +5032,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get devicesOpenLocalNetworkSettingsFailed =>
-      '无法打开系统设置。请在系统设置的隐私与安全性里允许安卓互联访问本地网络。';
+      '无法打开系统设置。请在系统设置的隐私与安全性里允许 FScrcpy 访问本地网络。';
 
   @override
   String get devicesFeatureChecks => '功能检查';
@@ -5269,7 +5270,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupPairingHelpStep1 => '在手机上开启开发者选项和无线调试。';
 
   @override
-  String get setupPairingHelpStep2 => '选择「使用配对码配对设备」。在安卓互联填写配对窗口中的地址、端口和六位配对码。';
+  String get setupPairingHelpStep2 =>
+      '选择「使用配对码配对设备」。在 FScrcpy 填写配对窗口中的地址、端口和六位配对码。';
 
   @override
   String get setupPairingHelpStep3 => '保持两台设备在同一可达网络，直到连接完成。';
@@ -5281,7 +5283,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupQrHelpStep1 => '在手机上打开开发者选项里的无线调试。';
 
   @override
-  String get setupQrHelpStep2 => '选择「使用二维码配对设备」，扫描安卓互联显示的二维码。';
+  String get setupQrHelpStep2 => '选择「使用二维码配对设备」，扫描 FScrcpy 显示的二维码。';
 
   @override
   String get setupQrHelpStep3 => '保持无线调试页面打开，直到设备出现在工作台。';
@@ -6995,7 +6997,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAlertsNotAllowedMessage =>
-      '在系统设置里允许安卓互联发送通知。回到安卓互联后会自动开启这项提醒。';
+      '在系统设置里允许 FScrcpy 发送通知。回到 FScrcpy 后会自动开启这项提醒。';
 
   @override
   String get settingsOpenSettingsAction => '去设置';
@@ -7158,7 +7160,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLicensesTitle => '开源许可';
 
   @override
-  String get settingsLicenseAppName => '安卓互联 Fscrcpy';
+  String get settingsLicenseAppName => 'FScrcpy FScrcpy';
 
   @override
   String get settingsLicenseLegalese => '媒体解码使用 LGPL 2.1 或更高版本许可的 FFmpeg。';
@@ -7195,14 +7197,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRestartKeepAliveFailed => '无法重新开启后台保持。请重试。';
 
   @override
-  String get settingsOpenSystemPageFailed => '无法打开这个系统设置页。请在系统设置里找到安卓互联后修改。';
+  String get settingsOpenSystemPageFailed =>
+      '无法打开这个系统设置页。请在系统设置里找到 FScrcpy 后修改。';
 
   @override
   String get settingsNotificationsNotAllowedTitle => '系统没有允许通知';
 
   @override
   String get settingsNotificationsNotAllowedMessage =>
-      '在系统设置里允许安卓互联发送通知。回到安卓互联后会自动重新检查。';
+      '在系统设置里允许 FScrcpy 发送通知。回到 FScrcpy 后会自动重新检查。';
 
   @override
   String get settingsSystemAlertsUnavailable => '这台设备暂时无法显示系统提醒。';
@@ -7242,7 +7245,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAutostartTitle => '自启动';
 
   @override
-  String get settingsAutostartHint => '在系统列表里允许安卓互联自启动，系统结束后台后才能恢复连接。';
+  String get settingsAutostartHint => '在系统列表里允许 FScrcpy 自启动，系统结束后台后才能恢复连接。';
 
   @override
   String get settingsSystemAlertsSection => '系统提醒';
@@ -7762,7 +7765,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesAlertsNotAllowedTitle => '系统没有允许提醒';
 
   @override
-  String get pagesAlertsNotAllowedMessage => '在系统设置里允许安卓互联发送通知。回到安卓互联后会自动重新检查。';
+  String get pagesAlertsNotAllowedMessage =>
+      '在系统设置里允许 FScrcpy 发送通知。回到 FScrcpy 后会自动重新检查。';
 
   @override
   String get pagesOpenSettingsAction => '去设置';
@@ -8190,7 +8194,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
-  String get appName => '安卓互聯';
+  String get appName => 'FScrcpy';
 
   @override
   String get languageTitle => '語言';
@@ -10903,11 +10907,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '背景連線已開啟，但電池用量受到限制，系統可能會將其結束。';
 
   @override
-  String get sysBackgroundAndroidReasonSystem => '系統已結束背景連線。返回安卓互聯時會重新啟動。';
+  String get sysBackgroundAndroidReasonSystem => '系統已結束背景連線。返回 FScrcpy 時會重新啟動。';
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      '系統已結束背景連線。返回安卓互聯時會重新啟動。由於安卓互聯的電池用量受到限制，系統可能會再次將其結束。';
+      '系統已結束背景連線。返回 FScrcpy 時會重新啟動。由於 FScrcpy 的電池用量受到限制，系統可能會再次將其結束。';
 
   @override
   String get sysBackgroundAndroidReasonUser => '你已從通知中停止裝置活動。';
@@ -10945,11 +10949,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sysBackgroundLinuxReason =>
-      '關閉主視窗後，安卓互聯會留在系統匣中，持續保持連線和傳輸。從系統匣選單選擇「結束安卓互聯」即可結束。如果看不到系統匣圖示，再次開啟安卓互聯即可回到主視窗。如果系統缺少 AppIndicator，關閉主視窗會直接結束應用程式。';
+      '關閉主視窗後，FScrcpy 會留在系統匣中，持續保持連線和傳輸。從系統匣選單選擇「結束 FScrcpy」即可結束。如果看不到系統匣圖示，再次開啟 FScrcpy 即可回到主視窗。如果系統缺少 AppIndicator，關閉主視窗會直接結束應用程式。';
 
   @override
   String get sysBackgroundMacosReason =>
-      '關閉主視窗後，安卓互聯會留在選單列中，持續保持連線和傳輸。從選單列選擇「結束安卓互聯」或按下 ⌘Q 即可結束。電腦睡眠時，連線可能會暫停。';
+      '關閉主視窗後，FScrcpy 會留在選單列中，持續保持連線和傳輸。從選單列選擇「結束 FScrcpy」或按下 ⌘Q 即可結束。電腦睡眠時，連線可能會暫停。';
 
   @override
   String get sysBackgroundStatusInvalid => '無法驗證系統背景狀態。';
@@ -10965,7 +10969,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sysBackgroundWindowsReason =>
-      '關閉主視窗後，安卓互聯會留在工作列的通知區域中，持續保持連線和傳輸。從系統匣圖示選單選擇「結束安卓互聯」即可結束。電腦睡眠時，連線可能會暫停。';
+      '關閉主視窗後，FScrcpy 會留在工作列的通知區域中，持續保持連線和傳輸。從系統匣圖示選單選擇「結束 FScrcpy」即可結束。電腦睡眠時，連線可能會暫停。';
 
   @override
   String get sysContinueInMainWindow => '請在主視窗的「遠端控制視窗」中繼續。';
@@ -11896,7 +11900,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sysErrorAdbServerUnavailable =>
-      '電腦上的 ADB 服務沒有啟動成功。安卓互聯會在下次連線時自動重試；如果一直失敗，請檢查防毒軟體是否攔截了 adb，或重新開機後再試。';
+      '電腦上的 ADB 服務沒有啟動成功。FScrcpy 會在下次連線時自動重試；如果一直失敗，請檢查防毒軟體是否攔截了 adb，或重新開機後再試。';
 
   @override
   String get sysErrorAtomicSaveUnavailable => '無法將原始檔案安全地儲存到這個位置。請檢查本機暫存位置後再試。';
@@ -11927,7 +11931,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sysErrorDesktopAdbMissing =>
-      '安卓互聯內建的 ADB 檔案遺失。請重新安裝安卓互聯，或重新解壓縮完整的免安裝版。';
+      'FScrcpy 內建的 ADB 檔案遺失。請重新安裝 FScrcpy，或重新解壓縮完整的免安裝版。';
 
   @override
   String get sysErrorDevicePermissionDenied =>
@@ -11938,7 +11942,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sysErrorHostPermissionDenied =>
-      '本機系統未允許安卓互聯執行這項操作。請在系統提示或「設定」中允許後再試。';
+      '本機系統未允許 FScrcpy 執行這項操作。請在系統提示或「設定」中允許後再試。';
 
   @override
   String get sysErrorIdentityResultInvalid => '無法確認密鑰是否已更新，請重新開啟此頁面檢查。';
@@ -11986,7 +11990,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sysErrorSelectionChanged => '所選項目已變更。請重新整理清單後重新選取。';
 
   @override
-  String get sysErrorSelfDevice => '這就是正在執行安卓互聯的手機，無法連線到自己。請連線其他手機。';
+  String get sysErrorSelfDevice => '這就是正在執行 FScrcpy 的手機，無法連線到自己。請連線其他手機。';
 
   @override
   String get sysErrorShareEmptySelection => '請選擇要傳送的檔案或文字。';
@@ -12400,7 +12404,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sysLinkScrcpyQueryClosed => 'scrcpy 清單查詢已關閉。';
 
   @override
-  String get sysLinkSelfDevice => '這就是正在執行安卓互聯的手機，無法連線到自己。';
+  String get sysLinkSelfDevice => '這就是正在執行 FScrcpy 的手機，無法連線到自己。';
 
   @override
   String get sysLinkSetupCandidateTransport => '設定僅支援 USB 或已配對的 TLS 連線。';
@@ -12510,14 +12514,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sysNotifyChannelCalls => '手機來電通知';
 
   @override
-  String get sysNotifyChannelCallsDescription => '開啟安卓互聯即可查看來電。不會自動接聽或開啟麥克風';
+  String get sysNotifyChannelCallsDescription =>
+      '開啟 FScrcpy 即可查看來電。不會自動接聽或開啟麥克風';
 
   @override
   String get sysNotifyChannelNotifications => '手機通知';
 
   @override
   String get sysNotifyChannelNotificationsDescription =>
-      '手機上仍有效的通知。內容僅能在安卓互聯中查看';
+      '手機上仍有效的通知。內容僅能在 FScrcpy 中查看';
 
   @override
   String get sysNotifyEnableFailed => '目前無法開啟系統通知，請檢查系統通知設定。';
@@ -12535,10 +12540,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sysNotifyNotAllowedAndroid => '系統通知未獲允許或已關閉，但不影響手機連線和即時更新。';
 
   @override
-  String get sysNotifyOpenApp => '開啟安卓互聯';
+  String get sysNotifyOpenApp => '開啟 FScrcpy';
 
   @override
-  String get sysNotifyOpenToView => '開啟安卓互聯即可查看';
+  String get sysNotifyOpenToView => '開啟 FScrcpy 即可查看';
 
   @override
   String get sysNotifyPermissionUnreadable => '無法讀取通知權限，請檢查系統設定。';
@@ -13178,7 +13183,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get devicesCheckNetworkDeniedMessage =>
-      '請在「系統設定」中允許安卓互聯存取區域網路，然後重新檢查。';
+      '請在「系統設定」中允許 FScrcpy 存取區域網路，然後重新檢查。';
 
   @override
   String get devicesCheckReachableMessage => '可連上地址，但仍需確認授權和連線。';
@@ -13224,7 +13229,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get devicesOpenLocalNetworkSettingsFailed =>
-      '無法開啟「系統設定」。請在「隱私權與安全性」中允許安卓互聯存取區域網路。';
+      '無法開啟「系統設定」。請在「隱私權與安全性」中允許 FScrcpy 存取區域網路。';
 
   @override
   String get devicesFeatureChecks => '功能檢查';
@@ -13463,7 +13468,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get setupPairingHelpStep2 =>
-      '選擇「使用配對碼配對裝置」，然後在安卓互聯中輸入配對視窗顯示的地址、連接埠和 6 位數配對碼。';
+      '選擇「使用配對碼配對裝置」，然後在 FScrcpy 中輸入配對視窗顯示的地址、連接埠和 6 位數配對碼。';
 
   @override
   String get setupPairingHelpStep3 => '在連線完成前，請讓兩部裝置保持在同一個可互通的網路中。';
@@ -13475,7 +13480,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupQrHelpStep1 => '在手機上開啟「開發人員選項」中的「無線偵錯」。';
 
   @override
-  String get setupQrHelpStep2 => '選擇「使用 QR 碼配對裝置」，然後掃描安卓互聯顯示的 QR 碼。';
+  String get setupQrHelpStep2 => '選擇「使用 QR 碼配對裝置」，然後掃描 FScrcpy 顯示的 QR 碼。';
 
   @override
   String get setupQrHelpStep3 => '請保持「無線偵錯」頁面開啟，直到手機出現在工作台中。';
@@ -13757,7 +13762,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String setupSwitchConfirmMessage(String port, String address) {
-    return '將在已授權的手機上開啟連接埠 $port，然後由安卓互聯連線到 $address。目前的連線、畫面和活動將會中斷。這個方式不使用「無線偵錯」的加密，請僅在可信任的網路中使用。驗證成功後才會更新裝置記錄。';
+    return '將在已授權的手機上開啟連接埠 $port，然後由 FScrcpy 連線到 $address。目前的連線、畫面和活動將會中斷。這個方式不使用「無線偵錯」的加密，請僅在可信任的網路中使用。驗證成功後才會更新裝置記錄。';
   }
 
   @override
@@ -15293,7 +15298,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsAlertsNotAllowedMessage =>
-      '請在系統設定中允許安卓互聯傳送通知。返回安卓互聯後，這項通知會自動開啟。';
+      '請在系統設定中允許 FScrcpy 傳送通知。返回 FScrcpy 後，這項通知會自動開啟。';
 
   @override
   String get settingsOpenSettingsAction => '開啟設定';
@@ -15456,7 +15461,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsLicensesTitle => '開放原始碼授權';
 
   @override
-  String get settingsLicenseAppName => '安卓互聯 Fscrcpy';
+  String get settingsLicenseAppName => 'FScrcpy FScrcpy';
 
   @override
   String get settingsLicenseLegalese => '媒體解碼使用 FFmpeg，依據 LGPL 2.1 或更新版本授權。';
@@ -15493,14 +15498,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsRestartKeepAliveFailed => '無法重新開啟背景連線，請再試一次。';
 
   @override
-  String get settingsOpenSystemPageFailed => '無法開啟這個系統設定頁面。請在系統設定中找到安卓互聯並進行變更。';
+  String get settingsOpenSystemPageFailed =>
+      '無法開啟這個系統設定頁面。請在系統設定中找到 FScrcpy 並進行變更。';
 
   @override
   String get settingsNotificationsNotAllowedTitle => '未允許通知';
 
   @override
   String get settingsNotificationsNotAllowedMessage =>
-      '請在系統設定中允許安卓互聯傳送通知。返回安卓互聯後會重新檢查。';
+      '請在系統設定中允許 FScrcpy 傳送通知。返回 FScrcpy 後會重新檢查。';
 
   @override
   String get settingsSystemAlertsUnavailable => '這部裝置目前無法顯示系統通知。';
@@ -15540,7 +15546,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsAutostartTitle => '自動啟動';
 
   @override
-  String get settingsAutostartHint => '請在系統清單中允許安卓互聯自動啟動，以便系統在背景停止它後能重新連線。';
+  String get settingsAutostartHint =>
+      '請在系統清單中允許 FScrcpy 自動啟動，以便系統在背景停止它後能重新連線。';
 
   @override
   String get settingsSystemAlertsSection => '系統通知';
@@ -16077,7 +16084,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pagesAlertsNotAllowedTitle => '未允許通知';
 
   @override
-  String get pagesAlertsNotAllowedMessage => '請在系統設定中允許安卓互聯傳送通知。返回安卓互聯後會重新檢查。';
+  String get pagesAlertsNotAllowedMessage =>
+      '請在系統設定中允許 FScrcpy 傳送通知。返回 FScrcpy 後會重新檢查。';
 
   @override
   String get pagesOpenSettingsAction => '開啟設定';

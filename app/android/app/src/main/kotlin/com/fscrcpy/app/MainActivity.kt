@@ -30,7 +30,7 @@ class MainActivity : FlutterActivity() {
             try {
                 action()
             } catch (error: Exception) {
-                Log.w("Fscrcpy", "$stage: ${error.javaClass.simpleName}")
+                Log.w("FScrcpy", "$stage: ${error.javaClass.simpleName}")
             }
         }
 

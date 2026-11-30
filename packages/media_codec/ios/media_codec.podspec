@@ -3,9 +3,9 @@ Pod::Spec.new do |s|
   s.version = '0.1.0'
   s.summary = 'Packet-driven remote video decoding and PCM output.'
   s.description = 'Trimmed FFmpeg decoding with native Flutter textures; no media player, demuxer or network stack.'
-  s.homepage = 'https://github.com/scrcpy-connect/scrcpy-connect'
+  s.homepage = 'https://github.com/xiankq/FScrcpy'
   s.license = { :type => 'Unspecified', :text => 'Project license not specified. Bundled FFmpeg and dav1d retain their upstream licenses; see the application media_codec notices.' }
-  s.author = { 'scrcpy-connect' => 'maintainers@scrcpy-connect.local' }
+  s.author = { 'FScrcpy' => 'maintainers@scrcpy-connect.local' }
   s.source = { :path => '.' }
   s.source_files = 'Classes/**/*'
   s.public_header_files = 'Classes/MediaCodecPlugin.h'

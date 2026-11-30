@@ -1,6 +1,6 @@
 # Translator guide (temporary, for the translation agents)
 
-You translate the UI of **Fscrcpy** (Simplified Chinese name 安卓互联): a desktop/mobile app that remotely controls and transfers files to/from Android phones over ADB (USB, Wi-Fi "wireless debugging", pairing codes, QR codes). Users: ordinary people and power users, not only developers.
+You translate the UI of **FScrcpy**: a desktop/mobile app that remotely controls and transfers files to/from Android phones over ADB (USB, Wi-Fi "wireless debugging", pairing codes, QR codes). Users: ordinary people and power users, not only developers.
 
 ## Sources
 
@@ -19,7 +19,7 @@ You translate the UI of **Fscrcpy** (Simplified Chinese name 安卓互联): a de
 - Write what a native product writer at Apple/Google would put in system UI for that language. Natural word order, idiomatic terms, consistent voice (the language's normal UI register: e.g. です/ます style in Japanese UI sentences but noun phrases for labels; 합니다/해요 consistency in Korean — use the polite 합쇼체/해요체 consistently as Android/iOS do; formal "vous" in French; "Sie" is old-fashioned in modern German app UI — use the neutral/imperative style Apple/Google use in German (avoid addressing where possible; when needed use "du"-free neutral forms like infinitive imperatives "Gerät hinzufügen"); Spanish neutral (not Spain-only slang), "tú" is acceptable as Google does; Portuguese impersonal (no "tu"/"você"); Russian formal "вы" lower-case as in Android).
 - **Length matters.** Buttons, segmented controls, tabs, chips, navigation labels, list-row titles, section titles, short status words must fit on one line on a 360 pt wide phone. Budget: for any string the English source has ≤ 3 words, aim for ≤ English length + 30 % (CJK: about ≤ 6 full-width characters for buttons/tabs/segments). Prefer the shortest natural system term (e.g. German "Auto" over "Automatisch" in a 3-way segment; Russian "Авто"). Never break meaning to save length; if impossible, choose a shorter synonym or rephrase.
 - Sentences (descriptions, notes, errors): clear and complete, but trim filler.
-- Keep product name: Simplified Chinese 安卓互联, **Traditional Chinese 安卓互聯**, every other language **Fscrcpy** (never translate or transliterate it).
+- Use **FScrcpy** as the product name in every language. Keep its spelling and capitalization.
 - Don't translate: placeholders, code/format tokens, `ADB`, `USB`, `IP`, `QR`, `scrcpy`, `Wi-Fi`, `HTTPS`, file extensions, key names like `Esc`, version strings.
 - Typography: use the language's quotes and punctuation (「」 in Japanese and Traditional Chinese; « » with non-breaking spaces in French — use a normal space if unsure; „…“ in German; «…» in Russian; “…” in English/Spanish/Portuguese). Full-width punctuation in CJK. Ellipsis "…" single character. No double spaces.
 - Units/numbers: keep placeholders; don't hard-code thousand separators.

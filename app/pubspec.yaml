@@ -1,7 +1,7 @@
 name: fscrcpy
-description: 安卓互联：通过 Rust ADB 使用另一台 Android 手机。
+description: FScrcpy：通过 Rust ADB 使用另一台 Android 手机。
 publish_to: none
-version: 0.1.0+8
+version: 0.1.0+9
 resolution: workspace
 environment:
   sdk: ^3.14.0
@@ -10,6 +10,8 @@ dependencies:
     path: ../packages/adb
   scrcpy:
     path: ../packages/scrcpy
+  media_codec:
+    path: ../packages/media_codec
   crypto: ^3.0.8
   uuid: 4.6.0
   multicast_dns: ^0.3.3+1
@@ -28,8 +30,6 @@ dependencies:
   file_picker: ^13.4.1
   share_plus: ^13.3.1
   url_launcher: ^6.3.3
-  media_codec:
-    path: ../packages/media_codec
   qr_flutter: ^4.1.0
   go_router: ^18.1.4
   riverpod_annotation: ^4.0.8
@@ -44,6 +44,8 @@ dependencies:
   foldable: ^1.0.5
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   path_provider_platform_interface: 2.1.3
   archive: ^4.7.1

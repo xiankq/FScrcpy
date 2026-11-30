@@ -4,7 +4,7 @@
   */
  int av_mediacodec_render_buffer_at_time(AVMediaCodecBuffer *buffer, int64_t time);
  
-+/** scrcpy-connect extension: component name is owned by the decoder. */
++/** FScrcpy extension: component name is owned by the decoder. */
 +const char *av_mediacodec_get_codec_name(AVCodecContext *avctx);
 +/** Switch a started NDK decoder to another non-null ANativeWindow.
 + * Run on the decode thread with no concurrent codec calls. Negative means the
