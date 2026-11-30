@@ -62,7 +62,7 @@ macOS 的临时目录经过 `/var` 链接。单独跑涉及临时目录的测试
 
 ### 断线重连集成测试
 
-在 macOS 上启动 Android 模拟器，确认本机 `adb devices` 显示 `emulator-5554` 在线，且其 adbd 可通过 `127.0.0.1:5555` 访问。测试会使用本机已获授权的 ADB 密钥，并在模拟器的下载目录创建和清理 `fscrcpy-reconnect-test.bin`。运行前确认该路径没有已有文件。
+在 macOS 上启动 Android 模拟器，确认本机 `adb devices` 显示 `emulator-5554` 在线，且其 adbd 可通过 `127.0.0.1:5555` 访问。测试使用本机已获授权的 ADB 密钥，在模拟器的下载目录创建并清理本次运行专用的测试文件。
 
 ```sh
 cd app && flutter test --no-pub -d macos integration_test/real_device/reconnect_test.dart

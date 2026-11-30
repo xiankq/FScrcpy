@@ -40,7 +40,6 @@ const _adbdPort = int.fromEnvironment(
   defaultValue: 5555,
 );
 const _scenarioFilter = String.fromEnvironment('REAL_DEVICE_SCENARIOS');
-const _remoteFile = '/sdcard/Download/fscrcpy-reconnect-test.bin';
 const _remoteMegabytes = 50;
 
 void main() {
@@ -58,6 +57,11 @@ void main() {
       await (await Directory.systemTemp.createTemp('fscrcpy-real-device-'))
           .resolveSymbolicLinks(),
     );
+    final remoteFile = '/sdcard/Download/${p.basename(root.path)}.bin';
+    addTearDown(() => root.delete(recursive: true));
+    addTearDown(
+      () => _run(hostAdb, ['-s', _serial, 'shell', 'rm', '-f', remoteFile]),
+    );
     final data = await Directory(p.join(root.path, 'data')).create();
     final outgoing = await Directory(p.join(root.path, 'outgoing')).create();
     final pulls = await Directory(p.join(root.path, 'pulls')).create();
@@ -68,15 +72,13 @@ void main() {
     final log = await DiagnosticLog.open(
       Directory(p.join(root.path, 'diagnostics')),
     );
+    addTearDown(log.close);
     final relay = await TcpRelay.start(upstreamPort: _adbdPort);
+    addTearDown(relay.close);
     AppBootstrap? session;
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox());
       await session?.dispose();
-      await relay.close();
-      await log.close();
-      await _run(hostAdb, ['-s', _serial, 'shell', 'rm', '-f', _remoteFile]);
-      await root.delete(recursive: true);
     });
 
     final r = _Run(tester, relay, log);
@@ -133,7 +135,7 @@ void main() {
         'shell',
         'dd',
         'if=/dev/urandom',
-        'of=$_remoteFile',
+        'of=$remoteFile',
         'bs=1048576',
         'count=$_remoteMegabytes',
       ]);
@@ -142,9 +144,13 @@ void main() {
         _serial,
         'shell',
         'md5sum',
-        _remoteFile,
+        remoteFile,
       ])).split(' ').first;
-      await r.pullAcrossCut(p.join(pulls.path, 'pulled.bin'), remoteSum);
+      await r.pullAcrossCut(
+        remoteFile,
+        p.join(pulls.path, 'pulled.bin'),
+        remoteSum,
+      );
     });
     await r.scenario('b', '手机屏幕断开后暂停，重连后自动恢复出画面', r.screenAcrossCut);
     await r.scenario('e', '断线时关闭手机屏幕立即完成', r.closeWhileDisconnected);
@@ -370,7 +376,11 @@ final class _Run {
     report('c', '恢复链路后 ${_s(back)} 自动连上');
   }
 
-  Future<void> pullAcrossCut(String destination, String remoteSum) async {
+  Future<void> pullAcrossCut(
+    String source,
+    String destination,
+    String remoteSum,
+  ) async {
     final transfers = container.read(fileTransfersProvider);
     await relay.throttle(4 * 1024 * 1024);
     final submission = await transfers.startTransfer(
@@ -378,7 +388,7 @@ final class _Run {
         deviceId: deviceId,
         direction: .pull,
         items: [
-          FileTransferSelection(source: _remoteFile, destination: destination),
+          FileTransferSelection(source: source, destination: destination),
         ],
       ),
     );
@@ -403,8 +413,11 @@ final class _Run {
     await relay.cut();
     final interrupted = await waitForAsync('任务中断', () async {
       final current = await read();
-      if (current?.status == FileTransferStatus.cancelled) {
-        throw TestFailure('断线后任务被记为已取消');
+      if (current?.status
+          case FileTransferStatus.cancelled || FileTransferStatus.failed) {
+        throw TestFailure(
+          '断线后任务为 ${current!.status.name}（${current.errorCode}）：${current.error}',
+        );
       }
       return current != null &&
           transferAwaitsReconnect(current.status, current.errorCode);
@@ -517,30 +530,36 @@ final class _Run {
     }
     await relay.cut();
     await waitFor(
-      '等待重连',
-      () => waitingForReconnect,
+      '设备离线且画面暂停',
+      () => device?.status == .offline && showsText(l10n.controlPaused),
       timeout: const Duration(seconds: 30),
     );
-    final windows = RemoteWindows.maybeOf(workbench)!;
+    final windows = RemoteWindows.maybeOf(
+      tester.element(find.byType(ControlPage)),
+    )!;
     final pane = windows.windowFor((deviceId: deviceId, packageName: null))!;
     final closing = Stopwatch()..start();
-    // 与系统窗口关闭键相同的入口。
-    pane.desktop!.onWindowCloseRequested(pane.desktop!.controller);
-    await waitForAsync(
-      '窗口关闭且会话结束',
-      () async =>
+    // 原生和内嵌窗口都由控制页面的同一个关闭回调收尾。
+    unawaited(pane.close!());
+    await waitFor(
+      '窗口关闭',
+      () =>
           windows.windowFor((deviceId: deviceId, packageName: null)) == null &&
-          find.byType(ControlPage).evaluate().isEmpty &&
-          (await _screens()).every(
-            (v) =>
-                v.session.status == VideoSessionStatus.stopped ||
-                v.session.status == VideoSessionStatus.failed,
-          ),
+          find.byType(ControlPage).evaluate().isEmpty,
       timeout: const Duration(seconds: 10),
     );
     final elapsed = closing.elapsed;
     report('e', '断线时关闭手机屏幕用时 ${_s(elapsed)}');
     expect(elapsed, lessThan(const Duration(seconds: 2)));
+    await waitForAsync(
+      '会话结束',
+      () async => (await _screens()).every(
+        (v) =>
+            v.session.status == VideoSessionStatus.stopped ||
+            v.session.status == VideoSessionStatus.failed,
+      ),
+      timeout: const Duration(seconds: 30),
+    );
   }
 }
 

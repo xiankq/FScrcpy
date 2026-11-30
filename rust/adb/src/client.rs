@@ -1887,6 +1887,21 @@ impl AdbStream {
         while offset < output.len() {
             let n = self.read(&mut output[offset..]).await?;
             if n == 0 {
+                if self.server.is_some() {
+                    // 官方 server 可以在下一轮健康检查前恢复同一个 transport。
+                    // 服务提前结束时立即核对，只在原 transport 确认不可用时关闭连接。
+                    let client = Client {
+                        inner: self.inner.clone(),
+                    };
+                    if client
+                        .probe_service_open("sync:", self.options.clone())
+                        .await
+                        .is_ok_and(|facts| facts.outcome == OpenProbeOutcome::TransportClosed)
+                    {
+                        client.close();
+                        return Err(Error::Closed);
+                    }
+                }
                 return Err(Error::Protocol("truncated service response".into()));
             }
             offset += n;
