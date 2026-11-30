@@ -246,6 +246,7 @@ jobs:
       - name: Build and verify the Android package set
         env:
           PUBLIC_ANDROID: ${{ inputs.release || inputs.preview }}
+          PUB_HOSTED_URL: https://pub.flutter-io.cn
           ANDROID_SIGNING_STORE_BASE64: ${{ secrets.ANDROID_SIGNING_STORE_BASE64 }}
           ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
           ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
@@ -256,7 +257,7 @@ jobs:
         run: |
           set -o pipefail
           mode=debug
-          flags=()
+          flags=(--no-pub)
           if [[ "$PUBLIC_ANDROID" == true ]]; then
             : "${ANDROID_SIGNING_STORE_BASE64:?Missing Android keystore}"
             : "${ANDROID_SIGNER_SHA256:?Missing Android certificate fingerprint}"
@@ -267,14 +268,15 @@ jobs:
             printf '%s' "$ANDROID_SIGNING_STORE_BASE64" | base64 --decode > "$ANDROID_SIGNING_STORE_FILE"
             unset ANDROID_SIGNING_STORE_BASE64
             mode=release
+            # 发布构建由 Flutter 重新生成注册表，去掉 dev-only 插件。
             flags=(--update-feed "$UPDATE_FEED" --signer-sha256 "$ANDROID_SIGNER_SHA256")
           fi
           log="$RUNNER_TEMP/android-build.log"
-          if ! dart scripts/android.dart build --mode "$mode" --abi all --no-pub "${flags[@]}" 2>&1 | tee "$log"; then
+          if ! dart scripts/android.dart build --mode "$mode" --abi all "${flags[@]}" 2>&1 | tee "$log"; then
             grep -Eq 'Received status code (429|50[234]) from server' "$log" || exit 1
             echo '::warning title=Android dependencies::Gradle dependency repository returned a temporary HTTP error. Retrying in 45 seconds.'
             sleep 45
-            dart scripts/android.dart build --mode "$mode" --abi all --no-pub "${flags[@]}"
+            dart scripts/android.dart build --mode "$mode" --abi all "${flags[@]}"
           fi
           mkdir -p build/verified
           outputs=app/build/app/outputs/flutter-apk
