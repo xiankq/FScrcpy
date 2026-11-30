@@ -5,19 +5,19 @@ import 'dart:math';
 
 import 'package:adb/adb.dart' show LocalFileException;
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/content/content_cache_failure.dart';
-import 'package:scrcpy_connect/core/content/content_cache_gate.dart';
-import 'package:scrcpy_connect/core/content/models/cache_configuration.dart';
-import 'package:scrcpy_connect/core/content/models/cache_inventory.dart';
-import 'package:scrcpy_connect/core/content/models/cache_status.dart';
-import 'package:scrcpy_connect/core/files/file_cache_leases.dart';
-import 'package:scrcpy_connect/core/files/models/file_cache_reservation.dart';
+import 'package:fscrcpy/core/content/content_cache_failure.dart';
+import 'package:fscrcpy/core/content/content_cache_gate.dart';
+import 'package:fscrcpy/core/content/models/cache_configuration.dart';
+import 'package:fscrcpy/core/content/models/cache_inventory.dart';
+import 'package:fscrcpy/core/content/models/cache_status.dart';
+import 'package:fscrcpy/core/files/file_cache_leases.dart';
+import 'package:fscrcpy/core/files/models/file_cache_reservation.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/content/models/cache_configuration.dart'
+export 'package:fscrcpy/core/content/models/cache_configuration.dart'
     show defaultMediaCacheBudget;
-export 'package:scrcpy_connect/core/content/models/cache_status.dart';
+export 'package:fscrcpy/core/content/models/cache_status.dart';
 
 const _maximumConfigurationBytes = 1024 * 1024;
 final _random = Random.secure();

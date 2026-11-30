@@ -1,4 +1,4 @@
-name: scrcpy_connect
+name: fscrcpy
 description: 安卓互联：通过 Rust ADB 使用另一台 Android 手机。
 publish_to: none
 version: 0.1.0+7

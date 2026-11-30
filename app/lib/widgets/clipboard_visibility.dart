@@ -3,7 +3,7 @@ import 'dart:ui' show ViewFocusEvent, ViewFocusState;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_sync_notifier.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_sync_notifier.dart';
 
 void useClipboardVisibility(ClipboardSyncNotifier sync) {
   useEffect(() {

@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import android.app.Activity
 import android.graphics.Rect
@@ -27,7 +27,7 @@ internal class WindowEnvironmentBridge(
 ) : EventChannel.StreamHandler {
     private val channel = EventChannel(
         messenger,
-        "dev.scrcpyconnect/window_environment/events",
+        "com.fscrcpy.app/window_environment/events",
     )
     private val tracker = WindowInfoTrackerCallbackAdapter(
         WindowInfoTracker.getOrCreate(activity),

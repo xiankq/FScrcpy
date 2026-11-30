@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/pages/control/models/remote_session_event.dart';
-import 'package:scrcpy_connect/pages/control/remote_connection_recovery.dart';
-import 'package:scrcpy_connect/pages/control/remote_window.dart';
-import 'package:scrcpy_connect/widgets/remote_failure.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/pages/control/models/remote_session_event.dart';
+import 'package:fscrcpy/pages/control/remote_connection_recovery.dart';
+import 'package:fscrcpy/pages/control/remote_window.dart';
+import 'package:fscrcpy/widgets/remote_failure.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 export 'models/remote_session_event.dart';
 

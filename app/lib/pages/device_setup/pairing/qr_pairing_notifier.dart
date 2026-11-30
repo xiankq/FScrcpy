@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 import 'models/qr_pairing_state.dart';
 

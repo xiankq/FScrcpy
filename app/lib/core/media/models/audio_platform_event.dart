@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/media/models/audio_focus.dart';
+import 'package:fscrcpy/core/media/models/audio_focus.dart';
 
 sealed class AudioPlatformEvent {
   const AudioPlatformEvent();

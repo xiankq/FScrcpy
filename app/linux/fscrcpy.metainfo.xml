@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>dev.scrcpyconnect.scrcpy_connect</id>
+  <id>com.fscrcpy.app</id>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
   <developer id="com.github.xiankq">
@@ -14,7 +14,7 @@
     <p>Connect an Android device over USB or wireless debugging, open its screen or individual apps, and transfer files between devices.</p>
     <p xml:lang="zh-CN">通过 USB 或无线调试连接安卓设备，打开手机屏幕或独立应用，并在设备之间传输文件。</p>
   </description>
-  <launchable type="desktop-id">dev.scrcpyconnect.scrcpy_connect.desktop</launchable>
+  <launchable type="desktop-id">com.fscrcpy.app.desktop</launchable>
   <url type="homepage">https://github.com/xiankq/scrcpy-connect</url>
   <url type="bugtracker">https://github.com/xiankq/scrcpy-connect/issues</url>
   <content_rating type="oars-1.1"/>

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/platform/desktop_window.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/platform/desktop_window.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// designs/design.md「桌面窗口标题栏」；Ardot 桌面标题栏组件 41:1357。
 abstract final class DesktopTitleBarMetrics {

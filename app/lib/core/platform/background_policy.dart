@@ -1,7 +1,7 @@
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
-import 'package:scrcpy_connect/core/platform/models/background_event.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
+import 'package:fscrcpy/core/platform/models/background_event.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 独立于设备媒体输出应用全局偏好；原生宿主持有前台服务生命周期及显式停止状态。
 class BackgroundPolicy {

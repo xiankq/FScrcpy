@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 /// 进度条：高 3 胶囊，`primary` 前景，`primary-container` 轨道。
 ///

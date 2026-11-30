@@ -4,22 +4,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/devices/connection_validation.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/devices/connection_validation.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/router/app_router.dart';
 
 import 'qr_pairing_notifier.dart';
 
-import 'package:scrcpy_connect/widgets/connection_content.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:fscrcpy/widgets/connection_content.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
 
 class QrPairingPage extends HookConsumerWidget {
   const QrPairingPage({

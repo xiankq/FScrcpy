@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/files/incoming_shares.dart';
-import 'package:scrcpy_connect/core/files/models/share_inbox_state.dart';
-import 'package:scrcpy_connect/core/files/models/share_inbox_event.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription_provider.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/files/incoming_shares.dart';
+import 'package:fscrcpy/core/files/models/share_inbox_state.dart';
+import 'package:fscrcpy/core/files/models/share_inbox_event.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription_provider.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 import 'file_capabilities_provider.dart';
 

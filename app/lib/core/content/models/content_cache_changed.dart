@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 final class ContentCacheChanged extends AppEvent {
   const ContentCacheChanged();

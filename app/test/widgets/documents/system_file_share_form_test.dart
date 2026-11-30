@@ -2,11 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/content/content_cache.dart';
-import 'package:scrcpy_connect/core/content/content_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/content/content_preview.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/widgets/documents/system_file_share_form.dart';
+import 'package:fscrcpy/core/content/content_cache.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/core/content/content_preview.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/widgets/documents/system_file_share_form.dart';
 
 void main() {
   testWidgets(

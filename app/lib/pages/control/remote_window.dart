@@ -1,25 +1,25 @@
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/models/video_playback_resumed.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/models/video_playback_resumed.dart';
+import 'package:fscrcpy/core/media/models/video_session_changed.dart';
 
-import 'package:scrcpy_connect/core/control/last_screen_sleep.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/widgets/remote_failure.dart';
-import 'package:scrcpy_connect/widgets/remote_views.dart';
-import 'package:scrcpy_connect/core/control/models/app_launch_record.dart';
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/control/last_screen_sleep.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/widgets/remote_failure.dart';
+import 'package:fscrcpy/widgets/remote_views.dart';
+import 'package:fscrcpy/core/control/models/app_launch_record.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
 
 import 'models/remote_window_close.dart';
 import 'models/remote_video_update.dart';

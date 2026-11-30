@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/incoming_shares.dart';
-import 'package:scrcpy_connect/core/files/share_inbox_notifier.dart';
-import 'package:scrcpy_connect/core/files/models/share_inbox_event.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/incoming_shares.dart';
+import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
+import 'package:fscrcpy/core/files/models/share_inbox_event.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
   late StreamController<RuntimeEvent> events;

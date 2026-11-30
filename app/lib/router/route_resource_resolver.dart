@@ -1,13 +1,13 @@
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_paths.dart';
-import 'package:scrcpy_connect/core/files/file_directories.dart';
-import 'package:scrcpy_connect/core/files/incoming_shares.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_paths.dart';
+import 'package:fscrcpy/core/files/file_directories.dart';
+import 'package:fscrcpy/core/files/incoming_shares.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 按路由参数解析并核验当前资源；标识只用于定位，不代表授权或信任。
 class RouteResourceResolver {

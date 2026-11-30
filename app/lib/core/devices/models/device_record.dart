@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 产品保存的连接方式；地址不是设备身份。
 enum DeviceTransport { tcp, wireless, tls, usb }

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/utils/ordered_disposal.dart';
+import 'package:fscrcpy/utils/ordered_disposal.dart';
 
 void main() {
   test('并发关闭共用执行；失败后只重试未完成步骤，继续清理独立资源', () async {

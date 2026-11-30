@@ -1,13 +1,13 @@
 import 'package:flutter/services.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 /// 与平台宿主交换协议消息；业务策略和资源归属由所属功能维护。
 final class PlatformChannels {
   const PlatformChannels();
-  static const _methods = MethodChannel('dev.scrcpyconnect/platform');
-  static const _events = EventChannel('dev.scrcpyconnect/media_events');
+  static const _methods = MethodChannel('com.fscrcpy.app/platform');
+  static const _events = EventChannel('com.fscrcpy.app/media_events');
   static const _windowEnvironmentEvents = EventChannel(
-    'dev.scrcpyconnect/window_environment/events',
+    'com.fscrcpy.app/window_environment/events',
   );
 
   Stream<dynamic> get events => _events.receiveBroadcastStream();

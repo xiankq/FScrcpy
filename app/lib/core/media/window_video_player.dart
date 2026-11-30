@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:media_codec/media_codec.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/models/video_pixels.dart';
-import 'package:scrcpy_connect/core/media/models/video_texture.dart';
-import 'package:scrcpy_connect/core/media/video_player.dart';
-import 'package:scrcpy_connect/core/platform/window_isolate_port.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/models/video_pixels.dart';
+import 'package:fscrcpy/core/media/models/video_texture.dart';
+import 'package:fscrcpy/core/media/video_player.dart';
+import 'package:fscrcpy/core/platform/window_isolate_port.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// Decoding and texture registration must use the child engine's messenger.
 final class WindowVideoPlayers {

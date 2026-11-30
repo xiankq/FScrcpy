@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/audio_platform.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/audio_platform.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// Android 系统音频协议适配；应用内只交付已解析的平台事实。
 final class PlatformAudio implements AudioPlatform {

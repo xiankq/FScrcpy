@@ -1,8 +1,8 @@
-import 'package:scrcpy_connect/core/files/models/file_search_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_search_snapshot.dart';
 
-export 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart'
+export 'package:fscrcpy/core/files/models/file_catalog_entry.dart'
     show FileCatalogFilter;
-export 'package:scrcpy_connect/core/files/models/file_search_snapshot.dart';
+export 'package:fscrcpy/core/files/models/file_search_snapshot.dart';
 
 abstract interface class FileSearch {
   Future<FileSearchSnapshot> startSearch(

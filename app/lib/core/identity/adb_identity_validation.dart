@@ -1,8 +1,8 @@
-import 'package:scrcpy_connect/core/identity/adb_private_key_file_failure.dart';
+import 'package:fscrcpy/core/identity/adb_private_key_file_failure.dart';
 
 import 'dart:convert';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 const maxAdbPrivateKeyBytes = 32 * 1024;
 

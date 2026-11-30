@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/settings/metadata_management.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:fscrcpy/core/settings/metadata_management.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
 
 import '../../widgets/settings_row.dart';
 

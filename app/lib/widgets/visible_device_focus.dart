@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/current_device_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription_provider.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/router/remote_windows.dart';
+import 'package:fscrcpy/core/devices/current_device_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription_provider.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/router/remote_windows.dart';
 
 /// 只有已核验且可交互的设备页面能取得焦点；远控画面另行核对会话所有权。
 class VisibleDeviceFocus extends ConsumerStatefulWidget {

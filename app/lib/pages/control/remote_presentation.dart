@@ -1,10 +1,10 @@
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 typedef RemoteBinding = (String, int);
 

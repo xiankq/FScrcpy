@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
 
 typedef TransferHistoryEntry = ({
   String id,

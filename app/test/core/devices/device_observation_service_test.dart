@@ -6,17 +6,17 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/companion/companion_service.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_config.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/device_observation_service.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
-import 'package:scrcpy_connect/core/devices/models/device_capabilities.dart';
-import 'package:scrcpy_connect/core/devices/models/device_notification.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_snapshot.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/companion/companion_service.dart';
+import 'package:fscrcpy/core/companion/models/companion_config.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_observation_service.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_capabilities.dart';
+import 'package:fscrcpy/core/devices/models/device_notification.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_snapshot.dart';
 
 void main() {
   test('真实伴生订阅交付类型化快照，旧查询不能覆盖同代新事件', () async {

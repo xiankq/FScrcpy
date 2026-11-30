@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/devices/models/device_import_receipt.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/devices/models/device_import_receipt.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 
 Object? _freeze(Object? value) => switch (value) {
   Map() => Map<String, Object?>.unmodifiable(

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/platform/models/app_info.dart';
+import 'package:fscrcpy/core/platform/models/app_info.dart';
 
 final class AppRelease {
   const AppRelease({

@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 final class DeviceImportReceipt {
   DeviceImportReceipt({

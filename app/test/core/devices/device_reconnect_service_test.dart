@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/device_reconnect_service.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_change.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/device_reconnect_service.dart';
+import 'package:fscrcpy/core/devices/models/connection_change.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 
 void main() {
   test('只调度已允许重连的离线网络设备，输入集合与调用方隔离', () async {

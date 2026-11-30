@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/gallery/media_store_gallery.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/gallery/media_store_gallery.dart';
 
 void main() {
   test('一条 content query 读出 MediaStore 的照片和视频，不遍历目录', () async {

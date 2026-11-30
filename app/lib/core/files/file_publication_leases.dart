@@ -1,7 +1,7 @@
-import 'package:scrcpy_connect/core/files/models/file_publication_receipt.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
+import 'package:fscrcpy/core/files/models/file_publication_receipt.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
 
-export 'package:scrcpy_connect/core/files/models/file_publication_receipt.dart';
+export 'package:fscrcpy/core/files/models/file_publication_receipt.dart';
 
 /// 保护仍被任务引用的导入缓存，不持有导入描述符或传输执行资源。
 abstract interface class FilePublicationLeases {

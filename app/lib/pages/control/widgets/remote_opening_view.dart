@@ -4,13 +4,13 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/page_loader.dart';
-import 'package:scrcpy_connect/widgets/soft_glow.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/page_loader.dart';
+import 'package:fscrcpy/widgets/soft_glow.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 打开手机屏幕的阶段（Ardot R1 2:1065、9:858「阶段」卡片）。
 enum RemoteOpeningStepState { done, current, pending, failed }

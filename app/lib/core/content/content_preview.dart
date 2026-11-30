@@ -4,22 +4,22 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/content/content_cache.dart';
-import 'package:scrcpy_connect/core/content/models/cached_content.dart';
-import 'package:scrcpy_connect/core/content/thumbnail_jobs.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart'
+import 'package:fscrcpy/core/content/content_cache.dart';
+import 'package:fscrcpy/core/content/models/cached_content.dart';
+import 'package:fscrcpy/core/content/thumbnail_jobs.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart'
     show RequestFailure;
-import 'package:scrcpy_connect/core/files/file_cache_leases.dart';
-import 'package:scrcpy_connect/core/files/models/file_cache_reservation.dart';
-import 'package:scrcpy_connect/core/files/file_cancellation.dart';
-import 'package:scrcpy_connect/core/files/file_executor.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/models/file_kind.dart';
-import 'package:scrcpy_connect/core/files/file_paths.dart';
+import 'package:fscrcpy/core/files/file_cache_leases.dart';
+import 'package:fscrcpy/core/files/models/file_cache_reservation.dart';
+import 'package:fscrcpy/core/files/file_cancellation.dart';
+import 'package:fscrcpy/core/files/file_executor.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/models/file_kind.dart';
+import 'package:fscrcpy/core/files/file_paths.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/content/models/cached_content.dart';
+export 'package:fscrcpy/core/content/models/cached_content.dart';
 
 /// 页面与队列只借用内容读取和读保护，不取得任务所有者的关闭权。
 abstract interface class ContentReader {

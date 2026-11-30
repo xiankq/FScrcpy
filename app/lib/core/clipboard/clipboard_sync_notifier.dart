@@ -1,26 +1,26 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_view.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
-import 'package:scrcpy_connect/core/clipboard/models/remote_clipboard_changed.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_session_view.dart';
+import 'package:fscrcpy/core/media/models/video_session_changed.dart';
+import 'package:fscrcpy/core/clipboard/models/remote_clipboard_changed.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/clipboard/models/clipboard_sync_state.dart';
-import 'package:scrcpy_connect/core/clipboard/remote_clipboard.dart';
-import 'package:scrcpy_connect/core/devices/current_device_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_disconnect_requested.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_focus_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription_provider.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/clipboard/models/clipboard_sync_state.dart';
+import 'package:fscrcpy/core/clipboard/remote_clipboard.dart';
+import 'package:fscrcpy/core/devices/current_device_notifier.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_capabilities_provider.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_focus_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription_provider.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 part 'clipboard_sync_notifier.g.dart';
 

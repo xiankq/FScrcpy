@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
-import 'package:scrcpy_connect/widgets/adaptive_window.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/widgets/adaptive_window.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 确认框进入：1.2 倍缩到 1 并淡入约 400 毫秒；关闭只淡出
 /// （interaction-motion「导航与覆盖层」）。

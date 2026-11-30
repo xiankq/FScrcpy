@@ -4,17 +4,17 @@ import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/pages/device_setup/wireless/wireless_setup_page.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/models/device_endpoint.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/pages/device_setup/wireless/wireless_setup_page.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 import '../../../support/fixed_state.dart';
 

@@ -4,14 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_codec/media_codec.dart';
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/audio_focus_service.dart';
-import 'package:scrcpy_connect/core/media/audio_output_service.dart';
-import 'package:scrcpy_connect/core/media/audio_platform.dart';
-import 'package:scrcpy_connect/core/media/audio_player.dart';
-import 'package:scrcpy_connect/core/media/models/audio_format.dart';
-import 'package:scrcpy_connect/core/media/platform_audio.dart';
-import 'package:scrcpy_connect/core/media/remote_audio.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/audio_focus_service.dart';
+import 'package:fscrcpy/core/media/audio_output_service.dart';
+import 'package:fscrcpy/core/media/audio_platform.dart';
+import 'package:fscrcpy/core/media/audio_player.dart';
+import 'package:fscrcpy/core/media/models/audio_format.dart';
+import 'package:fscrcpy/core/media/platform_audio.dart';
+import 'package:fscrcpy/core/media/remote_audio.dart';
 
 void main() {
   test('本机混音租约按 owner 和原代次释放，旧回执不能撤销新租约', () async {

@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_delivery.dart';
-import 'package:scrcpy_connect/core/files/file_delivery_journal.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_delivery.dart';
+import 'package:fscrcpy/core/files/file_delivery_journal.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
 
 void main() {
   late Directory root;

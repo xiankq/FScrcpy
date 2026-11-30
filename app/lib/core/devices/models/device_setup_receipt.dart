@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_endpoint.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 
 part 'device_setup_receipt.freezed.dart';
 

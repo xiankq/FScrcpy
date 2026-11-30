@@ -1,8 +1,8 @@
-import 'package:scrcpy_connect/core/files/models/file_transfer_submission.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_submission.dart';
 
-export 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
-export 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
-export 'package:scrcpy_connect/core/files/models/file_transfer_submission.dart';
+export 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
+export 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
+export 'package:fscrcpy/core/files/models/file_transfer_submission.dart';
 
 abstract interface class FileTransfers {
   Future<FileTransferSubmission> startTransfer(

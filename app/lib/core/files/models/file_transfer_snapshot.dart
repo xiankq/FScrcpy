@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
 
 part 'file_transfer_snapshot.freezed.dart';
 part 'file_transfer_snapshot.g.dart';

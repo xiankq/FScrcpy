@@ -1,22 +1,22 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/control/video_quality_policy.dart'
+import 'package:fscrcpy/core/control/video_quality_policy.dart'
     show VideoQualityPolicy;
-import 'package:scrcpy_connect/core/devices/device_metadata_transfer.dart';
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart'
+import 'package:fscrcpy/core/devices/device_metadata_transfer.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart'
     show DeviceRecordsFailure;
-import 'package:scrcpy_connect/core/devices/models/device_records_import.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart'
+import 'package:fscrcpy/core/devices/models/device_records_import.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart'
     show RequestFailure;
-import 'package:scrcpy_connect/core/settings/metadata_management.dart';
-import 'package:scrcpy_connect/core/settings/preference_codec.dart';
-import 'package:scrcpy_connect/core/settings/preference_schema.dart';
-import 'package:scrcpy_connect/core/settings/settings_management.dart';
-import 'package:scrcpy_connect/core/settings/settings_storage.dart';
-import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/metadata_management.dart';
+import 'package:fscrcpy/core/settings/preference_codec.dart';
+import 'package:fscrcpy/core/settings/preference_schema.dart';
+import 'package:fscrcpy/core/settings/settings_management.dart';
+import 'package:fscrcpy/core/settings/settings_storage.dart';
+import 'package:fscrcpy/core/settings/models/settings_changed.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 const _devicePreferences = {'deviceQuality', 'deviceSettings', 'appOpenModes'};
 

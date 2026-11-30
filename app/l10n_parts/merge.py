@@ -1,28 +1,50 @@
-"""Merge l10n_parts/<area>_{zh,en}.json into lib/l10n/app_{zh,en}.arb, then run gen-l10n.
+"""Merge l10n_parts/<area>_<lang>.json into lib/l10n/app_<lang>.arb, then run gen-l10n.
 
 Usage (from app/): python3 l10n_parts/merge.py
-Fails on duplicate keys or keys missing in one language.
+Simplified Chinese (zh) is the template; every other language must have a
+fragment for each area and exactly the template's keys. Fails on duplicate keys.
 """
 import glob, json, os, subprocess, sys, tempfile
 
+LANGS = ['zh', 'en', 'zh_Hant', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru']
 here = os.path.dirname(os.path.abspath(__file__))
 app = os.path.dirname(here)
-merged = {'zh': {}, 'en': {}}
-owner = {}
-for lang in ('zh', 'en'):
-    for path in sorted(glob.glob(os.path.join(here, f'*_{lang}.json'))):
-        part = json.load(open(path, encoding='utf-8'))
-        for key, value in part.items():
+
+
+def fragments(lang):
+    # `*_zh.json` must not pick up `*_zh_Hant.json`; area names never end in a language code.
+    paths = glob.glob(os.path.join(here, f'*_{lang}.json'))
+    return sorted(p for p in paths if os.path.basename(p)[: -len(f'_{lang}.json')] in areas)
+
+
+areas = sorted(
+    os.path.basename(p)[: -len('_zh.json')]
+    for p in glob.glob(os.path.join(here, '*_zh.json'))
+)
+merged, owner = {}, {}
+for lang in LANGS:
+    paths = fragments(lang)
+    if not paths:
+        continue
+    found = {os.path.basename(p)[: -len(f'_{lang}.json')] for p in paths}
+    if found != set(areas):
+        sys.exit(f'{lang}: missing areas {sorted(set(areas) - found)}')
+    merged[lang] = {}
+    for path in paths:
+        for key, value in json.load(open(path, encoding='utf-8')).items():
             if key in merged[lang]:
                 sys.exit(f'duplicate key {key} in {path} (also in {owner[(lang, key)]})')
             merged[lang][key] = value
             owner[(lang, key)] = path
-zh_keys = {k for k in merged['zh'] if not k.startswith('@')}
-en_keys = {k for k in merged['en'] if not k.startswith('@')}
-if zh_keys != en_keys:
-    sys.exit(f'missing en: {sorted(zh_keys - en_keys)[:20]} missing zh: {sorted(en_keys - zh_keys)[:20]}')
-for lang in ('zh', 'en'):
-    data = {'@@locale': lang, **merged[lang]}
+
+template = {k for k in merged['zh'] if not k.startswith('@')}
+for lang, messages in merged.items():
+    keys = {k for k in messages if not k.startswith('@')}
+    if keys != template:
+        sys.exit(f'{lang}: missing {sorted(template - keys)[:20]} extra {sorted(keys - template)[:20]}')
+
+for lang, messages in merged.items():
+    data = {'@@locale': lang, **messages}
     target = os.path.join(app, 'lib', 'l10n', f'app_{lang}.arb')
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(target))
     with os.fdopen(fd, 'w', encoding='utf-8') as f:
@@ -30,4 +52,4 @@ for lang in ('zh', 'en'):
         f.write('\n')
     os.replace(tmp, target)
 subprocess.run(['flutter', 'gen-l10n'], cwd=app, check=True, stdout=subprocess.DEVNULL)
-print(f'{len(zh_keys)} keys merged')
+print(f'{len(template)} keys merged for {", ".join(merged)}')

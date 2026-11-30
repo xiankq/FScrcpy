@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
-import 'package:scrcpy_connect/core/devices/models/device_notification.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_notification.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_snapshot.dart';
 
 /// 同一观察代次的生命周期与内容；缓存内容不能单独证明实时观察有效。
 final class ObservedDeviceSnapshot {

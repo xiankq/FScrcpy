@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/models/file_stamp.dart';
 
 class FileEntryFact {
   FileEntryFact({required Uint8List nameBytes, this.stamp, this.error})

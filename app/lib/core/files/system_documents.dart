@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/files/models/document_outcome.dart';
+import 'package:fscrcpy/core/files/models/document_outcome.dart';
 
-export 'package:scrcpy_connect/core/files/models/document_outcome.dart';
+export 'package:fscrcpy/core/files/models/document_outcome.dart';
 
 abstract interface class SystemDocuments {
   Future<DocumentOutcome> importDocuments(

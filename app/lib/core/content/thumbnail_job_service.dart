@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/content/thumbnail_jobs.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_paths.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/content/thumbnail_jobs.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_paths.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 与 CompanionService.request 相同的准入边界；请求绑定原连接及同一有序 RPC 通道。
 typedef ThumbnailJobRequest = Future<Map<String, Object?>> Function(

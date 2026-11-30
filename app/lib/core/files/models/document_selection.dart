@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 enum DocumentSelectionMode {
   importDirectory,

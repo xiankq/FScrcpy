@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 本次实际属性查询的结果；空值表示未知，不以设备记录或连接选择器补齐。
 final class DeviceFacts {

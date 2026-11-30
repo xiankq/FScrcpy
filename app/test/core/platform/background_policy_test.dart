@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
-import 'package:scrcpy_connect/core/platform/background_policy.dart';
-import 'package:scrcpy_connect/core/platform/models/background_event.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
+import 'package:fscrcpy/core/platform/background_policy.dart';
+import 'package:fscrcpy/core/platform/models/background_event.dart';
 
 void main() {
   test('后台请求先交付系统事实，再应用声音策略，保留自动恢复标记', () async {

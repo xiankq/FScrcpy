@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.media_codec;
+package com.fscrcpy.media_codec;
 
 import android.graphics.Bitmap;
 import android.media.AudioAttributes;

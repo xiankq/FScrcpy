@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/document_outcome.dart';
+import 'package:fscrcpy/core/files/models/document_outcome.dart';
 
 part 'document_operation_state.freezed.dart';
 

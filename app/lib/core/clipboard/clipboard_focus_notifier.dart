@@ -1,5 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
 
 import 'models/clipboard_focus.dart';
 

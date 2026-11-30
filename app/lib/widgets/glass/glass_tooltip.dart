@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 
 /// 提示气泡：库的玻璃胶囊（降低透明度时为实体浮层面），以库的「去雾」过渡出现。
 /// 触发方式与 Material [Tooltip] 相同：悬停或长按。

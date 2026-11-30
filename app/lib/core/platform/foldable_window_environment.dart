@@ -1,5 +1,5 @@
 import 'package:foldable/foldable.dart';
-import 'package:scrcpy_connect/core/platform/window_environment.dart';
+import 'package:fscrcpy/core/platform/window_environment.dart';
 
 /// Applies the foldable package's atomic iPhone Duo snapshot to the app's
 /// cross-platform window contract.

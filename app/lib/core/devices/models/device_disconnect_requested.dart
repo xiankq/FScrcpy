@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 /// 用户明确停止此设备；页面须同步撤销自动恢复及输入意图。
 final class DeviceDisconnectRequested extends AppEvent {

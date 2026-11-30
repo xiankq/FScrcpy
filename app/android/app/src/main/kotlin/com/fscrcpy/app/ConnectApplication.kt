@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import android.app.Application
 import android.content.Context

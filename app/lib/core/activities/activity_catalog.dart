@@ -1,14 +1,14 @@
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/activities/activity_management.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart'
+import 'package:fscrcpy/core/activities/activity_management.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart'
     show RequestFailure;
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/media/remote_audio.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/media/remote_audio.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 活动只是资源所有者的只读组合；停止操作交给原能力并等待其实际关闭。
 final class ActivityCatalog implements ActivityManagement {

@@ -6,8 +6,6 @@
   },
   "languageTitle": "语言",
   "languageSystem": "系统",
-  "languageZh": "简体中文",
-  "languageEn": "English",
   "commonActionFailed": "操作未完成。请稍后重试。",
   "commonSave": "保存",
   "commonCancel": "取消",

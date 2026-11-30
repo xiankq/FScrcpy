@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/utils/request_slots.dart';
+import 'package:fscrcpy/utils/request_slots.dart';
 
 void main() {
   test('超过名额的操作排队，按先后顺序接替', () async {

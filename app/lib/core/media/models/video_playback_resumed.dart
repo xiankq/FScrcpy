@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
 
 final class VideoPlaybackResumed extends AppEvent {
   const VideoPlaybackResumed(this.receipt);

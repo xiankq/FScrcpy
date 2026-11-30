@@ -1,7 +1,7 @@
 import 'package:adb/adb.dart' show AdbCancellation;
-import 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
+import 'package:fscrcpy/core/devices/models/device_endpoint.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
+export 'package:fscrcpy/core/devices/models/device_endpoint.dart';
 
 /// 显式连接意图；自动重连的租约和调度不属于页面可调用的操作。
 abstract interface class DeviceConnectionControl {

@@ -1,13 +1,13 @@
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
-import 'package:scrcpy_connect/router/remote_windows.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
+import 'package:fscrcpy/router/remote_windows.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class RouteErrorPage extends StatelessWidget {

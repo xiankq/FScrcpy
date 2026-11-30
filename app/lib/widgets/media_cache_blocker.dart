@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/content/cache_status_provider.dart';
-import 'package:scrcpy_connect/core/content/content_cache_failure.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/content/content_capabilities_provider.dart';
-import 'package:scrcpy_connect/utils/formatters.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/content/cache_status_provider.dart';
+import 'package:fscrcpy/core/content/content_cache_failure.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 bool isMediaCacheAdmissionFailure(Object? error) {
   final code = switch (error) {

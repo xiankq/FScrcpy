@@ -1,21 +1,21 @@
 import 'dart:async';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/content/content_cache_failure.dart';
-import 'package:scrcpy_connect/core/devices/device_connection_control.dart';
-import 'package:scrcpy_connect/core/devices/device_management.dart';
-import 'package:scrcpy_connect/core/devices/device_setup.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_change.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_disconnect_requested.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart'
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/content/content_cache_failure.dart';
+import 'package:fscrcpy/core/devices/device_connection_control.dart';
+import 'package:fscrcpy/core/devices/device_management.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/devices/models/connection_change.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart'
     show RequestFailure;
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/identity/models/setup_identity.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 设备操作的跨能力提交顺序；设备、文件和播放器仍持有各自的实际资源与失败重试。
 final class DeviceActions

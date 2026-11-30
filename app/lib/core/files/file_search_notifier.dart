@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_search.dart';
-import 'package:scrcpy_connect/core/files/models/file_search_state.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_search.dart';
+import 'package:fscrcpy/core/files/models/file_search_state.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/files/models/file_search_state.dart';
+export 'package:fscrcpy/core/files/models/file_search_state.dart';
 
 part 'file_search_notifier.g.dart';
 

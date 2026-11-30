@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import android.content.Context
 import android.media.AudioAttributes

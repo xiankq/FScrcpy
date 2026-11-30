@@ -1,19 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_snapshot_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/models/app_state.dart';
-import 'package:scrcpy_connect/core/notifications/system_notification_sink.dart';
-import 'package:scrcpy_connect/core/notifications/system_notification_sink_provider.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
-import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/platform/system_settings.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/pages/settings/background/background_page.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/lifecycle/app_snapshot_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink.dart';
+import 'package:fscrcpy/core/notifications/system_notification_sink_provider.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/system_settings.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/pages/settings/background/background_page.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 import '../../support/fixed_state.dart';
 

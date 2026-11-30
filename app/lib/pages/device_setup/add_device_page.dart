@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/devices/connection_validation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/pages/device_setup/connection/connection_form_page.dart';
+import 'package:fscrcpy/core/devices/connection_validation.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/pages/device_setup/connection/connection_form_page.dart';
 
 class AddDevicePage extends StatelessWidget {
   const AddDevicePage({

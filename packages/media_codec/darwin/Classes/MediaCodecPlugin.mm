@@ -406,7 +406,7 @@ static uint32_t MCCodec(id value) {
   FlutterMethodChannel *channel = [FlutterMethodChannel methodChannelWithName:@"media_codec" binaryMessenger:[registrar messenger]];
 #endif
   plugin.outputs = [NSMutableDictionary dictionary]; plugin.nextHandle = 1;
-  plugin.worker = dispatch_queue_create("dev.scrcpyconnect.media-codec", DISPATCH_QUEUE_SERIAL);
+  plugin.worker = dispatch_queue_create("com.fscrcpy.app.media-codec", DISPATCH_QUEUE_SERIAL);
   [registrar addMethodCallDelegate:plugin channel:channel];
 }
 - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {

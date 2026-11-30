@@ -2,10 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/platform/desktop_window.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
+import 'package:fscrcpy/core/platform/desktop_window.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/desktop_window_frame.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

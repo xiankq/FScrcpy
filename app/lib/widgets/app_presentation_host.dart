@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/notifications/models/system_notice.dart';
+import 'package:fscrcpy/core/notifications/models/system_notice.dart';
 
 import 'dart:async';
 
@@ -7,19 +7,19 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/clipboard/clipboard_sync_notifier.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/files/share_inbox_notifier.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_snapshot_notifier.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/widgets/clipboard_visibility.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/banner.dart';
-import 'package:scrcpy_connect/widgets/system_notifications.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/clipboard/clipboard_sync_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
+import 'package:fscrcpy/core/lifecycle/app_snapshot_notifier.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/widgets/clipboard_visibility.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/banner.dart';
+import 'package:fscrcpy/widgets/system_notifications.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 来电横幅停留到用户能读完并决定是否查看电话。
 const _incomingCallBannerDuration = Duration(seconds: 8);

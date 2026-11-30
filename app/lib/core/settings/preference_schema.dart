@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 final _defaultPreferences = Preferences();
 final preferenceDefaults = Map<String, Object?>.unmodifiable({

@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:scrcpy_connect/core/settings/models/settings_snapshot.dart';
-import 'package:scrcpy_connect/core/settings/preference_codec.dart';
-import 'package:scrcpy_connect/core/settings/preference_schema.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/models/settings_snapshot.dart';
+import 'package:fscrcpy/core/settings/preference_codec.dart';
+import 'package:fscrcpy/core/settings/preference_schema.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 const _format = 'scrcpy-connect-preferences';
 const _maxBytes = 8 * 1024 * 1024;

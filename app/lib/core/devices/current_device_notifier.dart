@@ -1,5 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription_provider.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription_provider.dart';
 
 part 'current_device_notifier.g.dart';
 

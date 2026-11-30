@@ -1,26 +1,26 @@
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/file_transfer_labels.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
-import 'package:scrcpy_connect/widgets/status_tag.dart';
-import 'package:scrcpy_connect/utils/formatters.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/file_transfer_labels.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/widgets/status_tag.dart';
+import 'package:fscrcpy/utils/formatters.dart';
 
 import 'transfer_progress.dart';
 import 'transfer_task_card.dart';
 
 import '../models/transfer_history_entry.dart';
 
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 bool transferHistoryActive(FileTransferSnapshot row) =>
     row.canCancel || row.status.isActive;

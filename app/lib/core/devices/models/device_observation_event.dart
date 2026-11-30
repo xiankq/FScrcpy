@@ -1,7 +1,7 @@
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
-import 'package:scrcpy_connect/core/devices/models/device_notification.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_notification.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 sealed class DeviceObservationEvent extends AppEvent {
   const DeviceObservationEvent();

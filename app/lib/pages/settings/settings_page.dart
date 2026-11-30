@@ -2,28 +2,28 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/notifications/models/system_notice.dart';
-import 'package:scrcpy_connect/core/platform/background_status_provider.dart';
-import 'package:scrcpy_connect/core/platform/models/background_status.dart';
-import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
-import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/choice_picker.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/form_controls.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
-import 'package:scrcpy_connect/widgets/grouped_list.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
-import 'package:scrcpy_connect/widgets/page_frame.dart';
-import 'package:scrcpy_connect/widgets/section_title.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/widgets/system_notifications.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/notifications/models/system_notice.dart';
+import 'package:fscrcpy/core/platform/background_status_provider.dart';
+import 'package:fscrcpy/core/platform/models/background_status.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/choice_picker.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/form_controls.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/widgets/system_notifications.dart';
 
 import 'widgets/settings_row.dart';
 
@@ -203,11 +203,9 @@ class SettingsPage extends HookConsumerWidget {
       await update(() => save(PreferenceChanges(glassEffects: selected)));
     }
 
-    String languageLabel(AppLanguage language) => switch (language) {
-      AppLanguage.system => context.l10n.languageSystem,
-      AppLanguage.zh => context.l10n.languageZh,
-      AppLanguage.en => context.l10n.languageEn,
-    };
+    String languageLabel(AppLanguage language) => language == .system
+        ? context.l10n.languageSystem
+        : appLanguageName(language);
     Future<void> chooseLanguage() async {
       final selected = await showChoicePicker<AppLanguage>(
         context: context,

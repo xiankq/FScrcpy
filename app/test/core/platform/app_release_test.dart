@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/platform/app_release.dart';
+import 'package:fscrcpy/core/platform/app_release.dart';
 
 void main() {
   final entry = Uri.parse('https://github.com/project/app/releases/latest');

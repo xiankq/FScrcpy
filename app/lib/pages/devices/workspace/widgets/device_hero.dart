@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/pages/devices/workspace/widgets/device_summary.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/router/navigation.dart';
-import 'package:scrcpy_connect/router/remote_windows.dart';
-import 'package:scrcpy_connect/widgets/devices/device_access.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/pages/devices/workspace/widgets/device_summary.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/router/remote_windows.dart';
+import 'package:fscrcpy/widgets/devices/device_access.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
 
 /// 两个按钮并排所需的最小行宽（按文字缩放折算），不足时上下排列。
 const _stackedActionsWidth = 240.0;

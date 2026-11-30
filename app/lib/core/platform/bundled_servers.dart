@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/platform/bundled_server_files.dart';
+import 'package:fscrcpy/core/platform/bundled_server_files.dart';
 
 import 'dart:convert';
 import 'dart:io';

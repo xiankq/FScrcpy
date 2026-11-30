@@ -3,9 +3,9 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 /// 空态插画的动作：先用 320 毫秒从两侧靠拢停稳（与首次添加插画一致），之后按场景
 /// 动一个周期再静止，不持续重绘。

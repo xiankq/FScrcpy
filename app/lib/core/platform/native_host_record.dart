@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/identity/models/identity_host_record.dart';
+import 'package:fscrcpy/core/identity/models/identity_host_record.dart';
 
 /// 每代宿主的恢复记录只属于该代 scope；旧 isolate 不能覆盖后继记录。
 final class NativeHostRecord {

@@ -4,17 +4,17 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_reader.dart';
-import 'package:scrcpy_connect/core/devices/models/device_import_receipt.dart';
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/devices/models/device_records_import.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session_provider.dart';
-import 'package:scrcpy_connect/core/settings/metadata_management.dart';
-import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/settings/settings_management.dart';
-import 'package:scrcpy_connect/pages/settings/data_preferences/metadata_operation_notifier.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_reader.dart';
+import 'package:fscrcpy/core/devices/models/device_import_receipt.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/devices/models/device_records_import.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/core/settings/metadata_management.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/settings_management.dart';
+import 'package:fscrcpy/pages/settings/data_preferences/metadata_operation_notifier.dart';
 
 void main() {
   late Directory directory;

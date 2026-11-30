@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/files/models/file_transfer_record.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_outcome.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_record.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_outcome.dart';
 
 import 'dart:async';
 import 'dart:collection';
@@ -8,24 +8,24 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/content/models/cache_status.dart';
-import 'package:scrcpy_connect/core/files/file_cache_leases.dart';
-import 'package:scrcpy_connect/core/files/models/file_cache_reservation.dart';
-import 'package:scrcpy_connect/core/files/file_cancellation.dart';
-import 'package:scrcpy_connect/core/files/file_directories.dart';
-import 'package:scrcpy_connect/core/files/file_executor.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/file_paths.dart';
-import 'package:scrcpy_connect/core/files/file_publication_leases.dart';
-import 'package:scrcpy_connect/core/files/file_transfer_journal.dart';
-import 'package:scrcpy_connect/core/files/file_transfer_scheduler.dart';
-import 'package:scrcpy_connect/core/files/file_transfer_publications.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_summary.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_event.dart';
+import 'package:fscrcpy/core/content/models/cache_status.dart';
+import 'package:fscrcpy/core/files/file_cache_leases.dart';
+import 'package:fscrcpy/core/files/models/file_cache_reservation.dart';
+import 'package:fscrcpy/core/files/file_cancellation.dart';
+import 'package:fscrcpy/core/files/file_directories.dart';
+import 'package:fscrcpy/core/files/file_executor.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_paths.dart';
+import 'package:fscrcpy/core/files/file_publication_leases.dart';
+import 'package:fscrcpy/core/files/file_transfer_journal.dart';
+import 'package:fscrcpy/core/files/file_transfer_scheduler.dart';
+import 'package:fscrcpy/core/files/file_transfer_publications.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/models/file_stamp.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_summary.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_event.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 持有传输任务、日志、来源租约与精确执行回收；目录快照和文件变更各自独立。
 class FileTransferService implements FileTransfers {

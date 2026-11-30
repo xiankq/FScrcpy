@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

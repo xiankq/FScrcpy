@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart' show appSnackBar;
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/widgets/dialogs.dart' show appSnackBar;
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 提示的去重、排队和可见性由远控视图持有；会话只提供当前状态。
 final class RemoteNotices {

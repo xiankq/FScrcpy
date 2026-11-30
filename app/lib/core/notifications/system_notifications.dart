@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
-import 'package:scrcpy_connect/core/devices/models/device_notification.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_event.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_notification.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/companion/models/companion_event.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 import 'system_notification_sink.dart';
 import 'models/system_notification_snapshot.dart';
 import 'models/system_notification_target.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 实时通知与来电提醒的去重、失效核验及有序投递所有者。
 class SystemNotifications {

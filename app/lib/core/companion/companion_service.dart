@@ -3,15 +3,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/companion/companion_client.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/companion/companion_recovery.dart';
-import 'package:scrcpy_connect/core/companion/companion_update.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_config.dart';
-import 'package:scrcpy_connect/core/companion/models/companion_event.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/companion/companion_client.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/companion/companion_recovery.dart';
+import 'package:fscrcpy/core/companion/companion_update.dart';
+import 'package:fscrcpy/core/companion/models/companion_config.dart';
+import 'package:fscrcpy/core/companion/models/companion_event.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 final class _Deployment {
   _Deployment(this.device, this.connection, this.client);

@@ -1,7 +1,7 @@
 import 'package:adb/adb.dart' show AdbCancellation;
-import 'package:scrcpy_connect/core/devices/models/device_app.dart';
+import 'package:fscrcpy/core/devices/models/device_app.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_app.dart';
+export 'package:fscrcpy/core/devices/models/device_app.dart';
 
 abstract interface class DeviceApps {
   Future<List<DeviceApp>> readInstalledApps(

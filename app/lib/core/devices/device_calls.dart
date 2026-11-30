@@ -1,7 +1,7 @@
 import 'package:adb/adb.dart' show AdbCancellation;
-import 'package:scrcpy_connect/core/devices/models/device_call.dart';
+import 'package:fscrcpy/core/devices/models/device_call.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_call.dart';
+export 'package:fscrcpy/core/devices/models/device_call.dart';
 
 abstract interface class DeviceCalls {
   /// 读取当前观察，不部署服务，也不恢复已停止的观察。

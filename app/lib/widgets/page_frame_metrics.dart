@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/adaptive_window.dart';
+import 'package:fscrcpy/widgets/adaptive_window.dart';
 
 /// 可用高度低于此值时页头收成一行、根页标题改用 `title3`。
 const _compactHeight = 400.0;

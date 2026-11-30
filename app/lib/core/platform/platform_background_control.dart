@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:json_annotation/json_annotation.dart'
     show CheckedFromJsonException;
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 系统后台保持协议的适配；产品偏好与媒体策略由 BackgroundPolicy 协调。
 final class PlatformBackgroundControl implements BackgroundControl {

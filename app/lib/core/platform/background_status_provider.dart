@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/platform/models/background_event.dart';
-import 'package:scrcpy_connect/core/platform/background_control.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/platform/models/background_event.dart';
+import 'package:fscrcpy/core/platform/background_control.dart';
 
 import 'platform_capabilities_provider.dart';
 

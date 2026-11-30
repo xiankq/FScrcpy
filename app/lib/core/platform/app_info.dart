@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart'
     show MissingPluginException, PlatformException;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/models/app_info.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/models/app_info.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/platform/models/app_info.dart';
+export 'package:fscrcpy/core/platform/models/app_info.dart';
 
 /// 异步读取期间关闭的应用不能接收迟到的安装包信息。
 Future<AppInfo> readAppInfo({required bool Function() isClosed}) async {

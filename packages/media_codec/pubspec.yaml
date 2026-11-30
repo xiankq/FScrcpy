@@ -17,7 +17,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: dev.scrcpyconnect.media_codec
+        package: com.fscrcpy.media_codec
         pluginClass: MediaCodecPlugin
       ios:
         pluginClass: MediaCodecPlugin

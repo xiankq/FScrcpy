@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 final class DeviceKeepAwakeChanged extends AppEvent {
   const DeviceKeepAwakeChanged(this.snapshot);

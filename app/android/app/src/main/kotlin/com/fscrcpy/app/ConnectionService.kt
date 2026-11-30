@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
@@ -17,7 +17,7 @@ import android.util.Log
 /** 应用拥有的设备连接前台服务，与媒体独立。 */
 class ConnectionService : Service() {
     companion object {
-        private const val STOP = "dev.scrcpyconnect.STOP_CONNECTIONS"
+        private const val STOP = "com.fscrcpy.app.STOP_CONNECTIONS"
         private var lifetime: BackgroundKeepAliveState? = null
         val running get() = lifetime?.running == true
         val connectionRequested get() = lifetime?.requested == true

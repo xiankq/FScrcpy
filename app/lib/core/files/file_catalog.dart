@@ -3,20 +3,20 @@ import 'dart:collection';
 import 'dart:convert';
 
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/files/file_cancellation.dart';
-import 'package:scrcpy_connect/core/files/file_directories.dart';
-import 'package:scrcpy_connect/core/files/file_executor.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/models/file_kind.dart';
-import 'package:scrcpy_connect/core/files/file_paths.dart';
-import 'package:scrcpy_connect/core/files/file_search.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/files/models/file_directory_facts.dart';
-import 'package:scrcpy_connect/core/files/models/file_entry_fact.dart';
-import 'package:scrcpy_connect/core/files/models/file_search_changed.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/files/file_cancellation.dart';
+import 'package:fscrcpy/core/files/file_directories.dart';
+import 'package:fscrcpy/core/files/file_executor.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/models/file_kind.dart';
+import 'package:fscrcpy/core/files/file_paths.dart';
+import 'package:fscrcpy/core/files/file_search.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/files/models/file_directory_facts.dart';
+import 'package:fscrcpy/core/files/models/file_entry_fact.dart';
+import 'package:fscrcpy/core/files/models/file_search_changed.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 拥有目录浏览与搜索快照；不持有持久传输状态。
 final class FileCatalog implements FileSearch, FileDirectories {

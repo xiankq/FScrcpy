@@ -1,10 +1,10 @@
 import 'package:adb/adb.dart' show AdbCancellation;
-import 'package:scrcpy_connect/core/devices/models/device_setup_receipt.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart'
+import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart'
     show RequestFailure;
-import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
+import 'package:fscrcpy/core/identity/models/setup_identity.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_setup_receipt.dart';
+export 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
 
 abstract interface class DeviceSetup {
   Future<List<DiscoveredDevice>> discoverDevices({

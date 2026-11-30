@@ -100,10 +100,10 @@ void register_system_typography(FlView* view) {
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   auto* self = new SystemTypography{
       GTK_SETTINGS(g_object_ref(gtk_widget_get_settings(GTK_WIDGET(view)))),
-      fl_method_channel_new(messenger, "dev.scrcpyconnect/system_typography",
+      fl_method_channel_new(messenger, "com.fscrcpy.app/system_typography",
                              FL_METHOD_CODEC(codec)),
       fl_event_channel_new(messenger,
-                            "dev.scrcpyconnect/system_typography/events",
+                            "com.fscrcpy.app/system_typography/events",
                             FL_METHOD_CODEC(codec)),
       0};
   fl_method_channel_set_method_call_handler(self->methods, typography_read, self,
@@ -263,7 +263,7 @@ void register_desktop_window(FlView* view, bool title_bar) {
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   auto* self = new DesktopWindow{
       GTK_WINDOW(g_object_ref(window)),
-      fl_method_channel_new(messenger, "dev.scrcpyconnect/desktop_window",
+      fl_method_channel_new(messenger, "com.fscrcpy.app/desktop_window",
                             FL_METHOD_CODEC(codec)),
       title_bar,
       gtk_window_is_maximized(window) != FALSE,

@@ -1,17 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/platform/independent_window_receipt.dart';
-import 'package:scrcpy_connect/core/platform/platform_channels.dart';
-import 'package:scrcpy_connect/core/platform/window_launch_route.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/independent_window_receipt.dart';
+import 'package:fscrcpy/core/platform/platform_channels.dart';
+import 'package:fscrcpy/core/platform/window_launch_route.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 final class PlatformWindowHost {
   const PlatformWindowHost({this.request});
 
   static bool get supportsMobileWindows => Platform.isAndroid || Platform.isIOS;
-  static const lifecycle = MethodChannel('dev.scrcpyconnect/window_lifecycle');
+  static const lifecycle = MethodChannel('com.fscrcpy.app/window_lifecycle');
 
   final Future<Json?> Function(String command, Json params)? request;
   Future<Json?> _request(String command, Json params) =>

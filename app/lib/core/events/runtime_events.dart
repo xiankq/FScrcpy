@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/utils/ordered_disposal.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/utils/ordered_disposal.dart';
 
-export 'package:scrcpy_connect/core/events/models/app_event.dart'
+export 'package:fscrcpy/core/events/models/app_event.dart'
     show RuntimeEvent;
 
 /// 应用的唯一业务事件序列；水位对应 Dart 所有者已发布的状态。

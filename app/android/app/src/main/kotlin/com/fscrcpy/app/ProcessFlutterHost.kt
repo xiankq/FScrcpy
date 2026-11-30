@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import android.content.Context
 import android.content.pm.PackageManager
@@ -29,12 +29,12 @@ internal object ProcessFlutterHost {
             val audio = NativeAudioRuntime.get(context)
             audio.bind(::emit)
             IncomingShares.bind(this) { share -> emit(mapOf("type" to "share.platform.pending", "data" to share)) }
-            EventChannel(created.dartExecutor.binaryMessenger, "dev.scrcpyconnect/media_events")
+            EventChannel(created.dartExecutor.binaryMessenger, "com.fscrcpy.app/media_events")
                 .setStreamHandler(object : EventChannel.StreamHandler {
                     override fun onListen(arguments: Any?, events: EventChannel.EventSink) { sinks[created] = events }
                     override fun onCancel(arguments: Any?) { sinks.remove(created) }
                 })
-            MethodChannel(created.dartExecutor.binaryMessenger, "dev.scrcpyconnect/platform")
+            MethodChannel(created.dartExecutor.binaryMessenger, "com.fscrcpy.app/platform")
                 .setMethodCallHandler { call, result ->
                     try {
                         when (call.method) {
@@ -121,12 +121,12 @@ internal object ProcessFlutterHost {
     }
     fun attachIndependent(host: IndependentWindowActivity, created: FlutterEngine) {
         val audio = NativeAudioRuntime.get(host.applicationContext)
-        EventChannel(created.dartExecutor.binaryMessenger, "dev.scrcpyconnect/media_events")
+        EventChannel(created.dartExecutor.binaryMessenger, "com.fscrcpy.app/media_events")
             .setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) { sinks[created] = events }
                 override fun onCancel(arguments: Any?) { sinks.remove(created) }
             })
-        MethodChannel(created.dartExecutor.binaryMessenger, "dev.scrcpyconnect/platform")
+        MethodChannel(created.dartExecutor.binaryMessenger, "com.fscrcpy.app/platform")
             .setMethodCallHandler { call, result ->
                 try {
                     when (call.method) {
@@ -182,7 +182,7 @@ internal object ProcessFlutterHost {
 
     fun remoteWindowDestroyed(id: String) {
         val messenger = engine?.dartExecutor?.binaryMessenger ?: return
-        MethodChannel(messenger, "dev.scrcpyconnect/window_lifecycle")
+        MethodChannel(messenger, "com.fscrcpy.app/window_lifecycle")
             .invokeMethod("destroyed", id)
     }
 

@@ -117,18 +117,6 @@ abstract class AppLocalizations {
   /// **'系统'**
   String get languageSystem;
 
-  /// No description provided for @languageZh.
-  ///
-  /// In zh, this message translates to:
-  /// **'简体中文'**
-  String get languageZh;
-
-  /// No description provided for @languageEn.
-  ///
-  /// In zh, this message translates to:
-  /// **'English'**
-  String get languageEn;
-
   /// No description provided for @commonActionFailed.
   ///
   /// In zh, this message translates to:

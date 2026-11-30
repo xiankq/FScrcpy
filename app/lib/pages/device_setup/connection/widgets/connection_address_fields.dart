@@ -1,10 +1,10 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/devices/connection_validation.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/input_field.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/devices/connection_validation.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/input_field.dart';
 
 /// 地址与端口并排所需的最小宽度（按 1 倍字号计）；不足时改为纵排（Ardot 2:2468）。
 const _sideBySideMinWidth = 275.0;

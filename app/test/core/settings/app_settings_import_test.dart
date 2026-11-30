@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/device_metadata_transfer.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/devices/models/device_records_import.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/core/settings/metadata_management.dart';
-import 'package:scrcpy_connect/core/settings/settings_management.dart';
-import 'package:scrcpy_connect/core/settings/settings_storage.dart';
+import 'package:fscrcpy/core/devices/device_metadata_transfer.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/devices/models/device_records_import.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/core/settings/metadata_management.dart';
+import 'package:fscrcpy/core/settings/settings_management.dart';
+import 'package:fscrcpy/core/settings/settings_storage.dart';
 
 void main() {
   test('画质更新和单设备保存均在写入前拒绝无效预设，允许仅修改明确参数', () async {

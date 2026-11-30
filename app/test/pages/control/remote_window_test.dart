@@ -1,28 +1,28 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_list_changed.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/media/models/recovered_video_session.dart';
-import 'package:scrcpy_connect/core/media/models/video_stop_requested.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
-import 'package:scrcpy_connect/pages/control/remote_session_lifecycle.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/core/devices/device_inspection.dart';
-import 'package:scrcpy_connect/core/media/remote_audio.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/models/video_session_changed.dart';
-import 'package:scrcpy_connect/core/media/video_sessions.dart';
-import 'package:scrcpy_connect/pages/control/remote_window.dart';
-import 'package:scrcpy_connect/widgets/models/device_audio_view_snapshot.dart';
-import 'package:scrcpy_connect/widgets/remote_views.dart';
+import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/media/models/recovered_video_session.dart';
+import 'package:fscrcpy/core/media/models/video_stop_requested.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/pages/control/remote_session_lifecycle.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/media/remote_audio.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/models/video_session_changed.dart';
+import 'package:fscrcpy/core/media/video_sessions.dart';
+import 'package:fscrcpy/pages/control/remote_window.dart';
+import 'package:fscrcpy/widgets/models/device_audio_view_snapshot.dart';
+import 'package:fscrcpy/widgets/remote_views.dart';
 
 void main() {
   test('启动先核验原会话，命令完成仍等待权威快照，重复快照不重复协调视图', () async {

@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/pages/files/widgets/file_kind_style.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/file_browser.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/pages/files/widgets/file_kind_style.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 两列入口之间的间距（Ardot F1 2:1321 类型入口：行列间距 8）。
 const _entryGap = DesignTokens.spacingSm;

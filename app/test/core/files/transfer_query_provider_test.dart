@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_changes_provider.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
-import 'package:scrcpy_connect/core/files/transfer_query_provider.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_changes_provider.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/transfer_query_provider.dart';
 
 import '../../support/fixed_state.dart';
 

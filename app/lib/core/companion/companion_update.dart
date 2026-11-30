@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
 
 /// 已通过当前部署和精确连接核验的事件；观察意图仍由观察协调器核验。
 sealed class CompanionUpdate {

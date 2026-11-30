@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/settings/models/settings_changed.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription.dart';
-import 'package:scrcpy_connect/core/lifecycle/state_subscription_provider.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences_state.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription.dart';
+import 'package:fscrcpy/core/lifecycle/state_subscription_provider.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/settings/models/preferences_state.dart';
 
 import 'settings_capabilities_provider.dart';
 import 'settings_management.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 part 'preferences_notifier.g.dart';
 

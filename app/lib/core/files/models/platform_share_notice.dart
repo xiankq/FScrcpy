@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 平台分享入口交付的不可变通知；来源仍由对应平台租约持有。
 final class PlatformShareNotice {

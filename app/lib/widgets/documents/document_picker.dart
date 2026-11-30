@@ -1,12 +1,12 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 只打开系统选择器；复制、准入和资源清理仍由数据任务拥有。
 abstract final class DocumentPicker {
-  static const _channel = MethodChannel('dev.scrcpyconnect/platform');
+  static const _channel = MethodChannel('com.fscrcpy.app/platform');
 
   static Future<String?> pickLocalDirectory({
     required String dialogTitle,

@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/platform/app_info.dart';
-import 'package:scrcpy_connect/core/platform/app_release.dart';
-import 'package:scrcpy_connect/core/platform/app_update_provider.dart';
-import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
-import 'package:scrcpy_connect/pages/settings/app_updates_page.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/platform/app_info.dart';
+import 'package:fscrcpy/core/platform/app_release.dart';
+import 'package:fscrcpy/core/platform/app_update_provider.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/pages/settings/app_updates_page.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -87,7 +87,7 @@ Future<void> _showUpdates(
         appInfoReaderProvider.overrideWithValue(
           () async => const AppInfo(
             appName: '安卓互联',
-            packageName: 'dev.scrcpyconnect.scrcpyConnect',
+            packageName: 'com.fscrcpy.app',
             version: '0.1.0',
             buildNumber: '5',
           ),

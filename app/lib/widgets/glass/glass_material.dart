@@ -3,10 +3,10 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_geometry.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/glass/glass_geometry.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 
 /// 两种玻璃：`regular` 是库的 iOS 27 默认材质；`clear` 用于照片、视频与通话舞台上的透明玻璃。
 /// 菜单、弹层、确认框和导航由库的组件各自决定材质，应用不再覆盖光学参数。

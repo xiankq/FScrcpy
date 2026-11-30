@@ -5,7 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'system_notification_sink.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 仅适配系统机制；对象所有权、隐私与导航由协调器维护，回调不执行远程命令。
 class LocalNotificationSink implements SystemNotificationSink {
@@ -40,7 +40,7 @@ class LocalNotificationSink implements SystemNotificationSink {
         ),
         windows: WindowsInitializationSettings(
           appName: l10n.appName,
-          appUserModelId: 'dev.scrcpyconnect.Connect',
+          appUserModelId: 'com.fscrcpy.app',
           guid: '9a9a2303-bc2d-4ec9-b408-ceb7b4d279fb',
         ),
       ),

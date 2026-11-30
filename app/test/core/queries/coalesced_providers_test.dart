@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/devices/models/device_disconnect_requested.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show Override, ProviderBase;
-import 'package:scrcpy_connect/core/activities/activities_provider.dart';
-import 'package:scrcpy_connect/core/activities/activity_management_provider.dart';
-import 'package:scrcpy_connect/core/control/control_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/control/video_quality_provider.dart';
-import 'package:scrcpy_connect/core/devices/device_readiness_provider.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
-import 'package:scrcpy_connect/core/media/audio_sources_provider.dart';
-import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
+import 'package:fscrcpy/core/activities/activities_provider.dart';
+import 'package:fscrcpy/core/activities/activity_management_provider.dart';
+import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
+import 'package:fscrcpy/core/control/video_quality_provider.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/media/audio_sources_provider.dart';
+import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 
 import '../../support/fixed_state.dart';
 

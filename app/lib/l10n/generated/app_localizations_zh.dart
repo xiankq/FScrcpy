@@ -21,12 +21,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get languageSystem => '系统';
 
   @override
-  String get languageZh => '简体中文';
-
-  @override
-  String get languageEn => 'English';
-
-  @override
   String get commonActionFailed => '操作未完成。请稍后重试。';
 
   @override

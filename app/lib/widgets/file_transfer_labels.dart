@@ -1,10 +1,10 @@
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
-import 'package:scrcpy_connect/utils/formatters.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 FileTransferSnapshot transferView(
   Iterable<DeviceSnapshot> devices,

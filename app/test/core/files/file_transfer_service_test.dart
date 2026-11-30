@@ -4,23 +4,23 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/device_readiness_provider.dart';
-import 'package:scrcpy_connect/core/events/runtime_events.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/files/file_cancellation.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/file_changes_provider.dart';
-import 'package:scrcpy_connect/core/files/file_directories.dart';
-import 'package:scrcpy_connect/core/files/file_directory_notifier.dart';
-import 'package:scrcpy_connect/core/files/file_executor.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/file_publication_leases.dart';
-import 'package:scrcpy_connect/core/files/file_transfer_service.dart';
-import 'package:scrcpy_connect/core/files/file_transfer_journal.dart';
-import 'package:scrcpy_connect/core/files/models/file_directory_facts.dart';
-import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_event.dart';
-import 'package:scrcpy_connect/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/events/runtime_events.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/files/file_cancellation.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/file_changes_provider.dart';
+import 'package:fscrcpy/core/files/file_directories.dart';
+import 'package:fscrcpy/core/files/file_directory_notifier.dart';
+import 'package:fscrcpy/core/files/file_executor.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_publication_leases.dart';
+import 'package:fscrcpy/core/files/file_transfer_service.dart';
+import 'package:fscrcpy/core/files/file_transfer_journal.dart';
+import 'package:fscrcpy/core/files/models/file_directory_facts.dart';
+import 'package:fscrcpy/core/files/models/file_stamp.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_event.dart';
+import 'package:fscrcpy/core/files/file_transfers.dart';
 
 void main() {
   test('分享提交接入真实传输与日志，重复入口不重复执行且完成证据已落盘', () async {

@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
-import 'package:scrcpy_connect/core/media/models/audio_focus.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/device_audio_snapshot.dart';
+import 'package:fscrcpy/core/media/models/audio_focus.dart';
 
 sealed class AudioOutputEvent extends AppEvent {
   const AudioOutputEvent();

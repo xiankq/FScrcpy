@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_stamp.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
 
 part 'file_transfer_record.freezed.dart';
 part 'file_transfer_record.g.dart';

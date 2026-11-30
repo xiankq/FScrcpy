@@ -152,7 +152,7 @@ void RegisterDesktopWindowChrome(flutter::FlutterViewController* controller,
   auto chrome = std::make_unique<Chrome>(Chrome{
       window, content, title_bar, IsZoomed(window) != FALSE,
       std::make_unique<Channel>(controller->engine()->messenger(),
-                                "dev.scrcpyconnect/desktop_window",
+                                "com.fscrcpy.app/desktop_window",
                                 &flutter::StandardMethodCodec::GetInstance())});
   if (!SetWindowSubclass(window, ChromeProc, kChromeSubclass,
                          reinterpret_cast<DWORD_PTR>(chrome.get()))) {

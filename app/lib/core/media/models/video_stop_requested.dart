@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 /// 停止精确会话的意图先于异步释放交付，阻止迟到回执重新打开画面。
 final class VideoStopRequested extends AppEvent {

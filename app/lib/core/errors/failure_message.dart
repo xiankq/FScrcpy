@@ -1,14 +1,14 @@
 import 'package:adb/adb.dart';
 import 'package:flutter/services.dart';
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/content/content_cache_failure.dart';
-import 'package:scrcpy_connect/core/devices/models/device_setup_receipt.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/settings/preference_schema.dart';
+import 'package:fscrcpy/core/content/content_cache_failure.dart';
+import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/settings/preference_schema.dart';
 
 import 'request_failure.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// Converts a failure at the point where it is shown. The caller supplies copy
 /// for the action in progress. Native messages and persisted error text can

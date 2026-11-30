@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import android.app.Activity
 import android.app.ActivityManager
@@ -116,7 +116,7 @@ class IndependentWindowActivity : FlutterActivity() {
                 return
             }
             val intent = Intent(activity, IndependentWindowActivity::class.java)
-                .setData(Uri.Builder().scheme("scrcpyconnect").authority("remote-window").appendPath(id).build())
+                .setData(Uri.Builder().scheme("fscrcpy").authority("remote-window").appendPath(id).build())
                 .putExtra(EXTRA_WINDOW_ID, id)
                 .putExtra(EXTRA_ROUTE, route)
                 .putExtra(EXTRA_TITLE, title)

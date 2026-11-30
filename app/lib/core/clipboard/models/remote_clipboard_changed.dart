@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/clipboard/models/clipboard_capture.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/clipboard/models/clipboard_capture.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 
 final class RemoteClipboardChanged extends AppEvent {
   const RemoteClipboardChanged({

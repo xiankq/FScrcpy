@@ -4,18 +4,18 @@ import 'dart:typed_data';
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/control/app_launch_journal.dart';
-import 'package:scrcpy_connect/core/control/capture_resources.dart';
-import 'package:scrcpy_connect/core/control/media_capture.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/device_metadata_transfer.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/scrcpy_server_queries.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/control/app_launch_journal.dart';
+import 'package:fscrcpy/core/control/capture_resources.dart';
+import 'package:fscrcpy/core/control/media_capture.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/device_metadata_transfer.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/scrcpy_server_queries.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/core/settings/models/settings_changed.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
   test('持久化待核对记录进入活动及恢复投影，不创建捕获子资源', () async {

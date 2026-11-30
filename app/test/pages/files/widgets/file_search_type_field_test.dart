@@ -1,9 +1,9 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/files/file_search.dart';
-import 'package:scrcpy_connect/pages/files/search/widgets/file_search_controls.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/files/file_search.dart';
+import 'package:fscrcpy/pages/files/search/widgets/file_search_controls.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 void main() {
   testWidgets('compact filter shows its value and opens a choice dialog', (

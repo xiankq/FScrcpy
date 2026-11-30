@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/devices/models/device_battery.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/devices/models/device_battery.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 没有名字时保存的是固定的中文占位名（见 `core/devices`），显示时按当前语言替换。
 String deviceName(DeviceSnapshot device) => switch (device.name) {

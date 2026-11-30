@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_endpoint.dart';
+import 'package:fscrcpy/core/devices/models/device_endpoint.dart';
 
 part 'connection_attempt_request.freezed.dart';
 

@@ -1,7 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_event.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_event.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 import 'models/file_change.dart';
 

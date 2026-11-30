@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/widgets/empty_illustration.dart';
-export 'package:scrcpy_connect/widgets/empty_illustration.dart' show EmptyScene;
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/widgets/empty_illustration.dart';
+export 'package:fscrcpy/widgets/empty_illustration.dart' show EmptyScene;
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 不定进度：24 点 `primary` 环形指示器，淡色轨道上的弧线随转动伸缩
 /// （design.md「空态、加载与进度」，弧线节奏沿用 Prism ActivityIndicator）。

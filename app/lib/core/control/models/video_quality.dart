@@ -1,8 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/control/models/session_activity.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/control/models/session_activity.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 
-export 'package:scrcpy_connect/core/settings/models/preferences.dart'
+export 'package:fscrcpy/core/settings/models/preferences.dart'
     show VideoCodec;
 
 part 'video_quality.freezed.dart';

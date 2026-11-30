@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/content_arrival.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/pages/apps/widgets/phone_app_icon.dart';
-import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content_arrival.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/pages/apps/widgets/phone_app_icon.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
 
 /// 应用原图标边长与圆角（Ardot 应用卡 37:2963「应用图标」48，圆角 16）。
 const appCardIconSize = 48.0;

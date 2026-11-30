@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/events/runtime_events_provider.dart';
-import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/files/models/document_event.dart';
-import 'package:scrcpy_connect/core/files/models/document_operation_state.dart';
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/models/document_event.dart';
+import 'package:fscrcpy/core/files/models/document_operation_state.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 part 'document_operation_notifier.g.dart';
 

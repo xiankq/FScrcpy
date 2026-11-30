@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/content/content_capabilities_provider.dart';
-import 'package:scrcpy_connect/core/content/content_preview.dart';
-import 'package:scrcpy_connect/core/content/thumbnail_queue_provider.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/core/content/content_preview.dart';
+import 'package:fscrcpy/core/content/thumbnail_queue_provider.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 
 import '../../support/fixed_state.dart';
 

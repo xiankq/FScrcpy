@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/pages/control/widgets/remote_recovery_panel.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_recovery_panel.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 void main() {
   testWidgets('画面中断时显示已暂停、原因和检查连接，点按后重试', (tester) async {

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/overlays.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 /// 连接与授权表单共用正文和字段反馈，适用于设备设置以及内嵌 USB、二维码内容。
 ///

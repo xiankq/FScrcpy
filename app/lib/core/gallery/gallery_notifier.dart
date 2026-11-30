@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_history_notifier.dart';
-import 'package:scrcpy_connect/core/gallery/models/gallery_state.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/gallery/gallery_history_notifier.dart';
+import 'package:fscrcpy/core/gallery/models/gallery_state.dart';
 
 import 'gallery_library_provider.dart';
 
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/gallery/models/gallery_state.dart';
+export 'package:fscrcpy/core/gallery/models/gallery_state.dart';
 
 part 'gallery_notifier.g.dart';
 

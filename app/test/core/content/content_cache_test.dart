@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/content/content_cache.dart';
-import 'package:scrcpy_connect/core/content/content_cache_failure.dart';
+import 'package:fscrcpy/core/content/content_cache.dart';
+import 'package:fscrcpy/core/content/content_cache_failure.dart';
 
 void main() {
   test('可在旧 outgoing 路径已消失后恢复到当前应用容器', () async {

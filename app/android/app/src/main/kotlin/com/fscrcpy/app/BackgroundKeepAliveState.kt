@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 /** 应用连接生命周期；媒体和页面所有权不进入此状态。 */
 internal class BackgroundKeepAliveState(

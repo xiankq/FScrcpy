@@ -1,9 +1,9 @@
 import 'dart:collection';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_record.dart'
+export 'package:fscrcpy/core/devices/models/device_record.dart'
     show DeviceTransport;
 
 part 'device_snapshot.freezed.dart';

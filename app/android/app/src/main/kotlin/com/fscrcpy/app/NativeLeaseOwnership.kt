@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 /** 实际发现锁的状态切换，与重叠 Activity 独立。 */
 internal class DiscoveryLeaseOwners {

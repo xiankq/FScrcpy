@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/files/adb_file_executor.dart';
-import 'package:scrcpy_connect/core/files/file_cancellation.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/adb_file_executor.dart';
+import 'package:fscrcpy/core/files/file_cancellation.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
 
 void main() {
   test('本机文件查询只借用原生文件能力，不解析连接或创建 ADB 客户端', () async {

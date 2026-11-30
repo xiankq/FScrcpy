@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/buttons.dart';
-import 'package:scrcpy_connect/widgets/dialogs.dart';
-import 'package:scrcpy_connect/widgets/documents/open_prepared_file.dart';
-import 'package:scrcpy_connect/widgets/documents/system_file_share_form.dart';
-import 'package:scrcpy_connect/widgets/state_note.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/documents/open_prepared_file.dart';
+import 'package:fscrcpy/widgets/documents/system_file_share_form.dart';
+import 'package:fscrcpy/widgets/state_note.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 class TransferExportActions extends ConsumerWidget {
   const TransferExportActions({

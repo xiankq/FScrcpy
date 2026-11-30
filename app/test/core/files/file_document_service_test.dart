@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/files/file_document_service.dart';
-import 'package:scrcpy_connect/core/files/file_selection_requests.dart';
-import 'package:scrcpy_connect/core/files/models/document_selection.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
+import 'package:fscrcpy/core/files/file_document_service.dart';
+import 'package:fscrcpy/core/files/file_selection_requests.dart';
+import 'package:fscrcpy/core/files/models/document_selection.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
 
 void main() {
   final pages = <String, Map<String, dynamic>>{

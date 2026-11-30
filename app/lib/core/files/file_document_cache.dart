@@ -2,14 +2,14 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/file_publication_leases.dart';
-import 'package:scrcpy_connect/core/files/file_share_ledger.dart';
-import 'package:scrcpy_connect/core/files/file_source_tree.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
-import 'package:scrcpy_connect/core/files/models/shared_source_file.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_publication_leases.dart';
+import 'package:fscrcpy/core/files/file_share_ledger.dart';
+import 'package:fscrcpy/core/files/file_source_tree.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
+import 'package:fscrcpy/core/files/models/shared_source_file.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 文档复制结果的页面持有权；持久发布关系复用来源账本。
 /// 打开前，调用方必须先排空旧文档 scope 和平台 worker。

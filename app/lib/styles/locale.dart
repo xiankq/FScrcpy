@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/settings/app_locale.dart';
+export 'package:fscrcpy/core/settings/app_locale.dart';
 
 final appLocalizationsDelegates = <LocalizationsDelegate<Object?>>[
   AppLocalizations.delegate,

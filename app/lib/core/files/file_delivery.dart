@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/files/system_documents.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
 
 import 'models/file_delivery_plan.dart';
 

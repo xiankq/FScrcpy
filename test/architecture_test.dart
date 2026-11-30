@@ -9,7 +9,7 @@ void main() {
     final lib = Directory('${root.path}/app/lib/core/messages');
     lib.createSync(recursive: true);
     File('${root.path}/app/pubspec.yaml')
-        .writeAsStringSync('name: scrcpy_connect\n');
+        .writeAsStringSync('name: fscrcpy\n');
     final payload = File('${lib.path}/payload.dart');
     final bridge = File('${lib.path}/bridge.dart');
     final consumer = File('${lib.path}/consumer.dart');

@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_details.dart';
-import 'package:scrcpy_connect/core/devices/models/device_setup_receipt.dart';
+import 'package:fscrcpy/core/devices/models/device_details.dart';
+import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
 
 part 'wireless_setup_state.freezed.dart';
 

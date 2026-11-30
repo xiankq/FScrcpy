@@ -6,13 +6,13 @@ import 'dart:ui' as ui;
 import 'package:adb/adb.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/content/content_cache.dart';
-import 'package:scrcpy_connect/core/content/content_preview.dart';
-import 'package:scrcpy_connect/core/content/thumbnail_job_service.dart';
-import 'package:scrcpy_connect/core/content/thumbnail_jobs.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_executor.dart';
+import 'package:fscrcpy/core/content/content_cache.dart';
+import 'package:fscrcpy/core/content/content_preview.dart';
+import 'package:fscrcpy/core/content/thumbnail_job_service.dart';
+import 'package:fscrcpy/core/content/thumbnail_jobs.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_executor.dart';
 import 'package:uuid/uuid.dart';
 
 void main() {

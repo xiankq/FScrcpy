@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/devices/models/device_reconnect_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_reconnect_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 
 sealed class DeviceReconnectEvent {
   const DeviceReconnectEvent({this.sequence});

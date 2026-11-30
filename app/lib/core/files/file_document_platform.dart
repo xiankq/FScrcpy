@@ -2,16 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:adb/adb.dart' show LocalFiles;
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_desktop_delivery.dart';
-import 'package:scrcpy_connect/core/files/file_document_cache.dart';
-import 'package:scrcpy_connect/core/files/file_document_recovery.dart';
-import 'package:scrcpy_connect/core/files/file_document_scope.dart';
-import 'package:scrcpy_connect/core/files/file_document_service.dart';
-import 'package:scrcpy_connect/core/files/file_selection_requests.dart';
-import 'package:scrcpy_connect/core/files/models/document_event.dart';
-import 'package:scrcpy_connect/core/files/system_document_backend.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_desktop_delivery.dart';
+import 'package:fscrcpy/core/files/file_document_cache.dart';
+import 'package:fscrcpy/core/files/file_document_recovery.dart';
+import 'package:fscrcpy/core/files/file_document_scope.dart';
+import 'package:fscrcpy/core/files/file_document_service.dart';
+import 'package:fscrcpy/core/files/file_selection_requests.dart';
+import 'package:fscrcpy/core/files/models/document_event.dart';
+import 'package:fscrcpy/core/files/system_document_backend.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 文档宿主协议、执行端选择与跨 isolate 接管；不承担应用级平台职责。
 final class FileDocumentPlatform {

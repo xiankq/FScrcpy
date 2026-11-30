@@ -3,18 +3,18 @@ import 'dart:io';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/app_startup.dart';
-import 'package:scrcpy_connect/bootstrap/app_bootstrap.dart';
-import 'package:scrcpy_connect/core/diagnostics/app_diagnostics.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart'
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/app_startup.dart';
+import 'package:fscrcpy/bootstrap/app_bootstrap.dart';
+import 'package:fscrcpy/core/diagnostics/app_diagnostics.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart'
     show DiagnosticLog;
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
-import 'package:scrcpy_connect/router/desktop_remote_window.dart';
-import 'package:scrcpy_connect/core/platform/platform_window_host.dart';
-import 'package:scrcpy_connect/core/platform/window_launch_route.dart';
-import 'package:scrcpy_connect/router/mobile_remote_app.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/router/desktop_remote_window.dart';
+import 'package:fscrcpy/core/platform/platform_window_host.dart';
+import 'package:fscrcpy/core/platform/window_launch_route.dart';
+import 'package:fscrcpy/router/mobile_remote_app.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
 
 Future<void> main([List<String> args = const []]) async {
   enableDesktopRemoteWindows();

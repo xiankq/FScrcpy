@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_session.dart';
-import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/core/lifecycle/app_session.dart';
+import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 /// Scope 的传输与事件所有者。先同步交付状态，再向页面和查询发布事件。
 final class StateSubscription {

@@ -5,18 +5,18 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:media_codec/media_codec.dart';
-import 'package:scrcpy_connect/core/control/models/video_capture.dart';
-import 'package:scrcpy_connect/core/control/video_quality.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/models/video_output.dart';
-import 'package:scrcpy_connect/core/media/models/video_pixels.dart';
-import 'package:scrcpy_connect/core/media/models/video_texture.dart';
-import 'package:scrcpy_connect/core/media/video_player.dart';
-import 'package:scrcpy_connect/core/media/video_screenshots.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/models/video_capture.dart';
+import 'package:fscrcpy/core/control/video_quality.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/models/video_output.dart';
+import 'package:fscrcpy/core/media/models/video_pixels.dart';
+import 'package:fscrcpy/core/media/models/video_texture.dart';
+import 'package:fscrcpy/core/media/video_player.dart';
+import 'package:fscrcpy/core/media/video_screenshots.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 持有本机视频输出及未确认释放的旧输出；捕获协调器拥有远端控制会话与编码进程。
 class VideoOutputService {

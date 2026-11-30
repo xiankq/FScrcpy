@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:scrcpy_connect/core/control/capture_resources.dart';
-import 'package:scrcpy_connect/core/devices/device_resources.dart';
-import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/events/runtime_events.dart';
-import 'package:scrcpy_connect/core/files/file_resources.dart';
-import 'package:scrcpy_connect/core/lifecycle/app_lifetime.dart';
-import 'package:scrcpy_connect/core/media/media_playback.dart';
-import 'package:scrcpy_connect/core/platform/background_policy.dart';
-import 'package:scrcpy_connect/core/recovery/state_recovery.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/utils/ordered_disposal.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/capture_resources.dart';
+import 'package:fscrcpy/core/devices/device_resources.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/events/runtime_events.dart';
+import 'package:fscrcpy/core/files/file_resources.dart';
+import 'package:fscrcpy/core/lifecycle/app_lifetime.dart';
+import 'package:fscrcpy/core/media/media_playback.dart';
+import 'package:fscrcpy/core/platform/background_policy.dart';
+import 'package:fscrcpy/core/recovery/state_recovery.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/utils/ordered_disposal.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 协调应用启停、连接退休与有序关闭；依赖由 bootstrap 装配。
 final class AppLifecycle {

@@ -1,6 +1,6 @@
 import 'package:media_codec/media_codec.dart';
-import 'package:scrcpy_connect/core/media/models/video_pixels.dart';
-import 'package:scrcpy_connect/core/media/models/video_texture.dart';
+import 'package:fscrcpy/core/media/models/video_pixels.dart';
+import 'package:fscrcpy/core/media/models/video_texture.dart';
 
 import 'models/media_output_release.dart';
 import 'models/media_player_event.dart';

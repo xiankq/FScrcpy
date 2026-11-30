@@ -7,18 +7,18 @@ import 'package:adb/adb.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/control/display_recovery.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/identity/models/identity_host_record.dart';
-import 'package:scrcpy_connect/core/platform/bundled_server_files.dart';
-import 'package:scrcpy_connect/core/platform/native_host_dependencies.dart';
-import 'package:scrcpy_connect/core/platform/native_host_record.dart';
-import 'package:scrcpy_connect/core/platform/usb_recovery.dart';
-import 'package:scrcpy_connect/core/settings/app_settings.dart';
-import 'package:scrcpy_connect/core/settings/settings_storage.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/control/display_recovery.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/models/connection_policy.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/identity/models/identity_host_record.dart';
+import 'package:fscrcpy/core/platform/bundled_server_files.dart';
+import 'package:fscrcpy/core/platform/native_host_dependencies.dart';
+import 'package:fscrcpy/core/platform/native_host_record.dart';
+import 'package:fscrcpy/core/platform/usb_recovery.dart';
+import 'package:fscrcpy/core/settings/app_settings.dart';
+import 'package:fscrcpy/core/settings/settings_storage.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 应用的进程资源组合；同 isolate 的 UI 重新附着复用此所有者。
 /// 新 isolate 通过真实原生登记接管，磁盘记录只核验产品策略和所选身份。

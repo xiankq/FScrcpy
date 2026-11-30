@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-export 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
-export 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
+export 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
+export 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
 
 part 'file_transfer_submission.freezed.dart';
 

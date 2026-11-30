@@ -1,17 +1,17 @@
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/files/models/file_kind.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/files/models/file_kind.dart';
 
 import 'models/file_browser.dart';
 
 export 'models/file_browser.dart';
 
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/settings/models/preferences.dart'
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart'
     show FileSortKey;
 
-export 'package:scrcpy_connect/core/files/models/file_kind.dart';
-export 'package:scrcpy_connect/core/settings/models/preferences.dart'
+export 'package:fscrcpy/core/files/models/file_kind.dart';
+export 'package:fscrcpy/core/settings/models/preferences.dart'
     show FileViewMode, FileSortKey;
 
 DirectoryListing buildDirectoryListing({

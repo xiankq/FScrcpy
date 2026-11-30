@@ -2,10 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/platform/desktop_window.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/desktop_title_bar.dart';
-import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
+import 'package:fscrcpy/core/platform/desktop_window.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/desktop_title_bar.dart';
+import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 
 final class _FakeControls implements DesktopWindowControls {
   final calls = <String>[];

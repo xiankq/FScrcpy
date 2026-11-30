@@ -8,7 +8,7 @@ set(BINARY_NAME "fscrcpy")
 set(APP_DISPLAY_NAME "Fscrcpy")
 set(APP_DISPLAY_NAME_ZH "安卓互联")
 # 应用唯一 GTK 标识，参考 https://wiki.gnome.org/HowDoI/ChooseApplicationID。
-set(APPLICATION_ID "dev.scrcpyconnect.scrcpy_connect")
+set(APPLICATION_ID "com.fscrcpy.app")
 
 # 明确启用现代 CMake 行为，避免新版 CMake 警告。
 cmake_policy(SET CMP0063 NEW)

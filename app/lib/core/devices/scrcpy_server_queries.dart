@@ -4,15 +4,15 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/control/video_quality.dart';
-import 'package:scrcpy_connect/core/devices/device_apps.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/device_query.dart';
-import 'package:scrcpy_connect/core/devices/models/scrcpy_query_result.dart';
-import 'package:scrcpy_connect/core/devices/scrcpy_query_process.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/control/video_quality.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_query.dart';
+import 'package:fscrcpy/core/devices/models/scrcpy_query_result.dart';
+import 'package:fscrcpy/core/devices/scrcpy_query_process.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 final class _ServerQueryJob {
   _ServerQueryJob(this.connection, this.cancellation, this.remote, this.query);

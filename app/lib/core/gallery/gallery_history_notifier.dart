@@ -1,8 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library.dart';
-import 'package:scrcpy_connect/core/gallery/models/gallery_history_entry.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/gallery/gallery_library.dart';
+import 'package:fscrcpy/core/gallery/models/gallery_history_entry.dart';
 
 import 'gallery_library_provider.dart';
 

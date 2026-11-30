@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 系统文档提供方的一次元数据快照；访问授权仍由平台操作持有。
 final class ProviderDocument {

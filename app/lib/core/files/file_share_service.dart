@@ -6,20 +6,20 @@ import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
 import 'package:path/path.dart' as p;
-import 'package:scrcpy_connect/core/files/models/platform_share_notice.dart';
-import 'package:scrcpy_connect/core/files/file_failure.dart';
-import 'package:scrcpy_connect/core/files/file_publication_leases.dart';
-import 'package:scrcpy_connect/core/files/file_share_ledger.dart';
-import 'package:scrcpy_connect/core/files/file_share_owner.dart';
-import 'package:scrcpy_connect/core/files/file_share_recovery.dart';
-import 'package:scrcpy_connect/core/files/incoming_shares.dart';
-import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
-import 'package:scrcpy_connect/core/files/models/shared_source_file.dart';
-import 'package:scrcpy_connect/core/files/models/share_inbox_event.dart';
+import 'package:fscrcpy/core/files/models/platform_share_notice.dart';
+import 'package:fscrcpy/core/files/file_failure.dart';
+import 'package:fscrcpy/core/files/file_publication_leases.dart';
+import 'package:fscrcpy/core/files/file_share_ledger.dart';
+import 'package:fscrcpy/core/files/file_share_owner.dart';
+import 'package:fscrcpy/core/files/file_share_recovery.dart';
+import 'package:fscrcpy/core/files/incoming_shares.dart';
+import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
+import 'package:fscrcpy/core/files/models/shared_source_file.dart';
+import 'package:fscrcpy/core/files/models/share_inbox_event.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/files/share_limits.dart';
+export 'package:fscrcpy/core/files/share_limits.dart';
 
 /// 分享来源只有这一个持久所有者；平台借出授权，SDK 持有复制件，应用决定发布和回收。
 final class FileShareService implements FilePublicationLeases, IncomingShares {

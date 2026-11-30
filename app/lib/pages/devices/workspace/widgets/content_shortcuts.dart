@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
-import 'package:scrcpy_connect/router/app_router.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
 
 /// 快捷入口色块边长（Ardot 快捷入口 37:1761「色块」52，圆角 16）。
 const _tileSize = DesignTokens.componentDeviceTileSize;

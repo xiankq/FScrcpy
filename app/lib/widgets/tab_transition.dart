@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/styles/motion.dart';
+import 'package:fscrcpy/styles/motion.dart';
 
 /// 根页在原位交叉淡化 220 毫秒（designs/interaction-motion.md「导航与覆盖层」）。
 const _tabPaneFadeDuration = Duration(milliseconds: 220);

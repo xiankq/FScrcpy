@@ -3,15 +3,15 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:scrcpy_connect/core/devices/models/device_import_receipt.dart';
-import 'package:scrcpy_connect/core/devices/models/device_metadata.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
-import 'package:scrcpy_connect/core/devices/models/device_records_import.dart';
-import 'package:scrcpy_connect/core/devices/models/device_records_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_import_receipt.dart';
+import 'package:fscrcpy/core/devices/models/device_metadata.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/devices/models/device_records_import.dart';
+import 'package:fscrcpy/core/devices/models/device_records_snapshot.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_record.dart'
+export 'package:fscrcpy/core/devices/models/device_record.dart'
     show DeviceRecord, DeviceTransport, DeviceRecordsFailure;
 
 const _maximumBytes = 8 * 1024 * 1024;

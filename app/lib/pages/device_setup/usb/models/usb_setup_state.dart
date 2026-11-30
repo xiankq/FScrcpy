@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/devices/models/device_setup_receipt.dart';
+import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
 
 part 'usb_setup_state.freezed.dart';
 

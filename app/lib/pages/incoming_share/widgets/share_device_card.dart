@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
-import 'package:scrcpy_connect/widgets/content.dart';
-import 'package:scrcpy_connect/widgets/device_labels.dart';
-import 'package:scrcpy_connect/widgets/devices/device_identity.dart';
-import 'package:scrcpy_connect/widgets/devices/device_status.dart';
-import 'package:scrcpy_connect/widgets/form_controls.dart';
-import 'package:scrcpy_connect/widgets/list_row.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/devices/device_identity.dart';
+import 'package:fscrcpy/widgets/devices/device_status.dart';
+import 'package:fscrcpy/widgets/form_controls.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
 
 /// 接收设备卡（Ardot T3 2:1716 设备卡）：设备块、名称与连接方式，行尾为单选标记。
 class ShareDeviceCard extends StatelessWidget {

@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_history_notifier.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_library_provider.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/gallery/gallery_history_notifier.dart';
+import 'package:fscrcpy/core/gallery/gallery_library.dart';
+import 'package:fscrcpy/core/gallery/gallery_library_provider.dart';
+import 'package:fscrcpy/core/gallery/gallery_notifier.dart';
 
 import '../../support/fixed_state.dart';
 

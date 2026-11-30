@@ -1,5 +1,5 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
+import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 
 import 'app_open_claims.dart';
 

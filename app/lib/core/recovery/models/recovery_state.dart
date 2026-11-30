@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
+import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
 
 part 'recovery_state.freezed.dart';
 

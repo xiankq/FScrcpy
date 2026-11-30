@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/files/file_delivery.dart';
-import 'package:scrcpy_connect/core/files/system_documents.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/files/file_delivery.dart';
+import 'package:fscrcpy/core/files/system_documents.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// provider 可见写入前，先通过持久日志准入；请求保存的页面退出后仍记录完成结果。
 class FileExportService {

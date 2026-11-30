@@ -1,18 +1,18 @@
 import 'dart:async';
 
 import 'package:adb/adb.dart';
-import 'package:scrcpy_connect/core/companion/companion_exception.dart';
-import 'package:scrcpy_connect/core/companion/companion_service.dart';
-import 'package:scrcpy_connect/core/companion/companion_update.dart';
-import 'package:scrcpy_connect/core/devices/device_assessment.dart';
-import 'package:scrcpy_connect/core/devices/device_calls.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/devices/device_notifications.dart';
-import 'package:scrcpy_connect/core/devices/device_observation.dart';
-import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
-import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/companion/companion_exception.dart';
+import 'package:fscrcpy/core/companion/companion_service.dart';
+import 'package:fscrcpy/core/companion/companion_update.dart';
+import 'package:fscrcpy/core/devices/device_assessment.dart';
+import 'package:fscrcpy/core/devices/device_calls.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/devices/device_notifications.dart';
+import 'package:fscrcpy/core/devices/device_observation.dart';
+import 'package:fscrcpy/core/devices/device_record_storage.dart';
+import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 DeviceNotificationsSnapshot _unknownNotifications(
   String device,

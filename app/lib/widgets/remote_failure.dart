@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:scrcpy_connect/core/errors/failure_message.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/styles/locale.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/styles/locale.dart';
 
 String remoteFailure(Object error, {String? fallback}) {
   if (error is MissingPluginException) return l10n.commonRemoteUnsupported;

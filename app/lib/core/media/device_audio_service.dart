@@ -3,11 +3,11 @@ import 'dart:math';
 
 import 'package:media_codec/media_codec.dart';
 import 'package:scrcpy/scrcpy.dart';
-import 'package:scrcpy_connect/core/devices/device_connection.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/media/remote_audio.dart';
-import 'package:scrcpy_connect/core/media/models/device_audio_changed.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/device_connection.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/media/remote_audio.dart';
+import 'package:fscrcpy/core/media/models/device_audio_changed.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 产品设备音源所有者；页面租约、质量交接资格和本机播放器分别由调用方持有。
 /// 每台设备只有一份 output PCM，媒体内容直接经原生源 ABI 交给播放器。

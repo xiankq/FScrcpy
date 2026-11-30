@@ -37,7 +37,7 @@ class MainFlutterWindow: NSWindow {
     environmentEvents = WindowEnvironmentEvents(
       window: self, messenger: flutterViewController.engine.binaryMessenger)
     let platform = FlutterMethodChannel(
-      name: "dev.scrcpyconnect/platform", binaryMessenger: flutterViewController.engine.binaryMessenger)
+      name: "com.fscrcpy.app/platform", binaryMessenger: flutterViewController.engine.binaryMessenger)
     platform.setMethodCallHandler { [weak self] call, result in
       guard let self = self else {
         result(FlutterError(code: "unavailable", message: "Window is closed", details: nil))
@@ -160,7 +160,7 @@ private final class MacOSWindowServices {
       windowChrome = nil
     }
     platformMethods = FlutterMethodChannel(
-      name: "dev.scrcpyconnect/platform", binaryMessenger: messenger)
+      name: "com.fscrcpy.app/platform", binaryMessenger: messenger)
     platformMethods.setMethodCallHandler { [weak self] call, result in
       guard let self else {
         result(FlutterError(code: "unavailable", message: "Window is closed", details: nil))
@@ -204,7 +204,7 @@ private final class DesktopWindowChrome {
     window.isMovableByWindowBackground = false
     window.collectionBehavior.insert(.fullScreenPrimary)
     methods = FlutterMethodChannel(
-      name: "dev.scrcpyconnect/desktop_window", binaryMessenger: messenger)
+      name: "com.fscrcpy.app/desktop_window", binaryMessenger: messenger)
     Self.updateChrome(window)
     methods.setMethodCallHandler { [weak self, weak window] call, result in
       guard let window else {
@@ -337,7 +337,7 @@ private final class WindowEnvironmentEvents: NSObject, FlutterStreamHandler {
   init(window: NSWindow, messenger: FlutterBinaryMessenger) {
     self.window = window
     events = FlutterEventChannel(
-      name: "dev.scrcpyconnect/window_environment/events", binaryMessenger: messenger)
+      name: "com.fscrcpy.app/window_environment/events", binaryMessenger: messenger)
     super.init()
     events.setStreamHandler(self)
   }
@@ -407,9 +407,9 @@ private final class SystemVisualPreferences: NSObject, FlutterStreamHandler {
 
   init(messenger: FlutterBinaryMessenger) {
     methods = FlutterMethodChannel(
-      name: "dev.scrcpyconnect/visual_preferences", binaryMessenger: messenger)
+      name: "com.fscrcpy.app/visual_preferences", binaryMessenger: messenger)
     events = FlutterEventChannel(
-      name: "dev.scrcpyconnect/visual_preferences/events", binaryMessenger: messenger)
+      name: "com.fscrcpy.app/visual_preferences/events", binaryMessenger: messenger)
     super.init()
     methods.setMethodCallHandler { [weak self] call, result in
       guard call.method == "read" else {

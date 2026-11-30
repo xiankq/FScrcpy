@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
 
 enum FileTypeFilter { all, documents, images, videos, audio }
 

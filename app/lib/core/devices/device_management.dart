@@ -1,11 +1,11 @@
 import 'package:adb/adb.dart' show AdbCancellation;
-import 'package:scrcpy_connect/core/devices/device_connection_control.dart'
+import 'package:fscrcpy/core/devices/device_connection_control.dart'
     show DeviceEndpoint;
-import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
-import 'package:scrcpy_connect/core/devices/models/device_wake_receipt.dart';
-import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/devices/models/device_wake_receipt.dart';
+import 'package:fscrcpy/core/identity/models/setup_identity.dart';
 
-export 'package:scrcpy_connect/core/devices/models/device_wake_receipt.dart';
+export 'package:fscrcpy/core/devices/models/device_wake_receipt.dart';
 
 /// 设备记录及连接的修改操作；跨能力取消和清理由操作所有者协调。
 abstract interface class DeviceManagement {

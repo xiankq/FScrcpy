@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import android.app.AlertDialog
 import android.app.PendingIntent
@@ -95,7 +95,7 @@ class MainActivity : FlutterActivity() {
         ProcessFlutterHost.attach(this)
         IncomingShares.attach(this)
         // 权限 PendingIntent 携带 URI 来区分尝试；只按 action 筛选会拒绝全部结果，使授权与拒绝都悬而未决。
-        val usbFilter = IntentFilter(usbAction).apply { addDataScheme("scrcpyconnect") }
+        val usbFilter = IntentFilter(usbAction).apply { addDataScheme("fscrcpy") }
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(usbReceiver, usbFilter, RECEIVER_NOT_EXPORTED)
         else @Suppress("DEPRECATION") registerReceiver(usbReceiver, usbFilter)
         acceptIncoming(intent, false)
@@ -312,7 +312,7 @@ class MainActivity : FlutterActivity() {
         }
         pendingDevice = device
         val permission = PendingIntent.getBroadcast(this, generation.toInt(), Intent(usbAction).setPackage(packageName)
-            .setData(android.net.Uri.parse("scrcpyconnect://usb-permission/$usbPermissionOwner/$generation"))
+            .setData(android.net.Uri.parse("fscrcpy://usb-permission/$usbPermissionOwner/$generation"))
             .putExtra("generation", generation).putExtra("owner", usbPermissionOwner).putExtra("ownerLeaseId", lease),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         manager.requestPermission(device, permission)

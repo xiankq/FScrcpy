@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/devices/models/device_setup_receipt.dart';
-import 'package:scrcpy_connect/pages/device_setup/connection/widgets/connection_attempt_status.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
+import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_attempt_status.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 void main() {
   testWidgets('连到运行本应用的这部手机时说明原因，只能返回修改', (tester) async {

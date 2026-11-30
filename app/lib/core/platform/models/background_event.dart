@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/platform/models/background_status.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/platform/models/background_status.dart';
 
 sealed class BackgroundEvent extends AppEvent {
   const BackgroundEvent();

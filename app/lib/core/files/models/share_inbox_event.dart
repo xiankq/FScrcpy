@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/events/models/app_event.dart';
-import 'package:scrcpy_connect/core/files/models/incoming_share.dart';
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/files/models/incoming_share.dart';
 
 sealed class ShareInboxEvent extends AppEvent {
   const ShareInboxEvent();

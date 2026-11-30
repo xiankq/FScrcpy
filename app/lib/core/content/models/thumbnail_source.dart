@@ -1,5 +1,5 @@
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 同一媒体描述符的身份及时间事实；缺失的纳秒精度保持未知。
 final class ThumbnailSource {

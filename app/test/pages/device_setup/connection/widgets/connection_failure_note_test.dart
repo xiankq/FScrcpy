@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/pages/device_setup/connection/widgets/connection_failure_note.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_failure_note.dart';
 
 void main() {
   // 防回归：原生 ADB 用 auth_failed 报告手机未授权，页面只认 authorization_required，

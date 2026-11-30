@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:scrcpy_connect/core/control/models/app_launch_record.dart';
-import 'package:scrcpy_connect/core/control/remote_control.dart';
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/pages/control/remote_input_queue.dart';
-import 'package:scrcpy_connect/pages/control/remote_presentation.dart';
-import 'package:scrcpy_connect/pages/control/remote_window.dart';
-import 'package:scrcpy_connect/utils/source_coordinates.dart';
-import 'package:scrcpy_connect/widgets/remote_failure.dart';
+import 'package:fscrcpy/core/control/models/app_launch_record.dart';
+import 'package:fscrcpy/core/control/remote_control.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/pages/control/remote_input_queue.dart';
+import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/pages/control/remote_window.dart';
+import 'package:fscrcpy/utils/source_coordinates.dart';
+import 'package:fscrcpy/widgets/remote_failure.dart';
 
 class _HeldKey {
   _HeldKey(this.binding);

@@ -1,24 +1,24 @@
 import 'dart:math' as math;
 
-import 'package:scrcpy_connect/router/navigation.dart';
-import 'package:scrcpy_connect/widgets/page_chrome.dart';
+import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/widgets/page_chrome.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show Drag;
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:go_router/go_router.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/styles/theme.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
-import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
-import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
-import 'package:scrcpy_connect/widgets/page_frame_metrics.dart';
-import 'package:scrcpy_connect/widgets/page_search_morph.dart';
-import 'package:scrcpy_connect/widgets/workspace_toolbar.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
+import 'package:fscrcpy/widgets/desktop_window_frame.dart';
+import 'package:fscrcpy/widgets/page_frame_metrics.dart';
+import 'package:fscrcpy/widgets/page_search_morph.dart';
+import 'package:fscrcpy/widgets/workspace_toolbar.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 
-export 'package:scrcpy_connect/widgets/page_search_morph.dart' show PageSearch;
+export 'package:fscrcpy/widgets/page_search_morph.dart' show PageSearch;
 
 /// 页头（Ardot 页头 37:795）：安全区下高 72，背景透明，身后是顶部渐隐。
 ///

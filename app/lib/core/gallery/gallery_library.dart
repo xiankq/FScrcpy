@@ -1,4 +1,4 @@
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
 
 /// 手机系统媒体库里的照片和视频。
 abstract interface class GalleryLibrary {

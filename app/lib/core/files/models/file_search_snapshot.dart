@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
 
-export 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart'
+export 'package:fscrcpy/core/files/models/file_catalog_entry.dart'
     show FileCatalogFilter;
 
 part 'file_search_snapshot.freezed.dart';

@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:scrcpy_connect/core/media/models/audio_focus.dart';
+import 'package:fscrcpy/core/media/models/audio_focus.dart';
 
 part 'device_audio_snapshot.freezed.dart';
 

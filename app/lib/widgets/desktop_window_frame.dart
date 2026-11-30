@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scrcpy_connect/core/platform/desktop_window.dart';
-import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
-import 'package:scrcpy_connect/widgets/desktop_title_bar.dart';
+import 'package:fscrcpy/core/platform/desktop_window.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/desktop_title_bar.dart';
 
 /// Publishes the space occupied by the native controls for this window only.
 /// When the runner hides the system title bar (Windows, Linux), draws the

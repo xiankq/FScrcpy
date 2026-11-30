@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:desktop_multi_window/desktop_multi_window.dart';
-import 'package:scrcpy_connect/core/platform/platform_channels.dart';
-import 'package:scrcpy_connect/core/platform/window_environment.dart';
-import 'package:scrcpy_connect/core/platform/window_environment_codec.dart';
-import 'package:scrcpy_connect/widgets/window_environment_media.dart';
+import 'package:fscrcpy/core/platform/platform_channels.dart';
+import 'package:fscrcpy/core/platform/window_environment.dart';
+import 'package:fscrcpy/core/platform/window_environment_codec.dart';
+import 'package:fscrcpy/widgets/window_environment_media.dart';
 
 /// Tracks optional native window metadata and merges it with Flutter's live
 /// MediaQuery geometry as the window or application lifecycle changes.

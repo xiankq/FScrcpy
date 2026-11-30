@@ -1,6 +1,6 @@
-import 'package:scrcpy_connect/core/errors/request_failure.dart';
-import 'package:scrcpy_connect/core/control/models/video_session.dart';
-import 'package:scrcpy_connect/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/control/models/video_session.dart';
+import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 副作用记录的阶段，不表示 Android 应用当前的生命周期。
 enum AppLaunchStatus { pending, unknown, observed, closed }

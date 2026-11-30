@@ -1,4 +1,4 @@
-package dev.scrcpyconnect.scrcpy_connect
+package com.fscrcpy.app
 
 import java.lang.ref.WeakReference
 import java.util.concurrent.CompletableFuture

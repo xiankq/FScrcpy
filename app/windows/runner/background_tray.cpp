@@ -14,8 +14,8 @@ constexpr UINT kTrayMessage = WM_APP + 0x51;
 constexpr UINT kTrayIconId = 1;
 constexpr UINT kShowCommand = 1;
 constexpr UINT kQuitCommand = 2;
-constexpr wchar_t kInstanceMutex[] = L"Local\\dev.scrcpyconnect.fscrcpy";
-constexpr wchar_t kShowMessage[] = L"dev.scrcpyconnect.fscrcpy.show";
+constexpr wchar_t kInstanceMutex[] = L"Local\\com.fscrcpy.app";
+constexpr wchar_t kShowMessage[] = L"com.fscrcpy.app.show";
 
 UINT ShowMessage() {
   static const UINT message = RegisterWindowMessageW(kShowMessage);

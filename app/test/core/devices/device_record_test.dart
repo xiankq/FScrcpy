@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrcpy_connect/core/devices/models/device_record.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 
 void main() {
   test('设备记录直接构造与更新共享校验，保留未修改字段并区分明确清空', () {

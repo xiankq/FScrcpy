@@ -55,7 +55,7 @@ List<String> checkArchitecture(
   }
   String relative(String path) => p.relative(path, from: root.path);
   final problems = <String>[];
-  final application = packages['scrcpy_connect'];
+  final application = packages['fscrcpy'];
   final eventAliases = _ApplicationEventAliases(
     application == null ? null : Directory(application.lib),
   );
@@ -77,7 +77,7 @@ List<String> checkArchitecture(
   final graph = <String, Set<String>>{};
   for (final package in packages.values) {
     final allowed = allowedDependencies[package.name];
-    if (allowed == null && package.name != 'scrcpy_connect') {
+    if (allowed == null && package.name != 'fscrcpy') {
       problems.add(
         '${relative(package.directory.path)}/pubspec.yaml: 能力包缺少依赖层次声明',
       );
@@ -104,7 +104,7 @@ List<String> checkArchitecture(
           content.startsWith('// GENERATED CODE - DO NOT MODIFY BY HAND')) {
         continue;
       }
-      if (package.name == 'scrcpy_connect') {
+      if (package.name == 'fscrcpy') {
         final segments = p.split(p.relative(file.path, from: package.lib));
         if (segments.length > 1 &&
             !applicationLayers.contains(segments.first)) {
@@ -112,7 +112,7 @@ List<String> checkArchitecture(
         }
       }
       final parsed = parseString(content: content, path: file.path);
-      if (package.name == 'scrcpy_connect') {
+      if (package.name == 'fscrcpy') {
         final path = p.relative(file.path, from: package.lib);
         if ({
           'application_command',
@@ -197,7 +197,7 @@ List<String> checkArchitecture(
         }
       }
 
-      if (package.name == 'scrcpy_connect') {
+      if (package.name == 'fscrcpy') {
         final segments = p.split(p.relative(file.path, from: package.lib));
         if ({'core', 'pages'}.contains(segments.first)) {
           if (segments.first == 'core' && segments.length < 3) {
@@ -320,7 +320,7 @@ List<String> checkArchitecture(
             ),
         ];
         for (final literal in uris) {
-          if (package.name == 'scrcpy_connect' && literal != null) {
+          if (package.name == 'fscrcpy' && literal != null) {
             final layer = p
                 .split(p.relative(file.path, from: package.lib))
                 .first;
@@ -372,7 +372,7 @@ List<String> checkArchitecture(
             // typed router 是组装入口，注册页及其加载适配器都会反向引用
             // 导航类型。业务层禁止依赖路由，另在此处明确检查，避免豁免掩盖倒置。
             final appLib = p.join(root.path, 'app', 'lib');
-            if (package.name == 'scrcpy_connect' &&
+            if (package.name == 'fscrcpy' &&
                 p.isWithin(appLib, source) &&
                 p.isWithin(appLib, normalized)) {
               final fromLayer = p.split(p.relative(source, from: appLib)).first;
@@ -581,7 +581,7 @@ final class _ApplicationEventAliases {
       return p.normalize(p.absolute(p.join(p.dirname(path), uri.path)));
     }
     if (uri.scheme == 'package' &&
-        uri.pathSegments.firstOrNull == 'scrcpy_connect') {
+        uri.pathSegments.firstOrNull == 'fscrcpy') {
       return p.normalize(p.joinAll([_lib!, ...uri.pathSegments.skip(1)]));
     }
     return null;
