@@ -1,6 +1,6 @@
 /* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
-/* "Fscrcpy" */
-"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "FScrcpy" */
+"1Xt-HY-uBw.title" = "FScrcpy";
 /* "Find" */
 "1b7-l0-nxx.title" = "Найти";
 /* "Transformations" */
@@ -13,12 +13,12 @@
 "4EN-yA-p0u.title" = "Найти";
 /* "Enter Full Screen" */
 "4J7-dP-txa.title" = "Войти в полноэкранный режим";
-/* "Quit Fscrcpy" */
-"4sb-4s-VLi.title" = "Завершить Fscrcpy";
+/* "Quit FScrcpy" */
+"4sb-4s-VLi.title" = "Завершить FScrcpy";
 /* "Edit" */
 "5QF-Oa-p0T.title" = "Правка";
-/* "About Fscrcpy" */
-"5kV-Vb-QxS.title" = "О программе Fscrcpy";
+/* "About FScrcpy" */
+"5kV-Vb-QxS.title" = "О программе FScrcpy";
 /* "Redo" */
 "6dh-zS-Vam.title" = "Повторить";
 /* "Correct Spelling Automatically" */
@@ -53,14 +53,14 @@
 "NMo-om-nkz.title" = "Службы";
 /* "Minimize" */
 "OY7-WF-poV.title" = "Свернуть";
-/* "Hide Fscrcpy" */
-"Olw-nP-bQN.title" = "Скрыть Fscrcpy";
+/* "Hide FScrcpy" */
+"Olw-nP-bQN.title" = "Скрыть FScrcpy";
 /* "Find Previous" */
 "OwM-mh-QMV.title" = "Найти предыдущее";
 /* "Stop Speaking" */
 "Oyz-dy-DGm.title" = "Остановить воспроизведение";
-/* "Fscrcpy" */
-"QvC-M9-y7g.title" = "Fscrcpy";
+/* "FScrcpy" */
+"QvC-M9-y7g.title" = "FScrcpy";
 /* "Zoom" */
 "R4o-n2-Eq4.title" = "Изменить масштаб";
 /* "Select All" */
@@ -117,8 +117,8 @@
 "rgM-f4-ycn.title" = "Смарт-тире";
 /* "Data Detectors" */
 "tRr-pd-1PS.title" = "Детекторы данных";
-/* "Fscrcpy" */
-"uQy-DD-JDr.title" = "Fscrcpy";
+/* "FScrcpy" */
+"uQy-DD-JDr.title" = "FScrcpy";
 /* "Cut" */
 "uRl-iY-unG.title" = "Вырезать";
 /* "Make Upper Case" */

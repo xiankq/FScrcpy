@@ -90,7 +90,7 @@ Future<void> initializeSigning({Directory? android}) async {
         '-validity',
         '10000',
         '-dname',
-        'CN=Fscrcpy Local Release,O=Fscrcpy',
+        'CN=FScrcpy Local Release,O=FScrcpy',
         '-storepass:env',
         'CONNECT_LOCAL_KEY_PASSWORD',
         '-keypass:env',
@@ -253,7 +253,7 @@ Future<Map<String, Object>> verifyApk(
       !package.contains(" versionCode='$expectedVersionCode'")) {
     throw StateError('The APK must use versionCode $expectedVersionCode.');
   }
-  if (!lines.contains("application-label:'Fscrcpy'") ||
+  if (!lines.contains("application-label:'FScrcpy'") ||
       !lines.contains("application-label-zh:'安卓互联'") ||
       !lines.any((line) => line.startsWith('application-icon-'))) {
     throw StateError('The final APK lacks the app label or launcher icon.');

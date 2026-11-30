@@ -52,16 +52,16 @@ class AppDelegate: FlutterAppDelegate {
     item.button?.image = Self.statusImage()
     // 菜单栏文字跟随系统语言，取自各语言的 Localizable.strings；没有对应语言时用英文。
     item.button?.toolTip = NSLocalizedString(
-      "status_item.tooltip", value: "Fscrcpy", comment: "Menu bar icon tooltip: app name")
+      "status_item.tooltip", value: "FScrcpy", comment: "Menu bar icon tooltip: app name")
     let menu = NSMenu()
     let show = NSMenuItem(
       title: NSLocalizedString(
-        "status_item.show", value: "Show Fscrcpy", comment: "Menu bar item: bring back the main window"),
+        "status_item.show", value: "Show FScrcpy", comment: "Menu bar item: bring back the main window"),
       action: #selector(showMainWindow), keyEquivalent: "")
     show.target = self
     let quit = NSMenuItem(
       title: NSLocalizedString(
-        "status_item.quit", value: "Quit Fscrcpy", comment: "Menu bar item: quit the app"),
+        "status_item.quit", value: "Quit FScrcpy", comment: "Menu bar item: quit the app"),
       action: #selector(quit), keyEquivalent: "q")
     quit.target = self
     menu.items = [show, .separator(), quit]

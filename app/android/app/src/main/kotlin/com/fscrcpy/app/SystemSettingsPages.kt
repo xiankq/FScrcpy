@@ -40,10 +40,10 @@ internal object SystemSettingsPages {
             activity.startActivity(intent)
             true
         } catch (error: ActivityNotFoundException) {
-            Log.w("Fscrcpy", "settings.open($page): ${error.javaClass.simpleName}")
+            Log.w("FScrcpy", "settings.open($page): ${error.javaClass.simpleName}")
             false
         } catch (error: SecurityException) {
-            Log.w("Fscrcpy", "settings.open($page): ${error.javaClass.simpleName}")
+            Log.w("FScrcpy", "settings.open($page): ${error.javaClass.simpleName}")
             false
         }
     }

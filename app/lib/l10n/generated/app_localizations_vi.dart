@@ -12,7 +12,7 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'Fscrcpy';
+  String get appName => 'FScrcpy';
 
   @override
   String get languageTitle => 'Ngôn ngữ';
@@ -3224,11 +3224,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysBackgroundAndroidReasonSystem =>
-      'Hệ thống đã dừng kết nối trong nền. Kết nối sẽ bật lại khi bạn quay lại Fscrcpy.';
+      'Hệ thống đã dừng kết nối trong nền. Kết nối sẽ bật lại khi bạn quay lại FScrcpy.';
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      'Hệ thống đã dừng kết nối trong nền. Kết nối sẽ bật lại khi bạn quay lại Fscrcpy. Mức sử dụng pin của Fscrcpy bị hạn chế, nên hệ thống có thể dừng kết nối lần nữa.';
+      'Hệ thống đã dừng kết nối trong nền. Kết nối sẽ bật lại khi bạn quay lại FScrcpy. Mức sử dụng pin của FScrcpy bị hạn chế, nên hệ thống có thể dừng kết nối lần nữa.';
 
   @override
   String get sysBackgroundAndroidReasonUser =>
@@ -3271,11 +3271,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysBackgroundLinuxReason =>
-      'Sau khi bạn đóng cửa sổ chính, Fscrcpy vẫn ở khay hệ thống và tiếp tục duy trì kết nối cũng như quá trình truyền. Chọn “Thoát Fscrcpy” trong trình đơn khay để thoát. Nếu không thấy biểu tượng ở khay, hãy mở lại Fscrcpy để quay về cửa sổ chính. Nếu hệ thống không có AppIndicator, đóng cửa sổ chính sẽ thoát ứng dụng.';
+      'Sau khi bạn đóng cửa sổ chính, FScrcpy vẫn ở khay hệ thống và tiếp tục duy trì kết nối cũng như quá trình truyền. Chọn “Thoát FScrcpy” trong trình đơn khay để thoát. Nếu không thấy biểu tượng ở khay, hãy mở lại FScrcpy để quay về cửa sổ chính. Nếu hệ thống không có AppIndicator, đóng cửa sổ chính sẽ thoát ứng dụng.';
 
   @override
   String get sysBackgroundMacosReason =>
-      'Sau khi bạn đóng cửa sổ chính, Fscrcpy vẫn ở thanh menu và tiếp tục duy trì kết nối cũng như quá trình truyền. Chọn “Thoát Fscrcpy” từ thanh menu hoặc nhấn ⌘Q để thoát. Kết nối có thể tạm dừng khi máy tính ngủ.';
+      'Sau khi bạn đóng cửa sổ chính, FScrcpy vẫn ở thanh menu và tiếp tục duy trì kết nối cũng như quá trình truyền. Chọn “Thoát FScrcpy” từ thanh menu hoặc nhấn ⌘Q để thoát. Kết nối có thể tạm dừng khi máy tính ngủ.';
 
   @override
   String get sysBackgroundStatusInvalid =>
@@ -3294,7 +3294,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysBackgroundWindowsReason =>
-      'Sau khi bạn đóng cửa sổ chính, Fscrcpy vẫn ở vùng thông báo trên thanh tác vụ và tiếp tục duy trì kết nối cũng như quá trình truyền. Chọn “Thoát Fscrcpy” từ trình đơn biểu tượng khay để thoát. Kết nối có thể tạm dừng khi máy tính ngủ.';
+      'Sau khi bạn đóng cửa sổ chính, FScrcpy vẫn ở vùng thông báo trên thanh tác vụ và tiếp tục duy trì kết nối cũng như quá trình truyền. Chọn “Thoát FScrcpy” từ trình đơn biểu tượng khay để thoát. Kết nối có thể tạm dừng khi máy tính ngủ.';
 
   @override
   String get sysContinueInMainWindow =>
@@ -4441,7 +4441,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysErrorAdbServerUnavailable =>
-      'Dịch vụ ADB trên máy tính này không khởi động được. Fscrcpy sẽ thử lại ở lần kết nối tiếp theo. Nếu vẫn lỗi, hãy kiểm tra phần mềm bảo mật có chặn adb không, hoặc khởi động lại máy tính.';
+      'Dịch vụ ADB trên máy tính này không khởi động được. FScrcpy sẽ thử lại ở lần kết nối tiếp theo. Nếu vẫn lỗi, hãy kiểm tra phần mềm bảo mật có chặn adb không, hoặc khởi động lại máy tính.';
 
   @override
   String get sysErrorAtomicSaveUnavailable =>
@@ -4481,7 +4481,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysErrorDesktopAdbMissing =>
-      'Thiếu các tệp ADB tích hợp của Fscrcpy. Hãy cài đặt lại Fscrcpy hoặc giải nén lại toàn bộ gói di động.';
+      'Thiếu các tệp ADB tích hợp của FScrcpy. Hãy cài đặt lại FScrcpy hoặc giải nén lại toàn bộ gói di động.';
 
   @override
   String get sysErrorDevicePermissionDenied =>
@@ -4492,7 +4492,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysErrorHostPermissionDenied =>
-      'Hệ thống của thiết bị này không cho phép Fscrcpy làm việc này. Hãy cho phép trong lời nhắc của hệ thống hoặc trong Cài đặt rồi thử lại.';
+      'Hệ thống của thiết bị này không cho phép FScrcpy làm việc này. Hãy cho phép trong lời nhắc của hệ thống hoặc trong Cài đặt rồi thử lại.';
 
   @override
   String get sysErrorIdentityResultInvalid =>
@@ -4554,7 +4554,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysErrorSelfDevice =>
-      'Đây là điện thoại đang chạy Fscrcpy nên không thể tự kết nối với chính nó. Hãy kết nối một điện thoại khác.';
+      'Đây là điện thoại đang chạy FScrcpy nên không thể tự kết nối với chính nó. Hãy kết nối một điện thoại khác.';
 
   @override
   String get sysErrorShareEmptySelection => 'Hãy chọn tệp hoặc văn bản để gửi.';
@@ -5072,7 +5072,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysLinkSelfDevice =>
-      'Đây là điện thoại đang chạy Fscrcpy nên không thể tự kết nối với chính nó.';
+      'Đây là điện thoại đang chạy FScrcpy nên không thể tự kết nối với chính nó.';
 
   @override
   String get sysLinkSetupCandidateTransport =>
@@ -5204,14 +5204,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysNotifyChannelCallsDescription =>
-      'Mở Fscrcpy để xem cuộc gọi. Cuộc gọi không được tự động trả lời và micrô không tự bật';
+      'Mở FScrcpy để xem cuộc gọi. Cuộc gọi không được tự động trả lời và micrô không tự bật';
 
   @override
   String get sysNotifyChannelNotifications => 'Thông báo trên điện thoại';
 
   @override
   String get sysNotifyChannelNotificationsDescription =>
-      'Các thông báo vẫn còn trên điện thoại. Chỉ đọc nội dung trong Fscrcpy';
+      'Các thông báo vẫn còn trên điện thoại. Chỉ đọc nội dung trong FScrcpy';
 
   @override
   String get sysNotifyEnableFailed =>
@@ -5233,10 +5233,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thông báo hệ thống chưa được cho phép hoặc đang tắt. Kết nối điện thoại và cập nhật trực tiếp không bị ảnh hưởng.';
 
   @override
-  String get sysNotifyOpenApp => 'Mở Fscrcpy';
+  String get sysNotifyOpenApp => 'Mở FScrcpy';
 
   @override
-  String get sysNotifyOpenToView => 'Mở Fscrcpy để xem';
+  String get sysNotifyOpenToView => 'Mở FScrcpy để xem';
 
   @override
   String get sysNotifyPermissionUnreadable =>
@@ -5945,7 +5945,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devicesCheckNetworkDeniedMessage =>
-      'Hãy cho phép Fscrcpy truy cập mạng cục bộ trong Cài đặt hệ thống rồi kiểm tra lại.';
+      'Hãy cho phép FScrcpy truy cập mạng cục bộ trong Cài đặt hệ thống rồi kiểm tra lại.';
 
   @override
   String get devicesCheckReachableMessage =>
@@ -5998,7 +5998,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devicesOpenLocalNetworkSettingsFailed =>
-      'Không mở được Cài đặt hệ thống. Trong Quyền riêng tư & bảo mật, hãy cho phép Fscrcpy truy cập mạng cục bộ.';
+      'Không mở được Cài đặt hệ thống. Trong Quyền riêng tư & bảo mật, hãy cho phép FScrcpy truy cập mạng cục bộ.';
 
   @override
   String get devicesFeatureChecks => 'Kiểm tra tính năng';
@@ -6252,7 +6252,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupPairingHelpStep2 =>
-      'Chọn “Ghép nối thiết bị bằng mã ghép nối”. Trong Fscrcpy, nhập địa chỉ, cổng và mã ghép nối gồm 6 chữ số hiển thị trong cửa sổ ghép nối.';
+      'Chọn “Ghép nối thiết bị bằng mã ghép nối”. Trong FScrcpy, nhập địa chỉ, cổng và mã ghép nối gồm 6 chữ số hiển thị trong cửa sổ ghép nối.';
 
   @override
   String get setupPairingHelpStep3 =>
@@ -6267,7 +6267,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupQrHelpStep2 =>
-      'Chọn “Ghép nối thiết bị bằng mã QR” rồi quét mã hiển thị trong Fscrcpy.';
+      'Chọn “Ghép nối thiết bị bằng mã QR” rồi quét mã hiển thị trong FScrcpy.';
 
   @override
   String get setupQrHelpStep3 =>
@@ -6588,7 +6588,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String setupSwitchConfirmMessage(String port, String address) {
-    return 'Cổng $port sẽ được mở trên điện thoại đã ủy quyền, sau đó Fscrcpy kết nối tới $address. Kết nối, màn hình và các hoạt động hiện tại sẽ bị gián đoạn. Cách này không dùng mã hóa của Gỡ lỗi không dây, nên chỉ dùng trên mạng tin cậy. Bản ghi thiết bị chỉ được cập nhật sau khi xác minh thành công.';
+    return 'Cổng $port sẽ được mở trên điện thoại đã ủy quyền, sau đó FScrcpy kết nối tới $address. Kết nối, màn hình và các hoạt động hiện tại sẽ bị gián đoạn. Cách này không dùng mã hóa của Gỡ lỗi không dây, nên chỉ dùng trên mạng tin cậy. Bản ghi thiết bị chỉ được cập nhật sau khi xác minh thành công.';
   }
 
   @override
@@ -8225,7 +8225,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsAlertsNotAllowedMessage =>
-      'Hãy cho phép Fscrcpy gửi thông báo trong phần cài đặt hệ thống. Cảnh báo này sẽ tự động bật khi bạn quay lại Fscrcpy.';
+      'Hãy cho phép FScrcpy gửi thông báo trong phần cài đặt hệ thống. Cảnh báo này sẽ tự động bật khi bạn quay lại FScrcpy.';
 
   @override
   String get settingsOpenSettingsAction => 'Mở cài đặt';
@@ -8398,7 +8398,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsLicensesTitle => 'Giấy phép nguồn mở';
 
   @override
-  String get settingsLicenseAppName => 'Fscrcpy';
+  String get settingsLicenseAppName => 'FScrcpy';
 
   @override
   String get settingsLicenseLegalese =>
@@ -8438,14 +8438,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsOpenSystemPageFailed =>
-      'Không mở được trang cài đặt hệ thống này. Hãy tìm Fscrcpy trong phần cài đặt hệ thống và thay đổi ở đó.';
+      'Không mở được trang cài đặt hệ thống này. Hãy tìm FScrcpy trong phần cài đặt hệ thống và thay đổi ở đó.';
 
   @override
   String get settingsNotificationsNotAllowedTitle => 'Chưa cho phép thông báo';
 
   @override
   String get settingsNotificationsNotAllowedMessage =>
-      'Hãy cho phép Fscrcpy gửi thông báo trong phần cài đặt hệ thống. Fscrcpy sẽ kiểm tra lại khi bạn quay lại.';
+      'Hãy cho phép FScrcpy gửi thông báo trong phần cài đặt hệ thống. FScrcpy sẽ kiểm tra lại khi bạn quay lại.';
 
   @override
   String get settingsSystemAlertsUnavailable =>
@@ -8488,7 +8488,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsAutostartHint =>
-      'Cho phép Fscrcpy tự khởi động trong danh sách của hệ thống để có thể kết nối lại sau khi hệ thống dừng ứng dụng trong nền.';
+      'Cho phép FScrcpy tự khởi động trong danh sách của hệ thống để có thể kết nối lại sau khi hệ thống dừng ứng dụng trong nền.';
 
   @override
   String get settingsSystemAlertsSection => 'Cảnh báo hệ thống';
@@ -9067,7 +9067,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pagesAlertsNotAllowedMessage =>
-      'Hãy cho phép Fscrcpy gửi thông báo trong phần cài đặt hệ thống. Fscrcpy sẽ kiểm tra lại khi bạn quay lại.';
+      'Hãy cho phép FScrcpy gửi thông báo trong phần cài đặt hệ thống. FScrcpy sẽ kiểm tra lại khi bạn quay lại.';
 
   @override
   String get pagesOpenSettingsAction => 'Mở cài đặt';

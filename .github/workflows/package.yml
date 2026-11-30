@@ -133,16 +133,16 @@ jobs:
           $arch = $env:PACKAGE_ARCH
           $program = Join-Path $env:RUNNER_TEMP 'fscrcpy-install-check'
           $setup = Resolve-Path "build/verified/windows-$arch-release-setup.exe"
-          $original = "app/build/windows/$arch/runner/Release/Fscrcpy.exe"
+          $original = "app/build/windows/$arch/runner/Release/FScrcpy.exe"
           $desktop = [Environment]::GetFolderPath('DesktopDirectory', 'DoNotVerify')
-          $shortcut = Join-Path $desktop 'Fscrcpy.lnk'
+          $shortcut = Join-Path $desktop 'FScrcpy.lnk'
           $result = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/MERGETASKS=desktopicon', "/DIR=`"$program`"" -Wait -PassThru
           if ($result.ExitCode -ne 0) { throw "Client installation failed: $($result.ExitCode)" }
-          if ((Get-FileHash "$program/Fscrcpy.exe").Hash -ne (Get-FileHash $original).Hash) {
+          if ((Get-FileHash "$program/FScrcpy.exe").Hash -ne (Get-FileHash $original).Hash) {
             throw 'Installer payload differs from the verified binary'
           }
           $shortcutTarget = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
-          if ($shortcutTarget -ne (Join-Path $program 'Fscrcpy.exe')) {
+          if ($shortcutTarget -ne (Join-Path $program 'FScrcpy.exe')) {
             throw 'Desktop shortcut does not target the installed client'
           }
           $adb = "$program/platform-tools/adb.exe"
@@ -151,7 +151,7 @@ jobs:
             throw 'Installed ADB failed to start'
           }
           $result = Start-Process "$program/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
-          if ($result.ExitCode -ne 0 -or (Test-Path "$program/Fscrcpy.exe") -or
+          if ($result.ExitCode -ne 0 -or (Test-Path "$program/FScrcpy.exe") -or
               (Test-Path $adb) -or (Test-Path $shortcut)) {
             throw 'Client uninstall failed'
           }

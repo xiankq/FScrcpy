@@ -16,4 +16,4 @@ about: 反馈安装、连接、功能或界面问题
 
 ## 预期结果和实际结果
 
-可以附上截图、录屏或相关日志。请先遮住设备地址、序列号和个人内容。涉及安全的问题请按 [安全报告](https://github.com/xiankq/scrcpy-connect/blob/main/SECURITY.md) 私下提交。
+可以附上截图、录屏或相关日志。请先遮住设备地址、序列号和个人内容。涉及安全的问题请按 [安全报告](https://github.com/xiankq/FScrcpy/blob/main/SECURITY.md) 私下提交。

@@ -15,8 +15,8 @@ import 'src/packaging.dart';
 import 'src/repository_tooling.dart';
 
 final root = repositoryRoot();
-const macApplication = 'Fscrcpy.app';
-const windowsExecutable = 'Fscrcpy.exe';
+const macApplication = 'FScrcpy.app';
+const windowsExecutable = 'FScrcpy.exe';
 const linuxExecutable = 'fscrcpy';
 const linuxApplicationId = 'com.fscrcpy.app';
 

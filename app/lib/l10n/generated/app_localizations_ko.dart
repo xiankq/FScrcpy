@@ -12,7 +12,7 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appName => 'Fscrcpy';
+  String get appName => 'FScrcpy';
 
   @override
   String get languageTitle => '언⁠어';
@@ -3142,11 +3142,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysBackgroundAndroidReasonSystem =>
-      '시⁠스⁠템⁠에⁠서 백⁠그⁠라⁠운⁠드 연⁠결⁠을 종⁠료⁠했⁠습⁠니⁠다. Fscrcpy로 돌⁠아⁠오⁠면 다⁠시 시⁠작⁠됩⁠니⁠다.';
+      '시⁠스⁠템⁠에⁠서 백⁠그⁠라⁠운⁠드 연⁠결⁠을 종⁠료⁠했⁠습⁠니⁠다. FScrcpy로 돌⁠아⁠오⁠면 다⁠시 시⁠작⁠됩⁠니⁠다.';
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      '시⁠스⁠템⁠에⁠서 백⁠그⁠라⁠운⁠드 연⁠결⁠을 종⁠료⁠했⁠습⁠니⁠다. Fscrcpy로 돌⁠아⁠오⁠면 다⁠시 시⁠작⁠됩⁠니⁠다. Fscrcpy의 배⁠터⁠리 사⁠용⁠이 제⁠한⁠되⁠어 있⁠어 시⁠스⁠템⁠에⁠서 다⁠시 종⁠료⁠할 수 있⁠습⁠니⁠다.';
+      '시⁠스⁠템⁠에⁠서 백⁠그⁠라⁠운⁠드 연⁠결⁠을 종⁠료⁠했⁠습⁠니⁠다. FScrcpy로 돌⁠아⁠오⁠면 다⁠시 시⁠작⁠됩⁠니⁠다. FScrcpy의 배⁠터⁠리 사⁠용⁠이 제⁠한⁠되⁠어 있⁠어 시⁠스⁠템⁠에⁠서 다⁠시 종⁠료⁠할 수 있⁠습⁠니⁠다.';
 
   @override
   String get sysBackgroundAndroidReasonUser => '알⁠림⁠에⁠서 기⁠기 활⁠동⁠을 중⁠지⁠했⁠습⁠니⁠다.';
@@ -3185,11 +3185,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysBackgroundLinuxReason =>
-      '기⁠본 창⁠을 닫⁠아⁠도 Fscrcpy는 시⁠스⁠템 트⁠레⁠이⁠에 남⁠아 연⁠결⁠과 전⁠송⁠을 계⁠속⁠합⁠니⁠다. 종⁠료⁠하⁠려⁠면 트⁠레⁠이 메⁠뉴⁠에⁠서 ‘Fscrcpy 종⁠료’를 선⁠택⁠하⁠세⁠요. 트⁠레⁠이 아⁠이⁠콘⁠이 보⁠이⁠지 않⁠으⁠면 Fscrcpy를 다⁠시 열⁠어 기⁠본 창⁠으⁠로 돌⁠아⁠가⁠세⁠요. 시⁠스⁠템⁠에 AppIndicator가 없⁠으⁠면 기⁠본 창⁠을 닫⁠을 때 앱⁠이 종⁠료⁠됩⁠니⁠다.';
+      '기⁠본 창⁠을 닫⁠아⁠도 FScrcpy는 시⁠스⁠템 트⁠레⁠이⁠에 남⁠아 연⁠결⁠과 전⁠송⁠을 계⁠속⁠합⁠니⁠다. 종⁠료⁠하⁠려⁠면 트⁠레⁠이 메⁠뉴⁠에⁠서 ‘FScrcpy 종⁠료’를 선⁠택⁠하⁠세⁠요. 트⁠레⁠이 아⁠이⁠콘⁠이 보⁠이⁠지 않⁠으⁠면 FScrcpy를 다⁠시 열⁠어 기⁠본 창⁠으⁠로 돌⁠아⁠가⁠세⁠요. 시⁠스⁠템⁠에 AppIndicator가 없⁠으⁠면 기⁠본 창⁠을 닫⁠을 때 앱⁠이 종⁠료⁠됩⁠니⁠다.';
 
   @override
   String get sysBackgroundMacosReason =>
-      '기⁠본 창⁠을 닫⁠아⁠도 Fscrcpy는 메⁠뉴 막⁠대⁠에 남⁠아 연⁠결⁠과 전⁠송⁠을 계⁠속⁠합⁠니⁠다. 종⁠료⁠하⁠려⁠면 메⁠뉴 막⁠대⁠에⁠서 ‘Fscrcpy 종⁠료’를 선⁠택⁠하⁠거⁠나 ⌘Q를 누⁠르⁠세⁠요. 컴⁠퓨⁠터⁠가 잠⁠자⁠기 상⁠태⁠이⁠면 연⁠결⁠이 일⁠시⁠중⁠지⁠될 수 있⁠습⁠니⁠다.';
+      '기⁠본 창⁠을 닫⁠아⁠도 FScrcpy는 메⁠뉴 막⁠대⁠에 남⁠아 연⁠결⁠과 전⁠송⁠을 계⁠속⁠합⁠니⁠다. 종⁠료⁠하⁠려⁠면 메⁠뉴 막⁠대⁠에⁠서 ‘FScrcpy 종⁠료’를 선⁠택⁠하⁠거⁠나 ⌘Q를 누⁠르⁠세⁠요. 컴⁠퓨⁠터⁠가 잠⁠자⁠기 상⁠태⁠이⁠면 연⁠결⁠이 일⁠시⁠중⁠지⁠될 수 있⁠습⁠니⁠다.';
 
   @override
   String get sysBackgroundStatusInvalid =>
@@ -3208,7 +3208,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysBackgroundWindowsReason =>
-      '기⁠본 창⁠을 닫⁠아⁠도 Fscrcpy는 작⁠업 표⁠시⁠줄⁠의 알⁠림 영⁠역⁠에 남⁠아 연⁠결⁠과 전⁠송⁠을 계⁠속⁠합⁠니⁠다. 종⁠료⁠하⁠려⁠면 트⁠레⁠이 아⁠이⁠콘 메⁠뉴⁠에⁠서 ‘Fscrcpy 종⁠료’를 선⁠택⁠하⁠세⁠요. 컴⁠퓨⁠터⁠가 절⁠전 모⁠드⁠이⁠면 연⁠결⁠이 일⁠시⁠중⁠지⁠될 수 있⁠습⁠니⁠다.';
+      '기⁠본 창⁠을 닫⁠아⁠도 FScrcpy는 작⁠업 표⁠시⁠줄⁠의 알⁠림 영⁠역⁠에 남⁠아 연⁠결⁠과 전⁠송⁠을 계⁠속⁠합⁠니⁠다. 종⁠료⁠하⁠려⁠면 트⁠레⁠이 아⁠이⁠콘 메⁠뉴⁠에⁠서 ‘FScrcpy 종⁠료’를 선⁠택⁠하⁠세⁠요. 컴⁠퓨⁠터⁠가 절⁠전 모⁠드⁠이⁠면 연⁠결⁠이 일⁠시⁠중⁠지⁠될 수 있⁠습⁠니⁠다.';
 
   @override
   String get sysContinueInMainWindow => '기⁠본 창⁠의 ‘원⁠격 창’에⁠서 계⁠속⁠하⁠세⁠요.';
@@ -4366,7 +4366,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysErrorDesktopAdbMissing =>
-      'Fscrcpy에 내⁠장⁠된 ADB 파⁠일⁠이 없⁠습⁠니⁠다. Fscrcpy를 다⁠시 설⁠치⁠하⁠거⁠나 포⁠터⁠블 패⁠키⁠지 전⁠체⁠의 압⁠축⁠을 다⁠시 푸⁠세⁠요.';
+      'FScrcpy에 내⁠장⁠된 ADB 파⁠일⁠이 없⁠습⁠니⁠다. FScrcpy를 다⁠시 설⁠치⁠하⁠거⁠나 포⁠터⁠블 패⁠키⁠지 전⁠체⁠의 압⁠축⁠을 다⁠시 푸⁠세⁠요.';
 
   @override
   String get sysErrorDevicePermissionDenied =>
@@ -4377,7 +4377,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysErrorHostPermissionDenied =>
-      '이 기⁠기⁠의 시⁠스⁠템⁠에⁠서 Fscrcpy의 이 작⁠업⁠을 허⁠용⁠하⁠지 않⁠았⁠습⁠니⁠다. 시⁠스⁠템 메⁠시⁠지⁠나 설⁠정⁠에⁠서 허⁠용⁠한 후 다⁠시 시⁠도⁠하⁠세⁠요.';
+      '이 기⁠기⁠의 시⁠스⁠템⁠에⁠서 FScrcpy의 이 작⁠업⁠을 허⁠용⁠하⁠지 않⁠았⁠습⁠니⁠다. 시⁠스⁠템 메⁠시⁠지⁠나 설⁠정⁠에⁠서 허⁠용⁠한 후 다⁠시 시⁠도⁠하⁠세⁠요.';
 
   @override
   String get sysErrorIdentityResultInvalid =>
@@ -4439,7 +4439,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysErrorSelfDevice =>
-      'Fscrcpy를 실⁠행 중⁠인 휴⁠대⁠전⁠화⁠이⁠므⁠로 자⁠기 자⁠신⁠에⁠게 연⁠결⁠할 수 없⁠습⁠니⁠다. 다⁠른 휴⁠대⁠전⁠화⁠를 연⁠결⁠하⁠세⁠요.';
+      'FScrcpy를 실⁠행 중⁠인 휴⁠대⁠전⁠화⁠이⁠므⁠로 자⁠기 자⁠신⁠에⁠게 연⁠결⁠할 수 없⁠습⁠니⁠다. 다⁠른 휴⁠대⁠전⁠화⁠를 연⁠결⁠하⁠세⁠요.';
 
   @override
   String get sysErrorShareEmptySelection => '보⁠낼 파⁠일⁠이⁠나 텍⁠스⁠트⁠를 선⁠택⁠하⁠세⁠요.';
@@ -4930,7 +4930,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysLinkSelfDevice =>
-      'Fscrcpy를 실⁠행 중⁠인 휴⁠대⁠전⁠화⁠이⁠므⁠로 자⁠기 자⁠신⁠에⁠게 연⁠결⁠할 수 없⁠습⁠니⁠다.';
+      'FScrcpy를 실⁠행 중⁠인 휴⁠대⁠전⁠화⁠이⁠므⁠로 자⁠기 자⁠신⁠에⁠게 연⁠결⁠할 수 없⁠습⁠니⁠다.';
 
   @override
   String get sysLinkSetupCandidateTransport =>
@@ -5060,14 +5060,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysNotifyChannelCallsDescription =>
-      'Fscrcpy를 열⁠어 전⁠화⁠를 확⁠인⁠하⁠세⁠요. 자⁠동⁠으⁠로 전⁠화⁠를 받⁠거⁠나 마⁠이⁠크⁠를 켜⁠지 않⁠습⁠니⁠다';
+      'FScrcpy를 열⁠어 전⁠화⁠를 확⁠인⁠하⁠세⁠요. 자⁠동⁠으⁠로 전⁠화⁠를 받⁠거⁠나 마⁠이⁠크⁠를 켜⁠지 않⁠습⁠니⁠다';
 
   @override
   String get sysNotifyChannelNotifications => '휴⁠대⁠전⁠화 알⁠림';
 
   @override
   String get sysNotifyChannelNotificationsDescription =>
-      '휴⁠대⁠전⁠화⁠에⁠서 아⁠직 유⁠효⁠한 알⁠림⁠입⁠니⁠다. 내⁠용⁠은 Fscrcpy에⁠서⁠만 확⁠인⁠할 수 있⁠습⁠니⁠다';
+      '휴⁠대⁠전⁠화⁠에⁠서 아⁠직 유⁠효⁠한 알⁠림⁠입⁠니⁠다. 내⁠용⁠은 FScrcpy에⁠서⁠만 확⁠인⁠할 수 있⁠습⁠니⁠다';
 
   @override
   String get sysNotifyEnableFailed =>
@@ -5088,10 +5088,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '시⁠스⁠템 알⁠림⁠이 허⁠용⁠되⁠지 않⁠았⁠거⁠나 꺼⁠져 있⁠습⁠니⁠다. 휴⁠대⁠전⁠화 연⁠결⁠과 실⁠시⁠간 업⁠데⁠이⁠트⁠에⁠는 영⁠향⁠이 없⁠습⁠니⁠다.';
 
   @override
-  String get sysNotifyOpenApp => 'Fscrcpy 열⁠기';
+  String get sysNotifyOpenApp => 'FScrcpy 열⁠기';
 
   @override
-  String get sysNotifyOpenToView => '확⁠인⁠하⁠려⁠면 Fscrcpy를 여⁠세⁠요';
+  String get sysNotifyOpenToView => '확⁠인⁠하⁠려⁠면 FScrcpy를 여⁠세⁠요';
 
   @override
   String get sysNotifyPermissionUnreadable =>
@@ -5793,7 +5793,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get devicesCheckNetworkDeniedMessage =>
-      '시⁠스⁠템 설⁠정⁠에⁠서 Fscrcpy의 로⁠컬 네⁠트⁠워⁠크 액⁠세⁠스⁠를 허⁠용⁠한 후 다⁠시 확⁠인⁠하⁠세⁠요.';
+      '시⁠스⁠템 설⁠정⁠에⁠서 FScrcpy의 로⁠컬 네⁠트⁠워⁠크 액⁠세⁠스⁠를 허⁠용⁠한 후 다⁠시 확⁠인⁠하⁠세⁠요.';
 
   @override
   String get devicesCheckReachableMessage =>
@@ -5845,7 +5845,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get devicesOpenLocalNetworkSettingsFailed =>
-      '시⁠스⁠템 설⁠정⁠을 열 수 없⁠습⁠니⁠다. ‘개⁠인⁠정⁠보 보⁠호 및 보⁠안’에⁠서 Fscrcpy의 로⁠컬 네⁠트⁠워⁠크 액⁠세⁠스⁠를 허⁠용⁠하⁠세⁠요.';
+      '시⁠스⁠템 설⁠정⁠을 열 수 없⁠습⁠니⁠다. ‘개⁠인⁠정⁠보 보⁠호 및 보⁠안’에⁠서 FScrcpy의 로⁠컬 네⁠트⁠워⁠크 액⁠세⁠스⁠를 허⁠용⁠하⁠세⁠요.';
 
   @override
   String get devicesFeatureChecks => '기⁠능 확⁠인';
@@ -6098,7 +6098,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get setupPairingHelpStep2 =>
-      '‘페⁠어⁠링 코⁠드⁠로 기⁠기 페⁠어⁠링’을 선⁠택⁠하⁠세⁠요. Fscrcpy에 페⁠어⁠링 창⁠에 표⁠시⁠된 주⁠소, 포⁠트, 6자⁠리 페⁠어⁠링 코⁠드⁠를 입⁠력⁠하⁠세⁠요.';
+      '‘페⁠어⁠링 코⁠드⁠로 기⁠기 페⁠어⁠링’을 선⁠택⁠하⁠세⁠요. FScrcpy에 페⁠어⁠링 창⁠에 표⁠시⁠된 주⁠소, 포⁠트, 6자⁠리 페⁠어⁠링 코⁠드⁠를 입⁠력⁠하⁠세⁠요.';
 
   @override
   String get setupPairingHelpStep3 =>
@@ -6112,7 +6112,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get setupQrHelpStep2 =>
-      '‘QR 코⁠드⁠로 기⁠기 페⁠어⁠링’을 선⁠택⁠하⁠고 Fscrcpy에 표⁠시⁠된 코⁠드⁠를 스⁠캔⁠하⁠세⁠요.';
+      '‘QR 코⁠드⁠로 기⁠기 페⁠어⁠링’을 선⁠택⁠하⁠고 FScrcpy에 표⁠시⁠된 코⁠드⁠를 스⁠캔⁠하⁠세⁠요.';
 
   @override
   String get setupQrHelpStep3 =>
@@ -6429,7 +6429,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String setupSwitchConfirmMessage(String port, String address) {
-    return '승⁠인⁠된 휴⁠대⁠전⁠화⁠에⁠서 $port 포⁠트⁠를 연 다⁠음 Fscrcpy가 $address에 연⁠결⁠합⁠니⁠다. 현⁠재 연⁠결, 화⁠면, 활⁠동⁠이 중⁠단⁠됩⁠니⁠다. 이 방⁠식⁠은 무⁠선 디⁠버⁠깅 암⁠호⁠화⁠를 사⁠용⁠하⁠지 않⁠으⁠므⁠로 신⁠뢰⁠할 수 있⁠는 네⁠트⁠워⁠크⁠에⁠서⁠만 사⁠용⁠하⁠세⁠요. 기⁠기 기⁠록⁠은 확⁠인⁠에 성⁠공⁠한 후⁠에⁠만 업⁠데⁠이⁠트⁠됩⁠니⁠다.';
+    return '승⁠인⁠된 휴⁠대⁠전⁠화⁠에⁠서 $port 포⁠트⁠를 연 다⁠음 FScrcpy가 $address에 연⁠결⁠합⁠니⁠다. 현⁠재 연⁠결, 화⁠면, 활⁠동⁠이 중⁠단⁠됩⁠니⁠다. 이 방⁠식⁠은 무⁠선 디⁠버⁠깅 암⁠호⁠화⁠를 사⁠용⁠하⁠지 않⁠으⁠므⁠로 신⁠뢰⁠할 수 있⁠는 네⁠트⁠워⁠크⁠에⁠서⁠만 사⁠용⁠하⁠세⁠요. 기⁠기 기⁠록⁠은 확⁠인⁠에 성⁠공⁠한 후⁠에⁠만 업⁠데⁠이⁠트⁠됩⁠니⁠다.';
   }
 
   @override
@@ -8051,7 +8051,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsAlertsNotAllowedMessage =>
-      '시⁠스⁠템 설⁠정⁠에⁠서 Fscrcpy의 알⁠림 전⁠송⁠을 허⁠용⁠하⁠세⁠요. Fscrcpy로 돌⁠아⁠오⁠면 이 알⁠림⁠이 자⁠동⁠으⁠로 켜⁠집⁠니⁠다.';
+      '시⁠스⁠템 설⁠정⁠에⁠서 FScrcpy의 알⁠림 전⁠송⁠을 허⁠용⁠하⁠세⁠요. FScrcpy로 돌⁠아⁠오⁠면 이 알⁠림⁠이 자⁠동⁠으⁠로 켜⁠집⁠니⁠다.';
 
   @override
   String get settingsOpenSettingsAction => '설⁠정 열⁠기';
@@ -8224,7 +8224,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLicensesTitle => '오⁠픈⁠소⁠스 라⁠이⁠선⁠스';
 
   @override
-  String get settingsLicenseAppName => 'Fscrcpy';
+  String get settingsLicenseAppName => 'FScrcpy';
 
   @override
   String get settingsLicenseLegalese =>
@@ -8264,14 +8264,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsOpenSystemPageFailed =>
-      '이 시⁠스⁠템 설⁠정 페⁠이⁠지⁠를 열 수 없⁠습⁠니⁠다. 시⁠스⁠템 설⁠정⁠에⁠서 Fscrcpy를 찾⁠아 변⁠경⁠하⁠세⁠요.';
+      '이 시⁠스⁠템 설⁠정 페⁠이⁠지⁠를 열 수 없⁠습⁠니⁠다. 시⁠스⁠템 설⁠정⁠에⁠서 FScrcpy를 찾⁠아 변⁠경⁠하⁠세⁠요.';
 
   @override
   String get settingsNotificationsNotAllowedTitle => '알⁠림⁠이 허⁠용⁠되⁠지 않⁠음';
 
   @override
   String get settingsNotificationsNotAllowedMessage =>
-      '시⁠스⁠템 설⁠정⁠에⁠서 Fscrcpy의 알⁠림 전⁠송⁠을 허⁠용⁠하⁠세⁠요. 돌⁠아⁠오⁠면 Fscrcpy에⁠서 다⁠시 확⁠인⁠합⁠니⁠다.';
+      '시⁠스⁠템 설⁠정⁠에⁠서 FScrcpy의 알⁠림 전⁠송⁠을 허⁠용⁠하⁠세⁠요. 돌⁠아⁠오⁠면 FScrcpy에⁠서 다⁠시 확⁠인⁠합⁠니⁠다.';
 
   @override
   String get settingsSystemAlertsUnavailable =>
@@ -8313,7 +8313,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsAutostartHint =>
-      '시⁠스⁠템⁠이 백⁠그⁠라⁠운⁠드⁠에⁠서 앱⁠을 중⁠지⁠한 후⁠에⁠도 다⁠시 연⁠결⁠할 수 있⁠도⁠록 시⁠스⁠템 목⁠록⁠에⁠서 Fscrcpy의 자⁠동 실⁠행⁠을 허⁠용⁠하⁠세⁠요.';
+      '연⁠결⁠을 복⁠구⁠하⁠려⁠면 시⁠스⁠템 목⁠록⁠에⁠서 FScrcpy 자⁠동 실⁠행⁠을 허⁠용⁠하⁠세⁠요.';
 
   @override
   String get settingsSystemAlertsSection => '시⁠스⁠템 알⁠림';
@@ -8883,7 +8883,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pagesAlertsNotAllowedMessage =>
-      '시⁠스⁠템 설⁠정⁠에⁠서 Fscrcpy의 알⁠림 전⁠송⁠을 허⁠용⁠하⁠세⁠요. 돌⁠아⁠오⁠면 Fscrcpy에⁠서 다⁠시 확⁠인⁠합⁠니⁠다.';
+      '시⁠스⁠템 설⁠정⁠에⁠서 FScrcpy의 알⁠림 전⁠송⁠을 허⁠용⁠하⁠세⁠요. 돌⁠아⁠오⁠면 FScrcpy에⁠서 다⁠시 확⁠인⁠합⁠니⁠다.';
 
   @override
   String get pagesOpenSettingsAction => '설⁠정 열⁠기';

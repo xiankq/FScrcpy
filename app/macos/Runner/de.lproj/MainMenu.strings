@@ -1,6 +1,6 @@
 /* 由 Base.lproj/MainMenu.xib 导出（ibtool --export-strings-file）；键是界面对象 ID。 */
-/* "Fscrcpy" */
-"1Xt-HY-uBw.title" = "Fscrcpy";
+/* "FScrcpy" */
+"1Xt-HY-uBw.title" = "FScrcpy";
 /* "Find" */
 "1b7-l0-nxx.title" = "Suchen";
 /* "Transformations" */
@@ -13,12 +13,12 @@
 "4EN-yA-p0u.title" = "Suchen";
 /* "Enter Full Screen" */
 "4J7-dP-txa.title" = "Vollbildmodus aktivieren";
-/* "Quit Fscrcpy" */
-"4sb-4s-VLi.title" = "Fscrcpy beenden";
+/* "Quit FScrcpy" */
+"4sb-4s-VLi.title" = "FScrcpy beenden";
 /* "Edit" */
 "5QF-Oa-p0T.title" = "Bearbeiten";
-/* "About Fscrcpy" */
-"5kV-Vb-QxS.title" = "Über Fscrcpy";
+/* "About FScrcpy" */
+"5kV-Vb-QxS.title" = "Über FScrcpy";
 /* "Redo" */
 "6dh-zS-Vam.title" = "Wiederholen";
 /* "Correct Spelling Automatically" */
@@ -53,14 +53,14 @@
 "NMo-om-nkz.title" = "Dienste";
 /* "Minimize" */
 "OY7-WF-poV.title" = "Im Dock ablegen";
-/* "Hide Fscrcpy" */
-"Olw-nP-bQN.title" = "Fscrcpy ausblenden";
+/* "Hide FScrcpy" */
+"Olw-nP-bQN.title" = "FScrcpy ausblenden";
 /* "Find Previous" */
 "OwM-mh-QMV.title" = "Rückwärts suchen";
 /* "Stop Speaking" */
 "Oyz-dy-DGm.title" = "Sprachausgabe stoppen";
-/* "Fscrcpy" */
-"QvC-M9-y7g.title" = "Fscrcpy";
+/* "FScrcpy" */
+"QvC-M9-y7g.title" = "FScrcpy";
 /* "Zoom" */
 "R4o-n2-Eq4.title" = "Zoomen";
 /* "Select All" */
@@ -117,8 +117,8 @@
 "rgM-f4-ycn.title" = "Intelligente Gedankenstriche";
 /* "Data Detectors" */
 "tRr-pd-1PS.title" = "Datenerkennung";
-/* "Fscrcpy" */
-"uQy-DD-JDr.title" = "Fscrcpy";
+/* "FScrcpy" */
+"uQy-DD-JDr.title" = "FScrcpy";
 /* "Cut" */
 "uRl-iY-unG.title" = "Ausschneiden";
 /* "Make Upper Case" */

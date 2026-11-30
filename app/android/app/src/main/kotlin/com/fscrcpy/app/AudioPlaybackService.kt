@@ -39,9 +39,9 @@ class AudioPlaybackService : Service() {
                 try {
                     context.startService(Intent(context, AudioPlaybackService::class.java))
                 } catch (error: IllegalStateException) {
-                    Log.w("Fscrcpy", "audio.refresh_notification: ${error.javaClass.simpleName}")
+                    Log.w("FScrcpy", "audio.refresh_notification: ${error.javaClass.simpleName}")
                 } catch (error: SecurityException) {
-                    Log.w("Fscrcpy", "audio.refresh_notification: ${error.javaClass.simpleName}")
+                    Log.w("FScrcpy", "audio.refresh_notification: ${error.javaClass.simpleName}")
                 }
             }
         }
@@ -65,7 +65,7 @@ class AudioPlaybackService : Service() {
             else startForeground(2103, notification)
             ready = true
         } catch (error: Exception) {
-            Log.w("Fscrcpy", "audio.start_foreground: ${error.javaClass.simpleName}")
+            Log.w("FScrcpy", "audio.start_foreground: ${error.javaClass.simpleName}")
             requested = false
             ready = false
             stopSelf()

@@ -1,14 +1,14 @@
 [Setup]
 AppId=com.fscrcpy.app
-AppName=Fscrcpy
+AppName=FScrcpy
 AppVersion={#AppVersion}
-AppPublisher=Fscrcpy contributors
+AppPublisher=FScrcpy contributors
 ArchitecturesAllowed={#TargetArch}
 ArchitecturesInstallIn64BitMode={#TargetArch}
-DefaultDirName={localappdata}\Programs\Fscrcpy
+DefaultDirName={localappdata}\Programs\FScrcpy
 PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
-UninstallDisplayIcon={app}\Fscrcpy.exe
+UninstallDisplayIcon={app}\FScrcpy.exe
 Compression=lzma2
 SolidCompression=yes
 SetupIconFile=..\app\windows\runner\resources\app_icon.ico
@@ -20,5 +20,5 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 Source: "{#Bundle}\*"; DestDir: "{app}"; Excludes: "scrcpy_connect.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Fscrcpy"; Filename: "{app}\Fscrcpy.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\Fscrcpy"; Filename: "{app}\Fscrcpy.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\FScrcpy"; Filename: "{app}\FScrcpy.exe"; WorkingDir: "{app}"
+Name: "{autodesktop}\FScrcpy"; Filename: "{app}\FScrcpy.exe"; WorkingDir: "{app}"; Tasks: desktopicon

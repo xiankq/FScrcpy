@@ -1,6 +1,6 @@
 ---
 version: beta
-name: 安卓互联 Fscrcpy
+name: 安卓互联 FScrcpy
 description: 近场工作台。以 Prism UI 的分层实体面、连续圆角与液态玻璃为基础，品牌亮蓝标记主操作，功能色帮助识别入口。
 colors:
   primary: '#4C88FF'

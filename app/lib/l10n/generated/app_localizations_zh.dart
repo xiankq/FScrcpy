@@ -7158,7 +7158,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLicensesTitle => '开源许可';
 
   @override
-  String get settingsLicenseAppName => '安卓互联 Fscrcpy';
+  String get settingsLicenseAppName => '安卓互联 FScrcpy';
 
   @override
   String get settingsLicenseLegalese => '媒体解码使用 LGPL 2.1 或更高版本许可的 FFmpeg。';
@@ -15456,7 +15456,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsLicensesTitle => '開放原始碼授權';
 
   @override
-  String get settingsLicenseAppName => '安卓互聯 Fscrcpy';
+  String get settingsLicenseAppName => '安卓互聯 FScrcpy';
 
   @override
   String get settingsLicenseLegalese => '媒體解碼使用 FFmpeg，依據 LGPL 2.1 或更新版本授權。';

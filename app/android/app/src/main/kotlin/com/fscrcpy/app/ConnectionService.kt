@@ -34,7 +34,7 @@ class ConnectionService : Service() {
                     (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
                         .getHistoricalProcessExitReasons(context.packageName, 0, 1).firstOrNull()
                 } catch (error: SecurityException) {
-                    Log.w("Fscrcpy", "background.read_exit: ${error.javaClass.simpleName}")
+                    Log.w("FScrcpy", "background.read_exit: ${error.javaClass.simpleName}")
                     null
                 }
                 if (exit != null && exit.timestamp > preferences.getLong("exit-seen", 0)) {
@@ -79,9 +79,9 @@ class ConnectionService : Service() {
                 try {
                     context.startService(Intent(context, ConnectionService::class.java))
                 } catch (error: IllegalStateException) {
-                    Log.w("Fscrcpy", "background.refresh_notification: ${error.javaClass.simpleName}")
+                    Log.w("FScrcpy", "background.refresh_notification: ${error.javaClass.simpleName}")
                 } catch (error: SecurityException) {
-                    Log.w("Fscrcpy", "background.refresh_notification: ${error.javaClass.simpleName}")
+                    Log.w("FScrcpy", "background.refresh_notification: ${error.javaClass.simpleName}")
                 }
             }
         }
@@ -90,9 +90,9 @@ class ConnectionService : Service() {
             try {
                 keepConnections(context, true, automatic = true)
             } catch (error: IllegalStateException) {
-                Log.w("Fscrcpy", "background.resume: ${error.javaClass.simpleName}")
+                Log.w("FScrcpy", "background.resume: ${error.javaClass.simpleName}")
             } catch (error: SecurityException) {
-                Log.w("Fscrcpy", "background.resume: ${error.javaClass.simpleName}")
+                Log.w("FScrcpy", "background.resume: ${error.javaClass.simpleName}")
             }
         }
 

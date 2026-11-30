@@ -83,7 +83,7 @@ internal class FocusLeases(private val driver: FocusDriver) {
                 try {
                     driver.abandon()
                 } catch (error: Exception) {
-                    Log.w("Fscrcpy", "audio.abandon_focus: ${error.javaClass.simpleName}")
+                    Log.w("FScrcpy", "audio.abandon_focus: ${error.javaClass.simpleName}")
                 }
             }
             result
@@ -92,7 +92,7 @@ internal class FocusLeases(private val driver: FocusDriver) {
             try {
                 callback(change)
             } catch (error: Exception) {
-                Log.w("Fscrcpy", "audio.focus_callback: ${error.javaClass.simpleName}")
+                Log.w("FScrcpy", "audio.focus_callback: ${error.javaClass.simpleName}")
             }
         }
     }

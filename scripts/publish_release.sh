@@ -28,7 +28,7 @@ draft="$(gh api --paginate "repos/$repo/releases?per_page=100" |
 case "$draft" in
   '')
     gh release create "$tag" --repo "$repo" --draft --verify-tag \
-      --title "Fscrcpy $tag" --notes-file "$notes"
+      --title "FScrcpy $tag" --notes-file "$notes"
     ;;
   true)
     gh release edit "$tag" --repo "$repo" --notes-file "$notes"

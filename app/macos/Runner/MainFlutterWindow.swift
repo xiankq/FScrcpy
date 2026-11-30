@@ -12,7 +12,7 @@ class MainFlutterWindow: NSWindow {
   private let fileShare = WindowFileShare()
 
   override func awakeFromNib() {
-    let engine = FlutterEngine(name: "Fscrcpy", project: nil)
+    let engine = FlutterEngine(name: "FScrcpy", project: nil)
     let flutterViewController = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
     // Opt in before the engine starts, then keep the primary controller on the
     // implicit view used by Flutter 3.50's macOS accessibility bridge.

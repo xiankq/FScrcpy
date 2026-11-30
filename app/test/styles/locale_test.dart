@@ -44,6 +44,6 @@ void main() {
     expect(find.text('安卓互联'), findsOneWidget);
     await tester.pumpWidget(app(AppLanguage.en));
     await tester.pumpAndSettle();
-    expect(find.text('Fscrcpy'), findsOneWidget);
+    expect(find.text('FScrcpy'), findsOneWidget);
   });
 }

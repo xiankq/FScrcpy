@@ -13680,7 +13680,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLicenseAppName.
   ///
   /// In zh, this message translates to:
-  /// **'安卓互联 Fscrcpy'**
+  /// **'安卓互联 FScrcpy'**
   String get settingsLicenseAppName;
 
   /// No description provided for @settingsLicenseLegalese.

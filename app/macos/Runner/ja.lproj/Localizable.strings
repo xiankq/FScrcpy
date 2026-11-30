@@ -1,6 +1,6 @@
 /* Menu bar icon tooltip: app name */
-"status_item.tooltip" = "Fscrcpy";
+"status_item.tooltip" = "FScrcpy";
 /* Menu bar item: bring back the main window */
-"status_item.show" = "Fscrcpy を表示";
+"status_item.show" = "FScrcpy を表示";
 /* Menu bar item: quit the app */
-"status_item.quit" = "Fscrcpy を終了";
+"status_item.quit" = "FScrcpy を終了";

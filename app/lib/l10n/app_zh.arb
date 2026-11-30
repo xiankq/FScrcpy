@@ -3427,7 +3427,7 @@
   },
   "settingsAboutSection": "关于",
   "settingsLicensesTitle": "开源许可",
-  "settingsLicenseAppName": "安卓互联 Fscrcpy",
+  "settingsLicenseAppName": "安卓互联 FScrcpy",
   "settingsLicenseLegalese": "媒体解码使用 LGPL 2.1 或更高版本许可的 FFmpeg。",
   "settingsCrossDeviceTitle": "跨设备互联",
   "settingsInstalledTag": "已安装",

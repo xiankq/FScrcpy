@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">Fscrcpy</string>
+    <string name="app_name">FScrcpy</string>
     <string name="channel_connections">Geräteverbindungen und -aktivität</string>
-    <string name="notification_keepalive_title">Fscrcpy hält Geräte aktiv</string>
+    <string name="notification_keepalive_title">FScrcpy hält Geräte aktiv</string>
     <string name="notification_keepalive_text">Verbindungen, Gerätesuche und Aktivitäten bleiben aktiv.</string>
     <string name="notification_keepalive_stop">Geräteaktivität stoppen</string>
     <string name="channel_audio">Geräte-Audio</string>
-    <string name="notification_audio_title">Fscrcpy spielt Geräte-Audio ab</string>
+    <string name="notification_audio_title">FScrcpy spielt Geräte-Audio ab</string>
     <string name="notification_audio_text">Zum Anpassen oder Stoppen zur App zurückkehren.</string>
     <string name="usb_chooser_title">Zu steuerndes Smartphone wählen</string>
     <string name="usb_default_device">Android-Smartphone</string>

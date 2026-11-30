@@ -52,7 +52,7 @@
   "settingsNewVersionAvailable": "有新版本 {version} 可用",
   "settingsAboutSection": "關於",
   "settingsLicensesTitle": "開放原始碼授權",
-  "settingsLicenseAppName": "安卓互聯 Fscrcpy",
+  "settingsLicenseAppName": "安卓互聯 FScrcpy",
   "settingsLicenseLegalese": "媒體解碼使用 FFmpeg，依據 LGPL 2.1 或更新版本授權。",
   "settingsCrossDeviceTitle": "跨裝置連線",
   "settingsInstalledTag": "已安裝",
