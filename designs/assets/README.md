@@ -5,6 +5,7 @@
 ## 原创素材
 
 - [应用图标](app-icon.svg)：FScrcpy 的原创矢量稿。形状、颜色、各平台遮罩和使用场景见[应用图标规范](../design.md#应用图标)。
+- [官网](../../docs/index.html)沿用 `docs/assets/readme/` 中的项目预览图。`docs/site/` 中的应用图标来自 macOS 128 点导出，Chrome、照片和设置图标来自下方的 Android 应用图标。
 - `app/assets/device/`：从 Ardot 导出的原创图层。
   - `intro-*.png`：「首次添加」插画里的卡片、手机和各自的阴影。[Ardot 首次添加插画](https://ardot.tencent.com/file/749360133997361?node_id=12%3A1)
   - `connection-*.png`：「连接等待」用的本机标记（明暗两套）和共用的手机轮廓。[Ardot 连接等待组件](https://ardot.tencent.com/file/749360133997361?node_id=9%3A801)

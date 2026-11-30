@@ -1,5 +1,13 @@
 # 发布 FScrcpy
 
+## 项目官网
+
+官网由 `docs/` 下的静态文件提供。在仓库根目录运行 `python3 -m http.server 4173 --bind 127.0.0.1 --directory docs`，打开 `http://127.0.0.1:4173/` 预览。
+
+[项目官网](https://xiankq.github.io/FScrcpy/)从 `main` 分支的 `/docs` 目录发布到 GitHub Pages。[GitHub Pages 发布来源](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+官网下载区在打开页面时读取 GitHub 的公开发布。GitHub API 暂时不可用时，页面从 `site/release.json` 读取已收录的公开版本，安装包仍由 GitHub 提供。
+
 ## 先试打包
 
 - 自动：改动了构建配置、打包工具或依赖锁文件的提交合入 `main` 后，**Packages** 工作流自动试打包，同时为之后的发版准备依赖缓存。
