@@ -477,6 +477,7 @@ final class _Run {
       timeout: const Duration(seconds: 60),
     );
     final first = (await _screens()).firstWhere(_live);
+    final previousConnectionId = device!.connectionId;
     report('b', '打开手机屏幕 ${_s(opening.elapsed)} 后收到首帧');
     await relay.cut();
     final paused = await waitForAsync(
@@ -494,7 +495,9 @@ final class _Run {
     await relay.restore();
     final reconnected = await waitFor(
       '设备重连',
-      () => device?.status == .connected,
+      () =>
+          device?.status == .connected &&
+          device?.connectionId != previousConnectionId,
       timeout: const Duration(seconds: 40),
     );
     final resumed = await waitForAsync(

@@ -1177,8 +1177,12 @@ impl Client {
             let completion = self.track_driver()?;
             let socket = tokio::select! {
                 _=self.inner.cancellation.cancelled()=>return Err(Error::Closed),
-                result=server.open(service,&options,self.inner.cancellation.clone(),self.inner.inbound_activity.clone(),Some(completion))=>result?,
+                result=server.open(service,&options,self.inner.cancellation.clone(),self.inner.inbound_activity.clone(),Some(completion))=>result,
             };
+            if matches!(socket, Err(Error::Closed)) {
+                self.close();
+            }
+            let socket = socket?;
             let (_, data) = mpsc::channel(1);
             let (_, ack) = mpsc::channel(1);
             return Ok(AdbStream {

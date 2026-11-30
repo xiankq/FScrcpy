@@ -11,6 +11,39 @@ async fn expect_request(stream: &mut TcpStream, request: &str) {
     assert_eq!(received, expected.as_bytes());
 }
 
+async fn handshake(listener: &TcpListener) {
+    let (mut transport, _) = listener.accept().await.unwrap();
+    expect_request(&mut transport, "host:tport:serial:device").await;
+    transport
+        .write_all(b"OKAY\x01\0\0\0\0\0\0\0")
+        .await
+        .unwrap();
+
+    let (mut features, _) = listener.accept().await.unwrap();
+    expect_request(&mut features, "host-transport-id:1:features").await;
+    features.write_all(b"OKAY0000").await.unwrap();
+}
+
+#[tokio::test]
+async fn a_service_open_retires_the_exact_transport_when_the_server_says_it_is_offline() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        handshake(&listener).await;
+        let (mut service, _) = listener.accept().await.unwrap();
+        expect_request(&mut service, "host:transport-id:1").await;
+        service.write_all(b"FAIL000edevice offline").await.unwrap();
+    });
+
+    let client = Client::connect_server(address, "device", OperationOptions::default())
+        .await
+        .unwrap();
+    let result = client.open("sync:", OperationOptions::default()).await;
+    server.await.unwrap();
+    assert!(matches!(result, Err(Error::Closed)));
+    assert!(client.is_closed());
+}
+
 #[tokio::test]
 async fn pull_checks_transport_when_the_official_server_ends_mid_packet() {
     for transport_lost in [true, false] {
@@ -23,17 +56,7 @@ async fn pull_ends_mid_packet(transport_lost: bool) {
     let address = listener.local_addr().unwrap();
     let (finished, no_probe) = tokio::sync::oneshot::channel::<()>();
     let server = tokio::spawn(async move {
-        let (mut transport, _) = listener.accept().await.unwrap();
-        expect_request(&mut transport, "host:tport:serial:device").await;
-        transport
-            .write_all(b"OKAY\x01\0\0\0\0\0\0\0")
-            .await
-            .unwrap();
-
-        let (mut features, _) = listener.accept().await.unwrap();
-        expect_request(&mut features, "host-transport-id:1:features").await;
-        features.write_all(b"OKAY0000").await.unwrap();
-
+        handshake(&listener).await;
         let (mut sync, _) = listener.accept().await.unwrap();
         expect_request(&mut sync, "host:transport-id:1").await;
         sync.write_all(b"OKAY").await.unwrap();
