@@ -619,6 +619,7 @@ class FileDetailsRoute extends _AppPageRoute with $FileDetailsRoute {
     ) {
       return RouteResourceView(
         identity: 'file:${device.id}:$path',
+        deviceId: device.id,
         load: () => resources.file(device.id, path),
         builder: (_, file) => file.mime.startsWith('image/')
             ? MediaPreviewPage(device: device, file: file)
@@ -701,6 +702,7 @@ class MediaPreviewRoute extends _AppPageRoute with $MediaPreviewRoute {
     Widget page(BuildContext _, GoRouterState state, DeviceSnapshot device) {
       return RouteResourceView(
         identity: 'media:${device.id}:$path',
+        deviceId: device.id,
         load: () => resources.file(device.id, path),
         builder: (_, file) => MediaPreviewPage(device: device, file: file),
       );

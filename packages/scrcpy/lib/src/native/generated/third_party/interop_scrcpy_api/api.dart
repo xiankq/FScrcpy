@@ -193,6 +193,17 @@ Future<void> scrcpyDrainConnection({required String connectionId}) =>
       connectionId: connectionId,
     );
 
+/// 原连接关闭后，经已核验为同一台手机的后继连接清理它留下的手机残留；返回清理的捕获数。
+/// 失败的残留保留，可再次调用。
+Future<int> scrcpyCleanConnectionResidue({
+  required String retiredConnectionId,
+  required String connectionId,
+}) =>
+    ScrcpyRustLib.instance.api.interopScrcpyApiApiScrcpyCleanConnectionResidue(
+      retiredConnectionId: retiredConnectionId,
+      connectionId: connectionId,
+    );
+
 /// 初始化本宿主使用的受控服务器字节；重复初始化只接受完全相同内容。
 Future<void> scrcpyInitializeSdk({required List<int> serverBytes}) =>
     ScrcpyRustLib.instance.api.interopScrcpyApiApiScrcpyInitializeSdk(

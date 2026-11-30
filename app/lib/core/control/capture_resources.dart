@@ -59,6 +59,10 @@ final class CaptureResources {
   final void Function(AppEvent) onChanged;
   final void Function(ActivityCleanupFailed) onCleanupFailure;
   final _cleanup = <Future<void>>{};
+
+  /// 按设备记下已退休的连接句柄：原连接关闭时手机上的捕获残留只能经后继连接清理。
+  final _retiredConnections = <String, Set<String>>{};
+  final _residueCleaning = Map<DeviceConnection, Future<void>>.identity();
   bool _closed = false;
   void _checkCreation() {
     if (_closed || isDisposed()) {
@@ -249,6 +253,8 @@ final class CaptureResources {
     String deviceId,
     DeviceConnection connection,
   ) async {
+    // 经这条连接清理旧残留的工作先结束，之后才能断开它；失败已记入诊断。
+    await _residueCleaning[connection];
     await Future.wait([
       if (_sessions case final sessions?)
         sessions.stopForConnection(deviceId, connection),
@@ -256,6 +262,34 @@ final class CaptureResources {
         audio.stopForConnection(deviceId, connection),
       if (_wake case final wake?) wake.stopForConnection(deviceId, connection),
     ], eagerError: true);
+    // 原连接已关闭时，捕获在本机释放后即停止，手机残留由后继连接清理；没有残留时清理不访问手机。
+    (_retiredConnections[deviceId] ??= {}).add(connection.device.id);
+  }
+
+  /// 新连接准入后调用：经它清理同一台手机此前已退休连接留下的捕获残留。
+  /// 不阻塞连接；结果和失败记入诊断，失败的残留留到下次连接再清理。
+  void cleanResidue(String deviceId, DeviceConnection connection) {
+    final retired = _retiredConnections[deviceId];
+    if (retired == null || retired.isEmpty || _closed || isDisposed()) return;
+    if (_residueCleaning.containsKey(connection)) return;
+    final work = () async {
+      var cleaned = 0;
+      for (final id in retired.toList()) {
+        if (id == connection.device.id) continue;
+        try {
+          cleaned += await _scrcpy.cleanConnectionResidue(
+            id,
+            connection.device,
+          );
+          retired.remove(id);
+        } catch (error) {
+          _diagnostics.captureResidue(deviceId, error: error);
+        }
+      }
+      _diagnostics.captureResidue(deviceId, cleaned: cleaned);
+    }();
+    _residueCleaning[connection] = work;
+    unawaited(work.whenComplete(() => _residueCleaning.remove(connection)));
   }
 
   OrderedDisposal? _disposal;
@@ -266,6 +300,7 @@ final class CaptureResources {
       () async => await _audio?.close(),
       () async => await _wake?.close(),
       () async => await Future.wait(_cleanup.toList()),
+      () async => await Future.wait(_residueCleaning.values.toList()),
     ]);
     return _disposal!.run();
   }

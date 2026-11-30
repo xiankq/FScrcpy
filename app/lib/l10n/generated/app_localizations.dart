@@ -949,13 +949,13 @@ abstract class AppLocalizations {
   /// No description provided for @controlPhoneScreenClosed.
   ///
   /// In zh, this message translates to:
-  /// **'手机画面已关闭。需要时可重新打开。'**
+  /// **'手机画面已停止。点「检查连接」重新打开。'**
   String get controlPhoneScreenClosed;
 
   /// No description provided for @controlPhoneScreenDisconnected.
   ///
   /// In zh, this message translates to:
-  /// **'手机画面已断开。请检查手机连接后重试。'**
+  /// **'手机画面已断开。手机重新连上后会自动恢复。'**
   String get controlPhoneScreenDisconnected;
 
   /// No description provided for @controlSessionNotThisWindow.

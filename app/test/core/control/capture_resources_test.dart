@@ -11,6 +11,7 @@ import 'package:fscrcpy/core/devices/device_record_storage.dart';
 import 'package:fscrcpy/core/devices/device_metadata_transfer.dart';
 import 'package:fscrcpy/core/devices/device_connection.dart';
 import 'package:fscrcpy/core/devices/scrcpy_server_queries.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/settings/app_settings.dart';
@@ -18,6 +19,38 @@ import 'package:fscrcpy/core/settings/models/settings_changed.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
+  // 防回归：断网后旧画面在手机上的清理只能经已断开的连接执行，永远失败；排空旧连接的
+  // 每次重连都在拨号前失败，设备一直「等待重连」。旧连接停止后只记下残留，不挡住新连接；
+  // 新连接准入后经新连接清理，失败写诊断并留到下次连接。
+  test('旧连接留在手机上的捕获残留在新连接准入后经新连接清理，失败留到下次连接', () async {
+    final directory = await Directory.systemTemp.createTemp('capture-residue-');
+    addTearDown(() => directory.delete(recursive: true));
+    final log = await DiagnosticLog.open(directory);
+    addTearDown(log.close);
+    final native = _ResidueScrcpy()..failures = 1;
+    final resources = await _resources(scrcpy: native, diagnostics: log);
+
+    await resources.stopForConnection('phone', _connection('old'));
+    expect(native.calls, isEmpty);
+
+    final first = _connection('first');
+    resources.cleanResidue('phone', first);
+    await resources.stopForConnection('phone', first);
+    expect(native.calls, [('old', 'first')]);
+    expect(log.recent.last.event, 'capture.residue.failed');
+
+    final second = _connection('second');
+    resources.cleanResidue('phone', second);
+    await resources.stopForConnection('phone', second);
+    expect(native.calls.skip(1), [('old', 'second'), ('first', 'second')]);
+    expect(log.recent.last.event, 'capture.residue.cleaned');
+    expect(log.recent.last.fields['count'], 2);
+
+    resources.cleanResidue('phone', _connection('third'));
+    await resources.close();
+    expect(native.calls.skip(3), [('second', 'third')]);
+  });
+
   test('持久化待核对记录进入活动及恢复投影，不创建捕获子资源', () async {
     final directory = await Directory.systemTemp.createTemp('pending-launch-');
     addTearDown(() => directory.delete(recursive: true));
@@ -136,6 +169,8 @@ Future<CaptureResources> _resources({
   ScrcpyServerQueries Function()? readServerQueries,
   DeviceConnection Function(String)? requireConnection,
   AppLaunchJournal? launches,
+  NativeScrcpyApi? scrcpy,
+  DiagnosticLog? diagnostics,
 }) async {
   final directory = await Directory.systemTemp.createTemp('capture-resources-');
   addTearDown(() => directory.delete(recursive: true));
@@ -152,7 +187,7 @@ Future<CaptureResources> _resources({
     onChanged: (_) {},
   );
   return CaptureResources(
-    scrcpy: ScrcpyClient(_UnusedScrcpy()),
+    scrcpy: ScrcpyClient(scrcpy ?? _UnusedScrcpy()),
     readServerQueries:
         readServerQueries ?? () => throw StateError('空读取和剪贴板不应取得设备清单查询器'),
     requireConnection: requireConnection ?? (_) => throw StateError('不应取得连接'),
@@ -160,13 +195,41 @@ Future<CaptureResources> _resources({
     records: records,
     preferences: settings,
     launches: launches ?? await AppLaunchJournal.open(directory: directory),
-    diagnostics: DiagnosticReporter(null),
+    diagnostics: DiagnosticReporter(diagnostics),
     isDisposed: () => false,
     isStateUnverified: () => false,
     onChanged: (_) => throw StateError('空模块不应发布业务变化'),
     onCleanupFailure: (error) => fail('未确认清理：$error'),
   );
 }
+
+/// 只在原生边界替换：记录经哪条后继连接清理哪条旧连接的残留。
+class _ResidueScrcpy implements NativeScrcpyApi, NativeScrcpyConnectionApi {
+  final calls = <(String, String)>[];
+  int failures = 0;
+
+  @override
+  Future<int> cleanConnectionResidue({
+    required String retiredConnectionId,
+    required String connectionId,
+  }) async {
+    calls.add((retiredConnectionId, connectionId));
+    if (failures > 0) {
+      failures--;
+      throw const ScrcpyException('capture_cleanup_unverified');
+    }
+    return retiredConnectionId == 'old' ? 2 : 0;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('不应调用 scrcpy：${invocation.memberName}');
+}
+
+DeviceConnection _connection(String id) => DeviceConnection(
+  client: _UnusedClient(),
+  device: AdbDevice(id: id, serial: 'phone', state: 'device'),
+);
 
 class _UnusedScrcpy implements NativeScrcpyApi {
   @override

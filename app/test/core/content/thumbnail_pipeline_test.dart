@@ -156,6 +156,75 @@ void main() {
     expect(attempts, 2);
   });
 
+  // 防回归：图库打开时 Wi-Fi 断开，缩略图任务的远端取消经已关闭的链路发不出去，
+  // 旧连接退休一直报 media_cleanup_unknown，每次重连都在拨号前失败。
+  test('原连接已关闭时停止媒体任务只做本机释放，不再要求远端确认', () async {
+    final fixture = await _Fixture.open();
+    final link = _ClosedLink();
+    final original = fixture.connection = DeviceConnection(
+      client: link,
+      device: const AdbDevice(id: 'original', serial: 'phone', state: 'device'),
+    );
+    final started = Completer<void>();
+    final execution = Completer<Map<String, Object?>>();
+    fixture.respond = (call) {
+      if (call.command == 'media.thumbnail') {
+        started.complete();
+        return execution.future;
+      }
+      // 链路已断：取消请求收不到回执。
+      throw const RequestFailure('disconnected', '连接已关闭。');
+    };
+    final result = expectLater(
+      fixture.jobs.render(_job()),
+      throwsA(_failure('cancelled')),
+    );
+    await started.future;
+    link.closed = true;
+
+    await fixture.jobs.stopForConnection('device', original);
+    await result;
+
+    // 本机责任已释放：后继连接上的新任务不受影响。
+    fixture.connection = _connection('replacement');
+    fixture.respond = fixture.defaultReply;
+    expect((await fixture.jobs.render(_job())).width, 8);
+    await fixture.jobs.close();
+  });
+
+  test('原连接仍开着时远端取消未确认，停止媒体任务仍报告失败', () async {
+    final fixture = await _Fixture.open();
+    final link = _ClosedLink();
+    final original = fixture.connection = DeviceConnection(
+      client: link,
+      device: const AdbDevice(id: 'original', serial: 'phone', state: 'device'),
+    );
+    final started = Completer<void>();
+    final execution = Completer<Map<String, Object?>>();
+    var acknowledge = false;
+    fixture.respond = (call) async {
+      if (call.command == 'media.thumbnail') {
+        started.complete();
+        return execution.future;
+      }
+      if (!acknowledge) throw const RequestFailure('io_error', '取消回执丢失。');
+      return {'reaped': true};
+    };
+    final result = expectLater(
+      fixture.jobs.render(_job()),
+      throwsA(_failure('media_cleanup_unknown')),
+    );
+    await started.future;
+    await expectLater(
+      fixture.jobs.stopForConnection('device', original),
+      throwsA(_failure('media_cleanup_unknown')),
+    );
+    acknowledge = true;
+    execution.completeError(const RequestFailure('cancelled', '媒体任务已停止。'));
+    await fixture.jobs.stopForConnection('device', original);
+    await result;
+  });
+
   test('真实预览和缓存复用同一源版本；命中不重解码，读租约保护产物', () async {
     final fixture = await _Fixture.open();
     final first = await fixture.thumbnail();
@@ -349,6 +418,34 @@ final class _UnusedClient implements AdbClient {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('缩略图任务只借用精确连接身份。');
+}
+
+/// 只在 ADB 边界替换：报告这条连接的传输是否已关闭。
+final class _ClosedLink implements AdbClient {
+  _ClosedLink() {
+    services = AdbServices(() => _ClosedNative(this), (d) async => d, () {});
+  }
+  @override
+  late final AdbServices services;
+  bool closed = false;
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('缩略图任务只借用精确连接身份。');
+}
+
+final class _ClosedNative implements NativeAdbApi {
+  _ClosedNative(this.link);
+  final _ClosedLink link;
+  @override
+  Future<AdbConnectionFacts> connectionFacts(String id) async =>
+      AdbConnectionFacts(
+        officialServer: false,
+        closed: link.closed,
+        features: const [],
+      );
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('不应调用：${invocation.memberName}');
 }
 
 final class _UnusedExecutor implements FileExecutor {

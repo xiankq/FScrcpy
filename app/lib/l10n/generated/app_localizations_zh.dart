@@ -449,10 +449,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlConnectionUnverified => '连接状态待核对';
 
   @override
-  String get controlPhoneScreenClosed => '手机画面已关闭。需要时可重新打开。';
+  String get controlPhoneScreenClosed => '手机画面已停止。点「检查连接」重新打开。';
 
   @override
-  String get controlPhoneScreenDisconnected => '手机画面已断开。请检查手机连接后重试。';
+  String get controlPhoneScreenDisconnected => '手机画面已断开。手机重新连上后会自动恢复。';
 
   @override
   String get controlSessionNotThisWindow => '现有会话不属于当前控制窗口。';
@@ -8627,10 +8627,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlConnectionUnverified => '連線狀態待核對';
 
   @override
-  String get controlPhoneScreenClosed => '手機畫面已關閉，需要時可隨時重新開啟。';
+  String get controlPhoneScreenClosed => '手機畫面已停止。點「檢查連線」重新開啟。';
 
   @override
-  String get controlPhoneScreenDisconnected => '手機畫面已中斷連線，請檢查手機連線後再試。';
+  String get controlPhoneScreenDisconnected => '手機畫面已中斷。手機重新連上後會自動恢復。';
 
   @override
   String get controlSessionNotThisWindow => '現有的工作階段不屬於這個控制視窗。';

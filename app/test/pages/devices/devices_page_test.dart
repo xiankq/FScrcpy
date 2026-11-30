@@ -405,6 +405,50 @@ void main() {
     }
   });
 
+  // 防回归：等待自动重连的设备在列表里是「等待重连 / 停止连接」，工作台却只有「连接」。
+  testWidgets('工作台上等待重连的设备提供停止连接，等待收尾时显示正在停止', (tester) async {
+    final management = _HangingManagement();
+    final waiting = _offline.copyWith(autoReconnect: true);
+    await _show(
+      tester,
+      DeviceWorkspacePage(device: waiting, manageButton: null),
+      devices: [waiting],
+      management: management,
+    );
+    expect(find.text('连接'), findsNothing);
+    // 等待重连按「连接中」显示转圈，不显示断开图标。
+    expect(find.byIcon(LucideIcons.unplug), findsNothing);
+
+    await tester.tap(find.text('停止连接'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('停止连接').last);
+    await tester.pump();
+
+    expect(management.stops, [waiting.id]);
+    expect(find.text('正在停止…'), findsOneWidget);
+    management.result.complete();
+    await tester.pumpAndSettle();
+  });
+
+  // 防回归：工作台点「连接」失败时页面没有任何反应。
+  testWidgets('工作台手动连接失败时提示原因', (tester) async {
+    final connections = _Connections(
+      failure: const RequestFailure('capture_cleanup_unverified', '未确认'),
+    );
+    await _show(
+      tester,
+      DeviceWorkspacePage(device: _offline, manageButton: null),
+      devices: [_offline],
+      connections: connections,
+    );
+    await tester.tap(find.text('连接'));
+    await tester.pumpAndSettle();
+
+    expect(connections.starts, [_offline.id]);
+    expect(find.text('无法连接手机。请确认手机开着，再试一次。'), findsOneWidget);
+    expect(find.text('连接'), findsOneWidget);
+  });
+
   testWidgets('窄屏深色大字保留连接取消及工作台快捷入口', (tester) async {
     await _show(
       tester,

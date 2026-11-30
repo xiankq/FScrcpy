@@ -486,11 +486,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get controlPhoneScreenClosed =>
-      'Écran du téléphone fermé. Vous pouvez le rouvrir à tout moment.';
+      'L’écran du téléphone s’est arrêté. Touchez « Vérifier la connexion » pour le rouvrir.';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      'Écran du téléphone déconnecté. Vérifiez la connexion du téléphone et réessayez.';
+      'Écran du téléphone déconnecté. Il reprendra automatiquement dès que le téléphone sera reconnecté.';
 
   @override
   String get controlSessionNotThisWindow =>

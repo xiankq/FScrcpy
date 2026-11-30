@@ -134,8 +134,11 @@ final class AdbFileExecutor
 
   /// 同步撤销此精确连接的便捷执行准入，等待已创建和迟到交付的原会话释放。
   /// 失败保留登记供同对象重试；不会关闭此连接上的共享 services。
+  /// 连接退休（断线、无响应）时被停下的执行报连接断开，不报取消：
+  /// 取消只属于发起它的任务自己。执行器整体关闭时仍报取消。
   Future<void> stopForConnection(DeviceConnection connection) {
     _stoppingConnections[connection] = true;
+    final lost = !_closed;
     final pending = _connectionClosings[connection];
     if (pending != null) return pending;
     final result = () async {
@@ -143,6 +146,7 @@ final class AdbFileExecutor
       StackTrace? failureStack;
       for (final owner
           in _executions[connection]?.toList() ?? <_AdbExecutionOwner>[]) {
+        if (lost) owner.connectionLost = true;
         try {
           await owner.close();
         } catch (error, stack) {
@@ -154,7 +158,14 @@ final class AdbFileExecutor
       // worker 先全部退出，再释放它们已交付的原生 part；禁止按路径删除。
       for (final entry in _parts.entries.toList()) {
         if (!identical(entry.value.$1, connection)) continue;
-        await _releaseStoppedPart(entry.key, entry.value);
+        try {
+          await _releaseStoppedPart(entry.key, entry.value);
+        } catch (_) {
+          // 暂存句柄在本机，但释放请求要经原连接受理；连接已关闭时永远发不出去。
+          // 断开这条连接时 SDK 会一并释放它的全部暂存句柄，本机不再持有即可。
+          if (!await connection.transportClosed()) rethrow;
+          if (_parts[entry.key] == entry.value) _parts.remove(entry.key);
+        }
       }
     }();
     return _connectionClosings[connection] = result.whenComplete(() {
@@ -170,8 +181,9 @@ final class AdbFileExecutor
   }) async* {
     final standalone = _executionOwner == null;
     if (standalone && !cleanup) _checkOpen();
+    // 执行器本身关闭已由 _checkOpen 报告；到这里只剩连接已退休。
     if (standalone && !cleanup && _stoppingConnections[connection] == true) {
-      throw FileFailure('cancelled', l10n.coreFilesConnectionRevoked);
+      throw FileFailure('disconnected', l10n.coreFilesConnectionRevoked);
     }
     late final _AdbExecutionOwner owner;
     if (standalone) {
@@ -648,6 +660,9 @@ final class _AdbExecutionOwner implements FileExecutionResource {
   _AdbExecutionOwner(this.connection, {this.onReleased});
   final DeviceConnection connection;
   final void Function()? onReleased;
+
+  /// 由连接退休关闭：执行因此结束时报连接断开，而不是取消。
+  bool connectionLost = false;
   final _sessions = <adb.AdbFileSession>{};
   final _readers = Map<adb.AdbFileSession, _AdbExecutionReader>.identity();
   final _pending = <Future<void>>{};
@@ -655,8 +670,12 @@ final class _AdbExecutionOwner implements FileExecutionResource {
   Future<void>? _closing;
 
   void checkOpen() {
-    if (_closed) throw FileFailure('cancelled', l10n.coreFilesExecutionStopped);
+    if (_closed) throw _stopped();
   }
+
+  FileFailure _stopped() => connectionLost
+      ? FileFailure('disconnected', l10n.coreFilesConnectionRevoked)
+      : FileFailure('cancelled', l10n.coreFilesExecutionStopped);
 
   Stream<adb.AdbFileExecutionEvent> execute(
     adb.AdbFileExecutionRequest request,
@@ -706,6 +725,13 @@ final class _AdbExecutionOwner implements FileExecutionResource {
       failure = error is adb.AdbException
           ? FileFailure(error.code, error.message)
           : error;
+      // 会话因连接退休被关闭，原生读取以取消结束；任务自己的取消仍报取消。
+      if (connectionLost &&
+          !cancellation.isCancelled &&
+          failure is FileFailure &&
+          failure.code == 'cancelled') {
+        failure = _stopped();
+      }
       failureStack = stack;
     } finally {
       unlisten();

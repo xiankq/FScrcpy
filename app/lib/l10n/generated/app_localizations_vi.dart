@@ -481,11 +481,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get controlPhoneScreenClosed =>
-      'Đã đóng màn hình điện thoại. Bạn có thể mở lại bất cứ lúc nào.';
+      'Màn hình điện thoại đã dừng. Nhấn “Kiểm tra kết nối” để mở lại.';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      'Màn hình điện thoại đã ngắt kết nối. Hãy kiểm tra kết nối điện thoại rồi thử lại.';
+      'Màn hình điện thoại đã ngắt kết nối. Sẽ tự tiếp tục khi điện thoại kết nối lại.';
 
   @override
   String get controlSessionNotThisWindow =>

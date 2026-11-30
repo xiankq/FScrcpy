@@ -484,11 +484,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlPhoneScreenClosed =>
-      'Smartphone-Bildschirm geschlossen. Jederzeit erneut zu öffnen.';
+      'Smartphone-Bildschirm angehalten. Zum erneuten Öffnen „Verbindung prüfen“ antippen.';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      'Smartphone-Bildschirm getrennt. Verbindung prüfen und erneut versuchen.';
+      'Smartphone-Bildschirm getrennt. Er wird automatisch fortgesetzt, sobald das Smartphone wieder verbunden ist.';
 
   @override
   String get controlSessionNotThisWindow =>

@@ -206,6 +206,7 @@ final class FileResources {
               documents: documentSources,
             ),
       dataDirectory: Directory(dataDirectory),
+      diagnostics: diagnostics,
     );
 
     cacheTransfers = transfers;

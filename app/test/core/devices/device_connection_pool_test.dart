@@ -25,6 +25,76 @@ void main() {
     expect(pool.current('phone'), isNull);
   });
 
+  // 防回归：Wi-Fi 断开时图库缩略图任务的远端取消经已关闭的链路发出，收尾失败被当作旧连接责任，
+  // 每次重连都先排空它、在拨号前失败，设备一直「等待重连」。
+  test('旧连接的活动因链路已关闭收尾失败时记为残留，下次连接照常拨号', () async {
+    final link = _Link();
+    final residue = <(String, Object)>[];
+    final pool = DeviceConnectionPool(
+      stopActivities: (_, _) async {
+        if (link.closed) {
+          throw const RequestFailure('media_cleanup_unknown', '手机没有确认缩略图任务退出。');
+        }
+      },
+      onResidueLeft: (id, error) => residue.add((id, error)),
+    );
+    final connection = await _admit(pool, link);
+
+    await pool.release('phone', connection, abortTransport: true);
+
+    expect(link.events, ['abort', 'disconnect']);
+    expect(residue.single.$1, 'phone');
+    expect(
+      residue.single.$2,
+      isA<RequestFailure>().having(
+        (e) => e.code,
+        'code',
+        'media_cleanup_unknown',
+      ),
+    );
+    final next = _Link();
+    final reconnected = await _admit(pool, next);
+    expect(pool.current('phone'), same(reconnected));
+  });
+
+  test('链路仍开着时活动收尾失败，保留旧连接责任，不拨号也不断开', () async {
+    final link = _Link();
+    var failing = true;
+    final residue = <Object>[];
+    final pool = DeviceConnectionPool(
+      stopActivities: (_, _) async {
+        if (failing) throw const RequestFailure('io_error', '手机拒绝了清理。');
+      },
+      onResidueLeft: (_, error) => residue.add(error),
+    );
+    await _admit(pool, link);
+    var dialled = 0;
+    await expectLater(
+      pool.replace(
+        'phone',
+        open: (_) async {
+          dialled++;
+          return DeviceConnection(
+            client: _Link(),
+            device: const AdbDevice(
+              id: 'next',
+              serial: 'phone',
+              state: 'device',
+            ),
+          );
+        },
+        verify: (_, _) async {},
+      ),
+      throwsA(isA<RequestFailure>()),
+    );
+    expect(dialled, 0);
+    expect(link.events, isEmpty);
+    expect(residue, isEmpty);
+    failing = false;
+    await pool.disconnect('phone');
+    expect(link.events, ['disconnect']);
+  });
+
   testWidgets('旧连接清理超过期限时先切断传输再等一次，仍未收尾就报告未释放，不再无限等待', (tester) async {
     {
       final link = _Link();
@@ -108,6 +178,14 @@ final class _Link implements AdbClient {
 final class _Native implements NativeAdbApi {
   _Native(this.link);
   final _Link link;
+  @override
+  Future<AdbConnectionFacts> connectionFacts(String id) async =>
+      AdbConnectionFacts(
+        officialServer: false,
+        closed: link.closed,
+        features: const [],
+      );
+
   @override
   Future<void> abortConnection(String id) async {
     link.closed = true;

@@ -1249,7 +1249,7 @@ pub async fn adb_service(
         let result = tokio::select! { _=op.stop.cancelled()=>return,
         result=tokio::time::timeout(options.timeout,work)=>result.unwrap_or_else(|_|Err("adb_service_timeout".into())) };
         if let Err(error) = result {
-            send_event(&send, Err(error), &op.stop).await;
+            send_event(&send, Err(service_failure(&client, error)), &op.stop).await;
         }
     });
     Ok(id)
@@ -1552,7 +1552,7 @@ pub async fn adb_reverse(
         let result = tokio::select! {_=op.stop.cancelled()=>return,
         result=tokio::time::timeout(options.timeout,work)=>result.unwrap_or_else(|_|Err("adb_reverse_timeout".into()))};
         if let Err(error) = result {
-            send_event(&send, Err(error), &op.stop).await;
+            send_event(&send, Err(service_failure(&client, error)), &op.stop).await;
         }
     });
     Ok(id)
@@ -2264,6 +2264,17 @@ async fn reclaim_operation_if_idle(
         .cancel_if_idle_at(now, idle, &operation.stop)
         && cancel_with_timeout(id, cleanup_timeout).await.is_ok()
 }
+/// 服务失败交给 Dart 的字符串以稳定代码开头，冒号后只是诊断文字。
+const TRANSPORT_CLOSED: &str = "adb_transport_closed";
+/// 执行中途整条传输被对端关闭或重置时，读写报出的可能是 Closed、I/O 或「流未给出终态」等任意形式；
+/// 以本连接已经关闭为准统一报告 TRANSPORT_CLOSED，Dart 据此当作断线，而不是未知的原生错误。
+fn service_failure(client: &Client, error: String) -> String {
+    if client.is_closed() && !error.starts_with(TRANSPORT_CLOSED) {
+        format!("{TRANSPORT_CLOSED}: {error}")
+    } else {
+        error
+    }
+}
 async fn send_event(
     send: &Events,
     event: Result<AdbServiceEvent, String>,
@@ -2449,7 +2460,7 @@ pub async fn adb_shell(
         };
         let result = tokio::select! { _=stop.cancelled()=>return, result=tokio::time::timeout(options.timeout,work)=>result.unwrap_or_else(|_|Err("adb_shell_timeout".into())) };
         if let Err(error) = result {
-            send_event(&send, Err(error), &stop).await;
+            send_event(&send, Err(service_failure(&client, error)), &stop).await;
         }
     });
     Ok(id)
@@ -2662,4 +2673,51 @@ pub async fn adb_local_commit(
     expected_identity: LocalFileIdentity,
 ) -> Result<LocalFileIdentity, LocalFileError> {
     local_files::commit(scope_id, copy_id, destination, expected_identity).await
+}
+
+#[cfg(test)]
+mod service_failure_tests {
+    use super::*;
+    use interop_adb::protocol::{self, Frame};
+
+    // 防回归：被控端 adbd 在身份探测 shell 执行中关闭整条传输（如 flush 超时）时，
+    // 失败曾以诊断文字交给 Dart，被归为 native_adb，自动重连随之清除连接意图。
+    #[tokio::test]
+    async fn shell_reports_transport_closed_when_device_drops_the_link_mid_command() {
+        let (host, mut device) = tokio::io::duplex(1 << 16);
+        let adbd = tokio::spawn(async move {
+            let connect = Frame::read(&mut device, 1 << 20, true).await.unwrap();
+            assert_eq!(connect.command, protocol::CNXN);
+            Frame::new(
+                protocol::CNXN,
+                protocol::VERSION,
+                protocol::MAX_PAYLOAD as u32,
+                b"device::features=shell_v2;\0".to_vec(),
+            )
+            .write(&mut device)
+            .await
+            .unwrap();
+            let open = Frame::read(&mut device, 1 << 20, true).await.unwrap();
+            assert_eq!(open.command, protocol::OPEN);
+            Frame::new(protocol::OKAY, 100, open.arg0, Vec::new())
+                .write(&mut device)
+                .await
+                .unwrap();
+            // 命令已开始执行，尚未写出任何输出或退出状态时整条传输被对端关闭。
+            drop(device);
+        });
+        let client = Client::connect_transport(host, ConnectOptions::default())
+            .await
+            .unwrap();
+        let device = insert(client, "emulator-5554".into()).unwrap();
+        let operation = adb_shell(device.id, "getprop".into(), 5_000).await.unwrap();
+        adbd.await.unwrap();
+        let Err(error) = adb_service_next(operation).await else {
+            panic!("shell must fail after the transport closed");
+        };
+        assert!(
+            error.starts_with(&format!("{TRANSPORT_CLOSED}:")),
+            "{error}"
+        );
+    }
 }

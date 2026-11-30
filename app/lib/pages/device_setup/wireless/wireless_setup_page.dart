@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -205,6 +206,10 @@ class WirelessSetupPage extends HookConsumerWidget {
                     controller: port,
                     enabled: !state.busy,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(5),
+                    ],
                     validator: validatePort,
                   ),
                   const SizedBox(height: DesignTokens.spacingLg),

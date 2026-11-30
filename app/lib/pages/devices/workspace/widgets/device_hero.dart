@@ -46,13 +46,37 @@ class DeviceHero extends HookConsumerWidget {
         : null;
     final unauthorized = device.status == DeviceConnectionStatus.unauthorized;
     final connecting = busy.value || deviceConnectionInProgress(device);
+    // 有连接意图的离线设备正在等待自动重连：和设备列表一样提供「停止连接」。
+    final waiting =
+        device.status == .offline && hasDeviceConnectionIntent(device);
+    // 停止要等旧连接收尾，期间显示「正在停止…」，不只是变灰。
+    final stopping = useState(false);
     final id = device.id;
+    Future<void> stop() async {
+      try {
+        await stopDeviceConnection(
+          context,
+          ref,
+          device,
+          onConfirmed: () {
+            if (context.mounted) stopping.value = true;
+          },
+        );
+      } finally {
+        if (context.mounted) stopping.value = false;
+      }
+    }
+
     final mainAction = AppButton(
       role: AppButtonRole.primary,
-      onPressed: connecting
+      onPressed: stopping.value
+          ? null
+          : connecting
           ? busy.value && !deviceConnectionInProgress(device)
                 ? null
-                : () => stopDeviceConnection(context, ref, device)
+                : stop
+          : waiting
+          ? stop
           : () async {
               if (online) {
                 await openRemoteRoute(context, deviceId: id);
@@ -65,8 +89,12 @@ class DeviceHero extends HookConsumerWidget {
                 }
               }
             },
-      label: connecting
+      label: stopping.value
+          ? context.l10n.devicesStopping
+          : connecting
           ? context.l10n.devicesCancelConnection
+          : waiting
+          ? context.l10n.devicesStopConnectionAction
           : online
           ? context.l10n.devicesOpenPhoneScreen
           : unauthorized

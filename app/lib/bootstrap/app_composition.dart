@@ -299,6 +299,8 @@ final class AppComposition {
       ], eagerError: true),
       onDeviceMerged: (from, into) =>
           session._mergeDevicePreferences(from, into),
+      onConnected: (id, connection) =>
+          session._captureInstance?.cleanResidue(id, connection),
     );
     // 旧版本为同一台手机留下的多条记录已在打开时合并；偏好随之并入保留的记录。
     for (final (:from, :into) in connections.records.mergedOnOpen) {

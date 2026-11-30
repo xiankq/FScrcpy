@@ -67,6 +67,7 @@ Future<void> startDeviceConnection(
             error,
             fallback: context.l10n.devicesConnectFailedFallback,
           ),
+          tone: BannerTone.error,
         );
       }
     }

@@ -37,11 +37,14 @@ final class _DeviceSlot {
 /// 应用持有记录与精确 SDK 连接的对应关系，按设备串行替换与清理。
 /// 失效同步撤销准入；迟到握手只能清理，不能发布为当前连接。
 /// [stopActivities] 按传入的旧连接回收，可重试且不得停止后继连接的活动。
+/// 旧连接的传输已关闭时，活动只做本机释放，手机上的残留记下来经后继连接清理；
+/// 仍然报告的失败由连接池记为残留（[onResidueLeft]），不挡住后继连接拨号。
 final class DeviceConnectionPool {
   DeviceConnectionPool({
     required this._stopActivities,
     this.onDisconnected,
     this.onAbortFailed,
+    this.onResidueLeft,
     this.cleanupTimeout = const Duration(seconds: 15),
   });
 
@@ -49,6 +52,10 @@ final class DeviceConnectionPool {
 
   /// 切断本机传输失败只影响清理能否走快速路径；报告诊断后仍按期限等待原清理。
   final void Function(String, Object)? onAbortFailed;
+
+  /// 旧连接的传输已关闭、活动仍报告收尾失败时调用：经这条链路的远端收尾不可能再成功，
+  /// 失败记为残留（诊断），旧连接照常断开，后继连接照常拨号。手机上的残留由各活动经后继连接清理。
+  final void Function(String, Object)? onResidueLeft;
 
   /// 等待旧连接活动收尾的期限；超时先切断传输再等同样时长，仍未收尾就报告未释放。
   final Duration cleanupTimeout;
@@ -178,6 +185,14 @@ final class DeviceConnectionPool {
       try {
         await _stopActivities(recordId, retirement.connection);
         retirement.activitiesStopped = true;
+      } catch (error, stack) {
+        // 所有活动共用的规则：传输已关闭时，经它的远端收尾重试多少次都会失败，
+        // 留着这份责任只会让后继连接永远拨不出去。记为残留，照常断开旧连接。
+        if (!await retirement.connection.transportClosed()) {
+          Error.throwWithStackTrace(error, stack);
+        }
+        retirement.activitiesStopped = true;
+        onResidueLeft?.call(recordId, error);
       } finally {
         retirement.stopping = null;
       }

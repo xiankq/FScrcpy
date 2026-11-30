@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/devices/device_readiness_provider.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
+import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
 import 'package:fscrcpy/core/events/runtime_events.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
 import 'package:fscrcpy/core/files/file_cancellation.dart';
@@ -449,6 +451,88 @@ void main() {
     final interrupted = await settled;
     expect(interrupted.status, FileTransferStatus.interrupted);
     expect(interrupted.errorCode, transferDisconnectedCode);
+  });
+
+  // 防回归：真机上中转断开后，复制先报断线（已中断），连接池随后退休旧连接、
+  // 停止设备上的活动，曾把等待重连的任务当成用户放弃改成「已取消」，重连后也不继续。
+  test('断线中断后连接被退休，任务仍是已中断，重连后自动继续', () async {
+    final directory = await Directory.systemTemp.createTemp('transfer-retire-');
+    final executor = _ConcurrentExecutor();
+    final log = await DiagnosticLog.open(Directory('${directory.path}/logs'));
+    final transfers = await FileTransferService.open(
+      executor: executor,
+      dataDirectory: directory,
+      diagnostics: DiagnosticReporter(log),
+    );
+    addTearDown(() async {
+      for (final copy in executor.copies) {
+        if (!copy.isCompleted) copy.complete(3);
+      }
+      await transfers.close();
+      await log.close();
+      await directory.delete(recursive: true);
+    });
+    final submitted = await transfers.startTransfer(_plan());
+    await executor.started(1);
+    final settled = transfers.events
+        .asyncMap((_) => transfers.readTransfer(submitted.transferId!))
+        .firstWhere((snapshot) => !snapshot.status.isActive);
+    executor.copies.single.completeError(
+      const FileFailure('disconnected', 'transport closed'),
+    );
+    await settled;
+
+    await transfers.cancelDevice('device');
+    final waiting = await transfers.readTransfer(submitted.transferId!);
+    expect(waiting.status, FileTransferStatus.interrupted);
+    expect(waiting.errorCode, transferDisconnectedCode);
+
+    await transfers.resumeDevice('device');
+    await executor.started(2);
+    final completed = transfers.events
+        .asyncMap((_) => transfers.readTransfer(submitted.transferId!))
+        .firstWhere((snapshot) => snapshot.status == .completed);
+    executor.copies.last.complete(3);
+    expect((await completed).errorCode, isNull);
+    expect(log.recent.map((record) => record.event), [
+      'transfer.interrupted',
+      'transfer.resumed',
+    ]);
+  });
+
+  // 防回归：健康检查退休无响应的连接时先停设备活动，在途复制随之以取消结束；
+  // 任务在停止确认前曾短暂落盘为「已取消」。
+  test('停止设备停下在途传输时任何时刻都不记为已取消', () async {
+    final directory = await Directory.systemTemp.createTemp('transfer-stop-');
+    final executor = _ConcurrentExecutor();
+    final transfers = await FileTransferService.open(
+      executor: executor,
+      dataDirectory: directory,
+    );
+    addTearDown(() async {
+      for (final copy in executor.copies) {
+        if (!copy.isCompleted) copy.complete(3);
+      }
+      await transfers.close();
+      await directory.delete(recursive: true);
+    });
+    final submitted = await transfers.startTransfer(_plan());
+    await executor.started(1);
+    final seen = <FileTransferStatus>[];
+    final watching = transfers.events
+        .asyncMap((_) => transfers.readTransfer(submitted.transferId!))
+        .listen((snapshot) => seen.add(snapshot.status));
+    addTearDown(watching.cancel);
+
+    await transfers.cancelDevice('device');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(seen, isNot(contains(FileTransferStatus.cancelled)));
+    final durable = await FileTransferJournal(directory).load();
+    expect(
+      durable[submitted.transferId]!.status,
+      FileTransferStatus.interrupted,
+    );
   });
 
   test('用户放弃等待重连的传输后，重连不再继续', () async {

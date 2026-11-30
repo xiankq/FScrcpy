@@ -58,6 +58,7 @@ final devices = await host.client.devices();
 | TCP 连接失败 / `handshake_timeout` | 两种错误分开报告：前者连不上地址，后者连上了但握手超时。 |
 | `pairing_result_unknown` | 不知道配对是否成功。不要自动重试。取消配对不会撤销手机上已建立的信任。 |
 | `adb_cleanup_unconfirmed` | 资源释放未确认，原资源还需要继续清理。 |
+| `disconnected` | 链路在操作前已关闭，或在操作中途被对端关闭、重置。和其他原生失败 `native_adb` 分开，调用方可按断线处理。 |
 | `official_connect_result_unknown` | 见下文。 |
 
 **收到 `official_connect_result_unknown` 后，必须关闭原 ADB server，再准备一个新的宿主。** 这时不知道 server 是否已经建立了连接。CLI 退出、定向 `disconnect`、新建客户端或新 isolate 都无法消除这种不确定。原 server 不再接受新命令，但已经交给调用方的连接仍可以正常释放。`client.close()` 不等于 server 已确认退出。

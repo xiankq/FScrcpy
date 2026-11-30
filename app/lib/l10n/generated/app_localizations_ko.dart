@@ -476,11 +476,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlPhoneScreenClosed =>
-      '휴⁠대⁠전⁠화 화⁠면⁠을 닫⁠았⁠습⁠니⁠다. 언⁠제⁠든⁠지 다⁠시 열 수 있⁠습⁠니⁠다.';
+      '휴⁠대⁠전⁠화 화⁠면⁠이 중⁠지⁠되⁠었⁠습⁠니⁠다. ‘연⁠결 확⁠인’을 눌⁠러 다⁠시 여⁠세⁠요.';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      '휴⁠대⁠전⁠화 화⁠면 연⁠결⁠이 끊⁠어⁠졌⁠습⁠니⁠다. 휴⁠대⁠전⁠화 연⁠결⁠을 확⁠인⁠한 후 다⁠시 시⁠도⁠하⁠세⁠요.';
+      '휴⁠대⁠전⁠화 화⁠면 연⁠결⁠이 끊⁠어⁠졌⁠습⁠니⁠다. 다⁠시 연⁠결⁠되⁠면 자⁠동⁠으⁠로 재⁠개⁠됩⁠니⁠다.';
 
   @override
   String get controlSessionNotThisWindow =>

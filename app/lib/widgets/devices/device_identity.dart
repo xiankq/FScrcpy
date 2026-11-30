@@ -11,8 +11,11 @@ import 'package:fscrcpy/widgets/device_labels.dart';
 /// 设备块（Ardot 37:710）上的状态，决定底色与状态点。
 enum DeviceBlockState { connected, offline, connecting, needsAction, failed }
 
+/// 等待自动重连的离线设备按「连接中」显示，与「等待重连」文字和「停止连接」一致。
 DeviceBlockState deviceBlockState(DeviceSnapshot device) =>
     switch (device.status) {
+      .offline when device.transport != .usb && device.autoReconnect =>
+        DeviceBlockState.connecting,
       .connected => DeviceBlockState.connected,
       .connecting || .checking || .reconnecting => DeviceBlockState.connecting,
       .unauthorized || .authorizing => DeviceBlockState.needsAction,

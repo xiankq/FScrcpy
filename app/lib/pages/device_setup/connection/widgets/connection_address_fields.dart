@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -61,6 +62,10 @@ class ConnectionAddressFields extends HookWidget {
       validator: validatePort,
       enabled: enabled,
       keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(5),
+      ],
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

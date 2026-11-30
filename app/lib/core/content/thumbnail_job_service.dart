@@ -258,6 +258,13 @@ final class ThumbnailJobService implements ThumbnailJobs {
       await job.execution?.timeout(cleanupTimeout);
       _release(job);
     } catch (_) {
+      // 原连接已关闭：取消经它永远发不出去。手机上的媒体子进程不依赖这条取消收尾——
+      // 伴生的 socket 随链路关闭后 MediaJobs.close 回收全部任务，每个任务还有 10 秒期限，
+      // 子进程在 stdin EOF 时自行退出；伴生进程本身由伴生的残留登记经后继连接核验。
+      if (await job.connection.transportClosed()) {
+        _release(job);
+        return;
+      }
       throw RequestFailure(
         'media_cleanup_unknown',
         l10n.coreThumbnailStopUnverified,

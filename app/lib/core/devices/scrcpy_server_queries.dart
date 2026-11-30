@@ -61,6 +61,10 @@ final class ScrcpyServerQueries {
   final Duration timeout;
   final _deployments = <_ServerQueryJob>{};
   final _jobs = <_ServerQueryJob>{};
+
+  /// 按设备记下原连接关闭时没能删除的手机临时文件，经后继连接删除。
+  final _residue = <String, Set<String>>{};
+  final _residueCleaning = <String, Future<int>>{};
   bool _closed = false;
   Future<void>? _closing;
 
@@ -200,13 +204,56 @@ final class ScrcpyServerQueries {
     }
   }
 
-  Future<void> stopForConnection(DeviceConnection connection) async {
+  /// 原连接已关闭时，本机上传与进程句柄随连接断开回收，手机上的临时文件记为 [deviceId] 的残留，
+  /// 不再经死链路重试；链路仍开着时失败保留原部署，由原连接重试。
+  Future<void> stopForConnection(
+    String deviceId,
+    DeviceConnection connection,
+  ) async {
     cancelForConnection(connection);
     await Future.wait([
       for (final job in _jobs.toList())
         if (identical(job.connection, connection)) job.settled.future,
     ]);
-    await _cleanupFiles(connection);
+    try {
+      await _cleanupFiles(connection);
+    } catch (_) {
+      if (!await connection.transportClosed()) rethrow;
+      for (final job in _deployments.toList()) {
+        if (!identical(job.connection, connection)) continue;
+        _deployments.remove(job);
+        (_residue[deviceId] ??= {}).add(job.remote);
+      }
+    }
+  }
+
+  /// 新连接准入后调用：经它删除同一台手机此前连接关闭时留下的临时文件，返回删除的个数。
+  /// 失败的残留保留到下次连接，全部尝试后报告第一个失败。
+  Future<int> cleanResidue(String deviceId, DeviceConnection connection) {
+    if (_residueCleaning[deviceId] case final pending?) return pending;
+    final paths = _residue[deviceId];
+    if (_closed || paths == null || paths.isEmpty) return Future.value(0);
+    final work = () async {
+      var cleaned = 0;
+      Object? failure;
+      StackTrace? failureStack;
+      for (final remote in paths.toList()) {
+        try {
+          await _removeRemote(connection, remote);
+          paths.remove(remote);
+          cleaned++;
+        } catch (error, stack) {
+          failure ??= error;
+          failureStack ??= stack;
+        }
+      }
+      if (paths.isEmpty) _residue.remove(deviceId);
+      if (failure != null) Error.throwWithStackTrace(failure, failureStack!);
+      return cleaned;
+    }();
+    return _residueCleaning[deviceId] = work.whenComplete(() {
+      _residueCleaning.remove(deviceId);
+    });
   }
 
   Future<void> close() {
@@ -215,6 +262,11 @@ final class ScrcpyServerQueries {
     cancel();
     final result = () async {
       await Future.wait(_jobs.map((job) => job.settled.future).toList());
+      await Future.wait(
+        _residueCleaning.values.map(
+          (work) => work.then<void>((_) {}, onError: (Object _) {}),
+        ),
+      );
       Object? failure;
       StackTrace? failureStack;
       for (final job in _deployments.toList()) {
@@ -343,12 +395,18 @@ final class ScrcpyServerQueries {
       }
       job.process = null;
     }
+    await _removeRemote(job.connection, job.remote);
+    job.cleaned = true;
+    _deployments.remove(job);
+  }
+
+  Future<void> _removeRemote(DeviceConnection connection, String remote) async {
     // 经典 shell 的正常 EOF 没有协议退出码；固定删除命令另取真实退出回执。
     // 等待完整终态与流结束，不能仅凭输出中的成功字样释放部署责任。
     final marker = '__INTEROP_QUERY_REMOVE_${const Uuid().v4()}__:';
     final result = await readDeviceShell(
-      job.connection,
-      'rm -f -- ${_quote(job.remote)}; __query_remove_status=\$?; '
+      connection,
+      'rm -f -- ${_quote(remote)}; __query_remove_status=\$?; '
       'printf ${_quote('\n$marker%s\n')} "\$__query_remove_status"; '
       'exit "\$__query_remove_status"',
       maxBytes: 8192,
@@ -368,8 +426,6 @@ final class ScrcpyServerQueries {
     if (status != 0) {
       _fail('shell_failed', l10n.sysLinkTempFileDeleteUnconfirmed);
     }
-    job.cleaned = true;
-    _deployments.remove(job);
   }
 }
 

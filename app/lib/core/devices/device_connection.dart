@@ -15,4 +15,15 @@ final class DeviceConnection {
   /// 此精确连接借用的平台传输资源，只在 SDK 实际断开成功后释放。
   /// 失败时保留回调与退休记录，后续重试不得重新断开已确认释放的传输。
   final Future<void> Function()? releasePlatformResources;
+
+  /// 这条连接的传输是否已关闭（对端断开或本机已切断）。关闭后经它的远端收尾都不可能成功：
+  /// 活动只做本机释放，手机上的残留交给后继连接清理。查询失败时按「未确认关闭」返回 false，
+  /// 调用方保留原来的收尾责任。
+  Future<bool> transportClosed() async {
+    try {
+      return (await client.services.connectionFacts(device)).closed;
+    } catch (_) {
+      return false;
+    }
+  }
 }

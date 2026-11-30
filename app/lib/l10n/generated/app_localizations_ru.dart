@@ -482,11 +482,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlPhoneScreenClosed =>
-      'Экран телефона закрыт. Его можно открыть снова в любой момент.';
+      'Экран телефона остановлен. Нажмите «Проверить подключение», чтобы открыть его снова.';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      'Экран телефона отключён. Проверьте подключение телефона и повторите попытку.';
+      'Экран телефона отключён. Он возобновится автоматически, когда телефон снова подключится.';
 
   @override
   String get controlSessionNotThisWindow =>

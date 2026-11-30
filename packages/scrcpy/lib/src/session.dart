@@ -50,6 +50,25 @@ final class ScrcpyClient {
     );
   }
 
+  /// 原连接 [retiredConnectionId] 关闭时留下的手机残留，经后继连接 [device] 清理。
+  /// 调用方负责核验两条连接属于同一台手机；返回清理的捕获数，失败的残留保留可重试。
+  Future<int> cleanConnectionResidue(
+    String retiredConnectionId,
+    AdbDevice device,
+  ) async {
+    _checkDeviceOwner(device);
+    if (api case final NativeScrcpyConnectionApi native) {
+      return native.cleanConnectionResidue(
+        retiredConnectionId: retiredConnectionId,
+        connectionId: device.id,
+      );
+    }
+    throw const ScrcpyException(
+      'connection_recovery_unavailable',
+      '注入的传输未提供连接级残留清理能力。',
+    );
+  }
+
   /// 查询原生 sink 接纳事实；连接认领后须传入新操作句柄。
   Future<ScrcpySourceStatus> sourceStatus(
     AdbDevice device, {

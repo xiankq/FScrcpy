@@ -13,6 +13,8 @@ import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
 const _fieldNames = {
   'command',
   'code',
+  // 原生层失败正文开头的机器代码（如 open_probe_worker_unconfirmed），不含正文。
+  'nativeCode',
   'errorType',
   'scope',
   'sessionScope',

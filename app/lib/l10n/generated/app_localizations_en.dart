@@ -480,11 +480,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get controlPhoneScreenClosed =>
-      'Phone screen closed. You can reopen it anytime.';
+      'Phone screen stopped. Tap “Check connection” to reopen it.';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      'Phone screen disconnected. Check the phone connection and try again.';
+      'Phone screen disconnected. It resumes automatically when the phone reconnects.';
 
   @override
   String get controlSessionNotThisWindow =>

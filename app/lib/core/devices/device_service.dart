@@ -14,6 +14,7 @@ import 'package:fscrcpy/core/devices/device_reader.dart';
 import 'package:fscrcpy/core/devices/device_reconnection_candidates.dart';
 import 'package:fscrcpy/core/devices/device_record_storage.dart';
 import 'package:fscrcpy/core/devices/models/adb_discovery_endpoint.dart';
+import 'package:fscrcpy/core/devices/models/automatic_attempt_failure.dart';
 import 'package:fscrcpy/core/devices/models/connection_policy.dart';
 import 'package:fscrcpy/core/devices/models/device_record.dart';
 import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
@@ -76,13 +77,16 @@ final class DeviceService
     this.onChanged,
     this.onConnected,
     this.onMerged,
+    this.onAutomaticAttemptFailed,
     void Function(String, Object)? onCleanupIssue,
+    void Function(String, Object)? onResidueLeft,
   }) : _burstMode = burstMode ?? (() => false),
        _now = now ?? DateTime.now {
     _connections = DeviceConnectionPool(
       stopActivities: stopActivities,
       cleanupTimeout: policy.cleanupTimeout,
       onAbortFailed: onCleanupIssue,
+      onResidueLeft: onResidueLeft,
       onDisconnected: (_, connection) {
         _officialEndpoints.release(connection);
         _facts.remove(connection);
@@ -117,6 +121,9 @@ final class DeviceService
   /// 已核验为同一台手机的旧记录并入当前记录后调用，由应用迁移按设备 ID 保存的偏好。
   /// 失败不影响已经建立的连接；偏好留在旧 ID 下，不会出现在其他设备上。
   final Future<void> Function(String from, String into)? onMerged;
+
+  /// 每次自动重连尝试失败后调用一次，供诊断记录原因和是否继续重试；不得重新发起连接。
+  final void Function(AutomaticAttemptFailure)? onAutomaticAttemptFailed;
   late final DeviceConnectionPool _connections;
   late final _details = DeviceDetailsReader(
     records: records,
@@ -969,6 +976,7 @@ final class DeviceService
     AdbConnectionFacts? verifiedFacts;
     String? observedSerial;
     var preparationFailed = false;
+    var verifying = false;
     // 进入连接队列后、首次拨号前失败，说明卡在排空上一条已退休连接（例如断网时旧活动收不了尾）。
     // 这条清理责任仍由连接池保留并在下次尝试时重试；它不是本次候选的结果，不能清掉连接意图。
     var queued = false, dialed = false;
@@ -1081,6 +1089,7 @@ final class DeviceService
         DeviceConnection connection,
         AdbCancellation stop,
       ) async {
+        verifying = true;
         final observed = await probe.readIdentity(
           connection,
           cancellation: stop,
@@ -1266,6 +1275,7 @@ final class DeviceService
           releaseDialing = null;
           candidates.advance();
           verifiedFacts = null;
+          verifying = false;
         }
       }
       _check(id, generation, cancellation);
@@ -1297,18 +1307,23 @@ final class DeviceService
       if (_generations[id] == generation && !_closed) {
         if (!configure || _connections.current(id) == null) {
           final code = _connectionErrorCode(error);
-          final keepIntent =
-              cleanupFailure == null &&
-              (code == 'cancelled' ||
-                  queued && !dialed ||
-                  // 已核验是同一台手机，只是恢复上次残留（伴生、显示设置）暂时没成功：
-                  // 保留意图按退避重试；身份变化仍要用户处理。
-                  preparationFailed && !_identityFailures.contains(code) ||
-                  !preparationFailed &&
-                      (_transientConnectionErrors.contains(code) ||
-                          code == 'discovery_pending' ||
-                          code == 'discovery_changed' ||
-                          code == 'discovery_unavailable'));
+          // 自动重连只因授权失效、身份不符（含连到本机）暂停；其余失败（包括未分类的
+          // 原生错误和收尾未确认）都按退避继续。连接池保留未确认收尾的精确责任，
+          // 下次尝试先排空它再拨号，不会换址重放或叠加新的残留。
+          final keepIntent = automatic
+              ? !_identityFailures.contains(code)
+              : cleanupFailure == null &&
+                    (code == 'cancelled' ||
+                        queued && !dialed ||
+                        // 已核验是同一台手机，只是恢复上次残留（伴生、显示设置）暂时没成功：
+                        // 保留意图按退避重试；身份变化仍要用户处理。
+                        preparationFailed &&
+                            !_identityFailures.contains(code) ||
+                        !preparationFailed &&
+                            (_transientConnectionErrors.contains(code) ||
+                                code == 'discovery_pending' ||
+                                code == 'discovery_changed' ||
+                                code == 'discovery_unavailable'));
           _facts.remove(_published.remove(id));
           await records.update(
             id,
@@ -1319,10 +1334,27 @@ final class DeviceService
                     // 记录只存代码；异常文字含系统细节且随语言固定，不写进记录。
                     reason: code ?? 'connection_problem',
                     // 成功交付才启用意图；暂时断线或调度暂停保留原意图，
-                    // 身份冲突及未知清理停止自动尝试，等待用户明确处理。
+                    // 身份冲突停止自动尝试；手动连接遇到未知清理也停止，等待用户明确处理。
                     autoReconnect: keepIntent && saved.autoReconnect,
                   ),
           );
+          if (automatic && code != 'cancelled') {
+            onAutomaticAttemptFailed?.call(
+              AutomaticAttemptFailure(
+                deviceId: id,
+                error: error,
+                stage: preparationFailed
+                    ? 'admit'
+                    : verifying
+                    ? 'verify'
+                    : dialed
+                    ? 'open'
+                    : 'prepare',
+                retrying: keepIntent && saved.autoReconnect,
+                cleanupUnconfirmed: cleanupFailure != null,
+              ),
+            );
+          }
         }
         _changed();
       }

@@ -218,7 +218,7 @@ void main() {
     expect(update.previousBinding, binding);
     expect(update.wake, stopped.wake);
     expect(fixture.window.presentation.session!.session.live, isFalse);
-    expect(fixture.window.presentation.error, '手机画面已关闭。需要时可重新打开。');
+    expect(fixture.window.presentation.error, '手机画面已停止。点「检查连接」重新打开。');
   });
 
   test('待核验或窗口已销毁时迟到媒体事件不能产生输入和提示工作', () async {

@@ -40,6 +40,36 @@ void main() {
     expect(recovery.take(), isFalse);
   });
 
+  // 防回归：断网期间每次自动重连尝试都经历「连接中 → 离线」，网络恢复连上后画面要自己恢复。
+  test('断线期间多次重连失败，最终连上后仍恢复原画面一次', () {
+    final recovery = RemoteConnectionRecovery()..viewed();
+    void observe(DeviceConnectionStatus status) => recovery.acceptEvent(
+      DeviceListChanged([
+        DeviceSnapshot(
+          id: 'device',
+          name: 'Phone',
+          status: status,
+          autoReconnect: true,
+        ),
+      ]).toApplicationEvent(),
+      deviceId: 'device',
+      sessionId: 'session',
+      phoneScreen: true,
+    );
+
+    observe(.offline);
+    for (var attempt = 0; attempt < 5; attempt++) {
+      observe(.connecting);
+      expect(recovery.take(), isFalse);
+      observe(.offline);
+    }
+    observe(.connecting);
+    observe(.connected);
+
+    expect(recovery.take(), isTrue);
+    expect(recovery.take(), isFalse);
+  });
+
   for (final stop in <AppEvent>[
     const VideoStopRequested('session'),
     const DeviceDisconnectRequested('device'),

@@ -16,6 +16,8 @@ abstract interface class NativeScrcpyApi {
 
   /// 撤销精确捕获，等待本机清理及本次受监督主进程的退出证明。
   /// 启动结果未知或远端核验失败须保留原句柄供重试；不承诺子进程或系统设置恢复。
+  /// 捕获所用连接已关闭时，本机释放完成即返回：手机上的残留无法经死连接清理，
+  /// 由 [NativeScrcpyConnectionApi.cleanConnectionResidue] 经后继连接清理。
   Future<void> stopSession(String sessionId);
 
   /// 回执明确返回队列准入、写入或剪贴板 ACK；宿主可对输入等待写入，不能将准入虚报为写入。
@@ -34,6 +36,14 @@ abstract interface class NativeScrcpyConnectionApi {
   /// 取消调用时已登记的捕获并等待实际清理，不关闭连接或取消随后新建的捕获。
   /// 清理未确认时抛出异常并保留原生所有权，调用者可用当前连接句柄重试。
   Future<void> drainConnection(String connectionId);
+
+  /// 经 [connectionId]（调用方已核验是同一台手机的后继连接）清理 [retiredConnectionId]
+  /// 关闭时留下的手机残留（部署的 JAR、未证实退出的主进程），返回清理的捕获数。
+  /// 失败的残留保留，可再次调用；没有残留时不访问手机。
+  Future<int> cleanConnectionResidue({
+    required String retiredConnectionId,
+    required String connectionId,
+  });
 }
 
 /// 分阶段启动以及原始执行事实；不含产品窗口和任务策略。

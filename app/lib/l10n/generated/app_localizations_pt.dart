@@ -481,11 +481,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get controlPhoneScreenClosed =>
-      'Ecrã do telefone fechado. Pode reabri-lo a qualquer momento.';
+      'O ecrã do telefone parou. Toque em «Verificar conexão» para o reabrir.';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      'Ecrã do telefone desconectado. Verifique a conexão e tente novamente.';
+      'Ecrã do telefone desconectado. Será retomado automaticamente quando o telefone voltar a ligar-se.';
 
   @override
   String get controlSessionNotThisWindow =>

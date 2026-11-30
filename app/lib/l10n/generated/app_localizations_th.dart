@@ -479,11 +479,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get controlPhoneScreenClosed =>
-      'ปิดหน้าจอโทรศัพท์แล้ว เปิดอีกครั้งได้ทุกเมื่อ';
+      'หน้าจอโทรศัพท์หยุดแล้ว แตะ \"ตรวจสอบการเชื่อมต่อ\" เพื่อเปิดอีกครั้ง';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      'หน้าจอโทรศัพท์ขาดการเชื่อมต่อ ตรวจสอบการเชื่อมต่อโทรศัพท์แล้วลองอีกครั้ง';
+      'หน้าจอโทรศัพท์ขาดการเชื่อมต่อ จะกลับมาทำงานเองเมื่อโทรศัพท์เชื่อมต่ออีกครั้ง';
 
   @override
   String get controlSessionNotThisWindow =>

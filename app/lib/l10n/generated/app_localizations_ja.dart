@@ -470,11 +470,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get controlConnectionUnverified => '接続未確認';
 
   @override
-  String get controlPhoneScreenClosed => 'スマートフォンの画面を閉じました。いつでも開き直せます。';
+  String get controlPhoneScreenClosed => 'スマートフォンの画面が停止しました。「接続を確認」で開き直せます。';
 
   @override
   String get controlPhoneScreenDisconnected =>
-      'スマートフォンの画面が切断されました。接続を確認してもう一度お試しください。';
+      'スマートフォンの画面が切断されました。再接続すると自動で再開します。';
 
   @override
   String get controlSessionNotThisWindow => '既存のセッションはこの操作ウィンドウのものではありません。';
