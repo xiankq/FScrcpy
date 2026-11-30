@@ -23,32 +23,33 @@ import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/section_title.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
-const _clarity = {
-  320: '320P（流畅）',
-  720: '720P（均衡）',
-  1080: '1080P（清晰）',
-  1920: '1920P（超清）',
-  0: '原画',
+Map<int, String> _clarity(AppLocalizations l10n) => {
+  320: l10n.controlClarity320,
+  720: l10n.controlClarity720,
+  1080: l10n.controlClarity1080,
+  1920: l10n.controlClarity1920,
+  0: l10n.controlOriginalQuality,
 };
 
-const _frameRates = {
+Map<int, String> _frameRates(AppLocalizations l10n) => {
   30: '30 FPS',
   60: '60 FPS',
   90: '90 FPS',
   120: '120 FPS',
-  0: '原画',
+  0: l10n.controlOriginalQuality,
 };
 
 /// 画面格式只有提示、没有选项：只在画面可能打不开时说明原因；可用但尚未实测时
 /// 打开画面就会核验，不提示。
-String? _codecReason(VideoCodecOption? option) {
-  if (option == null) return '暂时无法确认手机支持哪些画面格式。';
-  if (option.encoders.isEmpty) return '手机无法使用当前的画面格式，画面可能打不开。';
+String? _codecReason(AppLocalizations l10n, VideoCodecOption? option) {
+  if (option == null) return l10n.controlCodecUnknown;
+  if (option.encoders.isEmpty) return l10n.controlCodecNoEncoder;
   if (option.decoder.evidence == VideoDecoderEvidence.unavailable) {
-    return '本机无法播放当前的画面格式，画面可能打不开。';
+    return l10n.controlCodecNoDecoder;
   }
-  if (!option.available) return '暂时无法确认本机能否播放当前的画面格式。';
+  if (!option.available) return l10n.controlCodecUnverified;
   return null;
 }
 
@@ -96,7 +97,12 @@ class ControlSettingsPage extends HookConsumerWidget {
       if (result != null) {
         applicationFailures.value = result.failures;
         if (result.failures.isNotEmpty) {
-          feedback(context, '设置已保存，${result.failures.length} 个画面未能应用。');
+          feedback(
+            context,
+            context.l10n.controlSettingsPartiallyApplied(
+              result.failures.length,
+            ),
+          );
         }
         await refresh();
       }
@@ -146,14 +152,17 @@ class ControlSettingsPage extends HookConsumerWidget {
               identical(ref.read(settingsManagementProvider), settingsOwner)) {
             feedback(
               context,
-              failureMessage(error, fallback: '无法保存画面设置。请稍后重试。'),
+              failureMessage(
+                error,
+                fallback: context.l10n.controlSettingsSaveFailed,
+              ),
             );
           }
         }
       },
     );
     return PageFrame(
-      title: '画面与控制',
+      title: context.l10n.controlSettingsTitle,
       child: GroupedListView(
         padding: const EdgeInsets.fromLTRB(
           DesignTokens.componentPagePadding,
@@ -164,34 +173,36 @@ class ControlSettingsPage extends HookConsumerWidget {
         children: [
           if (applying.value) const ContentLoadingIndicator(),
           for (final failure in applicationFailures.value)
-            StateNote('${failure.name} 的画面设置未能更新。请关闭该窗口后重新打开。'),
+            StateNote(context.l10n.controlSettingsWindowFailed(failure.name)),
           SettingsGroup(
             children: [
               QualityOptionRow(
-                title: '清晰度',
+                title: context.l10n.controlClarity,
                 icon: LucideIcons.image,
                 currentValue:
-                    _clarity[current.maxSize] ?? '${current.maxSize}P',
+                    _clarity(context.l10n)[current.maxSize] ??
+                    '${current.maxSize}P',
                 onTap: applying.value
                     ? null
                     : () => choose(
-                        '清晰度',
-                        _clarity,
+                        context.l10n.controlClarity,
+                        _clarity(context.l10n),
                         current.maxSize,
                         (size) => '${size}P',
                         (size) => VideoQualityPatch(maxSize: size),
                       ),
               ),
               QualityOptionRow(
-                title: '帧率上限',
+                title: context.l10n.controlFrameRateLimit,
                 icon: LucideIcons.gauge,
                 currentValue:
-                    _frameRates[current.maxFps] ?? '${current.maxFps} FPS',
+                    _frameRates(context.l10n)[current.maxFps] ??
+                    '${current.maxFps} FPS',
                 onTap: applying.value
                     ? null
                     : () => choose(
-                        '帧率上限',
-                        _frameRates,
+                        context.l10n.controlFrameRateLimit,
+                        _frameRates(context.l10n),
                         current.maxFps,
                         (fps) => '$fps FPS',
                         (fps) => VideoQualityPatch(maxFps: fps),
@@ -200,10 +211,11 @@ class ControlSettingsPage extends HookConsumerWidget {
             ],
           ),
           if (deviceOptions != null)
-            if (_codecReason(codec) case final reason?) StateNote(reason),
+            if (_codecReason(context.l10n, codec) case final reason?)
+              StateNote(reason),
           if (deviceOptions?.activeSessions case final sessions?
               when sessions.isNotEmpty) ...[
-            const SectionTitle('正在使用的画面'),
+            SectionTitle(context.l10n.controlActiveScreens),
             SettingsGroup(
               children: [
                 for (final stream in sessions)
@@ -215,32 +227,32 @@ class ControlSettingsPage extends HookConsumerWidget {
               ],
             ),
           ],
-          const SectionTitle('画面与手机屏幕'),
+          SectionTitle(context.l10n.controlScreenAndPhone),
           SettingsGroup(
             children: [
               toggle(
-                '显示导航键',
+                context.l10n.controlShowNavigationKeys,
                 LucideIcons.panelBottom,
                 FunctionTone.device,
                 preferences.showNavigationBar ?? true,
                 (next) => DevicePreferences(showNavigationBar: next),
               ),
               toggle(
-                '新画面启动时点亮屏幕',
+                context.l10n.controlWakeOnStart,
                 LucideIcons.sun,
                 FunctionTone.display,
                 preferences.wakeOnConnect ?? true,
                 (next) => DevicePreferences(wakeOnConnect: next),
               ),
               toggle(
-                '关闭最后画面时熄屏',
+                context.l10n.controlSleepOnLastClose,
                 LucideIcons.moon,
                 FunctionTone.display,
                 preferences.lockOnClose ?? false,
                 (next) => DevicePreferences(lockOnClose: next),
               ),
               toggle(
-                '保持手机唤醒',
+                context.l10n.controlStayAwake,
                 LucideIcons.coffee,
                 FunctionTone.utility,
                 preferences.stayAwake ?? false,
@@ -248,13 +260,13 @@ class ControlSettingsPage extends HookConsumerWidget {
               ),
             ],
           ),
-          const SectionTitle('屏幕布局'),
+          SectionTitle(context.l10n.controlScreenLayout),
           SettingsGroup(
             children: [
               ActionRow(
                 icon: LucideIcons.rectangleHorizontal,
                 color: FunctionTone.device,
-                title: '屏幕比例',
+                title: context.l10n.controlAspectRatio,
                 value: RemoteDisplaySettings(preferences).label,
                 onTap: () =>
                     chooseScreenRatio(context, ref, device.id, preferences),

@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/core/files/file_source_tree.dart';
 import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
 import 'package:scrcpy_connect/core/files/models/shared_source_file.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 文档复制结果的页面持有权；持久发布关系复用来源账本。
 /// 打开前，调用方必须先排空旧文档 scope 和平台 worker。
@@ -27,7 +28,7 @@ final class FileDocumentCache {
     final type = await FileSystemEntity.type(root.path, followLinks: false);
     if (type != FileSystemEntityType.notFound &&
         type != FileSystemEntityType.directory) {
-      throw const FileFailure('source_changed', '文档暂存根不是普通目录。');
+      throw FileFailure('source_changed', l10n.coreDocumentCacheRootNotFolder);
     }
     await root.create();
     root = Directory(await root.resolveSymbolicLinks());
@@ -56,7 +57,10 @@ final class FileDocumentCache {
     await for (final entry in _legacyRoot.list(followLinks: false)) {
       if (p.equals(entry.path, store.root.path)) continue;
       if (++roots > 64) {
-        throw const FileFailure('source_tree_limit', '旧文档暂存超过核验预算。');
+        throw FileFailure(
+          'source_tree_limit',
+          l10n.coreDocumentCacheLegacyOverBudget,
+        );
       }
       total += await sourceTreeBytes(entry.path, maxBytes: totalBytes - total);
       if (total >= totalBytes) return total;
@@ -67,15 +71,15 @@ final class FileDocumentCache {
   Future<({String id, String path, int availableBytes})> reserve() async {
     final legacy = await _legacyBytes();
     if (legacy >= totalBytes) {
-      throw const FileFailure('document_cache_full', '文档暂存已满，已有来源保留。');
+      throw FileFailure('document_cache_full', l10n.coreDocumentCacheFullKept);
     }
     final id = const Uuid().v4();
     await store.reserve(id);
     final available = max(0, await store.availableBytes(id) - legacy);
     if (available == 0) {
-      await store.fail(id, '文档暂存已满。');
+      await store.fail(id, l10n.coreDocumentCacheFull);
       await store.consume(id);
-      throw const FileFailure('document_cache_full', '文档暂存已满，已有来源保留。');
+      throw FileFailure('document_cache_full', l10n.coreDocumentCacheFullKept);
     }
     return (
       id: '$prefix$id',
@@ -86,7 +90,7 @@ final class FileDocumentCache {
 
   String _id(String id) {
     if (!id.startsWith(prefix)) {
-      throw const FileFailure('invalid_argument', '文档来源标识无效。');
+      throw FileFailure('invalid_argument', l10n.coreDocumentSourceIdInvalid);
     }
     return id.substring(prefix.length);
   }
@@ -95,13 +99,13 @@ final class FileDocumentCache {
     final key = _id(id), path = p.join(store.root.path, _id(id), 'content');
     if (await FileSystemEntity.type(path, followLinks: false) ==
         FileSystemEntityType.notFound) {
-      await store.fail(key, '未产生文档暂存内容。');
+      await store.fail(key, l10n.coreDocumentCacheNoContent);
       await release(id);
       return;
     }
     final bytes = await sourceTreeBytes(path, maxBytes: totalBytes);
     if (bytes > await store.availableBytes(key) - await _legacyBytes()) {
-      throw const FileFailure('document_cache_full', '文档暂存超过总容量，未发布来源保留待收尾。');
+      throw FileFailure('document_cache_full', l10n.coreDocumentCacheOverTotal);
     }
     await store.complete(key, [
       SharedSourceFile(
@@ -128,7 +132,7 @@ final class FileDocumentCache {
     if (matches.isEmpty) {
       // 已释放/正在复制的路径也不能被当成无主文件发布。
       if (sources.any((path) => p.isWithin(store.root.path, path))) {
-        throw const FileFailure('source_changed', '文档来源尚未完成或已归还。');
+        throw FileFailure('source_changed', l10n.coreDocumentSourceUnavailable);
       }
       return null;
     }
@@ -140,7 +144,7 @@ final class FileDocumentCache {
                 matches.contains('$prefix${p.basename(p.dirname(root))}'),
           ),
         )) {
-      throw const FileFailure('invalid_argument', '请分别提交不同归属的暂存来源。');
+      throw FileFailure('invalid_argument', l10n.coreDocumentSourceOwnerMixed);
     }
     return matches.single;
   }

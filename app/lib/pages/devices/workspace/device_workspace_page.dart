@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/router/remote_windows.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
@@ -35,17 +36,19 @@ class DeviceWorkspacePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final devices = ref.watch(deviceListProvider).devices;
     final audioError = ref.watch(audioErrorProvider);
     final current =
-        devices.where((item) => item.id == device.id).firstOrNull ?? device;
+        ref.watch(
+          deviceListProvider.select((state) => state.device(device.id)),
+        ) ??
+        device;
     final id = current.id;
     final online = current.status == DeviceConnectionStatus.connected;
     return PageFrame(
       pane: pane,
       onBack: onBack,
       // 分栏中详情页以设备名作标题（Ardot W10 9:1784），单页为「设备工作台」。
-      title: pane ? deviceName(current) : '设备工作台',
+      title: pane ? deviceName(current) : context.l10n.devicesWorkbenchTitle,
       actions: [
         if (!pane && RemoteWindows.hasWindows(context))
           const RemoteWindowsButton(),
@@ -72,8 +75,8 @@ class DeviceWorkspacePage extends ConsumerWidget {
                     onUnavailable: () => feedback(
                       context,
                       deviceConnectionInProgress(current)
-                          ? '无法打开，设备正在连接。'
-                          : '无法打开，请先连接设备。',
+                          ? context.l10n.devicesOpenUnavailableConnecting
+                          : context.l10n.devicesOpenUnavailableOffline,
                     ),
                   ),
                   const SizedBox(height: _cardGap),

@@ -7,6 +7,7 @@ import 'package:adb/adb.dart';
 import 'package:scrcpy_connect/core/control/physical_display_script.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 一次显示恢复或确认命令拥有的精确原始流。
 ///
@@ -174,6 +175,8 @@ final class PhysicalDisplayCommand {
 
   Never _unknown() => throw RequestFailure(
     'display_cleanup_unconfirmed',
-    '显示命令尚无完整终态：${_readFailure ?? '回执缺失或等待超时'}',
+    l10n.sysControlDisplayCommandIncomplete(
+      _readFailure ?? l10n.sysControlReceiptMissingOrTimeout,
+    ),
   );
 }

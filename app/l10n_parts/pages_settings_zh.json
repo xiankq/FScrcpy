@@ -1,0 +1,595 @@
+{
+  "settingsSaveFailed": "无法保存设置。请重试。",
+  "settingsAlertsNotAllowedTitle": "系统没有允许提醒",
+  "settingsAlertsNotAllowedMessage": "在系统设置里允许安卓互联发送通知。回到安卓互联后会自动开启这项提醒。",
+  "settingsOpenSettingsAction": "去设置",
+  "settingsOpenNotificationSettingsFailed": "暂时无法打开系统通知设置。",
+  "settingsAlertsNotAllowedYet": "系统暂未允许提醒。",
+  "settingsBackgroundUnavailable": "无法在后台保持连接。请让应用保持在前台。",
+  "settingsAppearanceSystem": "系统",
+  "settingsAppearanceLight": "浅色",
+  "settingsAppearanceDark": "深色",
+  "settingsGlassTitle": "液态玻璃",
+  "settingsTitle": "设置",
+  "settingsPreferencesSection": "使用偏好",
+  "settingsAppearanceTitle": "外观",
+  "settingsKeepAliveTitle": "后台保持",
+  "settingsKeepAliveAlways": "始终保持",
+  "settingsUnsupported": "不支持",
+  "settingsNotificationAlertsTitle": "通知提醒",
+  "settingsCallAlertsTitle": "来电提醒",
+  "settingsBackgroundRunTitle": "后台运行",
+  "settingsLocalDataSection": "本机数据",
+  "settingsMediaCacheTitle": "媒体暂存",
+  "settingsDataPreferencesTitle": "设备记录与恢复",
+  "settingsAdbIdentityTitle": "授权密钥",
+  "settingsRuntimeLogsTitle": "运行日志",
+  "settingsAboutTitle": "关于与更新",
+  "settingsGlassPremium": "极致",
+  "settingsGlassStandard": "标准",
+  "settingsGlassOff": "关闭",
+  "settingsUpdateHistoryTitle": "更新记录",
+  "settingsNoReleaseRecords": "暂无可用的版本记录",
+  "settingsInstalledVersion": "已安装 {version}",
+  "@settingsInstalledVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateCheckUnavailable": "这个版本暂时无法在应用内检查更新。",
+  "settingsCheckForReleaseNotes": "检查更新后可查看发布说明。",
+  "settingsOpenUpdatePageFailed": "无法打开更新页面。请检查网络后重试。",
+  "settingsChecking": "正在检查…",
+  "settingsUpdateRecordsUnreadable": "无法读取更新记录",
+  "settingsUpdateServiceTimeout": "连接更新服务超时或中断。请稍后重试。",
+  "settingsUpdateServiceUnavailable": "更新服务暂时不可用。请稍后重试。",
+  "settingsUpdateServiceUnverified": "无法验证更新服务。请稍后重试。",
+  "settingsUpToDate": "已是最新版本",
+  "settingsFoundVersion": "发现 {version}",
+  "@settingsFoundVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCurrentVersionTitle": "当前版本",
+  "settingsReadFailed": "读取失败",
+  "settingsReading": "读取中…",
+  "settingsVersionWithBuild": "{version}（构建 {build}）",
+  "@settingsVersionWithBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCheckForUpdatesTitle": "检查更新",
+  "settingsCheckAction": "检查",
+  "settingsNewVersionAvailable": "发现新版本 {version}",
+  "@settingsNewVersionAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutSection": "关于",
+  "settingsLicensesTitle": "开源许可",
+  "settingsLicenseAppName": "安卓互联 Fscrcpy",
+  "settingsLicenseLegalese": "媒体解码使用 LGPL 2.1 或更高版本许可的 FFmpeg。",
+  "settingsCrossDeviceTitle": "跨设备互联",
+  "settingsInstalledTag": "已安装",
+  "settingsCurrentVersionShort": "当前 {version}",
+  "@settingsCurrentVersionShort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPackageSize": "安装包 {size} MB",
+  "@settingsPackageSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsWhatsNew": "本次更新",
+  "settingsViewHistoryAction": "查看更新记录",
+  "settingsLaterAction": "稍后",
+  "settingsOpenReleaseChannelAction": "前往发布渠道",
+  "settingsRestartKeepAliveFailed": "无法重新开启后台保持。请重试。",
+  "settingsOpenSystemPageFailed": "无法打开这个系统设置页。请在系统设置里找到安卓互联后修改。",
+  "settingsNotificationsNotAllowedTitle": "系统没有允许通知",
+  "settingsNotificationsNotAllowedMessage": "在系统设置里允许安卓互联发送通知。回到安卓互联后会自动重新检查。",
+  "settingsSystemAlertsUnavailable": "这台设备暂时无法显示系统提醒。",
+  "settingsRecheckTooltip": "重新检查",
+  "settingsBackgroundStatusUnreadable": "无法读取后台运行状态",
+  "settingsCheckingBackground": "正在检查后台运行",
+  "settingsRestarting": "正在重新开启…",
+  "settingsRestartKeepAlive": "重新开启后台保持",
+  "settingsSystemLimitsSection": "系统限制",
+  "settingsBatteryUsageTitle": "电池使用",
+  "settingsBatteryRestrictedHint": "受限制时，系统可能在后台结束连接。点按后选择「无限制」或「允许」。",
+  "settingsRestricted": "受限制",
+  "settingsUnrestricted": "无限制",
+  "settingsAutostartTitle": "自启动",
+  "settingsAutostartHint": "在系统列表里允许安卓互联自启动，系统结束后台后才能恢复连接。",
+  "settingsSystemAlertsSection": "系统提醒",
+  "settingsAlertPermissionTitle": "通知与来电权限",
+  "settingsAllowed": "已允许",
+  "settingsNotAllowed": "未允许",
+  "settingsIdentityChangeWarning": "生成或导入新全局私钥后，使用全局私钥的连接将断开，需要在手机上重新授权。使用设备专用私钥的设备不受影响。",
+  "settingsIdentityResultUnconfirmed": "暂时无法确认密钥是否已更新。请重新打开此页检查。",
+  "settingsIdentityUpdated": "私钥已更新，请在手机上重新授权。",
+  "settingsIdentityUpdateFailed": "无法更新调试密钥。请检查所选文件后重试。",
+  "settingsIdentityImportTitle": "将中断现有连接",
+  "settingsIdentityImportAction": "导入并更换",
+  "settingsIdentityResetTitle": "重置身份？",
+  "settingsIdentityResetAction": "重置身份",
+  "settingsFingerprintTitle": "本机指纹",
+  "settingsNotRead": "未读取",
+  "settingsReadingProgress": "正在读取…",
+  "settingsDoneAction": "完成",
+  "settingsIdentityImportRowTitle": "导入身份",
+  "settingsIdentityImportRowSubtitle": "替换为已有的 RSA 私钥",
+  "settingsFingerprintFooter": "手机「无线调试」中显示同一指纹时，说明授权来自本机。",
+  "settingsIdentityReadFailed": "无法读取调试密钥。请重新打开此页。",
+  "settingsIdentityResetFooter": "重置后，已授权的手机需要重新允许调试。",
+  "settingsUpdating": "正在更新…",
+  "settingsRefreshFingerprintAction": "更新指纹",
+  "settingsPickPemTitle": "选择 PEM 私钥文件",
+  "settingsKeyFileTooLarge": "密钥文件太大。请选择不超过 32 KB 的文件。",
+  "settingsSelectedFileUnreadable": "无法读取所选文件，请重新选择。",
+  "settingsReviewReplaceAction": "核对替换影响",
+  "settingsPrivateKeyLabel": "私钥文本",
+  "settingsPrivateKeyHint": "粘贴 RSA 私钥",
+  "settingsChooseFileAction": "选取文件",
+  "settingsLogsExported": "运行日志已导出",
+  "settingsLogsExportFailed": "日志未能导出，请重新选择保存位置。",
+  "settingsLogsClearTitle": "清空运行日志？",
+  "settingsLogsClearMessage": "本机已有日志将被删除，之后仍会记录新的运行事件。",
+  "settingsLogsClearAction": "清空日志",
+  "settingsLogsCleared": "运行日志已清空",
+  "settingsLogsClearFailed": "日志未能清空，请稍后重试。",
+  "settingsLogsServiceDisabled": "本次运行未启用日志服务。",
+  "settingsLogsStorageUnavailable": "暂时无法写入本机存储，当前仅保留最近的内存记录。",
+  "settingsLogsHistoryIncomplete": "部分日志无法读取，已显示可用记录。",
+  "settingsLogsEmpty": "暂无符合条件的日志。",
+  "settingsLogsAllLevels": "全部级别",
+  "settingsLogsAllAreas": "全部来源",
+  "settingsLogsFileSection": "日志文件",
+  "settingsLogsExportAction": "导出日志",
+  "settingsToday": "今天",
+  "settingsCloseAction": "关闭",
+  "settingsLogsFilterTitle": "日志筛选",
+  "settingsLogsApplyFilter": "应用筛选",
+  "settingsLogsLevel": "级别",
+  "settingsLogsArea": "来源",
+  "settingsLogsAll": "全部",
+  "settingsLogLevelInfo": "信息",
+  "settingsLogLevelWarning": "警告",
+  "settingsLogLevelError": "错误",
+  "settingsLogAreaApp": "应用",
+  "settingsLogAreaConnection": "连接",
+  "settingsLogAreaVideo": "画面",
+  "settingsLogAreaAudio": "声音",
+  "settingsLogAreaRuntime": "核心",
+  "settingsLogDecoderSelected": "已选用解码器：{decoder}（{mode}）",
+  "@settingsLogDecoderSelected": {
+    "placeholders": {
+      "decoder": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLogHardwareDecoding": "硬件解码",
+  "settingsLogSoftwareDecoding": "软件解码",
+  "settingsLogAccelerationUnknown": "硬件加速状态未知",
+  "settingsLogDecoderFailed": "解码器尝试失败：{decoder}",
+  "@settingsLogDecoderFailed": {
+    "placeholders": {
+      "decoder": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLogRequestCompleted": "操作已完成：{command}",
+  "@settingsLogRequestCompleted": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLogRequestFailed": "操作未完成：{command}",
+  "@settingsLogRequestFailed": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLogPlaybackFailed": "播放失败",
+  "settingsLogOutputReleased": "播放器释放回执",
+  "settingsLogAppStarted": "应用启动",
+  "settingsLogBootstrapStarted": "正在初始化",
+  "settingsLogBootstrapReady": "初始化完成",
+  "settingsLogBootstrapFailed": "初始化失败",
+  "settingsLogFlutterError": "界面发生错误",
+  "settingsLogAsyncError": "异步任务发生错误",
+  "settingsLogAppLifecycle": "应用状态变化",
+  "settingsLogDeviceChanged": "设备连接状态变化",
+  "settingsLogDevicesChanged": "设备状态变化",
+  "settingsLogSessionDisconnected": "控制会话已断开",
+  "settingsLogSessionFailed": "控制会话失败",
+  "settingsLogSessionStopped": "控制会话已结束",
+  "settingsLogSessionOutputFailed": "画面输出失败",
+  "settingsLogAudioUpdated": "设备声音状态变化",
+  "settingsLogDropped": "日志写入繁忙，部分记录已丢弃",
+  "settingsLogVideoPrepare": "视频准备完成",
+  "settingsLogVideoTexture": "视频纹理已创建",
+  "settingsLogVideoPresentation": "平台视频纹理已准备",
+  "settingsRecordsImportFailed": "导入记录未完成。请检查所选文件或位置后重试。",
+  "settingsRecordsFileTooLarge": "设备记录文件须小于 1 MB。",
+  "settingsRecordsAlreadyImported": "此文件已导入，已核对本机记录。",
+  "settingsRecordsImported": "设备记录已导入。请在手机上重新允许调试。",
+  "settingsRecordsSaveFailed": "保存记录未完成。请检查所选文件或位置后重试。",
+  "settingsRecordsSavedTo": "设备记录已保存至 {location}",
+  "@settingsRecordsSavedTo": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRecordsReloadFailed": "重新加载记录未完成。请检查所选文件或位置后重试。",
+  "settingsRecordsImportedReloaded": "设备记录已导入，界面已重新加载。",
+  "settingsRecordsImportedNeedsReload": "设备记录已导入。请点「重新加载记录」，无需再次导入。",
+  "settingsRecordsReloadAction": "重新加载记录",
+  "settingsRecordsExportTitle": "导出记录",
+  "settingsRecordsExportSubtitle": "保存为文件，可在其他主控导入",
+  "settingsRecordsImportTitle": "导入记录",
+  "settingsRecordsImportSubtitle": "导入前可预览将新增的设备",
+  "settingsRecordsFooter": "记录包含设备名称、连接方式和偏好，不含手机授权。",
+  "settingsCacheClearTitle": "释放 {size} 空间？",
+  "@settingsCacheClearTitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCacheClearMessage": "使用中的 {size} 将继续保留。清理后再次查看时，将从手机重新获取。",
+  "@settingsCacheClearMessage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCacheClearAction": "清理 {size}",
+  "@settingsCacheClearAction": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCacheNothingReclaimed": "本次没有可回收内容，使用中的暂存已保留。",
+  "settingsCacheReclaimed": "已回收 {size}，受保护内容已保留。",
+  "@settingsCacheReclaimed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCacheClearFailed": "无法清理媒体暂存。请关闭正在使用的文件后再试。",
+  "settingsCacheRecheckTooltip": "重新检查占用",
+  "settingsCacheUnreadableTitle": "暂时无法读取媒体暂存",
+  "settingsCacheUnreadable": "无法读取媒体暂存。请重试。",
+  "settingsCacheUsed": "已占用",
+  "settingsCacheReclaimable": "可清理",
+  "settingsCacheReclaimableDetail": "已完成且未在使用的副本",
+  "settingsCacheInUse": "使用中",
+  "settingsCacheInUseDetail": "正在传输或预览，暂不清理",
+  "settingsCacheReserved": "准备中",
+  "settingsCacheFooter": "清理只删除本机暂存副本，手机原件和已保存到系统的文件均会保留。",
+  "settingsCacheSpaceUnverified": "暂时无法读取本机剩余空间。请检查存储空间后重试。",
+  "settingsCacheProtectedSection": "受保护原件",
+  "settingsCacheViewTransfer": "查看传输",
+  "settingsCacheSaveToSystem": "保存到系统位置",
+  "settingsCacheShareUnconfirmed": "暂时无法确认分享是否完成。请先查看接收文件的应用。",
+  "settingsCacheSystemShare": "系统分享",
+  "settingsCacheClearing": "正在清理…",
+  "settingsCacheClearReclaimable": "清理可释放的暂存",
+  "settingsImportPreviewTitle": "导入预览",
+  "settingsImportRecordsAction": "导入 {count} 条记录",
+  "@settingsImportRecordsAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportAlreadyDone": "此文件已经导入",
+  "settingsImportWillAdd": "将新增 {count} 条记录",
+  "@settingsImportWillAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportLastAdded": "上次新增 {count} 条记录",
+  "@settingsImportLastAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsImportPrefsMatch": "当前全局偏好与此文件一致。",
+  "settingsImportPrefsChanged": "全局偏好已变化，可在设置中核对当前值。",
+  "settingsImportPrefsKept": "上次导入保留了本机全局偏好。",
+  "settingsImportAuthNote": "导入后，手机仍需单独授权。各设备的画质、电源和剪贴板偏好需重新设置。",
+  "settingsImportOptionsSection": "选项",
+  "settingsImportGlobalPrefs": "同时导入全局偏好",
+  "settingsPrefAdbBurstMode": "连接性能偏好",
+  "settingsPrefFileViewMode": "文件显示方式",
+  "settingsPrefFileSortKey": "文件排序",
+  "settingsPrefFileSortAscending": "文件升序排列",
+  "settingsPrefQualityPreset": "默认画质",
+  "settingsPrefMaxSize": "默认分辨率上限",
+  "settingsPrefMaxFps": "默认帧率",
+  "settingsPrefVideoBitRate": "默认码率",
+  "settingsPrefVideoCodec": "默认视频格式",
+  "settingsPrefVideoEncoder": "默认编码器",
+  "settingsPrefGlobal": "全局偏好",
+  "settingsValueFollowPlatform": "跟随平台",
+  "settingsValueOriginal": "原画",
+  "settingsValueOn": "开启",
+  "settingsValueAuto": "自动",
+  "settingsValueFollowSystem": "跟随系统",
+  "settingsValueGrid": "宫格",
+  "settingsValueList": "列表",
+  "settingsValueName": "名称",
+  "settingsValueSize": "大小",
+  "settingsValueModified": "修改时间",
+  "settingsValueType": "类型",
+  "settingsValueSmooth": "流畅",
+  "settingsValueBalanced": "均衡",
+  "settingsValueClear": "清晰",
+  "pagesNotificationsAlertsEnabled": "系统通知提醒已开启",
+  "pagesAlertsNotAllowedTitle": "系统没有允许提醒",
+  "pagesAlertsNotAllowedMessage": "在系统设置里允许安卓互联发送通知。回到安卓互联后会自动重新检查。",
+  "pagesOpenSettingsAction": "去设置",
+  "pagesOpenNotificationSettingsFailed": "无法打开系统通知设置",
+  "pagesAlertsNotGranted": "系统提醒尚未获准",
+  "pagesNotificationsEnableAlertsFailed": "无法开启通知提醒。请在系统设置中检查通知权限。",
+  "pagesCheckingNotificationPermission": "正在检查通知权限…",
+  "pagesEnableSystemAlerts": "开启系统提醒",
+  "pagesNotificationsRefreshFirst": "请先刷新通知列表，再清除通知。",
+  "pagesNotificationsNothingToClear": "没有可清除的通知；常驻通知由手机应用管理。",
+  "pagesNotificationsClearedSummary": "已清除 {count} 条通知{details}。",
+  "@pagesNotificationsClearedSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesNotificationsPendingDetail": "，{count} 条等待手机确认",
+  "@pagesNotificationsPendingDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesNotificationsFailedDetail": "，{count} 条暂时无法确认，请刷新列表",
+  "@pagesNotificationsFailedDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesNotificationsClearAllUnconfirmed": "暂时无法确认哪些通知已清除。请先刷新列表。",
+  "pagesNotificationCleared": "已清除手机上的通知。",
+  "pagesNotificationClearPending": "清除请求已提交，等待手机确认。",
+  "pagesNotificationClearUnconfirmed": "暂时无法确认这条通知是否已清除。请先刷新列表。",
+  "pagesNotificationsTitle": "通知",
+  "pagesNotificationsClearing": "正在清除通知",
+  "pagesNotificationsClearAllTooltip": "清除全部通知",
+  "pagesNotificationsSyncUnavailable": "当前无法同步通知",
+  "pagesNotificationsSyncFailure": "请确认手机已连接，也可以直接在手机上查看。",
+  "pagesContinueOnPhone": "在手机上继续处理",
+  "pagesNotificationsOpenOnPhoneFailed": "无法在手机上打开通知。请解锁手机后再试。",
+  "pagesNotificationsNeedsSetup": "通知访问需要设置",
+  "pagesNotificationsStopped": "通知观察已停止",
+  "pagesNotificationsUnreadable": "暂时无法读取手机通知",
+  "pagesNotificationsLimited": "通知同步受限",
+  "pagesNotificationsUnreadableMessage": "无法读取手机通知。请解锁手机后刷新，也可以直接在手机上查看。",
+  "pagesViewOnPhone": "在手机上查看",
+  "pagesEnableNotificationsAndCalls": "开启通知与来电",
+  "pagesRefreshNotifications": "刷新通知",
+  "pagesNotificationsEmptyTitle": "没有当前通知",
+  "pagesNotificationsEmptyMessage": "这里只显示仍有效的通知，不建立长期通知档案。",
+  "pagesRefreshCurrentNotifications": "刷新当前通知",
+  "pagesNotificationsPartial": "这里只能显示部分手机通知。其余通知请在手机上查看。",
+  "pagesToday": "今天",
+  "pagesYesterday": "昨天",
+  "pagesNotificationOriginalMissing": "找不到这条通知的原内容。你可以打开手机屏幕查看。",
+  "pagesNotificationOpenOnPhoneFailed": "无法在手机上打开这条通知。请解锁手机后再试。",
+  "pagesNow": "现在",
+  "pagesMinutesAgo": "{minutes}分钟前",
+  "@pagesMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesPhoneNotification": "手机通知",
+  "pagesReceivedAt": "收到于 {date} {time}",
+  "@pagesReceivedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesClearNotificationTooltip": "清除通知",
+  "pagesCallActionUnconfirmed": "暂时无法确认操作是否生效。请先查看手机上的来电状态。",
+  "pagesCallsTitle": "电话",
+  "pagesCallsRingingOnPhone": "{name} · 铃声在手机",
+  "@pagesCallsRingingOnPhone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesCallsAudioOnPhone": "{name} · 声音仍在手机",
+  "@pagesCallsAudioOnPhone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesCallsStatusUnreadable": "暂时无法读取通话状态",
+  "pagesCallsCheckConnection": "请检查手机连接，或直接在手机上查看。",
+  "pagesCallsOpenPhoneUi": "打开手机电话界面",
+  "pagesCallsOpenCallUiFailed": "无法打开来电界面。请直接在手机上处理。",
+  "pagesCallsObservationStopped": "来电观察已停止",
+  "pagesCallsNoCall": "当前没有通话",
+  "pagesOpening": "正在打开…",
+  "pagesCallsOpenPhone": "打开手机电话",
+  "pagesCallsAnswerOnScreen": "在手机画面接听",
+  "pagesCallsOpenCallScreen": "打开手机通话界面",
+  "pagesCallsReadInterrupted": "暂时无法读取来电状态。请直接在手机上查看。",
+  "pagesCallsEnableObservation": "启用来电观察",
+  "pagesCallsCheckStatus": "检查通话状态",
+  "pagesCallsUnknownCaller": "来电者未知",
+  "pagesAppsTitle": "全部应用",
+  "pagesAppsSearchHint": "搜索应用",
+  "pagesAppsUnreadable": "暂时无法读取应用",
+  "pagesAppsEmptyTitle": "没有可显示的应用",
+  "pagesAppsNotFound": "未找到应用",
+  "pagesAppsEmptyMessage": "连接设备后重新获取应用列表。",
+  "pagesAppsSearchTip": "试试应用名称或包名。",
+  "pagesRecheck": "重新检查",
+  "pagesClearSearch": "清除搜索",
+  "pagesAppsFooter": "点按应用，选择在手机屏幕中打开或打开独立应用画面。",
+  "pagesAppOpenUnconfirmed": "暂时无法确认应用是否已打开。请先查看手机屏幕。",
+  "pagesAppMoveToPhone": "移回手机屏幕",
+  "pagesAppOpenOnPhone": "在手机屏幕中打开",
+  "pagesAppSwitchToWindow": "切回独立应用",
+  "pagesAppOpenWindow": "打开独立应用画面",
+  "pagesAppWindowUnsupported": "此设备当前不支持独立应用画面",
+  "pagesCancel": "取消",
+  "pagesAppIconUnavailable": "图标暂不可用",
+  "pagesAppIconLoading": "正在读取图标",
+  "pagesActivitiesTitle": "当前活动",
+  "pagesActivitiesUnreadable": "暂时无法读取活动",
+  "pagesActivitiesEmpty": "暂无正在进行的活动",
+  "pagesThisDevice": "此设备",
+  "pagesActivitiesPendingSection": "待核对",
+  "pagesActivitiesOngoingSection": "正在进行",
+  "pagesActivityStopTitle": "停止「{name}」？",
+  "@pagesActivityStopTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesActivityStopAction": "停止活动",
+  "pagesStop": "停止",
+  "pagesWindowCloseUnconfirmed": "暂时无法确认窗口是否已关闭。请先查看窗口状态。",
+  "pagesLaunchStillPending": "本次打开仍待核对，请在手机检查。未重新发送打开请求。",
+  "pagesRecheckAction": "重新核对",
+  "pagesLaunchCloseTitle": "关闭本次打开记录？",
+  "pagesLaunchCloseMessage": "仅结束本次跟踪及所属捕获，手机上的应用任务保留。之后重新打开可能迁移现有任务。",
+  "pagesLaunchCloseAction": "关闭记录",
+  "pagesRouteErrorTitle": "暂时无法打开",
+  "pagesRouteErrorMessage": "这项内容当前不可用",
+  "pagesBackToDevices": "返回设备列表",
+  "pagesCloseWindow": "关闭窗口",
+  "pagesReload": "重新读取",
+  "pagesRetry": "重试",
+  "pagesShareCancelFailed": "暂时无法关闭这次分享。请稍后重试。",
+  "pagesShareAlreadyHandled": "这次分享已处理，请重新从系统分享。",
+  "pagesShareImporting": "分享内容还未准备完成。",
+  "pagesShareEmptySelection": "请选择要发送的内容。",
+  "pagesShareConnectionChanged": "设备连接已变化，请重新核对目标。",
+  "pagesShareDirectoryUnverified": "目标设备或目录无法核验，请重新选择。",
+  "pagesShareCopyTextFailed": "未能把文字复制到手机。请检查手机连接后重试。",
+  "pagesShareSendFailed": "无法发送这次分享。请检查手机连接后重试。",
+  "pagesShareHandledOrChanged": "这次分享已处理或来源已变化，请重新从系统分享。",
+  "pagesShareReading": "正在读取分享内容，完成后即可发送。你也可以取消本次分享。",
+  "pagesShareIncomingFiles": "传入 {count} 个文件",
+  "@pagesShareIncomingFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesShareWriteClipboard": "写入设备剪贴板",
+  "pagesShareReceiverSection": "接收设备",
+  "pagesShareNoDevices": "当前没有已连接设备。先恢复设备连接，再返回这里选择；也可以取消本次分享。",
+  "pagesShareDirectorySection": "目标目录",
+  "pagesShareDirectoryLabel": "设备上的完整目录",
+  "pagesShareDirectoryHelper": "同名文件会在传输中心等待你确认",
+  "pagesShareBrowseDirectory": "浏览设备目录",
+  "pagesShareTarget": "本次目标：{device} · {destination}",
+  "@pagesShareTarget": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesShareClipboard": "剪贴板",
+  "pagesShareFilesSubmitted": "文件任务已提交；再次确认不会重复提交这批文件。",
+  "pagesShareTextCopied": "文字已写入指定设备剪贴板。",
+  "pagesShareSendText": "发送文字",
+  "pagesShareSendFiles": "发送文件",
+  "pagesShareSendToDevice": "发送到设备",
+  "pagesSubmitting": "正在提交…",
+  "pagesShareContinue": "继续完成",
+  "pagesShareConfirmSend": "确认发送",
+  "pagesClose": "关闭",
+  "pagesShareReadErrors": "有些分享内容无法读取。请回原应用重新分享这些内容。",
+  "pagesShareConnectedVia": "已连接 · {transport}",
+  "@pagesShareConnectedVia": {
+    "placeholders": {
+      "transport": {
+        "type": "String"
+      }
+    }
+  }
+}

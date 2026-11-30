@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_apps.dart';
 import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
@@ -52,7 +53,7 @@ class RunningApps extends HookConsumerWidget {
     final loading = result != null && result.isLoading && !result.hasValue;
     return SliverToBoxAdapter(
       child: WorkspaceAppGrid(
-        title: '正在运行',
+        title: context.l10n.devicesRunningApps,
         deviceId: id,
         apps: apps,
         loading: loading,
@@ -60,7 +61,7 @@ class RunningApps extends HookConsumerWidget {
           await openPhoneApp(context, ref, device, app, source: source);
           if (context.mounted) refresh();
         },
-        actionLabel: '全部应用',
+        actionLabel: context.l10n.devicesAllApps,
         onAction: online
             ? () => AppsRoute(deviceId: id).push<void>(context)
             : () => offerDeviceConnection(context, ref, device),
@@ -69,10 +70,12 @@ class RunningApps extends HookConsumerWidget {
                 role: AppButtonRole.text,
                 size: AppButtonSize.section,
                 onPressed: refresh,
-                label: '读取失败，重试',
+                label: context.l10n.devicesLoadFailedRetry,
               )
             : Text(
-                online ? '当前没有正在运行的应用' : '连接后查看正在运行的应用。',
+                online
+                    ? context.l10n.devicesNoRunningApps
+                    : context.l10n.devicesRunningAppsOffline,
                 style: AppTypography.of(context).subheadline
                     .copyWith(color: AppColors.of(context).textSecondary),
               ),

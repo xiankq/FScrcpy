@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/files/file_search.dart';
 import 'package:scrcpy_connect/core/files/models/file_search_state.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/files/models/file_search_state.dart';
 
@@ -62,7 +63,10 @@ class FileSearchNotifier extends _$FileSearchNotifier {
       if (next.deviceId != owner.deviceId ||
           next.path != path ||
           next.searchId.isEmpty) {
-        throw const RequestFailure('invalid_data', '搜索归属无法核验，请重新搜索。');
+        throw RequestFailure(
+          'invalid_data',
+          l10n.coreFileOpsSearchOwnerUnverified,
+        );
       }
       if (!_current(owner, generation)) {
         await _retire(owner, next.target);
@@ -76,7 +80,10 @@ class FileSearchNotifier extends _$FileSearchNotifier {
       if (_current(owner, generation)) {
         state = state.copyWith(
           starting: false,
-          error: failureMessage(error, fallback: '无法开始搜索。请检查手机连接后重试。'),
+          error: failureMessage(
+            error,
+            fallback: l10n.coreFileOpsSearchStartFailed,
+          ),
         );
       }
     }
@@ -105,7 +112,10 @@ class FileSearchNotifier extends _$FileSearchNotifier {
         return;
       }
       if (next.target != target) {
-        throw const RequestFailure('invalid_data', '搜索结果归属无法核验，未显示其他范围的内容。');
+        throw RequestFailure(
+          'invalid_data',
+          l10n.coreFileOpsSearchResultOwnerUnverified,
+        );
       }
       owner.needsCancel = next.status == .running;
       state = state.copyWith(
@@ -123,7 +133,10 @@ class FileSearchNotifier extends _$FileSearchNotifier {
       if (_current(owner, generation) &&
           readGeneration == owner.readGeneration) {
         state = state.copyWith(
-          error: failureMessage(error, fallback: '无法继续搜索。请检查手机连接后再试。'),
+          error: failureMessage(
+            error,
+            fallback: l10n.coreFileOpsSearchContinueFailed,
+          ),
         );
       }
     }
@@ -144,7 +157,10 @@ class FileSearchNotifier extends _$FileSearchNotifier {
       if (_current(owner, generation)) {
         state = state.copyWith(
           stopping: false,
-          error: failureMessage(error, fallback: '暂时无法确认搜索是否已停止。请先刷新结果。'),
+          error: failureMessage(
+            error,
+            fallback: l10n.coreFileOpsSearchStopUnconfirmed,
+          ),
         );
       }
     }

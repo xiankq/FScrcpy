@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/devices/device_connection_control.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
@@ -83,7 +84,7 @@ class ConnectionAttemptNotifier extends _$ConnectionAttemptNotifier {
         ):
           if (configure) {
             if (deviceId == null) {
-              throw const RequestFailure('missing_device', '请先核对需要配置的设备。');
+              throw RequestFailure('missing_device', l10n.setupMissingDevice);
             }
             final receipt = await owner.connections.configureDevice(
               deviceId,
@@ -163,18 +164,18 @@ class ConnectionAttemptNotifier extends _$ConnectionAttemptNotifier {
     if (deviceId != null && paired.deviceId != deviceId ||
         paired.connection != null &&
             paired.connection!.deviceId != paired.deviceId) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'configuration_unverified',
-        '尚未核验原设备的连接配置，请重新检查。',
+        l10n.setupConfigurationUnverified,
       );
     }
   }
 
   void _verifyConnection(DeviceConnectionReceipt receipt, String deviceId) {
     if (receipt.deviceId != deviceId || receipt.device.status != .connected) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'configuration_unverified',
-        '尚未核验原设备的连接配置，请重新检查。',
+        l10n.setupConfigurationUnverified,
       );
     }
   }
@@ -207,8 +208,8 @@ class ConnectionAttemptNotifier extends _$ConnectionAttemptNotifier {
         phase: .settled,
         failure: null,
         notice: state.pairing?.recorded == true
-            ? '已取消连接，手机上的配对授权已保留。'
-            : '已取消本次尝试。',
+            ? l10n.setupCancelledKeptPairing
+            : l10n.setupAttemptCancelled,
       );
       await ref.read(deviceListProvider.notifier).refresh();
       return _current(owner);
@@ -216,7 +217,7 @@ class ConnectionAttemptNotifier extends _$ConnectionAttemptNotifier {
       if (_current(owner) && identical(owner.attempt, attempt)) {
         state = state.copyWith(
           phase: .cleanupRequired,
-          failure: SetupIssue('result_unknown', '暂时无法确认连接是否已取消。请先检查手机的连接状态。'),
+          failure: SetupIssue('result_unknown', l10n.setupCancelUnconfirmed),
         );
       }
       return false;

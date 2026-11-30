@@ -33,6 +33,7 @@ import 'package:scrcpy_connect/core/media/video_sessions.dart';
 import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 import 'package:scrcpy_connect/utils/ordered_disposal.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 拥有当前 Dart 附着的媒体输出、启动意图与释放回执。
 /// 设备连接和原生捕获仍由执行层持有。
@@ -228,7 +229,7 @@ final class MediaPlayback
     )) {
       throw RequestFailure(
         'decoder_unavailable',
-        '本机尚未提供 ${quality.codec.name} 解码器，请选择其他视频编码。',
+        l10n.coreVideoDecoderUnavailable(quality.codec.name),
       );
     }
   }
@@ -258,7 +259,7 @@ final class MediaPlayback
 
   @override
   Future<VideoScreenshot> captureScreenshot(String sessionId) async {
-    if (_disposed) throw const RequestFailure('disposed', '媒体所有者已关闭。');
+    if (_disposed) throw RequestFailure('disposed', l10n.coreMediaOwnerClosed);
     final directory = await Directory('$dataDirectory/screenshots')
         .create(recursive: true);
     return _videoOutputs.screenshot(sessionId, directory: directory.path);
@@ -297,7 +298,8 @@ final class MediaPlayback
                 failure: session.status == .failed
                     ? RequestFailure(
                         session.failureCode ?? 'session_failed',
-                        session.reason ?? '被控端的画面连接意外结束，请重新打开。',
+                        session.reason ??
+                            l10n.coreVideoSessionEndedUnexpectedly,
                       )
                     : null,
               )
@@ -428,7 +430,7 @@ final class MediaPlayback
 
   void _checkVideoOpen({bool verified = false, MediaIntent? intent}) {
     if (_disposed || intent?.cancelled == true) {
-      throw const RequestFailure('cancelled', '已停止本次打开，不会重新启动画面。');
+      throw RequestFailure('cancelled', l10n.coreVideoOpenStopped);
     }
     if (verified) requireVerifiedState();
   }
@@ -467,7 +469,7 @@ final class MediaPlayback
     intent?.bind(result.sourceId);
     if (_disposed || intent?.cancelled == true) {
       await captures.stopAudio(result.sourceId, result.deviceId);
-      throw const RequestFailure('cancelled', '已停止本次声音，不会重新启动。');
+      throw RequestFailure('cancelled', l10n.coreAudioStopped);
     }
     final id = result.sourceId;
     _audioSources[id] = result;
@@ -477,11 +479,11 @@ final class MediaPlayback
         cancelled: () => _disposed || intent?.cancelled == true,
       );
       if (_disposed || intent?.cancelled == true) {
-        throw const RequestFailure('cancelled', '已停止本次声音，不会重新启动。');
+        throw RequestFailure('cancelled', l10n.coreAudioStopped);
       }
       final ready = await captures.readyAudio(playback);
       if (_disposed || intent?.cancelled == true) {
-        throw const RequestFailure('cancelled', '已停止本次声音，不会重新启动。');
+        throw RequestFailure('cancelled', l10n.coreAudioStopped);
       }
       return (source: ready, output: playback);
     } catch (_) {
@@ -506,7 +508,7 @@ final class MediaPlayback
         ControlTarget(sessionId: id),
         keepLaunchRecord: result.packageName != null,
       );
-      throw const RequestFailure('cancelled', '已停止本次画面，不会重新启动。');
+      throw RequestFailure('cancelled', l10n.coreVideoStopped);
     }
     try {
       final texture = await _videoOutputs.start(
@@ -515,12 +517,12 @@ final class MediaPlayback
         playerFactory: playerFactory,
       );
       if (_disposed || intent?.cancelled == true) {
-        throw const RequestFailure('cancelled', '已停止本次画面，不会重新启动。');
+        throw RequestFailure('cancelled', l10n.coreVideoStopped);
       }
       _textures[id] = texture;
       await captures.readyVideo(texture.rendererReceipt);
       if (_disposed || intent?.cancelled == true) {
-        throw const RequestFailure('cancelled', '已停止本次画面，不会重新启动。');
+        throw RequestFailure('cancelled', l10n.coreVideoStopped);
       }
       _videoLifecycle.monitor(id);
       return VideoPlaybackReceipt(
@@ -647,7 +649,7 @@ final class MediaPlayback
   }
 
   void _checkAudioOpen() {
-    if (_disposed) throw const RequestFailure('cancelled', '媒体所有者已关闭。');
+    if (_disposed) throw RequestFailure('cancelled', l10n.coreMediaOwnerClosed);
   }
 
   OrderedDisposal? _disposal;
@@ -696,9 +698,9 @@ final class MediaPlayback
           await Future.wait(pending.map((i) => i.done))
               .timeout(const Duration(seconds: 45));
         } on TimeoutException {
-          throw const RequestFailure(
+          throw RequestFailure(
             'media_cleanup_unconfirmed',
-            '原媒体启动尚未确认结束，请重试关闭。',
+            l10n.coreMediaStartNotFinished,
           );
         }
       },

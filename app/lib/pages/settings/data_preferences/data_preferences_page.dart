@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import 'package:scrcpy_connect/pages/settings/data_preferences/widgets/metadata_import_preview.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart';
 import 'package:scrcpy_connect/widgets/grouped_list.dart';
@@ -29,7 +30,7 @@ class DataPreferencesPage extends HookConsumerWidget {
       }
     });
     return PageFrame(
-      title: '设备记录与恢复',
+      title: context.l10n.settingsDataPreferencesTitle,
       child: GroupedListView(
         padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
         children: [
@@ -39,7 +40,7 @@ class DataPreferencesPage extends HookConsumerWidget {
                 SettingsRow(
                   icon: AppIcons.refresh,
                   color: FunctionTone.archive,
-                  title: '重新加载记录',
+                  title: context.l10n.settingsRecordsReloadAction,
                   onTap: operation.busy ? null : actions.refreshRecords,
                 ),
               ],
@@ -51,15 +52,15 @@ class DataPreferencesPage extends HookConsumerWidget {
               SettingsRow(
                 icon: LucideIcons.upload,
                 color: FunctionTone.archive,
-                title: '导出记录',
-                subtitle: '保存为文件，可在其他主控导入',
+                title: context.l10n.settingsRecordsExportTitle,
+                subtitle: context.l10n.settingsRecordsExportSubtitle,
                 onTap: operation.busy
                     ? null
                     : () => actions.exportRecords(
                         saveFile: (bytes) => !context.mounted
                             ? Future<Uri?>.value(null)
                             : FilePicker.saveFile(
-                                fileName: 'interconnect-devices.json',
+                                fileName: 'fscrcpy-devices.json',
                                 mimeType: 'application/json',
                                 bytes: bytes,
                               ),
@@ -68,8 +69,8 @@ class DataPreferencesPage extends HookConsumerWidget {
               SettingsRow(
                 icon: AppIcons.download,
                 color: FunctionTone.archive,
-                title: '导入记录',
-                subtitle: '导入前可预览将新增的设备',
+                title: context.l10n.settingsRecordsImportTitle,
+                subtitle: context.l10n.settingsRecordsImportSubtitle,
                 onTap: operation.busy
                     ? null
                     : () => actions.importRecords(
@@ -89,7 +90,7 @@ class DataPreferencesPage extends HookConsumerWidget {
               ),
             ],
           ),
-          const SectionFooter('记录包含设备名称、连接方式和偏好，不含手机授权。'),
+          SectionFooter(context.l10n.settingsRecordsFooter),
         ],
       ),
     );

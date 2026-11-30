@@ -1,3 +1,26 @@
 <resources>
-    <string name="app_name">邻接</string>
+    <string name="app_name">Fscrcpy</string>
+    <string name="keepalive_title_running">Keeping devices active</string>
+    <string name="keepalive_title_stopped">Background activity stopped</string>
+    <string name="keepalive_title_restricted">Background activity limited by the system</string>
+    <string name="keepalive_title_starting">Starting background activity</string>
+    <string name="keepalive_title_idle">Background activity not started</string>
+    <string name="keepalive_reason_user">You stopped device activity from the system notification.</string>
+    <string name="keepalive_reason_system_battery">The system ended the background connection. It restarts when you return to Fscrcpy. Battery use for Fscrcpy is restricted, so the system may end it again.</string>
+    <string name="keepalive_reason_system">The system ended the background connection. It restarts when you return to Fscrcpy.</string>
+    <string name="keepalive_reason_failure">The system doesn\'t currently allow the app to stay connected in the background.</string>
+    <string name="keepalive_reason_running_battery">The background connection is on, but battery use is restricted, so the system may end it.</string>
+    <string name="keepalive_reason_running">The app tries to stay connected in the background. Battery saving or network changes may interrupt it.</string>
+    <string name="keepalive_reason_requested">Waiting for the system to allow the app to stay connected in the background.</string>
+    <string name="keepalive_reason_off">Background activity is off. Connections may drop after you leave the app.</string>
+    <string name="channel_connections">Device connections and activity</string>
+    <string name="notification_keepalive_title">Fscrcpy is keeping devices active</string>
+    <string name="notification_keepalive_text">Keeping device connections, discovery and ongoing activity.</string>
+    <string name="notification_keepalive_stop">Stop device activity</string>
+    <string name="channel_audio">Device audio</string>
+    <string name="notification_audio_title">Fscrcpy is playing device audio</string>
+    <string name="notification_audio_text">Return to the app to adjust or stop device audio.</string>
+    <string name="usb_chooser_title">Choose the phone to control</string>
+    <string name="usb_default_device">Android phone</string>
+    <string name="open_with">Open with another app</string>
 </resources>

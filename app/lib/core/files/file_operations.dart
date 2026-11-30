@@ -9,20 +9,22 @@ import 'package:scrcpy_connect/core/files/file_mutations.dart';
 import 'package:scrcpy_connect/core/files/file_search.dart';
 import 'package:scrcpy_connect/core/files/file_transfers.dart';
 import 'package:scrcpy_connect/core/files/incoming_shares.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_scanner.dart';
+import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
+import 'package:scrcpy_connect/core/gallery/gallery_library.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 文件能力入口：核验操作准入并转换执行失败；任务与资源仍由各自所有者管理。
 final class FileOperations
     implements
         FileSearch,
-        GalleryScanner,
+        GalleryLibrary,
         FileDirectories,
         FileMutations,
         FileTransfers,
         IncomingShares {
   FileOperations({
     required FileSearch Function() search,
-    required GalleryScanner Function() gallery,
+    required GalleryLibrary Function() gallery,
     required FileDirectories Function() directories,
     required FileMutations Function() mutations,
     required this._transfers,
@@ -37,8 +39,8 @@ final class FileOperations
 
   final FileSearch Function() _createSearch;
   FileSearch get _search => _createSearch();
-  final GalleryScanner Function() _createGallery;
-  GalleryScanner get _gallery => _createGallery();
+  final GalleryLibrary Function() _createGallery;
+  GalleryLibrary get _gallery => _createGallery();
   final FileDirectories Function() _createDirectories;
   FileDirectories get _directories => _createDirectories();
   final FileMutations Function() _createMutations;
@@ -50,31 +52,29 @@ final class FileOperations
   final DiagnosticReporter _diagnostics;
 
   @override
-  Future<GalleryScanSnapshot> startScan(String deviceId, {int limit = 100}) =>
-      _fileOperation(
+  Stream<List<FileCatalogEntry>> readMedia(String deviceId) async* {
+    final watch = Stopwatch()..start();
+    final media = await _fileOperation(
+      'media.list',
+      deviceId,
+      () async => _gallery.readMedia(deviceId),
+    );
+    try {
+      // yield* 会把错误直接转发出去，不经过这里的 catch，所以逐批转发。
+      await for (final batch in media) {
+        yield batch;
+      }
+    } catch (error, stack) {
+      final failure = _requestFailure(error);
+      _diagnostics.fileOperationFailed(
         'media.list',
         deviceId,
-        () => _gallery.startScan(deviceId, limit: limit),
+        failure,
+        watch.elapsedMilliseconds,
       );
-
-  @override
-  Future<GalleryScanSnapshot> readScan(
-    GalleryScanTarget target, {
-    int offset = 0,
-    int limit = 100,
-  }) => _fileOperation(
-    'media.list',
-    target.deviceId,
-    () => _gallery.readScan(target, offset: offset, limit: limit),
-  );
-
-  @override
-  Future<GalleryScanSnapshot> cancelScan(GalleryScanTarget target) =>
-      _fileOperation(
-        'media.scan.cancel',
-        target.deviceId,
-        () => _gallery.cancelScan(target),
-      );
+      Error.throwWithStackTrace(failure, stack);
+    }
+  }
 
   @override
   Future<FileDirectorySnapshot> readDirectory(
@@ -186,7 +186,10 @@ final class FileOperations
       _fileOperation('sharing.consume', null, () async {
         final sharing = _sharing;
         if (sharing == null) {
-          throw const RequestFailure('platform_unavailable', '此宿主不支持接收系统分享。');
+          throw RequestFailure(
+            'platform_unavailable',
+            l10n.coreShareHostUnsupported,
+          );
         }
         await sharing.consumeShare(id);
       });
@@ -251,6 +254,14 @@ final class FileOperations
     () => _search.cancelSearch(target),
   );
 
+  static Object _requestFailure(Object error) => switch (error) {
+    FileFailure(:final code, :final message) ||
+    AdbException(:final code, :final message) => RequestFailure(code, message),
+    DeviceRecordsFailure(:final code, :final message, :final details) =>
+      RequestFailure(code, message, details),
+    _ => error,
+  };
+
   Future<T> _fileOperation<T>(
     String label,
     String? deviceId,
@@ -258,31 +269,24 @@ final class FileOperations
     bool requiresVerifiedState = false,
     String? transferId,
   }) async {
-    if (isDisposed()) throw const RequestFailure('disposed', '连接界面已关闭。');
+    if (isDisposed()) {
+      throw RequestFailure('disposed', l10n.coreFileOpsConnectionClosed);
+    }
     if (deviceId != null && (deviceId.isEmpty || deviceId.contains('\u0000'))) {
-      throw const RequestFailure('invalid_argument', '请指定设备。');
+      throw RequestFailure('invalid_argument', l10n.coreFileOpsDeviceRequired);
     }
     if (transferId != null &&
         (transferId.isEmpty || transferId.contains('\u0000'))) {
-      throw const RequestFailure('invalid_argument', '请指定传输任务。');
+      throw RequestFailure('invalid_argument', l10n.coreTransferRequired);
     }
     if (requiresVerifiedState && isStateUnverified()) {
-      throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+      throw RequestFailure('state_unverified', l10n.coreFileOpsStateVerifying);
     }
     final watch = Stopwatch()..start();
     try {
       return await action();
     } catch (error, stack) {
-      final failure = switch (error) {
-        FileFailure(:final code, :final message) ||
-        AdbException(
-          :final code,
-          :final message,
-        ) => RequestFailure(code, message),
-        DeviceRecordsFailure(:final code, :final message, :final details) =>
-          RequestFailure(code, message, details),
-        _ => error,
-      };
+      final failure = _requestFailure(error);
       _diagnostics.fileOperationFailed(
         label,
         deviceId,

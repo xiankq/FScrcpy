@@ -2,6 +2,7 @@ import 'package:scrcpy_connect/core/files/file_document_cache.dart';
 import 'package:scrcpy_connect/core/files/file_failure.dart';
 import 'package:scrcpy_connect/core/files/file_publication_leases.dart';
 import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 只组合来源所有者；任务日志与来源账本仍各自负责持久状态。
 final class FilePublicationLeasePool implements ManagedFilePublicationLeases {
@@ -31,7 +32,10 @@ final class FilePublicationLeasePool implements ManagedFilePublicationLeases {
     if (sharing case final owner?) {
       return owner.begin(id, plan, transferId: transferId);
     }
-    throw const FileFailure('share_not_configured', '来源所有者尚未配置。');
+    throw FileFailure(
+      'share_not_configured',
+      l10n.coreShareSourceOwnerNotConfigured,
+    );
   }
 
   @override
@@ -42,7 +46,10 @@ final class FilePublicationLeasePool implements ManagedFilePublicationLeases {
     if (sharing case final owner?) {
       return owner.finish(id, outcome);
     }
-    throw const FileFailure('share_not_configured', '来源所有者尚未配置。');
+    throw FileFailure(
+      'share_not_configured',
+      l10n.coreShareSourceOwnerNotConfigured,
+    );
   }
 
   @override

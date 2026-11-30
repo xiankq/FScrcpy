@@ -98,9 +98,9 @@ Future<void> openRemoteRoute(
     final target = (deviceId: deviceId, packageName: independentPackage);
     Size? screenSize;
     var navigationHeight = 0.0;
-    if (independentPackage == null &&
-        (host.willCreateDesktopWindow(target) ||
-            host.willCreateMobileWindow(target))) {
+    // 手机屏幕和独立应用的窗口都按手机屏幕比例打开。
+    if (host.willCreateDesktopWindow(target) ||
+        host.willCreateMobileWindow(target)) {
       final providers = ProviderScope.containerOf(context, listen: false);
       final inspection = providers.read(deviceInspectionProvider);
       try {

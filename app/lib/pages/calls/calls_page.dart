@@ -13,6 +13,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
 import 'package:scrcpy_connect/router/navigation.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/async_content.dart';
@@ -78,7 +79,10 @@ class CallsPage extends HookConsumerWidget {
           } else {
             feedback(
               context,
-              failureMessage(error, fallback: '暂时无法确认操作是否生效。请先查看手机上的来电状态。'),
+              failureMessage(
+                error,
+                fallback: context.l10n.pagesCallActionUnconfirmed,
+              ),
             );
           }
         }
@@ -108,7 +112,7 @@ class CallsPage extends HookConsumerWidget {
             builder: (context) {
               Widget frame({required String source, required Widget child}) =>
                   PageFrame(
-                    title: '电话',
+                    title: context.l10n.pagesCallsTitle,
                     backgroundColor: DesignTokens.colorCallStage.withAlpha(0),
                     // 舞台上的返回键为 glass-clear（Ardot C4 37:1804），来源胶囊居中。
                     leading: AppTooltip(
@@ -123,7 +127,7 @@ class CallsPage extends HookConsumerWidget {
                     ),
                     titleContent: Semantics(
                       header: true,
-                      label: '电话',
+                      label: context.l10n.pagesCallsTitle,
                       child: _SourceCapsule(text: source),
                     ),
                     child: child,
@@ -137,18 +141,18 @@ class CallsPage extends HookConsumerWidget {
                 source: headerCall == null
                     ? name
                     : headerCall.state == .ringing
-                    ? '$name · 铃声在手机'
-                    : '$name · 声音仍在手机',
+                    ? context.l10n.pagesCallsRingingOnPhone(name)
+                    : context.l10n.pagesCallsAudioOnPhone(name),
                 child: AsyncContent(
                   loading: result.isLoading,
                   data: snapshot,
                   error: result.error,
                   onRefresh: refresh,
-                  emptyTitle: '暂时无法读取通话状态',
-                  failure: '请检查手机连接，或直接在手机上查看。',
+                  emptyTitle: context.l10n.pagesCallsStatusUnreadable,
+                  failure: context.l10n.pagesCallsCheckConnection,
                   alternative: TextButton(
                     onPressed: operation.value.opening ? null : openPhoneApp,
-                    child: const Text('打开手机电话界面'),
+                    child: Text(context.l10n.pagesCallsOpenPhoneUi),
                   ),
                   builder: (context, data) {
                     final state = data.status;
@@ -166,7 +170,7 @@ class CallsPage extends HookConsumerWidget {
                             context,
                             failureMessage(
                               error,
-                              fallback: '无法打开来电界面。请直接在手机上处理。',
+                              fallback: context.l10n.pagesCallsOpenCallUiFailed,
                             ),
                           );
                         }
@@ -183,10 +187,10 @@ class CallsPage extends HookConsumerWidget {
                     final phase = current != null
                         ? statusText(current.state.name)
                         : state == .stopped
-                        ? '来电观察已停止'
+                        ? context.l10n.pagesCallsObservationStopped
                         : verified
-                        ? '当前没有通话'
-                        : '暂时无法读取通话状态';
+                        ? context.l10n.pagesCallsNoCall
+                        : context.l10n.pagesCallsStatusUnreadable;
                     final action = current == null
                         ? openPhoneApp
                         : openCurrentCallUi;
@@ -196,12 +200,12 @@ class CallsPage extends HookConsumerWidget {
                         data.canRetrySystemCallUi;
                     final failure = operation.value.failure;
                     final actionLabel = operation.value.opening
-                        ? '正在打开…'
+                        ? context.l10n.pagesOpening
                         : current == null
-                        ? '打开手机电话'
+                        ? context.l10n.pagesCallsOpenPhone
                         : ringing
-                        ? '在手机画面接听'
-                        : '打开手机通话界面';
+                        ? context.l10n.pagesCallsAnswerOnScreen
+                        : context.l10n.pagesCallsOpenCallScreen;
                     final onAction = operation.value.opening || !canOpen
                         ? null
                         : action;
@@ -266,7 +270,7 @@ class CallsPage extends HookConsumerWidget {
                                   spacing: DesignTokens.spacingLg,
                                   children: [
                                     Text(
-                                      '暂时无法读取来电状态。请直接在手机上查看。',
+                                      context.l10n.pagesCallsReadInterrupted,
                                       textAlign: TextAlign.center,
                                       style: text.subheadline.copyWith(
                                         color: DesignTokens.colorOnMedia,
@@ -280,8 +284,10 @@ class CallsPage extends HookConsumerWidget {
                                       ),
                                     _StagePrimaryButton(
                                       label: state == .stopped
-                                          ? '启用来电观察'
-                                          : '检查通话状态',
+                                          ? context
+                                                .l10n
+                                                .pagesCallsEnableObservation
+                                          : context.l10n.pagesCallsCheckStatus,
                                       icon: AppIcons.refresh,
                                       onPressed: starting.value ? null : verify,
                                     ),
@@ -303,7 +309,10 @@ class CallsPage extends HookConsumerWidget {
                       Semantics(
                         liveRegion: true,
                         child: Text(
-                          caller ?? (current == null ? phase : '来电者未知'),
+                          caller ??
+                              (current == null
+                                  ? phase
+                                  : context.l10n.pagesCallsUnknownCaller),
                           textAlign: TextAlign.center,
                           style: text.largeTitle.copyWith(
                             color: DesignTokens.colorOnMedia,

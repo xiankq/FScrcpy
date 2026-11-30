@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:hooks_riverpod/misc.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:scrcpy_connect/core/platform/app_data_directory.dart';
 import 'package:scrcpy_connect/bootstrap/app_composition.dart';
 import 'package:scrcpy_connect/core/devices/models/connection_policy.dart';
 import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/files/file_local_directories.dart';
 import 'package:scrcpy_connect/core/files/file_share_service.dart';
 import 'package:scrcpy_connect/core/platform/native_host.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 完成启动与目录配置后交付功能绑定，配置失败仍由 bootstrap 关闭资源。
 Future<AppBootstrap> bootstrapApp({
@@ -44,7 +45,7 @@ void _recordCleanupFailure(DiagnosticLog? log, String stage, Object error) {
 }
 
 Future<AppBootstrap> _createSession(DiagnosticLog? diagnostics) async {
-  final directory = await getApplicationSupportDirectory();
+  final directory = await appDataDirectory();
   await directory.create(recursive: true);
   final session = await AppBootstrap.initialize(
     dataDirectory: await directory.resolveSymbolicLinks(),
@@ -84,26 +85,26 @@ class AppBootstrap {
   }) {
     if (_active case final existing? when !existing._disposed) {
       return Future.error(
-        const RequestFailure(
+        RequestFailure(
           'application_already_initialized',
-          '此引擎已有应用会话，请复用现有实例。',
+          l10n.sysAppAlreadyInitialized,
         ),
       );
     }
     if (_initializing != null && _initializingDirectory != dataDirectory) {
       return Future.error(
-        const RequestFailure(
+        RequestFailure(
           'runtime_directory_mismatch',
-          '应用正在使用另一个私有目录，请重新启动应用。',
+          l10n.sysAppRuntimeDirectoryMismatch,
         ),
       );
     }
     final policyJson = jsonEncode(connectionPolicy.toJson());
     if (_initializing != null && _initializingPolicyJson != policyJson) {
       return Future.error(
-        const RequestFailure(
+        RequestFailure(
           'runtime_connection_policy_mismatch',
-          '应用正在使用另一套连接策略，请重新启动应用。',
+          l10n.sysAppConnectionPolicyMismatch,
         ),
       );
     }
@@ -112,9 +113,9 @@ class AppBootstrap {
         binaryPath != null &&
         binaryPath != _initializingBinaryDirectory) {
       return Future.error(
-        const RequestFailure(
+        RequestFailure(
           'runtime_adb_binary_mismatch',
-          '应用正在使用另一套 ADB 执行产物初始化。',
+          l10n.sysAppAdbBinaryMismatch,
         ),
       );
     }

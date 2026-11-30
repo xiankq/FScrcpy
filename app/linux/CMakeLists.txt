@@ -3,8 +3,10 @@ cmake_minimum_required(VERSION 3.13)
 project(runner LANGUAGES CXX)
 
 # 应用可执行文件名称，同时决定磁盘上的文件名。
-set(BINARY_NAME "interconnect")
-set(APP_DISPLAY_NAME "邻接")
+set(BINARY_NAME "fscrcpy")
+# 显示名：中文系统用中文名，其他语言用英文名。
+set(APP_DISPLAY_NAME "Fscrcpy")
+set(APP_DISPLAY_NAME_ZH "安卓互联")
 # 应用唯一 GTK 标识，参考 https://wiki.gnome.org/HowDoI/ChooseApplicationID。
 set(APPLICATION_ID "dev.scrcpyconnect.scrcpy_connect")
 
@@ -81,12 +83,12 @@ install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../packages/adb/tool/bundle_adb.cmake")
 
-configure_file(interconnect.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/${APPLICATION_ID}.desktop" @ONLY)
+configure_file(fscrcpy.desktop.in "${CMAKE_CURRENT_BINARY_DIR}/${APPLICATION_ID}.desktop" @ONLY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${APPLICATION_ID}.desktop"
   DESTINATION "share/applications" COMPONENT Runtime)
-install(FILES interconnect.metainfo.xml DESTINATION "share/metainfo"
+install(FILES fscrcpy.metainfo.xml DESTINATION "share/metainfo"
   RENAME "${APPLICATION_ID}.metainfo.xml" COMPONENT Runtime)
-install(FILES runner/interconnect.svg
+install(FILES runner/fscrcpy.svg
   DESTINATION "share/icons/hicolor/scalable/apps"
   RENAME "${APPLICATION_ID}.svg" COMPONENT Runtime)
 

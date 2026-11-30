@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:adb/adb.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/files/file_document_scope.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 恢复读取前撤销旧 isolate 的文档 worker；关闭失败仍保留精确 scope 供重试。
 final class FileDocumentRecovery {
@@ -33,9 +34,9 @@ final class FileDocumentRecovery {
         params,
       ).timeout(const Duration(seconds: 120));
     } on TimeoutException {
-      throw const RequestFailure(
+      throw RequestFailure(
         'document_cleanup_unconfirmed',
-        '文档平台接管尚未确认，请重试恢复；不会继续读取缓存。',
+        l10n.coreDocumentRecoveryUnconfirmed,
       );
     }
   }
@@ -48,7 +49,10 @@ final class FileDocumentRecovery {
       );
       final previous = environment['ownerLeaseId'];
       if (previous != null && previous is! String) {
-        throw const RequestFailure('document_cleanup_unconfirmed', '文档平台代次无效。');
+        throw RequestFailure(
+          'document_cleanup_unconfirmed',
+          l10n.coreDocumentPlatformGenerationInvalid,
+        );
       }
       _configuration = await FileDocumentScope.fromEnvironment(environment);
       _expectedLease = previous as String?;
@@ -77,9 +81,9 @@ final class FileDocumentRecovery {
       'ownerLeaseId': _candidate,
     });
     if (response['claimed'] != true || response['ownerLeaseId'] != _candidate) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'document_cleanup_unconfirmed',
-        '文档平台尚未确认新代次。',
+        l10n.coreDocumentPlatformGenerationUnconfirmed,
       );
     }
     _configuration = null;

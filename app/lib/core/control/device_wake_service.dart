@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/control/models/keep_awake_snapshot.dart';
 import 'package:scrcpy_connect/core/control/models/device_keep_awake_changed.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 每设备共享的保持唤醒控制服务；窗口资格由控制窗口所有者提供，包含有界画质交接。
 /// 不点亮屏幕、不修改永久超时；关闭须等待 SDK 的本机排空与精确主进程退出证明。
@@ -57,7 +58,9 @@ final class DeviceWakeService {
   /// 关闭失败保留精确捕获，下一次通知先重试旧清理，再允许同设备启动。
   Future<KeepAwakeSnapshot> sync(String deviceId) {
     if (_closed) {
-      return Future.error(const RequestFailure('disposed', '保持唤醒所有者已关闭。'));
+      return Future.error(
+        RequestFailure('disposed', l10n.sysControlKeepAwakeOwnerClosed),
+      );
     }
     final wanted = _enabled(deviceId) && hasWindowOwner(deviceId);
     DeviceConnection? connection;
@@ -99,11 +102,11 @@ final class DeviceWakeService {
           await _close(entry);
         } catch (cleanup, trace) {
           Error.throwWithStackTrace(
-            RequestFailure('keep_active_cleanup', '保持唤醒服务尚未确认停止，请重试。', (
-              cause: error,
-              cleanup: cleanup,
-              snapshot: entry.state,
-            )),
+            RequestFailure(
+              'keep_active_cleanup',
+              l10n.sysControlKeepAwakeStopRetry,
+              (cause: error, cleanup: cleanup, snapshot: entry.state),
+            ),
             trace,
           );
         }
@@ -131,7 +134,7 @@ final class DeviceWakeService {
     if (failures.isNotEmpty) {
       throw RequestFailure(
         'keep_active_partial',
-        '设置已保存，部分保持唤醒服务尚未应用。',
+        l10n.sysControlKeepAwakePartial,
         List<({String deviceId, Object cause})>.unmodifiable(failures),
       );
     }
@@ -148,7 +151,10 @@ final class DeviceWakeService {
   void _check(_KeepAwakeLease entry) {
     if (!_eligible(entry)) {
       final failure = entry.state.keepActiveError;
-      throw RequestFailure(failure?.code ?? 'cancelled', '保持唤醒所需的窗口或连接已结束。');
+      throw RequestFailure(
+        failure?.code ?? 'cancelled',
+        l10n.sysControlKeepAwakeEnded,
+      );
     }
   }
 
@@ -157,7 +163,7 @@ final class DeviceWakeService {
       entry.state = entry.state.copyWith(
         keepActiveError: KeepAwakeFailure(
           code: 'keep_active_timeout',
-          reason: '保持唤醒控制通道未及时就绪。',
+          reason: l10n.sysControlKeepAwakeTimeout,
         ),
       );
       _retire(entry);
@@ -192,18 +198,23 @@ final class DeviceWakeService {
       entry.observer = session.events.listen(
         (event) {
           if (event is ScrcpyStopped && !entry.retired) {
-            _ended(entry, event.reason ?? '保持唤醒控制服务已结束。');
+            _ended(entry, event.reason ?? l10n.sysControlKeepAwakeServiceEnded);
           }
         },
         onError: (Object error) => _ended(entry, '$error'),
         onDone: () {
-          if (!entry.retired) _ended(entry, '保持唤醒事件连接已结束。');
+          if (!entry.retired) {
+            _ended(entry, l10n.sysControlKeepAwakeEventsEnded);
+          }
         },
       );
       final info = await session.startControl();
       _check(entry);
       if (info.id != session.id || !info.controlReady) {
-        throw const RequestFailure('keep_active_protocol', '保持唤醒控制通道未接纳。');
+        throw RequestFailure(
+          'keep_active_protocol',
+          l10n.sysControlKeepAwakeRejected,
+        );
       }
       entry.state = entry.state.copyWith(
         status: KeepAwakeStatus.active,
@@ -314,10 +325,11 @@ final class DeviceWakeService {
         );
         _publish(entry);
         Error.throwWithStackTrace(
-          RequestFailure('keep_active_cleanup', '保持唤醒服务尚未确认停止。', (
-            snapshot: entry.state,
-            cause: error,
-          )),
+          RequestFailure(
+            'keep_active_cleanup',
+            l10n.sysControlKeepAwakeStopUnconfirmed,
+            (snapshot: entry.state, cause: error),
+          ),
           stack,
         );
       }

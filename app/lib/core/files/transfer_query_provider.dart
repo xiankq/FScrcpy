@@ -9,6 +9,8 @@ import 'file_capabilities_provider.dart';
 import 'file_changes_provider.dart';
 import 'models/file_transfer_snapshot.dart';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 part 'transfer_query_provider.g.dart';
 
 Duration? _noRetry(int retryCount, Object error) => null;
@@ -35,7 +37,10 @@ final _detailsReadProvider = Provider.autoDispose.family((ref, String id) {
   return _observeChanges(ref, () async {
     final result = await transfers.readTransfer(id);
     if (result.id != id) {
-      throw const RequestFailure('invalid_response', '传输回执不属于当前任务。');
+      throw RequestFailure(
+        'invalid_response',
+        l10n.coreTransferReceiptWrongTask,
+      );
     }
     return result;
   });

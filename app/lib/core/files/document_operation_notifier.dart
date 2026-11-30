@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/core/files/models/document_event.dart';
 import 'package:scrcpy_connect/core/files/models/document_operation_state.dart';
 import 'package:scrcpy_connect/core/files/models/document_selection.dart';
 import 'package:scrcpy_connect/core/files/system_documents.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 part 'document_operation_notifier.g.dart';
 
@@ -112,7 +113,10 @@ class DocumentOperationNotifier extends _$DocumentOperationNotifier {
       if (_current(owner) && generation == owner.readGeneration) {
         state = state.copyWith(
           loaded: false,
-          error: failureMessage(failure, fallback: '无法读取上次保存结果。请先查看保存位置。'),
+          error: failureMessage(
+            failure,
+            fallback: l10n.coreDocumentLastSaveUnreadable,
+          ),
         );
       }
     } finally {
@@ -199,10 +203,10 @@ class DocumentOperationNotifier extends _$DocumentOperationNotifier {
           error: failureMessage(
             failure,
             fallback: exporting
-                ? '暂时无法确认文件是否已保存。请先查看保存位置。'
+                ? l10n.coreDocumentSaveUnconfirmed
                 : !previousReleased
-                ? '上次选择的文件仍在使用。请稍后再试。'
-                : '无法导入所选内容。请重新选择文件。',
+                ? l10n.coreDocumentPreviousSelectionInUse
+                : l10n.coreDocumentImportFailed,
           ),
           result: exporting
               ? DocumentOutcome(
@@ -241,7 +245,10 @@ class DocumentOperationNotifier extends _$DocumentOperationNotifier {
     } catch (failure) {
       if (_current(owner)) {
         state = state.copyWith(
-          error: failureMessage(failure, fallback: '暂时无法确认是否已取消。请先检查操作结果。'),
+          error: failureMessage(
+            failure,
+            fallback: l10n.coreDocumentCancelUnconfirmed,
+          ),
           cancelling: false,
         );
       }

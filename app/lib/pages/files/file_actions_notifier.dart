@@ -13,6 +13,8 @@ import 'package:scrcpy_connect/core/files/file_transfers.dart';
 
 import 'models/file_action_state.dart';
 
+import 'package:scrcpy_connect/styles/locale.dart';
+
 part 'file_actions_notifier.g.dart';
 
 /// 单个文件页面的操作编排；离页撤销回执交付，不取消已登记的核心操作。
@@ -84,7 +86,7 @@ class FileActionsNotifier extends _$FileActionsNotifier {
     final generation = _generation;
     if (!ref.read(deviceReadinessProvider(target.deviceId)).ready ||
         !ref.read(fileDirectoryProvider(target)).verified) {
-      state = const FileActionState(error: '请确认手机已连接，再刷新这个文件夹。');
+      state = FileActionState(error: l10n.filesRefreshNeedsConnection);
       return false;
     }
     state = const FileActionState(busy: true);
@@ -110,7 +112,7 @@ class FileActionsNotifier extends _$FileActionsNotifier {
     } catch (error) {
       if (_current(generation)) {
         state = FileActionState(
-          error: failureMessage(error, fallback: '暂时无法确认文件操作是否完成。请刷新列表后查看结果。'),
+          error: failureMessage(error, fallback: l10n.filesActionUnconfirmed),
         );
       }
       return false;

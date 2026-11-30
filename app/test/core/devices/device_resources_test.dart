@@ -1027,9 +1027,11 @@ final class _StoppedBackground implements BackgroundControl {
   }) async => _status;
 }
 
+// 连接路径里有真实的文件读写，慢的运行器需要的事件循环轮次不固定，按时间上限等待。
 Future<void> _settle(bool Function() done) async {
-  for (var turn = 0; turn < 50 && !done(); turn++) {
-    await Future<void>.delayed(Duration.zero);
+  final watch = Stopwatch()..start();
+  while (!done() && watch.elapsed < const Duration(seconds: 5)) {
+    await Future<void>.delayed(const Duration(milliseconds: 1));
   }
   expect(done(), isTrue);
 }

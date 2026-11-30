@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
 import 'package:scrcpy_connect/router/remote_windows.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
@@ -18,13 +19,13 @@ class RouteErrorPage extends StatelessWidget {
     final pane = RemoteWindowScope.of(context)?.pane;
     final mobile = MobileRemoteScope.maybeOf(context);
     return PageFrame(
-      title: '暂时无法打开',
+      title: context.l10n.pagesRouteErrorTitle,
       child: PageChromeBody(
         child: EmptyContent(
           icon: LucideIcons.fileQuestionMark,
 
           scene: EmptyScene.alert,
-          title: '这项内容当前不可用',
+          title: context.l10n.pagesRouteErrorMessage,
           message: message,
           action: Column(
             mainAxisSize: MainAxisSize.min,
@@ -37,13 +38,15 @@ class RouteErrorPage extends StatelessWidget {
                     : pane == null
                     ? () => const DevicesRoute().go(context)
                     : () => RemoteWindows.maybeOf(context)?.remove(pane),
-                label: pane == null && mobile == null ? '返回设备列表' : '关闭窗口',
+                label: pane == null && mobile == null
+                    ? context.l10n.pagesBackToDevices
+                    : context.l10n.pagesCloseWindow,
               ),
               if (onRetry != null)
                 AppButton(
                   role: AppButtonRole.secondaryOnPage,
                   onPressed: onRetry,
-                  label: '重新读取',
+                  label: context.l10n.pagesReload,
                 ),
             ],
           ),

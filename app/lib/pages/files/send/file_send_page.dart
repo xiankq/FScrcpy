@@ -26,6 +26,7 @@ import 'package:scrcpy_connect/widgets/file_browser.dart';
 import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class FileSendPage extends HookConsumerWidget {
   const FileSendPage({
@@ -68,14 +69,14 @@ class FileSendPage extends HookConsumerWidget {
       try {
         if (directory) {
           final result = await DocumentPicker.pickLocalDirectory(
-            dialogTitle: '选择发送的文件夹',
+            dialogTitle: context.l10n.filesChooseFolderToSend,
           );
           if (result == null || !context.mounted) return;
           final name = p.basename(p.normalize(result));
           if (name.isEmpty ||
               name == '.' ||
               p.equals(p.normalize(result), p.rootPrefix(result))) {
-            feedback(context, '请选择一个有名称的文件夹。');
+            feedback(context, context.l10n.filesFolderNeedsName);
             return;
           }
           picked.value = [
@@ -98,11 +99,11 @@ class FileSendPage extends HookConsumerWidget {
           ]);
           if (!context.mounted) return;
           if (entries.isEmpty) {
-            feedback(context, '无法读取所选文件。请在系统文件选择器中重新选择。');
+            feedback(context, context.l10n.filesSelectedUnreadable);
           } else {
             picked.value = entries;
             if (entries.length < files.length) {
-              feedback(context, '部分所选文件无法读取，确认页仅显示可发送的文件。');
+              feedback(context, context.l10n.filesSomeSelectedUnreadable);
             }
           }
         }
@@ -124,15 +125,17 @@ class FileSendPage extends HookConsumerWidget {
             : () {
                 if (!operation.busy && !picking.value) picked.value = [];
               },
-        title: !hasSelection ? '发送到手机' : '确认发送',
+        title: !hasSelection
+            ? context.l10n.filesSendToPhone
+            : context.l10n.filesConfirmSendTitle,
         bottom: !hasSelection
             ? null
             : AppButton(
                 label: operation.busy
-                    ? '正在建立传输…'
+                    ? context.l10n.filesStartingTransfer
                     : isDirectory
-                    ? '发送此文件夹'
-                    : '发送 ${selection.length} 个文件',
+                    ? context.l10n.filesSendThisFolder
+                    : context.l10n.filesSendFileCount(selection.length),
                 role: AppButtonRole.primary,
                 expand: true,
                 onPressed:
@@ -164,7 +167,7 @@ class FileSendPage extends HookConsumerWidget {
                   ActionRow(
                     icon: LucideIcons.fileText,
                     color: FunctionTone.file,
-                    title: '选择文件',
+                    title: context.l10n.filesChooseFiles,
                     onTap: picking.value
                         ? null
                         : () => choose(directory: false),
@@ -173,7 +176,7 @@ class FileSendPage extends HookConsumerWidget {
                     ActionRow(
                       icon: LucideIcons.folder,
                       color: FunctionTone.file,
-                      title: '选择文件夹',
+                      title: context.l10n.filesChooseFolder,
                       onTap: picking.value
                           ? null
                           : () => choose(directory: true),
@@ -201,13 +204,13 @@ class FileSendPage extends HookConsumerWidget {
                   ActionRow(
                     icon: LucideIcons.smartphone,
                     color: FunctionTone.device,
-                    title: '目标设备',
+                    title: context.l10n.filesTargetDevice,
                     value: label,
                   ),
                   ActionRow(
                     icon: LucideIcons.folder,
                     color: FunctionTone.file,
-                    title: '目标目录',
+                    title: context.l10n.filesTargetFolder,
                     value: destination.value,
                     onTap: operation.busy
                         ? null
@@ -259,10 +262,10 @@ class FileSendPage extends HookConsumerWidget {
                       Expanded(
                         child: Text(
                           !hasSelection
-                              ? '本机内容'
+                              ? context.l10n.filesLocalContent
                               : selection.length == 1
                               ? selection.single.name
-                              : '${selection.length} 个文件',
+                              : context.l10n.filesFileCount(selection.length),
                           style: note,
                         ),
                       ),
@@ -282,10 +285,10 @@ class FileSendPage extends HookConsumerWidget {
               ),
             ),
             if (hasSelection && directory.error != null)
-              StateNote('无法确认目标目录。请刷新或选择其他目录。'),
+              StateNote(context.l10n.filesCantConfirmTarget),
             if (hasSelection && directory.error != null)
               AppButton(
-                label: '刷新目标目录',
+                label: context.l10n.filesRefreshTargetFolder,
                 role: AppButtonRole.secondaryOnPage,
                 onPressed: () =>
                     ref.read(fileDirectoryProvider(target).notifier).refresh(),

@@ -14,6 +14,7 @@ import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/documents/original_file_header.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 选择过接收应用或交接待确认时，先核对再分享。
 class SystemFileShareForm extends HookConsumerWidget {
@@ -23,10 +24,11 @@ class SystemFileShareForm extends HookConsumerWidget {
     required this.name,
     this.kind = 'file',
     this.transferId,
-    this.sourceLabel = '被控设备',
+    this.sourceLabel,
     this.role = AppButtonRole.primary,
   });
-  final String localPath, name, kind, sourceLabel;
+  final String localPath, name, kind;
+  final String? sourceLabel;
   final String? transferId;
 
   /// 分享按钮的角色。页面已有主动作（如「保存到系统位置」）时传次要角色，保持每屏一个主按钮。
@@ -48,19 +50,24 @@ class SystemFileShareForm extends HookConsumerWidget {
         OriginalFileHeader(name: name, kind: kind),
         const SizedBox(height: DesignTokens.spacingMd),
         Text(
-          '$sourceLabel → 本机暂存 → 接收应用',
+          context.l10n.filesShareRoute(
+            sourceLabel ?? context.l10n.filesSourcePhone,
+          ),
           style: AppTypography.of(context).footnote
               .copyWith(color: AppColors.of(context).textSecondary),
         ),
-        const StateNote('原文件尚未保存到系统位置。选择接收应用后，系统会交给它一份副本。'),
+        StateNote(context.l10n.filesShareNotSavedNote),
         if (defaultTargetPlatform == TargetPlatform.linux)
-          const StateNote('此系统不支持文件分享面板，请使用保存到系统位置。')
+          StateNote(context.l10n.filesShareSheetUnsupported)
         else if (kind == 'directory')
-          const StateNote('当前系统分享不支持直接交付文件夹，请返回手机选择单个文件或使用已有传输方式。')
+          StateNote(context.l10n.filesShareFolderUnsupported)
         else ...[
           if (lease.hasError)
             StateNote(
-              failureMessage(lease.error, fallback: '临时文件已不可用。请从手机重新取回。'),
+              failureMessage(
+                lease.error,
+                fallback: context.l10n.filesTempFileUnavailable,
+              ),
             ),
           if (!ready && !lease.hasError) const ContentLoadingIndicator(),
           if (outcome.value != null) StateNote(outcome.value!),
@@ -68,7 +75,7 @@ class SystemFileShareForm extends HookConsumerWidget {
             CheckboxListTile(
               value: reviewed.value,
               onChanged: (value) => reviewed.value = value == true,
-              title: const Text('我已在接收应用核对，仍需再次分享'),
+              title: Text(context.l10n.filesShareAgainConfirm),
             ),
           AppButton(
             role: role,
@@ -98,7 +105,7 @@ class SystemFileShareForm extends HookConsumerWidget {
                         needsRecipientCheck.value = true;
                         outcome.value = failureMessage(
                           error,
-                          fallback: '暂时无法确认分享是否完成。请先查看接收文件的应用。',
+                          fallback: context.l10n.filesShareUnconfirmed,
                         );
                       }
                     } finally {
@@ -106,10 +113,10 @@ class SystemFileShareForm extends HookConsumerWidget {
                     }
                   },
             label: busy.value
-                ? '正在打开系统分享…'
+                ? context.l10n.filesOpeningShare
                 : attempted.value
-                ? '再次系统分享'
-                : '系统分享',
+                ? context.l10n.filesShareAgain
+                : context.l10n.filesSystemShare,
           ),
         ],
       ],
@@ -133,16 +140,16 @@ Future<PreparedFileShareReceipt> sharePreparedFile(
   String localPath,
 ) async {
   if (!supportsSystemFileShare) {
-    throw const RequestFailure(
+    throw RequestFailure(
       'platform_unavailable',
-      '此系统不支持文件分享，请选择保存到系统位置。',
+      l10n.filesShareUnsupportedSave,
     );
   }
   final cache = ref.read(contentCacheControlProvider);
   await cache.retain(localPath, ifManaged: true);
   if (!context.mounted ||
       !identical(ref.read(contentCacheControlProvider), cache)) {
-    return (message: '原文件已保留，请返回传输详情继续分享。', needsRecipientCheck: false);
+    return (message: l10n.filesShareRetained, needsRecipientCheck: false);
   }
   final render = context.findRenderObject();
   final origin = render is RenderBox && render.hasSize
@@ -176,15 +183,15 @@ Future<PreparedFileShareReceipt> sharePreparedFile(
   }
   return switch (status) {
     ShareResultStatus.success => (
-      message: '文件已交给所选应用。请打开该应用查看。',
+      message: l10n.filesShareDelivered,
       needsRecipientCheck: true,
     ),
     ShareResultStatus.dismissed => (
-      message: '已关闭系统分享，原文件暂存仍保留。',
+      message: l10n.filesShareDismissed,
       needsRecipientCheck: false,
     ),
     ShareResultStatus.unavailable => (
-      message: '暂时无法确认分享是否完成。请先打开接收文件的应用查看。',
+      message: l10n.filesShareUnconfirmedOpen,
       needsRecipientCheck: true,
     ),
   };

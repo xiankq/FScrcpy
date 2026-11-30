@@ -102,26 +102,26 @@ Future<void> main(List<String> arguments) async {
     final artifacts = {
       for (final abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'universal'])
         'package-android/android-$abi-release.apk':
-            'interconnect-$tag-android-$abi.apk',
+            'fscrcpy-$tag-android-$abi.apk',
       for (final arch in ['x64', 'arm64']) ...{
         for (final extension in ['tar.gz', 'deb', 'rpm', 'AppImage'])
           'package-linux-$arch/linux-$arch-release.$extension':
-              'interconnect-$tag-linux-$arch.$extension',
+              'fscrcpy-$tag-linux-$arch.$extension',
         'package-windows-$arch/windows-$arch-release.zip':
-            'interconnect-$tag-windows-$arch-portable.zip',
+            'fscrcpy-$tag-windows-$arch-portable.zip',
         'package-windows-$arch/windows-$arch-release-setup.exe':
-            'interconnect-$tag-windows-$arch-setup.exe',
+            'fscrcpy-$tag-windows-$arch-setup.exe',
         if (preview || args.flag('macos'))
           'package-macos-$arch/macos-$arch-release.dmg':
-              'interconnect-$tag-macos-$arch.dmg',
+              'fscrcpy-$tag-macos-$arch.dmg',
       },
       if (preview) ...{
         'package-ios-simulator-arm64/ios-simulator-arm64-debug.tar.gz':
-            'interconnect-$tag-ios-simulator-arm64.tar.gz',
+            'fscrcpy-$tag-ios-simulator-arm64.tar.gz',
         'package-ios-arm64/ios-arm64-release.tar.gz':
-            'interconnect-$tag-iphoneos-arm64-unsigned.tar.gz',
+            'fscrcpy-$tag-iphoneos-arm64-unsigned.tar.gz',
       },
-      'release-media-source.tar.gz': 'interconnect-$tag-media-source.tar.gz',
+      'release-media-source.tar.gz': 'fscrcpy-$tag-media-source.tar.gz',
     };
     log.begin('check artifact set');
     final missing = artifacts.keys.where((name) {
@@ -160,7 +160,7 @@ Future<void> main(List<String> arguments) async {
             ('macos', 'macOS', ['arm64', 'x64']),
         ])
           for (final arch in arches)
-            '| $title | $arch | ${artifacts.values.where((name) => name.startsWith('interconnect-$tag-$platform-$arch.') || name.startsWith('interconnect-$tag-$platform-$arch-')).map((name) {
+            '| $title | $arch | ${artifacts.values.where((name) => name.startsWith('fscrcpy-$tag-$platform-$arch.') || name.startsWith('fscrcpy-$tag-$platform-$arch-')).map((name) {
               final label = name.endsWith('-setup.exe')
                   ? '安装器'
                   : name.endsWith('-portable.zip')
@@ -171,8 +171,8 @@ Future<void> main(List<String> arguments) async {
               return '[$label]($download/$name)';
             }).join(' · ')} |',
         if (preview) ...[
-          '| iOS / iPadOS | 模拟器 · Apple 芯片 | [模拟器应用]($download/interconnect-$tag-ios-simulator-arm64.tar.gz) |',
-          '| iOS / iPadOS | 真机 · arm64 | [未签名编译归档]($download/interconnect-$tag-iphoneos-arm64-unsigned.tar.gz) |',
+          '| iOS / iPadOS | 模拟器 · Apple 芯片 | [模拟器应用]($download/fscrcpy-$tag-ios-simulator-arm64.tar.gz) |',
+          '| iOS / iPadOS | 真机 · arm64 | [未签名编译归档]($download/fscrcpy-$tag-iphoneos-arm64-unsigned.tar.gz) |',
         ],
       ];
       File(notePath).writeAsStringSync(
@@ -181,8 +181,8 @@ Future<void> main(List<String> arguments) async {
         '$notes\n\n## 下载\n\n${rows.join("\n")}\n\n'
         '[安装和校验说明](https://github.com/$repository/blob/$tag/docs/releasing.md) · '
         '[SHA256SUMS]($download/SHA256SUMS)\n\n'
-        '邻接使用 LGPL 2.1 许可的 FFmpeg。'
-        '[对应媒体源码]($download/interconnect-$tag-media-source.tar.gz) · '
+        '安卓互联使用 LGPL 2.1 许可的 FFmpeg。'
+        '[对应媒体源码]($download/fscrcpy-$tag-media-source.tar.gz) · '
         '[重新构建说明](https://github.com/$repository/blob/$tag/docs/releasing.md#替换-ffmpeg-后重新构建)\n',
       );
     }

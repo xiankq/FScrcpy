@@ -651,7 +651,7 @@ final class DeviceAppIconProvider
   }
 }
 
-String _$deviceAppIconHash() => r'3e3b89a2130b94ca3a250d7771ae25039e1e22e2';
+String _$deviceAppIconHash() => r'a7f456074ab4571303d7b1f90af9beec20d7035d';
 
 final class DeviceAppIconFamily extends $Family
     with

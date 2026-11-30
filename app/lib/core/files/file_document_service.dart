@@ -16,6 +16,7 @@ import 'package:scrcpy_connect/core/files/models/document_event.dart';
 import 'package:scrcpy_connect/core/files/models/provider_document.dart';
 import 'package:scrcpy_connect/core/files/system_documents.dart';
 import 'package:scrcpy_connect/core/files/system_document_backend.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/files/document_limits.dart';
 
@@ -39,7 +40,7 @@ String _name(String name) {
       name == '..' ||
       name.length > 255 ||
       name.contains(RegExp(r'[/\\\x00\r\n]'))) {
-    throw const RequestFailure('invalid_path', '文档名称包含不安全的路径字符。');
+    throw RequestFailure('invalid_path', l10n.coreDocumentNameUnsafe);
   }
   return name;
 }
@@ -133,23 +134,26 @@ class FileDocumentService implements SystemDocumentBackend {
     DocumentExportPlan? export,
   }) async {
     if (_disposed || _isDisposed()) {
-      throw const RequestFailure('cancelled', '页面已关闭。');
+      throw RequestFailure('cancelled', l10n.coreDocumentPageClosed);
     }
     final previous = _active;
     if (previous != null && previous.finished.isCompleted) {
       await _finish(previous);
       if (_disposed || _isDisposed()) {
-        throw const RequestFailure('cancelled', '页面已关闭。');
+        throw RequestFailure('cancelled', l10n.coreDocumentPageClosed);
       }
     }
     if (_active != null) {
-      throw const RequestFailure('documents_busy', '已有文件选择或复制正在进行，请先完成或取消。');
+      throw RequestFailure('documents_busy', l10n.coreDocumentBusy);
     }
     if (id.isEmpty ||
         id.length > 128 ||
         _issued.length >= 10000 ||
         !_issued.add(id)) {
-      throw const RequestFailure('operation_id_reused', '请使用新的文件操作标识。');
+      throw RequestFailure(
+        'operation_id_reused',
+        l10n.coreDocumentOperationIdReused,
+      );
     }
     final op = _Operation(
       id,
@@ -168,7 +172,10 @@ class FileDocumentService implements SystemDocumentBackend {
       op.cache = boundary.cacheDirectory;
       final ownerLease = environment['ownerLeaseId'];
       if (ownerLease is! String || ownerLease.isEmpty) {
-        throw const RequestFailure('document_cleanup_unconfirmed', '文档平台尚未接管。');
+        throw RequestFailure(
+          'document_cleanup_unconfirmed',
+          l10n.coreDocumentPlatformNotTakenOver,
+        );
       }
       op.ownerLeaseId = ownerLease;
       op.check(_disposed || _isDisposed());
@@ -189,7 +196,10 @@ class FileDocumentService implements SystemDocumentBackend {
         final kind = stat.identity.kind;
         if (![LocalFileKind.file, LocalFileKind.directory].contains(kind) ||
             export.source.kind.name != kind.name) {
-          throw const RequestFailure('source_changed', '源类型与所选保存方式不一致。');
+          throw RequestFailure(
+            'source_changed',
+            l10n.coreDocumentSourceKindMismatch,
+          );
         }
         op.localPath = source;
         op.name = _name(export.name);
@@ -215,7 +225,7 @@ class FileDocumentService implements SystemDocumentBackend {
         return op.response(.cancelled);
       }
       if (selection is! DocumentLocationsSelected) {
-        throw const RequestFailure('invalid_uri', '系统没有返回文档位置。');
+        throw RequestFailure('invalid_uri', l10n.coreDocumentNoLocation);
       }
       op.started = true;
       op.timer = Timer(op.limits.timeout, () {
@@ -225,16 +235,22 @@ class FileDocumentService implements SystemDocumentBackend {
       op.check(_disposed || _isDisposed());
       final selections = selection.documents;
       if (selections.isEmpty) {
-        throw const RequestFailure('invalid_uri', '系统没有返回可读取的文档。');
+        throw RequestFailure('invalid_uri', l10n.coreDocumentNoReadable);
       }
       if (selections.length > op.limits.maxSelected) {
-        throw const RequestFailure('selection_limit', '最多选择 1000 个文件，请分批导入。');
+        throw RequestFailure(
+          'selection_limit',
+          l10n.coreDocumentSelectionLimit,
+        );
       }
       op.uri = selections.first.uri;
       if (mode == .importDirectory) {
         final root = await _metadata(op, selections.first.handle);
         if (!root.directory || root.virtual) {
-          throw const RequestFailure('not_a_directory', '请选择可读取的普通文档目录。');
+          throw RequestFailure(
+            'not_a_directory',
+            l10n.coreDocumentChooseReadableFolder,
+          );
         }
         op.name = _name(root.name);
         final owner = await _owner(op);
@@ -243,15 +259,15 @@ class FileDocumentService implements SystemDocumentBackend {
       } else if (mode == .importFiles) {
         final owner = await _owner(op);
         op.localPath = owner;
-        op.name = '所选文件';
+        op.name = l10n.coreDocumentSelectedFiles;
         for (var index = 0; index < selections.length; index++) {
           op.examine();
           try {
             final source = await _metadata(op, selections[index].handle);
             if (source.directory) {
-              throw const RequestFailure(
+              throw RequestFailure(
                 'not_a_file',
-                '文件选择器返回了目录，请使用发送本机文件夹。',
+                l10n.coreDocumentPickerReturnedFolder,
               );
             }
             final name = _name(source.name);
@@ -260,15 +276,15 @@ class FileDocumentService implements SystemDocumentBackend {
             final path = '$parent/$name';
             await _importNode(op, source, path, 0, name);
           } catch (error) {
-            op.record('所选文件 ${index + 1}', error);
+            op.record(l10n.coreDocumentSelectedFileNumber(index + 1), error);
           }
         }
       } else if (mode == .exportDirectory) {
         final parent = await _metadata(op, selections.first.handle);
         if (!parent.directory || !parent.canCreate) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'create_unavailable',
-            '所选提供方目录没有新建能力；本机暂存已保留。',
+            l10n.coreDocumentProviderCannotCreate,
           );
         }
         final root = await _create(op, parent, op.name, true);
@@ -339,7 +355,7 @@ class FileDocumentService implements SystemDocumentBackend {
         op.timedOut = true;
         unawaited(_cancel(op).catchError((Object _) {}));
       }
-      throw const RequestFailure('timeout', '系统文档提供方未及时响应；请核对已完成内容。');
+      throw RequestFailure('timeout', l10n.coreDocumentProviderTimeout);
     }
   }
 
@@ -383,9 +399,9 @@ class FileDocumentService implements SystemDocumentBackend {
           operation: op,
         );
         if (released['released'] != true) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'document_cleanup_unconfirmed',
-            '平台文档资源未确认释放。',
+            l10n.coreDocumentPlatformReleaseUnconfirmed,
           );
         }
       }
@@ -397,7 +413,7 @@ class FileDocumentService implements SystemDocumentBackend {
     } catch (error) {
       throw RequestFailure(
         'document_cleanup_unconfirmed',
-        '文档操作尚未确认释放，请重试关闭；不会重新复制。',
+        l10n.coreDocumentOperationReleaseUnconfirmed,
         {'operationId': op.id},
       );
     }
@@ -419,9 +435,9 @@ class FileDocumentService implements SystemDocumentBackend {
           operation: op,
         );
         if (cancelled['cancelled'] != true) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'document_cleanup_unconfirmed',
-            '平台文档取消未确认。',
+            l10n.coreDocumentPlatformCancelUnconfirmed,
           );
         }
       }
@@ -477,17 +493,20 @@ class FileDocumentService implements SystemDocumentBackend {
       final entries = page.documents;
       children.addAll(entries);
       if (children.length > op.limits.maxEntries) {
-        throw const RequestFailure('tree_limit', '提供方目录超过项目上限，请分批处理。');
+        throw RequestFailure('tree_limit', l10n.coreDocumentProviderTreeLimit);
       }
       if (page.loading) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'provider_loading',
-          '文档提供方尚未完成目录加载，请稍后重新选择。',
+          l10n.coreDocumentProviderLoading,
         );
       }
       if (!page.hasMore) return children;
       if (entries.isEmpty) {
-        throw const RequestFailure('provider_loading', '提供方没有完成目录分页。');
+        throw RequestFailure(
+          'provider_loading',
+          l10n.coreDocumentProviderPagingIncomplete,
+        );
       }
       offset += entries.length;
     }
@@ -611,7 +630,7 @@ class FileDocumentService implements SystemDocumentBackend {
           'outcome': completed && !op.cancelled ? 'success' : 'abort',
         }, cancellable: false);
         if (released['released'] != true) {
-          throw const RequestFailure('close_failed', '系统文档流已释放，无法确认本次完成。');
+          throw RequestFailure('close_failed', l10n.coreDocumentStreamReleased);
         }
       } catch (error) {
         releaseFailure = error;
@@ -624,7 +643,7 @@ class FileDocumentService implements SystemDocumentBackend {
         op.check(_disposed || _isDisposed());
         throw RequestFailure(
           mode == 'rw' ? 'result_unknown' : 'read_failed',
-          '系统文档流关闭未确认，请核对已完成内容；不会自动重试。',
+          l10n.coreDocumentStreamCloseUnconfirmed,
         );
       }
     }
@@ -640,11 +659,11 @@ class FileDocumentService implements SystemDocumentBackend {
     op.entry(depth, relative);
     final providerIdentity = '${source.authority}:${source.id}';
     if (!op.visited.add(providerIdentity)) {
-      op.skip(relative, 'document_cycle', '提供方重复返回同一文档，未继续递归。');
+      op.skip(relative, 'document_cycle', l10n.coreDocumentProviderCycle);
       return false;
     }
     if (source.virtual) {
-      op.skip(relative, 'virtual_document', '虚拟文档未自动转换或下载。');
+      op.skip(relative, 'virtual_document', l10n.coreDocumentVirtualSkipped);
       return false;
     }
     if (source.directory) {
@@ -657,7 +676,10 @@ class FileDocumentService implements SystemDocumentBackend {
         try {
           final name = _name(child.name);
           if (!names.add(name)) {
-            throw const RequestFailure('duplicate_name', '提供方返回同名项目，未合并或覆盖。');
+            throw RequestFailure(
+              'duplicate_name',
+              l10n.coreDocumentProviderDuplicateName,
+            );
           }
           await _importNode(
             op,
@@ -672,7 +694,11 @@ class FileDocumentService implements SystemDocumentBackend {
       }
       final after = await _metadata(op, source.handle);
       if (!_sameProvider(source, after, directory: true)) {
-        op.error(relative, 'source_changed', '目录在复制期间发生变化；快照未完整确认。');
+        op.error(
+          relative,
+          'source_changed',
+          l10n.coreDocumentFolderChangedDuringCopy,
+        );
       }
       return true;
     }
@@ -682,7 +708,7 @@ class FileDocumentService implements SystemDocumentBackend {
         BigInt.from(source.size!) >
             (space.freeBytes ?? BigInt.zero) -
                 BigInt.from(op.limits.reserveBytes)) {
-      throw const RequestFailure('cache_full', '本机暂存空间不足，未下载此文件。');
+      throw RequestFailure('cache_full', l10n.coreDocumentLocalStagingFull);
     }
     final part = p.join(parent, '.interop-${_id()}.part');
     LocalFileCopy? copy;
@@ -691,7 +717,10 @@ class FileDocumentService implements SystemDocumentBackend {
       final after = await _metadata(op, source.handle);
       if (!_sameProvider(source, after, directory: false) ||
           (source.size != null && copy.bytes != source.size!)) {
-        throw const RequestFailure('source_changed', '源文件在复制期间发生变化；未提交暂存文件。');
+        throw RequestFailure(
+          'source_changed',
+          l10n.coreDocumentSourceChangedDuringCopy,
+        );
       }
       final identity = copy.identity;
       final scope = await _scope(op);
@@ -735,20 +764,26 @@ class FileDocumentService implements SystemDocumentBackend {
               .ask => throw StateError('询问决定尚未返回'),
             };
       if (decision == DocumentConflictDecision.cancel) {
-        throw const RequestFailure('cancelled', '已取消保存；已完成内容保留。');
+        throw RequestFailure('cancelled', l10n.coreDocumentSaveCancelledKept);
       }
       if (decision == DocumentConflictDecision.skip) {
         op.skipped++;
         return null;
       }
       if (decision != DocumentConflictDecision.keepBoth) {
-        throw const RequestFailure('invalid_decision', '未确认同名项目处理方式。');
+        throw RequestFailure(
+          'invalid_decision',
+          l10n.coreDocumentConflictUnresolved,
+        );
       }
       name = '$name (${_id()})';
     }
     final fresh = await _metadata(op, parent.handle);
     if (!fresh.directory || !fresh.canCreate) {
-      throw const RequestFailure('target_changed', '目标目录的新建能力已变化。');
+      throw RequestFailure(
+        'target_changed',
+        l10n.coreDocumentTargetCreateChanged,
+      );
     }
     op.check(_disposed || _isDisposed());
     op.writing = true;
@@ -765,10 +800,7 @@ class FileDocumentService implements SystemDocumentBackend {
         }),
       );
     } catch (_) {
-      throw const RequestFailure(
-        'result_unknown',
-        '文档创建结果尚不确定，请核对目标目录；不会自动重试。',
-      );
+      throw RequestFailure('result_unknown', l10n.coreDocumentCreateUncertain);
     }
     op.createdCount++;
     if (op.createdCount == 1) {
@@ -778,9 +810,9 @@ class FileDocumentService implements SystemDocumentBackend {
     if (existing.any((child) => child.id == created.id) ||
         created.name != name ||
         created.directory != directory) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'target_changed',
-        '提供方返回已有文档、不同类型或修改了名称；未写入内容，请核对空项目。',
+        l10n.coreDocumentProviderReturnedExisting,
       );
     }
     if ((await _children(
@@ -788,7 +820,7 @@ class FileDocumentService implements SystemDocumentBackend {
           parent,
         )).where((child) => child.name == name).length !=
         1) {
-      throw const RequestFailure('target_changed', '创建期间出现同名竞争；未写入内容，请核对空项目。');
+      throw RequestFailure('target_changed', l10n.coreDocumentCreateNameRace);
     }
     return created;
   }
@@ -828,7 +860,10 @@ class FileDocumentService implements SystemDocumentBackend {
     op.entry(depth, relative);
     final before = (await _stat(op, source)).identity;
     if (expected != null && !_sameLocal(expected, before)) {
-      throw const RequestFailure('source_changed', '源项目在遍历后被替换，未读取替换内容。');
+      throw RequestFailure(
+        'source_changed',
+        l10n.coreDocumentSourceReplacedAfterScan,
+      );
     }
     if (before.kind == LocalFileKind.directory) {
       op.directories++;
@@ -838,23 +873,33 @@ class FileDocumentService implements SystemDocumentBackend {
       );
       op.check(_disposed || _isDisposed());
       if (!_sameLocal(before, listing.identity)) {
-        throw const RequestFailure('source_changed', '源目录在遍历前发生变化。');
+        throw RequestFailure(
+          'source_changed',
+          l10n.coreDocumentSourceFolderChangedBeforeScan,
+        );
       }
       for (final child in listing.entries) {
         op.examine();
-        var name = '未知名称';
+        var name = l10n.coreDocumentUnknownName;
         try {
           name = _name(utf8.decode(child.name));
           final path = p.join(source, name);
           final stat = (await _stat(op, path)).identity;
           if (!_sameLocal(child.identity, stat)) {
-            throw const RequestFailure('source_changed', '源项目在目录快照后发生变化。');
+            throw RequestFailure(
+              'source_changed',
+              l10n.coreDocumentSourceItemChanged,
+            );
           }
           if (![
             LocalFileKind.file,
             LocalFileKind.directory,
           ].contains(stat.kind)) {
-            op.skip('$relative/$name', 'not_followed', '符号链接和特殊文件不会自动跟随。');
+            op.skip(
+              '$relative/$name',
+              'not_followed',
+              l10n.coreDocumentSymlinksNotFollowed,
+            );
             continue;
           }
           final created = await _create(
@@ -879,7 +924,11 @@ class FileDocumentService implements SystemDocumentBackend {
       }
       final after = (await _stat(op, source)).identity;
       if (!_sameLocal(before, after)) {
-        op.error(relative, 'source_changed', '源目录在保存期间发生变化，已保存项目保留。');
+        op.error(
+          relative,
+          'source_changed',
+          l10n.coreDocumentSourceFolderChangedDuringSave,
+        );
       }
     } else {
       await _writeFile(op, source, target, relative);
@@ -903,17 +952,23 @@ class FileDocumentService implements SystemDocumentBackend {
     op.examine();
     final before = (await _stat(op, source)).identity;
     if (before.kind != LocalFileKind.file) {
-      throw const RequestFailure('source_changed', '源文件类型已变化，未跟随符号链接。');
+      throw RequestFailure(
+        'source_changed',
+        l10n.coreDocumentSourceKindChanged,
+      );
     }
     final fresh = await _metadata(op, target.handle);
     if (fresh.id != target.id ||
         fresh.directory ||
         fresh.virtual ||
         (fresh.size != null && fresh.size != 0)) {
-      throw const RequestFailure('target_changed', '目标不是刚创建的空文档，未覆盖已有内容。');
+      throw RequestFailure('target_changed', l10n.coreDocumentTargetNotEmpty);
     }
     if (!fresh.canWrite) {
-      throw const RequestFailure('write_unavailable', '提供方没有声明写入能力；本机暂存已保留。');
+      throw RequestFailure(
+        'write_unavailable',
+        l10n.coreDocumentProviderNoWrite,
+      );
     }
     op.writing = true;
     final copy = await _copy(
@@ -926,17 +981,17 @@ class FileDocumentService implements SystemDocumentBackend {
     try {
       final after = (await _stat(op, source)).identity;
       if (!_sameLocal(before, after)) {
-        throw const RequestFailure('source_changed', '源文件在保存期间变化，目标可能包含部分内容。');
+        throw RequestFailure(
+          'source_changed',
+          l10n.coreDocumentSourceChangedDuringSave,
+        );
       }
     } finally {
       await _native(copy.close);
     }
     final saved = await _metadata(op, target.handle);
     if (saved.size != null && BigInt.from(saved.size!) != before.size) {
-      throw const RequestFailure(
-        'result_unknown',
-        '提供方返回保存长度不一致，请核对目标；本机暂存已保留。',
-      );
+      throw RequestFailure('result_unknown', l10n.coreDocumentLengthMismatch);
     }
     op.files++;
   }
@@ -969,7 +1024,7 @@ class _Operation {
     response,
     interrupted.future.then<T>((_) {
       check(false);
-      throw const RequestFailure('cancelled', '操作已取消。');
+      throw RequestFailure('cancelled', l10n.coreDocumentOperationCancelled);
     }),
   ]);
   int entries = 0,
@@ -985,17 +1040,17 @@ class _Operation {
   final errors = <DocumentIssue>[];
   void check(bool disposed) {
     if (timedOut) {
-      throw const RequestFailure('timeout', '系统文档复制超过十分钟；已完成内容保留，请分批处理。');
+      throw RequestFailure('timeout', l10n.coreDocumentCopyTimeout);
     }
     if (cancelled || disposed) {
-      throw const RequestFailure('cancelled', '操作已取消。');
+      throw RequestFailure('cancelled', l10n.coreDocumentOperationCancelled);
     }
   }
 
   void examine() {
     check(false);
     if (++examined > limits.maxEntries) {
-      throw const RequestFailure('tree_limit', '目录超过项目上限，请分批处理。');
+      throw RequestFailure('tree_limit', l10n.coreDocumentTreeLimit);
     }
   }
 
@@ -1006,7 +1061,7 @@ class _Operation {
     if (entries > limits.maxEntries ||
         depth > limits.maxDepth ||
         pathBytes > limits.maxPathBytes) {
-      throw const RequestFailure('tree_limit', '目录超过项目、深度或路径上限，请分批处理。');
+      throw RequestFailure('tree_limit', l10n.coreDocumentTreeDepthLimit);
     }
   }
 

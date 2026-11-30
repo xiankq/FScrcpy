@@ -2,6 +2,8 @@
 
 #include <dlfcn.h>
 
+#include "my_application.h"
+
 namespace {
 
 // libayatana-appindicator / libappindicator 的 C 接口，运行时加载，不作为安装包依赖。
@@ -81,8 +83,12 @@ void install_background_tray(GApplication* application, GtkWindow* window,
   // 进程存活期间一直使用，不释放。
   auto* tray = new Tray{application, window, nullptr, false};
   GtkWidget* menu = gtk_menu_new();
-  GtkWidget* show = gtk_menu_item_new_with_label("显示邻接");
-  GtkWidget* exit = gtk_menu_item_new_with_label("退出邻接");
+  // 菜单文字跟随系统语言：中文系统用中文，其他用英文。
+  const gboolean chinese = app_prefers_chinese();
+  GtkWidget* show =
+      gtk_menu_item_new_with_label(chinese ? "显示安卓互联" : "Show Fscrcpy");
+  GtkWidget* exit =
+      gtk_menu_item_new_with_label(chinese ? "退出安卓互联" : "Quit Fscrcpy");
   g_signal_connect(show, "activate", G_CALLBACK(show_main), tray);
   g_signal_connect(exit, "activate", G_CALLBACK(quit), tray);
   gtk_menu_shell_append(GTK_MENU_SHELL(menu), show);
@@ -95,7 +101,7 @@ void install_background_tray(GApplication* application, GtkWindow* window,
   if (set_theme_path != nullptr && icon_theme_path != nullptr) {
     set_theme_path(tray->indicator, icon_theme_path);
   }
-  if (set_title != nullptr) set_title(tray->indicator, APP_DISPLAY_NAME);
+  if (set_title != nullptr) set_title(tray->indicator, app_display_name());
   set_menu(tray->indicator, GTK_MENU(menu));
   // 支持中键的托盘里，中键直接显示主窗口。
   if (set_target != nullptr) set_target(tray->indicator, show);

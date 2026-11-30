@@ -61,6 +61,13 @@
 - 视觉数值只在 [design.md](../../designs/design.md) 里改，再按[生成说明](../../scripts/design_tokens/README.md)重新生成 `styles/generated/`。
 - 改共享控件时的设计稿核对和运行验证项见[设计规则](../../designs/AGENTS.md)。
 
+## 文案与语言
+
+- 用户看得到的文字都来自生成的 `AppLocalizations`：控件里用 `context.l10n.xxx`（`styles/locale.dart`），`core/` 和其他没有 `BuildContext` 的地方用 `l10n.xxx`（`core/settings/app_locale.dart`，`core/` 不能导入 `styles/`）。
+- 文案按模块写在 `app/l10n_parts/<模块>_{zh,en}.json`，键名以模块前缀开头；改完在 `app/` 下运行 `python3 l10n_parts/merge.py` 合并并生成。不要直接改 `lib/l10n/` 下的文件。
+- 中文用简体；英文是给英文用户写的界面文案，不逐字翻译。诊断事件名、错误码、发给手机的命令不翻译。
+- 测试环境的系统语言固定为简体中文（`test/flutter_test_config.dart`），测试按中文断言。
+
 ## 失败与诊断
 
 - 能力层把可恢复的故障转成带操作名的结果，例如"发送文件失败：目标目录不存在"。

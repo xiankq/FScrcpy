@@ -140,12 +140,43 @@ Future<DeviceAppIcon> deviceAppIcon(
     ref.watch(runtimeEventsProvider),
     target.deviceId,
   );
-  return source.readAppIcon(
-    target.deviceId,
-    target.packageName,
-    userId: target.userId,
-    cancellation: cancellation,
-  );
+  return source
+      .readAppIcon(
+        target.deviceId,
+        target.packageName,
+        userId: target.userId,
+        cancellation: cancellation,
+      )
+      .then((icon) {
+        _keepRecentIcon(ref);
+        return icon;
+      });
+}
+
+/// 宫格和列表来回滚动时，滚出屏幕的图标不立即释放、也不重新向手机读取：
+/// 保留最近离开屏幕的 [_recentIconLimit] 个成功结果。失败不保留，下次进入屏幕重试；
+/// 连接事件让图标失效时照常重读。
+const _recentIconLimit = 200;
+// 键为每次保留的标记，值为释放这次保留的回调；插入顺序即最近离开屏幕的顺序。
+final _recentIcons = <Object, void Function()>{};
+
+void _keepRecentIcon(Ref ref) {
+  if (!ref.mounted) return;
+  final token = Object();
+  final release = ref.keepAlive().close;
+  void touch() {
+    _recentIcons
+      ..remove(token)
+      ..[token] = release;
+    while (_recentIcons.length > _recentIconLimit) {
+      final oldest = _recentIcons.keys.first;
+      _recentIcons.remove(oldest)!();
+    }
+  }
+
+  touch();
+  ref.onCancel(touch);
+  ref.onDispose(() => _recentIcons.remove(token));
 }
 
 @Riverpod(retry: _noRetry)

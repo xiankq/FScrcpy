@@ -1,4 +1,5 @@
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 同一媒体描述符的身份及时间事实；缺失的纳秒精度保持未知。
 final class ThumbnailSource {
@@ -17,11 +18,17 @@ final class ThumbnailSource {
         size > 64 * 1024 * 1024 * 1024 ||
         int.tryParse(device) == null ||
         int.tryParse(inode) == null) {
-      throw const RequestFailure('invalid_data', '缩略图源元数据无效。');
+      throw RequestFailure(
+        'invalid_data',
+        l10n.coreThumbnailSourceMetadataInvalid,
+      );
     }
     for (final nanos in [modifiedNanos, changedNanos]) {
       if (nanos != null && (nanos < 0 || nanos >= 1000000000)) {
-        throw const RequestFailure('invalid_data', '缩略图源时间精度无效。');
+        throw RequestFailure(
+          'invalid_data',
+          l10n.coreThumbnailSourceTimeInvalid,
+        );
       }
     }
     return ThumbnailSource._(
@@ -49,7 +56,10 @@ final class ThumbnailSource {
 
   factory ThumbnailSource.fromJson(Object? value) {
     if (value is! Map<String, Object?>) {
-      throw const RequestFailure('invalid_data', '缩略图源元数据无效。');
+      throw RequestFailure(
+        'invalid_data',
+        l10n.coreThumbnailSourceMetadataInvalid,
+      );
     }
     final mode = value['mode'], size = value['size'];
     final device = value['device'], inode = value['inode'];
@@ -61,13 +71,19 @@ final class ThumbnailSource {
         inode is! String ||
         modified is! int ||
         changed is! int) {
-      throw const RequestFailure('invalid_data', '缩略图源元数据无效。');
+      throw RequestFailure(
+        'invalid_data',
+        l10n.coreThumbnailSourceMetadataInvalid,
+      );
     }
     final modifiedNanos = value['modifiedNanos'],
         changedNanos = value['changedNanos'];
     for (final nanos in [modifiedNanos, changedNanos]) {
       if (nanos != null && nanos is! int) {
-        throw const RequestFailure('invalid_data', '缩略图源时间精度无效。');
+        throw RequestFailure(
+          'invalid_data',
+          l10n.coreThumbnailSourceTimeInvalid,
+        );
       }
     }
     return ThumbnailSource(

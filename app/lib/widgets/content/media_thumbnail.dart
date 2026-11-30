@@ -13,6 +13,7 @@ import 'package:scrcpy_connect/widgets/content/cached_file_image.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/content_arrival.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class MediaThumbnail extends HookConsumerWidget {
   const MediaThumbnail({
@@ -48,7 +49,7 @@ class MediaThumbnail extends HookConsumerWidget {
     final type = AppTypography.of(context);
     // 缩略占位为 `block` 底（design.md「表面层级」）；重试为 44 点命中区的玻璃图标键。
     final retryButton = GlassActionIcon(
-      tooltip: '重试缩略图',
+      tooltip: context.l10n.contentRetryThumbnail,
       onPressed: () => retry.value++,
       icon: Icon(
         AppIcons.refresh,
@@ -87,7 +88,8 @@ class MediaThumbnail extends HookConsumerWidget {
                         imageFailure ??
                             failureMessage(
                               result.error,
-                              fallback: '无法显示缩略图。可以打开文件查看。',
+                              fallback:
+                                  context.l10n.contentThumbnailUnavailable,
                             ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -132,7 +134,8 @@ class MediaThumbnail extends HookConsumerWidget {
             fit: BoxFit.cover,
             frameBuilder: frame,
             cacheWidth: 320,
-            errorBuilder: (_, _, _) => placeholder('缩略图无法显示，请重试。'),
+            errorBuilder: (_, _, _) =>
+                placeholder(context.l10n.contentThumbnailFailed),
           )
         : Image(
             image: ResizeImage.resizeIfNeeded(
@@ -143,7 +146,8 @@ class MediaThumbnail extends HookConsumerWidget {
             key: ValueKey('$source:${retry.value}'),
             fit: BoxFit.cover,
             frameBuilder: frame,
-            errorBuilder: (_, _, _) => placeholder('缩略图无法显示，请重试。'),
+            errorBuilder: (_, _, _) =>
+                placeholder(context.l10n.contentThumbnailFailed),
           );
   }
 }

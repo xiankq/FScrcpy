@@ -15,7 +15,7 @@ node scripts/design_tokens/generate.mjs --check
 # 检查 design.md 本身
 npm run lint --prefix scripts/design_tokens
 # 导出 Ardot 变量和图标
-node scripts/design_tokens/ardot.mjs > /tmp/interconnect-ardot-design-system.json
+node scripts/design_tokens/ardot.mjs > /tmp/fscrcpy-ardot-design-system.json
 ```
 
 改了 design.md 或 icons.json 后，把生成的文件一起提交。
@@ -39,8 +39,8 @@ node scripts/design_tokens/ardot.mjs > /tmp/interconnect-ardot-design-system.jso
 ## 更新 Ardot
 
 1. 用导出 JSON 里的 `variables` 调用 Ardot `apply_variables`，选合并模式，保留已有变量 ID 和绑定。共三个变量集合：
-   - 「邻接 · 主题」：日间、夜间两个模式，收录有 `-dark` 夜间值的颜色。
-   - 「邻接 · 固定色」：明暗相同的颜色。
-   - 「邻接 · 尺寸」：只收间距、圆角、字号和行高。组件尺寸由母组件决定，不做成变量。
+   - 「安卓互联 · 主题」：日间、夜间两个模式，收录有 `-dark` 夜间值的颜色。
+   - 「安卓互联 · 固定色」：明暗相同的颜色。
+   - 「安卓互联 · 尺寸」：只收间距、圆角、字号和行高。组件尺寸由母组件决定，不做成变量。
 2. 换图标时，从导出 JSON 的 `icons` 取 Lucide SVG，把各子路径合并成一条路径，替换「规范与组件」页图标库里 `图标 / <Lucide 名>` 的矢量。矢量名保持「图形」，描边绑定 `text` 变量。名称不变，实例里覆盖过的图标颜色才会保留。
 3. 核对：用 `fetch_variables` 读取变量快照，运行 `node scripts/design_tokens/ardot.mjs --check <快照 JSONL>` 比对数值；再用 `batch_read` 抽查母组件的变量绑定，并各截一张浅色、深色画板，确认颜色正确继承。

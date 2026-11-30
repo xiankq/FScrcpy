@@ -4,6 +4,7 @@ import 'package:scrcpy/scrcpy.dart';
 import 'package:scrcpy_connect/core/control/models/video_renderer_receipt.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/media/models/video_output.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 将本地输出观察关联到已提交捕获；候选输出在提交前仍归播放器所有者持有。
 class VideoRecovery {
@@ -81,10 +82,10 @@ class VideoRecovery {
       final status = await sourceStatus(output.relayId);
       if (!current() || !_owns(output)) return;
       if (status.status == ScrcpySourceState.closed) {
-        await fail(output, '远端视频输入已结束。');
+        await fail(output, l10n.coreVideoRemoteInputEnded);
       }
     } catch (error) {
-      if (current()) await fail(output, '画面恢复失败，请重新打开：$error');
+      if (current()) await fail(output, l10n.coreVideoRecoveryFailed(error));
     }
   }
 

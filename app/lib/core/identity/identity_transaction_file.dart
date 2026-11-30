@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/core/devices/models/device_record.dart'
     show validDeviceId;
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/identity/models/identity_transaction.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 由身份所有者的串行队列独占；私有目录的边界在应用初始化时统一核验。
 final class IdentityTransactionFile {
@@ -23,7 +24,10 @@ final class IdentityTransactionFile {
       if (document is! Map<String, Object?>) _corrupt();
       final version = document['version'];
       if (version is int && version > 1) {
-        throw const RequestFailure('storage_version', '身份事务版本较新，请更新应用；原文件已保留。');
+        throw RequestFailure(
+          'storage_version',
+          l10n.sysIdentityTransactionVersion,
+        );
       }
       if (version is! int || version != 1) _corrupt();
       final kind = IdentityTransactionKind.values
@@ -107,9 +111,9 @@ final class IdentityTransactionFile {
 
 bool _fingerprint(Object value) =>
     value is String && RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(value);
-Never _corrupt() => throw const RequestFailure(
+Never _corrupt() => throw RequestFailure(
   'identity_transaction_corrupt',
-  '身份事务损坏，原文件已保留；请核对本机存储。',
+  l10n.sysIdentityTransactionCorrupt,
 );
 Future<bool> _matches(File file, List<int> expected) async {
   try {

@@ -25,6 +25,7 @@ import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class DocumentImportPage extends HookConsumerWidget {
   const DocumentImportPage({
@@ -77,7 +78,7 @@ class DocumentImportPage extends HookConsumerWidget {
     final destinationLabel = fileDirectoryLabel(destination);
     final destinationScope =
         destination == '/sdcard' || destination.startsWith('/sdcard/')
-        ? '内部存储'
+        ? context.l10n.filesInternalStorageShort
         : destination;
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
@@ -109,22 +110,26 @@ class DocumentImportPage extends HookConsumerWidget {
             ),
             const SizedBox(height: DesignTokens.spacingLg),
             Text(
-              result == null ? '准备发送一个文件夹' : '已读取的文件夹',
+              result == null
+                  ? context.l10n.filesImportReadyTitle
+                  : context.l10n.filesImportReadTitle,
               textAlign: TextAlign.center,
               style: type.title3,
             ),
             const SizedBox(height: DesignTokens.spacingSm),
             Text(
               result == null
-                  ? '先选择本机文件夹。开始前会读取并列出文件、子文件夹和无法发送的项目。'
-                  : '核对实际文件、子文件夹和无法读取的项目后，再发送到手机。',
+                  ? context.l10n.filesImportChooseHint
+                  : context.l10n.filesImportReviewHint,
               textAlign: TextAlign.center,
               style: type.subheadline.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: DesignTokens.spacingLg),
             Center(
               child: AppButton(
-                label: result == null ? '选择文件夹' : '重新选择文件夹',
+                label: result == null
+                    ? context.l10n.filesChooseFolder
+                    : context.l10n.filesChooseFolderAgain,
                 icon: LucideIcons.folderOpen,
                 role: usable ? AppButtonRole.secondary : AppButtonRole.primary,
                 onPressed: operation.busy || sending.value
@@ -137,14 +142,14 @@ class DocumentImportPage extends HookConsumerWidget {
             ),
             const SizedBox(height: DesignTokens.spacingSm),
             Text(
-              '保留目录结构与空文件夹；符号链接不会跟随。',
+              context.l10n.filesImportStructureNote,
               textAlign: TextAlign.center,
               style: note,
             ),
           ],
         ),
       ),
-      const SectionTitle('发送到'),
+      SectionTitle(context.l10n.filesSendTo),
       SettingsGroup(
         children: [
           AppListRow(
@@ -163,11 +168,13 @@ class DocumentImportPage extends HookConsumerWidget {
       const SizedBox(height: DesignTokens.spacingMd),
       if (operation.busy) ...[
         const ContentLoadingIndicator(),
-        const StateNote('正在等待系统选择或读取实际内容…'),
+        StateNote(context.l10n.filesWaitingForSystemRead),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: AppButton(
-            label: operation.cancelling ? '正在取消…' : '取消本次读取',
+            label: operation.cancelling
+                ? context.l10n.filesCancelling
+                : context.l10n.filesCancelRead,
             role: AppButtonRole.text,
             size: AppButtonSize.section,
             onPressed: operation.cancelling ? null : actions.cancel,
@@ -189,24 +196,29 @@ class DocumentImportPage extends HookConsumerWidget {
               children: [
                 Text(
                   partial
-                      ? '部分内容已取回，请先核对'
+                      ? context.l10n.filesImportPartial
                       : result.status == DocumentOutcomeStatus.imported
-                      ? '已取回本机暂存，尚未发送'
+                      ? context.l10n.filesImportStaged
                       : result.status == DocumentOutcomeStatus.cancelled
-                      ? '本次选择已取消'
-                      : '尚未取得可发送内容',
+                      ? context.l10n.filesImportCancelled
+                      : context.l10n.filesImportNothing,
                   style: type.headline,
                 ),
                 const SizedBox(height: DesignTokens.spacingXs),
                 if (name.isNotEmpty) Text(name),
                 if (result.files != null && result.directories != null)
                   Text(
-                    '${result.files} 个文件 · ${result.directories} 个文件夹 · ${bytes(result.bytes)}',
+                    context.l10n.filesContentSummary(
+                      result.files!,
+                      result.directories!,
+                      bytes(result.bytes),
+                    ),
                   ),
-                if ((result.skipped ?? 0) > 0) Text('跳过 ${result.skipped} 项'),
-                if (usable) Text('发送位置：$target'),
+                if ((result.skipped ?? 0) > 0)
+                  Text(context.l10n.filesSkippedCount(result.skipped!)),
+                if (usable) Text(context.l10n.filesSendLocation(target)),
                 if (imported && !usable)
-                  const StateNote('系统未提供有效的文件夹名称、路径或可发送内容，请重新选择。'),
+                  StateNote(context.l10n.filesImportInvalid),
               ],
             ),
           ),
@@ -217,17 +229,17 @@ class DocumentImportPage extends HookConsumerWidget {
         CheckboxListTile(
           value: reviewed.value,
           onChanged: sending.value ? null : (v) => reviewed.value = v ?? false,
-          title: const Text('我已核对，只发送已取回的内容'),
+          title: Text(context.l10n.filesImportConfirmPartial),
         ),
     ];
     return PageFrame(
       bottom: usable
           ? AppButton(
               label: sending.value
-                  ? '正在建立传输…'
+                  ? context.l10n.filesStartingTransfer
                   : partial
-                  ? '发送已核对的内容'
-                  : '发送此文件夹',
+                  ? context.l10n.filesSendReviewed
+                  : context.l10n.filesSendThisFolder,
               role: AppButtonRole.primary,
               expand: true,
               onPressed: sending.value || partial && !reviewed.value
@@ -235,9 +247,13 @@ class DocumentImportPage extends HookConsumerWidget {
                   : () async {
                       if (!await confirm(
                             context,
-                            '发送此文件夹？',
-                            '将「$name」发送到 ${deviceName(device)} 的 $target。同名内容逐项确认，不会自动覆盖。',
-                            action: '确认发送',
+                            context.l10n.filesSendThisFolderQuestion,
+                            context.l10n.filesSendFolderMessage(
+                              name,
+                              deviceName(device),
+                              target,
+                            ),
+                            action: context.l10n.filesConfirmSend,
                           ) ||
                           (!context.mounted || !ownsScope())) {
                         return;
@@ -266,7 +282,7 @@ class DocumentImportPage extends HookConsumerWidget {
                     },
             )
           : null,
-      title: '发送到手机',
+      title: context.l10n.filesSendToPhone,
       child: GroupedListView.builder(
         padding: const EdgeInsets.symmetric(
           horizontal: DesignTokens.componentPagePadding,
@@ -278,7 +294,7 @@ class DocumentImportPage extends HookConsumerWidget {
           if (errorIndex < errors.length) {
             final error = errors[errorIndex];
             return StateNote(
-              '${error.path.isEmpty ? '' : '${error.path}\n'}${failureCodeMessage(error.code, fallback: '系统无法读取此项。请重新选择文件。')}',
+              '${error.path.isEmpty ? '' : '${error.path}\n'}${failureCodeMessage(error.code, fallback: context.l10n.filesItemUnreadable)}',
               icon: LucideIcons.circleAlert,
               color: colors.error,
             );

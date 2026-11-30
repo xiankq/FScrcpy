@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -16,16 +17,20 @@ Future<void> offerDeviceConnection(
   DeviceSnapshot device,
 ) async {
   if (deviceConnectionInProgress(device)) {
-    feedback(context, '设备正在连接，请稍后重试。');
+    feedback(context, context.l10n.devicesConnectingRetryLater);
     return;
   }
   final connections = ref.read(deviceConnectionsProvider);
   final unauthorized = device.status == DeviceConnectionStatus.unauthorized;
   if (!await confirmConnectionChange(
         context,
-        unauthorized ? '手机尚未授权' : '设备尚未连接',
-        '连接设备后再使用此功能。本机信息与连接偏好仍可查看。',
-        action: unauthorized ? '重新授权' : '连接设备',
+        unauthorized
+            ? context.l10n.devicesPhoneNotAuthorized
+            : context.l10n.devicesNotConnected,
+        context.l10n.devicesConnectToUseFeature,
+        action: unauthorized
+            ? context.l10n.devicesReauthorizeAction
+            : context.l10n.devicesConnectAction,
       ) ||
       !context.mounted ||
       !identical(connections, ref.read(deviceConnectionsProvider))) {
@@ -54,7 +59,10 @@ Future<void> startDeviceConnection(
           identical(connections, ref.read(deviceConnectionsProvider))) {
         feedback(
           context,
-          failureMessage(error, fallback: '无法连接手机。请确认手机开着，再试一次。'),
+          failureMessage(
+            error,
+            fallback: context.l10n.devicesConnectFailedFallback,
+          ),
         );
       }
     }
@@ -75,9 +83,13 @@ Future<void> stopDeviceConnection(
   final online = current.status == DeviceConnectionStatus.connected;
   if (!await confirmConnectionChange(
         context,
-        '${online ? '断开' : '停止'}与 ${deviceName(current)} 的连接？',
-        '将停止连接和自动重连，关闭此设备的控制画面；进行中的传输和其他活动可能中断。设备记录与已保存文件保留，可稍后手动连接。',
-        action: online ? '断开连接' : '停止连接',
+        online
+            ? context.l10n.devicesDisconnectTitle(deviceName(current))
+            : context.l10n.devicesStopConnectionTitle(deviceName(current)),
+        context.l10n.devicesDisconnectMessage,
+        action: online
+            ? context.l10n.devicesDisconnectAction
+            : context.l10n.devicesStopConnectionAction,
       ) ||
       !context.mounted ||
       !identical(management, ref.read(deviceManagementProvider))) {
@@ -89,7 +101,10 @@ Future<void> stopDeviceConnection(
     if (context.mounted) {
       feedback(
         context,
-        failureMessage(error, fallback: '暂时无法确认连接是否已断开。请先查看设备列表。'),
+        failureMessage(
+          error,
+          fallback: context.l10n.devicesDisconnectUnconfirmed,
+        ),
       );
     }
   }
@@ -107,9 +122,9 @@ Future<bool> removeSavedDevice(
   final management = ref.read(deviceManagementProvider);
   if (!await confirmConnectionChange(
         context,
-        '移除 ${deviceName(device)}？',
-        '将断开连接并删除本机设备记录与偏好。已保存文件会保留。如需撤销手机对本机的调试授权，请在手机的调试设置中操作。',
-        action: '移除设备',
+        context.l10n.devicesRemoveTitle(deviceName(device)),
+        context.l10n.devicesRemoveMessage,
+        action: context.l10n.devicesRemoveAction,
         danger: true,
       ) ||
       !context.mounted ||
@@ -124,7 +139,7 @@ Future<bool> removeSavedDevice(
     if (context.mounted) {
       feedback(
         context,
-        failureMessage(error, fallback: '暂时无法确认设备是否已移除。请先查看设备列表。'),
+        failureMessage(error, fallback: context.l10n.devicesRemoveUnconfirmed),
       );
     }
   }

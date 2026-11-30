@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
@@ -12,12 +13,13 @@ import 'package:scrcpy_connect/widgets/app_session_scope.dart';
 class AppSessionContent extends StatelessWidget {
   const AppSessionContent({
     super.key,
-    this.title = '邻接',
+    this.title,
     this.root = false,
     required this.child,
   });
 
-  final String title;
+  /// 为空时显示应用名称。
+  final String? title;
   final bool root;
   final Widget child;
 
@@ -26,7 +28,7 @@ class AppSessionContent extends StatelessWidget {
     final session = AppSessionScope.maybeOf(context);
     if (session == null || session.ready) return child;
     return PageFrame(
-      title: title,
+      title: title ?? context.l10n.appName,
       root: root,
       child: Builder(
         builder: (context) {
@@ -46,7 +48,7 @@ class AppSessionContent extends StatelessWidget {
                     role: AppButtonRole.secondaryOnPage,
                     size: AppButtonSize.section,
                     onPressed: session.onRetry,
-                    label: '重试',
+                    label: context.l10n.pagesRetry,
                   ),
                 ),
               ],

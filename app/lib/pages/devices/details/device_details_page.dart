@@ -1,5 +1,6 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_inspection.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
@@ -53,9 +54,10 @@ class DeviceDetailsPage extends ConsumerWidget {
     final query = ref.watch(provider);
     void refresh() => ref.invalidate(provider);
     final zeroFraction = RegExp(r'\.0$');
+    final unavailable = context.l10n.devicesValueUnavailable;
     String shown(Object? input, [String unit = '']) {
       final text = input?.toString();
-      if (text == null || text.isEmpty) return '未获取';
+      if (text == null || text.isEmpty) return unavailable;
       final value = input is double
           ? text.replaceFirst(zeroFraction, '')
           : text;
@@ -63,12 +65,12 @@ class DeviceDetailsPage extends ConsumerWidget {
     }
 
     String binary(bool? input, String yes, String no) => input == null
-        ? '未获取'
+        ? unavailable
         : input
         ? yes
         : no;
     String bytes(int? input) {
-      if (input == null || input < 0) return '未获取';
+      if (input == null || input < 0) return unavailable;
       const megabyte = 1024 * 1024;
       const gigabyte = 1024 * megabyte;
       if (input < gigabyte) {
@@ -99,86 +101,134 @@ class DeviceDetailsPage extends ConsumerWidget {
       final groups = <(DeviceDetailSection, String, List<(String, String)>)>[
         (
           DeviceDetailSection.system,
-          '设备与系统',
+          context.l10n.devicesDetailSystem,
           [
-            ('设备型号', shown(system.model)),
-            ('品牌 / 产品', '${shown(system.brand)} / ${shown(system.product)}'),
-            ('硬件', shown(system.hardware)),
+            (context.l10n.devicesDetailModel, shown(system.model)),
+            (
+              context.l10n.devicesDetailBrandProduct,
+              '${shown(system.brand)} / ${shown(system.product)}',
+            ),
+            (context.l10n.devicesDetailHardware, shown(system.hardware)),
             (
               'Android / API',
               '${shown(system.androidVersion)} / ${shown(system.apiLevel)}',
             ),
-            ('安全补丁', shown(system.securityPatch)),
-            ('处理器架构', shown(system.abi)),
-            ('构建版本', shown(system.build)),
-            ('设备序列号', shown(system.serial)),
+            (
+              context.l10n.devicesDetailSecurityPatch,
+              shown(system.securityPatch),
+            ),
+            (context.l10n.devicesDetailAbi, shown(system.abi)),
+            (context.l10n.devicesDetailBuild, shown(system.build)),
+            (context.l10n.devicesDetailSerial, shown(system.serial)),
           ],
         ),
         (
           DeviceDetailSection.battery,
-          '电池与电源',
+          context.l10n.devicesDetailBattery,
           [
-            ('当前电量', shown(battery.level, '%')),
-            ('充电状态', deviceBatteryStatusLabel(battery.status) ?? '未获取'),
+            (context.l10n.devicesDetailBatteryLevel, shown(battery.level, '%')),
             (
-              '电池健康',
+              context.l10n.devicesDetailChargingStatus,
+              deviceBatteryStatusLabel(battery.status) ?? unavailable,
+            ),
+            (
+              context.l10n.devicesDetailBatteryHealth,
               switch (battery.health) {
-                2 => '良好',
-                3 => '过热',
-                4 => '电池失效',
-                5 => '过压',
-                6 => '电池异常',
-                7 => '温度过低',
-                _ => '未获取',
+                2 => context.l10n.devicesBatteryHealthGood,
+                3 => context.l10n.devicesBatteryHealthOverheat,
+                4 => context.l10n.devicesBatteryHealthDead,
+                5 => context.l10n.devicesBatteryHealthOverVoltage,
+                6 => context.l10n.devicesBatteryHealthFailure,
+                7 => context.l10n.devicesBatteryHealthCold,
+                _ => unavailable,
               },
             ),
-            ('温度', shown(battery.temperatureC, ' °C')),
-            ('电压', shown(battery.voltageMv, ' mV')),
-            ('实体屏幕', binary(display.screen.screenOn, '已点亮', '已熄屏')),
-            ('锁定状态', binary(display.screen.locked, '已锁定', '未锁定')),
+            (
+              context.l10n.devicesDetailTemperature,
+              shown(battery.temperatureC, ' °C'),
+            ),
+            (
+              context.l10n.devicesDetailVoltage,
+              shown(battery.voltageMv, ' mV'),
+            ),
+            (
+              context.l10n.devicesDetailPhysicalScreen,
+              binary(
+                display.screen.screenOn,
+                context.l10n.devicesScreenOn,
+                context.l10n.devicesScreenOff,
+              ),
+            ),
+            (
+              context.l10n.devicesDetailLockState,
+              binary(
+                display.screen.locked,
+                context.l10n.devicesLocked,
+                context.l10n.devicesUnlocked,
+              ),
+            ),
           ],
         ),
         (
           DeviceDetailSection.display,
-          '屏幕与显示',
+          context.l10n.devicesDetailDisplay,
           [
             (
-              '分辨率',
+              context.l10n.devicesDetailResolution,
               display.width == null || display.height == null
-                  ? '未获取'
+                  ? unavailable
                   : '${display.width} × ${display.height} px',
             ),
-            ('逻辑密度', shown(display.densityDpi, ' dpi')),
-            ('刷新率', shown(display.refreshRate, ' Hz')),
+            (
+              context.l10n.devicesDetailDensity,
+              shown(display.densityDpi, ' dpi'),
+            ),
+            (
+              context.l10n.devicesDetailRefreshRate,
+              shown(display.refreshRate, ' Hz'),
+            ),
           ],
         ),
         (
           DeviceDetailSection.network,
-          '网络与连接',
+          context.l10n.devicesDetailNetwork,
           [
-            ('当前连接', deviceTransportLabel(currentDevice)),
             (
-              '连接地址',
+              context.l10n.devicesDetailCurrentConnection,
+              deviceTransportLabel(currentDevice),
+            ),
+            (
+              context.l10n.devicesDetailAddress,
               transport == DeviceTransport.usb ? 'USB' : shown(network.address),
             ),
-            if (transport != DeviceTransport.usb) ('连接端口', shown(network.port)),
+            if (transport != DeviceTransport.usb)
+              (context.l10n.devicesDetailPort, shown(network.port)),
             for (final entry in network.addresses)
               (entry.interface, shown(entry.address)),
           ],
         ),
         (
           DeviceDetailSection.memory,
-          '内存与存储',
+          context.l10n.devicesDetailMemory,
           [
             (
-              '运行内存',
-              '${bytes(memory.totalBytes)} · 可用 ${bytes(memory.availableBytes)}',
+              context.l10n.devicesDetailRam,
+              context.l10n.devicesDetailCapacity(
+                bytes(memory.totalBytes),
+                bytes(memory.availableBytes),
+              ),
             ),
             (
-              '共享存储',
-              '${bytes(storage.totalBytes)} · 可用 ${bytes(storage.availableBytes)}',
+              context.l10n.devicesDetailSharedStorage,
+              context.l10n.devicesDetailCapacity(
+                bytes(storage.totalBytes),
+                bytes(storage.availableBytes),
+              ),
             ),
-            ('处理器核心', shown(data.cpuCores, ' 核')),
+            (
+              context.l10n.devicesDetailCpuCores,
+              shown(data.cpuCores, context.l10n.devicesDetailCoresUnit),
+            ),
           ],
         ),
       ];
@@ -197,15 +247,15 @@ class DeviceDetailsPage extends ConsumerWidget {
             StateNote(
               failureCodeMessage(
                 failure.code,
-                fallback: '无法读取这部分信息。请检查手机连接后刷新。',
+                fallback: context.l10n.devicesDetailSectionFailed,
               ),
             ),
           if (section == DeviceDetailSection.memory &&
               failures[DeviceDetailSection.storage] != null)
-            const StateNote('存储信息未获取'),
+            StateNote(context.l10n.devicesDetailStorageUnavailable),
           if (section == DeviceDetailSection.battery &&
               failures[DeviceDetailSection.power] != null)
-            const StateNote('屏幕与锁定状态未获取'),
+            StateNote(context.l10n.devicesDetailScreenStateUnavailable),
         ],
       ];
       return GroupedListView(
@@ -224,22 +274,22 @@ class DeviceDetailsPage extends ConsumerWidget {
             if (reading.stale)
               StateNote(
                 timestamp == null
-                    ? '手机已断开。以下是上次读取的信息。'
-                    : '手机已断开。以下是上次读取的信息。\n最近连接 $timestamp',
+                    ? context.l10n.devicesDetailStale
+                    : context.l10n.devicesDetailStaleWithTime(timestamp),
               ),
             ...sections,
             if (!reading.stale && timestamp != null)
-              StateNote('更新于 $timestamp'),
+              StateNote(context.l10n.devicesDetailUpdatedAt(timestamp)),
           ],
         ],
       );
     }
 
     return PageFrame(
-      title: '设备详情',
+      title: context.l10n.devicesDetailsTitle,
       actions: [
         GlassActionIcon(
-          tooltip: '刷新',
+          tooltip: context.l10n.devicesRefresh,
           onPressed: refresh,
           icon: const Icon(AppIcons.refresh),
         ),
@@ -249,7 +299,7 @@ class DeviceDetailsPage extends ConsumerWidget {
         data: query.value,
         error: query.isLoading ? null : query.error,
         onRefresh: refresh,
-        emptyTitle: '暂时无法读取设备信息',
+        emptyTitle: context.l10n.devicesDetailsEmpty,
         loadingPlaceholder: Builder(
           builder: (context) => buildDetails(context, null),
         ),

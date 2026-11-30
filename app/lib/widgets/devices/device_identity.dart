@@ -1,3 +1,4 @@
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
@@ -254,8 +255,10 @@ class _Showcase extends StatelessWidget {
 String deviceConnectionLabel(DeviceSnapshot device) {
   if (device.status != .offline) return deviceStatusText(device);
   final seconds = device.lastSeen;
-  if (seconds == null || seconds <= 0) return '离线 · 暂无最近连接时间';
+  if (seconds == null || seconds <= 0) return l10n.devicesOfflineNoLastSeen;
   final time = DateTime.fromMillisecondsSinceEpoch(seconds * 1000).toLocal();
   String two(int number) => number.toString().padLeft(2, '0');
-  return '离线 · 上次连接 ${time.year}/${two(time.month)}/${two(time.day)} ${two(time.hour)}:${two(time.minute)}';
+  return l10n.devicesOfflineLastSeen(
+    '${time.year}/${two(time.month)}/${two(time.day)} ${two(time.hour)}:${two(time.minute)}',
+  );
 }

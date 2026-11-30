@@ -53,6 +53,9 @@ class ConnectApp extends HookConsumerWidget {
             preferencesProvider.select((state) => state.values.appearance),
           )
         : Appearance.system;
+    final language = ready
+        ? ref.watch(preferencesProvider.select((s) => s.values.language))
+        : AppLanguage.system;
     final glassEffects = ready
         ? ref.watch(preferencesProvider.select((s) => s.values.glassEffects))
         : GlassEffects.automatic;
@@ -93,10 +96,11 @@ class ConnectApp extends HookConsumerWidget {
       [fontFamily],
     );
     return MaterialApp.router(
-      locale: appLocale,
+      locale: appLocaleFor(language),
+      localeListResolutionCallback: resolveAppLocale,
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
-      title: '邻接',
+      onGenerateTitle: (context) => context.l10n.appName,
       restorationScopeId: 'connect-app',
       routerConfig: router,
       debugShowCheckedModeBanner: false,
@@ -104,6 +108,7 @@ class ConnectApp extends HookConsumerWidget {
       darkTheme: darkTheme,
       themeMode: mode,
       builder: (context, child) {
+        useAppLocale(Localizations.localeOf(context));
         final content = KeyedSubtree(key: contentKey, child: child!);
         final application = FoldableProvider(
           // Expose the hinge while the iPhone Duo is partially open.
@@ -128,7 +133,10 @@ class ConnectApp extends HookConsumerWidget {
           ),
         );
         return desktopWindow
-            ? DesktopWindowFrame(title: '邻接', child: application)
+            ? DesktopWindowFrame(
+                title: context.l10n.appName,
+                child: application,
+              )
             : application;
       },
     );

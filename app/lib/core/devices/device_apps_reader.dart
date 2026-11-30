@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:adb/adb.dart';
@@ -11,6 +12,7 @@ import 'package:scrcpy_connect/core/devices/scrcpy_server_queries.dart';
 import 'package:scrcpy_connect/utils/request_slots.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 安装清单读取 scrcpy；后台任务和图标读取伴生协议，不互相回退。
 final class DeviceAppsReader implements DeviceApps {
@@ -54,9 +56,11 @@ final class DeviceAppsReader implements DeviceApps {
   }) async {
     final clock = Stopwatch()..start();
     try {
-      if (_isDisposed()) throw const RequestFailure('disposed', '连接界面已关闭。');
+      if (_isDisposed()) {
+        throw RequestFailure('disposed', l10n.sysDeviceConnectionUiClosed);
+      }
       if (deviceId.isEmpty || deviceId.contains('\u0000')) {
-        throw const RequestFailure('invalid_device_id', '设备标识无效。');
+        throw RequestFailure('invalid_device_id', l10n.sysDeviceIdInvalid);
       }
       final token = cancellation ?? AdbCancellation();
       token.check();
@@ -66,7 +70,7 @@ final class DeviceAppsReader implements DeviceApps {
       token.check();
       if (_isDisposed() ||
           !identical(_currentConnection(deviceId), connection)) {
-        throw const RequestFailure('cancelled', '设备连接已改变，旧应用读取不再适用。');
+        throw RequestFailure('cancelled', l10n.sysDeviceAppsReadStale);
       }
       return value;
     } catch (error, stack) {
@@ -99,7 +103,7 @@ final class DeviceAppsReader implements DeviceApps {
     ),
     validate: () {
       if (!validDeviceId(deviceId)) {
-        throw const RequestFailure('invalid_device_id', '设备标识无效。');
+        throw RequestFailure('invalid_device_id', l10n.sysDeviceIdInvalid);
       }
     },
   );
@@ -109,38 +113,39 @@ final class DeviceAppsReader implements DeviceApps {
     String deviceId, {
     bool allowStart = true,
     AdbCancellation? cancellation,
-  }) => _read('apps.running', deviceId, cancellation, (
-    connection,
-    token,
-  ) async {
-    final connectionId = _connectionId(deviceId);
-    final response = await _companion().request(
-      deviceId,
-      'apps.list',
-      {'filter': 'running'},
-      allowStart: allowStart,
-      expectedConnection: connection,
-      cancellation: token,
-    );
-    if (response
-        case {
-          'deviceId': final String owner,
-          'source': 'runningTasks',
-          'live': true,
-          'userId': final int user,
-          'apps': final List<Object?> apps,
+  }) =>
+      _read('apps.running', deviceId, cancellation, (connection, token) async {
+        final connectionId = _connectionId(deviceId);
+        final response = await _companion().request(
+          deviceId,
+          'apps.list',
+          {'filter': 'running'},
+          allowStart: allowStart,
+          expectedConnection: connection,
+          cancellation: token,
+        );
+        if (response
+            case {
+              'deviceId': final String owner,
+              'source': 'runningTasks',
+              'live': true,
+              'userId': final int user,
+              'apps': final List<Object?> apps,
+            }
+            when owner == deviceId && user >= 0) {
+          final entries = [for (final raw in apps) _runningApp(raw, user)];
+          return RunningDeviceApps(
+            deviceId: deviceId,
+            connectionId: connectionId,
+            userId: user,
+            apps: entries,
+          );
         }
-        when owner == deviceId && user >= 0) {
-      final entries = [for (final raw in apps) _runningApp(raw, user)];
-      return RunningDeviceApps(
-        deviceId: deviceId,
-        connectionId: connectionId,
-        userId: user,
-        apps: entries,
-      );
-    }
-    throw const RequestFailure('apps_running_unavailable', '当前设备未提供有效的后台应用列表。');
-  });
+        throw RequestFailure(
+          'apps_running_unavailable',
+          l10n.sysDeviceRunningAppsUnavailable,
+        );
+      });
 
   @override
   Future<DeviceAppIcon> readAppIcon(
@@ -215,9 +220,12 @@ final class DeviceAppsReader implements DeviceApps {
               height <= 512) {
         final Uint8List bytes;
         try {
-          bytes = base64Decode(data);
+          // 512 点图标的 Base64 可达数百 KB，大的放到后台 isolate 解码。
+          bytes = data.length < 64 * 1024
+              ? base64Decode(data)
+              : await _base64DecodeInBackground(data);
         } on FormatException {
-          throw const RequestFailure('invalid_response', '设备图标编码无效。');
+          throw RequestFailure('invalid_response', l10n.sysDeviceIconInvalid);
         }
         return DeviceAppIcon(
           deviceId: deviceId,
@@ -228,11 +236,14 @@ final class DeviceAppsReader implements DeviceApps {
           height: height,
         );
       }
-      throw const RequestFailure('invalid_response', '设备图标不属于已核验的应用与用户。');
+      throw RequestFailure('invalid_response', l10n.sysDeviceIconMismatch);
     },
     validate: () {
       if (!_validPackage(packageName) || (userId != null && userId < 0)) {
-        throw const RequestFailure('invalid_argument', '请指定有效的应用包名与用户。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.sysDeviceAppTargetRequired,
+        );
       }
     },
   );
@@ -253,11 +264,15 @@ final class DeviceAppsReader implements DeviceApps {
         userId: user,
         taskId: task,
       ),
-    _ => throw const RequestFailure(
+    _ => throw RequestFailure(
       'apps_running_unavailable',
-      '应用任务缺少当前用户的有效身份。',
+      l10n.sysDeviceAppTaskUserMissing,
     ),
   };
 }
 
 const _iconConcurrency = 4;
+
+// 顶层函数：闭包只捕获 data，不会把读取器状态带进 isolate 消息。
+Future<Uint8List> _base64DecodeInBackground(String data) =>
+    Isolate.run(() => base64Decode(data));

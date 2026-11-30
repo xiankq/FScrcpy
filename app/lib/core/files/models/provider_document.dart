@@ -1,4 +1,5 @@
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 系统文档提供方的一次元数据快照；访问授权仍由平台操作持有。
 final class ProviderDocument {
@@ -80,7 +81,7 @@ final class ProviderDocumentPage {
   final bool hasMore, loading;
 }
 
-Never _invalid() => throw const RequestFailure(
+Never _invalid() => throw RequestFailure(
   'invalid_document_response',
-  '系统文档提供方返回了无效的文档数据，未将其视为空目录。',
+  l10n.coreFileOpsProviderDocumentInvalid,
 );

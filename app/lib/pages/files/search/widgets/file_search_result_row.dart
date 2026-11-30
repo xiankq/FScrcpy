@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/pages/files/widgets/file_kind_style.dart';
 import 'package:scrcpy_connect/widgets/file_browser.dart';
 import 'package:scrcpy_connect/widgets/list_icon_badge.dart';
 import 'package:scrcpy_connect/widgets/list_row.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 搜索结果行（Ardot F3 2:1400）：文件格式色块、名称、完整父目录，行尾箭头。
 class FileSearchResultRow extends StatelessWidget {
@@ -57,11 +58,14 @@ class FileSearchResultRow extends StatelessWidget {
 String fileParentDirectoryLabel(String path) {
   final separator = path.lastIndexOf('/');
   final parent = separator <= 0 ? '/' : path.substring(0, separator);
-  if (parent == '/') return '设备根目录';
+  if (parent == '/') return l10n.filesDeviceRoot;
   final crumbs = fileBreadcrumbs(parent);
-  if (parent == '/sdcard') return '手机存储';
+  if (parent == '/sdcard') return l10n.filesPhoneStorage;
   if (parent.startsWith('/sdcard/')) {
-    return ['手机存储', ...crumbs.skip(1).map((crumb) => crumb.label)].join(' / ');
+    return [
+      l10n.filesPhoneStorage,
+      ...crumbs.skip(1).map((crumb) => crumb.label),
+    ].join(' / ');
   }
   return crumbs.map((crumb) => crumb.label).join(' / ');
 }

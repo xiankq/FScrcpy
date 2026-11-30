@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 /// 产品保存的连接方式；地址不是设备身份。
 enum DeviceTransport { tcp, wireless, tls, usb }
 
@@ -42,7 +44,10 @@ final class DeviceRecord {
   }) {
     recordString(id, 'id', 36);
     if (!validDeviceId(id)) {
-      throw const DeviceRecordsFailure('invalid_device_id', '设备记录标识无效。');
+      throw DeviceRecordsFailure(
+        'invalid_device_id',
+        l10n.sysLinkInvalidRecordId,
+      );
     }
     final checkedName = validateDeviceName(name);
     final checkedAddress = validateDeviceAddress(
@@ -51,7 +56,7 @@ final class DeviceRecord {
     );
     recordInteger(port, 'port', 65535);
     if (transport == DeviceTransport.tcp && port == 0) {
-      throw const DeviceRecordsFailure('invalid_port', 'TCP 端口必须为 1 到 65535。');
+      throw DeviceRecordsFailure('invalid_port', l10n.sysLinkTcpPortRange);
     }
     recordString(status, 'status', 32);
     if (!const {
@@ -61,7 +66,10 @@ final class DeviceRecord {
       'unauthorized',
       'authorizing',
     }.contains(status)) {
-      throw const DeviceRecordsFailure('invalid_device_state', '设备记录的状态无效。');
+      throw DeviceRecordsFailure(
+        'invalid_device_state',
+        l10n.sysLinkRecordStateInvalid,
+      );
     }
     return DeviceRecord._(
       id: id,
@@ -114,7 +122,10 @@ final class DeviceRecord {
         .where((v) => v.name == map['transport'])
         .firstOrNull;
     if (transport == null) {
-      throw const DeviceRecordsFailure('invalid_transport', '设备记录的连接方式无效。');
+      throw DeviceRecordsFailure(
+        'invalid_transport',
+        l10n.sysLinkRecordTransportInvalid,
+      );
     }
     return DeviceRecord(
       id: recordString(map['id'], 'id', 36),
@@ -245,7 +256,7 @@ bool _control(String value) =>
 String validateDeviceName(Object? value) {
   final name = recordString(value, 'name', 320).trim();
   if (name.isEmpty || name.runes.length > 80 || _control(name)) {
-    throw const DeviceRecordsFailure('invalid_name', '设备名称需为 1 到 80 个可见字符。');
+    throw DeviceRecordsFailure('invalid_name', l10n.sysLinkNameLength);
   }
   return name;
 }
@@ -255,10 +266,13 @@ String validateDeviceAddress(Object? value, {bool allowEmpty = false}) {
       value.length > 253 ||
       _control(value) ||
       RegExp(r'\s|[/\\\[\]]').hasMatch(value)) {
-    throw const DeviceRecordsFailure('invalid_address', '设备地址无效；端口须单独填写。');
+    throw DeviceRecordsFailure(
+      'invalid_address',
+      l10n.sysLinkAddressInvalidPortSeparate,
+    );
   }
   if (value.isEmpty && !allowEmpty) {
-    throw const DeviceRecordsFailure('invalid_address', '设备地址不能为空。');
+    throw DeviceRecordsFailure('invalid_address', l10n.sysLinkAddressEmpty);
   }
   if (value.contains(':')) {
     final zone = value.split('%');
@@ -266,7 +280,7 @@ String validateDeviceAddress(Object? value, {bool allowEmpty = false}) {
         zone.length == 2 && zone[1].isEmpty ||
         InternetAddress.tryParse(zone.first)?.type !=
             InternetAddressType.IPv6) {
-      throw const DeviceRecordsFailure('invalid_address', 'IPv6 地址无效。');
+      throw DeviceRecordsFailure('invalid_address', l10n.sysLinkIpv6Invalid);
     }
   }
   return value;
@@ -274,7 +288,7 @@ String validateDeviceAddress(Object? value, {bool allowEmpty = false}) {
 
 Map<String, Object?> recordObject(Object? value) {
   if (value is! Map || value.keys.any((key) => key is! String)) {
-    throw const DeviceRecordsFailure('invalid_data', '设备记录必须是对象。');
+    throw DeviceRecordsFailure('invalid_data', l10n.sysLinkRecordNotObject);
   }
   return Map<String, Object?>.from(value);
 }
@@ -284,14 +298,20 @@ String recordString(Object? value, String key, int limit) {
       value.isEmpty ||
       value.length > limit ||
       value.contains('\u0000')) {
-    throw DeviceRecordsFailure('invalid_data', '设备记录字段无效：$key。');
+    throw DeviceRecordsFailure(
+      'invalid_data',
+      l10n.sysLinkRecordFieldInvalid(key),
+    );
   }
   return value;
 }
 
 int recordInteger(Object? value, String key, int maximum) {
   if (value is! int || value < 0 || value > maximum) {
-    throw DeviceRecordsFailure('invalid_data', '设备记录数字字段无效：$key。');
+    throw DeviceRecordsFailure(
+      'invalid_data',
+      l10n.sysLinkRecordNumberFieldInvalid(key),
+    );
   }
   return value;
 }
@@ -304,7 +324,10 @@ bool _boolean(Map<String, Object?> value, String key, bool fallback) {
   if (!value.containsKey(key)) return fallback;
   final result = value[key];
   if (result is! bool) {
-    throw DeviceRecordsFailure('invalid_data', '设备记录布尔字段无效：$key。');
+    throw DeviceRecordsFailure(
+      'invalid_data',
+      l10n.sysLinkRecordBoolFieldInvalid(key),
+    );
   }
   return result;
 }
@@ -319,7 +342,10 @@ int? _nullableInteger(Object? value, String key, int limit) =>
 bool? _nullableBoolean(Object? value, String key) {
   if (value == null) return null;
   if (value is! bool) {
-    throw DeviceRecordsFailure('invalid_data', '设备记录布尔字段无效：$key。');
+    throw DeviceRecordsFailure(
+      'invalid_data',
+      l10n.sysLinkRecordBoolFieldInvalid(key),
+    );
   }
   return value;
 }

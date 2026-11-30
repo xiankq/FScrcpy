@@ -66,7 +66,7 @@ final class ConnectionAttemptNotifierProvider
 }
 
 String _$connectionAttemptNotifierHash() =>
-    r'c0acd2a75377e63ad0357f2f589eb7169f2234fd';
+    r'371402fc301349939dd1368d10897575cc505bd5';
 
 /// 一次手动连接的执行状态；页面持有表单、确认及导航。
 

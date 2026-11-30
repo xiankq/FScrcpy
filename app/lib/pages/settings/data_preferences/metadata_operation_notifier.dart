@@ -15,6 +15,7 @@ import 'package:scrcpy_connect/core/settings/metadata_management.dart';
 import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
 import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/settings/settings_management.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 import 'models/metadata_operation_state.dart';
 
@@ -50,7 +51,7 @@ class MetadataOperationNotifier extends _$MetadataOperationNotifier {
   Future<void> importRecords({
     required Future<String?> Function() pickFile,
     required Future<bool?> Function(SettingsImportPreview) confirm,
-  }) => _run('导入记录未完成', (owner) async {
+  }) => _run(l10n.settingsRecordsImportFailed, (owner) async {
     final path = await pickFile();
     if (!_current(owner) || path == null) return;
     // 限量读取，选择器返回路径后文件也可能变化，不能只依赖 length 检查。
@@ -58,9 +59,9 @@ class MetadataOperationNotifier extends _$MetadataOperationNotifier {
     await for (final chunk in File(path).openRead()) {
       if (!_current(owner)) return;
       if (bytes.length + chunk.length > 1024 * 1024) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'metadata_file_too_large',
-          '设备记录文件须小于 1 MB。',
+          l10n.settingsRecordsFileTooLarge,
         );
       }
       bytes.add(chunk);
@@ -85,15 +86,15 @@ class MetadataOperationNotifier extends _$MetadataOperationNotifier {
       state = MetadataOperationState(
         busy: true,
         message: result.records.alreadyImported
-            ? '此文件已导入，已核对本机记录。'
-            : '设备记录已导入。请在手机上重新允许调试。',
+            ? l10n.settingsRecordsAlreadyImported
+            : l10n.settingsRecordsImported,
       );
     }
   });
 
   Future<void> exportRecords({
     required Future<Uri?> Function(Uint8List bytes) saveFile,
-  }) => _run('保存记录未完成', (owner) async {
+  }) => _run(l10n.settingsRecordsSaveFailed, (owner) async {
     final metadata = await owner.metadata.exportMetadata();
     if (!_current(owner)) return;
     final saved = await saveFile(
@@ -107,21 +108,22 @@ class MetadataOperationNotifier extends _$MetadataOperationNotifier {
     state = MetadataOperationState(
       busy: true,
       refreshPending: state.refreshPending,
-      message: '设备记录已保存至 $saved',
+      message: l10n.settingsRecordsSavedTo('$saved'),
     );
   });
 
   /// 只重新读取本机状态，不重放已经提交的导入。
-  Future<void> refreshRecords() => _run('重新加载记录未完成', (owner) async {
-    if (!state.refreshPending) return;
-    await _refresh(owner);
-    if (_current(owner) && !state.refreshPending) {
-      state = const MetadataOperationState(
-        busy: true,
-        message: '设备记录已导入，界面已重新加载。',
-      );
-    }
-  });
+  Future<void> refreshRecords() =>
+      _run(l10n.settingsRecordsReloadFailed, (owner) async {
+        if (!state.refreshPending) return;
+        await _refresh(owner);
+        if (_current(owner) && !state.refreshPending) {
+          state = MetadataOperationState(
+            busy: true,
+            message: l10n.settingsRecordsImportedReloaded,
+          );
+        }
+      });
 
   Future<void> _refresh(_MetadataOwner owner) async {
     try {
@@ -136,17 +138,17 @@ class MetadataOperationNotifier extends _$MetadataOperationNotifier {
       state = const MetadataOperationState(busy: true);
     } catch (_) {
       if (_current(owner)) {
-        state = const MetadataOperationState(
+        state = MetadataOperationState(
           busy: true,
           refreshPending: true,
-          message: '设备记录已导入。请点「重新加载记录」，无需再次导入。',
+          message: l10n.settingsRecordsImportedNeedsReload,
         );
       }
     }
   }
 
   Future<void> _run(
-    String failure,
+    String fallback,
     Future<void> Function(_MetadataOwner) action,
   ) async {
     if (!ref.mounted || state.busy) return;
@@ -163,7 +165,7 @@ class MetadataOperationNotifier extends _$MetadataOperationNotifier {
         state = MetadataOperationState(
           busy: true,
           refreshPending: state.refreshPending,
-          message: failureMessage(error, fallback: '$failure。请检查所选文件或位置后重试。'),
+          message: failureMessage(error, fallback: fallback),
         );
       }
     } finally {

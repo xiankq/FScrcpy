@@ -82,7 +82,7 @@ Future<void> initializeSigning({Directory? android}) async {
         '-storetype',
         'JKS',
         '-alias',
-        'interconnect',
+        'fscrcpy',
         '-keyalg',
         'RSA',
         '-keysize',
@@ -90,7 +90,7 @@ Future<void> initializeSigning({Directory? android}) async {
         '-validity',
         '10000',
         '-dname',
-        'CN=Interconnect Local Release,O=Interconnect',
+        'CN=Fscrcpy Local Release,O=Fscrcpy',
         '-storepass:env',
         'CONNECT_LOCAL_KEY_PASSWORD',
         '-keypass:env',
@@ -109,7 +109,7 @@ Future<void> initializeSigning({Directory? android}) async {
       utf8.encode(
         '# Machine-local sideload signing identity. Keep both files backed up privately.\n'
         'storeFile=keystores/connect-local-release.jks\n'
-        'keyAlias=interconnect\n'
+        'keyAlias=fscrcpy\n'
         'storePassword=$password\nkeyPassword=$password\n',
       ),
     );
@@ -253,7 +253,8 @@ Future<Map<String, Object>> verifyApk(
       !package.contains(" versionCode='$expectedVersionCode'")) {
     throw StateError('The APK must use versionCode $expectedVersionCode.');
   }
-  if (!lines.contains("application-label:'邻接'") ||
+  if (!lines.contains("application-label:'Fscrcpy'") ||
+      !lines.contains("application-label-zh:'安卓互联'") ||
       !lines.any((line) => line.startsWith('application-icon-'))) {
     throw StateError('The final APK lacks the app label or launcher icon.');
   }

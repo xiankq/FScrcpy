@@ -1,6 +1,7 @@
 import 'package:scrcpy_connect/core/control/video_display.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 在当前编码器上限内求解产品宽高比，并保留偶数像素及极窄视口的比例。
 class VirtualDisplayPolicy {
@@ -12,7 +13,10 @@ class VirtualDisplayPolicy {
         height > 4096 ||
         (maxSize != 0 && maxSize < 320) ||
         maxSize > 4096) {
-      throw const RequestFailure('invalid_argument', '独立显示尺寸或编码器上限无效。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.sysControlVirtualDisplayInvalid,
+      );
     }
     // 原画保留所请求的显示尺寸，编码器也不再施加独立的缩放上限。
     if (maxSize == 0) return size;

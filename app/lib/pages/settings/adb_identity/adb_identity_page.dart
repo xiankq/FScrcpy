@@ -12,6 +12,7 @@ import 'package:scrcpy_connect/core/identity/models/authorization_identity.dart'
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:scrcpy_connect/core/identity/identity_management_provider.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/connection_content.dart';
@@ -45,7 +46,7 @@ class AdbIdentityPage extends HookConsumerWidget {
     final future = useMemoized(source.readGlobal, [source, revision.value]);
     final result = useFuture(future, preserveState: false);
     final data = result.data;
-    const warning = '生成或导入新全局私钥后，使用全局私钥的连接将断开，需要在手机上重新授权。使用设备专用私钥的设备不受影响。';
+    final warning = context.l10n.settingsIdentityChangeWarning;
     Future<void> change(Future<AuthorizationIdentity> Function() update) async {
       if (!ownsScope() || busy.value) return;
       busy.value = true;
@@ -54,21 +55,21 @@ class AdbIdentityPage extends HookConsumerWidget {
       try {
         final response = await update();
         if (response.fingerprint.isEmpty) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'identity_result_invalid',
-            '暂时无法确认密钥是否已更新。请重新打开此页检查。',
+            l10n.settingsIdentityResultUnconfirmed,
           );
         }
         if (!ownsScope()) return;
         await ref.read(deviceListProvider.notifier).refresh();
         if (!context.mounted || !ownsScope()) return;
-        notice.value = '私钥已更新，请在手机上重新授权。';
+        notice.value = context.l10n.settingsIdentityUpdated;
         revision.value++;
       } catch (error) {
         if (ownsScope()) {
           failure.value = failureMessage(
             error,
-            fallback: '无法更新调试密钥。请检查所选文件后重试。',
+            fallback: l10n.settingsIdentityUpdateFailed,
           );
         }
       } finally {
@@ -83,9 +84,9 @@ class AdbIdentityPage extends HookConsumerWidget {
       if (pem == null || !context.mounted || !ownsScope()) return;
       if (!await confirmConnectionChange(
             context,
-            '将中断现有连接',
+            context.l10n.settingsIdentityImportTitle,
             warning,
-            action: '导入并更换',
+            action: context.l10n.settingsIdentityImportAction,
           ) ||
           !context.mounted ||
           !ownsScope()) {
@@ -97,9 +98,9 @@ class AdbIdentityPage extends HookConsumerWidget {
     Future<void> resetIdentity() async {
       if (!await confirmConnectionChange(
             context,
-            '重置身份？',
+            context.l10n.settingsIdentityResetTitle,
             warning,
-            action: '重置身份',
+            action: context.l10n.settingsIdentityResetAction,
             danger: true,
           ) ||
           !context.mounted ||
@@ -111,7 +112,7 @@ class AdbIdentityPage extends HookConsumerWidget {
 
     final fingerprint = data?.fingerprint;
     return PageFrame(
-      title: '授权密钥',
+      title: context.l10n.settingsAdbIdentityTitle,
       child: GroupedListView(
         padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
         children: [
@@ -120,11 +121,11 @@ class AdbIdentityPage extends HookConsumerWidget {
               SettingsRow(
                 icon: LucideIcons.shieldCheck,
                 color: FunctionTone.connection,
-                title: '本机指纹',
+                title: context.l10n.settingsFingerprintTitle,
                 value: fingerprint == null
                     ? (result.connectionState == ConnectionState.done
-                          ? '未读取'
-                          : '正在读取…')
+                          ? context.l10n.settingsNotRead
+                          : context.l10n.settingsReadingProgress)
                     : fingerprint.length > 12
                     ? '${fingerprint.substring(0, 5)}:…:${fingerprint.substring(fingerprint.length - 2)}'
                     : fingerprint,
@@ -132,13 +133,13 @@ class AdbIdentityPage extends HookConsumerWidget {
                     ? null
                     : () => showAppDialog<void>(
                         context: context,
-                        title: const Text('本机指纹'),
+                        title: Text(context.l10n.settingsFingerprintTitle),
                         content: SelectableText(fingerprint),
                         actions: [
                           Builder(
                             builder: (context) => TextButton(
                               onPressed: () => Navigator.pop(context),
-                              child: const Text('完成'),
+                              child: Text(context.l10n.settingsDoneAction),
                             ),
                           ),
                         ],
@@ -147,16 +148,19 @@ class AdbIdentityPage extends HookConsumerWidget {
               SettingsRow(
                 icon: LucideIcons.keyRound,
                 color: FunctionTone.connection,
-                title: '导入身份',
-                subtitle: '替换为已有的 RSA 私钥',
+                title: context.l10n.settingsIdentityImportRowTitle,
+                subtitle: context.l10n.settingsIdentityImportRowSubtitle,
                 onTap: busy.value ? null : importIdentity,
               ),
             ],
           ),
-          const SectionFooter('手机「无线调试」中显示同一指纹时，说明授权来自本机。'),
+          SectionFooter(context.l10n.settingsFingerprintFooter),
           if (result.hasError)
             StateNote(
-              failureMessage(result.error, fallback: '无法读取调试密钥。请重新打开此页。'),
+              failureMessage(
+                result.error,
+                fallback: context.l10n.settingsIdentityReadFailed,
+              ),
             ),
           if (failure.value case final error?) StateNote(error),
           if (notice.value case final message?) StateNote(message),
@@ -167,16 +171,18 @@ class AdbIdentityPage extends HookConsumerWidget {
             expand: true,
             icon: LucideIcons.rotateCcw,
             onPressed: busy.value ? null : resetIdentity,
-            label: '重置身份',
+            label: context.l10n.settingsIdentityResetAction,
           ),
-          const SectionFooter('重置后，已授权的手机需要重新允许调试。'),
+          SectionFooter(context.l10n.settingsIdentityResetFooter),
           const SizedBox(height: DesignTokens.spacingLg),
           Center(
             child: AppButton(
               role: AppButtonRole.text,
               size: AppButtonSize.section,
               onPressed: busy.value ? null : () => revision.value++,
-              label: busy.value ? '正在更新…' : '更新指纹',
+              label: busy.value
+                  ? context.l10n.settingsUpdating
+                  : context.l10n.settingsRefreshFingerprintAction,
             ),
           ),
         ],
@@ -197,16 +203,18 @@ class _PrivateKeyInput extends HookWidget {
       if (loading.value) return;
       loading.value = true;
       try {
-        final file = await FilePicker.pickFile(dialogTitle: '选择 PEM 私钥文件');
+        final file = await FilePicker.pickFile(
+          dialogTitle: context.l10n.settingsPickPemTitle,
+        );
         if (!context.mounted || file == null) return;
         if ((file.lengthSync() ?? 0) > maxAdbPrivateKeyBytes) {
-          throw const AdbPrivateKeyFileFailure('密钥文件太大。请选择不超过 32 KB 的文件。');
+          throw AdbPrivateKeyFileFailure(l10n.settingsKeyFileTooLarge);
         }
         final bytes = BytesBuilder(copy: false);
         await for (final chunk in file.readAsByteStream()) {
           if (!context.mounted) return;
           if (bytes.length + chunk.length > maxAdbPrivateKeyBytes) {
-            throw const AdbPrivateKeyFileFailure('密钥文件太大。请选择不超过 32 KB 的文件。');
+            throw AdbPrivateKeyFileFailure(l10n.settingsKeyFileTooLarge);
           }
           bytes.add(chunk);
         }
@@ -218,20 +226,22 @@ class _PrivateKeyInput extends HookWidget {
       } on AdbPrivateKeyFileFailure catch (error) {
         if (context.mounted) fileError.value = error.message;
       } catch (_) {
-        if (context.mounted) fileError.value = '无法读取所选文件，请重新选择。';
+        if (context.mounted) {
+          fileError.value = context.l10n.settingsSelectedFileUnreadable;
+        }
       } finally {
         if (context.mounted) loading.value = false;
       }
     }
 
     return PageFrame(
-      title: '导入身份',
+      title: context.l10n.settingsIdentityImportRowTitle,
       onBack: () => Navigator.pop(context),
       bottom: AppButton(
         role: AppButtonRole.primary,
         expand: true,
         icon: LucideIcons.searchCheck,
-        label: '核对替换影响',
+        label: context.l10n.settingsReviewReplaceAction,
         onPressed: loading.value
             ? null
             : () {
@@ -247,8 +257,8 @@ class _PrivateKeyInput extends HookWidget {
             Form(
               key: key,
               child: AppTextField(
-                label: '私钥文本',
-                hintText: '粘贴 RSA 私钥',
+                label: context.l10n.settingsPrivateKeyLabel,
+                hintText: context.l10n.settingsPrivateKeyHint,
                 controller: pem,
                 enabled: !loading.value,
                 onChanged: (_) => fileError.value = null,
@@ -265,7 +275,10 @@ class _PrivateKeyInput extends HookWidget {
                 SettingsRow(
                   icon: LucideIcons.folderOpen,
                   color: FunctionTone.file,
-                  title: loading.value ? '正在读取…' : '选取文件',
+                  title: loading.value
+                      ? context.l10n.settingsReadingProgress
+                      : context.l10n.settingsChooseFileAction,
+
                   enabled: !loading.value,
                   onTap: loading.value ? null : pickFile,
                 ),

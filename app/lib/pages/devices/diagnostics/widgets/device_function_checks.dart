@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_assessment.dart';
 import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
@@ -31,12 +32,12 @@ class DeviceFunctionChecks extends ConsumerWidget {
       data: query.value,
       error: query.error,
       onRefresh: () => ref.invalidate(provider),
-      emptyTitle: '暂时无法检查功能',
+      emptyTitle: context.l10n.devicesFeatureChecksEmpty,
       builder: (context, data) {
         final capabilities = data.capabilities;
         final colors = AppColors.of(context);
         if (capabilities.isEmpty) {
-          return const StateNote('请先连接手机，再检查哪些功能可用。');
+          return StateNote(context.l10n.devicesFeatureChecksNeedConnection);
         }
         // 功能检查行（Ardot 诊断行 37:925）：功能名、原因副标题，行尾状态文字加状态图形。
         return SettingsGroup(
@@ -70,24 +71,24 @@ class DeviceFunctionChecks extends ConsumerWidget {
 }
 
 String _statusText(DeviceFeatureStatus status) => switch (status) {
-  .available => '可用',
-  .limited => '受限',
-  .unavailable => '不可用',
-  .needsSetup => '需要设置',
-  .unknown => '尚未检查',
-  .stopped => '已停止',
-  .unverified => '待检查',
+  .available => l10n.devicesFeatureAvailable,
+  .limited => l10n.devicesFeatureLimited,
+  .unavailable => l10n.devicesFeatureUnavailable,
+  .needsSetup => l10n.devicesFeatureNeedsSetup,
+  .unknown => l10n.devicesFeatureNotChecked,
+  .stopped => l10n.devicesFeatureStopped,
+  .unverified => l10n.devicesFeatureUnverified,
 };
 
 String _featureName(DeviceFeature feature) => switch (feature) {
-  .shell => '设备授权',
-  .files => '文件',
-  .wirelessPairing => '无线连接',
-  .screen => '手机画面',
-  .clipboard => '文字剪贴板',
-  .apps => '手机应用',
-  .audio => '设备声音',
-  .notifications => '实时通知',
-  .calls => '电话',
-  .background => '后台保持',
+  .shell => l10n.devicesFeatureShell,
+  .files => l10n.devicesFeatureFiles,
+  .wirelessPairing => l10n.devicesFeatureWirelessPairing,
+  .screen => l10n.devicesFeatureScreen,
+  .clipboard => l10n.devicesFeatureClipboard,
+  .apps => l10n.devicesFeatureApps,
+  .audio => l10n.devicesFeatureAudio,
+  .notifications => l10n.devicesFeatureNotifications,
+  .calls => l10n.devicesFeatureCalls,
+  .background => l10n.devicesFeatureBackground,
 };

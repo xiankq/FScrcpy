@@ -159,7 +159,7 @@ class NativeAudioRuntime private constructor(private val app: Context) {
         try {
             ConnectionService.keepAudio(app, false)
         } catch (error: Exception) {
-            Log.w("Interconnect", "audio.stop_background: ${error.javaClass.simpleName}")
+            Log.w("Fscrcpy", "audio.stop_background: ${error.javaClass.simpleName}")
         }
     }
     /** 仅用于明确停止或 Dart 引擎重启，Activity 分离时不得调用。 */

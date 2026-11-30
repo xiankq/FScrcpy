@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/media/audio_platform.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// Android 系统音频协议适配；应用内只交付已解析的平台事实。
 final class PlatformAudio implements AudioPlatform {
@@ -10,7 +11,10 @@ final class PlatformAudio implements AudioPlatform {
     try {
       return await _request(command, params);
     } on PlatformException catch (error) {
-      throw RequestFailure(error.code, error.message ?? '系统声音操作未完成。');
+      throw RequestFailure(
+        error.code,
+        error.message ?? l10n.coreAudioSystemOperationIncomplete,
+      );
     }
   }
 

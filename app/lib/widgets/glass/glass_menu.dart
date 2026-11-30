@@ -294,10 +294,13 @@ class GlassSideToolbar extends StatelessWidget {
       left: left ? 0 : null,
       right: left ? null : 0,
       width: math.min(bar.width, liquid.GlassVerticalBarMetrics.stripWidth),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: DesignTokens.spacingSm,
-        children: children,
+      // 竖栏按钮互不重叠，共用一次背景采样；每个按钮仍是自己的玻璃层，外观不变。
+      child: liquid.GlassBackdropGroup(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: DesignTokens.spacingSm,
+          children: children,
+        ),
       ),
     );
   }

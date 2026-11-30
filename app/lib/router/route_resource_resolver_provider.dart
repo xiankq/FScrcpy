@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/core/files/file_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/files/share_inbox_notifier.dart';
 import 'package:scrcpy_connect/core/media/media_capabilities_provider.dart';
 import 'package:scrcpy_connect/router/route_resource_resolver.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 export 'package:scrcpy_connect/router/route_resource_resolver.dart';
 
@@ -19,7 +20,10 @@ RouteResourceResolver routeResourceResolver(Ref ref) {
     S Function() source,
     FutureOr<T> Function(S) read,
   ) async {
-    const changed = RequestFailure('route_source_changed', '资源来源已变化，请重新核验此页面。');
+    final changed = RequestFailure(
+      'route_source_changed',
+      l10n.routerSourceChanged,
+    );
     if (!ref.mounted) throw changed;
     final original = source();
     final result = await read(original);

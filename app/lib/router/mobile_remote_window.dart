@@ -21,6 +21,7 @@ import 'package:scrcpy_connect/core/platform/window_isolate_port.dart';
 import 'package:scrcpy_connect/router/mobile_remote_capabilities.dart';
 import 'package:scrcpy_connect/router/models/remote_launch_intent.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 String mobileRemoteWindowPort(String id) =>
     'dev.scrcpyconnect.remoteWindow.$id';
@@ -53,9 +54,9 @@ final class MobileRemoteWindow {
       providers,
       attach: (events, renderer) {
         if (_events != null) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'window_unavailable',
-            '这个控制窗口已失去原画面，请回工作台重新打开。',
+            l10n.routerWindowLostScreen,
           );
         }
         _events = events;

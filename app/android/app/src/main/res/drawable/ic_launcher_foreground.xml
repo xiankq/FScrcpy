@@ -1,8 +1,7 @@
 <!-- Generated from designs/assets/app-icon.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <group android:translateX="13" android:translateY="13" android:scaleX="0.080078125" android:scaleY="0.080078125">
-        <path android:strokeColor="#4C88FF" android:strokeWidth="64" android:strokeLineJoin="round" android:pathData="M314 280 H602 A72 72 0 0 1 674 352 V368 H652 A140 140 0 0 0 512 508 V632 H314 A72 72 0 0 1 242 560 V352 A72 72 0 0 1 314 280 Z" />
-        <path android:strokeColor="#4C88FF" android:strokeWidth="64" android:strokeLineJoin="round" android:pathData="M652 452 H724 A56 56 0 0 1 780 508 V700 A56 56 0 0 1 724 756 H652 A56 56 0 0 1 596 700 V508 A56 56 0 0 1 652 452 Z" />
-        <path android:fillColor="#2BB673" android:pathData="M688 572 A32 32 0 1 1 688 636 A32 32 0 1 1 688 572 Z" />
+        <path android:fillColor="#4C88FF" android:pathData="M314 248 H602 A104 104 0 0 1 706 352 V400 H652 A108 108 0 0 0 544 508 V664 H314 A104 104 0 0 1 210 560 V352 A104 104 0 0 1 314 248 Z" />
+        <path android:fillColor="#2BB673" android:pathData="M652 420 H724 A88 88 0 0 1 812 508 V700 A88 88 0 0 1 724 788 H652 A88 88 0 0 1 564 700 V508 A88 88 0 0 1 652 420 Z" />
     </group>
 </vector>

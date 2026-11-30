@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
 import 'package:scrcpy_connect/core/files/models/file_transfer_snapshot.dart';
 import 'package:scrcpy_connect/utils/formatters.dart';
 import 'package:scrcpy_connect/widgets/device_labels.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 FileTransferSnapshot transferView(
   Iterable<DeviceSnapshot> devices,
@@ -11,7 +12,7 @@ FileTransferSnapshot transferView(
 ) {
   final matches = devices.where((device) => device.id == task.deviceId);
   final name = matches.isEmpty
-      ? task.deviceName ?? '被控设备'
+      ? task.deviceName ?? l10n.commonControlledDevice
       : deviceName(matches.first);
   final pulling = task.direction == FileTransferDirection.pull;
   final status = task.kind == .directory && task.status == .completed
@@ -25,12 +26,12 @@ FileTransferSnapshot transferView(
     status: status,
     totalBytes: task.totalBytes ?? task.total,
     completedBytes: task.completedBytes ?? task.transferred,
-    sourceLabel: task.sourceLabel ?? (pulling ? name : '本机'),
+    sourceLabel: task.sourceLabel ?? (pulling ? name : l10n.commonThisDevice),
     destinationLabel:
         task.destinationLabel ??
         (pulling
             ? task.destinationScope == .privateCache
-                  ? '本机暂存'
+                  ? l10n.commonLocalCache
                   : task.destination
             : name),
     localPath: pulling && task.status == .completed && task.canExport
@@ -55,17 +56,19 @@ bool transferStatusHasIssue(FileTransferStatus status) => switch (status) {
 
 /// 列表只显示远端设备，暂存位置的细节在详情页说明。
 String transferListDirection(FileTransferSnapshot task, String deviceName) =>
-    task.direction == .push ? '本机 → $deviceName' : '$deviceName → 本机';
+    task.direction == .push
+    ? l10n.commonTransferListPush(deviceName)
+    : l10n.commonTransferListPull(deviceName);
 
 /// 详情保留两端位置，并区分仍需保存到系统位置的私有暂存。
 String transferDetailDirection(FileTransferSnapshot task, String deviceName) {
   if (task.direction == .push) {
-    return '发送 · 本机 → $deviceName';
+    return l10n.commonTransferDetailPush(deviceName);
   }
   if (task.destinationScope == .privateCache) {
-    return '接收 · $deviceName → 本机暂存';
+    return l10n.commonTransferDetailPullCache(deviceName);
   }
-  return '接收 · $deviceName → 本机';
+  return l10n.commonTransferDetailPull(deviceName);
 }
 
 String transferByteSummary(FileTransferSnapshot task) {
@@ -87,15 +90,15 @@ String transferResultSize(FileTransferSnapshot task) {
 /// Details can provide guidance without repeating native or persisted text.
 String transferIssueMessage(FileTransferSnapshot task) {
   if (task.cleanupPending || task.errorCode == 'result_unknown') {
-    return '暂时无法确认哪些文件已传完。请先查看目标位置，再决定是否重试。';
+    return l10n.commonTransferUnknownResult;
   }
   return failureCodeMessage(
     task.errorCode,
     fallback: switch (task.status) {
-      .paused => '传输已暂停。检查手机连接后，可以继续传输。',
-      .interrupted => '传输已中断，已完成的部分会保留。请查看详情后再继续。',
-      .partial || .partialFailure => '只传完了部分文件。请在详情中查看哪些文件未完成。',
-      _ => '传输未能完成。请检查手机连接和目标位置后再试。',
+      .paused => l10n.commonTransferPausedHint,
+      .interrupted => l10n.commonTransferInterruptedHint,
+      .partial || .partialFailure => l10n.commonTransferPartialHint,
+      _ => l10n.commonTransferFailedHint,
     },
   );
 }
@@ -103,27 +106,35 @@ String transferIssueMessage(FileTransferSnapshot task) {
 /// 状态行统一呈现进度与结果；结束后显示实际字节，执行中补充进度条对应的百分比。
 String transferStatusDescription(FileTransferSnapshot task) {
   if (task.errorCode == 'result_unknown' || task.cleanupPending) {
-    return '结果待确认';
+    return l10n.commonTransferResultPending;
   }
   final status = task.status;
   final progress = transferByteSummary(task);
   switch (status) {
     case .failed:
-      return '传输失败';
+      return l10n.commonTransferFailed;
     case .interrupted:
-      return '已中断，已完成部分保留';
+      return l10n.commonTransferInterruptedKept;
     case .cancelled:
-      return '已停止，已完成部分保留';
+      return l10n.commonTransferStoppedKept;
     case .completed:
       final size = transferResultSize(task);
-      return size.isEmpty ? statusText(status.name) : '已完成 · $size';
+      return size.isEmpty
+          ? statusText(status.name)
+          : l10n.commonTransferCompletedSize(size);
     case .completedWithSkips:
       final size = transferResultSize(task);
-      return size.isEmpty ? '已完成 · 部分内容已跳过' : '已完成 · 部分内容已跳过 · $size';
+      return size.isEmpty
+          ? l10n.commonTransferCompletedSkipped
+          : l10n.commonTransferCompletedSkippedSize(size);
     case .partial:
-      return progress.isEmpty ? '部分完成，请查看每项结果' : '部分完成 · $progress';
+      return progress.isEmpty
+          ? l10n.commonTransferPartialCheck
+          : l10n.commonTransferPartialProgress(progress);
     case .partialFailure:
-      return progress.isEmpty ? '部分传输失败，请查看每项结果' : '部分传输失败 · $progress';
+      return progress.isEmpty
+          ? l10n.commonTransferPartialFailureCheck
+          : l10n.commonTransferPartialFailureProgress(progress);
     case .queued:
     case .running:
     case .finalizing:

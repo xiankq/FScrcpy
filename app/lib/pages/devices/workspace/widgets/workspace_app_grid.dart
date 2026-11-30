@@ -121,26 +121,37 @@ class WorkspaceAppGrid extends StatelessWidget {
                               child: Row(
                                 children: [
                                   for (var index = 0; index < fit; index++)
-                                    const Expanded(
-                                      child: Center(
-                                        child: SkeletonBlock(
-                                          width: appCardIconSize,
-                                          height: appCardIconSize,
-                                          radius: appCardIconRounded,
-                                        ),
+                                    Expanded(
+                                      child: Column(
+                                        children: [
+                                          const SkeletonBlock(
+                                            width: appCardIconSize,
+                                            height: appCardIconSize,
+                                            radius: appCardIconRounded,
+                                          ),
+                                          const SizedBox(
+                                            height: DesignTokens.spacingSm,
+                                          ),
+                                          SkeletonBlock(
+                                            width: appCardIconSize - 8,
+                                            height: MediaQuery.textScalerOf(
+                                              context,
+                                            ).scale(type.caption.fontSize!),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                 ],
                               ),
                             );
                           }
-                          final columns = apps.length < fit ? apps.length : fit;
+                          // 列宽固定按可容纳列数算，应用少时从左排起，不拉开间距。
                           return Wrap(
                             runSpacing: DesignTokens.spacingMd,
                             children: [
                               for (final app in apps)
                                 SizedBox(
-                                  width: constraints.maxWidth / columns,
+                                  width: constraints.maxWidth / fit,
                                   child: Builder(
                                     builder: (source) => Tooltip(
                                       message: app.name,

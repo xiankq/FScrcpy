@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GalleryHistoryEntry {
 
- DeviceSnapshot get device; GalleryScanSnapshot get result; List<FileCatalogEntry> get items; double get scrollOffset; GalleryScanSnapshot? get pendingResult;
+ DeviceSnapshot get device; List<FileCatalogEntry> get items; bool get loaded; double get scrollOffset;
 /// Create a copy of GalleryHistoryEntry
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $GalleryHistoryEntryCopyWith<GalleryHistoryEntry> get copyWith => _$GalleryHisto
 @override
 bool operator ==(Object other) {
   final _this = this as GalleryHistoryEntry;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryHistoryEntry&&(identical(other.device, _this.device) || other.device == _this.device)&&(identical(other.result, _this.result) || other.result == _this.result)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.scrollOffset, _this.scrollOffset) || other.scrollOffset == _this.scrollOffset)&&(identical(other.pendingResult, _this.pendingResult) || other.pendingResult == _this.pendingResult));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryHistoryEntry&&(identical(other.device, _this.device) || other.device == _this.device)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.loaded, _this.loaded) || other.loaded == _this.loaded)&&(identical(other.scrollOffset, _this.scrollOffset) || other.scrollOffset == _this.scrollOffset));
 }
 
 
 @override
 int get hashCode {
   final _this = this as GalleryHistoryEntry;
-  return Object.hash(runtimeType,_this.device,_this.result,const DeepCollectionEquality().hash(_this.items),_this.scrollOffset,_this.pendingResult);
+  return Object.hash(runtimeType,_this.device,const DeepCollectionEquality().hash(_this.items),_this.loaded,_this.scrollOffset);
 }
 
 @override
 String toString() {
   final _this = this as GalleryHistoryEntry;
-  return 'GalleryHistoryEntry(device: ${_this.device}, result: ${_this.result}, items: ${_this.items}, scrollOffset: ${_this.scrollOffset}, pendingResult: ${_this.pendingResult})';
+  return 'GalleryHistoryEntry(device: ${_this.device}, items: ${_this.items}, loaded: ${_this.loaded}, scrollOffset: ${_this.scrollOffset})';
 }
 
 
@@ -51,11 +51,11 @@ abstract mixin class $GalleryHistoryEntryCopyWith<$Res>  {
   factory $GalleryHistoryEntryCopyWith(GalleryHistoryEntry value, $Res Function(GalleryHistoryEntry) _then) = _$GalleryHistoryEntryCopyWithImpl;
 @useResult
 $Res call({
- DeviceSnapshot device, GalleryScanSnapshot result, List<FileCatalogEntry> items, double scrollOffset, GalleryScanSnapshot? pendingResult
+ DeviceSnapshot device, List<FileCatalogEntry> items, bool loaded, double scrollOffset
 });
 
 
-$DeviceSnapshotCopyWith<$Res> get device;$GalleryScanSnapshotCopyWith<$Res> get result;$GalleryScanSnapshotCopyWith<$Res>? get pendingResult;
+$DeviceSnapshotCopyWith<$Res> get device;
 
 }
 /// @nodoc
@@ -68,14 +68,13 @@ class _$GalleryHistoryEntryCopyWithImpl<$Res>
 
 /// Create a copy of GalleryHistoryEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? device = null,Object? result = null,Object? items = null,Object? scrollOffset = null,Object? pendingResult = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? device = null,Object? items = null,Object? loaded = null,Object? scrollOffset = null,}) {
   return _then(GalleryHistoryEntry(
 device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
-as DeviceSnapshot,result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
-as GalleryScanSnapshot,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
-as List<FileCatalogEntry>,scrollOffset: null == scrollOffset ? _self.scrollOffset : scrollOffset // ignore: cast_nullable_to_non_nullable
-as double,pendingResult: freezed == pendingResult ? _self.pendingResult : pendingResult // ignore: cast_nullable_to_non_nullable
-as GalleryScanSnapshot?,
+as DeviceSnapshot,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<FileCatalogEntry>,loaded: null == loaded ? _self.loaded : loaded // ignore: cast_nullable_to_non_nullable
+as bool,scrollOffset: null == scrollOffset ? _self.scrollOffset : scrollOffset // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 /// Create a copy of GalleryHistoryEntry
@@ -86,27 +85,6 @@ $DeviceSnapshotCopyWith<$Res> get device {
   
   return $DeviceSnapshotCopyWith<$Res>(_self.device, (value) {
     return _then(_self.copyWith(device: value));
-  });
-}/// Create a copy of GalleryHistoryEntry
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$GalleryScanSnapshotCopyWith<$Res> get result {
-  
-  return $GalleryScanSnapshotCopyWith<$Res>(_self.result, (value) {
-    return _then(_self.copyWith(result: value));
-  });
-}/// Create a copy of GalleryHistoryEntry
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$GalleryScanSnapshotCopyWith<$Res>? get pendingResult {
-    if (_self.pendingResult == null) {
-    return null;
-  }
-
-  return $GalleryScanSnapshotCopyWith<$Res>(_self.pendingResult!, (value) {
-    return _then(_self.copyWith(pendingResult: value));
   });
 }
 }
@@ -190,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DeviceSnapshot device,  GalleryScanSnapshot result,  List<FileCatalogEntry> items,  double scrollOffset,  GalleryScanSnapshot? pendingResult)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DeviceSnapshot device,  List<FileCatalogEntry> items,  bool loaded,  double scrollOffset)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GalleryHistoryEntry() when $default != null:
-return $default(_that.device,_that.result,_that.items,_that.scrollOffset,_that.pendingResult);case _:
+return $default(_that.device,_that.items,_that.loaded,_that.scrollOffset);case _:
   return orElse();
 
 }
@@ -211,10 +189,10 @@ return $default(_that.device,_that.result,_that.items,_that.scrollOffset,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DeviceSnapshot device,  GalleryScanSnapshot result,  List<FileCatalogEntry> items,  double scrollOffset,  GalleryScanSnapshot? pendingResult)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DeviceSnapshot device,  List<FileCatalogEntry> items,  bool loaded,  double scrollOffset)  $default,) {final _that = this;
 switch (_that) {
 case _GalleryHistoryEntry():
-return $default(_that.device,_that.result,_that.items,_that.scrollOffset,_that.pendingResult);case _:
+return $default(_that.device,_that.items,_that.loaded,_that.scrollOffset);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -231,10 +209,10 @@ return $default(_that.device,_that.result,_that.items,_that.scrollOffset,_that.p
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DeviceSnapshot device,  GalleryScanSnapshot result,  List<FileCatalogEntry> items,  double scrollOffset,  GalleryScanSnapshot? pendingResult)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DeviceSnapshot device,  List<FileCatalogEntry> items,  bool loaded,  double scrollOffset)?  $default,) {final _that = this;
 switch (_that) {
 case _GalleryHistoryEntry() when $default != null:
-return $default(_that.device,_that.result,_that.items,_that.scrollOffset,_that.pendingResult);case _:
+return $default(_that.device,_that.items,_that.loaded,_that.scrollOffset);case _:
   return null;
 
 }
@@ -246,11 +224,10 @@ return $default(_that.device,_that.result,_that.items,_that.scrollOffset,_that.p
 
 
 class _GalleryHistoryEntry extends GalleryHistoryEntry {
-  const _GalleryHistoryEntry({required this.device, required this.result, required  List<FileCatalogEntry> items, required this.scrollOffset, this.pendingResult}): _items = items,super._();
+  const _GalleryHistoryEntry({required this.device, required  List<FileCatalogEntry> items, required this.loaded, required this.scrollOffset}): _items = items,super._();
   
 
 @override final  DeviceSnapshot device;
-@override final  GalleryScanSnapshot result;
  final  List<FileCatalogEntry> _items;
 @override List<FileCatalogEntry> get items {
   if (_items is EqualUnmodifiableListView) return _items;
@@ -258,8 +235,8 @@ class _GalleryHistoryEntry extends GalleryHistoryEntry {
   return EqualUnmodifiableListView(_items);
 }
 
+@override final  bool loaded;
 @override final  double scrollOffset;
-@override final  GalleryScanSnapshot? pendingResult;
 
 /// Create a copy of GalleryHistoryEntry
 /// with the given fields replaced by the non-null parameter values.
@@ -271,18 +248,18 @@ _$GalleryHistoryEntryCopyWith<_GalleryHistoryEntry> get copyWith => __$GalleryHi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GalleryHistoryEntry&&(identical(other.device, device) || other.device == device)&&(identical(other.result, result) || other.result == result)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.scrollOffset, scrollOffset) || other.scrollOffset == scrollOffset)&&(identical(other.pendingResult, pendingResult) || other.pendingResult == pendingResult));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GalleryHistoryEntry&&(identical(other.device, device) || other.device == device)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.loaded, loaded) || other.loaded == loaded)&&(identical(other.scrollOffset, scrollOffset) || other.scrollOffset == scrollOffset));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,device,result,const DeepCollectionEquality().hash(_items),scrollOffset,pendingResult);
+    return Object.hash(runtimeType,device,const DeepCollectionEquality().hash(_items),loaded,scrollOffset);
 }
 
 @override
 String toString() {
-    return 'GalleryHistoryEntry(device: $device, result: $result, items: $items, scrollOffset: $scrollOffset, pendingResult: $pendingResult)';
+    return 'GalleryHistoryEntry(device: $device, items: $items, loaded: $loaded, scrollOffset: $scrollOffset)';
 }
 
 
@@ -293,11 +270,11 @@ abstract mixin class _$GalleryHistoryEntryCopyWith<$Res> implements $GalleryHist
   factory _$GalleryHistoryEntryCopyWith(_GalleryHistoryEntry value, $Res Function(_GalleryHistoryEntry) _then) = __$GalleryHistoryEntryCopyWithImpl;
 @override @useResult
 $Res call({
- DeviceSnapshot device, GalleryScanSnapshot result, List<FileCatalogEntry> items, double scrollOffset, GalleryScanSnapshot? pendingResult
+ DeviceSnapshot device, List<FileCatalogEntry> items, bool loaded, double scrollOffset
 });
 
 
-@override $DeviceSnapshotCopyWith<$Res> get device;@override $GalleryScanSnapshotCopyWith<$Res> get result;@override $GalleryScanSnapshotCopyWith<$Res>? get pendingResult;
+@override $DeviceSnapshotCopyWith<$Res> get device;
 
 }
 /// @nodoc
@@ -310,14 +287,13 @@ class __$GalleryHistoryEntryCopyWithImpl<$Res>
 
 /// Create a copy of GalleryHistoryEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? device = null,Object? result = null,Object? items = null,Object? scrollOffset = null,Object? pendingResult = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? device = null,Object? items = null,Object? loaded = null,Object? scrollOffset = null,}) {
   return _then(_GalleryHistoryEntry(
 device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
-as DeviceSnapshot,result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
-as GalleryScanSnapshot,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
-as List<FileCatalogEntry>,scrollOffset: null == scrollOffset ? _self.scrollOffset : scrollOffset // ignore: cast_nullable_to_non_nullable
-as double,pendingResult: freezed == pendingResult ? _self.pendingResult : pendingResult // ignore: cast_nullable_to_non_nullable
-as GalleryScanSnapshot?,
+as DeviceSnapshot,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<FileCatalogEntry>,loaded: null == loaded ? _self.loaded : loaded // ignore: cast_nullable_to_non_nullable
+as bool,scrollOffset: null == scrollOffset ? _self.scrollOffset : scrollOffset // ignore: cast_nullable_to_non_nullable
+as double,
   ));
 }
 
@@ -329,27 +305,6 @@ $DeviceSnapshotCopyWith<$Res> get device {
   
   return $DeviceSnapshotCopyWith<$Res>(_self.device, (value) {
     return _then(_self.copyWith(device: value));
-  });
-}/// Create a copy of GalleryHistoryEntry
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$GalleryScanSnapshotCopyWith<$Res> get result {
-  
-  return $GalleryScanSnapshotCopyWith<$Res>(_self.result, (value) {
-    return _then(_self.copyWith(result: value));
-  });
-}/// Create a copy of GalleryHistoryEntry
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$GalleryScanSnapshotCopyWith<$Res>? get pendingResult {
-    if (_self.pendingResult == null) {
-    return null;
-  }
-
-  return $GalleryScanSnapshotCopyWith<$Res>(_self.pendingResult!, (value) {
-    return _then(_self.copyWith(pendingResult: value));
   });
 }
 }

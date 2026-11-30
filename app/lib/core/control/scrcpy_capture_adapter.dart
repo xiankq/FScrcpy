@@ -1,6 +1,7 @@
 import 'package:media_codec/media_codec.dart';
 import 'package:scrcpy/scrcpy.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 将产品命令转换为通用协议能力；只附着会话所有者已创建的捕获。
 final class ScrcpyCaptureAdapter {
@@ -15,7 +16,10 @@ final class ScrcpyCaptureAdapter {
     required int generation,
   }) async {
     if (captureRef.isEmpty) {
-      throw const RequestFailure('invalid_endpoint', '缺少精确的视频捕获身份。');
+      throw RequestFailure(
+        'invalid_endpoint',
+        l10n.sysControlMissingCaptureIdentity,
+      );
     }
     final ScrcpySession session;
     try {
@@ -26,7 +30,10 @@ final class ScrcpyCaptureAdapter {
     try {
       final source = session.info?.source;
       if (source == null || source.sourceId != sourceId) {
-        throw const RequestFailure('stale_capture', '视频输入已被替换。');
+        throw RequestFailure(
+          'stale_capture',
+          l10n.sysControlVideoInputReplaced,
+        );
       }
       return MediaCodecSource(
         sourceId: source.sourceId,

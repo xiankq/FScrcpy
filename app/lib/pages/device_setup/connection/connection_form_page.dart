@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/connection_validation.dart';
 import 'package:scrcpy_connect/core/devices/device_connection_control.dart';
 import 'package:scrcpy_connect/core/devices/device_setup.dart';
@@ -161,9 +162,9 @@ class ConnectionFormPage extends HookConsumerWidget {
       if ((configuring || reauthorizing) &&
           !await confirmConnectionChange(
             context,
-            '应用连接配置？',
-            '将沿用此设备的授权身份并核验目标。当前连接及活动可能中断；验证成功后才更新原设备记录。',
-            action: '应用并连接',
+            context.l10n.setupApplyConfigTitle,
+            context.l10n.setupApplyConfigMessage,
+            action: context.l10n.setupApplyAndConnect,
           )) {
         return false;
       }
@@ -305,7 +306,9 @@ class ConnectionFormPage extends HookConsumerWidget {
         expand: true,
         onPressed: flow.busy ? null : submit,
         icon: LucideIcons.link,
-        label: pairing ? '配对并连接' : '连接设备',
+        label: pairing
+            ? context.l10n.setupPairAndConnect
+            : context.l10n.setupConnectDevice,
       ),
     };
     final body = switch (mode.value) {
@@ -342,10 +345,10 @@ class ConnectionFormPage extends HookConsumerWidget {
             offstage: attemptPage.value,
             child: PageFrame(
               title: configuring
-                  ? '连接配置'
+                  ? context.l10n.setupConnectionSettings
                   : reauthorizing
-                  ? '重新授权'
-                  : '添加设备',
+                  ? context.l10n.setupReauthorize
+                  : context.l10n.setupAddDevice,
               bottom: primary,
               child: ConnectionContent(
                 child: CustomScrollView(
@@ -369,7 +372,9 @@ class ConnectionFormPage extends HookConsumerWidget {
                                               .componentIconTileSize,
                                           color: DesignTokens.colorAccentTeal,
                                         ),
-                                        title: const Text('附近设备'),
+                                        title: Text(
+                                          context.l10n.setupNearbyDevices,
+                                        ),
                                         chevron: true,
                                         onTap: flow.busy ? null : openNearby,
                                       ),
@@ -412,10 +417,10 @@ class ConnectionFormPage extends HookConsumerWidget {
                                       ),
                                     ),
                                 child: Text(switch (mode.value) {
-                                  .pairing => '配对码帮助',
-                                  .qr => '扫码帮助',
-                                  .usb => 'USB 连接帮助',
-                                  .ip => 'IP 连接帮助',
+                                  .pairing => context.l10n.setupPairingHelp,
+                                  .qr => context.l10n.setupQrHelp,
+                                  .usb => context.l10n.setupUsbHelp,
+                                  .ip => context.l10n.setupIpHelp,
                                 }),
                               ),
                             ),
@@ -499,35 +504,37 @@ class _ConnectionHelpPage extends StatelessWidget {
     final type = AppTypography.of(context);
     final (title, instructions) = switch (mode) {
       .pairing => (
-        '配对码连接帮助',
+        context.l10n.setupPairingHelpTitle,
         [
-          '在手机上开启开发者选项和无线调试。',
-          '选择「使用配对码配对设备」。在邻接填写配对窗口中的地址、端口和六位配对码。',
-          '保持两台设备在同一可达网络，直到连接完成。',
+          context.l10n.setupPairingHelpStep1,
+          context.l10n.setupPairingHelpStep2,
+          context.l10n.setupPairingHelpStep3,
         ],
       ),
       .qr => (
-        '扫码连接帮助',
+        context.l10n.setupQrHelpTitle,
         [
-          '在手机上打开开发者选项里的无线调试。',
-          '选择「使用二维码配对设备」，扫描邻接显示的二维码。',
-          '保持无线调试页面打开，直到设备出现在工作台。',
+          context.l10n.setupQrHelpStep1,
+          context.l10n.setupQrHelpStep2,
+          context.l10n.setupQrHelpStep3,
         ],
       ),
       .usb => (
-        'USB 连接帮助',
+        context.l10n.setupUsbHelp,
         [
-          '请使用支持数据传输的 USB 数据线连接两台设备。',
-          '打开被控手机的开发者选项和 USB 调试。',
-          '允许本机访问 USB 设备，并在被控手机上确认调试授权。',
+          context.l10n.setupUsbHelpStep1,
+          context.l10n.setupUsbHelpStep2,
+          context.l10n.setupUsbHelpStep3,
         ],
       ),
       .ip => (
-        'IP 连接帮助',
+        context.l10n.setupIpHelp,
         [
-          legacyTcp ? '先用 USB 完成调试授权，并在设备设置中开启 IP 连接。' : '在手机开发者选项中打开无线调试。',
-          '填写手机连接地址和当前连接端口。',
-          '保持网络可达。未加密的 IP 调试只适用于可信网络。',
+          legacyTcp
+              ? context.l10n.setupIpHelpStep1Legacy
+              : context.l10n.setupIpHelpStep1,
+          context.l10n.setupIpHelpStep2,
+          context.l10n.setupIpHelpStep3,
         ],
       ),
     };

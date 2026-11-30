@@ -4,6 +4,7 @@ import 'package:scrcpy_connect/core/control/remote_control.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
 import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 精确的 UP/CANCEL 仅清理已有输入租约；状态未知时仍允许释放。
 bool needsVerifiedControl(ControlTarget target, ControlAction action) =>
@@ -32,10 +33,10 @@ class StateRecovery {
 
   void requireVerifiedState() {
     if (_disposed || isDisposed()) {
-      throw const RequestFailure('disposed', '状态恢复所有者已关闭。');
+      throw RequestFailure('disposed', l10n.coreRecoveryClosed);
     }
     if (_pending) {
-      throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+      throw RequestFailure('state_unverified', l10n.coreRecoveryVerifying);
     }
   }
 
@@ -66,7 +67,7 @@ class StateRecovery {
 
   Future<RuntimeSnapshot> refresh() {
     if (_disposed || isDisposed()) {
-      return Future.error(const RequestFailure('cancelled', '状态恢复已结束。'));
+      return Future.error(RequestFailure('cancelled', l10n.coreRecoveryEnded));
     }
     if (_running case final existing?) return existing;
     _pending = true;
@@ -83,18 +84,21 @@ class StateRecovery {
     try {
       emit(const RecoveryStarted());
       if (!current()) {
-        throw const RequestFailure('cancelled', '状态恢复已结束。');
+        throw RequestFailure('cancelled', l10n.coreRecoveryEnded);
       }
       for (var attempt = 0; attempt < 4; attempt++) {
         final gaps = _gaps;
         final localRevision = _localRevision;
         final snapshot = await read(current).timeout(timeout);
         if (!current()) {
-          throw const RequestFailure('cancelled', '状态恢复已结束。');
+          throw RequestFailure('cancelled', l10n.coreRecoveryEnded);
         }
         final sequence = snapshot.sequence;
         if (sequence < _watermark) {
-          throw const RequestFailure('invalid_snapshot', '状态快照版本已过期。');
+          throw RequestFailure(
+            'invalid_snapshot',
+            l10n.coreRecoverySnapshotStale,
+          );
         }
         if (gaps != _gaps ||
             localRevision != _localRevision ||
@@ -116,7 +120,7 @@ class StateRecovery {
         result.complete(snapshot);
         return;
       }
-      throw const RequestFailure('state_busy', '状态持续变化，尚未完成核验，请重试。');
+      throw RequestFailure('state_busy', l10n.coreRecoveryBusy);
     } catch (error, stack) {
       if (current()) {
         // 使超时读取失效，防止它释放迟到的所有者。

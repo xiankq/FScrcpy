@@ -53,6 +53,7 @@ import 'package:scrcpy_connect/widgets/navigation_scaffold.dart';
 import 'package:scrcpy_connect/widgets/tab_transition.dart';
 import 'package:scrcpy_connect/pages/session_pending/session_content.dart';
 import 'package:scrcpy_connect/widgets/visible_device_focus.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 part 'app_router.g.dart';
 
@@ -104,7 +105,7 @@ GoRouter createAppRouter({
     routes: typedRoutes(root),
     errorPageBuilder: (context, state) => MaterialPage<void>(
       key: state.pageKey,
-      child: const RouteErrorPage(message: '这个位置无法打开，请从设备列表重新选择功能。'),
+      child: RouteErrorPage(message: context.l10n.routerLocationUnavailable),
     ),
   );
 }
@@ -170,7 +171,7 @@ Widget _remoteView(
       ? attachment.extra
       : null;
   if (session == null && launch == null) {
-    return const RouteErrorPage(message: '无法恢复手机画面。请回到设备工作台，点「打开手机屏幕」。');
+    return RouteErrorPage(message: context.l10n.routerRemoteRestoreFailed);
   }
   return ControlPage(
     key: ValueKey(
@@ -252,7 +253,11 @@ class DevicesRoute extends GoRouteData with $DevicesRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) => _page(
     state,
-    AppSessionContent(title: '设备', root: true, child: build(context, state)),
+    AppSessionContent(
+      title: context.l10n.commonNavDevices,
+      root: true,
+      child: build(context, state),
+    ),
     restorationId: 'devices-page',
   );
 }
@@ -265,7 +270,11 @@ class TransfersRoute extends GoRouteData with $TransfersRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) => _page(
     state,
-    AppSessionContent(title: '传输', root: true, child: build(context, state)),
+    AppSessionContent(
+      title: context.l10n.commonNavTransfers,
+      root: true,
+      child: build(context, state),
+    ),
     restorationId: 'transfers-page',
   );
 }
@@ -278,7 +287,11 @@ class SettingsRoute extends GoRouteData with $SettingsRoute {
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) => _page(
     state,
-    AppSessionContent(title: '设置', root: true, child: build(context, state)),
+    AppSessionContent(
+      title: context.l10n.commonNavSettings,
+      root: true,
+      child: build(context, state),
+    ),
     restorationId: 'settings-page',
   );
 }
@@ -292,8 +305,8 @@ class RouteErrorRoute extends _AppPageRoute with $RouteErrorRoute {
   Widget build(BuildContext context, GoRouterState state) {
     return RouteErrorPage(
       message: reason == 'missing-session'
-          ? '这次打开的画面已不可用。请回到设备工作台重新打开。'
-          : '找不到这项内容。请返回设备列表重新选择。',
+          ? context.l10n.routerSessionUnavailable
+          : context.l10n.routerContentNotFound,
     );
   }
 }
@@ -888,7 +901,7 @@ class ScreenshotRoute extends _AppPageRoute with $ScreenshotRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     if ($extra == null) {
-      return const RouteErrorPage(message: '本次截图信息已失效，请返回手机画面重新截图。');
+      return RouteErrorPage(message: context.l10n.routerScreenshotExpired);
     }
     return _deviceRecord(
       context,
@@ -922,13 +935,13 @@ class DocumentExportRoute extends _AppPageRoute with $DocumentExportRoute {
             (partial ? task.partialLocalPath : task.localPath) ?? '';
         if ((partial ? task.canExportPartial : task.canExport) != true ||
             localPath.isEmpty) {
-          return RouteErrorPage(message: '没有可保存的文件。请先在「传输」中查看结果。');
+          return RouteErrorPage(message: context.l10n.routerNothingToSave);
         }
         return DocumentExportPage(
           transferId: id,
           partial: partial,
           localPath: localPath,
-          sourceLabel: task.sourceLabel ?? '被控设备',
+          sourceLabel: task.sourceLabel ?? context.l10n.commonControlledDevice,
           name: task.name,
           kind: task.kind.name,
         );

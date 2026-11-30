@@ -15,6 +15,7 @@ import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
 import 'package:scrcpy_connect/widgets/adaptive_window.dart';
 import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 底部导航底边距取 21 与底部安全区中的较大值（designs/design.md「底部导航」）。
 const _dockBottomMargin = 21.0;
@@ -51,7 +52,7 @@ class NavigationScaffold extends HookConsumerWidget {
       child: child,
     );
     final sidebar = AppNavigationShell.hasSidebar(context);
-    const destinations = appDestinations;
+    final destinations = appDestinations(context.l10n);
     final verticalBar = liquid.GlassVerticalBar.maybeOf(context);
     final barHeight = GlassMaterial.navigationHeight(context);
     Widget dock = liquid.GlassIsolationScope(
@@ -106,10 +107,7 @@ class NavigationScaffold extends HookConsumerWidget {
     }
     final navigationBar = _duoEdgeAttachedBar(
       verticalBar,
-      child: Visibility(
-        visible: MediaQuery.viewInsetsOf(context).bottom <= 0,
-        maintainState: true,
-        maintainAnimation: true,
+      child: _HiddenWhileTyping(
         child: SafeArea(
           // GlassTabBar's vertical layout owns the physical strip. Applying
           // the system's lateral inset a second time would push the capsule
@@ -181,10 +179,10 @@ class NavigationScaffold extends HookConsumerWidget {
   }
 }
 
-const appDestinations = [
-  (AppIcons.navigationDevices, '设备', '/devices'),
-  (AppIcons.navigationTransfers, '传输', '/transfers'),
-  (AppIcons.navigationSettings, '设置', '/settings'),
+List<(IconData, String, String)> appDestinations(AppLocalizations l10n) => [
+  (AppIcons.navigationDevices, l10n.commonNavDevices, '/devices'),
+  (AppIcons.navigationTransfers, l10n.commonNavTransfers, '/transfers'),
+  (AppIcons.navigationSettings, l10n.commonNavSettings, '/settings'),
 ];
 
 /// 普通路由共用的导航外壳；沉浸页面位于根 Navigator。
@@ -419,6 +417,7 @@ class _NavigationPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
+    final destinations = appDestinations(context.l10n);
     final padding = lerpDouble(
       DesignTokens.spacingSm,
       DesignTokens.spacingMd,
@@ -453,7 +452,7 @@ class _NavigationPanel extends StatelessWidget {
                         DesignTokens.spacingMd,
                       ),
                       child: Text(
-                        '邻接',
+                        context.l10n.appName,
                         maxLines: 1,
                         overflow: TextOverflow.clip,
                         softWrap: false,
@@ -462,13 +461,13 @@ class _NavigationPanel extends StatelessWidget {
                     ),
                   ),
                 ),
-                for (var i = 0; i < appDestinations.length; i++)
+                for (var i = 0; i < destinations.length; i++)
                   Padding(
                     padding: const EdgeInsets.only(
                       bottom: DesignTokens.spacingXs,
                     ),
                     child: _NavigationDestination(
-                      destination: appDestinations[i],
+                      destination: destinations[i],
                       selected: tab == i,
                       expansion: expansion,
                       inset: padding,
@@ -644,4 +643,20 @@ class _NavigationLayout extends InheritedWidget {
   @override
   bool updateShouldNotify(_NavigationLayout oldWidget) =>
       sidebar != oldWidget.sidebar || visible != oldWidget.visible;
+}
+
+/// 键盘弹出时收起底部导航。键盘动画逐帧改变 viewInsets，只有这一层跟着重建，
+/// 导航和页面不重建。
+class _HiddenWhileTyping extends StatelessWidget {
+  const _HiddenWhileTyping({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Visibility(
+    visible: MediaQuery.viewInsetsOf(context).bottom <= 0,
+    maintainState: true,
+    maintainAnimation: true,
+    child: child,
+  );
 }

@@ -65,7 +65,7 @@ final class ShareSubmissionNotifierProvider
 }
 
 String _$shareSubmissionNotifierHash() =>
-    r'3920f372f8a745dd03b85349ce4e97190b852de7';
+    r'0ad1156c863967e6931d845149b9cbffd57f56f2';
 
 /// 一次页面确认的执行所有者；离页只撤销后续步骤，不停止已经登记的传输。
 

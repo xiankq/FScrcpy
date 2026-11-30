@@ -14,6 +14,7 @@ import 'package:scrcpy_connect/core/media/video_sessions.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 import 'package:scrcpy_connect/router/navigation.dart';
 import 'package:scrcpy_connect/router/remote_windows.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/adaptive_window.dart';
@@ -128,7 +129,7 @@ Future<void> openPhoneApp(
     if (context.mounted && ownsScope()) {
       feedback(
         context,
-        failureMessage(error, fallback: '暂时无法确认应用是否已打开。请先查看手机屏幕。'),
+        failureMessage(error, fallback: context.l10n.pagesAppOpenUnconfirmed),
       );
     }
   } finally {
@@ -146,8 +147,12 @@ Future<AppOpenMode?> _chooseMode(
 }) {
   final colors = AppColors.of(context);
   final type = AppTypography.of(context);
-  final phone = hasIndependentWindow ? '移回手机屏幕' : '在手机屏幕中打开';
-  final window = hasIndependentWindow ? '切回独立应用' : '打开独立应用画面';
+  final phone = hasIndependentWindow
+      ? context.l10n.pagesAppMoveToPhone
+      : context.l10n.pagesAppOpenOnPhone;
+  final window = hasIndependentWindow
+      ? context.l10n.pagesAppSwitchToWindow
+      : context.l10n.pagesAppOpenWindow;
   final anchor = source?.mounted == true ? source!.findRenderObject() : null;
   if (hasIndependentWindow && anchor is RenderBox && anchor.hasSize) {
     final navigator = Navigator.of(context, rootNavigator: true);
@@ -212,7 +217,7 @@ Future<AppOpenMode?> _chooseMode(
       ),
       if (!windowAvailable)
         Text(
-          '此设备当前不支持独立应用画面',
+          context.l10n.pagesAppWindowUnsupported,
           style: type.footnote.copyWith(color: colors.textSecondary),
         ),
       if (cancel)
@@ -220,7 +225,7 @@ Future<AppOpenMode?> _chooseMode(
           role: AppButtonRole.text,
           expand: true,
           onPressed: () => Navigator.pop(context),
-          label: '取消',
+          label: context.l10n.pagesCancel,
         ),
     ],
   );

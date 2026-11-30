@@ -25,6 +25,7 @@ import 'package:scrcpy_connect/core/media/remote_audio.dart';
 import 'package:scrcpy_connect/core/settings/app_settings.dart';
 import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
 import 'package:scrcpy_connect/utils/ordered_disposal.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 控制捕获、设备音源与共享唤醒租约的所有者。
 /// 只读空快照及关闭路径不会创建尚未使用的捕获能力。
@@ -60,7 +61,7 @@ final class CaptureResources {
   bool _closed = false;
   void _checkCreation() {
     if (_closed || isDisposed()) {
-      throw const RequestFailure('disposed', '控制捕获能力已关闭。');
+      throw RequestFailure('disposed', l10n.sysControlCaptureClosed);
     }
   }
 
@@ -88,10 +89,13 @@ final class CaptureResources {
       onClipboardFailure: _diagnostics.clipboardFailure,
       requireClipboardAccess: () {
         if (isDisposed()) {
-          throw const RequestFailure('disposed', '连接界面已关闭。');
+          throw RequestFailure('disposed', l10n.sysControlConnectionUiClosed);
         }
         if (isStateUnverified()) {
-          throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+          throw RequestFailure(
+            'state_unverified',
+            l10n.sysControlStateVerifying,
+          );
         }
       },
       serverQueries: _readServerQueries,
@@ -122,7 +126,8 @@ final class CaptureResources {
       scrcpy: _scrcpy,
       requireConnection: requireConnection,
       hasAudioOwner: (id) => _sessions?.hasAudioOwner(id) ?? false,
-      deviceName: (id) => _records.current.find(id)?.name ?? 'Android 设备',
+      deviceName: (id) =>
+          _records.current.find(id)?.name ?? l10n.sysDeviceDefaultName,
       apiLevel: (id) => _records.current.find(id)?.apiLevel,
       onChanged: (DeviceAudioChanged change) {
         if (!_closed && !isDisposed()) {

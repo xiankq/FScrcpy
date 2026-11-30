@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 骨架呼吸的最低不透明度（interaction-motion「等待与状态切换」：50%–100%）。
 const _skeletonMinOpacity = .5;
@@ -29,7 +30,7 @@ class LoadingSkeleton extends HookWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      label: '正在读取',
+      label: context.l10n.commonLoading,
       child: IgnorePointer(
         child: ExcludeSemantics(child: _SkeletonMotion(child: child)),
       ),

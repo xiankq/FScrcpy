@@ -45,7 +45,7 @@ void main() {
     final navigation = find.byKey(const ValueKey('app-bottom-navigation'));
     final initialNavigation = tester.element(navigation);
     expect(find.text('设备'), findsWidgets);
-    expect(find.text('正在启动邻接'), findsNothing);
+    expect(find.text('正在启动安卓互联'), findsNothing);
     expect(find.text('添加第一台设备'), findsNothing);
     expect(find.byType(ContentLoadingIndicator), findsOneWidget);
 
@@ -125,7 +125,7 @@ class _Session implements AppBootstrap {
       backgroundControlProvider.overrideWithValue(source),
       appInfoReaderProvider.overrideWithValue(
         () async => const AppInfo(
-          appName: '邻接',
+          appName: '安卓互联',
           packageName: 'test',
           version: '0.1.0',
           buildNumber: '1',

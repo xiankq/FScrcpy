@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/core/files/file_failure.dart';
 import 'package:scrcpy_connect/core/files/models/file_directory_facts.dart';
 import 'package:scrcpy_connect/core/files/models/file_entry_fact.dart';
 import 'package:scrcpy_connect/core/files/models/file_stamp.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 组合公开 ADB 文件能力；任务、缓存和业务设备身份仍由应用持有。
 final class AdbFileExecutor
@@ -51,7 +52,7 @@ final class AdbFileExecutor
   Future<void>? _closing;
 
   void _checkOpen() {
-    if (_closed) throw const FileFailure('cancelled', '文件执行器已经关闭准入。');
+    if (_closed) throw FileFailure('cancelled', l10n.coreFilesExecutorClosed);
   }
 
   /// 撤销全部新便捷执行，排空其精确会话和未发布 part；失败可沿同对象重试。
@@ -170,7 +171,7 @@ final class AdbFileExecutor
     final standalone = _executionOwner == null;
     if (standalone && !cleanup) _checkOpen();
     if (standalone && !cleanup && _stoppingConnections[connection] == true) {
-      throw const FileFailure('cancelled', '原连接已撤销文件执行准入。');
+      throw FileFailure('cancelled', l10n.coreFilesConnectionRevoked);
     }
     late final _AdbExecutionOwner owner;
     if (standalone) {
@@ -240,7 +241,10 @@ final class AdbFileExecutor
       }
     }
     if (!confirmed) {
-      throw const FileFailure('result_unknown', '未取得原暂存句柄的完整释放回执。');
+      throw FileFailure(
+        'result_unknown',
+        l10n.coreFilesStagingReleaseUnconfirmed,
+      );
     }
   }
 
@@ -299,7 +303,10 @@ final class AdbFileExecutor
         if (event.stamp case final value?) stamp = _stamp(value);
       }
       return stamp ??
-          (throw const FileFailure('invalid_metadata', '未取得文件元数据。'));
+          (throw FileFailure(
+            'invalid_metadata',
+            l10n.coreFilesMetadataMissing,
+          ));
     } on adb.AdbException catch (error) {
       throw _failure(error);
     }
@@ -329,7 +336,7 @@ final class AdbFileExecutor
         ),
       );
       if (entries.length > limit) {
-        throw const FileFailure('invalid_metadata', '目录结果超过请求上限。');
+        throw FileFailure('invalid_metadata', l10n.coreFilesDirectoryOverLimit);
       }
     }
 
@@ -383,7 +390,10 @@ final class AdbFileExecutor
     cancellation.check();
     final key = (device, temporary);
     if (_parts.containsKey(key)) {
-      throw const FileFailure('temporary_handle_conflict', '此暂存路径仍有未释放的描述符。');
+      throw FileFailure(
+        'temporary_handle_conflict',
+        l10n.coreFilesStagingHandleOpen,
+      );
     }
     final owner = await resolveConnection(device);
     cancellation.check();
@@ -394,7 +404,10 @@ final class AdbFileExecutor
           : await _remoteStamp(owner, source, cancellation);
       cancellation.check();
       if (!_sameSnapshot(expected, _stamp(actual))) {
-        throw const FileFailure('source_changed', '源文件与选择快照不同或无法按原精度核验。');
+        throw FileFailure(
+          'source_changed',
+          l10n.coreFilesSourceSnapshotMismatch,
+        );
       }
       int? transferred;
       await for (final event in _execute(
@@ -414,10 +427,16 @@ final class AdbFileExecutor
         if (event.kind == 'done') transferred = event.transferred;
       }
       if (transferred == null) {
-        throw const FileFailure('result_unknown', '传输结束但缺少最终字节回执。');
+        throw FileFailure(
+          'result_unknown',
+          l10n.coreFilesTransferByteReceiptMissing,
+        );
       }
       if (!push && !_parts.containsKey(key)) {
-        throw const FileFailure('result_unknown', '传输完成但缺少精确暂存句柄。');
+        throw FileFailure(
+          'result_unknown',
+          l10n.coreFilesTransferHandleMissing,
+        );
       }
       return transferred;
     } on adb.AdbException catch (error) {
@@ -439,7 +458,11 @@ final class AdbFileExecutor
       cancellation.check();
       if (event.stamp case final value?) stamp = value;
     }
-    return stamp ?? (throw const FileFailure('invalid_metadata', '未取得源文件快照。'));
+    return stamp ??
+        (throw FileFailure(
+          'invalid_metadata',
+          l10n.coreFilesSourceSnapshotMissing,
+        ));
   }
 
   @override
@@ -457,11 +480,11 @@ final class AdbFileExecutor
     if (local && action == 'mkdir') {
       try {
         if (!p.isAbsolute(path) || path.contains('\u0000')) {
-          throw const FileFailure('invalid_path', '本机路径必须为绝对路径。');
+          throw FileFailure('invalid_path', l10n.coreFilesLocalPathNotAbsolute);
         }
         if (await FileSystemEntity.type(path, followLinks: false) !=
             FileSystemEntityType.notFound) {
-          throw const FileFailure('conflict', '创建目录时出现同名目标。');
+          throw FileFailure('conflict', l10n.coreFilesMkdirConflict);
         }
         await Directory(path).create();
         cancellation.check();
@@ -476,7 +499,7 @@ final class AdbFileExecutor
       'delete' => adb.AdbFileExecutionKind.delete,
       'commit' => adb.AdbFileExecutionKind.commit,
       'releasePart' => adb.AdbFileExecutionKind.releasePart,
-      _ => throw const FileFailure('unsupported', '不支持的文件变更。'),
+      _ => throw FileFailure('unsupported', l10n.coreFilesUnsupportedChange),
     };
     final key = (device, path);
     final held = _parts[key];
@@ -485,7 +508,7 @@ final class AdbFileExecutor
             kind == adb.AdbFileExecutionKind.releasePart) &&
         held == null) {
       if (kind == adb.AdbFileExecutionKind.releasePart) return 'released';
-      throw const FileFailure('source_changed', '暂存句柄已失效，不能重新按路径打开。');
+      throw FileFailure('source_changed', l10n.coreFilesStagingHandleExpired);
     }
     final owner = held?.$1 ?? await resolveConnection(device);
     String? receipt;
@@ -512,7 +535,10 @@ final class AdbFileExecutor
       }
     }
     if (receipt == null) {
-      throw const FileFailure('result_unknown', '没有取得文件操作回执，请核对目标。');
+      throw FileFailure(
+        'result_unknown',
+        l10n.coreFilesReceiptMissingCheckTarget,
+      );
     }
     if (kind == adb.AdbFileExecutionKind.releasePart ||
         (local && kind == adb.AdbFileExecutionKind.commit)) {
@@ -544,7 +570,7 @@ final class _AdbMutationBatch implements FileMutationBatch {
     cancellation.check();
     _owner.checkOpen();
     if (_executing) {
-      throw const FileFailure('busy', '同一批文件变更必须逐项执行。');
+      throw FileFailure('busy', l10n.coreFilesChangesSequential);
     }
     _executing = true;
     return _mutate(action, path, destination, expected).whenComplete(() {
@@ -562,10 +588,13 @@ final class _AdbMutationBatch implements FileMutationBatch {
       'mkdir' => adb.AdbFileExecutionKind.mkdir,
       'rename' => adb.AdbFileExecutionKind.rename,
       'delete' => adb.AdbFileExecutionKind.delete,
-      _ => throw const FileFailure('unsupported', '不支持的文件变更。'),
+      _ => throw FileFailure('unsupported', l10n.coreFilesUnsupportedChange),
     };
     if (action != 'mkdir' && expected?.identity == null) {
-      throw const FileFailure('source_changed', '缺少所选文件的身份，请重新选择。');
+      throw FileFailure(
+        'source_changed',
+        l10n.coreFilesSelectionIdentityMissing,
+      );
     }
     try {
       String? receipt;
@@ -590,11 +619,14 @@ final class _AdbMutationBatch implements FileMutationBatch {
         if (event.kind == 'done') receipt = event.saveMode;
       }
       if (receipt == null) {
-        throw const FileFailure('result_unknown', '未取得变更回执，请核对目标，不会自动重放。');
+        throw FileFailure('result_unknown', l10n.coreFilesChangeReceiptMissing);
       }
       return receipt;
     } on FileExecutionCleanupFailure catch (error) {
-      throw FileFailure('mutation_cleanup_unconfirmed', '文件变更资源尚未确认释放：$error');
+      throw FileFailure(
+        'mutation_cleanup_unconfirmed',
+        l10n.coreFilesChangeCleanupUnconfirmed(error),
+      );
     }
   }
 
@@ -603,7 +635,10 @@ final class _AdbMutationBatch implements FileMutationBatch {
     try {
       await _owner.close();
     } catch (error) {
-      throw FileFailure('mutation_cleanup_unconfirmed', '文件变更资源尚未确认释放：$error');
+      throw FileFailure(
+        'mutation_cleanup_unconfirmed',
+        l10n.coreFilesChangeCleanupUnconfirmed(error),
+      );
     }
   }
 }
@@ -620,7 +655,7 @@ final class _AdbExecutionOwner implements FileExecutionResource {
   Future<void>? _closing;
 
   void checkOpen() {
-    if (_closed) throw const FileFailure('cancelled', '文件执行已停止。');
+    if (_closed) throw FileFailure('cancelled', l10n.coreFilesExecutionStopped);
   }
 
   Stream<adb.AdbFileExecutionEvent> execute(
@@ -697,7 +732,10 @@ final class _AdbExecutionOwner implements FileExecutionResource {
       _readers.remove(session);
       _sessions.remove(session);
     } catch (error) {
-      throw FileFailure('file_cleanup_unconfirmed', '文件执行尚未实际退出：$error');
+      throw FileFailure(
+        'file_cleanup_unconfirmed',
+        l10n.coreFilesExecutionNotExited(error),
+      );
     }
   }
 
@@ -801,7 +839,9 @@ final class _AdbReadBatch implements FileReadBatch {
 
   void _check() {
     cancellation.check();
-    if (_closed) throw const FileFailure('cancelled', '预览读取已停止。');
+    if (_closed) {
+      throw FileFailure('cancelled', l10n.coreFilesPreviewReadStopped);
+    }
   }
 
   @override

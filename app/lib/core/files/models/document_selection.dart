@@ -1,3 +1,5 @@
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 enum DocumentSelectionMode {
   importDirectory,
   importFiles,
@@ -51,7 +53,7 @@ sealed class DocumentSelectionResult {
         'cancelled' => const DocumentSelectionCancelled(),
         'failed' => DocumentSelectionFailed(
           json['code'] as String? ?? 'selection_failed',
-          json['message'] as String? ?? '无法读取所选位置。',
+          json['message'] as String? ?? l10n.coreFileOpsSelectionReadFailed,
         ),
         'selected' => DocumentLocationsSelected([
           for (final entry in json['documents']! as List<Object?>)

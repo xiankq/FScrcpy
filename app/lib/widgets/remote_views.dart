@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/core/media/remote_audio.dart';
 import 'package:scrcpy_connect/core/media/video_sessions.dart';
 import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
 import 'package:scrcpy_connect/widgets/remote_audio_views.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 由 widget 树持有控制画面、可见性和声音租约；provider 只提供应用数据。
 class RemoteViews {
@@ -65,7 +66,7 @@ class RemoteViews {
 
   Future<DeviceAudioPlayback> startAudio(String deviceId) async {
     if (_disposed || !_current()) {
-      throw const RequestFailure('stale_view', '画面所有者已释放。');
+      throw RequestFailure('stale_view', l10n.commonViewReleased);
     }
     final revision = _deviceAudio.playbackRequestRevision(deviceId);
     final result = await _audio.startAudio(deviceId);
@@ -75,7 +76,7 @@ class RemoteViews {
 
   Future<DeviceAudioPlayback> resumeAudio(DeviceAudioTarget target) async {
     if (_disposed || !_current()) {
-      throw const RequestFailure('stale_view', '画面所有者已释放。');
+      throw RequestFailure('stale_view', l10n.commonViewReleased);
     }
     final revision = _deviceAudio.playbackRequestRevision(target.deviceId);
     final result = await _audio.resumeAudio(target);

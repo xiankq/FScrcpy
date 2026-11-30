@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/core/diagnostics/diagnostic_log.dart';
 import 'package:scrcpy_connect/core/diagnostics/models/diagnostic_record.dart';
 import 'package:scrcpy_connect/core/diagnostics/diagnostic_log_provider.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/chips.dart';
@@ -58,15 +59,19 @@ class RuntimeLogsPage extends HookConsumerWidget {
         if (!context.mounted) return;
         final saved = save == null
             ? await FilePicker.saveFile(
-                    fileName: 'interconnect-runtime.jsonl',
+                    fileName: 'fscrcpy-runtime.jsonl',
                     mimeType: 'application/x-ndjson',
                     bytes: bytes,
                   ) !=
                   null
             : await save!(bytes);
-        if (saved && context.mounted) feedback(context, '运行日志已导出');
+        if (saved && context.mounted) {
+          feedback(context, context.l10n.settingsLogsExported);
+        }
       } catch (_) {
-        if (context.mounted) feedback(context, '日志未能导出，请重新选择保存位置。');
+        if (context.mounted) {
+          feedback(context, context.l10n.settingsLogsExportFailed);
+        }
       } finally {
         if (context.mounted) busy.value = false;
       }
@@ -75,9 +80,9 @@ class RuntimeLogsPage extends HookConsumerWidget {
     Future<void> clearLogs() async {
       if (!await confirm(
             context,
-            '清空运行日志？',
-            '本机已有日志将被删除，之后仍会记录新的运行事件。',
-            action: '清空日志',
+            context.l10n.settingsLogsClearTitle,
+            context.l10n.settingsLogsClearMessage,
+            action: context.l10n.settingsLogsClearAction,
             danger: true,
           ) ||
           !context.mounted) {
@@ -86,16 +91,20 @@ class RuntimeLogsPage extends HookConsumerWidget {
       busy.value = true;
       try {
         await logger!.clear();
-        if (context.mounted) feedback(context, '运行日志已清空');
+        if (context.mounted) {
+          feedback(context, context.l10n.settingsLogsCleared);
+        }
       } catch (_) {
-        if (context.mounted) feedback(context, '日志未能清空，请稍后重试。');
+        if (context.mounted) {
+          feedback(context, context.l10n.settingsLogsClearFailed);
+        }
       } finally {
         if (context.mounted) busy.value = false;
       }
     }
 
     return PageFrame(
-      title: '运行日志',
+      title: context.l10n.settingsRuntimeLogsTitle,
       child: GroupedListView.builder(
         padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
         itemCount: entries.length + 2,
@@ -105,13 +114,13 @@ class RuntimeLogsPage extends HookConsumerWidget {
           final labels = MaterialLocalizations.of(context);
           if (index == 0) {
             final warning = logger == null
-                ? '本次运行未启用日志服务。'
+                ? context.l10n.settingsLogsServiceDisabled
                 : logger.storageError != null
-                ? '暂时无法写入本机存储，当前仅保留最近的内存记录。'
+                ? context.l10n.settingsLogsStorageUnavailable
                 : logger.historyIncomplete
-                ? '部分日志无法读取，已显示可用记录。'
+                ? context.l10n.settingsLogsHistoryIncomplete
                 : entries.isEmpty
-                ? '暂无符合条件的日志。'
+                ? context.l10n.settingsLogsEmpty
                 : null;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,13 +131,17 @@ class RuntimeLogsPage extends HookConsumerWidget {
                   runSpacing: DesignTokens.spacingSm,
                   children: [
                     AppChip(
-                      label: level == null ? '全部级别' : _levelName(level),
+                      label: level == null
+                          ? context.l10n.settingsLogsAllLevels
+                          : _levelName(level),
                       selected: level != null,
                       dropdown: true,
                       onPressed: chooseFilters,
                     ),
                     AppChip(
-                      label: area == null ? '全部来源' : _areaName(area),
+                      label: area == null
+                          ? context.l10n.settingsLogsAllAreas
+                          : _areaName(area),
                       selected: area != null,
                       dropdown: true,
                       onPressed: chooseFilters,
@@ -143,13 +156,13 @@ class RuntimeLogsPage extends HookConsumerWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SectionTitle('日志文件'),
+                SectionTitle(context.l10n.settingsLogsFileSection),
                 SettingsGroup(
                   children: [
                     SettingsRow(
                       icon: AppIcons.send,
                       color: FunctionTone.transfer,
-                      title: '导出日志',
+                      title: context.l10n.settingsLogsExportAction,
                       onTap: logger == null || busy.value ? null : exportLogs,
                     ),
                   ],
@@ -161,7 +174,7 @@ class RuntimeLogsPage extends HookConsumerWidget {
                   expand: true,
                   icon: AppIcons.delete,
                   onPressed: logger == null || busy.value ? null : clearLogs,
-                  label: '清空日志',
+                  label: context.l10n.settingsLogsClearAction,
                 ),
               ],
             );
@@ -170,7 +183,7 @@ class RuntimeLogsPage extends HookConsumerWidget {
           final record = entries[position];
           final time = record.time.toLocal();
           final date = DateUtils.isSameDay(time, DateTime.now())
-              ? '今天'
+              ? context.l10n.settingsToday
               : labels.formatShortDate(time);
           final firstOfDay =
               position == 0 ||
@@ -227,7 +240,7 @@ class RuntimeLogsPage extends HookConsumerWidget {
                                     context,
                                     rootNavigator: true,
                                   ).pop(),
-                                  child: const Text('关闭'),
+                                  child: Text(context.l10n.settingsCloseAction),
                                 ),
                               ],
                             ),
@@ -273,8 +286,8 @@ class _LogFilters extends HookWidget {
           shrinkWrap: true,
           children: [
             SheetHeader(
-              title: '日志筛选',
-              confirmLabel: '应用筛选',
+              title: context.l10n.settingsLogsFilterTitle,
+              confirmLabel: context.l10n.settingsLogsApplyFilter,
               onConfirm: () =>
                   Navigator.pop<_Filters>(context, (level.value, area.value)),
             ),
@@ -286,7 +299,7 @@ class _LogFilters extends HookWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: DesignTokens.spacingSm),
-                  Text('级别', style: groupLabel),
+                  Text(context.l10n.settingsLogsLevel, style: groupLabel),
                   const SizedBox(height: DesignTokens.spacingSm),
                   Wrap(
                     spacing: DesignTokens.spacingSm,
@@ -297,14 +310,16 @@ class _LogFilters extends HookWidget {
                         ...LogLevel.values,
                       ])
                         AppChip(
-                          label: option == null ? '全部' : _levelName(option),
+                          label: option == null
+                              ? context.l10n.settingsLogsAll
+                              : _levelName(option),
                           selected: level.value == option,
                           onPressed: () => level.value = option,
                         ),
                     ],
                   ),
                   const SizedBox(height: DesignTokens.spacingXxl),
-                  Text('来源', style: groupLabel),
+                  Text(context.l10n.settingsLogsArea, style: groupLabel),
                   const SizedBox(height: DesignTokens.spacingSm),
                   Wrap(
                     spacing: DesignTokens.spacingSm,
@@ -315,7 +330,9 @@ class _LogFilters extends HookWidget {
                         ...DiagnosticArea.values,
                       ])
                         AppChip(
-                          label: option == null ? '全部' : _areaName(option),
+                          label: option == null
+                              ? context.l10n.settingsLogsAll
+                              : _areaName(option),
                           selected: area.value == option,
                           onPressed: () => area.value = option,
                         ),
@@ -335,48 +352,56 @@ class _LogFilters extends HookWidget {
 const _filtersMaxWidth = DesignTokens.componentFormSheetWidth;
 
 String _levelName(LogLevel level) => switch (level) {
-  LogLevel.info => '信息',
-  LogLevel.warning => '警告',
-  LogLevel.error => '错误',
+  LogLevel.info => l10n.settingsLogLevelInfo,
+  LogLevel.warning => l10n.settingsLogLevelWarning,
+  LogLevel.error => l10n.settingsLogLevelError,
 };
 
 String _areaName(DiagnosticArea area) => switch (area) {
-  DiagnosticArea.app => '应用',
-  DiagnosticArea.connection => '连接',
-  DiagnosticArea.video => '画面',
-  DiagnosticArea.audio => '声音',
-  DiagnosticArea.runtime => '核心',
+  DiagnosticArea.app => l10n.settingsLogAreaApp,
+  DiagnosticArea.connection => l10n.settingsLogAreaConnection,
+  DiagnosticArea.video => l10n.settingsLogAreaVideo,
+  DiagnosticArea.audio => l10n.settingsLogAreaAudio,
+  DiagnosticArea.runtime => l10n.settingsLogAreaRuntime,
 };
 
 String _title(DiagnosticRecord record) => switch (record.event) {
-  'decoder.selected' =>
-    '已选用解码器：${record.fields['decoder']}（${switch (record.fields['acceleration']) {
-      'hardware' => '硬件解码',
-      'software' => '软件解码',
-      _ => '硬件加速状态未知',
-    }}）',
-  'decoder.failed' => '解码器尝试失败：${record.fields['decoder']}',
-  'request.completed' => '操作已完成：${record.fields['command']}',
-  'request.failed' => '操作未完成：${record.fields['command']}',
-  'playback.failed' => '播放失败',
-  'output.released' => '播放器释放回执',
-  'app.started' => '应用启动',
-  'bootstrap.started' => '正在初始化',
-  'bootstrap.ready' => '初始化完成',
-  'bootstrap.failed' => '初始化失败',
-  'flutter.error' => '界面发生错误',
-  'async.error' => '异步任务发生错误',
-  'app.lifecycle' => '应用状态变化',
-  'device.changed' => '设备连接状态变化',
-  'devices.changed' => '设备状态变化',
-  'session.disconnected' => '控制会话已断开',
-  'session.failed' => '控制会话失败',
-  'session.stopped' => '控制会话已结束',
-  'session.output.failed' => '画面输出失败',
-  'audio.updated' => '设备声音状态变化',
-  'log.dropped' => '日志写入繁忙，部分记录已丢弃',
-  'video.prepare' => '视频准备完成',
-  'video.texture' => '视频纹理已创建',
-  'video.presentation' => '平台视频纹理已准备',
+  'decoder.selected' => l10n.settingsLogDecoderSelected(
+    '${record.fields['decoder']}',
+    switch (record.fields['acceleration']) {
+      'hardware' => l10n.settingsLogHardwareDecoding,
+      'software' => l10n.settingsLogSoftwareDecoding,
+      _ => l10n.settingsLogAccelerationUnknown,
+    },
+  ),
+  'decoder.failed' => l10n.settingsLogDecoderFailed(
+    '${record.fields['decoder']}',
+  ),
+  'request.completed' => l10n.settingsLogRequestCompleted(
+    '${record.fields['command']}',
+  ),
+  'request.failed' => l10n.settingsLogRequestFailed(
+    '${record.fields['command']}',
+  ),
+  'playback.failed' => l10n.settingsLogPlaybackFailed,
+  'output.released' => l10n.settingsLogOutputReleased,
+  'app.started' => l10n.settingsLogAppStarted,
+  'bootstrap.started' => l10n.settingsLogBootstrapStarted,
+  'bootstrap.ready' => l10n.settingsLogBootstrapReady,
+  'bootstrap.failed' => l10n.settingsLogBootstrapFailed,
+  'flutter.error' => l10n.settingsLogFlutterError,
+  'async.error' => l10n.settingsLogAsyncError,
+  'app.lifecycle' => l10n.settingsLogAppLifecycle,
+  'device.changed' => l10n.settingsLogDeviceChanged,
+  'devices.changed' => l10n.settingsLogDevicesChanged,
+  'session.disconnected' => l10n.settingsLogSessionDisconnected,
+  'session.failed' => l10n.settingsLogSessionFailed,
+  'session.stopped' => l10n.settingsLogSessionStopped,
+  'session.output.failed' => l10n.settingsLogSessionOutputFailed,
+  'audio.updated' => l10n.settingsLogAudioUpdated,
+  'log.dropped' => l10n.settingsLogDropped,
+  'video.prepare' => l10n.settingsLogVideoPrepare,
+  'video.texture' => l10n.settingsLogVideoTexture,
+  'video.presentation' => l10n.settingsLogVideoPresentation,
   _ => record.event,
 };

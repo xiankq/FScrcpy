@@ -3,6 +3,7 @@ import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart';
 import 'package:scrcpy_connect/widgets/overlays.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 连接与授权表单共用正文和字段反馈，适用于设备设置以及内嵌 USB、二维码内容。
 ///
@@ -76,7 +77,7 @@ Future<bool> confirmConnectionChange(
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('取消'),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               style: danger ? destructiveFilledStyle(dialogContext) : null,

@@ -15,6 +15,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/identity/adb_identity_service.dart';
 import 'package:scrcpy_connect/core/identity/models/identity_selection.dart';
 import 'package:scrcpy_connect/core/media/remote_audio.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 从应用的精确连接和公开 SDK 读取有界事实，不承担连接、部署或记录写入。
 final class DeviceCapabilityFactsReader {
@@ -54,11 +55,11 @@ done''';
     AdbCancellation? cancellation,
   }) async {
     if (!validDeviceId(deviceId)) {
-      throw const RequestFailure('invalid_device_id', '设备记录标识无效。');
+      throw RequestFailure('invalid_device_id', l10n.sysDeviceRecordIdInvalid);
     }
     final record = records.current.find(deviceId);
     if (record == null) {
-      throw const RequestFailure('device_not_found', '设备记录已不存在。');
+      throw RequestFailure('device_not_found', l10n.sysDeviceRecordGone);
     }
     final connection = connectionForDevice(deviceId);
     final fingerprint =
@@ -76,10 +77,7 @@ done''';
           (records.current.deviceIdentityFingerprints[deviceId] ??
                   records.current.identityFingerprint) !=
               fingerprint) {
-        throw const RequestFailure(
-          'stale_connection',
-          '检查期间设备连接、地址或授权身份已改变，请重新检查。',
-        );
+        throw RequestFailure('stale_connection', l10n.sysDeviceCheckStale);
       }
     }
 
@@ -134,10 +132,16 @@ done''';
         );
         if (facts.closed ||
             connectionId != null && facts.connectionId != connectionId) {
-          throw const RequestFailure('stale_connection', '实际设备连接已关闭或替换。');
+          throw RequestFailure(
+            'stale_connection',
+            l10n.sysDeviceConnectionReplaced,
+          );
         }
         if (facts.connectionId == null || facts.connectionId!.isEmpty) {
-          throw const RequestFailure('query_unavailable', '当前连接的技术身份尚未取得。');
+          throw RequestFailure(
+            'query_unavailable',
+            l10n.sysDeviceConnectionIdentityPending,
+          );
         }
         connectionId = facts.connectionId;
         features = facts.features;
@@ -238,9 +242,9 @@ done''';
       };
       return DeviceCapabilityObservation.error(code, error.message);
     } on TimeoutException {
-      return const DeviceCapabilityObservation.error(
+      return DeviceCapabilityObservation.error(
         'connect_timeout',
-        'TCP 连接超时。',
+        l10n.sysDeviceTcpTimeout,
       );
     } finally {
       // 普通 TCP 探测不发送 ADB/TLS 内容，不借此声称对端已授权。

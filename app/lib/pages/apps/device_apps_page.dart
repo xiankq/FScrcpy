@@ -8,6 +8,7 @@ import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/pages/apps/phone_app_launcher.dart';
 import 'package:scrcpy_connect/pages/apps/widgets/phone_app_icon.dart';
 import 'package:scrcpy_connect/router/navigation.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/async_content.dart';
@@ -43,8 +44,8 @@ class DeviceAppsPage extends HookConsumerWidget {
     final result = ref.watch(provider);
     void refresh() => ref.invalidate(provider);
     return PageFrame(
-      title: '全部应用',
-      search: (controller: query, hint: '搜索应用'),
+      title: context.l10n.pagesAppsTitle,
+      search: (controller: query, hint: context.l10n.pagesAppsSearchHint),
       child: AsyncContent(
         loading: result.isLoading,
         data: result.value,
@@ -64,12 +65,12 @@ class DeviceAppsPage extends HookConsumerWidget {
         ),
         error: result.error,
         onRefresh: refresh,
-        emptyTitle: '暂时无法读取应用',
+        emptyTitle: context.l10n.pagesAppsUnreadable,
         alternative: AppButton(
           role: AppButtonRole.text,
           size: AppButtonSize.section,
           onPressed: () => openRemoteRoute(context, deviceId: device.id),
-          label: '在手机上继续处理',
+          label: context.l10n.pagesContinueOnPhone,
         ),
         builder: (context, data) {
           final apps = data
@@ -87,15 +88,19 @@ class DeviceAppsPage extends HookConsumerWidget {
                   hasScrollBody: false,
                   child: EmptyContent(
                     icon: LucideIcons.layoutGrid,
-                    title: query.text.isEmpty ? '没有可显示的应用' : '未找到应用',
+                    title: query.text.isEmpty
+                        ? context.l10n.pagesAppsEmptyTitle
+                        : context.l10n.pagesAppsNotFound,
                     message: query.text.isEmpty
-                        ? '连接设备后重新获取应用列表。'
-                        : '试试应用名称或包名。',
+                        ? context.l10n.pagesAppsEmptyMessage
+                        : context.l10n.pagesAppsSearchTip,
                     action: AppButton(
                       role: AppButtonRole.secondaryOnPage,
                       size: AppButtonSize.section,
                       onPressed: query.text.isEmpty ? refresh : query.clear,
-                      label: query.text.isEmpty ? '重新检查' : '清除搜索',
+                      label: query.text.isEmpty
+                          ? context.l10n.pagesRecheck
+                          : context.l10n.pagesClearSearch,
                     ),
                   ),
                 )
@@ -123,12 +128,12 @@ class DeviceAppsPage extends HookConsumerWidget {
                     },
                   ),
                 ),
-                const SliverPadding(
-                  padding: EdgeInsets.symmetric(
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: DesignTokens.componentPagePadding,
                   ),
                   sliver: SliverToBoxAdapter(
-                    child: SectionFooter('点按应用，选择在手机屏幕中打开或打开独立应用画面。'),
+                    child: SectionFooter(context.l10n.pagesAppsFooter),
                   ),
                 ),
               ],
@@ -144,6 +149,16 @@ class DeviceAppsPage extends HookConsumerWidget {
   }
 }
 
+/// 宫格项高度：上下内距、图标、间距和一行随系统缩放的 `caption` 标签。
+double _cellHeight(BuildContext context) {
+  final caption = AppTypography.of(context).caption;
+  return 2 * _cellPadding +
+      _iconSize +
+      _labelGap +
+      MediaQuery.textScalerOf(context)
+          .scale(caption.fontSize! * caption.height!);
+}
+
 /// 全部应用的宫格卡片：`card` 圆角 24，按 78 点列宽等分列数，每行高随文字缩放。
 class _GridCard extends StatelessWidget {
   const _GridCard({required this.itemCount, required this.itemBuilder});
@@ -152,14 +167,8 @@ class _GridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final type = AppTypography.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
-    final scale = scaler.scale(1).clamp(1.0, 2.0);
-    final cellHeight =
-        2 * _cellPadding +
-        _iconSize +
-        _labelGap +
-        scaler.scale(type.caption.fontSize! * type.caption.height!);
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final cellHeight = _cellHeight(context);
     return DecoratedSliver(
       decoration: ShapeDecoration(
         color: AppColors.of(context).card,
@@ -190,51 +199,67 @@ class _GridCard extends StatelessWidget {
   }
 }
 
-/// 读取中的宫格占位：两行图标块，沿真实宫格的几何排列。
+/// 读取中的宫格占位：与真实宫格同列宽、同项高（图标加标签），铺满一屏，
+/// 读取完成换成真实内容时卡片高度不跳变。
 class _SkeletonGrid extends StatelessWidget {
   const _SkeletonGrid();
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.of(context).card,
-    shape: const RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.all(
-        Radius.circular(DesignTokens.componentListGroupRounded),
+  Widget build(BuildContext context) {
+    final cellHeight = _cellHeight(context);
+    final caption = AppTypography.of(context).caption;
+    final labelHeight = MediaQuery.textScalerOf(context)
+        .scale(caption.fontSize!);
+    final rows = (MediaQuery.sizeOf(context).height / (cellHeight + _rowGap))
+        .ceil()
+        .clamp(2, 12);
+    return Material(
+      color: AppColors.of(context).card,
+      shape: const RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.all(
+          Radius.circular(DesignTokens.componentListGroupRounded),
+        ),
       ),
-    ),
-    child: Padding(
-      padding: _gridPadding,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final scale = MediaQuery.textScalerOf(context)
-              .scale(1)
-              .clamp(1.0, 2.0);
-          final columns = (constraints.maxWidth / (_cellWidth * scale))
-              .floor()
-              .clamp(1, 12);
-          return Wrap(
-            runSpacing: _rowGap,
-            children: [
-              for (var index = 0; index < columns * 2; index++)
-                SizedBox(
-                  width: constraints.maxWidth / columns,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: _cellPadding),
-                    child: Center(
-                      child: SkeletonBlock(
-                        width: _iconSize,
-                        height: _iconSize,
-                        radius: DesignTokens.roundedMd,
-                      ),
+      child: Padding(
+        padding: _gridPadding,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final scale = MediaQuery.textScalerOf(context)
+                .scale(1)
+                .clamp(1.0, 2.0);
+            final columns = (constraints.maxWidth / (_cellWidth * scale))
+                .floor()
+                .clamp(1, 12);
+            return Wrap(
+              runSpacing: _rowGap,
+              children: [
+                for (var index = 0; index < columns * rows; index++)
+                  SizedBox(
+                    width: constraints.maxWidth / columns,
+                    height: cellHeight,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SkeletonBlock(
+                          width: _iconSize,
+                          height: _iconSize,
+                          radius: DesignTokens.roundedMd,
+                        ),
+                        const SizedBox(height: _labelGap),
+                        SkeletonBlock(
+                          width: _iconSize - 8,
+                          height: labelHeight,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _AppCell extends StatelessWidget {

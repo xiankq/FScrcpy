@@ -16,6 +16,9 @@ abstract final class PreferenceCodec {
         appearance: values['appearance'] == null
             ? null
             : Appearance.values.byName(values['appearance']! as String),
+        language: values['language'] == null
+            ? null
+            : AppLanguage.values.byName(values['language']! as String),
         glassEffects: values['glassEffects'] == null
             ? null
             : GlassEffects.values.byName(values['glassEffects']! as String),
@@ -100,6 +103,7 @@ abstract final class PreferenceCodec {
   static Map<String, Object?> encode(Preferences values) => encodeChanges(
     PreferenceChanges(
       appearance: values.appearance,
+      language: values.language,
       glassEffects: values.glassEffects,
       backgroundKeepAlive: values.backgroundKeepAlive,
       notificationAlerts: values.notificationAlerts,
@@ -117,6 +121,7 @@ abstract final class PreferenceCodec {
 
   static Map<String, Object?> encodeChanges(PreferenceChanges values) => {
     if (values.appearance case final value?) 'appearance': value.name,
+    if (values.language case final value?) 'language': value.name,
     if (values.glassEffects case final value?) 'glassEffects': value.name,
     'backgroundKeepAlive': ?values.backgroundKeepAlive,
     'notificationAlerts': ?values.notificationAlerts,

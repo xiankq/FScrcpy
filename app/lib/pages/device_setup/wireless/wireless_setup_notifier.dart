@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -68,7 +69,7 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         state = state.copyWith(
           phase: .failed,
           addresses: [],
-          error: failureMessage(error, fallback: '无法找到手机的网络地址。请确认手机已连上 Wi-Fi。'),
+          error: failureMessage(error, fallback: l10n.setupAddressNotFound),
         );
       }
     } finally {
@@ -95,7 +96,7 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
     );
     try {
       if (validatePort('$port') != null) {
-        throw const RequestFailure('invalid_port', '请输入有效的连接端口。');
+        throw RequestFailure('invalid_port', l10n.setupInvalidPort);
       }
       final network = await _readNetwork(owner, attempt.reading);
       if (!_accepts(owner, attempt)) return null;
@@ -105,7 +106,7 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         state = state.copyWith(
           phase: .idle,
           addresses: addresses,
-          notice: '目标设备的网络地址已变化，请重新选择。',
+          notice: l10n.setupAddressChanged,
         );
         return null;
       }
@@ -128,7 +129,7 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         state = state.copyWith(
           phase: .failed,
           addresses: [],
-          error: failureMessage(error, fallback: '无法读取手机的网络地址。请检查 USB 连接。'),
+          error: failureMessage(error, fallback: l10n.setupAddressReadFailed),
         );
       }
       return null;
@@ -174,9 +175,9 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
       );
       if (!_accepts(owner, attempt)) return;
       if (!_matches(result, request) || !result.connected) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'ip_switch_unverified',
-          '尚未验证原设备的 IP 连接，请检查设备连接状态。',
+          l10n.setupIpSwitchUnverified,
         );
       }
       owner.attempt = null;
@@ -201,11 +202,8 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         phase: cleanupRequired ? .cleanupRequired : .failed,
         confirmation: null,
         result: known,
-        error: failureMessage(
-          error,
-          fallback: '无法切换到无线连接。请保持 USB 连接并检查手机的 Wi-Fi。',
-        ),
-        notice: attempt.requested ? '设备记录未确认更新，调试服务可能已重启，请核对连接状态。' : null,
+        error: failureMessage(error, fallback: l10n.setupSwitchFailed),
+        notice: attempt.requested ? l10n.setupRecordUnconfirmed : null,
       );
       await ref.read(deviceListProvider.notifier).refresh();
     }
@@ -237,14 +235,16 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
       state = state.copyWith(
         phase: .cancelled,
         error: null,
-        notice: attempt.requested ? '已取消切换。调试服务可能已重启，请核对当前连接状态。' : '已取消本次切换。',
+        notice: attempt.requested
+            ? l10n.setupSwitchCancelledRestarted
+            : l10n.setupSwitchCancelled,
       );
       await ref.read(deviceListProvider.notifier).refresh();
     } catch (error) {
       if (_current(owner) && identical(owner.attempt, attempt)) {
         state = state.copyWith(
           phase: .cleanupRequired,
-          error: failureMessage(error, fallback: '暂时无法取消连接。请点「重试取消」。'),
+          error: failureMessage(error, fallback: l10n.setupCancelFailed),
         );
       }
     } finally {
@@ -271,14 +271,14 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
     if (network.deviceId != deviceId ||
         network.stale ||
         network.connectionId != current.connectionId) {
-      throw const RequestFailure('connection_changed', '设备连接已变化，请重新获取地址。');
+      throw RequestFailure('connection_changed', l10n.setupConnectionChanged);
     }
     return network;
   }
 
   void _checkRead(_WirelessSetupOwner owner, AdbCancellation cancellation) {
     if (!_current(owner) || cancellation.isCancelled) {
-      throw const RequestFailure('cancelled', '本次地址读取已结束。');
+      throw RequestFailure('cancelled', l10n.setupAddressReadEnded);
     }
   }
 
@@ -287,7 +287,7 @@ class WirelessSetupNotifier extends _$WirelessSetupNotifier {
         device.status != .connected ||
         (device.connectionId ?? '').isEmpty ||
         (connectionId != null && device.connectionId != connectionId)) {
-      throw const RequestFailure('connection_changed', '设备连接已变化，请重新获取地址。');
+      throw RequestFailure('connection_changed', l10n.setupConnectionChanged);
     }
   }
 }

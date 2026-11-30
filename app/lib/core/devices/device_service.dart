@@ -22,6 +22,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/identity/adb_identity_service.dart';
 import 'package:scrcpy_connect/core/identity/models/identity_selection.dart';
 import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 const _transientConnectionErrors = {
   'connection_refused',
@@ -138,7 +139,7 @@ final class DeviceService
 
   DeviceConnection requireConnection(String id) =>
       current(id) ??
-      (throw const RequestFailure('disconnected', '这台设备当前没有可用连接。'));
+      (throw RequestFailure('disconnected', l10n.sysLinkNoConnection));
 
   /// 模式切换只借用已核验的精确旧连接；原端点与身份字段保持不变。
   /// 调用即撤准入，切换无论成败都收回原连接；失败清理沿既有退休队列重试。
@@ -152,7 +153,7 @@ final class DeviceService
     _record(id);
     cancellation?.check();
     if (!identical(current(id), expected)) {
-      _fail('stale_connection', '目标设备连接已变化。');
+      _fail('stale_connection', l10n.sysLinkTargetConnectionChanged);
     }
     final generation = _next(id);
     _facts.remove(_published.remove(id));
@@ -210,11 +211,11 @@ final class DeviceService
           ? _record(deviceId)
           : matches.firstOrNull;
       if (deviceId == null && matches.length > 1) {
-        _fail('device_identity_mismatch', '此 GUID 对应多条记录，请明确选择原设备。');
+        _fail('device_identity_mismatch', l10n.sysLinkGuidMultipleRecords);
       }
       if (existing != null) {
         if (existing.guid != null && existing.guid != guid) {
-          _fail('device_identity_mismatch', '配对目标与原设备 GUID 不符。');
+          _fail('device_identity_mismatch', l10n.sysLinkPairingGuidMismatch);
         }
         await identities.validateSelection(
           identity.selection,
@@ -223,7 +224,7 @@ final class DeviceService
         final selected = await identities.selectForDevice(existing.id);
         if (selected.path != identity.selection.path ||
             selected.fingerprint != identity.selection.fingerprint) {
-          _fail('identity_changed', '配对使用的身份不是原设备当前绑定的身份。');
+          _fail('identity_changed', l10n.sysLinkPairingIdentityMismatch);
         }
       }
       final record =
@@ -266,18 +267,20 @@ final class DeviceService
     _checkOpen();
     final epoch = _connectionEpoch;
     if (transport != DeviceTransport.usb && transport != DeviceTransport.tls) {
-      _fail('invalid_transport', '设置候选仅支持 USB 或已配对 TLS。');
+      _fail('invalid_transport', l10n.sysLinkSetupCandidateTransport);
     }
     if (deviceId == null && client != null) {
-      _fail('invalid_argument', '新设备须在绑定身份后取得客户端，不能预先指定临时身份客户端。');
+      _fail('invalid_argument', l10n.sysLinkNewDeviceClientOrder);
     }
     if (transport == DeviceTransport.tls) {
       if (deviceId == null || guid == null || checkCandidate == null) {
-        _fail('invalid_argument', 'TLS 候选需要原记录、配对 GUID 与代次核验。');
+        _fail('invalid_argument', l10n.sysLinkTlsCandidateNeedsVerification);
       }
       _validateGuid(guid);
       validateDeviceAddress(address);
-      if (port < 1 || port > 65535) _fail('invalid_port', '连接端口无效。');
+      if (port < 1 || port > 65535) {
+        _fail('invalid_port', l10n.sysLinkInvalidPort);
+      }
     }
     return _track(() async {
       final id =
@@ -292,7 +295,7 @@ final class DeviceService
           )).id;
       try {
         if (epoch != _connectionEpoch) {
-          _fail('cancelled', '本次设置连接已被宿主停止。');
+          _fail('cancelled', l10n.sysLinkSetupStoppedByHost);
         }
         return await _connect(
           id,
@@ -354,10 +357,12 @@ final class DeviceService
     _checkOpen();
     final saved = _record(deviceId);
     if (expectedSerial.isEmpty || saved.serial != expectedSerial) {
-      _fail('device_identity_unverified', 'TCP 转换缺少已核验的原设备序列号。');
+      _fail('device_identity_unverified', l10n.sysLinkTcpMissingSerial);
     }
     validateDeviceAddress(address);
-    if (port < 1 || port > 65535) _fail('invalid_port', '连接端口无效。');
+    if (port < 1 || port > 65535) {
+      _fail('invalid_port', l10n.sysLinkInvalidPort);
+    }
     return _track(
       _connect(
         deviceId,
@@ -423,7 +428,9 @@ final class DeviceService
   @override
   DeviceSnapshot readDevice(String id) {
     _checkOpen();
-    if (!validDeviceId(id)) _fail('invalid_device_id', '设备标识无效。');
+    if (!validDeviceId(id)) {
+      _fail('invalid_device_id', l10n.sysLinkInvalidDeviceId);
+    }
     return _snapshot(_record(id));
   }
 
@@ -433,7 +440,9 @@ final class DeviceService
 
   Future<void> _renameDevice(String id, String name) async {
     _checkOpen();
-    if (!validDeviceId(id)) _fail('invalid_device_id', '设备标识无效。');
+    if (!validDeviceId(id)) {
+      _fail('invalid_device_id', l10n.sysLinkInvalidDeviceId);
+    }
     _record(id);
     await records.rename(id, validateDeviceName(name));
     _changed();
@@ -536,7 +545,9 @@ final class DeviceService
 
   Future<void> _stopDevice(String id, {required bool forget}) async {
     _checkOpen();
-    if (!validDeviceId(id)) _fail('invalid_device_id', '设备标识无效。');
+    if (!validDeviceId(id)) {
+      _fail('invalid_device_id', l10n.sysLinkInvalidDeviceId);
+    }
     if (!forget) _record(id);
     await _disconnect(id, forget: forget);
   }
@@ -549,7 +560,7 @@ final class DeviceService
   void setReconnectOwner(String id, bool active) {
     _checkOpen();
     if (id.isEmpty || id.length > 200 || id.contains('\x00')) {
-      _fail('invalid_argument', '重连协调器标识无效。');
+      _fail('invalid_argument', l10n.sysLinkInvalidReconnectOwnerId);
     }
     final previous = _reconnectLease;
     if (active && previous?.id != id) {
@@ -676,8 +687,8 @@ final class DeviceService
           error.message.isNotEmpty
               ? error.message
               : error.code == 'cancelled'
-              ? '本次设备操作已取消。'
-              : 'ADB 操作未完成，请核对设备连接。',
+              ? l10n.sysLinkOperationCancelled
+              : l10n.sysLinkAdbIncomplete,
         ),
         stack,
       );
@@ -747,7 +758,9 @@ final class DeviceService
     DeviceEndpoint endpoint,
   ) async {
     endpoint = _validateEndpoint(endpoint);
-    if (!validDeviceId(id)) _fail('invalid_device_id', '设备标识无效。');
+    if (!validDeviceId(id)) {
+      _fail('invalid_device_id', l10n.sysLinkInvalidDeviceId);
+    }
     _record(id);
     _requireOfflineEndpoint(id);
     var writing = false;
@@ -776,7 +789,7 @@ final class DeviceService
 
   void _requireOfflineEndpoint(String id) {
     if (current(id) != null || _connecting.containsKey(id)) {
-      _fail('device_busy', '设备连接期间请使用连接配置核验流程。');
+      _fail('device_busy', l10n.sysLinkUseConfigVerification);
     }
   }
 
@@ -790,20 +803,22 @@ final class DeviceService
     String? automaticOwnerId,
     _SetupCandidate? setup,
   }) async {
-    if (_stopping != null) _fail('cancelled', '宿主正在停止设备连接，请在清理完成后重试。');
-    if (!validDeviceId(id)) _fail('invalid_device_id', '设备标识无效。');
+    if (_stopping != null) _fail('cancelled', l10n.sysLinkHostStopping);
+    if (!validDeviceId(id)) {
+      _fail('invalid_device_id', l10n.sysLinkInvalidDeviceId);
+    }
     final saved = _record(id);
     final automatic = automaticOwnerId != null;
     final lease = automatic ? _reconnectLease : null;
     if (automatic && (lease == null || lease.id != automaticOwnerId)) {
-      _fail('reconnect_owner_required', '自动重连协调器已释放或尚未取得租约。');
+      _fail('reconnect_owner_required', l10n.sysLinkReconnectOwnerMissing);
     }
     if (automatic &&
         (configure || !policy.reconnectEnabled || !saved.autoReconnect)) {
-      _fail('cancelled', '此设备已停止自动连接。');
+      _fail('cancelled', l10n.sysLinkAutoConnectStopped);
     }
     if (_endpointWrites.containsKey(id)) {
-      _fail('device_busy', '设备连接配置正在保存，请稍后重试。');
+      _fail('device_busy', l10n.sysLinkConfigSaving);
     }
     final discover =
         setup == null &&
@@ -811,7 +826,7 @@ final class DeviceService
         saved.transport == DeviceTransport.tls &&
         (saved.guid != null || saved.port == 0);
     if (candidateSource == .discovery && !discover) {
-      _fail('discovery_unavailable', '只有已保存可信 GUID 的无线设备可使用发现候选。');
+      _fail('discovery_unavailable', l10n.sysLinkDiscoveryNeedsGuid);
     }
     final target = setup != null
         ? saved.copyWith(
@@ -827,26 +842,26 @@ final class DeviceService
         : saved;
     if (setup?.guid case final guid?) {
       if (saved.guid != null && saved.guid != guid) {
-        _fail('device_identity_mismatch', '发现候选的 GUID 与原设备不符。');
+        _fail('device_identity_mismatch', l10n.sysLinkDiscoveryGuidMismatch);
       }
     }
     if (setup == null && target.transport == DeviceTransport.usb) {
-      _fail('usb_permission_required', 'USB 连接须通过平台设备选择与授权流程。');
+      _fail('usb_permission_required', l10n.sysLinkUsbNeedsPlatformFlow);
     }
     if (!discover &&
         target.transport != DeviceTransport.usb &&
         (target.port == 0 || target.address.isEmpty)) {
-      _fail('discovery_required', '此记录需要先发现当前无线连接端点。');
+      _fail('discovery_required', l10n.sysLinkDiscoveryRequired);
     }
     if (!configure) {
       if (current(id) case final existing?) return _connected(id, existing);
     }
     final alias = attemptId;
     if (alias != null && (alias.isEmpty || alias.length > 200 || alias == id)) {
-      _fail('invalid_attempt_id', '连接尝试标识无效。');
+      _fail('invalid_attempt_id', l10n.sysLinkInvalidAttemptId);
     }
     if (alias != null && _operations.containsKey(alias)) {
-      _fail('attempt_in_use', '此连接尝试标识仍在使用。');
+      _fail('attempt_in_use', l10n.sysLinkAttemptIdInUse);
     }
     final generation = _next(id);
     _connecting[id] = generation;
@@ -900,7 +915,7 @@ final class DeviceService
       final selected = await identities.selectForDevice(id);
       if (selected.path != selection.path ||
           selected.fingerprint != selection.fingerprint) {
-        _fail('identity_changed', '设置候选没有使用设备当前绑定的身份。');
+        _fail('identity_changed', l10n.sysLinkSetupIdentityMismatch);
       }
       _check(id, generation, cancellation);
       final client = setup?.client ?? await clientForIdentity(selection);
@@ -993,18 +1008,18 @@ final class DeviceService
         );
         if (setup?.expectedSerial case final serial?) {
           if (observed.serial != serial) {
-            _fail('device_identity_mismatch', 'TCP 候选不是切换前已核验的设备。');
+            _fail('device_identity_mismatch', l10n.sysLinkTcpCandidateMismatch);
           }
         }
         if (setup?.guid case final guid?) {
           if (observed.guid != guid) {
-            _fail('device_identity_mismatch', 'TLS 候选没有返回本次配对的真实 GUID。');
+            _fail('device_identity_mismatch', l10n.sysLinkTlsNoPairingGuid);
           }
         }
         if (candidates.target.transport == DeviceTransport.tls &&
             saved.guid != null &&
             observed.guid != saved.guid) {
-          _fail('device_identity_mismatch', 'TLS 候选没有返回原设备的真实 GUID。');
+          _fail('device_identity_mismatch', l10n.sysLinkTlsNoOriginalGuid);
         }
         checkCandidate();
         await identities.validateSelection(selection, deviceId: id);
@@ -1012,11 +1027,11 @@ final class DeviceService
         stop.check();
         _check(id, generation, cancellation);
         if (facts.closed || facts.connectionId == null) {
-          _fail('disconnected', '候选连接已关闭或缺少实际连接身份。');
+          _fail('disconnected', l10n.sysLinkCandidateClosed);
         }
         if (facts.configuredIdentity case final configured?) {
           if (configured.fingerprint != selection.fingerprint) {
-            _fail('identity_changed', '此连接配置的密钥与本次选择不符。');
+            _fail('identity_changed', l10n.sysLinkConfigKeyMismatch);
           }
         }
         verifiedFacts = facts;
@@ -1119,11 +1134,11 @@ final class DeviceService
           _check(id, generation, cancellation);
           checkCandidate();
           if (facts.closed || facts.connectionId == null) {
-            _fail('disconnected', '准入准备后候选连接已关闭或缺少实际连接身份。');
+            _fail('disconnected', l10n.sysLinkCandidateClosedAfterAdmission);
           }
           if (facts.configuredIdentity case final configured?) {
             if (configured.fingerprint != selection.fingerprint) {
-              _fail('identity_changed', '准入准备后的连接密钥与本次选择不符。');
+              _fail('identity_changed', l10n.sysLinkKeyMismatchAfterAdmission);
             }
           }
           verifiedFacts = facts;
@@ -1223,7 +1238,7 @@ final class DeviceService
         Error.throwWithStackTrace(
           RequestFailure(
             'connection_cleanup_unconfirmed',
-            '业务接纳失败，精确连接尚未确认释放，请重试断开。',
+            l10n.sysLinkAdmissionCleanupUnconfirmed,
             {'cause': '$cleanupFailure'},
           ),
           cleanupStack!,
@@ -1281,7 +1296,9 @@ final class DeviceService
       projection,
       _retryHealthRetirements({id}),
     ]);
-    if (_generations[id] != generation) _fail('cancelled', '停止已被后继连接操作替换。');
+    if (_generations[id] != generation) {
+      _fail('cancelled', l10n.sysLinkStopReplaced);
+    }
     if (forget && records.current.find(id) != null) await records.remove(id);
     if (forget) await identities.forgetDevice(id);
     if (forget) _setupCreated.remove(id);
@@ -1428,21 +1445,23 @@ final class DeviceService
 
   int _next(String id) => _generations[id] = (_generations[id] ?? 0) + 1;
   void _checkOpen([AdbCancellation? cancellation]) {
-    if (_closed) _fail('disposed', '设备协调器已关闭。');
+    if (_closed) _fail('disposed', l10n.sysLinkCoordinatorClosed);
     if (cancellation?.isCancelled == true) {
-      _fail('cancelled', '本次设备操作已取消。');
+      _fail('cancelled', l10n.sysLinkOperationCancelled);
     }
   }
 
   void _check(String id, int generation, AdbCancellation? cancellation) {
     _checkOpen();
     cancellation?.check();
-    if (_generations[id] != generation) _fail('cancelled', '本次连接已失效。');
+    if (_generations[id] != generation) {
+      _fail('cancelled', l10n.sysLinkConnectionExpired);
+    }
   }
 
   DeviceRecord _record(String id) =>
       records.current.find(id) ??
-      (throw const RequestFailure('not_found', '这台设备的本机记录已不存在。'));
+      (throw RequestFailure('not_found', l10n.sysLinkRecordMissing));
   void _changed() {
     if (!_closed) onChanged?.call(DeviceListChanged(readDevices()));
   }
@@ -1473,7 +1492,10 @@ final class _ConnectionCandidates {
     if (!discover) return;
     final guid = saved.guid;
     if (guid == null) {
-      _fail('device_identity_unverified', '无线发现需要已保存的配对 GUID。');
+      _fail(
+        'device_identity_unverified',
+        l10n.sysLinkDiscoveryNeedsPairingGuid,
+      );
     }
     if (!_cachedAttempted &&
         !_discoveryAttempted &&
@@ -1488,7 +1510,9 @@ final class _ConnectionCandidates {
     }
     _discoveryAttempted = true;
     final discovery = resolver;
-    if (discovery == null) _fail('discovery_unavailable', '无线发现尚未配置。');
+    if (discovery == null) {
+      _fail('discovery_unavailable', l10n.sysLinkDiscoveryNotConfigured);
+    }
     _discovered ??= await discovery.resolve(guid, cancellation: stop);
   }
 
@@ -1496,12 +1520,12 @@ final class _ConnectionCandidates {
   void chooseEndpoint() {
     if (!_discoveryAttempted) return;
     if (_discovered!.isEmpty) {
-      _fail('discovery_pending', '尚未发现这台已配对设备的当前连接端点。');
+      _fail('discovery_pending', l10n.sysLinkDiscoveryPending);
     }
     final selected = endpoint = _discovered![_index];
     if (selected.kind != AdbDiscoveryKind.tlsConnect ||
         !DeviceDiscovery.matchesGuid(selected.instance, saved.guid!)) {
-      _fail('device_identity_mismatch', '发现候选不是原设备的 TLS 服务。');
+      _fail('device_identity_mismatch', l10n.sysLinkDiscoveryNotOriginalTls);
     }
     target = saved.copyWith(
       address: selected.address,
@@ -1513,7 +1537,7 @@ final class _ConnectionCandidates {
   void checkCurrent() {
     if (endpoint case final selected?) {
       if (!resolver!.isCurrent(selected)) {
-        _fail('discovery_changed', '发现端点已变化，请重新核验。');
+        _fail('discovery_changed', l10n.sysLinkDiscoveryChanged);
       }
     }
   }
@@ -1544,7 +1568,7 @@ final class _OfficialEndpoints {
     );
     final dialing = _dialing.putIfAbsent(client, () => {});
     if (occupied || dialing.containsKey(address)) {
-      _fail('independent_connection_required', '同一官方 ADB 客户端的端点仍在使用，不能独立创建候选。');
+      _fail('independent_connection_required', l10n.sysLinkEndpointInUse);
     }
     final token = Object();
     dialing[address] = token;
@@ -1600,16 +1624,16 @@ void _validateGuid(String guid) {
   if (guid.isEmpty ||
       guid.length > 256 ||
       guid.runes.any((c) => c < 32 || c == 127)) {
-    _fail('invalid_argument', '配对 GUID 无效。');
+    _fail('invalid_argument', l10n.sysLinkInvalidPairingGuid);
   }
 }
 
 DeviceEndpoint _validateEndpoint(DeviceEndpoint endpoint) {
   if (endpoint.transport != .tcp && endpoint.transport != .tls) {
-    _fail('invalid_transport', '手动端点仅支持 TCP 或 TLS。');
+    _fail('invalid_transport', l10n.sysLinkManualEndpointTransport);
   }
   if (recordInteger(endpoint.port, 'port', 65535) == 0) {
-    _fail('invalid_port', '连接端口必须为 1 到 65535。');
+    _fail('invalid_port', l10n.sysLinkPortRange);
   }
   return endpoint.copyWith(address: validateDeviceAddress(endpoint.address));
 }

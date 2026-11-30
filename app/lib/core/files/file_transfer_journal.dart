@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 文件传输任务的持久日志；迁移、追加与压缩保持同一条提交序列。
 class FileTransferJournal {
@@ -22,13 +23,19 @@ class FileTransferJournal {
       final bytes = await file.readAsBytes();
       _bytes = bytes.length;
       if (bytes.isNotEmpty && bytes.last != 10) {
-        throw const FileFailure('transfer_storage_corrupt', '任务日志尾部不完整，原文件保留。');
+        throw FileFailure(
+          'transfer_storage_corrupt',
+          l10n.coreTransferLogTailIncomplete,
+        );
       }
       for (final line in const LineSplitter().convert(utf8.decode(bytes))) {
         final value = jsonDecode(line) as Map<String, dynamic>;
         _records++;
         if (value['version'] != 2 || value['sequence'] != ++sequence) {
-          throw const FileFailure('transfer_storage_corrupt', '任务日志序号或版本无效。');
+          throw FileFailure(
+            'transfer_storage_corrupt',
+            l10n.coreTransferLogSequenceInvalid,
+          );
         }
         final task = value['task'];
         if (task != null) {
@@ -38,7 +45,10 @@ class FileTransferJournal {
               id.isEmpty ||
               (row['generation'] as int? ?? 0) <
                   (tasks[id]?['generation'] as int? ?? 0)) {
-            throw const FileFailure('transfer_storage_corrupt', '任务身份或尝试代际无效。');
+            throw FileFailure(
+              'transfer_storage_corrupt',
+              l10n.coreTransferIdentityInvalid,
+            );
           }
           tasks[row['id']! as String] = row;
         }
@@ -66,7 +76,10 @@ class FileTransferJournal {
       } else {
         final map = value as Map<String, dynamic>;
         if (map['version'] != 1) {
-          throw const FileFailure('transfer_storage_corrupt', '旧任务存储版本不受支持。');
+          throw FileFailure(
+            'transfer_storage_corrupt',
+            l10n.coreTransferLegacyVersionUnsupported,
+          );
         }
         legacySequence = map['sequence'] as int;
         checkpointPresent = true;
@@ -76,7 +89,10 @@ class FileTransferJournal {
         final row = Map<String, Object?>.from(record as Map);
         final id = row['id'];
         if (id is! String || id.isEmpty || tasks.containsKey(id)) {
-          throw const FileFailure('transfer_storage_corrupt', '旧任务身份无效或重复。');
+          throw FileFailure(
+            'transfer_storage_corrupt',
+            l10n.coreTransferLegacyIdInvalid,
+          );
         }
         tasks[id] = row;
       }
@@ -84,9 +100,9 @@ class FileTransferJournal {
     if (await legacyJournal.exists()) {
       final bytes = await legacyJournal.readAsBytes();
       if (bytes.isNotEmpty && (!checkpointPresent || bytes.last != 10)) {
-        throw const FileFailure(
+        throw FileFailure(
           'transfer_storage_corrupt',
-          '旧任务日志缺少检查点或尾部不完整。',
+          l10n.coreTransferLegacyCheckpointMissing,
         );
       }
       int? previous;
@@ -96,25 +112,34 @@ class FileTransferJournal {
         if (delta['version'] != 1 ||
             seq < 1 ||
             previous != null && seq != previous + 1) {
-          throw const FileFailure('transfer_storage_corrupt', '旧任务日志不连续。');
+          throw FileFailure(
+            'transfer_storage_corrupt',
+            l10n.coreTransferLegacyLogGap,
+          );
         }
         previous = seq;
         if (seq <= legacySequence) continue;
         if (seq != legacySequence + 1) {
-          throw const FileFailure('transfer_storage_corrupt', '旧任务日志缺少记录。');
+          throw FileFailure(
+            'transfer_storage_corrupt',
+            l10n.coreTransferLegacyLogMissing,
+          );
         }
         for (final entry
             in (delta['upserts'] as Map<String, dynamic>).entries) {
           final row = Map<String, Object?>.from(entry.value as Map);
           if (row['id'] != entry.key) {
-            throw const FileFailure('transfer_storage_corrupt', '旧任务日志身份不一致。');
+            throw FileFailure(
+              'transfer_storage_corrupt',
+              l10n.coreTransferLegacyIdMismatch,
+            );
           }
           final incoming = row['generation'] as int? ?? 0,
               saved = tasks[entry.key]?['generation'] as int? ?? 0;
           if (incoming < 0 || incoming < saved) {
-            throw const FileFailure(
+            throw FileFailure(
               'transfer_storage_corrupt',
-              '旧代际覆盖较新的任务记录。',
+              l10n.coreTransferLegacyOverridesNewer,
             );
           }
           tasks[entry.key] = row;
@@ -161,7 +186,10 @@ class FileTransferJournal {
         return MapEntry(id, record);
       });
     } catch (error) {
-      throw FileFailure('transfer_storage_corrupt', '任务记录无法恢复：$error');
+      throw FileFailure(
+        'transfer_storage_corrupt',
+        l10n.coreTransferRecordUnrecoverable(error),
+      );
     }
   }
 
@@ -185,9 +213,9 @@ class FileTransferJournal {
 
   Future<void> _append(Map<String, Object?> change) async {
     if (poisoned) {
-      throw const FileFailure(
+      throw FileFailure(
         'transfer_storage_corrupt',
-        '日志写入曾失败，禁止继续执行文件任务。',
+        l10n.coreTransferLogWriteFailed,
       );
     }
     try {

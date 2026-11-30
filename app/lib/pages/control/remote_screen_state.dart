@@ -66,14 +66,10 @@ class RemoteScreenState {
           (connection != null && result.connectionId != connection)) {
         return;
       }
-      _screenOn = result.value.screenOn;
-      _screenLocked = result.value.locked;
-      onChanged();
+      _update(result.value.screenOn, result.value.locked);
     } catch (_) {
       if (!_disposed && generation == _generation && window.isCurrent) {
-        _screenOn = null;
-        _screenLocked = null;
-        onChanged();
+        _update(null, null);
       }
     } finally {
       _reading = false;
@@ -83,8 +79,14 @@ class RemoteScreenState {
   void invalidate() {
     if (_disposed) return;
     _generation++;
-    _screenOn = null;
-    _screenLocked = null;
+    _update(null, null);
+  }
+
+  /// 轮询每 3 秒一次；状态没变时不通知，远控页不跟着重建。
+  void _update(bool? screenOn, bool? locked) {
+    if (screenOn == _screenOn && locked == _screenLocked) return;
+    _screenOn = screenOn;
+    _screenLocked = locked;
     onChanged();
   }
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/connection_validation.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
@@ -37,7 +38,7 @@ class DeviceConnectionSettingsPage extends HookConsumerWidget {
                   ActionRow(
                     icon: AppIcons.connectionIp,
                     color: FunctionTone.device,
-                    title: '转为 IP 连接',
+                    title: context.l10n.devicesSwitchToIp,
                     onTap: () =>
                         DeviceIpRoute(deviceId: device.id).push<void>(context),
                   ),

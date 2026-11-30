@@ -8,6 +8,7 @@ import 'package:scrcpy_connect/core/devices/device_observation.dart';
 import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
 import 'package:scrcpy_connect/core/diagnostics/diagnostic_reporter.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 设备读取与观察动作的准入；连接代际、观察意图与原生资源由能力所有者核验。
 final class DeviceOperations
@@ -42,7 +43,9 @@ final class DeviceOperations
     String deviceId, {
     AdbCancellation? cancellation,
   }) {
-    if (isDisposed()) throw const RequestFailure('disposed', '连接界面已关闭。');
+    if (isDisposed()) {
+      throw RequestFailure('disposed', l10n.sysDeviceConnectionUiClosed);
+    }
     cancellation?.check();
     return _capabilities().readCapabilities(
       deviceId,
@@ -55,7 +58,9 @@ final class DeviceOperations
     String deviceId, {
     AdbCancellation? cancellation,
   }) {
-    if (isDisposed()) throw const RequestFailure('disposed', '连接界面已关闭。');
+    if (isDisposed()) {
+      throw RequestFailure('disposed', l10n.sysDeviceConnectionUiClosed);
+    }
     cancellation?.check();
     return _capabilities().diagnoseDevice(deviceId, cancellation: cancellation);
   }
@@ -198,13 +203,15 @@ final class DeviceOperations
     AdbCancellation? cancellation,
     bool requiresVerifiedState = false,
   }) async {
-    if (isDisposed()) throw const RequestFailure('disposed', '连接界面已关闭。');
+    if (isDisposed()) {
+      throw RequestFailure('disposed', l10n.sysDeviceConnectionUiClosed);
+    }
     if (deviceId != null && (deviceId.isEmpty || deviceId.contains('\u0000'))) {
-      throw const RequestFailure('invalid_argument', '请指定设备。');
+      throw RequestFailure('invalid_argument', l10n.sysDeviceSpecifyDevice);
     }
     // 状态核验先于改变观察意图或执行通知、电话动作。
     if (requiresVerifiedState && isStateUnverified()) {
-      throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+      throw RequestFailure('state_unverified', l10n.sysDeviceStateVerifying);
     }
     final watch = Stopwatch()..start();
     try {
@@ -236,15 +243,18 @@ final class DeviceOperations
     String id, {
     String? connectionId,
   }) async {
-    if (isDisposed()) throw const RequestFailure('disposed', '应用已关闭。');
+    if (isDisposed()) throw RequestFailure('disposed', l10n.sysDeviceAppClosed);
     if (id.isEmpty ||
         id.contains('\u0000') ||
         connectionId != null &&
             (connectionId.isEmpty || connectionId.contains('\u0000'))) {
-      throw const RequestFailure('invalid_argument', '设备或连接标识无效。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.sysDeviceOrConnectionIdInvalid,
+      );
     }
     if (isStateUnverified()) {
-      throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+      throw RequestFailure('state_unverified', l10n.sysDeviceStateVerifying);
     }
     final watch = Stopwatch()..start();
     try {

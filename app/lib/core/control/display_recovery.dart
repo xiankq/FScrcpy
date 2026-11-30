@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/control/physical_display_command.dart';
 import 'package:scrcpy_connect/core/control/physical_display_script.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 跨 isolate 恢复遗留物理显示的应用所有者。
 ///
@@ -41,7 +42,7 @@ final class DisplayRecovery {
             error.code == 'cancelled') {
           rethrow;
         }
-        _unknown('物理显示恢复尚未结清：$error');
+        _unknown(l10n.sysControlDisplayRestoreUnsettled(error));
       } finally {
         detach?.call();
         entry.active = null;
@@ -58,7 +59,7 @@ final class DisplayRecovery {
     await entry.command?.close();
     entry.command = null;
     cancellation.check();
-    if (entry.detaching) _unknown('已断开连接仅允许排空本机显示流。');
+    if (entry.detaching) _unknown(l10n.sysControlDisplayDetachDrainOnly);
     if (entry.complete) return;
     if (!entry.restored) {
       final command = PhysicalDisplayCommand(connection, timeout: timeout);
@@ -77,15 +78,17 @@ final class DisplayRecovery {
             if (line.startsWith(prefix)) {
               final owner = line.substring(prefix.length);
               if (owner == 'empty') {
-                if (entry.owner != null) _unknown('发现回执与已知 owner 冲突。');
+                if (entry.owner != null) {
+                  _unknown(l10n.sysControlDisplayReceiptOwnerConflict);
+                }
                 empty = true;
                 return true;
               }
               if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(owner)) {
-                _unknown('发现回执的 owner 格式错误。');
+                _unknown(l10n.sysControlDisplayReceiptOwnerInvalid);
               }
               if (entry.owner != null && entry.owner != owner) {
-                _unknown('发现回执试图替换原恢复责任。');
+                _unknown(l10n.sysControlDisplayReceiptOwnerReplace);
               }
               entry.owner = owner;
               cancellation.check();
@@ -108,7 +111,9 @@ final class DisplayRecovery {
     }
     cancellation.check();
     if (entry.complete) return;
-    if (!entry.restored || entry.owner == null) _unknown('原物理覆盖恢复尚未确认。');
+    if (!entry.restored || entry.owner == null) {
+      _unknown(l10n.sysControlDisplayOverrideRestorePending);
+    }
     final command = PhysicalDisplayCommand(connection, timeout: timeout);
     entry.command = command;
     await command.run(
@@ -135,7 +140,7 @@ final class DisplayRecovery {
       try {
         await _recover(connection, entry, AdbCancellation());
       } catch (error) {
-        _unknown('物理显示恢复尚未结清：$error');
+        _unknown(l10n.sysControlDisplayRestoreUnsettled(error));
       }
       if (identical(_entries[connection], entry)) _entries.remove(connection);
     });
@@ -177,7 +182,7 @@ final class DisplayRecovery {
       try {
         await entry.command?.close();
       } catch (error) {
-        _unknown('断开连接的显示命令尚未释放：$error');
+        _unknown(l10n.sysControlDisplayCommandNotReleased(error));
       }
       entry.command = null;
       if (identical(_entries[connection], entry)) _entries.remove(connection);

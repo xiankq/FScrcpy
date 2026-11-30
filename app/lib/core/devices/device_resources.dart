@@ -46,6 +46,7 @@ import 'package:scrcpy_connect/core/media/remote_audio.dart';
 import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
 import 'package:scrcpy_connect/core/settings/models/settings_changed.dart';
 import 'package:scrcpy_connect/utils/ordered_disposal.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 设备记录、身份、连接策略与伴生观察的所有者。
 /// 其他能力在连接退休时交回精确连接的清理回执。
@@ -96,7 +97,7 @@ final class DeviceResources {
   bool get _isDisposed => _closed || _isAppDisposed();
   void _checkCreation() {
     if (_isDisposed) {
-      throw const RequestFailure('disposed', '设备能力已关闭。');
+      throw RequestFailure('disposed', l10n.sysDeviceCapabilityClosed);
     }
   }
 

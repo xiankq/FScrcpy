@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
@@ -62,9 +63,9 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
       if (deviceId != null &&
           result.deviceId != null &&
           result.deviceId != deviceId) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'device_identity_mismatch',
-          'USB连接结果不属于原设备，请重新检查。',
+          l10n.setupUsbIdentityMismatch,
         );
       }
       owner.attempt = null;
@@ -86,24 +87,21 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
           phase: .cleanupRequired,
           result: matches ? known : null,
           message: matches
-              ? '上一次 USB 连接还没有完全结束。请先检查当前状态。'
-              : '连接到了另一台手机。请检查 USB 线连接的是哪台手机。',
+              ? l10n.setupUsbPreviousPending
+              : l10n.setupUsbOtherPhone,
         );
       } else if (error case RequestFailure(code: 'auth_failed')) {
         // 本次握手已结束并释放 USB；重新检查会在新的 CNXN 上再次提交公钥，手机随之重新弹窗。
         owner.attempt = null;
-        state = const UsbSetupState(
+        state = UsbSetupState(
           phase: .authorizationRequired,
-          message: '手机上没有允许 USB 调试。点「重新检查」，再在手机弹出的「允许 USB 调试吗？」里点「允许」。',
+          message: l10n.setupUsbAuthFailed,
         );
       } else {
         owner.attempt = null;
         state = UsbSetupState(
           phase: .failed,
-          message: failureMessage(
-            error,
-            fallback: '无法通过 USB 连接。请解锁手机，确认 USB 调试已开启。',
-          ),
+          message: failureMessage(error, fallback: l10n.setupUsbConnectFailed),
         );
       }
     }
@@ -142,13 +140,16 @@ class UsbSetupNotifier extends _$UsbSetupNotifier {
       await owner.management.cancelConnectionAttempt(attempt.id);
       if (!_current(owner) || !identical(owner.attempt, attempt)) return;
       owner.attempt = null;
-      state = state.copyWith(phase: .cancelled, message: '检查已取消。');
+      state = state.copyWith(
+        phase: .cancelled,
+        message: l10n.setupUsbCheckCancelled,
+      );
       await ref.read(deviceListProvider.notifier).refresh();
     } catch (error) {
       if (_current(owner) && identical(owner.attempt, attempt)) {
         state = state.copyWith(
           phase: .cleanupRequired,
-          message: failureMessage(error, fallback: '暂时无法取消 USB 检查。请点「重试取消」。'),
+          message: failureMessage(error, fallback: l10n.setupUsbCancelFailed),
         );
       }
     } finally {

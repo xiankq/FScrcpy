@@ -77,7 +77,7 @@ isolate 重启后，用原生层保存的当前 lease（本包的授权凭证）
 - 需要单独重试 USB 清理时，先用 `beginUsbFdConnection` 拿到并保存这次 attempt。连接成功交付后，由连接负责关闭。
 - Android 的 `UsbDeviceConnection` 对象必须一直保留，直到 SDK 断开，或未交付的 attempt 确认已清理。
 - 官方 server 的握手使用 server 的权限，不借用移动端的连接准入 scope。
-- `onAuthorizationRequested` 在直连握手已向手机提交主控公钥、手机开始显示授权提示时调用一次。手机点「拒绝」不会回任何包，握手到期后以 `auth_failed` 结束；想立即让手机再次提示，取消本次握手并重新连接即可。官方 server 不报告这一步。
+- `onAuthorizationRequested` 在直连握手已向手机提交主控公钥、手机开始显示授权提示时调用一次。手机点「拒绝」不会回任何包，握手到期后以 `auth_failed` 结束；想立即让手机再次提示，取消本次握手并重新连接即可。官方 server 在 `adb connect` 回复 `failed to authenticate` 时调用它，再在超时前等手机授权。
 - `authorize: false` 不提交公钥：手机不信任这把密钥时直接以 `auth_failed` 结束，不弹授权提示。后台自动重连用这种方式。
 
 ## 本机文件

@@ -25,6 +25,7 @@ import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
 import 'package:scrcpy_connect/widgets/page_chrome.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class FileSearchPage extends HookConsumerWidget {
   const FileSearchPage({
@@ -73,15 +74,15 @@ class FileSearchPage extends HookConsumerWidget {
         (result == null ? 0 : issues.length) +
         (result != null && entries.isEmpty && !running ? 1 : 0);
     return PageFrame(
-      title: '搜索文件',
+      title: context.l10n.filesSearchFiles,
       bottom: AppButton(
         label: searchState.stopping
-            ? '正在停止…'
+            ? context.l10n.filesStopping
             : searchState.starting
-            ? '正在开始搜索…'
+            ? context.l10n.filesSearchStarting
             : running
-            ? '停止搜索'
-            : '搜索',
+            ? context.l10n.filesStopSearch
+            : context.l10n.filesSearch,
         role: AppButtonRole.primary,
         expand: true,
         onPressed: running
@@ -100,15 +101,15 @@ class FileSearchPage extends HookConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppTextField(
-                    label: '文件名称',
+                    label: context.l10n.filesFileName,
                     controller: query,
                     maxLength: 256,
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) {
                       if (canSearch && !running) search();
                     },
-                    hintText: '输入文件名',
-                    errorText: tooLong ? '搜索内容太长，请缩短文件名。' : null,
+                    hintText: context.l10n.filesFileNameHint,
+                    errorText: tooLong ? context.l10n.filesSearchTooLong : null,
                   ),
                   const SizedBox(height: _controlGap),
                   FileSearchScopeSelector(
@@ -166,7 +167,7 @@ class FileSearchPage extends HookConsumerWidget {
                     StateNote(searchState.error!),
                     if (searchState.searchId != null)
                       AppButton(
-                        label: '刷新搜索结果',
+                        label: context.l10n.filesRefreshSearchResults,
                         role: AppButtonRole.secondaryOnPage,
                         size: AppButtonSize.section,
                         onPressed: operation.refresh,
@@ -198,14 +199,14 @@ class FileSearchPage extends HookConsumerWidget {
                     ),
                   )
                 else if (result == null && searchState.error == null)
-                  const SliverFillRemaining(
+                  SliverFillRemaining(
                     hasScrollBody: false,
                     child: EmptyContent(
                       icon: AppIcons.search,
 
                       scene: EmptyScene.pulse,
-                      title: '在手机文件中查找',
-                      message: '按文件名查找，也可选择类型。搜索只读取名称，结果会随可访问范围检查逐步出现。',
+                      title: context.l10n.filesSearchEmptyTitle,
+                      message: context.l10n.filesSearchEmptyMessage,
                     ),
                   )
                 else ...[
@@ -263,7 +264,7 @@ class FileSearchPage extends HookConsumerWidget {
                         if (index < issues.length) {
                           final issue = issues[index];
                           return StateNote(
-                            '${issue.path}\n${failureCodeMessage(issue.code, fallback: '无法搜索这个位置。请检查手机上的文件访问权限。')}',
+                            '${issue.path}\n${failureCodeMessage(issue.code, fallback: context.l10n.filesSearchLocationFailed)}',
                           );
                         }
                         return Padding(
@@ -272,8 +273,8 @@ class FileSearchPage extends HookConsumerWidget {
                           ),
                           child: Text(
                             result?.status == .completed
-                                ? '没有匹配的文件'
-                                : '已检查范围内没有匹配结果',
+                                ? context.l10n.filesNoMatchingFiles
+                                : context.l10n.filesNoMatchesInScope,
                             textAlign: TextAlign.center,
                             style: note,
                           ),
@@ -297,15 +298,17 @@ const _controlGap = DesignTokens.spacingMd;
 const _chipRowGap = DesignTokens.spacingSm;
 
 String _submittedScopeLabel(FileSearchSnapshot result) =>
-    result.path == '/sdcard' ? '手机内部存储' : '当前目录及子目录';
+    result.path == '/sdcard'
+    ? l10n.filesInternalStorage
+    : l10n.filesCurrentFolderAndSubfolders;
 
 String _searchStatusTitle(FileSearchStatus status, int count) =>
     switch (status) {
-      .completed => '找到 $count 项',
-      .partial => '仅完成部分搜索 · 找到 $count 项',
-      .cancelled => '已停止 · 保留 $count 项',
-      .failed => '搜索未完成 · 找到 $count 项',
-      .unknown || .running => '搜索中 · 已找到 $count 项',
+      .completed => l10n.filesSearchCompleted(count),
+      .partial => l10n.filesSearchPartial(count),
+      .cancelled => l10n.filesSearchCancelled(count),
+      .failed => l10n.filesSearchFailed(count),
+      .unknown || .running => l10n.filesSearchRunning(count),
     };
 
 String _checkedRangeLine(
@@ -319,27 +322,31 @@ String _checkedRangeLine(
   final skipped = issues
       .where((issue) => issue.code == 'permission_denied')
       .length;
-  final base =
-      '$scopeLabel · 已检查 ${_countLabel(directories)} 个文件夹 / '
-      '${_countLabel(entries)} 项';
+  final base = l10n.filesSearchChecked(
+    scopeLabel,
+    _countLabel(directories),
+    _countLabel(entries),
+  );
   final current = result.currentDirectory;
   if (status == .running && current.isNotEmpty) {
     final checked = _currentDirectoryLabel(current);
-    return checked.isEmpty ? base : '$base\n正在检查 $checked';
+    return checked.isEmpty
+        ? base
+        : '$base\n${l10n.filesSearchCheckingPath(checked)}';
   }
   if (issues.isEmpty) {
-    return status == .running ? '$base\n结果会随检查范围逐步增加。' : base;
+    return status == .running ? '$base\n${l10n.filesSearchResultsGrow}' : base;
   }
   if (skipped > 0 && (status == .cancelled || status == .partial)) {
-    return '$base\n跳过 $skipped 个无权限目录；其余目录未搜索。';
+    return '$base\n${l10n.filesSearchSkippedRestUnsearched(skipped)}';
   }
   if (skipped > 0) {
-    return '$base\n跳过 $skipped 个无权限目录；结果不完整。';
+    return '$base\n${l10n.filesSearchSkippedIncomplete(skipped)}';
   }
   if (status == .cancelled || status == .partial) {
-    return '$base\n其余目录未搜索。';
+    return '$base\n${l10n.filesSearchRestUnsearched}';
   }
-  return '$base\n${issues.length} 个文件或文件夹无法搜索，结果可能不完整。';
+  return '$base\n${l10n.filesSearchIssues(issues.length)}';
 }
 
 String _countLabel(Object? value) {
@@ -358,21 +365,21 @@ String _countLabel(Object? value) {
 String _dirtyLine(FileSearchSnapshot? result) {
   final previous = result?.query.trim() ?? '';
   return previous.isEmpty
-      ? '条件已修改。以下是上次条件的结果，点击搜索更新。'
-      : '条件已修改。以下仍为「$previous」的结果，点击搜索更新。';
+      ? l10n.filesSearchCriteriaChanged
+      : l10n.filesSearchCriteriaChangedFrom(previous);
 }
 
 String _currentDirectoryLine(String path) {
-  if (path == '/sdcard') return '当前目录：手机存储 /';
+  if (path == '/sdcard') return l10n.filesCurrentFolderStorageRoot;
   final crumbs = fileBreadcrumbs(path);
   final labels = path.startsWith('/sdcard/')
       ? crumbs.skip(1).map((crumb) => crumb.label)
       : crumbs.map((crumb) => crumb.label);
-  return '当前目录：${labels.join(' / ')} /';
+  return l10n.filesCurrentFolderPath(labels.join(' / '));
 }
 
 String _currentDirectoryLabel(String path) {
-  if (path == '/sdcard') return '手机内部存储';
+  if (path == '/sdcard') return l10n.filesInternalStorage;
   final crumbs = fileBreadcrumbs(path);
   if (path.startsWith('/sdcard/')) {
     return crumbs.skip(1).map((crumb) => crumb.label).join(' / ');

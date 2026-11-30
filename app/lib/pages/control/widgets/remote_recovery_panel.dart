@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/overlays.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 画面上的恢复横幅最宽 340，不遮住整个画面。
 const _bannerMaxWidth = 340.0;
@@ -21,7 +22,7 @@ class RemoteRecoveryPanel extends StatelessWidget {
     required this.onRetry,
     this.waitingForFirstFrame = false,
     this.onReturn,
-    this.deviceLabel = '手机',
+    this.deviceLabel,
   });
 
   final RemotePresentation presentation;
@@ -34,32 +35,32 @@ class RemoteRecoveryPanel extends StatelessWidget {
   final VoidCallback? onReturn;
 
   /// 首帧失败的阶段卡片中「已连接」后的设备名。
-  final String deviceLabel;
+  final String? deviceLabel;
 
-  String get _title => waitingForFirstFrame
+  String _title(AppLocalizations l10n) => waitingForFirstFrame
       ? independent
-            ? '无法打开独立应用画面'
-            : '无法打开手机屏幕'
+            ? l10n.controlAppWindowOpenFailedTitle
+            : l10n.controlPhoneScreenOpenFailedTitle
       : presentation.sessionEnded
-      ? '控制会话已结束'
+      ? l10n.controlSessionEnded
       : presentation.qualityRetryable
-      ? '画面调整未完成'
+      ? l10n.controlAdjustIncomplete
       : presentation.paused
-      ? '已暂停'
-      : '无法打开画面';
+      ? l10n.controlPaused
+      : l10n.controlScreenOpenFailedTitle;
 
-  String get _retryLabel => presentation.qualityRetryable
-      ? '画面与控制'
+  String _retryLabel(AppLocalizations l10n) => presentation.qualityRetryable
+      ? l10n.controlSettingsTitle
       : waitingForFirstFrame &&
             (presentation.appLaunchUnknown || presentation.stateUnverified)
-      ? '重新核对'
+      ? l10n.controlRecheck
       : presentation.appLaunchUnknown
-      ? '只读检查'
+      ? l10n.controlReadOnlyCheck
       : presentation.appLaunchClosed
-      ? '重新打开'
+      ? l10n.controlReopen
       : waitingForFirstFrame
-      ? '重试'
-      : '检查连接';
+      ? l10n.commonRetry
+      : l10n.controlCheckConnection;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +83,7 @@ class RemoteRecoveryPanel extends StatelessWidget {
     final retry = onRetry == null
         ? null
         : AppButton(
-            label: _retryLabel,
+            label: _retryLabel(context.l10n),
             size: size,
             role: waitingForFirstFrame ? AppButtonRole.primary : secondary,
             icon: waitingForFirstFrame ? AppIcons.refresh : null,
@@ -90,25 +91,26 @@ class RemoteRecoveryPanel extends StatelessWidget {
           );
     final actions = [
       if (presentation.errorCode == 'resource_busy')
-        action('管理当前活动', onManageActivities),
+        action(context.l10n.controlManageActivities, onManageActivities),
       if (independent &&
           presentation.error != null &&
           !presentation.qualityRetryable &&
           !presentation.appLaunchUnknown &&
           !presentation.stateUnverified)
-        action('移回手机屏幕', onContinueOnPhoneScreen),
+        action(context.l10n.controlMoveToPhoneScreen, onContinueOnPhoneScreen),
       if (presentation.appLaunchUnknown)
-        action('关闭本次打开记录', onCloseUnknownAppLaunch),
+        action(context.l10n.controlCloseLaunchRecord, onCloseUnknownAppLaunch),
       if (!waitingForFirstFrame) ?retry,
       if (waitingForFirstFrame && onReturn != null)
         AppButton(
-          label: '关闭',
+          label: context.l10n.commonClose,
           size: size,
           role: AppButtonRole.secondaryOnPage,
           onPressed: onReturn,
         ),
     ];
-    final message = presentation.error ?? '连接恢复后，手机画面会继续显示。';
+    final message =
+        presentation.error ?? context.l10n.controlResumesAfterReconnect;
 
     if (waitingForFirstFrame) {
       // 首帧失败在等待原位显示（Ardot R1 9:858）：示意屏中央为失败标记，下方原因与阶段卡片，
@@ -117,7 +119,7 @@ class RemoteRecoveryPanel extends StatelessWidget {
       return RemoteOpeningLayout(
         scrollKey: const ValueKey('remote-recovery-content'),
         phone: const RemotePhoneMock(child: RemoteOpeningFailureMark()),
-        title: _title,
+        title: _title(context.l10n),
         detail: Semantics(
           liveRegion: true,
           child: Text(
@@ -128,7 +130,7 @@ class RemoteRecoveryPanel extends StatelessWidget {
         ),
         steps: remoteOpeningSteps(
           presentation,
-          deviceLabel: deviceLabel,
+          deviceLabel: deviceLabel ?? context.l10n.controlPhone,
           failed: true,
         ),
         footer: buttons.isEmpty
@@ -181,7 +183,9 @@ class RemoteRecoveryPanel extends StatelessWidget {
                         size: DesignTokens.componentSectionGlyphSize,
                         color: colors.primary,
                       ),
-                      Expanded(child: Text(_title, style: type.label)),
+                      Expanded(
+                        child: Text(_title(context.l10n), style: type.label),
+                      ),
                     ],
                   ),
                 ),

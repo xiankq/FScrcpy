@@ -57,4 +57,4 @@ final class RouteResourceResolverProvider
 }
 
 String _$routeResourceResolverHash() =>
-    r'dbbe232eb91c5fc09c218022f56fa774c1872a26';
+    r'd123379af7c141c0170f5559a43a87b718e6e8d0';

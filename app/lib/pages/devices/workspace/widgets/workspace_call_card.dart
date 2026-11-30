@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
@@ -39,10 +40,12 @@ class WorkspaceCallCard extends ConsumerWidget {
             icon: LucideIcons.phone,
             color: FunctionTone.connection,
             title: call.aggregate
-                ? '来电者未知'
-                : call.name ?? call.number ?? '来电者未知',
-            subtitle:
-                '${deviceName(device)} · ${statusText(call.state.name)}\n声音仍在手机',
+                ? context.l10n.devicesUnknownCaller
+                : call.name ?? call.number ?? context.l10n.devicesUnknownCaller,
+            subtitle: context.l10n.devicesCallSubtitle(
+              deviceName(device),
+              statusText(call.state.name),
+            ),
             onTap: () => CallsRoute(deviceId: id).push<void>(context),
           ),
         ],

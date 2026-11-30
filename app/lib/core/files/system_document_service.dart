@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/core/files/system_documents.dart';
 import 'package:scrcpy_connect/core/files/models/document_event.dart';
 import 'package:scrcpy_connect/core/files/models/document_selection.dart';
 import 'package:scrcpy_connect/utils/ordered_disposal.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 系统文档的准入、持久交付与执行资源所有者。
 /// 查询和取消借用已有执行端；首次实际导入、导出或释放来源才创建它。
@@ -31,16 +32,16 @@ final class SystemDocumentService implements SystemDocuments {
 
   void _requireOpen() {
     if (_closed || isDisposed()) {
-      throw const RequestFailure('cancelled', '文档服务正在关闭。');
+      throw RequestFailure('cancelled', l10n.coreFileOpsDocumentServiceClosing);
     }
   }
 
   void _requireAvailable({bool importing = false}) {
     _requireOpen();
     if (_createBackend == null || importing && !allowImport) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'platform_unavailable',
-        '此平台尚不支持此系统文档操作，请使用系统文件分享并在接收应用核对。',
+        l10n.coreFileOpsSystemDocumentUnsupported,
       );
     }
   }

@@ -1,7 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import 'gallery_scanner.dart';
+import 'gallery_library.dart';
 
-final galleryScannerProvider = Provider<GalleryScanner>(
+final galleryLibraryProvider = Provider<GalleryLibrary>(
   (ref) => throw StateError('此能力须由启动装配提供。'),
 );

@@ -93,10 +93,10 @@ class _MobileRemoteAppState extends State<MobileRemoteApp> {
             // 原会话不可用时形状停止，原位显示原因与「关闭」（design.md「空态、加载与进度」）。
             body: PageLoader(
               stopped: _finished,
-              message: _finished ? '原来的控制会话已不可用。' : null,
+              message: _finished ? context.l10n.routerSessionGone : null,
               action: _finished
                   ? AppButton(
-                      label: '关闭',
+                      label: context.l10n.commonClose,
                       role: AppButtonRole.secondaryOnPage,
                       onPressed: () =>
                           const PlatformWindowHost().close(widget.windowId),
@@ -107,7 +107,7 @@ class _MobileRemoteAppState extends State<MobileRemoteApp> {
         ),
       );
       return MaterialApp(
-        locale: appLocale,
+        localeListResolutionCallback: resolveAppLocale,
         supportedLocales: appSupportedLocales,
         localizationsDelegates: appLocalizationsDelegates,
         key: ValueKey(_finished),
@@ -185,6 +185,9 @@ class _MobileRemotePresentation extends HookConsumerWidget {
     final appearance = ref.watch(
       preferencesProvider.select((state) => state.values.appearance),
     );
+    final language = ref.watch(
+      preferencesProvider.select((state) => state.values.language),
+    );
     final glassEffects = ref.watch(
       preferencesProvider.select((state) => state.values.glassEffects),
     );
@@ -209,12 +212,13 @@ class _MobileRemotePresentation extends HookConsumerWidget {
       return null;
     }, [glassEffects]);
     return MaterialApp.router(
-      locale: appLocale,
+      locale: appLocaleFor(language),
+      localeListResolutionCallback: resolveAppLocale,
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
-      title: '邻接',
+      onGenerateTitle: (context) => context.l10n.appName,
       theme: ConnectTokens.theme(Brightness.light),
       darkTheme: ConnectTokens.theme(Brightness.dark),
       themeMode: switch (appearance) {
@@ -222,22 +226,25 @@ class _MobileRemotePresentation extends HookConsumerWidget {
         Appearance.dark => ThemeMode.dark,
         Appearance.system => ThemeMode.system,
       },
-      builder: (context, child) => FoldableProvider(
-        bridgeMode: DisplayFeatureBridgeMode.full,
-        child: WindowEnvironmentScope(
-          child: GlassPreferences(
-            effects: glassEffects,
-            reduceTransparency:
-                !glassReady.value || visualPreferences.reduceTransparency,
-            child: liquid.GlassNavigationShell(
-              child: MobileRemoteScope(
-                client: client,
-                child: RemoteViewsScope(views: views, child: child!),
+      builder: (context, child) {
+        useAppLocale(Localizations.localeOf(context));
+        return FoldableProvider(
+          bridgeMode: DisplayFeatureBridgeMode.full,
+          child: WindowEnvironmentScope(
+            child: GlassPreferences(
+              effects: glassEffects,
+              reduceTransparency:
+                  !glassReady.value || visualPreferences.reduceTransparency,
+              child: liquid.GlassNavigationShell(
+                child: MobileRemoteScope(
+                  client: client,
+                  child: RemoteViewsScope(views: views, child: child!),
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

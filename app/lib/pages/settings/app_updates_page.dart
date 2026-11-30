@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/core/platform/app_release.dart';
 import 'package:scrcpy_connect/core/platform/app_update_provider.dart';
 import 'package:scrcpy_connect/core/platform/platform_capabilities_provider.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/action_row.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
@@ -54,7 +55,7 @@ class AppUpdatesPage extends HookConsumerWidget {
       Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (context) => PageFrame(
-            title: '更新记录',
+            title: context.l10n.settingsUpdateHistoryTitle,
             onBack: () => Navigator.pop(context),
             child: GroupedListView(
               padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
@@ -65,13 +66,15 @@ class AppUpdatesPage extends HookConsumerWidget {
                       AppListRow(
                         title: Text(
                           installed == null
-                              ? '暂无可用的版本记录'
-                              : '已安装 ${installed.version}',
+                              ? context.l10n.settingsNoReleaseRecords
+                              : context.l10n.settingsInstalledVersion(
+                                  installed.version,
+                                ),
                         ),
                         subtitle: Text(
                           channel == null
-                              ? '这个版本暂时无法在应用内检查更新。'
-                              : '检查更新后可查看发布说明。',
+                              ? context.l10n.settingsUpdateCheckUnavailable
+                              : context.l10n.settingsCheckForReleaseNotes,
                         ),
                       ),
                     ],
@@ -109,28 +112,29 @@ class AppUpdatesPage extends HookConsumerWidget {
           )) {
             throw StateError('无法打开更新页面。');
           }
-        }, failure: '无法打开更新页面。请检查网络后重试。');
+        }, failure: context.l10n.settingsOpenUpdatePageFailed);
       }
     }
 
     Future<void> check() async {
       if (checking.value) return;
       if (channel == null) {
-        status.value = '这个版本暂时无法在应用内检查更新。';
+        status.value = context.l10n.settingsUpdateCheckUnavailable;
         return;
       }
       if (installed == null) return;
       checking.value = true;
-      status.value = '正在检查…';
+      status.value = context.l10n.settingsChecking;
       final List<AppRelease> accepted;
       try {
         accepted = await channel();
       } on Exception catch (error) {
         final reason = switch (error) {
-          FormatException() => '无法读取更新记录',
-          SocketException() || TimeoutException() => '连接更新服务超时或中断。请稍后重试。',
-          HttpException() => '更新服务暂时不可用。请稍后重试。',
-          TlsException() => '无法验证更新服务。请稍后重试。',
+          FormatException() => l10n.settingsUpdateRecordsUnreadable,
+          SocketException() ||
+          TimeoutException() => l10n.settingsUpdateServiceTimeout,
+          HttpException() => l10n.settingsUpdateServiceUnavailable,
+          TlsException() => l10n.settingsUpdateServiceUnverified,
           _ => null,
         };
         if (reason == null) rethrow;
@@ -148,12 +152,14 @@ class AppUpdatesPage extends HookConsumerWidget {
         }
       }
       releases.value = accepted;
-      status.value = latest == null ? '已是最新版本' : '发现 ${latest.version}';
+      status.value = latest == null
+          ? context.l10n.settingsUpToDate
+          : context.l10n.settingsFoundVersion(latest.version);
       if (latest != null) await present(latest, installed);
     }
 
     return PageFrame(
-      title: '关于与更新',
+      title: context.l10n.settingsAboutTitle,
       child: GroupedListView(
         padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
         children: [
@@ -164,24 +170,29 @@ class AppUpdatesPage extends HookConsumerWidget {
                   icon: LucideIcons.info,
                   backgroundColor: FunctionTone.utility,
                 ),
-                title: const Text('当前版本'),
+                title: Text(context.l10n.settingsCurrentVersionTitle),
                 value: installed == null
-                    ? (info.hasError ? '读取失败' : '读取中…')
-                    : '${installed.version}（构建 ${installed.buildNumber}）',
+                    ? (info.hasError
+                          ? context.l10n.settingsReadFailed
+                          : context.l10n.settingsReading)
+                    : context.l10n.settingsVersionWithBuild(
+                        installed.version,
+                        installed.buildNumber,
+                      ),
               ),
               AppListRow(
                 leading: const ListIconBadge(
                   icon: AppIcons.refresh,
                   backgroundColor: FunctionTone.utility,
                 ),
-                title: const Text('检查更新'),
+                title: Text(context.l10n.settingsCheckForUpdatesTitle),
                 subtitle: status.value == null ? null : Text(status.value!),
                 trailing: checking.value
                     ? null
                     : AppButton(
                         size: AppButtonSize.section,
                         onPressed: check,
-                        label: '检查',
+                        label: context.l10n.settingsCheckAction,
                       ),
                 onTap: checking.value ? null : check,
               ),
@@ -189,7 +200,9 @@ class AppUpdatesPage extends HookConsumerWidget {
                 ActionRow(
                   icon: AppIcons.download,
                   color: FunctionTone.transfer,
-                  title: '发现新版本 ${newer.version}',
+                  title: context.l10n.settingsNewVersionAvailable(
+                    newer.version,
+                  ),
                   onTap: () => present(newer, installed),
                 ),
               AppListRow(
@@ -197,28 +210,28 @@ class AppUpdatesPage extends HookConsumerWidget {
                   icon: LucideIcons.history,
                   backgroundColor: FunctionTone.archive,
                 ),
-                title: const Text('更新记录'),
+                title: Text(context.l10n.settingsUpdateHistoryTitle),
                 chevron: true,
                 onTap: showHistory,
               ),
             ],
           ),
-          const SectionTitle('关于'),
+          SectionTitle(context.l10n.settingsAboutSection),
           SettingsGroup(
             children: [
               ActionRow(
                 icon: LucideIcons.fileText,
-                title: '开源许可',
+                title: context.l10n.settingsLicensesTitle,
                 onTap: () => showLicensePage(
                   context: context,
-                  applicationName: '邻接 Interconnect',
+                  applicationName: context.l10n.settingsLicenseAppName,
                   applicationVersion: installed?.version,
-                  applicationLegalese: '媒体解码使用 LGPL 2.1 或更高版本许可的 FFmpeg。',
+                  applicationLegalese: context.l10n.settingsLicenseLegalese,
                 ),
               ),
-              const ActionRow(
+              ActionRow(
                 icon: LucideIcons.monitorSmartphone,
-                title: '跨设备互联',
+                title: context.l10n.settingsCrossDeviceTitle,
               ),
             ],
           ),
@@ -247,7 +260,10 @@ class _ReleaseCard extends StatelessWidget {
             children: [
               Flexible(child: Text(release.version, style: type.title3)),
               if (installed)
-                const StatusTag('已安装', tone: StatusTagTone.success),
+                StatusTag(
+                  context.l10n.settingsInstalledTag,
+                  tone: StatusTagTone.success,
+                ),
               const Spacer(),
               Text(
                 MaterialLocalizations.of(context)
@@ -310,12 +326,17 @@ class _UpdatePrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
-    final title = Text('发现新版本 ${latest.version}', style: type.headline);
+    final title = Text(
+      context.l10n.settingsNewVersionAvailable(latest.version),
+      style: type.headline,
+    );
     final detail = Text(
       [
-        '当前 ${current.version}',
+        context.l10n.settingsCurrentVersionShort(current.version),
         if (latest.bytes case final bytes?)
-          '安装包 ${(bytes / 1048576).toStringAsFixed(1)} MB',
+          context.l10n.settingsPackageSize(
+            (bytes / 1048576).toStringAsFixed(1),
+          ),
       ].join(' · '),
       style: type.subheadline.copyWith(color: colors.textSecondary),
     );
@@ -344,7 +365,7 @@ class _UpdatePrompt extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '本次更新',
+                    context.l10n.settingsWhatsNew,
                     style: type.captionEmphasis.copyWith(color: colors.text),
                   ),
                 ),
@@ -352,7 +373,7 @@ class _UpdatePrompt extends StatelessWidget {
                   role: AppButtonRole.text,
                   size: AppButtonSize.section,
                   onPressed: () => Navigator.pop(context, 'history'),
-                  label: '查看更新记录',
+                  label: context.l10n.settingsViewHistoryAction,
                 ),
               ],
             ),
@@ -371,7 +392,7 @@ class _UpdatePrompt extends StatelessWidget {
     if (!wide) {
       return AppAlertDialog(
         glass: true,
-        title: Text('发现新版本 ${latest.version}'),
+        title: Text(context.l10n.settingsNewVersionAvailable(latest.version)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -379,8 +400,14 @@ class _UpdatePrompt extends StatelessWidget {
           children: [detail, notes],
         ),
         actions: [
-          TextButton(onPressed: later, child: const Text('稍后')),
-          FilledButton(onPressed: open, child: const Text('前往发布渠道')),
+          TextButton(
+            onPressed: later,
+            child: Text(context.l10n.settingsLaterAction),
+          ),
+          FilledButton(
+            onPressed: open,
+            child: Text(context.l10n.settingsOpenReleaseChannelAction),
+          ),
         ],
       );
     }
@@ -450,7 +477,7 @@ class _UpdatePrompt extends StatelessWidget {
                           role: AppButtonRole.secondaryOnGlass,
                           expand: true,
                           onPressed: later,
-                          label: '稍后',
+                          label: context.l10n.settingsLaterAction,
                         ),
                       ),
                       Expanded(
@@ -459,7 +486,7 @@ class _UpdatePrompt extends StatelessWidget {
                           expand: true,
                           onPressed: open,
                           icon: LucideIcons.externalLink,
-                          label: '前往发布渠道',
+                          label: context.l10n.settingsOpenReleaseChannelAction,
                         ),
                       ),
                     ],

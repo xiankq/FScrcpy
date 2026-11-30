@@ -48,6 +48,7 @@ import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart' show confirm, appSnackBar;
 import 'package:scrcpy_connect/widgets/remote_failure.dart';
 import 'package:scrcpy_connect/widgets/remote_views.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class ControlPage extends ConsumerStatefulWidget {
   const ControlPage({
@@ -119,7 +120,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
     if (!_sourcesCurrent || presentation.exiting) return;
     if (connection != currentConnection() ||
         !identical(wake, ref.read(deviceWakeProvider))) {
-      throw const RequestFailure('stale_connection', '点亮请求所属连接已变化，请核对当前画面。');
+      throw RequestFailure('stale_connection', l10n.controlWakeStaleConnection);
     }
   }
 
@@ -135,7 +136,9 @@ class _ControlPageState extends ConsumerState<ControlPage>
       if (mounted && presentation.errorCode == 'device_asleep') await start();
     } catch (failure) {
       if (mounted) {
-        notices.show(remoteFailure(failure, fallback: '暂时无法确认屏幕是否已点亮。请先查看手机。'));
+        notices.show(
+          remoteFailure(failure, fallback: l10n.controlWakeUnconfirmed),
+        );
       }
     } finally {
       if (mounted) setState(() => waking = false);
@@ -162,7 +165,9 @@ class _ControlPageState extends ConsumerState<ControlPage>
       ).push<void>(context);
     } catch (failure) {
       if (mounted) {
-        notices.show(remoteFailure(failure, fallback: '无法截图。请等手机画面恢复后再试。'));
+        notices.show(
+          remoteFailure(failure, fallback: l10n.controlScreenshotFailed),
+        );
       }
     }
   }
@@ -184,7 +189,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
     } catch (failure) {
       if (mounted && !presentation.exiting) {
         notices.show(
-          remoteFailure(failure, fallback: '无法打开独立应用画面。请在手机屏幕继续操作。'),
+          remoteFailure(failure, fallback: l10n.controlAppWindowOpenFailed),
         );
       }
     } finally {
@@ -311,7 +316,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
         if (mounted) setState(() {});
       },
       onFailure: (failure) => notices.show(
-        remoteFailure(failure, fallback: '暂时无法确认屏幕比例是否已更新。请先查看手机画面。'),
+        remoteFailure(failure, fallback: l10n.controlRatioUnconfirmed),
       ),
     );
     screenState = RemoteScreenState(
@@ -373,7 +378,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
           await (newWindowWake ??= requestWake().catchError((Object failure) {
             if (mounted) {
               notices.show(
-                remoteFailure(failure, fallback: '暂时无法确认屏幕是否已点亮。请先查看手机。'),
+                remoteFailure(failure, fallback: l10n.controlWakeUnconfirmed),
               );
             }
           }, test: (failure) => failure is RequestFailure));
@@ -458,9 +463,9 @@ class _ControlPageState extends ConsumerState<ControlPage>
     if (!_sourcesCurrent) return;
     if (!await confirm(
           context,
-          '关闭本次打开记录？',
-          '应用可能已在手机运行。仅关闭本次控制会话并保留真实任务；之后可明确选择重新打开，这可能迁移现有任务。',
-          action: '确认关闭',
+          l10n.controlCloseLaunchTitle,
+          l10n.controlCloseLaunchMessage,
+          action: l10n.controlCloseLaunchConfirm,
         ) ||
         !_sourcesCurrent) {
       return;
@@ -815,14 +820,17 @@ class _ControlPageState extends ConsumerState<ControlPage>
         if (result.lockFailure case final failure?) {
           feedback!.showSnackBar(
             appSnackBar(
-              remoteFailure(failure, fallback: '暂时无法确认手机是否已熄屏。请先查看手机。'),
+              remoteFailure(failure, fallback: l10n.controlSleepUnconfirmed),
             ),
           );
         }
         if (result.closeFailure case final failure?) {
           feedback!.showSnackBar(
             appSnackBar(
-              remoteFailure(failure, fallback: '暂时无法确认窗口是否已关闭。请先查看「当前活动」。'),
+              remoteFailure(
+                failure,
+                fallback: l10n.controlWindowCloseUnconfirmed,
+              ),
             ),
           );
         }
@@ -831,7 +839,9 @@ class _ControlPageState extends ConsumerState<ControlPage>
         if (receipt?.sessionId == id &&
             keepActive != null &&
             !keepActive.cleanupConfirmed) {
-          feedback!.showSnackBar(appSnackBar('窗口已关闭。请在手机上检查自动熄屏是否已恢复。'));
+          feedback!.showSnackBar(
+            appSnackBar(l10n.controlWindowClosedCheckAutoSleep),
+          );
         }
       }),
     );
@@ -960,7 +970,6 @@ class _ControlPageState extends ConsumerState<ControlPage>
     );
     final desktop = _pane?.desktop;
     if (desktop != null &&
-        widget.packageName == null &&
         !loadingBackdrop &&
         valid &&
         !ime &&
@@ -1072,7 +1081,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
                       : null,
                   deviceLabel: deviceName(currentDevice ?? widget.device),
                   connectionLabel: unverified || currentDevice == null
-                      ? '连接状态待核对'
+                      ? context.l10n.controlConnectionUnverified
                       : deviceStatusText(currentDevice),
                   soundControl: RemoteAudioControl(deviceId: widget.device.id),
                 ),

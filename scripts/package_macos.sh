@@ -13,8 +13,8 @@ begin() {
   printf 'INFO [macOS installer/%s] Started\n' "$step"
 }
 mkdir "$stage/root"
-staged="$stage/root/Interconnect.app"
-disk="$stage/Interconnect.dmg"
+staged="$stage/root/Fscrcpy.app"
+disk="$stage/Fscrcpy.dmg"
 ditto "$bundle" "$staged"
 ln -s /Applications "$stage/root/Applications"
 
@@ -36,7 +36,7 @@ if [[ -n "${MACOS_SIGNING_IDENTITY:-}" ]]; then
 fi
 
 begin 'create disk image'
-hdiutil create -format UDZO -volname Interconnect -srcfolder "$stage/root" "$disk"
+hdiutil create -format UDZO -volname Fscrcpy -srcfolder "$stage/root" "$disk"
 
 if [[ -n "${MACOS_SIGNING_IDENTITY:-}" ]]; then
   begin notarize

@@ -5,6 +5,7 @@ import 'package:scrcpy_connect/core/files/models/incoming_share.dart';
 import 'package:scrcpy_connect/core/media/models/device_audio_snapshot.dart';
 import 'package:scrcpy_connect/core/media/models/recovered_video_session.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 同一业务版本内读取的校准事实。功能查询与资源仍由所属模块维护。
 final class RuntimeSnapshot {
@@ -28,7 +29,10 @@ final class RuntimeSnapshot {
        ]),
        observations = List.unmodifiable(observations) {
     if (sequence < 0) {
-      throw const RequestFailure('invalid_snapshot', '状态快照缺少有效版本。');
+      throw RequestFailure(
+        'invalid_snapshot',
+        l10n.coreRecoverySnapshotNoVersion,
+      );
     }
     _checkIds(this.sessions.map((item) => item.session.sessionId));
     _checkIds(this.sources.map((item) => item.sourceId));
@@ -58,7 +62,10 @@ void _checkIds(Iterable<String> values) {
   final ids = <String>{};
   for (final id in values) {
     if (id.isEmpty || !ids.add(id)) {
-      throw const RequestFailure('invalid_snapshot', '状态快照包含无效或重复的媒体标识。');
+      throw RequestFailure(
+        'invalid_snapshot',
+        l10n.coreRecoverySnapshotMediaInvalid,
+      );
     }
   }
 }

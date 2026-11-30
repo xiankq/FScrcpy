@@ -13,7 +13,8 @@ add_executable(${BINARY_NAME}
 apply_standard_settings(${BINARY_NAME})
 
 target_compile_definitions(${BINARY_NAME} PRIVATE
-  APPLICATION_ID="${APPLICATION_ID}" APP_DISPLAY_NAME="${APP_DISPLAY_NAME}")
+  APPLICATION_ID="${APPLICATION_ID}" APP_DISPLAY_NAME="${APP_DISPLAY_NAME}"
+  APP_DISPLAY_NAME_ZH="${APP_DISPLAY_NAME_ZH}")
 
 # 添加依赖库，应用专用依赖也在此加入。
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)

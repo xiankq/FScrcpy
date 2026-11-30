@@ -1,5 +1,6 @@
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/control/models/video_session.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 副作用记录的阶段，不表示 Android 应用当前的生命周期。
 enum AppLaunchStatus { pending, unknown, observed, closed }
@@ -36,7 +37,7 @@ final class AppLaunchRecord {
     recordOnly: true,
     linkedSessionId: operationId == sessionId ? null : sessionId,
     failureCode: failureCode,
-    reason: '应用打开请求可能已提交。请先核对手机并明确关闭本次记录，再选择重新打开。',
+    reason: l10n.sysControlAppOpenMayBeSubmitted,
   );
 
   Map<String, Object?> toJson() => {
@@ -66,6 +67,6 @@ final class AppLaunchRecord {
 
 final class AppLaunchUncertain extends RequestFailure {
   AppLaunchUncertain(this.record)
-    : super('app_launch_unknown', '应用打开结果尚待核对，不会再次提交打开请求。');
+    : super('app_launch_unknown', l10n.sysControlAppOpenPending);
   final AppLaunchRecord record;
 }

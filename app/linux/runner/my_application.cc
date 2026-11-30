@@ -256,7 +256,7 @@ void desktop_window_dispose(gpointer data) {
 // title_bar 为 true 时由 Flutter 绘制标题栏，只用于主窗口。
 void register_desktop_window(FlView* view, bool title_bar) {
   auto* window = GTK_WINDOW(gtk_widget_get_toplevel(GTK_WIDGET(view)));
-  gtk_window_set_title(window, APP_DISPLAY_NAME);
+  gtk_window_set_title(window, app_display_name());
   gtk_widget_set_size_request(GTK_WIDGET(view), 400, 300);
 
   auto* messenger = fl_engine_get_binary_messenger(fl_view_get_engine(view));
@@ -293,6 +293,14 @@ void register_desktop_window(FlView* view, bool title_bar) {
 }
 
 }  // namespace
+
+gboolean app_prefers_chinese() {
+  return g_str_has_prefix(g_get_language_names()[0], "zh");
+}
+
+const char* app_display_name() {
+  return app_prefers_chinese() ? APP_DISPLAY_NAME_ZH : APP_DISPLAY_NAME;
+}
 
 // 收到 Flutter 首帧时调用。
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -397,7 +405,7 @@ static void my_application_init(MyApplication* self) {}
 MyApplication* my_application_new() {
   // 使用应用 ID 作为进程名，帮助 GTK 与桌面环境关联对应的 .desktop 文件，使系统能以应用身份识别运行进程。
   g_set_prgname(APPLICATION_ID);
-  g_set_application_name(APP_DISPLAY_NAME);
+  g_set_application_name(app_display_name());
 
   // 唯一实例：再次启动时由已运行的进程收到 activate 并显示主窗口，然后新进程退出。
   return MY_APPLICATION(g_object_new(my_application_get_type(),

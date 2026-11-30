@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/connection_validation.dart';
 import 'package:scrcpy_connect/core/devices/device_discovery_provider.dart';
 import 'package:scrcpy_connect/core/devices/device_setup.dart';
@@ -26,11 +27,11 @@ class DeviceDiscoveryPage extends ConsumerWidget {
     final state = ref.watch(deviceDiscoveryProvider);
     void refresh() => ref.invalidate(deviceDiscoveryProvider);
     return PageFrame(
-      title: '发现设备',
+      title: context.l10n.setupDiscoverTitle,
       actions: [
         GlassActionIcon(
           onPressed: refresh,
-          tooltip: '刷新',
+          tooltip: context.l10n.setupRefresh,
           icon: const Icon(AppIcons.refresh),
         ),
       ],
@@ -49,8 +50,8 @@ class DeviceDiscoveryPage extends ConsumerWidget {
           data: state.value,
           error: state.error,
           onRefresh: refresh,
-          emptyTitle: '暂时无法发现设备',
-          failure: '请让手机和本机连着同一 Wi-Fi，并打开手机的无线调试。',
+          emptyTitle: context.l10n.setupDiscoverUnavailable,
+          failure: context.l10n.setupDiscoverFailure,
           builder: (context, list) {
             if (list.isEmpty) {
               return GroupedListView(
@@ -60,12 +61,12 @@ class DeviceDiscoveryPage extends ConsumerWidget {
                     icon: AppIcons.connectionDiscovery,
 
                     scene: EmptyScene.pulse,
-                    title: '未发现设备',
-                    message: '检查手机无线调试与网络后重新查找。',
+                    title: context.l10n.setupDiscoverEmptyTitle,
+                    message: context.l10n.setupDiscoverEmptyMessage,
                     action: AppButton(
                       role: AppButtonRole.primary,
                       onPressed: refresh,
-                      label: '重新查找',
+                      label: context.l10n.setupSearchAgain,
                     ),
                   ),
                 ],
@@ -134,20 +135,24 @@ class _DiscoveredRow extends StatelessWidget implements GroupedRow {
       icon: LucideIcons.smartphone,
       backgroundColor: FunctionTone.device,
     ),
-    title: Text(device.instance.isEmpty ? '附近 Android 设备' : device.instance),
+    title: Text(
+      device.instance.isEmpty
+          ? context.l10n.setupNearbyAndroidDevice
+          : device.instance,
+    ),
     subtitle: Text(_endpointLabel(device.endpoints.firstOrNull)),
     value: device.kind == .pairing
-        ? '等待配对'
+        ? context.l10n.setupAwaitingPairing
         : device.trusted
-        ? '已有配对信任'
-        : '需确认授权',
+        ? context.l10n.setupTrusted
+        : context.l10n.setupNeedsAuthorization,
     chevron: true,
     onTap: onTap,
   );
 }
 
 String _endpointLabel(DiscoveredEndpoint? endpoint) {
-  if (endpoint == null) return '端点未获取';
+  if (endpoint == null) return l10n.setupEndpointUnavailable;
   final (:address, :port) = endpoint;
   final host = address.contains(':') && !address.startsWith('[')
       ? '[$address]'

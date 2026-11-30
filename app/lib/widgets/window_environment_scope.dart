@@ -158,7 +158,7 @@ final class _WindowEnvironmentScopeState extends State<WindowEnvironmentScope>
   }
 
   static WindowEnvironment _mediaEnvironmentOf(BuildContext context) {
-    return windowEnvironmentFromMedia(MediaQuery.of(context));
+    return windowEnvironmentFromView(context);
   }
 
   static WindowEnvironment _merge(
@@ -209,7 +209,7 @@ final class FlutterWindowEnvironment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final media = windowEnvironmentFromMedia(MediaQuery.of(context));
+    final media = windowEnvironmentFromView(context);
     return _WindowEnvironmentInherited(
       environment: WindowEnvironment(
         width: media.width,

@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/media/audio_player.dart';
 import 'package:scrcpy_connect/core/media/models/audio_output_event.dart';
 import 'package:scrcpy_connect/core/media/remote_audio.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 进程或引擎范围内的输出所有者；捕获协调器持有远端捕获，平台持有系统焦点及前台服务资格。
 /// PCM 数据包不进入 Dart。
@@ -65,12 +66,12 @@ class AudioOutputService {
         id.length > 256 ||
         device.isEmpty ||
         device.length > 256) {
-      throw const RequestFailure('invalid_argument', '声音身份无效。');
+      throw RequestFailure('invalid_argument', l10n.coreAudioIdentityInvalid);
     }
     if (_stopped.contains(id) || cancelled?.call() == true) throw _cancelled();
     if (_entries[id] case final existing?) {
       if (existing.device != device) {
-        throw const RequestFailure('source_changed', '声音输出不属于这台设备。');
+        throw RequestFailure('source_changed', l10n.coreAudioOutputWrongDevice);
       }
       await existing.ready;
       _check(existing);
@@ -78,13 +79,13 @@ class AudioOutputService {
     }
     _input(stream);
     if (_retiring.any((entry) => entry.id == id)) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'audio_cleanup_unconfirmed',
-        '原声音输出尚未确认释放，请先重试停止。',
+        l10n.coreAudioPreviousOutputNotReleased,
       );
     }
     if (_entries.length + _retiring.length >= 16) {
-      throw const RequestFailure('resource_busy', '声音输出数量已达上限。');
+      throw RequestFailure('resource_busy', l10n.coreAudioOutputLimitReached);
     }
     final entry = _AudioOutput(id, device, _factory(), cancelled);
     _entries[id] = entry;
@@ -112,7 +113,10 @@ class AudioOutputService {
       if (endpoint.codec != 'pcm_s16le' ||
           endpoint.attachAddress <= 0 ||
           endpoint.detachAddress <= 0) {
-        throw const RequestFailure('invalid_endpoint', '声音输入不是有效的原生数据源。');
+        throw RequestFailure(
+          'invalid_endpoint',
+          l10n.coreAudioInputNotNativeSource,
+        );
       }
       entry.observer = entry.player.events.listen(
         (event) {
@@ -123,19 +127,28 @@ class AudioOutputService {
           } else if (event is MediaPlayerFailed) {
             _fail(
               entry,
-              const RequestFailure('audio_failed', '声音播放器报告媒体输入失败。'),
+              RequestFailure('audio_failed', l10n.coreAudioPlayerInputFailed),
             );
           }
         },
         onError: (Object _, StackTrace _) {
-          _fail(entry, const RequestFailure('audio_failed', '声音播放器事件连接已中断。'));
+          _fail(
+            entry,
+            RequestFailure(
+              'audio_failed',
+              l10n.coreAudioPlayerEventsInterrupted,
+            ),
+          );
         },
       );
       final format = await _await(entry, entry.player.open(endpoint));
       if (format.codec != 'pcm_s16le' ||
           format.sampleRate != 48000 ||
           format.channels != 2) {
-        throw const RequestFailure('audio_format', '播放器没有返回所需的 48kHz 双声道 PCM。');
+        throw RequestFailure(
+          'audio_format',
+          l10n.coreAudioPlayerFormatUnsupported,
+        );
       }
       entry.mediaInfoReady = entry.opened = true;
       await _await(entry, entry.player.volume(entry.volume, entry.muted));
@@ -146,7 +159,10 @@ class AudioOutputService {
         _check(entry);
         final relay = await _await(entry, sourceStatus(entry.relay!));
         if (relay.status == ScrcpySourceState.closed) {
-          throw const RequestFailure('audio_input_closed', '声音输入已结束，尚未完成播放确认。');
+          throw RequestFailure(
+            'audio_input_closed',
+            l10n.coreAudioInputClosedBeforeConfirmed,
+          );
         }
         final packets = relay.packets;
         if (packets > 0) {
@@ -252,7 +268,7 @@ class AudioOutputService {
     final revision = ++entry.requestRevision;
     if (++entry.queued > 12) {
       entry.queued--;
-      throw const RequestFailure('resource_busy', '声音状态更新过于频繁，请稍后再试。');
+      throw RequestFailure('resource_busy', l10n.coreAudioUpdatesTooFrequent);
     }
     final operation = entry.control.then((_) async {
       _check(entry);
@@ -294,12 +310,12 @@ class AudioOutputService {
     required bool muted,
   }) async {
     if (!volume.isFinite || volume < 0 || volume > 1) {
-      throw const RequestFailure('invalid_argument', '音量必须在 0 到 1 之间。');
+      throw RequestFailure('invalid_argument', l10n.coreAudioVolumeOutOfRange);
     }
     final entry = _entry(id);
     if (++entry.queued > 12) {
       entry.queued--;
-      throw const RequestFailure('resource_busy', '声音状态更新过于频繁，请稍后再试。');
+      throw RequestFailure('resource_busy', l10n.coreAudioUpdatesTooFrequent);
     }
     try {
       await entry.ready;
@@ -345,9 +361,9 @@ class AudioOutputService {
         await _reconcile('background_unavailable');
       }
       if (error is RequestFailure) rethrow;
-      throw const RequestFailure(
+      throw RequestFailure(
         'audio_background_unavailable',
-        '系统尚未确认媒体后台运行资格。',
+        l10n.coreAudioBackgroundNotConfirmed,
       );
     }
     await _reconcile('background_policy');
@@ -463,7 +479,7 @@ class AudioOutputService {
       if (result.granted && epoch != null && epoch >= 0) {
         await _releaseEpoch(epoch);
       }
-      throw const RequestFailure('audio_focus_denied', '系统没有确认新的声音焦点，尚未开始播放。');
+      throw RequestFailure('audio_focus_denied', l10n.coreAudioFocusNotGranted);
     }
     _epoch = epoch;
     _lastEpoch = epoch;
@@ -499,9 +515,9 @@ class AudioOutputService {
     try {
       await operation.timeout(operationTimeout);
     } catch (_) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'audio_focus_cleanup_unconfirmed',
-        '声音焦点租约尚未确认释放，请重试关闭。',
+        l10n.coreAudioFocusLeaseNotReleased,
       );
     }
   }
@@ -518,9 +534,9 @@ class AudioOutputService {
         await acquiring.timeout(operationTimeout);
       } catch (_) {
         if (identical(_acquiring, acquiring)) {
-          throw const RequestFailure(
+          throw RequestFailure(
             'audio_focus_cleanup_unconfirmed',
-            '原声音焦点申请尚未结束，请重试关闭。',
+            l10n.coreAudioFocusRequestPending,
           );
         }
         // 申请已结束；失败或取消不代表其迟到租约已经释放，继续排空原代次。
@@ -561,9 +577,9 @@ class AudioOutputService {
       }
       await _syncBackground();
     } catch (_) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'audio_background_cleanup_unconfirmed',
-        '原后台声音请求尚未确认结束，请重试关闭。',
+        l10n.coreAudioBackgroundRequestPending,
       );
     }
   }
@@ -585,9 +601,9 @@ class AudioOutputService {
           !_disposed &&
           _backgroundAllowed &&
           _entries.isNotEmpty) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'audio_background_unavailable',
-          '系统尚未确认媒体前台服务，声音不会在后台播放。',
+          l10n.coreAudioForegroundServiceNotConfirmed,
         );
       }
     }
@@ -697,9 +713,9 @@ class AudioOutputService {
 
   void _checkReleased([String? device]) {
     if (_retiring.any((entry) => device == null || entry.device == device)) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'audio_cleanup_unconfirmed',
-        '声音输出尚未确认释放，请重试关闭。',
+        l10n.coreAudioOutputNotReleased,
       );
     }
   }
@@ -809,21 +825,21 @@ class AudioOutputService {
     _checkOwner();
     final entry = _entries[id];
     if (entry == null) {
-      throw const RequestFailure('audio_source_required', '声音输出已结束。');
+      throw RequestFailure('audio_source_required', l10n.coreAudioOutputEnded);
     }
     _check(entry);
     return entry;
   }
 
   RequestFailure _abort(_AudioOutput entry) => entry.timedOut
-      ? const RequestFailure('audio_timeout', '尚未取得完整的真实声音播放证据。')
+      ? RequestFailure('audio_timeout', l10n.coreAudioPlaybackNotVerified)
       : _cancelled();
   RequestFailure _failure(Object error, _AudioOutput entry) =>
       error is RequestFailure
       ? error
       : RequestFailure(
           error is TimeoutException ? 'audio_timeout' : 'audio_failed',
-          '声音输出尚未完成确认。',
+          l10n.coreAudioOutputNotConfirmed,
           {
             'diagnostics': [
               for (final event in entry.diagnostics) event.toDiagnosticFields(),
@@ -915,10 +931,11 @@ class _AudioOutput {
   }
 }
 
-RequestFailure _cancelled() => const RequestFailure('cancelled', '此声音操作已结束。');
+RequestFailure _cancelled() =>
+    RequestFailure('cancelled', l10n.coreAudioOperationEnded);
 void _input(DeviceAudioSnapshot stream) {
   final source = stream.audioSourceId;
   if (source is! String || !RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(source)) {
-    throw const RequestFailure('invalid_endpoint', '缺少有效的原生声音源。');
+    throw RequestFailure('invalid_endpoint', l10n.coreAudioNativeSourceMissing);
   }
 }

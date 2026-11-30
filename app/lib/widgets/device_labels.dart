@@ -1,8 +1,12 @@
 import 'package:scrcpy_connect/core/devices/models/device_battery.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
-String deviceName(DeviceSnapshot device) =>
-    device.name ?? device.model ?? 'Android 设备';
+/// 没有名字时保存的是固定的中文占位名（见 `core/devices`），显示时按当前语言替换。
+String deviceName(DeviceSnapshot device) => switch (device.name) {
+  null || 'Android 设备' => device.model ?? l10n.commonAndroidDevice,
+  final name => name,
+};
 
 bool deviceConnectionInProgress(DeviceSnapshot device) =>
     switch (device.status) {
@@ -16,66 +20,67 @@ bool hasDeviceConnectionIntent(DeviceSnapshot device) =>
     (device.transport != DeviceTransport.usb && device.autoReconnect == true);
 
 String deviceStatusText(DeviceSnapshot device) => switch (device.status) {
-  .offline when device.transport != .usb && device.autoReconnect => '等待重连',
-  .offline => '离线',
-  .connected => '已连接',
-  .checking => '正在检查',
-  .connecting => '正在连接',
-  .reconnecting => '正在恢复连接',
-  .paired => '已配对，尚未连接',
+  .offline when device.transport != .usb && device.autoReconnect =>
+    l10n.commonStatusWaitingReconnect,
+  .offline => l10n.commonStatusOffline,
+  .connected => l10n.commonStatusConnected,
+  .checking => l10n.commonStatusChecking,
+  .connecting => l10n.commonStatusConnecting,
+  .reconnecting => l10n.commonStatusReconnecting,
+  .paired => l10n.commonStatusPaired,
   .unauthorized
       when device.transport == .tls || device.transport == .wireless =>
-    '需要重新配对',
-  .unauthorized => '需要在手机上重新允许',
-  .unknown => '尚未检查',
-  .failed => '失败',
-  .authorizing => '请在手机上点「允许」',
+    l10n.commonStatusNeedsRepair,
+  .unauthorized => l10n.commonStatusNeedsAllowOnPhone,
+  .unknown => l10n.commonStatusUnchecked,
+  .failed => l10n.commonStatusFailed,
+  .authorizing => l10n.commonStatusAuthorizing,
 };
 
 String statusText(String status) => switch (status) {
-  'connected' => '已连接',
-  'checking' => '正在检查',
-  'connecting' => '正在连接',
-  'reconnecting' => '正在恢复连接',
-  'paired' => '已配对，尚未连接',
-  'unauthorized' => '需要重新授权',
-  'available' => '可用',
-  'limited' => '受限',
-  'unavailable' => '不可用',
-  'needsSetup' => '需要设置',
-  'unknown' => '尚未检查',
-  'completed' => '已完成',
-  'failed' => '失败',
-  'cancelled' => '已取消',
-  'running' => '传输中',
-  'pending' => '等待中',
-  'queued' => '等待传输',
-  'finalizing' => '正在校验并保存',
-  'interrupted' => '已中断，等待核对',
-  'skipped' => '已跳过',
-  'ready' => '画面可用',
-  'active' => '进行中',
-  'ringing' => '来电响铃',
-  'dialing' => '正在拨号',
-  'holding' => '已保持通话',
-  'ended' => '已结束',
-  'starting' => '正在启动',
-  'playing' => '正在播放',
-  'stopped' => '已停止',
-  'offline' => '离线',
-  'paused' => '已暂停',
-  'conflict' => '等待处理同名文件',
-  'partial' => '部分完成',
-  'partialFailure' => '部分传输失败',
-  'completedWithSkips' => '部分内容已跳过',
-  _ => '状态待核验',
+  'connected' => l10n.commonStatusConnected,
+  'checking' => l10n.commonStatusChecking,
+  'connecting' => l10n.commonStatusConnecting,
+  'reconnecting' => l10n.commonStatusReconnecting,
+  'paired' => l10n.commonStatusPaired,
+  'unauthorized' => l10n.commonStatusNeedsReauthorize,
+  'available' => l10n.commonStatusAvailable,
+  'limited' => l10n.commonStatusLimited,
+  'unavailable' => l10n.commonStatusUnavailable,
+  'needsSetup' => l10n.commonStatusNeedsSetup,
+  'unknown' => l10n.commonStatusUnchecked,
+  'completed' => l10n.commonStatusCompleted,
+  'failed' => l10n.commonStatusFailed,
+  'cancelled' => l10n.commonStatusCancelled,
+  'running' => l10n.commonStatusRunning,
+  'pending' => l10n.commonStatusPending,
+  'queued' => l10n.commonStatusQueued,
+  'finalizing' => l10n.commonStatusFinalizing,
+  'interrupted' => l10n.commonStatusInterrupted,
+  'skipped' => l10n.commonStatusSkipped,
+  'ready' => l10n.commonStatusReady,
+  'active' => l10n.commonStatusActive,
+  'ringing' => l10n.commonStatusRinging,
+  'dialing' => l10n.commonStatusDialing,
+  'holding' => l10n.commonStatusHolding,
+  'ended' => l10n.commonStatusEnded,
+  'starting' => l10n.commonStatusStarting,
+  'playing' => l10n.commonStatusPlaying,
+  'stopped' => l10n.commonStatusStopped,
+  'offline' => l10n.commonStatusOffline,
+  'paused' => l10n.commonStatusPaused,
+  'conflict' => l10n.commonStatusConflict,
+  'partial' => l10n.commonStatusPartial,
+  'partialFailure' => l10n.commonStatusPartialFailure,
+  'completedWithSkips' => l10n.commonStatusCompletedWithSkips,
+  _ => l10n.commonStatusUnverified,
 };
 
 String? deviceBatteryStatusLabel(DeviceBatteryStatus status) =>
     switch (status) {
-      .charging => '正在充电',
-      .discharging => '正在放电',
-      .notCharging => '已接电源，未充电',
-      .full => '已充满',
+      .charging => l10n.commonBatteryCharging,
+      .discharging => l10n.commonBatteryDischarging,
+      .notCharging => l10n.commonBatteryNotCharging,
+      .full => l10n.commonBatteryFull,
       .unknown => null,
     };

@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:scrcpy_connect/core/content/content_cache_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 const maximumCacheBytes = 0x7fffffffffffffff;
 
@@ -30,7 +31,10 @@ final class CacheInventory {
 
 int addCacheBytes(int first, int second) {
   if (first > maximumCacheBytes - second) {
-    throw const ContentCacheFailure('invalid_argument', '缓存字节数超过容量。');
+    throw ContentCacheFailure(
+      'invalid_argument',
+      l10n.coreCacheBytesOverCapacity,
+    );
   }
   return first + second;
 }

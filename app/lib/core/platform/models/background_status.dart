@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 part 'background_status.freezed.dart';
 part 'background_status.g.dart';
@@ -33,6 +34,11 @@ abstract class BackgroundStatus with _$BackgroundStatus {
     @Default('尚未确认本机后台能力。请保持 App 在前台，并核对活动的实际状态。') String reason,
   }) = _BackgroundStatus;
 
+  /// 宿主没有给出标题或说明时，按当前界面语言补默认文案。
   factory BackgroundStatus.fromJson(Map<String, dynamic> json) =>
-      _$BackgroundStatusFromJson(json);
+      _$BackgroundStatusFromJson({
+        'title': l10n.sysBackgroundDefaultTitle,
+        'reason': l10n.sysBackgroundDefaultReason,
+        ...json,
+      });
 }

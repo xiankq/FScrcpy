@@ -13,6 +13,7 @@ import 'package:scrcpy_connect/core/identity/models/authorization_identity.dart'
 import 'package:scrcpy_connect/core/identity/models/identity_selection.dart';
 import 'package:scrcpy_connect/core/identity/models/identity_transaction.dart';
 import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/identity/models/authorization_identity.dart';
 
@@ -91,16 +92,16 @@ final class AdbIdentityService {
     final file = File(p.join(directory.path, 'device_identities.json'));
     if (await file.exists()) {
       if (await file.length() > 16 * 1024 * 1024) {
-        _fail('identity_error', '旧身份文件过大。');
+        _fail('identity_error', l10n.sysIdentityLegacyFileTooLarge);
       }
       try {
         final value = jsonDecode(await file.readAsString());
         if (value is! Map || value.keys.any((key) => key is! String)) {
-          _fail('identity_error', '旧身份文件损坏，原文件已保留。');
+          _fail('identity_error', l10n.sysIdentityLegacyFileCorrupt);
         }
         legacy = Map<String, Object?>.from(value);
       } on FormatException {
-        _fail('identity_error', '旧身份文件损坏，原文件已保留。');
+        _fail('identity_error', l10n.sysIdentityLegacyFileCorrupt);
       }
     }
     // 先完整校验需要迁移的材料，错误输入不产生部分新私钥文件。
@@ -159,7 +160,7 @@ final class AdbIdentityService {
 
   Future<void> _startTransaction(IdentityTransaction transaction) async {
     if (_transaction != null) {
-      _fail('identity_changed', '上次身份事务尚未确认，请先核对或重试清理。');
+      _fail('identity_changed', l10n.sysIdentityTransactionPending);
     }
     await _transactions.write(transaction);
     _transaction = transaction;
@@ -189,7 +190,7 @@ final class AdbIdentityService {
           global: transaction.global,
           retainBlocked: true,
         );
-        _fail('identity_result_unknown', '身份文件与未完成事务不一致，已阻止连接；请核对本机存储。');
+        _fail('identity_result_unknown', l10n.sysIdentityFileMismatch);
       }
     }
     final cleanup = _settle(
@@ -239,7 +240,7 @@ final class AdbIdentityService {
     if ((deviceId != null &&
             (_blocked.contains(deviceId) || _mutating.contains(deviceId))) ||
         (!custom && (_globalBlocked || _mutatingGlobal))) {
-      _fail('identity_changed', '授权身份正在核对或清理，请稍后重新连接。');
+      _fail('identity_changed', l10n.sysIdentityBusy);
     }
     final generation = deviceId == null
         ? _globalGeneration
@@ -254,14 +255,16 @@ final class AdbIdentityService {
         deviceId != null &&
             (_blocked.contains(deviceId) || _mutating.contains(deviceId)) ||
         !custom && (_globalBlocked || _mutatingGlobal)) {
-      _fail('identity_changed', '读取期间授权身份已改变。');
+      _fail('identity_changed', l10n.sysIdentityChangedWhileReading);
     }
-    if (info == null) _fail('identity_unavailable', '已绑定的授权身份材料缺失，不会自动回退其他密钥。');
+    if (info == null) {
+      _fail('identity_unavailable', l10n.sysIdentityMaterialMissing);
+    }
     final expected = custom
         ? records.current.deviceIdentityFingerprints[deviceId]
         : records.current.identityFingerprint;
     if (info.fingerprint != expected) {
-      _fail('identity_changed', '授权身份文件已改变，请重新核验。');
+      _fail('identity_changed', l10n.sysIdentityFileChanged);
     }
     return IdentitySelection(
       custom ? _devicePath(deviceId) : _globalPath,
@@ -279,16 +282,16 @@ final class AdbIdentityService {
     if (selection.deviceId != null &&
         deviceId != null &&
         selection.deviceId != deviceId) {
-      _fail('identity_changed', '身份选择属于另一台设备。');
+      _fail('identity_changed', l10n.sysIdentitySelectionOtherDevice);
     }
     if (selection.deviceId == null && selection.scope == 'device') {
       if (!_candidates.contains(selection.path)) {
-        _fail('identity_changed', '专属身份候选已经结束。');
+        _fail('identity_changed', l10n.sysIdentityCandidateEnded);
       }
       final info = await _inspect(selection.path);
       if (!_candidates.contains(selection.path) ||
           info.fingerprint != selection.fingerprint) {
-        _fail('identity_changed', '专属身份候选已改变。');
+        _fail('identity_changed', l10n.sysIdentityCandidateChanged);
       }
       return;
     }
@@ -297,7 +300,7 @@ final class AdbIdentityService {
     if (selected.path != selection.path ||
         selected.fingerprint != selection.fingerprint ||
         selected.generation != selection.generation) {
-      _fail('identity_changed', '授权身份已改变，此次连接不能继续。');
+      _fail('identity_changed', l10n.sysIdentityChangedConnectionStopped);
     }
   }
 
@@ -335,7 +338,7 @@ final class AdbIdentityService {
     final intended = await _validate(pem);
     final affected = _affected(device);
     if (affected.any(_blocked.contains) || device == null && _globalBlocked) {
-      _fail('identity_changed', '上次身份变更尚待核对或清理。');
+      _fail('identity_changed', l10n.sysIdentityChangePending);
     }
     final path = device == null ? _globalPath : _devicePath(device);
     final old = await identities.inspectIdentity(path);
@@ -369,13 +372,13 @@ final class AdbIdentityService {
     if (receipt.state == AdbIdentityCommitState.unchanged &&
         receipt.error != null) {
       await _finishTransaction();
-      _fail('identity_conflict', '授权身份被其他写入改变，请重新核验。');
+      _fail('identity_conflict', l10n.sysIdentityOverwritten);
     }
     if (receipt.state == AdbIdentityCommitState.unknown) {
       _uncertain.addAll(affected);
       _globalUncertain |= device == null;
       await _retire(affected, global: device == null, retainBlocked: true);
-      _fail('identity_result_unknown', '授权身份提交结果未知，请重新打开并核对，不要重复提交。');
+      _fail('identity_result_unknown', l10n.sysIdentityCommitUnknown);
     }
     // 文件发布后即撤准入；即使公开元数据写入失败，也不能放行旧握手。
     final cleanup = _settle(_beginRetirement(affected, global: device == null));
@@ -385,7 +388,7 @@ final class AdbIdentityService {
     try {
       final info = await _inspect(path);
       if (info.fingerprint != intended.fingerprint) {
-        _fail('identity_conflict', '发布后身份文件又被改变，需要重新核对。');
+        _fail('identity_conflict', l10n.sysIdentityChangedAfterPublish);
       }
       if (device == null) {
         await records.setIdentityFingerprints(global: info.fingerprint);
@@ -405,9 +408,9 @@ final class AdbIdentityService {
     trace ??= cleanupError?.$2;
     if (failure != null) {
       if (!metadataCommitted) {
-        throw const RequestFailure(
+        throw RequestFailure(
           'identity_result_unknown',
-          '私钥已发布，但身份记录未完整提交；请重新打开核对，不要重复提交。',
+          l10n.sysIdentityRecordIncomplete,
         );
       }
       Error.throwWithStackTrace(failure, trace!);
@@ -419,7 +422,9 @@ final class AdbIdentityService {
   }
 
   Future<AuthorizationIdentity> _useGlobal(String device) async {
-    if (_blocked.contains(device)) _fail('identity_changed', '上次身份变更尚待核对或清理。');
+    if (_blocked.contains(device)) {
+      _fail('identity_changed', l10n.sysIdentityChangePending);
+    }
     await selectForDevice();
     await _startTransaction(
       IdentityTransaction(
@@ -437,9 +442,9 @@ final class AdbIdentityService {
       await _markUnauthorized({device});
     } catch (error, stack) {
       _uncertain.add(device);
-      failure = const RequestFailure(
+      failure = RequestFailure(
         'identity_result_unknown',
-        '身份来源记录尚未完整提交，请重新打开核对。',
+        l10n.sysIdentitySourceIncomplete,
       );
       trace = stack;
     }
@@ -504,7 +509,7 @@ final class AdbIdentityService {
         (record) => record.copyWith(
           status: 'unauthorized',
           autoReconnect: false,
-          reason: '授权密钥已改变，需要重新授权。',
+          reason: l10n.sysIdentityKeyChangedReauthorize,
         ),
       );
     }
@@ -537,7 +542,7 @@ final class AdbIdentityService {
     if (identity == null) {
       return _IdentityAttempt._(this, await selectForDevice(deviceId), null);
     }
-    if (deviceId != null) _fail('identity_read_only', '已有设备的授权身份只读。');
+    if (deviceId != null) _fail('identity_read_only', l10n.sysIdentityReadOnly);
     switch (identity) {
       case GlobalSetupIdentity():
         return _IdentityAttempt._(this, await selectForDevice(), null);
@@ -570,9 +575,11 @@ final class AdbIdentityService {
       _exclusive(() async {
         _checkCandidate(attempt);
         _requireDevice(id);
-        if (_transaction != null) _fail('identity_changed', '上次身份事务尚未确认。');
+        if (_transaction != null) {
+          _fail('identity_changed', l10n.sysIdentityTransactionUnconfirmed);
+        }
         if (records.current.deviceIdentityFingerprints.containsKey(id)) {
-          _fail('identity_read_only', '设备已经绑定专属身份。');
+          _fail('identity_read_only', l10n.sysIdentityAlreadyBound);
         }
         if (attempt._candidate == null) {
           await validateSelection(attempt.selection);
@@ -588,7 +595,7 @@ final class AdbIdentityService {
         final info = await _validate(pem);
         _checkCandidate(attempt);
         if (info.fingerprint != attempt.selection.fingerprint) {
-          _fail('identity_changed', '专属候选材料已经改变。');
+          _fail('identity_changed', l10n.sysIdentityCandidateMaterialChanged);
         }
         await _startTransaction(
           IdentityTransaction(
@@ -619,7 +626,7 @@ final class AdbIdentityService {
           _pending.add(id);
           _generations[id] = (_generations[id] ?? 0) + 1;
           // setup 的连接回收由其调用方完成；这里不能反向等待同一连接准入队列。
-          _fail('identity_result_unknown', '专属身份绑定尚未完整确认，请重新打开核对，不要重复提交。');
+          _fail('identity_result_unknown', l10n.sysIdentityBindingUnconfirmed);
         }
       });
 
@@ -627,14 +634,18 @@ final class AdbIdentityService {
     if (attempt._disposed ||
         attempt._candidate != null &&
             !_candidates.contains(attempt._candidate.path)) {
-      _fail('identity_changed', '此次身份候选已取消，不能继续发布。');
+      _fail('identity_changed', l10n.sysIdentityCandidateCancelled);
     }
   }
 
   /// 设备记录删除成功后调用；仅回收私钥，不删除或重新建立设备记录。
   Future<void> forgetDevice(String id) => _exclusive(() async {
-    if (!validDeviceId(id)) _fail('invalid_device_id', '设备标识无效。');
-    if (records.current.find(id) != null) _fail('identity_in_use', '请先移除设备记录。');
+    if (!validDeviceId(id)) {
+      _fail('invalid_device_id', l10n.sysIdentityInvalidDeviceId);
+    }
+    if (records.current.find(id) != null) {
+      _fail('identity_in_use', l10n.sysIdentityRemoveDeviceFirst);
+    }
     final file = File(_devicePath(id));
     if (await file.exists()) await file.delete();
     _generations.remove(id);
@@ -646,13 +657,13 @@ final class AdbIdentityService {
     try {
       return await identities.validateIdentity(_pem(pem));
     } catch (_) {
-      _fail('invalid_identity', '私钥须为 RSA-2048、指数 65537 的有效 PEM。');
+      _fail('invalid_identity', l10n.sysIdentityInvalidKey);
     }
   }
 
   Future<AdbIdentityInfo> _inspect(String path) async =>
       await identities.inspectIdentity(path) ??
-      (throw const RequestFailure('identity_unavailable', '授权身份材料缺失。'));
+      (throw RequestFailure('identity_unavailable', l10n.sysIdentityMissing));
   Future<void> _install(String path, String pem, String? expected) async {
     final receipt = await identities.replaceIdentity(
       path,
@@ -660,9 +671,11 @@ final class AdbIdentityService {
       expectedFingerprint: expected,
     );
     if (receipt.state == AdbIdentityCommitState.unknown) {
-      _fail('identity_result_unknown', '私钥文件提交结果未知，请核对后继续。');
+      _fail('identity_result_unknown', l10n.sysIdentityKeyFileCommitUnknown);
     }
-    if (receipt.error != null) _fail('identity_conflict', '私钥文件已改变，未完成绑定。');
+    if (receipt.error != null) {
+      _fail('identity_conflict', l10n.sysIdentityKeyFileChanged);
+    }
   }
 
   Future<File> _candidate() async {
@@ -676,11 +689,15 @@ final class AdbIdentityService {
   }
 
   void _requireDevice(String id) {
-    if (records.current.find(id) == null) _fail('not_found', '这台设备的本机记录已不存在。');
+    if (records.current.find(id) == null) {
+      _fail('not_found', l10n.sysIdentityDeviceRecordGone);
+    }
   }
 
   void _checkDeviceId(String id) {
-    if (!validDeviceId(id)) _fail('invalid_device_id', '设备标识无效。');
+    if (!validDeviceId(id)) {
+      _fail('invalid_device_id', l10n.sysIdentityInvalidDeviceId);
+    }
     _requireDevice(id);
   }
 
@@ -704,7 +721,9 @@ final class _IdentityAttempt implements IdentityAttempt {
   Future<void>? _disposing;
   @override
   Future<void> bindNew(String id) async {
-    if (_disposed || _bound) _fail('identity_changed', '此次身份选择已经结束。');
+    if (_disposed || _bound) {
+      _fail('identity_changed', l10n.sysIdentitySelectionEnded);
+    }
     _bound = true;
     await _owner._bindAttempt(this, id);
   }
@@ -738,7 +757,7 @@ String _pem(Object? value) {
   if (value is! String ||
       value.isEmpty ||
       utf8.encode(value).length > 32 * 1024) {
-    _fail('invalid_identity', '私钥必须为不超过 32 KiB 的 PEM 文本。');
+    _fail('invalid_identity', l10n.sysIdentityKeyTextInvalid);
   }
   return value;
 }

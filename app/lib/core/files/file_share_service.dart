@@ -17,6 +17,7 @@ import 'package:scrcpy_connect/core/files/models/file_transfer_plan.dart';
 import 'package:scrcpy_connect/core/files/models/shared_source_file.dart';
 import 'package:scrcpy_connect/core/files/models/share_inbox_event.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/files/share_limits.dart';
 
@@ -50,12 +51,14 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
   Stream<ShareInboxEvent> get events => _events.stream;
 
   void _checkOpen() {
-    if (_closed) throw const FileFailure('cancelled', '分享来源服务已关闭。');
+    if (_closed) throw FileFailure('cancelled', l10n.coreShareServiceClosed);
   }
 
   void _checkIntake() {
     _checkOpen();
-    if (_intakeStopped) throw const FileFailure('cancelled', '分享导入已停止准入。');
+    if (_intakeStopped) {
+      throw FileFailure('cancelled', l10n.coreShareIntakeStopped);
+    }
   }
 
   /// 同步撤销新来源准入；发布/核对仍可供正在收尾的传输使用，直到 close。
@@ -64,7 +67,9 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
     for (final intent in _intents.values) {
       intent.cancellation.cancel();
       if (!intent.started && !intent.result.isCompleted) {
-        intent.result.completeError(const FileFailure('cancelled', '分享导入已取消。'));
+        intent.result.completeError(
+          FileFailure('cancelled', l10n.coreShareImportCancelled),
+        );
       }
     }
     for (final id in _jobs.keys.toList()) {
@@ -88,7 +93,10 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
       ).timeout(const Duration(seconds: 120));
     } on TimeoutException {
       // 平台仍持有未确认资源；超时只结束等待，不撤销精确重试责任。
-      throw const FileFailure('share_cleanup_unconfirmed', '分享平台尚未确认本次操作，请重试。');
+      throw FileFailure(
+        'share_cleanup_unconfirmed',
+        l10n.coreSharePlatformUnconfirmed,
+      );
     }
   }
 
@@ -174,7 +182,9 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
     _checkIntake();
     final response = await _request('sharing.platform.pending', const {});
     final shares = response['shares'];
-    if (shares is! List) throw const FileFailure('invalid_share', '分享队列格式无效。');
+    if (shares is! List) {
+      throw FileFailure('invalid_share', l10n.coreShareQueueInvalid);
+    }
     for (final raw in shares) {
       await receive(PlatformShareNotice.fromJson(raw));
     }
@@ -185,11 +195,11 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
     _checkIntake();
     final id = share.shareId;
     if (_stoppingShares.contains(id)) {
-      throw const FileFailure('cancelled', '此分享正在停止或移除。');
+      throw FileFailure('cancelled', l10n.coreShareStopping);
     }
     if (_intents[id] case final running?) return running.result.future;
     if (_intents.length >= limits.pending) {
-      throw const FileFailure('share_cache_busy', '分享导入队列已满，请稍后重试。');
+      throw FileFailure('share_cache_busy', l10n.coreShareQueueFull);
     }
     final intent = _ImportIntent();
     _intents[id] = intent;
@@ -249,7 +259,7 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
         throw FileFailure('share_open_failed', share.errors.join('；'));
       }
       if (count < 0 || count > limits.sources) {
-        throw const FileFailure('share_source_limit', '一次最多分享32个来源。');
+        throw FileFailure('share_source_limit', l10n.coreShareSourceLimit);
       }
       job.openingScope = job.owner.openScope(await _files()).catchError((
         Object error,
@@ -292,12 +302,12 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
             offset is! int ||
             offset < 0 ||
             (length != null && (length is! int || length < 0))) {
-          throw const FileFailure('invalid_share', '系统来源描述符无效。');
+          throw FileFailure('invalid_share', l10n.coreShareDescriptorInvalid);
         }
         final directory = p.join(store.root.path, id);
         final free = (await job.scope!.stat(_path(directory))).freeBytes;
         if (free == null || free < BigInt.from(limits.minimumFreeBytes)) {
-          throw const FileFailure('share_cache_full', '无法确认暂存目录剩余空间，或剩余空间不足。');
+          throw FileFailure('share_cache_full', l10n.coreShareStagingSpaceLow);
         }
         final freeBudget = free - BigInt.from(limits.minimumFreeBytes);
         final budget = min(
@@ -307,11 +317,11 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
               : freeBudget.toInt(),
         );
         if (budget < 0 || (length is int && length > budget)) {
-          throw const FileFailure('share_byte_limit', '分享内容超过暂存容量。');
+          throw FileFailure('share_byte_limit', l10n.coreShareExceedsStaging);
         }
         final remaining = deadline.difference(DateTime.now());
         if (remaining <= Duration.zero) {
-          throw const FileFailure('timeout', '分享导入超时。');
+          throw FileFailure('timeout', l10n.coreShareImportTimeout);
         }
         final diskName = const Uuid().v4();
         final copy = await job.scope!.copy(
@@ -379,7 +389,10 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
           'ownerLeaseId': job.owner.leaseId,
         });
         if (receipt['cancelled'] != true) {
-          throw const FileFailure('share_cleanup_unconfirmed', '分享打开尚未确认取消。');
+          throw FileFailure(
+            'share_cleanup_unconfirmed',
+            l10n.coreShareOpenCancelUnconfirmed,
+          );
         }
         job.openIds.remove(id);
       } catch (error, stack) {
@@ -394,9 +407,9 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
           'ownerLeaseId': job.owner.leaseId,
         });
         if (receipt['released'] != true) {
-          throw const FileFailure(
+          throw FileFailure(
             'share_cleanup_unconfirmed',
-            '分享原始描述符尚未确认释放。',
+            l10n.coreShareDescriptorUnreleased,
           );
         }
         job.descriptorLeases.remove(lease);
@@ -413,7 +426,10 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
     if (job.succeeded && !job.cancellation.isCancelled) {
       await _store!.complete(job.id, job.files);
     } else {
-      await _store!.fail(job.id, '${job.failure ?? '分享导入已取消。'}');
+      await _store!.fail(
+        job.id,
+        '${job.failure ?? l10n.coreShareImportCancelled}',
+      );
     }
     job.receipt = (await _store!.existing(job.id))!;
   }
@@ -431,7 +447,10 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
       'ownerLeaseId': lease,
     });
     if (receipt['consumed'] != true) {
-      throw const FileFailure('share_cleanup_unconfirmed', '分享交接回执尚未确认。');
+      throw FileFailure(
+        'share_cleanup_unconfirmed',
+        l10n.coreShareHandoffUnconfirmed,
+      );
     }
   }
 
@@ -455,18 +474,20 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
   Future<void> consumeShare(String id) async {
     _checkOpen();
     if (id.isEmpty || id.contains('\u0000')) {
-      throw const FileFailure('invalid_share', '分享标识无效。');
+      throw FileFailure('invalid_share', l10n.coreShareIdInvalid);
     }
     if (_store == null) await configure();
     if (!_stoppingShares.add(id)) {
-      throw const FileFailure('share_busy', '此分享正在停止。');
+      throw FileFailure('share_busy', l10n.coreShareBeingStopped);
     }
     try {
       final intent = _intents[id];
       intent?.cancellation.cancel();
       final queued = intent != null && !intent.started;
       if (queued && !intent.result.isCompleted) {
-        intent.result.completeError(const FileFailure('cancelled', '排队分享已取消。'));
+        intent.result.completeError(
+          FileFailure('cancelled', l10n.coreShareQueuedCancelled),
+        );
       }
       await _cancelAndDrain(id);
       final pending = _intents[id]?.result.future;
@@ -478,7 +499,7 @@ final class FileShareService implements FilePublicationLeases, IncomingShares {
         }
       }
       if (queued) {
-        await _store!.reject(id, '排队分享已取消。');
+        await _store!.reject(id, l10n.coreShareQueuedCancelled);
         await _consumePlatform(id, _owner!.leaseId);
       }
       await _store!.consume(id);
@@ -597,8 +618,10 @@ bool _cancelled(Object error) => switch (error) {
 Uint8List _path(String value) => Uint8List.fromList(utf8.encode(value));
 
 String _displayName(Object? value) {
-  if (value is! String) return '共享文件';
+  if (value is! String) return l10n.coreShareDefaultFileName;
   final basename = value.split(RegExp(r'[/\\]')).last.replaceAll('\u0000', '_');
   final name = String.fromCharCodes(basename.runes.take(180));
-  return name.isEmpty || name == '.' || name == '..' ? '共享文件' : name;
+  return name.isEmpty || name == '.' || name == '..'
+      ? l10n.coreShareDefaultFileName
+      : name;
 }

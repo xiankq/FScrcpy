@@ -13,6 +13,7 @@ import 'package:scrcpy_connect/core/content/models/cache_status.dart';
 import 'package:scrcpy_connect/core/files/file_cache_leases.dart';
 import 'package:scrcpy_connect/core/files/models/file_cache_reservation.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/content/models/cache_configuration.dart'
     show defaultMediaCacheBudget;
@@ -77,9 +78,9 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
   late CacheConfiguration _configuration;
   List<int>? _storedConfigurationBytes;
   bool _storageUnknown = false;
-  static const _unknownStorage = ContentCacheFailure(
+  static final _unknownStorage = ContentCacheFailure(
     'cache_storage_unknown',
-    '无法确认媒体缓存配置是否已提交，请恢复存储后重新打开缓存。',
+    l10n.coreCacheConfigUnconfirmed,
   );
   final _leases = <String, List<_Reservation>>{};
   File get _configurationFile => File(p.join(root.path, 'media-cache.json'));
@@ -119,18 +120,18 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
           owner._configuration = CacheConfiguration.fromJson(document);
           owner._storedConfigurationBytes = bytes;
         } on FormatException {
-          throw const ContentCacheFailure(
+          throw ContentCacheFailure(
             'cache_storage_invalid',
-            '媒体缓存所有权记录损坏。',
+            l10n.coreCacheOwnershipCorrupt,
           );
         }
       } else {
         // 失效链接不应被当成缺少配置并在之后覆盖。
         if (await FileSystemEntity.type(file.path, followLinks: false) !=
             FileSystemEntityType.notFound) {
-          throw const ContentCacheFailure(
+          throw ContentCacheFailure(
             'cache_storage_invalid',
-            '缓存配置不是普通文件。',
+            l10n.coreCacheConfigNotFile,
           );
         }
         owner._configuration = CacheConfiguration();
@@ -149,7 +150,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
 
   void _requireActive() {
     if (_isDisposed?.call() == true) {
-      throw const ContentCacheFailure('disposed', '应用缓存所有者已关闭。');
+      throw ContentCacheFailure('disposed', l10n.coreCacheOwnerClosed);
     }
   }
 
@@ -170,9 +171,9 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
           !await _canReplaceMissingOutgoingDirectory(
             _configuration.outgoingDirectory!,
           )) {
-        throw const ContentCacheFailure(
+        throw ContentCacheFailure(
           'cache_configuration_conflict',
-          '已登记的原件缓存目录不能被另一目录替换。',
+          l10n.coreCacheDirectoryLocked,
         );
       }
       if (next.outgoingDirectory != null) {
@@ -203,15 +204,21 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
       await _plainPath(path);
       if (!_managed(path)) {
         if (ifManaged) return false;
-        throw const ContentCacheFailure('invalid_argument', '只能保留已登记媒体缓存中的内容。');
+        throw ContentCacheFailure(
+          'invalid_argument',
+          l10n.coreCacheKeepRegisteredOnly,
+        );
       }
       final type = await FileSystemEntity.type(path, followLinks: false);
       if (type == FileSystemEntityType.notFound) {
-        throw const ContentCacheFailure('cache_evicted', '此媒体缓存已经清理，请重新取回。');
+        throw ContentCacheFailure('cache_evicted', l10n.coreCacheEvicted);
       }
       if (type != FileSystemEntityType.file &&
           type != FileSystemEntityType.directory) {
-        throw const ContentCacheFailure('invalid_argument', '只能保留普通文件或目录。');
+        throw ContentCacheFailure(
+          'invalid_argument',
+          l10n.coreCacheKeepFileOrFolderOnly,
+        );
       }
       final next = CacheConfiguration(
         budgetBytes: _configuration.budgetBytes,
@@ -233,13 +240,13 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
     return gate.runExclusive(() async {
       _requireConfirmedStorage();
       if (captured.isEmpty || captured.length > 2000) {
-        throw const ContentCacheFailure(
+        throw ContentCacheFailure(
           'invalid_argument',
-          '缓存保留路径必须为 1 至 2000 项。',
+          l10n.coreCacheKeepPathCount,
         );
       }
       if (_leases.length >= 1024) {
-        throw const ContentCacheFailure('busy', '缓存租约达到上限。');
+        throw ContentCacheFailure('busy', l10n.coreCacheLeaseLimit);
       }
       final records = <_Reservation>[];
       var requested = 0;
@@ -250,21 +257,21 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
         await _plainPath(reservation.path);
         final path = p.normalize(reservation.path);
         if (!_managed(path)) {
-          throw const ContentCacheFailure('invalid_argument', '目标不属于已登记缓存目录。');
+          throw ContentCacheFailure(
+            'invalid_argument',
+            l10n.coreCacheTargetOutside,
+          );
         }
         if (fresh && protected.any((other) => _overlaps(path, other))) {
-          throw const ContentCacheFailure(
-            'cache_in_use',
-            '目标缓存正被其他操作使用，请使用新的取回位置。',
-          );
+          throw ContentCacheFailure('cache_in_use', l10n.coreCacheTargetBusy);
         }
         if (reservation.bytes > 0 &&
             records.any(
               (record) => record.bytes > 0 && _overlaps(path, record.path),
             )) {
-          throw const ContentCacheFailure(
+          throw ContentCacheFailure(
             'invalid_argument',
-            '写入预算不能重复覆盖同一路径或其子树。',
+            l10n.coreCacheBudgetOverlap,
           );
         }
         requested = addCacheBytes(requested, reservation.bytes);
@@ -312,7 +319,10 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
     if (!RegExp(
       r'^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$',
     ).hasMatch(lease)) {
-      throw const ContentCacheFailure('invalid_argument', '缓存租约标识必须为 UUID。');
+      throw ContentCacheFailure(
+        'invalid_argument',
+        l10n.coreCacheLeaseIdInvalid,
+      );
     }
     _leases.remove(lease);
   }
@@ -345,7 +355,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
     final type = await FileSystemEntity.type(path, followLinks: false);
     if (type != FileSystemEntityType.file &&
         type != FileSystemEntityType.directory) {
-      throw const ContentCacheFailure('cache_evicted', '此媒体缓存已经清理，请重新取回。');
+      throw ContentCacheFailure('cache_evicted', l10n.coreCacheEvicted);
     }
   }
 
@@ -358,7 +368,10 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
   Future<void> _validateConfiguration(CacheConfiguration configuration) async {
     _size(configuration.budgetBytes);
     if (configuration.budgetBytes == 0) {
-      throw const ContentCacheFailure('invalid_argument', '缓存预算必须为正整数。');
+      throw ContentCacheFailure(
+        'invalid_argument',
+        l10n.coreCacheBudgetPositive,
+      );
     }
     final outgoing = configuration.outgoingDirectory;
     if (outgoing != null) {
@@ -366,9 +379,9 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
       if (p.basename(outgoing) != 'outgoing' ||
           cacheContainsPath(outgoing, root.path) ||
           cacheContainsPath(p.join(root.path, 'media'), outgoing)) {
-        throw const ContentCacheFailure(
+        throw ContentCacheFailure(
           'invalid_argument',
-          '仅可登记应用缓存中的 outgoing 目录，不能登记应用根目录。',
+          l10n.coreCacheOutgoingOnly,
         );
       }
     }
@@ -378,9 +391,9 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
         p.join(root.path, 'media'),
         ?outgoing,
       ].any((root) => cacheContainsPath(root, retained))) {
-        throw const ContentCacheFailure(
+        throw ContentCacheFailure(
           'cache_storage_invalid',
-          '保留路径不属于受管缓存目录。',
+          l10n.coreCacheKeepPathOutside,
         );
       }
     }
@@ -490,7 +503,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
         ProtectedCacheItem(
           localPath: path,
           name: source?.name ?? p.basename(path),
-          sourceLabel: source?.sourceLabel ?? '来源暂不可核验',
+          sourceLabel: source?.sourceLabel ?? l10n.coreCacheSourceUnverified,
           sourcePath: source?.sourcePath,
           transferId: source?.transferId,
           bytes: files.fold<int>(
@@ -498,10 +511,10 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
             (total, file) => addCacheBytes(total, file.bytes),
           ),
           reason: external
-              ? '接收文件的应用可能还在使用，暂时保留该文件'
+              ? l10n.coreCacheSharedInUse
               : reasons.isNotEmpty
               ? reasons
-              : '预览、传输或准备仍在使用',
+              : l10n.coreCacheInUse,
           canExport: source?.canExport ?? false,
           canShare:
               source?.canExport == true &&
@@ -535,7 +548,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
       retainedShareCount: _configuration.retainedShares.length,
       retentionReason: _configuration.retainedShares.isEmpty
           ? null
-          : '系统分享尚无可靠的读取完成回执，已分享的缓存会继续保留。',
+          : l10n.coreCacheShareNoReceipt,
     );
   }
 
@@ -550,7 +563,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
     if (_freeBytes != null && free == null) {
       throw ContentCacheFailure(
         'cache_space_unknown',
-        '需要 ${_storageSize(bytes)}，当前无法核验本机可用空间，请检查存储后重试。',
+        l10n.coreCacheSpaceUnknown(_storageSize(bytes)),
       );
     }
     final reclaimable = snapshot.usedBytes - snapshot.protectedBytes;
@@ -563,7 +576,13 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
     if (bytes > available) {
       throw ContentCacheFailure(
         'cache_budget_exceeded',
-        '需要 ${_storageSize(bytes)}，当前可用 ${_storageSize(available)}。${reclaimable > 0 ? '可清理 ${_storageSize(reclaimable)} 的可回收暂存，或减少选择后重试。' : '当前没有可清理项目；可减少选择、在原手机打开，或使用已有的其他传输方式。'}受保护原件会继续保留。',
+        l10n.coreCacheBudgetExceeded(
+          _storageSize(bytes),
+          _storageSize(available),
+          reclaimable > 0
+              ? l10n.coreCacheBudgetReclaimable(_storageSize(reclaimable))
+              : l10n.coreCacheBudgetNothingReclaimable,
+        ),
       );
     }
     final required = addCacheBytes(
@@ -583,7 +602,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
     if (_freeBytes != null && remainingFree == null) {
       throw ContentCacheFailure(
         'cache_space_unknown',
-        '需要 ${_storageSize(bytes)}，当前无法核验本机可用空间，请检查存储后重试。',
+        l10n.coreCacheSpaceUnknown(_storageSize(bytes)),
       );
     }
     if (addCacheBytes(
@@ -603,7 +622,10 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
       );
       throw ContentCacheFailure(
         'cache_budget_exceeded',
-        '需要 ${_storageSize(bytes)}，当前可用 ${_storageSize(remaining)}。暂存空间已变化，请减少选择或在手机上打开。',
+        l10n.coreCacheSpaceChanged(
+          _storageSize(bytes),
+          _storageSize(remaining),
+        ),
       );
     }
   }
@@ -642,7 +664,10 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
     _requireConfirmedStorage();
     final bytes = utf8.encode(jsonEncode(configuration.toJson()));
     if (bytes.length > _maximumConfigurationBytes) {
-      throw const ContentCacheFailure('cache_capacity', '媒体分享保留记录已满，请先保留当前原件。');
+      throw ContentCacheFailure(
+        'cache_capacity',
+        l10n.coreCacheShareRecordsFull,
+      );
     }
     await _plainPath(_configurationFile.path);
     final temporary = File(
@@ -720,7 +745,7 @@ Future<void> _plainPath(String path) async {
   if (!p.isAbsolute(path) ||
       path.contains('\u0000') ||
       path.split(RegExp(r'[/\\]')).any((part) => part == '.' || part == '..')) {
-    throw const ContentCacheFailure('invalid_argument', '缓存路径必须是不含相对分量的绝对路径。');
+    throw ContentCacheFailure('invalid_argument', l10n.coreCachePathAbsolute);
   }
   var current = '';
   final parts = p.split(path);
@@ -729,7 +754,7 @@ Future<void> _plainPath(String path) async {
     final type = await FileSystemEntity.type(current, followLinks: false);
     if (type == FileSystemEntityType.link ||
         index < parts.length - 1 && type == FileSystemEntityType.file) {
-      throw const ContentCacheFailure('invalid_argument', '缓存路径不能经过符号链接或普通文件。');
+      throw ContentCacheFailure('invalid_argument', l10n.coreCachePathNoLinks);
     }
   }
 }
@@ -783,19 +808,28 @@ Future<List<CacheFileUsage>> _scan(List<String> roots) async {
 
 void _size(int bytes) {
   if (bytes < 0 || bytes > maximumCacheBytes) {
-    throw const ContentCacheFailure('invalid_argument', '缓存字节数必须为非负整数。');
+    throw ContentCacheFailure(
+      'invalid_argument',
+      l10n.coreCacheBytesNonNegative,
+    );
   }
 }
 
 Future<List<int>> _boundedRead(File file) async {
   if (await file.length() > _maximumConfigurationBytes) {
-    throw const ContentCacheFailure('cache_storage_invalid', '媒体缓存所有权记录过大。');
+    throw ContentCacheFailure(
+      'cache_storage_invalid',
+      l10n.coreCacheOwnershipTooLarge,
+    );
   }
   final bytes = await file
       .openRead(0, _maximumConfigurationBytes + 1)
       .fold<List<int>>([], (bytes, part) => bytes..addAll(part));
   if (bytes.length > _maximumConfigurationBytes) {
-    throw const ContentCacheFailure('cache_storage_invalid', '媒体缓存所有权记录过大。');
+    throw ContentCacheFailure(
+      'cache_storage_invalid',
+      l10n.coreCacheOwnershipTooLarge,
+    );
   }
   return bytes;
 }

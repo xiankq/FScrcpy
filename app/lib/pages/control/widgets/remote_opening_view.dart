@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/styles/motion.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/page_loader.dart';
 import 'package:scrcpy_connect/widgets/soft_glow.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 打开手机屏幕的阶段（Ardot R1 2:1065、9:858「阶段」卡片）。
 enum RemoteOpeningStepState { done, current, pending, failed }
@@ -29,17 +30,38 @@ List<RemoteOpeningStep> remoteOpeningSteps(
       presentation.session?.textureId != null &&
       (failed || !presentation.connecting);
   return [
-    (label: '已连接 $deviceLabel', state: RemoteOpeningStepState.done),
+    (
+      label: l10n.controlStepConnected(deviceLabel),
+      state: RemoteOpeningStepState.done,
+    ),
     serviceReady
-        ? (label: '已启动画面服务', state: RemoteOpeningStepState.done)
+        ? (
+            label: l10n.controlStepServiceStarted,
+            state: RemoteOpeningStepState.done,
+          )
         : failed
-        ? (label: '未能启动画面服务', state: RemoteOpeningStepState.failed)
-        : (label: '正在启动画面服务…', state: RemoteOpeningStepState.current),
+        ? (
+            label: l10n.controlStepServiceFailed,
+            state: RemoteOpeningStepState.failed,
+          )
+        : (
+            label: l10n.controlStepServiceStarting,
+            state: RemoteOpeningStepState.current,
+          ),
     !serviceReady
-        ? (label: '接收首帧画面', state: RemoteOpeningStepState.pending)
+        ? (
+            label: l10n.controlStepFirstFrame,
+            state: RemoteOpeningStepState.pending,
+          )
         : failed
-        ? (label: '未收到首帧画面', state: RemoteOpeningStepState.failed)
-        : (label: '正在接收首帧画面…', state: RemoteOpeningStepState.current),
+        ? (
+            label: l10n.controlStepFirstFrameFailed,
+            state: RemoteOpeningStepState.failed,
+          )
+        : (
+            label: l10n.controlStepFirstFrameReceiving,
+            state: RemoteOpeningStepState.current,
+          ),
   ];
 }
 

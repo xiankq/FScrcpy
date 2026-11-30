@@ -8,6 +8,7 @@ import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/devices/device_management.dart';
 import 'package:scrcpy_connect/core/devices/models/device_record.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 一次明确唤醒及其精确 shell 资源；连接、窗口和重试意图仍由各自所有者持有。
 /// 成功仅证明命令取得退出码 0，不证明实体屏幕已亮或设备已解锁。
@@ -32,17 +33,20 @@ final class DevicePowerService {
     AdbCancellation? cancellation,
   }) {
     if (_closed) {
-      throw const RequestFailure('disposed', '设备唤醒已停止。');
+      throw RequestFailure('disposed', l10n.sysDeviceWakeStopped);
     }
     if (!validDeviceId(id)) {
-      throw const RequestFailure('invalid_device_id', '设备记录标识无效。');
+      throw RequestFailure('invalid_device_id', l10n.sysDeviceRecordIdInvalid);
     }
     final expected = connectionId;
     if (expected != null && (expected.isEmpty || expected.contains('\u0000'))) {
-      throw const RequestFailure('invalid_connection_id', '设备连接标识无效。');
+      throw RequestFailure(
+        'invalid_connection_id',
+        l10n.sysDeviceConnectionIdInvalid,
+      );
     }
     if (cancellation?.isCancelled == true) {
-      throw const RequestFailure('cancelled', '本次唤醒已取消。');
+      throw RequestFailure('cancelled', l10n.sysDeviceWakeCancelled);
     }
     final request = _WakeRequest(id, requireConnection(id));
     _assertCurrent(request);
@@ -52,9 +56,9 @@ final class DevicePowerService {
           previous.done.isCompleted &&
           !previous.released,
     )) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'wake_cleanup_unconfirmed',
-        '上次唤醒资源尚未确认释放，请先重试断开，不能重复发送。',
+        l10n.sysDeviceWakeCleanupPending,
       );
     }
     // 在首次异步读取之前登记；停止必须等待迟到创建和实际 shell 关闭。
@@ -65,7 +69,7 @@ final class DevicePowerService {
 
   void _assertCurrent(_WakeRequest request) {
     if (_closed || request.cancellation.isCancelled) {
-      throw const RequestFailure('cancelled', '本次唤醒已取消，不能自动重放。');
+      throw RequestFailure('cancelled', l10n.sysDeviceWakeCancelledNoReplay);
     }
     DeviceConnection current;
     try {
@@ -128,10 +132,13 @@ final class DevicePowerService {
         _assertCurrent(request);
         bytes += event.bytes.length;
         if (bytes > 8192) {
-          throw const RequestFailure('byte_limit', '唤醒命令输出超过限额，结果尚未确认。');
+          throw RequestFailure('byte_limit', l10n.sysDeviceWakeOutputLimit);
         }
         if (terminal) {
-          throw const RequestFailure('invalid_data', '唤醒命令返回了无效回执。');
+          throw RequestFailure(
+            'invalid_data',
+            l10n.sysDeviceWakeReceiptInvalid,
+          );
         }
         if (!v2) {
           if (event.kind == 'data' && !event.done) {
@@ -140,43 +147,52 @@ final class DevicePowerService {
             // 原始服务的 end 表示远端 EOF；单独的尾部标记不能代替完整收尾。
             terminal = true;
           } else {
-            throw const RequestFailure(
+            throw RequestFailure(
               'result_unknown',
-              '旧式唤醒通道没有返回完整 EOF，不能确认命令完成。',
+              l10n.sysDeviceWakeLegacyNoEof,
             );
           }
           continue;
         }
         if (!const {'stdout', 'stderr', 'exit'}.contains(event.kind)) {
-          throw const RequestFailure('invalid_data', '唤醒命令返回了无效回执。');
+          throw RequestFailure(
+            'invalid_data',
+            l10n.sysDeviceWakeReceiptInvalid,
+          );
         }
         if (event.kind == 'exit') {
           if (!event.done || event.bytes.isNotEmpty) {
-            throw const RequestFailure('invalid_data', '唤醒退出回执不完整。');
+            throw RequestFailure(
+              'invalid_data',
+              l10n.sysDeviceWakeExitIncomplete,
+            );
           }
           if (event.exitCode == null) {
-            throw const RequestFailure(
+            throw RequestFailure(
               'result_unknown',
-              '设备未提供退出码，不能确认唤醒命令完成。',
+              l10n.sysDeviceWakeNoExitCode,
             );
           }
           if (event.exitCode != 0) {
-            throw RequestFailure('wake_failed', '设备拒绝执行唤醒命令。', {
+            throw RequestFailure('wake_failed', l10n.sysDeviceWakeRejected, {
               'exitCode': event.exitCode,
             });
           }
           terminal = true;
         } else if (event.done) {
-          throw const RequestFailure('result_unknown', '唤醒命令缺少退出回执。');
+          throw RequestFailure(
+            'result_unknown',
+            l10n.sysDeviceWakeNoExitReceipt,
+          );
         }
       }
       if (!terminal) {
-        throw const RequestFailure('result_unknown', '唤醒命令未返回明确终态，不能自动重放。');
+        throw RequestFailure('result_unknown', l10n.sysDeviceWakeNoFinalState);
       }
       if (nonce != null) {
         final status = _legacyStatus(legacyOutput.takeBytes(), nonce);
         if (status != 0) {
-          throw RequestFailure('wake_failed', '设备拒绝执行唤醒命令。', {
+          throw RequestFailure('wake_failed', l10n.sysDeviceWakeRejected, {
             'exitCode': status,
           });
         }
@@ -265,7 +281,7 @@ int _legacyStatus(Uint8List output, String nonce) {
       status > 255 ||
       text.indexOf(nonce) != match.start + 1 ||
       text.lastIndexOf(nonce) != match.start + 1) {
-    throw const RequestFailure('result_unknown', '旧式唤醒缺少本次完整退出回执，不能自动重放。');
+    throw RequestFailure('result_unknown', l10n.sysDeviceWakeLegacyNoExit);
   }
   return status;
 }
@@ -292,14 +308,18 @@ final class _WakeRequest {
       _released = true;
     } catch (error, stack) {
       Error.throwWithStackTrace(
-        RequestFailure('wake_cleanup_unconfirmed', '唤醒操作资源尚未确认释放，请重试清理。', {
-          'cause': '$error',
-        }),
+        RequestFailure(
+          'wake_cleanup_unconfirmed',
+          l10n.sysDeviceWakeResourcesPending,
+          {'cause': '$error'},
+        ),
         stack,
       );
     }
   }
 }
 
-Never _stale() =>
-    throw const RequestFailure('stale_connection', '唤醒请求所属连接已变化，请核对当前画面。');
+Never _stale() => throw RequestFailure(
+  'stale_connection',
+  l10n.sysDeviceWakeConnectionChanged,
+);

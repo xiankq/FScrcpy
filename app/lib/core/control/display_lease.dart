@@ -8,6 +8,7 @@ import 'package:scrcpy_connect/core/control/physical_display_command.dart';
 import 'package:scrcpy_connect/core/control/physical_display_script.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 逻辑手机窗口持有的物理尺寸租约，跨捕获代次保留原覆盖与恢复责任。
 ///
@@ -47,7 +48,9 @@ final class DisplayLease {
     required AdbCancellation cancellation,
   }) {
     _validate(width, height);
-    if (_started || _revoked) _fail('display_closed', '显示租约已经启动或撤销。');
+    if (_started || _revoked) {
+      _fail('display_closed', l10n.sysControlDisplayLeaseStartedOrRevoked);
+    }
     _started = true;
     return _serial(() async {
       cancellation.check();
@@ -83,11 +86,13 @@ final class DisplayLease {
     required AdbCancellation cancellation,
   }) {
     _validate(width, height);
-    if (!_started || _revoked) _fail('display_closed', '显示租约未启动或已经撤销。');
+    if (!_started || _revoked) {
+      _fail('display_closed', l10n.sysControlDisplayLeaseNotStarted);
+    }
     return _serial(() async {
       _check(cancellation);
       if (_size == null || _restoration != null) {
-        _fail('display_unverified', '物理尺寸尚未确认，不能继续调整。');
+        _fail('display_unverified', l10n.sysControlPhysicalSizeUnverified);
       }
       _lastReply = null;
       final sequence = ++_sequence;
@@ -108,7 +113,7 @@ final class DisplayLease {
 
   void _check(AdbCancellation cancellation) {
     cancellation.check();
-    if (_revoked) _fail('cancelled', '显示租约已撤销新修改。');
+    if (_revoked) _fail('cancelled', l10n.sysControlDisplayLeaseRevoked);
   }
 
   void _notify() {
@@ -132,12 +137,14 @@ final class DisplayLease {
         final changed = _changed.future;
         _check(cancellation);
         if (expired) {
-          _fail('display_result_unknown', '显示修改确认超时，仍保留原租约供停止核验。');
+          _fail('display_result_unknown', l10n.sysControlDisplayChangeTimeout);
         }
         if (_readFailure != null || _readerFinished || _restoration != null) {
           _fail(
             'display_result_unknown',
-            '没有收到本次显示修改的完整确认：${_readFailure ?? '监督器已结束'}',
+            l10n.sysControlDisplayChangeIncomplete(
+              _readFailure ?? l10n.sysControlSupervisorEnded,
+            ),
           );
         }
         if (received()) return;
@@ -151,7 +158,9 @@ final class DisplayLease {
 
   Future<void> _write(String line) async {
     final service = _service;
-    if (service == null) _fail('display_unverified', '显示监督流尚未交付。');
+    if (service == null) {
+      _fail('display_unverified', l10n.sysControlDisplayMonitorMissing);
+    }
     await service.write(Uint8List.fromList(utf8.encode('$line\n')));
   }
 
@@ -266,7 +275,10 @@ final class DisplayLease {
           () => _restoration != null,
         );
         if (_restoration == null) {
-          _fail('display_cleanup_unconfirmed', '物理尺寸恢复尚未确认，保留原租约供重试。');
+          _fail(
+            'display_cleanup_unconfirmed',
+            l10n.sysControlPhysicalSizeRestorePending,
+          );
         }
       }
       if (!_detachRequested && _restoration != null && !_acknowledged) {
@@ -276,7 +288,10 @@ final class DisplayLease {
           () => _acknowledged,
         );
         if (!_acknowledged) {
-          _fail('display_cleanup_unconfirmed', '显示已恢复，远端租约记录尚未确认释放。');
+          _fail(
+            'display_cleanup_unconfirmed',
+            l10n.sysControlDisplayLeaseReleasePending,
+          );
         }
       }
       _closed = true;
@@ -302,7 +317,10 @@ final class DisplayLease {
         connection.device,
       );
       if (!facts.closed) {
-        _fail('display_cleanup_unconfirmed', '连接尚未确认关闭，不能延期远端显示恢复。');
+        _fail(
+          'display_cleanup_unconfirmed',
+          l10n.sysControlDisplayRestoreConnectionOpen,
+        );
       }
       _detachRequested = true;
       _notify();
@@ -328,7 +346,9 @@ final class DisplayLease {
   }
 
   Future<void> _finishProgram(String program, bool Function() received) async {
-    if (_detachRequested) _fail('display_closed', '显示租约仅允许排空本机资源。');
+    if (_detachRequested) {
+      _fail('display_closed', l10n.sysControlDisplayLeaseDrainOnly);
+    }
     final command = PhysicalDisplayCommand(connection, timeout: timeout);
     _finishing = command;
     await command.run(
@@ -372,7 +392,7 @@ final class DisplayLease {
 
 void _validate(int width, int height) {
   if (width < 320 || width > 4096 || height < 320 || height > 4096) {
-    _fail('invalid_argument', '手机显示宽高必须在 320 到 4096 像素之间。');
+    _fail('invalid_argument', l10n.sysControlDisplaySizeRange);
   }
 }
 

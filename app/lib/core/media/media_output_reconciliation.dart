@@ -3,6 +3,7 @@ import 'package:scrcpy_connect/core/media/models/recovered_video_session.dart';
 import 'package:scrcpy_connect/core/media/models/video_output.dart';
 import 'package:scrcpy_connect/core/media/remote_audio.dart';
 import 'package:scrcpy_connect/core/recovery/models/runtime_snapshot.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 读取核心状态并回收已结束输出，再借用本机呈现证据。
 /// 读取前捕获本地所有者；读取期间新建或替换的输出不能被旧快照释放。
@@ -26,7 +27,7 @@ Future<RuntimeSnapshot> readAndReconcileMediaSnapshot({
   };
   void check() {
     if (!current()) {
-      throw const RequestFailure('cancelled', '状态恢复已结束。');
+      throw RequestFailure('cancelled', l10n.coreMediaRecoveryEnded);
     }
   }
 

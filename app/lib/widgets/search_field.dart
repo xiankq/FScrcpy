@@ -2,6 +2,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 搜索图形大小（design.md「输入与选择」：起始 20 点搜索图形）。
 const _searchGlyphSize = DesignTokens.componentSectionGlyphSize;
@@ -17,7 +18,7 @@ class AppSearchField extends HookWidget {
   const AppSearchField({
     super.key,
     this.controller,
-    this.hintText = '搜索',
+    this.hintText,
     this.onChanged,
     this.onSubmitted,
     this.onCleared,
@@ -31,7 +32,7 @@ class AppSearchField extends HookWidget {
 
   /// 可编辑时必填；只读入口不需要。
   final TextEditingController? controller;
-  final String hintText;
+  final String? hintText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
@@ -71,7 +72,7 @@ class AppSearchField extends HookWidget {
         isDense: true,
         filled: true,
         fillColor: colors.inset,
-        hintText: hintText,
+        hintText: hintText ?? context.l10n.commonSearch,
         hintStyle: type.body.copyWith(color: colors.textSecondary),
         constraints: const BoxConstraints(
           minHeight: DesignTokens.componentSearchFieldHeight,
@@ -102,7 +103,7 @@ class AppSearchField extends HookWidget {
                   end: _clearEndPadding,
                 ),
                 child: IconButton(
-                  tooltip: '清除',
+                  tooltip: context.l10n.commonClear,
                   onPressed: () {
                     controller.clear();
                     if (onCleared != null) {
@@ -136,7 +137,7 @@ class AppSearchField extends HookWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: hintText,
+      label: hintText ?? context.l10n.commonSearch,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? onTap : null,

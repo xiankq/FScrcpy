@@ -44,7 +44,7 @@ final class DeviceListNotifierProvider
 }
 
 String _$deviceListNotifierHash() =>
-    r'95e050c1b65bf8ecfad3a6842d0fa3848eae7df6';
+    r'42136992e9d0a2c0cfed69c7d87d48dd637f7ff9';
 
 abstract class _$DeviceListNotifier extends $Notifier<DeviceListState> {
   DeviceListState build();

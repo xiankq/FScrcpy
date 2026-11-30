@@ -15,12 +15,11 @@ import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
 import 'package:scrcpy_connect/core/files/models/file_directory_facts.dart';
 import 'package:scrcpy_connect/core/files/models/file_entry_fact.dart';
 import 'package:scrcpy_connect/core/files/models/file_search_changed.dart';
-import 'package:scrcpy_connect/core/gallery/gallery_scanner.dart';
-import 'package:scrcpy_connect/core/gallery/models/gallery_scan_changed.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
-/// 拥有目录浏览、搜索与图库快照；不持有持久传输状态。
-final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
+/// 拥有目录浏览与搜索快照；不持有持久传输状态。
+final class FileCatalog implements FileSearch, FileDirectories {
   FileCatalog(this.executor);
   final FileExecutor executor;
   final _events = StreamController<AppEvent>.broadcast(sync: true);
@@ -28,7 +27,7 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
   final Map<String, _Scan> _scans = {};
   bool _closed = false;
   void _check() {
-    if (_closed) throw const FileFailure('closed', '文件浏览已关闭。');
+    if (_closed) throw FileFailure('closed', l10n.coreCatalogClosed);
   }
 
   static String mime(String path) => FileKind.mimeForPath(path);
@@ -81,7 +80,7 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
     _check();
     final path = FilePaths.remote(target.path);
     if (offset < 0 || limit < 1 || limit > 10000) {
-      throw const FileFailure('invalid_argument', '分页或排序参数无效。');
+      throw FileFailure('invalid_argument', l10n.coreCatalogInvalidPaging);
     }
     final token = cancellation ?? FileCancellation();
     token.check();
@@ -123,73 +122,25 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
     );
   }
 
-  @override
-  Future<GalleryScanSnapshot> startScan(
-    String deviceId, {
-    int limit = 100,
-  }) async {
-    _check();
-    _checkPage(0, limit);
-    return _startScan(
-      deviceId,
-      '/sdcard',
-      query: '',
-      gallery: true,
-    ).gallerySnapshot(limit: limit);
-  }
-
-  @override
-  Future<GalleryScanSnapshot> readScan(
-    GalleryScanTarget target, {
-    int offset = 0,
-    int limit = 100,
-  }) async {
-    _check();
-    final scan = _gallery(target);
-    _checkPage(offset, limit);
-    return scan.gallerySnapshot(offset: offset, limit: limit);
-  }
-
-  @override
-  Future<GalleryScanSnapshot> cancelScan(GalleryScanTarget target) async {
-    _check();
-    final scan = _gallery(target, forCancellation: true);
-    scan.cancellation.cancel();
-    await scan.worker;
-    return scan.gallerySnapshot();
-  }
-
-  _Scan _gallery(GalleryScanTarget target, {bool forCancellation = false}) {
-    if (target.scanId.isEmpty || target.scanId.contains('\u0000')) {
-      throw const FileFailure('invalid_argument', '相册检查标识无效。');
-    }
-    if (forCancellation && _scans[target.scanId]?.device != target.deviceId) {
-      throw const FileFailure('search_not_found', '搜索不存在。');
-    }
-    final scan = _findScan(target.deviceId, target.scanId);
-    if (!scan.gallery) {
-      throw const FileFailure('scan_type_mismatch', '此任务不属于相册检查。');
-    }
-    return scan;
-  }
-
   _Scan _startScan(
     String device,
     String root, {
     required String query,
     FileCatalogFilter filter = .all,
-    bool gallery = false,
   }) {
     _check();
     root = FilePaths.remote(root);
     if (utf8.encode(query).length > 256 ||
         query.contains('\u0000') ||
-        (!gallery && query.trim().isEmpty && filter == .all)) {
-      throw const FileFailure('invalid_argument', '请输入最多256字节的文件名或选择文件类型。');
+        (query.trim().isEmpty && filter == .all)) {
+      throw FileFailure(
+        'invalid_argument',
+        l10n.coreCatalogSearchQueryRequired,
+      );
     }
     _matches(const FileCatalogEntry(mime: '', kind: ''), filter);
     if (_scans.values.where((s) => s.status == .running).length >= 4) {
-      throw const FileFailure('busy', '搜索或扫描数量已达到上限。');
+      throw FileFailure('busy', l10n.coreCatalogSearchLimit);
     }
     while (_scans.length >= 16) {
       final old = _scans.entries
@@ -198,7 +149,7 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
       if (old == null) break;
       _scans.remove(old.key);
     }
-    final scan = _Scan(const Uuid().v4(), device, root, query, filter, gallery);
+    final scan = _Scan(const Uuid().v4(), device, root, query, filter);
     _scans[scan.id] = scan;
     scan.worker = _walk(scan);
     return scan;
@@ -235,14 +186,14 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
 
   _Scan _search(FileSearchTarget target) {
     if (target.searchId.isEmpty || target.searchId.contains('\u0000')) {
-      throw const FileFailure('invalid_argument', '搜索标识无效。');
+      throw FileFailure('invalid_argument', l10n.coreCatalogSearchIdInvalid);
     }
     final scan = _findScan(target.deviceId, target.searchId);
-    if (scan.gallery) {
-      throw const FileFailure('scan_type_mismatch', '此任务不属于文件搜索。');
-    }
     if (scan.root != target.path) {
-      throw const FileFailure('search_scope_mismatch', '搜索属于另一个目录范围。');
+      throw FileFailure(
+        'search_scope_mismatch',
+        l10n.coreCatalogSearchScopeMismatch,
+      );
     }
     return scan;
   }
@@ -253,7 +204,6 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
       scan.cancellation.cancel();
     });
     final queue = Queue<(String, int)>()..add((scan.root, 0));
-    final mediaDirectories = Queue<(String, int)>();
     var directories = 0, bytes = 0;
     try {
       final root = await executor.stat(
@@ -264,16 +214,14 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
         cancellation: scan.cancellation,
       );
       if (!root.isDirectory) {
-        throw const FileFailure('not_directory', '搜索根路径不是目录。');
+        throw FileFailure('not_directory', l10n.coreCatalogSearchRootNotFolder);
       }
-      while (mediaDirectories.isNotEmpty || queue.isNotEmpty) {
+      while (queue.isNotEmpty) {
         scan.cancellation.check();
-        final inMediaDirectory = mediaDirectories.isNotEmpty;
-        final (path, depth) = (inMediaDirectory ? mediaDirectories : queue)
-            .removeFirst();
+        final (path, depth) = queue.removeFirst();
         scan.currentDirectory = path;
         scan.visitedDirectories = directories + 1;
-        if (++directories > (scan.gallery ? 4096 : 2048)) {
+        if (++directories > 2048) {
           scan.limited = true;
           break;
         }
@@ -292,7 +240,7 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
           continue;
         }
         if (facts.truncated) {
-          scan.issue(path, 'directory_limit', '目录超过4096项。');
+          scan.issue(path, 'directory_limit', l10n.coreCatalogFolderOverLimit);
           scan.limited = true;
         }
         for (final fact in facts.entries) {
@@ -307,37 +255,22 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
             scan.issue(
               path,
               fact.error?.code ?? 'invalid_filename',
-              fact.error?.message ?? '文件名不能表示为有效文字。',
+              fact.error?.message ?? l10n.coreCatalogInvalidFileName,
             );
-            continue;
-          }
-          if (scan.gallery &&
-              (child == '/sdcard/Android/data' ||
-                  child == '/sdcard/Android/obb')) {
             continue;
           }
           if (fact.stamp?.isDirectory == true) {
             if (depth < 32) {
-              final preferred =
-                  inMediaDirectory ||
-                  scan.gallery &&
-                      depth == 0 &&
-                      const {'DCIM', 'Pictures', 'Movies'}.contains(entry.name);
-              (preferred ? mediaDirectories : queue).add((child, depth + 1));
+              queue.add((child, depth + 1));
             } else {
               scan.limited = true;
-              scan.issue(child, 'depth_limit', '已达到32层目录深度。');
+              scan.issue(child, 'depth_limit', l10n.coreCatalogDepthLimit);
             }
           }
-          if (scan.gallery
-              ? fact.stamp?.isFile == true &&
-                    (entry.mime.startsWith('image/') ||
-                        entry.mime.startsWith('video/'))
-              : entry.name.toLowerCase().contains(scan.query.toLowerCase()) &&
-                    _matches(entry, scan.filter)) {
+          if (entry.name.toLowerCase().contains(scan.query.toLowerCase()) &&
+              _matches(entry, scan.filter)) {
             bytes += utf8.encode(child).length + 256;
-            if (scan.entries.length >= (scan.gallery ? 25000 : 500) ||
-                bytes > 8 * 1024 * 1024) {
+            if (scan.entries.length >= 500 || bytes > 8 * 1024 * 1024) {
               scan.limited = true;
               break;
             }
@@ -351,7 +284,7 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
           _changed(scan);
         }
         if (scan.visited > 50000 ||
-            scan.entries.length >= (scan.gallery ? 25000 : 500) ||
+            scan.entries.length >= 500 ||
             bytes > 8 * 1024 * 1024) {
           break;
         }
@@ -372,12 +305,6 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
     } finally {
       timer.cancel();
       scan.checkedAt = DateTime.now();
-      if (scan.gallery) {
-        scan.entries.sort((a, b) {
-          final modified = (b.modified ?? 0).compareTo(a.modified ?? 0);
-          return modified != 0 ? modified : a.path!.compareTo(b.path!);
-        });
-      }
       if (!_closed) {
         _changed(scan);
       }
@@ -385,27 +312,30 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
   }
 
   void _changed(_Scan scan) => _events.add(
-    scan.gallery
-        ? GalleryScanChanged((deviceId: scan.device, scanId: scan.id))
-        : FileSearchChanged((
-            deviceId: scan.device,
-            searchId: scan.id,
-            path: scan.root,
-          )),
+    FileSearchChanged((
+      deviceId: scan.device,
+      searchId: scan.id,
+      path: scan.root,
+    )),
   );
 
   _Scan _findScan(String device, String id) {
     final scan = _scans[id];
-    if (scan == null) throw const FileFailure('search_not_found', '搜索记录已过期。');
+    if (scan == null) {
+      throw FileFailure('search_not_found', l10n.coreCatalogSearchExpired);
+    }
     if (scan.device != device) {
-      throw const FileFailure('search_device_mismatch', '搜索属于另一台设备。');
+      throw FileFailure(
+        'search_device_mismatch',
+        l10n.coreCatalogSearchDeviceMismatch,
+      );
     }
     return scan;
   }
 
   void _checkPage(int offset, int limit) {
     if (offset < 0 || limit < 1 || limit > 500) {
-      throw const FileFailure('invalid_argument', '分页参数无效。');
+      throw FileFailure('invalid_argument', l10n.coreCatalogInvalidPage);
     }
   }
 
@@ -428,10 +358,9 @@ final class FileCatalog implements FileSearch, GalleryScanner, FileDirectories {
 }
 
 class _Scan {
-  _Scan(this.id, this.device, this.root, this.query, this.filter, this.gallery);
+  _Scan(this.id, this.device, this.root, this.query, this.filter);
   final String id, device, root, query;
   final FileCatalogFilter filter;
-  final bool gallery;
   final cancellation = FileCancellation();
   final entries = <FileCatalogEntry>[];
   final issues = <FileCatalogIssue>[];
@@ -468,43 +397,4 @@ class _Scan {
         hasMore: offset + limit < entries.length,
         limited: limited || timedOut,
       );
-
-  GalleryScanSnapshot gallerySnapshot({int offset = 0, int limit = 100}) {
-    final ready = status != .running;
-    final page = List<FileCatalogEntry>.unmodifiable(
-      entries.skip(offset).take(limit),
-    );
-    return GalleryScanSnapshot(
-      deviceId: device,
-      scanId: id,
-      status: switch (status) {
-        .unknown => .unknown,
-        .running => .scanning,
-        .completed => .completed,
-        .partial || .failed => .partial,
-        .cancelled => .cancelled,
-      },
-      startedAt: startedAt,
-      checkedAt: checkedAt,
-      items: page,
-      issues: List.unmodifiable(issues),
-      scope: GalleryScanScope(
-        roots: [root],
-        excluded: const [
-          '/sdcard/Android/data',
-          '/sdcard/Android/obb',
-          '应用私有目录、其他用户和存储卷',
-        ],
-      ),
-      total: entries.length,
-      offset: offset,
-      nextOffset: ready && offset + page.length < entries.length
-          ? offset + page.length
-          : null,
-      visitedEntries: visited,
-      visitedDirectories: visitedDirectories,
-      currentDirectory: currentDirectory,
-      limited: limited || timedOut,
-    );
-  }
 }

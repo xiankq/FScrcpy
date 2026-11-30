@@ -5,6 +5,7 @@ import 'package:scrcpy_connect/core/files/models/file_catalog_entry.dart';
 import 'package:scrcpy_connect/pages/files/widgets/file_entry_tiles.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
 import 'package:scrcpy_connect/widgets/file_browser.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 目录项统一处理选择与打开；网格和列表共用同一套准入判断。
 class FileBrowserEntry extends StatelessWidget {
@@ -90,7 +91,7 @@ class FileBrowserEntry extends StatelessWidget {
       selected: selectionActive ? selected : null,
       customSemanticsActions: manageable
           ? {
-              const CustomSemanticsAction(label: '选择此项'): () =>
+              CustomSemanticsAction(label: context.l10n.filesSelectItem): () =>
                   onBeginSelect(entry),
             }
           : null,

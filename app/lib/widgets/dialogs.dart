@@ -5,6 +5,7 @@ import 'package:scrcpy_connect/widgets/banner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:scrcpy_connect/widgets/overlays.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 export 'package:scrcpy_connect/widgets/banner.dart' show BannerTone;
 
@@ -34,7 +35,7 @@ Future<T?> performAction<T>(
   BuildContext context,
   Future<T> Function() action, {
   String? success,
-  String failure = '操作未完成。请稍后重试。',
+  String? failure,
 }) async {
   try {
     final result = await action();
@@ -46,7 +47,7 @@ Future<T?> performAction<T>(
     if (context.mounted) {
       feedback(
         context,
-        failureMessage(error, fallback: failure),
+        failureMessage(error, fallback: failure ?? l10n.commonActionFailed),
         tone: BannerTone.error,
       );
     }
@@ -59,7 +60,7 @@ Future<String?> askText(
   required String title,
   String initial = '',
   String? label,
-  String action = '保存',
+  String? action,
   int lines = 1,
 }) => showAppDialog<String>(
   context: context,
@@ -67,7 +68,7 @@ Future<String?> askText(
     title: title,
     initial: initial,
     label: label,
-    action: action,
+    action: action ?? context.l10n.commonSave,
     lines: lines,
   ),
 );
@@ -126,7 +127,7 @@ class _TextDialogState extends State<_TextDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () {
@@ -145,7 +146,7 @@ Future<bool> confirm(
   BuildContext context,
   String title,
   String message, {
-  String action = '确认',
+  String? action,
   bool danger = false,
 }) async =>
     await showAppDialog<bool>(
@@ -157,12 +158,15 @@ Future<bool> confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             style: danger ? destructiveFilledStyle(context) : null,
             onPressed: () => Navigator.pop(context, true),
-            child: Text(action, textAlign: TextAlign.center),
+            child: Text(
+              action ?? context.l10n.commonConfirm,
+              textAlign: TextAlign.center,
+            ),
           ),
         ],
       ),

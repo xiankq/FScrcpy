@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/widgets/file_browser.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_action_bar.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_material.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class FileSelectionBar extends StatelessWidget {
   const FileSelectionBar({
@@ -48,7 +49,7 @@ class FileSelectionBar extends StatelessWidget {
                 vertical: DesignTokens.spacingXs,
               ),
               child: Text(
-                '当前目录 · $directory',
+                context.l10n.filesCurrentFolderLabel(directory),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
@@ -60,30 +61,32 @@ class FileSelectionBar extends StatelessWidget {
         GlassActionBar(
           actions: [
             GlassActionBarButton(
-              label: '取回原文件',
+              label: context.l10n.filesRetrieveOriginal,
               icon: const Icon(AppIcons.download),
               onPressed: onRetrieve,
               tooltip: onRetrieve == null ? retrieveReason : null,
             ),
             GlassActionBarButton(
-              label: '删除',
+              label: context.l10n.filesDelete,
               icon: const Icon(AppIcons.delete),
               onPressed: onDelete,
               tooltip: onDelete == null ? deleteReason : null,
             ),
             GlassMenuButton(
               controller: menuController,
-              label: '更多',
-              tooltip: '更多',
+              label: context.l10n.filesMore,
+              tooltip: context.l10n.filesMore,
               icon: const Icon(AppIcons.more),
               actions: [
                 GlassMenuAction(
-                  label: '重命名',
+                  label: context.l10n.filesRename,
                   icon: const Icon(LucideIcons.squarePen),
                   onPressed: onRename,
                 ),
                 GlassMenuAction(
-                  label: viewMode == FileViewMode.grid ? '切换为列表' : '切换为宫格',
+                  label: viewMode == FileViewMode.grid
+                      ? context.l10n.filesSwitchToList
+                      : context.l10n.filesSwitchToGrid,
                   icon: Icon(
                     viewMode == FileViewMode.grid
                         ? LucideIcons.list

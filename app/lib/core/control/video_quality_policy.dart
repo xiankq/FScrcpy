@@ -1,6 +1,7 @@
 import 'package:scrcpy_connect/core/control/video_quality.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 原生执行器收到具体媒体参数前先解析产品选项；原生探测与会话准入仍保留独立核验。
 /// `maxSize` 与 `maxFps` 为 0 表示「原画」：不限制长边或帧率，按 scrcpy 的约定原样传给服务端。
@@ -11,7 +12,10 @@ class VideoQualityPolicy {
         if (!VideoQualityPreset.values.any(
           (value) => value.name == preset.name,
         )) {
-          throw const RequestFailure('invalid_argument', '画质预设无效。');
+          throw RequestFailure(
+            'invalid_argument',
+            l10n.sysControlInvalidQualityPreset,
+          );
         }
       }
     }
@@ -60,14 +64,20 @@ class VideoQualityPolicy {
         quality.maxFps > 120 ||
         quality.bitRate < 500000 ||
         quality.bitRate > 50000000) {
-      throw const RequestFailure('invalid_argument', '画质参数超出有效范围。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.sysControlQualityOutOfRange,
+      );
     }
     final encoder = quality.encoder;
     if (encoder != null &&
         (encoder.isEmpty ||
             encoder.length > 256 ||
             !RegExp(r'^[A-Za-z0-9_.-]+$').hasMatch(encoder))) {
-      throw const RequestFailure('invalid_argument', '视频编码器名称无效。');
+      throw RequestFailure(
+        'invalid_argument',
+        l10n.sysControlInvalidEncoderName,
+      );
     }
     return quality;
   }

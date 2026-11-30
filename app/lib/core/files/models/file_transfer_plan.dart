@@ -1,4 +1,5 @@
 import 'package:scrcpy_connect/core/files/file_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 enum FileTransferDirection { push, pull }
 
@@ -13,7 +14,10 @@ enum FileTransferConflict {
     'keepBoth' => keepBoth,
     'replace' => replace,
     'skip' => skip,
-    _ => throw const FileFailure('invalid_argument', '传输选择或冲突策略无效。'),
+    _ => throw FileFailure(
+      'invalid_argument',
+      l10n.coreTransferSelectionInvalid,
+    ),
   };
 }
 
@@ -24,7 +28,10 @@ enum FileTransferDestination {
   static FileTransferDestination parse(String value) => switch (value) {
     'localPath' => localPath,
     'privateCache' => privateCache,
-    _ => throw const FileFailure('cache_unavailable', '私有缓存执行器尚未配置。'),
+    _ => throw FileFailure(
+      'cache_unavailable',
+      l10n.coreTransferPrivateCacheNotConfigured,
+    ),
   };
 }
 
@@ -35,7 +42,7 @@ final class FileTransferSelection {
   });
   factory FileTransferSelection.fromJson(Map<String, Object?> value) {
     if (value['source'] is! String || value['destination'] is! String) {
-      throw const FileFailure('invalid_argument', '传输来源和目标必须为路径。');
+      throw FileFailure('invalid_argument', l10n.coreTransferPlanPathsRequired);
     }
     return FileTransferSelection(
       source: value['source'] as String,

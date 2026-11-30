@@ -12,6 +12,8 @@ import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
 import 'device_capabilities_provider.dart';
 import 'device_reader.dart';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 part 'device_list_notifier.g.dart';
 
 @Riverpod(keepAlive: true)
@@ -47,7 +49,10 @@ class DeviceListNotifier extends _$DeviceListNotifier {
     final errors = session.connectionErrors.listen((error) {
       if (!_current(owner)) return;
       state = state.copyWith(
-        error: failureMessage(error, fallback: '设备状态暂时无法更新。请刷新列表。'),
+        error: failureMessage(
+          error,
+          fallback: l10n.sysDeviceStatusUpdateFailed,
+        ),
       );
       unawaited(refresh());
     });
@@ -90,7 +95,7 @@ class DeviceListNotifier extends _$DeviceListNotifier {
       if (_current(owner) && requestId == owner.request) {
         state = state.copyWith(
           loading: false,
-          error: failureMessage(error, fallback: '无法读取设备列表。请刷新后重试。'),
+          error: failureMessage(error, fallback: l10n.sysDeviceListReadFailed),
         );
       }
     }

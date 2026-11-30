@@ -39,9 +39,9 @@ class AudioPlaybackService : Service() {
                 try {
                     context.startService(Intent(context, AudioPlaybackService::class.java))
                 } catch (error: IllegalStateException) {
-                    Log.w("Interconnect", "audio.refresh_notification: ${error.javaClass.simpleName}")
+                    Log.w("Fscrcpy", "audio.refresh_notification: ${error.javaClass.simpleName}")
                 } catch (error: SecurityException) {
-                    Log.w("Interconnect", "audio.refresh_notification: ${error.javaClass.simpleName}")
+                    Log.w("Fscrcpy", "audio.refresh_notification: ${error.javaClass.simpleName}")
                 }
             }
         }
@@ -50,7 +50,7 @@ class AudioPlaybackService : Service() {
     override fun onCreate() {
         super.onCreate()
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("device-audio", "设备声音", NotificationManager.IMPORTANCE_LOW))
+        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel("device-audio", getString(R.string.channel_audio), NotificationManager.IMPORTANCE_LOW))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -59,13 +59,13 @@ class AudioPlaybackService : Service() {
             val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
             val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "device-audio") else @Suppress("DEPRECATION") Notification.Builder(this)
             val notification = builder.setSmallIcon(R.drawable.ic_connection)
-                .setContentTitle("邻接正在播放设备声音").setContentText("返回应用可调整或停止当前设备声音。")
+                .setContentTitle(getString(R.string.notification_audio_title)).setContentText(getString(R.string.notification_audio_text))
                 .setContentIntent(open).setOngoing(true).build()
             if (Build.VERSION.SDK_INT >= 29) startForeground(2103, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             else startForeground(2103, notification)
             ready = true
         } catch (error: Exception) {
-            Log.w("Interconnect", "audio.start_foreground: ${error.javaClass.simpleName}")
+            Log.w("Fscrcpy", "audio.start_foreground: ${error.javaClass.simpleName}")
             requested = false
             ready = false
             stopSelf()

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/device_labels.dart';
@@ -21,10 +22,26 @@ class DeviceStatus extends StatelessWidget {
   }
 }
 
-String deviceTransportLabel(DeviceSnapshot device) =>
-    switch (device.transport) {
-      .usb => 'USB',
-      .tls => '无线调试',
-      .tcp || .wireless => 'IP 连接',
-      null => '连接方式未获取',
-    };
+/// 连接方式；网络连接带上地址和端口，方便区分同一台手机的不同连接。
+String deviceTransportLabel(DeviceSnapshot device) {
+  final endpoint = _endpoint(device);
+  return switch (device.transport) {
+    .usb => 'USB',
+    .tls =>
+      endpoint == null
+          ? l10n.devicesTransportWirelessDebugging
+          : l10n.devicesTransportWirelessDebuggingEndpoint(endpoint),
+    .tcp || .wireless =>
+      endpoint == null
+          ? l10n.devicesTransportIp
+          : l10n.devicesTransportIpEndpoint(endpoint),
+    null => l10n.devicesTransportUnknown,
+  };
+}
+
+String? _endpoint(DeviceSnapshot device) {
+  final address = device.address;
+  if (address == null || address.isEmpty) return null;
+  final host = address.contains(':') ? '[$address]' : address;
+  return device.port == null ? host : '$host:${device.port}';
+}

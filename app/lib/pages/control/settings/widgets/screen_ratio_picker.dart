@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/core/settings/settings_capabilities_provider.dart
 import 'package:scrcpy_connect/core/settings/models/preferences.dart';
 import 'package:scrcpy_connect/widgets/choice_picker.dart';
 import 'package:scrcpy_connect/widgets/dialogs.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 Future<void> chooseScreenRatio(
   BuildContext context,
@@ -18,18 +19,18 @@ Future<void> chooseScreenRatio(
   bool ownsScope() =>
       context.mounted &&
       identical(ref.read(settingsManagementProvider), source);
-  const options = {
-    ScreenAspectRatio.original: '原始比例',
-    ScreenAspectRatio.automatic: '自动适应可用空间',
+  final options = {
+    ScreenAspectRatio.original: context.l10n.controlRatioOriginal,
+    ScreenAspectRatio.automatic: context.l10n.controlRatioAutomatic,
     ScreenAspectRatio.portrait: '9:16',
     ScreenAspectRatio.photo: '3:4',
     ScreenAspectRatio.square: '1:1',
     ScreenAspectRatio.landscape: '16:9',
-    ScreenAspectRatio.custom: '自定义',
+    ScreenAspectRatio.custom: context.l10n.controlRatioCustom,
   };
   final choice = await showChoicePicker<ScreenAspectRatio>(
     context: context,
-    title: '屏幕比例',
+    title: context.l10n.controlAspectRatio,
     options: options.keys,
     label: (option) => options[option]!,
     isSelected: (option) =>
@@ -40,13 +41,13 @@ Future<void> chooseScreenRatio(
   if (choice == ScreenAspectRatio.custom) {
     final input = await askText(
       context,
-      title: '自定义屏幕比例',
+      title: context.l10n.controlRatioCustomTitle,
       initial: preferences.remoteCustomRatio ?? '9:16',
-      label: '宽:高，例如 9:16，范围 1:5 至 5:1',
+      label: context.l10n.controlRatioCustomLabel,
     );
     if (input == null || (!context.mounted || !ownsScope())) return;
     if (RemoteDisplaySettings.parseRatio(input) == null) {
-      feedback(context, '请输入有效的宽:高，比例范围为 1:5 至 5:1。');
+      feedback(context, context.l10n.controlRatioInvalid);
       return;
     }
     custom = input
@@ -66,12 +67,14 @@ Future<void> chooseScreenRatio(
             remoteCustomRatio: custom,
           ),
         );
-    if (context.mounted && ownsScope()) feedback(context, '屏幕比例已保存，用于新建画面。');
+    if (context.mounted && ownsScope()) {
+      feedback(context, context.l10n.controlRatioSaved);
+    }
   } catch (error) {
     if (context.mounted && ownsScope()) {
       feedback(
         context,
-        failureMessage(error, fallback: '无法更改屏幕比例。请检查手机连接后重试。'),
+        failureMessage(error, fallback: context.l10n.controlRatioSaveFailed),
       );
     }
   }

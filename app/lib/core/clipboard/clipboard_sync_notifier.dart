@@ -20,6 +20,7 @@ import 'package:scrcpy_connect/core/lifecycle/state_subscription_provider.dart';
 import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
 import 'package:scrcpy_connect/core/recovery/models/recovery_event.dart';
 import 'package:scrcpy_connect/core/settings/preferences_notifier.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 part 'clipboard_sync_notifier.g.dart';
 
@@ -302,7 +303,7 @@ class _ClipboardCoordinator {
     if (readContext()?.enabled == true) {
       onStatus(
         ClipboardSyncStatus.waitingVerification,
-        reason ?? '正在核验设备状态，剪贴板同步已暂停。',
+        reason ?? l10n.coreClipboardVerifyingPaused,
       );
     } else {
       onStatus(ClipboardSyncStatus.disabled, null);
@@ -512,9 +513,9 @@ class _ClipboardCoordinator {
     final confirmed = await _readLocal(target, generation);
     if (!_active(target, generation)) return;
     if (confirmed != text) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'clipboard_write_unverified',
-        '本机剪贴板写入尚未核验一致，已暂停自动同步；请核对系统粘贴权限后重试。',
+        l10n.coreClipboardWriteUnverified,
       );
     }
     _watching();
@@ -533,14 +534,16 @@ class _ClipboardCoordinator {
     _initialized = false;
     _pendingRemote = null;
     final message = switch (error) {
-      RequestFailure(code: 'clipboard_locked') => '设备已锁定，请在原手机上解锁后重新核对。',
-      RequestFailure(code: 'permission_denied') => '设备系统暂不允许访问剪贴板，请在原手机上处理。',
-      RequestFailure(code: 'clipboard_not_text') => '设备当前是非文字剪贴板，未自动同步。',
+      RequestFailure(code: 'clipboard_locked') => l10n.coreClipboardPhoneLocked,
+      RequestFailure(code: 'permission_denied') =>
+        l10n.coreClipboardPhoneDenied,
+      RequestFailure(code: 'clipboard_not_text') => l10n.coreClipboardNotText,
       RequestFailure(:final message) => message,
-      PlatformException(:final message) => message ?? '本机系统暂不允许访问剪贴板。',
-      TimeoutException() => '剪贴板核对超时，请主动确认两端内容。',
+      PlatformException(:final message) =>
+        message ?? l10n.coreClipboardLocalDenied,
+      TimeoutException() => l10n.coreClipboardCheckTimeout,
       StateError(:final message) => message,
-      _ => '剪贴板同步未完成，请主动核对两端内容。',
+      _ => l10n.coreClipboardSyncIncomplete,
     };
     onStatus(ClipboardSyncStatus.limited, message);
   }

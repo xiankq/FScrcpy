@@ -9,6 +9,7 @@ import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
@@ -30,7 +31,6 @@ class MediaCachePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cache = ref.watch(contentCacheControlProvider);
-    final devices = ref.watch(deviceListProvider).devices;
     bool ownsScope() =>
         context.mounted &&
         identical(ref.read(contentCacheControlProvider), cache);
@@ -45,9 +45,9 @@ class MediaCachePage extends HookConsumerWidget {
     Future<void> clear() async {
       if (!await confirm(
             context,
-            '释放 ${_size(reclaimable)} 空间？',
-            '使用中的 ${_size(protected)} 将继续保留。清理后再次查看时，将从手机重新获取。',
-            action: '清理 ${_size(reclaimable)}',
+            context.l10n.settingsCacheClearTitle(_size(reclaimable)),
+            context.l10n.settingsCacheClearMessage(_size(protected)),
+            action: context.l10n.settingsCacheClearAction(_size(reclaimable)),
             danger: true,
           ) ||
           (!context.mounted || !ownsScope())) {
@@ -58,14 +58,17 @@ class MediaCachePage extends HookConsumerWidget {
         final deleted = await cache.clear();
         if ((!context.mounted || !ownsScope())) return;
         outcome.value = deleted == 0
-            ? '本次没有可回收内容，使用中的暂存已保留。'
-            : '已回收 ${_size(deleted)}，受保护内容已保留。';
+            ? context.l10n.settingsCacheNothingReclaimed
+            : context.l10n.settingsCacheReclaimed(_size(deleted));
         ref.invalidate(cacheStatusProvider);
       } catch (error) {
         if (context.mounted && ownsScope()) {
           feedback(
             context,
-            failureMessage(error, fallback: '无法清理媒体暂存。请关闭正在使用的文件后再试。'),
+            failureMessage(
+              error,
+              fallback: context.l10n.settingsCacheClearFailed,
+            ),
           );
         }
       } finally {
@@ -76,10 +79,10 @@ class MediaCachePage extends HookConsumerWidget {
     }
 
     return PageFrame(
-      title: '媒体暂存',
+      title: context.l10n.settingsMediaCacheTitle,
       actions: [
         GlassActionIcon(
-          tooltip: '重新检查占用',
+          tooltip: context.l10n.settingsCacheRecheckTooltip,
           onPressed: busy.value
               ? null
               : () => ref.invalidate(cacheStatusProvider),
@@ -93,13 +96,16 @@ class MediaCachePage extends HookConsumerWidget {
             icon: LucideIcons.circleAlert,
 
             scene: EmptyScene.alert,
-            title: '暂时无法读取媒体暂存',
-            message: failureMessage(error, fallback: '无法读取媒体暂存。请重试。'),
+            title: context.l10n.settingsCacheUnreadableTitle,
+            message: failureMessage(
+              error,
+              fallback: context.l10n.settingsCacheUnreadable,
+            ),
             action: AppButton(
               role: AppButtonRole.secondaryOnPage,
               onPressed: () => ref.invalidate(cacheStatusProvider),
               icon: AppIcons.refresh,
-              label: '重新检查',
+              label: context.l10n.settingsRecheckTooltip,
             ),
           ),
         ),
@@ -117,10 +123,18 @@ class MediaCachePage extends HookConsumerWidget {
               SettingsGroup(
                 children: [
                   for (final (label, detail, amount) in [
-                    ('已占用', null, used),
-                    ('可清理', '已完成且未在使用的副本', reclaimable),
-                    ('使用中', '正在传输或预览，暂不清理', protected),
-                    ('准备中', null, reserved),
+                    (context.l10n.settingsCacheUsed, null, used),
+                    (
+                      context.l10n.settingsCacheReclaimable,
+                      context.l10n.settingsCacheReclaimableDetail,
+                      reclaimable,
+                    ),
+                    (
+                      context.l10n.settingsCacheInUse,
+                      context.l10n.settingsCacheInUseDetail,
+                      protected,
+                    ),
+                    (context.l10n.settingsCacheReserved, null, reserved),
                   ])
                     AppListRow(
                       title: Text(label),
@@ -129,10 +143,11 @@ class MediaCachePage extends HookConsumerWidget {
                     ),
                 ],
               ),
-              const SectionFooter('清理只删除本机暂存副本，手机原件和已保存到系统的文件均会保留。'),
+              SectionFooter(context.l10n.settingsCacheFooter),
               if (!data.spaceVerified)
-                const StateNote('暂时无法读取本机剩余空间。请检查存储空间后重试。'),
-              if (protectedItems.isNotEmpty) const SectionTitle('受保护原件'),
+                StateNote(context.l10n.settingsCacheSpaceUnverified),
+              if (protectedItems.isNotEmpty)
+                SectionTitle(context.l10n.settingsCacheProtectedSection),
               for (final item in protectedItems)
                 Padding(
                   padding: const EdgeInsets.only(
@@ -144,10 +159,13 @@ class MediaCachePage extends HookConsumerWidget {
                       children: [
                         Text(item.name, style: type.headline),
                         const SizedBox(height: DesignTokens.spacingXxs),
-                        Text(
-                          '${_cacheSourceLabel(devices, item)} · ${_size(item.bytes)}',
-                          style: type.subheadline.copyWith(
-                            color: colors.textSecondary,
+                        // 只有这一行随来源设备的名称变化重建。
+                        Consumer(
+                          builder: (context, ref, _) => Text(
+                            '${_cacheSourceLabel(ref.watch(deviceListProvider.select((state) => state.device(item.sourceLabel))), item)} · ${_size(item.bytes)}',
+                            style: type.subheadline.copyWith(
+                              color: colors.textSecondary,
+                            ),
                           ),
                         ),
                         if (item.sourcePath?.isNotEmpty == true)
@@ -168,7 +186,7 @@ class MediaCachePage extends HookConsumerWidget {
                                 onPressed: () => TransferDetailsRoute(
                                   taskId: item.transferId!,
                                 ).push<void>(context),
-                                label: '查看传输',
+                                label: context.l10n.settingsCacheViewTransfer,
                               ),
                             if (supportsSystemDocumentSave &&
                                 item.canExport &&
@@ -178,7 +196,7 @@ class MediaCachePage extends HookConsumerWidget {
                                 onPressed: () => DocumentExportRoute(
                                   taskId: item.transferId!,
                                 ).push<void>(context),
-                                label: '保存到系统位置',
+                                label: context.l10n.settingsCacheSaveToSystem,
                               ),
                             if (supportsSystemFileShare && item.canShare)
                               AppButton(
@@ -203,8 +221,9 @@ class MediaCachePage extends HookConsumerWidget {
                                               context,
                                               failureMessage(
                                                 error,
-                                                fallback:
-                                                    '暂时无法确认分享是否完成。请先查看接收文件的应用。',
+                                                fallback: context
+                                                    .l10n
+                                                    .settingsCacheShareUnconfirmed,
                                               ),
                                             );
                                           }
@@ -214,7 +233,7 @@ class MediaCachePage extends HookConsumerWidget {
                                           }
                                         }
                                       },
-                                label: '系统分享',
+                                label: context.l10n.settingsCacheSystemShare,
                               ),
                           ],
                         ),
@@ -230,7 +249,9 @@ class MediaCachePage extends HookConsumerWidget {
                 expand: true,
                 icon: AppIcons.delete,
                 onPressed: busy.value || reclaimable == 0 ? null : clear,
-                label: busy.value ? '正在清理…' : '清理可释放的暂存',
+                label: busy.value
+                    ? context.l10n.settingsCacheClearing
+                    : context.l10n.settingsCacheClearReclaimable,
               ),
             ],
           );
@@ -246,11 +267,5 @@ String _size(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
-String _cacheSourceLabel(
-  List<DeviceSnapshot> devices,
-  ProtectedCacheItem item,
-) {
-  final source = item.sourceLabel;
-  final device = devices.where((device) => device.id == source).firstOrNull;
-  return device == null ? source : deviceName(device);
-}
+String _cacheSourceLabel(DeviceSnapshot? device, ProtectedCacheItem item) =>
+    device == null ? item.sourceLabel : deviceName(device);

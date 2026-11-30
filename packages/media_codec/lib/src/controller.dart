@@ -80,6 +80,11 @@ class MediaCodecController {
   (String, bool, String?)? _publishedSelection;
   (int, int)? _decodedDimensions;
   int _observedFrameCount = 0, _generation = 0, _presentedSequence = 0;
+
+  /// 上次发布的呈现路径。状态每 50 毫秒采样一次、每帧序号都在变；
+  /// 只在首次呈现和路径变化时发事件，应用的事件总线不随帧率被唤醒。
+  Object? _publishedPresentationPath;
+  var _presentationPublished = false;
   Future<void> _operations = Future<void>.value();
   bool _disposed = false, _polling = false;
   Timer? _timer;
@@ -177,8 +182,13 @@ class MediaCodecController {
         });
       }
       final presented = _status['presentedSequence'] as int? ?? 0;
-      if (!_audio && presented > _presentedSequence) {
-        _presentedSequence = presented;
+      final presentationPath = _status['presentationPath'];
+      if (!_audio &&
+          presented > _presentedSequence &&
+          (!_presentationPublished ||
+              presentationPath != _publishedPresentationPath)) {
+        _presentationPublished = true;
+        _publishedPresentationPath = presentationPath;
         _events.add({
           'kind': 'diagnostic',
           'category': 'video.presentation',
@@ -186,11 +196,12 @@ class MediaCodecController {
           'textureId': textureId,
           'presentedSequence': presented,
           'presentedFrameCount': _status['presentedFrameCount'],
-          'presentationPath': _status['presentationPath'],
+          'presentationPath': presentationPath,
           'platformTexturePrepared': true,
           'presentedToWidget': false,
         });
       }
+      if (presented > _presentedSequence) _presentedSequence = presented;
       final decoder = _status['decoderName'];
       final hasOutput = _audio
           ? _status['nativeReady'] == true

@@ -2,6 +2,7 @@ import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:scrcpy_connect/core/devices/device_inspection.dart';
@@ -32,6 +33,8 @@ import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_overlays.dart';
 import 'package:scrcpy_connect/widgets/loading_skeleton.dart';
 import 'package:scrcpy_connect/widgets/page_chrome.dart';
+
+import 'package:scrcpy_connect/styles/locale.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -329,6 +332,40 @@ void main() {
     );
   });
 
+  testWidgets('英文按钮较长时设备名不被拆字，按钮移到副标题下方', (tester) async {
+    const device = DeviceSnapshot(
+      id: 'xiaomi',
+      name: '2201123C',
+      status: .connected,
+      transport: .tcp,
+      address: '192.168.10.171',
+      port: 5555,
+    );
+    for (final width in [330.0, 600.0]) {
+      await _show(
+        tester,
+        const DevicesPage(),
+        devices: [device],
+        size: Size(width, 844),
+        locale: const Locale('en'),
+      );
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.text('2201123C'),
+      );
+      final line = paragraph.getFullHeightForCaret(
+        const TextPosition(offset: 0),
+      );
+      expect(paragraph.size.height, lessThan(1.5 * line));
+      final name = tester.getRect(find.text('2201123C'));
+      final action = tester.getRect(find.text('Open screen'));
+      if (width < 400) {
+        expect(action.top, greaterThan(name.bottom));
+      } else {
+        expect(action.left, greaterThan(name.right));
+      }
+    }
+  });
+
   testWidgets('窄屏深色大字保留连接取消及工作台快捷入口', (tester) async {
     await _show(
       tester,
@@ -387,6 +424,7 @@ Future<void> _show(
   Size size = const Size(390, 844),
   Brightness brightness = Brightness.light,
   double textScale = 1,
+  Locale? locale,
 }) async {
   tester.view
     ..physicalSize = size
@@ -417,6 +455,9 @@ Future<void> _show(
             .overrideWith((_) async => const []),
       ],
       child: MaterialApp(
+        locale: locale,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         theme: ConnectTokens.theme(brightness),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(

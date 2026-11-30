@@ -10,6 +10,7 @@ import 'package:scrcpy_connect/core/files/file_changes_provider.dart';
 import 'package:scrcpy_connect/core/files/file_directories.dart';
 import 'package:scrcpy_connect/core/files/file_paths.dart';
 import 'package:scrcpy_connect/core/files/models/file_directory_state.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 export 'package:scrcpy_connect/core/files/models/file_directory_state.dart';
 
@@ -93,7 +94,10 @@ class FileDirectoryNotifier extends _$FileDirectoryNotifier {
           if (_dirty) continue;
           if (result.deviceId != target.deviceId ||
               result.path != FilePaths.remote(target.path)) {
-            throw const RequestFailure('invalid_data', '目录结果归属无法核验，请重新检查。');
+            throw RequestFailure(
+              'invalid_data',
+              l10n.coreFilesDirectoryOwnerUnverified,
+            );
           }
           final next = FileDirectoryState(
             data: result,

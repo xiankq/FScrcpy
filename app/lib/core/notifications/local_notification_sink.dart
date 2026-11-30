@@ -5,6 +5,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'system_notification_sink.dart';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 /// 仅适配系统机制；对象所有权、隐私与导航由协调器维护，回调不执行远程命令。
 class LocalNotificationSink implements SystemNotificationSink {
   LocalNotificationSink({FlutterLocalNotificationsPlugin? plugin})
@@ -29,13 +31,15 @@ class LocalNotificationSink implements SystemNotificationSink {
       requestBadgePermission: false,
     );
     await _plugin.initialize(
-      settings: const InitializationSettings(
+      settings: InitializationSettings(
         android: AndroidInitializationSettings('ic_connection'),
         iOS: darwin,
         macOS: darwin,
-        linux: LinuxInitializationSettings(defaultActionName: '打开邻接'),
+        linux: LinuxInitializationSettings(
+          defaultActionName: l10n.sysNotifyOpenApp,
+        ),
         windows: WindowsInitializationSettings(
-          appName: '邻接',
+          appName: l10n.appName,
           appUserModelId: 'dev.scrcpyconnect.Connect',
           guid: '9a9a2303-bc2d-4ec9-b408-ceb7b4d279fb',
         ),
@@ -54,20 +58,20 @@ class LocalNotificationSink implements SystemNotificationSink {
         >();
     if (android != null) {
       await android.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           notificationChannel,
-          '远端实时通知',
-          description: '被控设备仍有效的通知；正文仅在邻接中查看',
+          l10n.sysNotifyChannelNotifications,
+          description: l10n.sysNotifyChannelNotificationsDescription,
           importance: Importance.defaultImportance,
           playSound: false,
           enableVibration: false,
         ),
       );
       await android.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           callChannel,
-          '远端来电提醒',
-          description: '打开邻接查看来电，不自动接听或开启麦克风',
+          l10n.sysNotifyChannelCalls,
+          description: l10n.sysNotifyChannelCallsDescription,
           importance: Importance.high,
           playSound: false,
           enableVibration: false,
@@ -103,7 +107,7 @@ class LocalNotificationSink implements SystemNotificationSink {
   @override
   Future<SystemNotificationStatus> status() async {
     if (kIsWeb) {
-      return const SystemNotificationStatus(reason: '本机暂时无法显示系统提醒。请在应用内查看。');
+      return SystemNotificationStatus(reason: l10n.sysNotifyUnavailable);
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -126,8 +130,8 @@ class LocalNotificationSink implements SystemNotificationSink {
           canRequest: allowed != true,
           canOpenSettings: true,
           reason: allowed == true
-              ? '系统允许提醒；勿扰模式和各渠道设置仍可能影响展示。'
-              : '系统通知尚未允许或已关闭；手机连接与实时观察不受此设置影响。',
+              ? l10n.sysNotifyAllowedAndroid
+              : l10n.sysNotifyNotAllowedAndroid,
         );
       case TargetPlatform.iOS:
         final ios = _plugin
@@ -144,12 +148,12 @@ class LocalNotificationSink implements SystemNotificationSink {
         final permission = await mac?.checkPermissions();
         return _appleStatus(permission);
       case TargetPlatform.windows:
-        return const SystemNotificationStatus(
-          reason: 'Windows 上暂时无法显示系统提醒。请在应用内查看。',
+        return SystemNotificationStatus(
+          reason: l10n.sysNotifyUnavailableWindows,
         );
       case TargetPlatform.linux:
       case TargetPlatform.fuchsia:
-        return const SystemNotificationStatus(reason: '本机暂时无法显示系统提醒。请在应用内查看。');
+        return SystemNotificationStatus(reason: l10n.sysNotifyUnavailable);
     }
   }
 
@@ -160,8 +164,8 @@ class LocalNotificationSink implements SystemNotificationSink {
         canRequest: value?.isEnabled != true,
         canOpenSettings: true,
         reason: value?.isEnabled == true
-            ? '系统允许提醒；展示方式由系统通知设置决定。'
-            : '系统提醒尚未允许；可请求权限或前往系统设置。',
+            ? l10n.sysNotifyAllowed
+            : l10n.sysNotifyNotAllowed,
       );
 
   @override
@@ -212,7 +216,9 @@ class LocalNotificationSink implements SystemNotificationSink {
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           call ? callChannel : notificationChannel,
-          call ? '远端来电提醒' : '远端实时通知',
+          call
+              ? l10n.sysNotifyChannelCalls
+              : l10n.sysNotifyChannelNotifications,
           icon: 'ic_connection',
           importance: call ? Importance.high : Importance.defaultImportance,
           priority: call ? Priority.high : Priority.defaultPriority,

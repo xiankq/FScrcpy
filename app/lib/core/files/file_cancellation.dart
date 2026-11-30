@@ -2,6 +2,8 @@ import 'package:scrcpy_connect/core/files/file_failure.dart';
 
 import 'dart:async';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 class FileCancellation {
   final _cancelled = Completer<void>();
   final _listeners = <void Function()>{};
@@ -30,6 +32,8 @@ class FileCancellation {
   }
 
   void check() {
-    if (isCancelled) throw const FileFailure('cancelled', '文件任务已取消。');
+    if (isCancelled) {
+      throw FileFailure('cancelled', l10n.coreFilesTaskCancelled);
+    }
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/device_list_notifier.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/router/app_router.dart';
@@ -17,8 +18,34 @@ import 'package:scrcpy_connect/widgets/devices/device_access.dart';
 import 'package:scrcpy_connect/widgets/devices/device_identity.dart';
 import 'package:scrcpy_connect/widgets/devices/device_status.dart';
 
-/// 行尾按钮放不下时改到副标题下方的行宽（按文字缩放折算）。
-const _stackedActionWidth = 250.0;
+/// 设备名旁至少要留的宽度（按文字缩放折算）。
+const _minTitleWidth = 96.0;
+
+/// 行内除设备名和按钮文字外的固定宽度：行左右内边距、设备块、设备块与名称的间距、
+/// 名称与按钮的间距、按钮左右内边距（与 [AppListRow] 和 [AppButtonSize.section] 一致）。
+const _rowChromeWidth =
+    2 * DesignTokens.componentListRowPadding +
+    DesignTokens.componentDeviceTileSize +
+    DesignTokens.componentListRowGap +
+    DesignTokens.spacingXs +
+    2 * DesignTokens.componentChipPadding;
+
+double _textWidth(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  TextScaler scaler,
+) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textScaler: scaler,
+    textDirection: Directionality.of(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
 
 /// 设备列表行（Ardot 列表行「前导=设备 · 按钮」37:841）：52 点设备块、设备名、
 /// 状态 · 连接方式，行尾为区块尺寸次要按钮。放在设备分组卡片内，分屏选中时铺 `primary-container`。
@@ -75,18 +102,23 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
       await removeSavedDevice(context, ref, current);
     });
     final colors = AppColors.of(context);
+    final removeLabel = context.l10n.devicesRemoveThisDevice;
     final actions = [
       (
         connected
-            ? '断开连接'
+            ? context.l10n.devicesDisconnectAction
             : canStop
-            ? '停止连接'
-            : '开始连接',
+            ? context.l10n.devicesStopConnectionAction
+            : context.l10n.devicesStartConnection,
         canStop ? LucideIcons.unplug : LucideIcons.plug,
         canStop ? stop : connect,
       ),
-      ('连接配置', AppIcons.deviceManagement, configure),
-      ('移除此设备', AppIcons.delete, remove),
+      (
+        context.l10n.devicesConnectionSettings,
+        AppIcons.deviceManagement,
+        configure,
+      ),
+      (removeLabel, AppIcons.delete, remove),
     ];
 
     Future<void> openMenu([Offset? position]) async {
@@ -115,14 +147,16 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
                   Icon(
                     icon,
                     size: DesignTokens.componentMenuItemSize,
-                    color: label == '移除此设备' ? colors.error : colors.text,
+                    color: label == removeLabel ? colors.error : colors.text,
                   ),
                   const SizedBox(width: DesignTokens.spacingMd),
                   Flexible(
                     child: Text(
                       label,
                       style: AppTypography.of(context).subheadline.copyWith(
-                        color: label == '移除此设备' ? colors.error : colors.text,
+                        color: label == removeLabel
+                            ? colors.error
+                            : colors.text,
                       ),
                     ),
                   ),
@@ -135,7 +169,7 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
     }
 
     final status = switch (current.status) {
-      .failed => '连接失败',
+      .failed => context.l10n.devicesConnectionFailed,
       _ => deviceStatusText(current),
     };
     String? detail;
@@ -149,15 +183,24 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
         alwaysUse24HourFormat: true,
       );
       detail = day == today
-          ? '今天 $time'
+          ? context.l10n.devicesLastSeenToday(time)
           : day == DateTime(today.year, today.month, today.day - 1)
-          ? '昨天 $time'
+          ? context.l10n.devicesLastSeenYesterday(time)
           : '${date.month}/${date.day} $time';
     } else if (current.transport != null) {
       detail = deviceTransportLabel(current);
     }
     final identity = DeviceIdentity(device: current, compact: compact);
     final subtitle = Text(detail == null ? status : '$status · $detail');
+    final name = deviceName(current);
+    final actionLabel = switch (current.status) {
+      .connected => context.l10n.devicesOpenScreen,
+      _ when starting.value && !inProgress => context.l10n.devicesConnecting,
+      .failed => context.l10n.devicesRetry,
+      .unauthorized => context.l10n.devicesReauthorizeAction,
+      _ when inProgress || waiting => context.l10n.devicesStopConnectionAction,
+      _ => context.l10n.devicesConnect,
+    };
     final action = AppButton(
       size: AppButtonSize.section,
       onPressed: pending.value || starting.value && !inProgress
@@ -167,20 +210,14 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
           : inProgress || waiting
           ? stop
           : connect,
-      label: switch (current.status) {
-        .connected => '打开屏幕',
-        _ when starting.value && !inProgress => '正在连接',
-        .failed => '重试',
-        .unauthorized => '重新授权',
-        _ when inProgress || waiting => '停止连接',
-        _ => '连接',
-      },
+      label: actionLabel,
     );
 
     return Semantics(
       selected: selected,
       customSemanticsActions: {
-        const CustomSemanticsAction(label: '设备操作'): openMenu,
+        CustomSemanticsAction(label: context.l10n.devicesActionsSemantics):
+            openMenu,
       },
       child: GestureDetector(
         onSecondaryTapUp: (details) => openMenu(details.globalPosition),
@@ -188,13 +225,25 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
           color: selected ? colors.primaryContainer : colors.card.withAlpha(0),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final scale = MediaQuery.textScalerOf(context).scale(1);
+              // 按钮放在行尾时设备名剩下的宽度；放不下名称里最长的一段或低于下限时，
+              // 按钮改到副标题下方，免得设备名被拆成逐字换行（英文按钮文字更长）。
+              final scaler = MediaQuery.textScalerOf(context);
+              final type = AppTypography.of(context);
+              final titleWidth =
+                  constraints.maxWidth -
+                  _rowChromeWidth -
+                  _textWidth(context, actionLabel, type.label, scaler);
+              final longestWord = name
+                  .split(RegExp(r'\s+'))
+                  .map((word) => _textWidth(context, word, type.body, scaler))
+                  .fold(0.0, (a, b) => a > b ? a : b);
               final stacked =
-                  constraints.maxWidth / scale < _stackedActionWidth;
+                  titleWidth < scaler.scale(_minTitleWidth) ||
+                  titleWidth < longestWord;
               return AppListRow(
                 selected: selected,
                 leading: identity,
-                title: Text(deviceName(current)),
+                title: Text(name),
                 titleMaxLines: 2,
                 subtitle: stacked
                     ? Column(

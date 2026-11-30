@@ -1,0 +1,429 @@
+{
+  "commonActionFailed": "操作未完成。请稍后重试。",
+  "commonSave": "保存",
+  "commonCancel": "取消",
+  "commonConfirm": "确认",
+  "commonDone": "完成",
+  "commonClose": "关闭",
+  "commonRetry": "重试",
+  "commonBack": "返回",
+  "commonGotIt": "知道了",
+  "commonLoading": "正在读取",
+  "commonLoadingContent": "正在加载",
+  "commonSearch": "搜索",
+  "commonClear": "清除",
+  "commonClearSearch": "清除搜索",
+  "commonCloseSearch": "关闭搜索",
+  "commonEmptyTitle": "暂时没有内容",
+  "commonTryAgainLater": "请稍后重试。",
+  "commonRecheck": "重新检查",
+  "commonRecoveryCheckFailed": "暂时无法确认手机的连接状态。请重新检查。",
+  "commonRecoveryChecking": "正在检查手机的连接状态，请稍候。",
+  "commonMinimize": "最小化",
+  "commonRestore": "还原",
+  "commonMaximize": "最大化",
+  "commonNavDevices": "设备",
+  "commonNavTransfers": "传输",
+  "commonNavSettings": "设置",
+  "commonNotificationExpired": "这条提醒已失效",
+  "commonIncomingCallFallback": "当前来电",
+  "commonIncomingCallBanner": "{device} · {caller}\n声音仍在手机",
+  "@commonIncomingCallBanner": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "caller": {
+        "type": "String"
+      }
+    }
+  },
+  "commonViewCall": "查看电话",
+  "commonAudioStopUnconfirmed": "暂时无法确认手机声音是否已停止。请先检查声音状态。",
+  "commonAudioPlayFailed": "手机声音无法播放。请检查手机连接后重试。",
+  "commonViewReleased": "画面所有者已释放。",
+  "commonInternalStorage": "内部存储",
+  "commonDeviceRoot": "设备根目录",
+  "commonDeviceFiles": "设备文件",
+  "commonInternalStorageRoot": "内部存储根目录",
+  "commonFileUnavailable": "无法打开这个文件。请在手机上确认文件是否仍可访问。",
+  "commonRemoteActionFailed": "手机屏幕操作未完成。请检查手机连接后重试。",
+  "commonRemoteUnsupported": "当前平台尚未提供实时画面，请在手机上继续处理。",
+  "commonAndroidDevice": "Android 设备",
+  "commonStatusWaitingReconnect": "等待重连",
+  "commonStatusOffline": "离线",
+  "commonStatusConnected": "已连接",
+  "commonStatusChecking": "正在检查",
+  "commonStatusConnecting": "正在连接",
+  "commonStatusReconnecting": "正在恢复连接",
+  "commonStatusPaired": "已配对，尚未连接",
+  "commonStatusNeedsRepair": "需要重新配对",
+  "commonStatusNeedsAllowOnPhone": "需要在手机上重新允许",
+  "commonStatusUnchecked": "尚未检查",
+  "commonStatusFailed": "失败",
+  "commonStatusAuthorizing": "请在手机上点「允许」",
+  "commonStatusNeedsReauthorize": "需要重新授权",
+  "commonStatusAvailable": "可用",
+  "commonStatusLimited": "受限",
+  "commonStatusUnavailable": "不可用",
+  "commonStatusNeedsSetup": "需要设置",
+  "commonStatusCompleted": "已完成",
+  "commonStatusCancelled": "已取消",
+  "commonStatusRunning": "传输中",
+  "commonStatusPending": "等待中",
+  "commonStatusQueued": "等待传输",
+  "commonStatusFinalizing": "正在校验并保存",
+  "commonStatusInterrupted": "已中断，等待核对",
+  "commonStatusSkipped": "已跳过",
+  "commonStatusReady": "画面可用",
+  "commonStatusActive": "进行中",
+  "commonStatusRinging": "来电响铃",
+  "commonStatusDialing": "正在拨号",
+  "commonStatusHolding": "已保持通话",
+  "commonStatusEnded": "已结束",
+  "commonStatusStarting": "正在启动",
+  "commonStatusPlaying": "正在播放",
+  "commonStatusStopped": "已停止",
+  "commonStatusPaused": "已暂停",
+  "commonStatusConflict": "等待处理同名文件",
+  "commonStatusPartial": "部分完成",
+  "commonStatusPartialFailure": "部分传输失败",
+  "commonStatusCompletedWithSkips": "部分内容已跳过",
+  "commonStatusUnverified": "状态待核验",
+  "commonBatteryCharging": "正在充电",
+  "commonBatteryDischarging": "正在放电",
+  "commonBatteryNotCharging": "已接电源，未充电",
+  "commonBatteryFull": "已充满",
+  "commonControlledDevice": "被控设备",
+  "commonThisDevice": "本机",
+  "commonLocalCache": "本机暂存",
+  "commonTransferListPush": "本机 → {device}",
+  "@commonTransferListPush": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTransferListPull": "{device} → 本机",
+  "@commonTransferListPull": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTransferDetailPush": "发送 · 本机 → {device}",
+  "@commonTransferDetailPush": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTransferDetailPullCache": "接收 · {device} → 本机暂存",
+  "@commonTransferDetailPullCache": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTransferDetailPull": "接收 · {device} → 本机",
+  "@commonTransferDetailPull": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTransferUnknownResult": "暂时无法确认哪些文件已传完。请先查看目标位置，再决定是否重试。",
+  "commonTransferPausedHint": "传输已暂停。检查手机连接后，可以继续传输。",
+  "commonTransferInterruptedHint": "传输已中断，已完成的部分会保留。请查看详情后再继续。",
+  "commonTransferPartialHint": "只传完了部分文件。请在详情中查看哪些文件未完成。",
+  "commonTransferFailedHint": "传输未能完成。请检查手机连接和目标位置后再试。",
+  "commonTransferResultPending": "结果待确认",
+  "commonTransferFailed": "传输失败",
+  "commonTransferInterruptedKept": "已中断，已完成部分保留",
+  "commonTransferStoppedKept": "已停止，已完成部分保留",
+  "commonTransferCompletedSize": "已完成 · {size}",
+  "@commonTransferCompletedSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTransferCompletedSkipped": "已完成 · 部分内容已跳过",
+  "commonTransferCompletedSkippedSize": "已完成 · 部分内容已跳过 · {size}",
+  "@commonTransferCompletedSkippedSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTransferPartialCheck": "部分完成，请查看每项结果",
+  "commonTransferPartialProgress": "部分完成 · {progress}",
+  "@commonTransferPartialProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "commonTransferPartialFailureCheck": "部分传输失败，请查看每项结果",
+  "commonTransferPartialFailureProgress": "部分传输失败 · {progress}",
+  "@commonTransferPartialFailureProgress": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "commonCacheStatusFailed": "暂时无法查看哪些文件可以清理。请检查本机存储空间后再试。",
+  "commonCacheNothingToClean": "目前没有可清理的临时文件。正在使用的文件会保留。",
+  "commonCacheCleanTitle": "清理可回收暂存？",
+  "commonCacheCleanMessage": "会清理本机已用完的临时文件。正在使用的文件和手机上的原文件会保留。",
+  "commonCacheCleanConfirm": "清理暂存",
+  "commonCacheFreed": "已释放 {size}。你可以重试，或减少选择的文件数。",
+  "@commonCacheFreed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "commonCacheCleanFailed": "无法清理临时文件。请关闭正在使用的文件后再试。",
+  "commonCacheCleaning": "正在清理…",
+  "commonCacheCleanAction": "清理可回收暂存",
+  "commonCacheReduceSelection": "返回减少选择",
+  "commonCachePrepareFailedTitle": "暂时无法准备原件",
+  "commonCachePrepareFailed": "无法准备临时文件。请检查本机存储空间。",
+  "commonHandleOnPhone": "在手机上处理",
+  "controlWakeStaleConnection": "点亮请求所属连接已变化，请核对当前画面。",
+  "controlWakeUnconfirmed": "暂时无法确认屏幕是否已点亮。请先查看手机。",
+  "controlScreenshotFailed": "无法截图。请等手机画面恢复后再试。",
+  "controlAppWindowOpenFailed": "无法打开独立应用画面。请在手机屏幕继续操作。",
+  "controlRatioUnconfirmed": "暂时无法确认屏幕比例是否已更新。请先查看手机画面。",
+  "controlCloseLaunchTitle": "关闭本次打开记录？",
+  "controlCloseLaunchMessage": "应用可能已在手机运行。仅关闭本次控制会话并保留真实任务；之后可明确选择重新打开，这可能迁移现有任务。",
+  "controlCloseLaunchConfirm": "确认关闭",
+  "controlSleepUnconfirmed": "暂时无法确认手机是否已熄屏。请先查看手机。",
+  "controlWindowCloseUnconfirmed": "暂时无法确认窗口是否已关闭。请先查看「当前活动」。",
+  "controlWindowClosedCheckAutoSleep": "窗口已关闭。请在手机上检查自动熄屏是否已恢复。",
+  "controlConnectionUnverified": "连接状态待核对",
+  "controlPhoneScreenClosed": "手机画面已关闭。需要时可重新打开。",
+  "controlPhoneScreenDisconnected": "手机画面已断开。请检查手机连接后重试。",
+  "controlSessionNotThisWindow": "现有会话不属于当前控制窗口。",
+  "controlIntentNotThisWindow": "打开意图不属于当前控制窗口。",
+  "controlReceiptNotThisWindow": "会话回执不属于当前控制窗口。",
+  "controlConnectionNotConfirmed": "尚未确认当前设备连接。",
+  "controlForegroundUnknown": "无法确认手机当前前台应用。",
+  "controlForegroundNoTask": "当前前台内容没有可接续的应用任务。",
+  "controlForegroundChanged": "手机前台应用已变化，请重试。",
+  "controlRendererNotReady": "尚未确认恢复后的画面，请重新检查。",
+  "controlScreenPresenceUnconfirmed": "暂时无法确认手机画面是否还在。请检查连接。",
+  "controlPhoneScreenOpenFailed": "无法打开手机画面。请检查手机连接后重试。",
+  "controlAppOpenUnconfirmed": "暂时无法确认应用是否已打开。请先查看手机屏幕。",
+  "controlLaunchRecordClosed": "本次打开记录已关闭，手机上的应用任务已保留。可明确选择重新打开。",
+  "controlRecheckingActivity": "正在重新核对活动状态，完成前暂停操作。",
+  "controlRestoreFailed": "无法恢复原来的画面。请先查看「当前活动」。",
+  "controlDisplaySettingsFailed": "无法更改画面设置。请在「画面与控制」中重试。",
+  "controlSourceChanged": "画面来源已变化，请关闭本页后重新打开。",
+  "controlInputBusy": "操作太快了。请稍等片刻再试。",
+  "controlKeepAwakeUnconfirmed": "暂时无法确认手机是否会保持亮屏。请先查看手机。",
+  "controlClarity320": "320P（流畅）",
+  "controlClarity720": "720P（均衡）",
+  "controlClarity1080": "1080P（清晰）",
+  "controlClarity1920": "1920P（超清）",
+  "controlOriginalQuality": "原画",
+  "controlCodecUnknown": "暂时无法确认手机支持哪些画面格式。",
+  "controlCodecNoEncoder": "手机无法使用当前的画面格式，画面可能打不开。",
+  "controlCodecNoDecoder": "本机无法播放当前的画面格式，画面可能打不开。",
+  "controlCodecUnverified": "暂时无法确认本机能否播放当前的画面格式。",
+  "controlSettingsPartiallyApplied": "设置已保存，{count} 个画面未能应用。",
+  "@controlSettingsPartiallyApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "controlSettingsSaveFailed": "无法保存画面设置。请稍后重试。",
+  "controlSettingsTitle": "画面与控制",
+  "controlSettingsWindowFailed": "{name} 的画面设置未能更新。请关闭该窗口后重新打开。",
+  "@controlSettingsWindowFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "controlClarity": "清晰度",
+  "controlFrameRateLimit": "帧率上限",
+  "controlActiveScreens": "正在使用的画面",
+  "controlScreenAndPhone": "画面与手机屏幕",
+  "controlShowNavigationKeys": "显示导航键",
+  "controlWakeOnStart": "新画面启动时点亮屏幕",
+  "controlSleepOnLastClose": "关闭最后画面时熄屏",
+  "controlStayAwake": "保持手机唤醒",
+  "controlScreenLayout": "屏幕布局",
+  "controlAspectRatio": "屏幕比例",
+  "controlRatioOriginal": "原始比例",
+  "controlRatioAutomatic": "自动适应可用空间",
+  "controlRatioCustom": "自定义",
+  "controlRatioCustomTitle": "自定义屏幕比例",
+  "controlRatioCustomLabel": "宽:高，例如 9:16，范围 1:5 至 5:1",
+  "controlRatioInvalid": "请输入有效的宽:高，比例范围为 1:5 至 5:1。",
+  "controlRatioSaved": "屏幕比例已保存，用于新建画面。",
+  "controlRatioSaveFailed": "无法更改屏幕比例。请检查手机连接后重试。",
+  "controlScreenshotSaveTitle": "保存截图到系统位置",
+  "controlScreenshotLastFrame": "最后画面",
+  "controlScreenshotCurrentFrame": "当前视频帧",
+  "controlScreenshot": "截图",
+  "controlScreenshotUnavailable": "这张截图已不可用。请返回手机画面重新截图。",
+  "controlScreenshotPausedSemantics": "暂停前最后接收到的画面截图",
+  "controlScreenshotCurrentSemantics": "当前接收到的视频帧截图",
+  "controlScreenshotThumbnailFailed": "无法显示缩略图，仍可尝试保存原始截图。",
+  "controlScreenshotPixels": "{width} × {height} 像素",
+  "@controlScreenshotPixels": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "controlScreenshotCached": "截图已取回本机暂存，尚未保存到系统位置。",
+  "controlScreenshotPausedNote": "这是暂停前最后接收到的画面，并非手机当前实时画面。",
+  "controlScreenshotScaledNote": "受画面尺寸限制，截图已按比例缩小。",
+  "controlScreenshotSave": "保存到系统位置",
+  "controlPhone": "手机",
+  "controlAppWindowOpenFailedTitle": "无法打开独立应用画面",
+  "controlPhoneScreenOpenFailedTitle": "无法打开手机屏幕",
+  "controlSessionEnded": "控制会话已结束",
+  "controlAdjustIncomplete": "画面调整未完成",
+  "controlPaused": "已暂停",
+  "controlScreenOpenFailedTitle": "无法打开画面",
+  "controlRecheck": "重新核对",
+  "controlReadOnlyCheck": "只读检查",
+  "controlReopen": "重新打开",
+  "controlCheckConnection": "检查连接",
+  "controlManageActivities": "管理当前活动",
+  "controlMoveToPhoneScreen": "移回手机屏幕",
+  "controlCloseLaunchRecord": "关闭本次打开记录",
+  "controlResumesAfterReconnect": "连接恢复后，手机画面会继续显示。",
+  "controlStepConnected": "已连接 {device}",
+  "@controlStepConnected": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "controlStepServiceStarted": "已启动画面服务",
+  "controlStepServiceFailed": "未能启动画面服务",
+  "controlStepServiceStarting": "正在启动画面服务…",
+  "controlStepFirstFrame": "接收首帧画面",
+  "controlStepFirstFrameFailed": "未收到首帧画面",
+  "controlStepFirstFrameReceiving": "正在接收首帧画面…",
+  "controlNavHome": "主屏幕",
+  "controlNavRecents": "最近任务",
+  "controlAudioRecheck": "重新核对设备声音",
+  "controlAudioRetryCleanup": "重试声音清理",
+  "controlAudioResume": "恢复设备声音",
+  "controlAudioPlay": "播放设备声音",
+  "controlAudioMute": "静音设备声音",
+  "controlAudioConnectionUnverified": "连接未确认，声音状态待核对",
+  "controlAudioRequiresAndroid11": "设备声音需要 Android 11 或更新版本",
+  "controlAudioReadFailed": "无法读取手机声音状态。请检查连接后重试。",
+  "controlAudioPreviousNotEnded": "上一次播放还没有完全结束。请先停止手机声音，再重新播放。",
+  "controlAudioChecking": "正在核对声音状态",
+  "controlAudioMutedLocally": "本机已静音，手机采集状态不受影响",
+  "controlAudioPendingResume": "设备声音待恢复",
+  "controlAudioPlaying": "正在播放设备声音",
+  "controlAudioNotPlaying": "手机声音尚未播放。",
+  "controlAudioLabel": "设备声音",
+  "controlAudioDescription": "{action}。{status}",
+  "@controlAudioDescription": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "controlAudioChangeFailed": "无法更改手机声音设置。请检查手机连接后重试。",
+  "controlCancelWaiting": "关闭等待",
+  "controlSwitchWindow": "切换窗口",
+  "controlOpenFailedStage": "无法打开",
+  "controlOpeningAppWindow": "正在打开独立应用画面",
+  "controlOpeningPhoneScreen": "正在打开手机屏幕",
+  "controlAdjustingScreen": "正在调整画面…",
+  "controlWakeScreen": "点亮屏幕",
+  "controlDevicePhoneScreen": "{device} · 手机屏幕",
+  "@controlDevicePhoneScreen": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "controlExpandTools": "展开画面工具，{device}，{connection}",
+  "@controlExpandTools": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "connection": {
+        "type": "String"
+      }
+    }
+  },
+  "controlToolsLabel": "画面工具，{mode}",
+  "@controlToolsLabel": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "controlModeAppWindow": "独立应用",
+  "controlModeFullScreen": "整机画面",
+  "controlSleep": "熄屏",
+  "controlConvertToAppWindow": "转换为独立应用",
+  "controlKeyboard": "键盘",
+  "controlRotate": "旋转",
+  "controlCloseScreen": "关闭画面",
+  "controlCollapseTools": "收起画面工具",
+  "routerDevice": "设备",
+  "routerRemoteWindows": "远控窗口",
+  "routerPhoneScreen": "手机屏幕",
+  "routerBackToWorkbench": "返回工作台",
+  "routerShowCurrentOnly": "仅显示当前画面",
+  "routerLoadingDevice": "正在读取设备",
+  "routerPairWithCurrent": "与当前画面并排",
+  "routerLocationUnavailable": "这个位置无法打开，请从设备列表重新选择功能。",
+  "routerRemoteRestoreFailed": "无法恢复手机画面。请回到设备工作台，点「打开手机屏幕」。",
+  "routerSessionUnavailable": "这次打开的画面已不可用。请回到设备工作台重新打开。",
+  "routerContentNotFound": "找不到这项内容。请返回设备列表重新选择。",
+  "routerScreenshotExpired": "本次截图信息已失效，请返回手机画面重新截图。",
+  "routerNothingToSave": "没有可保存的文件。请先在「传输」中查看结果。",
+  "routerSessionGone": "原来的控制会话已不可用。",
+  "routerWindowLostScreen": "这个控制窗口已失去原画面，请回工作台重新打开。",
+  "routerPageOpenFailed": "无法打开此页面。请返回上一页后重试。",
+  "routerMissingDevice": "没有指定设备，请从设备列表重新打开。",
+  "routerDeviceRemoved": "设备记录已移除或无法读取，请返回设备列表重新选择。",
+  "routerTransferMissing": "传输记录已不存在，请在传输中心重新选择。",
+  "routerSessionEnded": "这个控制会话已结束。请从设备工作台明确打开新的画面。",
+  "routerInvalidPath": "文件位置无效，请从文件目录重新打开。",
+  "routerFileUnverifiable": "文件所属设备或目录无法核验，请返回目录刷新。",
+  "routerFileMissing": "文件已移动、移除或无法读取，请返回目录刷新。",
+  "routerShareMissing": "这次分享已处理或不在本机队列中，请重新从系统分享。",
+  "routerSourceChanged": "资源来源已变化，请重新核验此页面。"
+}

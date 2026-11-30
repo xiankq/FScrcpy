@@ -25,6 +25,8 @@ import 'package:scrcpy_connect/widgets/workspace_panes.dart';
 import 'models/transfer_history_entry.dart';
 import 'transfer_history_provider.dart';
 
+import 'package:scrcpy_connect/styles/locale.dart';
+
 /// 骨架卡高度：进行中卡片含进度区（Ardot T1 2:1633 约 116），已结束卡片约 104。
 const _activeCardHeight = 116.0;
 const _finishedCardHeight = 104.0;
@@ -70,9 +72,9 @@ class TransfersPage extends HookConsumerWidget {
       try {
         if (!await confirm(
               context,
-              '清空已结束的传输记录？',
-              '手机原件、本机已保存文件和已取回的暂存文件都会保留。',
-              action: '清空记录',
+              context.l10n.transfersClearTitle,
+              context.l10n.transfersClearMessage,
+              action: context.l10n.transfersClear,
               danger: true,
             ) ||
             !context.mounted) {
@@ -93,7 +95,7 @@ class TransfersPage extends HookConsumerWidget {
         if (context.mounted) {
           feedback(
             context,
-            failureMessage(error, fallback: '无法清空传输记录。请刷新列表后再试。'),
+            failureMessage(error, fallback: context.l10n.transfersClearFailed),
           );
         }
       } finally {
@@ -104,12 +106,12 @@ class TransfersPage extends HookConsumerWidget {
     final actions = [
       if (finished.value)
         GlassActionIcon(
-          tooltip: '清空记录',
+          tooltip: context.l10n.transfersClear,
           onPressed: visible.isEmpty || clearing.value ? null : clearHistory,
           icon: const Icon(AppIcons.delete),
         ),
       GlassActionIcon(
-        tooltip: '刷新任务',
+        tooltip: context.l10n.transfersRefresh,
         onPressed: refresh,
         icon: const Icon(AppIcons.refresh),
       ),
@@ -131,7 +133,10 @@ class TransfersPage extends HookConsumerWidget {
           ),
           child: ConnectSegmentedControl<bool>(
             onPage: true,
-            options: const [(false, '传输中'), (true, '已结束')],
+            options: [
+              (false, context.l10n.transfersActive),
+              (true, context.l10n.transfersFinished),
+            ],
             selected: finished.value,
             onSelected: (done) {
               if (finished.value == done) return;
@@ -179,8 +184,12 @@ class TransfersPage extends HookConsumerWidget {
                     icon: LucideIcons.inbox,
 
                     scene: EmptyScene.transfer,
-                    title: done ? '暂无已结束的传输' : '暂无正在传输的任务',
-                    message: done ? '完成、失败或取消的任务会出现在这里。' : '发送和接收文件时，可在这里查看进度。',
+                    title: done
+                        ? context.l10n.transfersNoFinished
+                        : context.l10n.transfersNoActive,
+                    message: done
+                        ? context.l10n.transfersFinishedHint
+                        : context.l10n.transfersActiveHint,
                   ),
                 )
               else
@@ -229,7 +238,7 @@ class TransfersPage extends HookConsumerWidget {
           list: PageFrame(
             root: embedded,
             pane: split,
-            title: '传输',
+            title: context.l10n.transfersTitle,
             primaryScrollController: finished.value
                 ? finishedScroll
                 : ongoingScroll,
@@ -247,7 +256,7 @@ class TransfersPage extends HookConsumerWidget {
                         data: query.value,
                         error: query.error,
                         onRefresh: refresh,
-                        emptyTitle: '暂时无法读取传输任务',
+                        emptyTitle: context.l10n.transfersReadFailed,
                         loadingPlaceholder: buildTabs(loading: true),
                         builder: (context, _) => buildTabs(loading: false),
                       ),

@@ -11,6 +11,7 @@ import 'package:scrcpy_connect/widgets/grouped_list.dart';
 import 'package:scrcpy_connect/widgets/list_row.dart';
 import 'package:scrcpy_connect/widgets/section_title.dart';
 import 'package:scrcpy_connect/utils/formatters.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 同名文件处理（Ardot T5 2:1698 / 2:1828）：警告横幅、两个版本、处理方式单选与「继续」。
 ///
@@ -35,12 +36,17 @@ class ConflictPanel extends HookWidget {
     final choice = useState(FileTransferConflict.keepBoth);
     final name = transfer.name;
     final push = transfer.direction == .push;
-    final sourceLabel = (transfer.sourceLabel ?? '来源');
-    final destinationLabel = (transfer.destinationLabel ?? '目标');
+    final sourceLabel =
+        (transfer.sourceLabel ?? context.l10n.transfersSourceFallback);
+    final destinationLabel =
+        (transfer.destinationLabel ??
+        context.l10n.transfersDestinationFallback);
     final source = transfer.source;
     final destination = transfer.destination;
     final size = transfer.totalBytes ?? transfer.total;
-    final replaceLabel = push ? '替换手机上的文件' : '替换本机文件';
+    final replaceLabel = push
+        ? context.l10n.transfersReplaceOnPhone
+        : context.l10n.transfersReplaceLocal;
     final active = !busy.value && enabled;
 
     Future<void> resolve() async {
@@ -49,9 +55,9 @@ class ConflictPanel extends HookWidget {
       if (policy == .replace &&
           (!await confirm(
                 context,
-                '$replaceLabel？',
-                '$destinationLabel 上的「$name」会被此次文件替换，原文件无法恢复。',
-                action: '替换',
+                context.l10n.transfersReplaceQuestion(replaceLabel),
+                context.l10n.transfersReplaceMessage(destinationLabel, name),
+                action: context.l10n.transfersReplace,
                 danger: true,
               ) ||
               !context.mounted)) {
@@ -85,18 +91,21 @@ class ConflictPanel extends HookWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (showTitle) const SectionTitle('同名文件'),
+        if (showTitle) SectionTitle(context.l10n.transfersSameName),
         if (!showTitle) const SizedBox(height: DesignTokens.spacingSm),
         AppBanner(
           tone: BannerTone.warning,
-          message: '已有同名文件 · $destinationLabel「$name」',
+          message: context.l10n.transfersExistingFileBanner(
+            destinationLabel,
+            name,
+          ),
         ),
-        const SectionTitle('两个版本'),
+        SectionTitle(context.l10n.transfersTwoVersions),
         SettingsGroup(
           children: [
             AppListRow(
               title: Text(
-                '${push ? '本次发送' : '本次取回'}'
+                '${push ? context.l10n.transfersThisSend : context.l10n.transfersThisRetrieve}'
                 '${size == null ? '' : ' · ${bytes(size)}'}',
               ),
               subtitle: Text(
@@ -105,20 +114,30 @@ class ConflictPanel extends HookWidget {
               subtitleMaxLines: 3,
             ),
             AppListRow(
-              title: Text('已有同名文件 · $destinationLabel'),
+              title: Text(context.l10n.transfersExistingFile(destinationLabel)),
               subtitle: destination.isEmpty ? null : Text(destination),
               subtitleMaxLines: 3,
             ),
           ],
         ),
-        const SectionTitle('处理方式'),
+        SectionTitle(context.l10n.transfersResolution),
         SettingsGroup(
           children: [
-            option(.keepBoth, '保留两份', null),
-            option(.skip, '跳过此项', push ? '保留手机上的文件，不发送此项' : '保留本机文件，不取回此项'),
-            option(.replace, replaceLabel, '需要再次确认，原文件无法恢复'),
+            option(.keepBoth, context.l10n.transfersKeepBoth, null),
+            option(
+              .skip,
+              context.l10n.transfersSkipItem,
+              push
+                  ? context.l10n.transfersSkipKeepPhone
+                  : context.l10n.transfersSkipKeepLocal,
+            ),
+            option(
+              .replace,
+              replaceLabel,
+              context.l10n.transfersReplaceNeedsConfirm,
+            ),
             ConnectSwitchRow(
-              title: const Text('应用到本任务的后续冲突'),
+              title: Text(context.l10n.transfersApplyToRest),
               value: all.value,
               onChanged: busy.value ? null : (next) => all.value = next,
             ),
@@ -127,7 +146,7 @@ class ConflictPanel extends HookWidget {
         const SizedBox(height: DesignTokens.spacingXxl),
         AppButton(
           icon: LucideIcons.arrowRight,
-          label: '继续',
+          label: context.l10n.transfersContinue,
           role: AppButtonRole.primary,
           expand: true,
           busy: busy.value,

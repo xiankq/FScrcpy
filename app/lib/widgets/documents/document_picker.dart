@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:scrcpy_connect/core/files/models/document_selection.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 只打开系统选择器；复制、准入和资源清理仍由数据任务拥有。
 abstract final class DocumentPicker {
@@ -19,7 +20,9 @@ abstract final class DocumentPicker {
   ) async {
     if (selection.mode == .desktopExport) {
       final name = selection.name!;
-      final parent = await pickLocalDirectory(dialogTitle: '选择保存 $name 的位置');
+      final parent = await pickLocalDirectory(
+        dialogTitle: l10n.filesChooseSaveLocationFor(name),
+      );
       return parent == null
           ? const DocumentSelectionCancelled()
           : DocumentDestinationSelected(p.join(parent, name));

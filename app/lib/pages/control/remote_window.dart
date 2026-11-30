@@ -1,3 +1,5 @@
+import 'package:scrcpy_connect/styles/locale.dart';
+
 import 'dart:async';
 
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
@@ -134,8 +136,8 @@ class RemoteWindow {
               fallback:
                   presentation.error ??
                   (session.status == .stopped
-                      ? '手机画面已关闭。需要时可重新打开。'
-                      : '手机画面已断开。请检查手机连接后重试。'),
+                      ? l10n.controlPhoneScreenClosed
+                      : l10n.controlPhoneScreenDisconnected),
             ),
           );
           releaseInputs = true;
@@ -191,7 +193,7 @@ class RemoteWindow {
       if (retained != null &&
           (retained.deviceId != deviceId ||
               retained.session.packageName != packageName)) {
-        throw const RequestFailure('stale_session', '现有会话不属于当前控制窗口。');
+        throw RequestFailure('stale_session', l10n.controlSessionNotThisWindow);
       }
       if (retained == null) {
         final listed = await videos.readVideoSessions(deviceId: deviceId);
@@ -215,14 +217,17 @@ class RemoteWindow {
         final plan = await prepare(() => accepts() && canProceed());
         if (plan == null || !accepts() || !canProceed()) return null;
         if (plan.deviceId != deviceId || plan.packageName != packageName) {
-          throw const RequestFailure('invalid_argument', '打开意图不属于当前控制窗口。');
+          throw RequestFailure(
+            'invalid_argument',
+            l10n.controlIntentNotThisWindow,
+          );
         }
         submittedAppStart = packageName != null;
         result = await videos.startVideo(plan);
       }
       if (result.deviceId != deviceId ||
           result.session.packageName != packageName) {
-        throw const RequestFailure('stale_session', '会话回执不属于当前控制窗口。');
+        throw RequestFailure('stale_session', l10n.controlReceiptNotThisWindow);
       }
       if (!accepts()) {
         if (isCurrent && presentation.requiresVerification(attempt)) {
@@ -379,7 +384,10 @@ class RemoteWindow {
     final id = deviceId;
     final connection = connectionId();
     if (connection == null || connection.isEmpty) {
-      throw const RequestFailure('stale_connection', '尚未确认当前设备连接。');
+      throw RequestFailure(
+        'stale_connection',
+        l10n.controlConnectionNotConfirmed,
+      );
     }
     bool current() =>
         isCurrent &&
@@ -397,14 +405,20 @@ class RemoteWindow {
     if (foreground.deviceId != id ||
         foreground.connectionId != connection ||
         package.isEmpty) {
-      throw const RequestFailure('foreground_unavailable', '无法确认手机当前前台应用。');
+      throw RequestFailure(
+        'foreground_unavailable',
+        l10n.controlForegroundUnknown,
+      );
     }
     final running = await apps.readRunningApps(id);
     if (!current()) return null;
     if (running.deviceId != id ||
         (running.connectionId != null && running.connectionId != connection) ||
         !running.apps.any((app) => app.packageName == package)) {
-      throw const RequestFailure('foreground_unavailable', '当前前台内容没有可接续的应用任务。');
+      throw RequestFailure(
+        'foreground_unavailable',
+        l10n.controlForegroundNoTask,
+      );
     }
     final verified = await inspection.readForegroundApp(
       id,
@@ -414,7 +428,10 @@ class RemoteWindow {
     if (verified.value != package ||
         verified.connectionId != connection ||
         verified.deviceId != id) {
-      throw const RequestFailure('foreground_unavailable', '手机前台应用已变化，请重试。');
+      throw RequestFailure(
+        'foreground_unavailable',
+        l10n.controlForegroundChanged,
+      );
     }
     return package;
   }
@@ -465,7 +482,10 @@ class RemoteWindow {
         ownerCurrent: owned.isCurrent,
       );
       if (outcome == RemoteResumeResult.rendererNotReady) {
-        throw const RequestFailure('renderer_not_ready', '尚未确认恢复后的画面，请重新检查。');
+        throw RequestFailure(
+          'renderer_not_ready',
+          l10n.controlRendererNotReady,
+        );
       }
       return outcome;
     } catch (failure) {

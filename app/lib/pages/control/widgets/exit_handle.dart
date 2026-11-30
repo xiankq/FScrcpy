@@ -13,13 +13,14 @@ import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:scrcpy_connect/widgets/glass/glass_preferences.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_tooltip.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class ExitHandle extends StatefulWidget {
   const ExitHandle({
     super.key,
     required this.onExit,
     required this.deviceLabel,
-    this.connectionLabel = '连接状态待核对',
+    this.connectionLabel,
     this.soundControl,
     this.onSleep,
     this.onScreenshot,
@@ -32,7 +33,7 @@ class ExitHandle extends StatefulWidget {
   });
   final VoidCallback onExit;
   final String deviceLabel;
-  final String connectionLabel;
+  final String? connectionLabel;
   final Widget? soundControl;
   final VoidCallback? onSleep, onScreenshot, onConvert, onKeyboard, onRotate;
   final VoidCallback? onSwitchWindow, onMoveToPhone;
@@ -235,8 +236,11 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                     ? liquid.GlassQuality.minimal
                     : null,
                 triggerBuilder: (context, _) => Semantics(
-                  label:
-                      '展开画面工具，${widget.deviceLabel}，${widget.connectionLabel}',
+                  label: context.l10n.controlExpandTools(
+                    widget.deviceLabel,
+                    widget.connectionLabel ??
+                        context.l10n.controlConnectionUnverified,
+                  ),
                   button: true,
                   child: GestureDetector(
                     key: const ValueKey('remote-tool-handle'),
@@ -280,7 +284,11 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                     ),
                     child: Semantics(
                       container: true,
-                      label: '画面工具，${widget.independent ? '独立应用' : '整机画面'}',
+                      label: context.l10n.controlToolsLabel(
+                        widget.independent
+                            ? context.l10n.controlModeAppWindow
+                            : context.l10n.controlModeFullScreen,
+                      ),
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(DesignTokens.spacingMd),
                         child: Column(
@@ -290,7 +298,9 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                           children: [
                             _PanelHeader(
                               deviceLabel: widget.deviceLabel,
-                              connectionLabel: widget.connectionLabel,
+                              connectionLabel:
+                                  widget.connectionLabel ??
+                                  context.l10n.controlConnectionUnverified,
                               onCollapse: closePanel,
                             ),
                             LayoutBuilder(
@@ -302,18 +312,19 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                                   children: [
                                     for (final action in [
                                       widget.soundControl ??
-                                          const RemoteToolAction(
+                                          RemoteToolAction(
                                             icon: LucideIcons.volume2,
-                                            label: '设备声音',
+                                            label:
+                                                context.l10n.controlAudioLabel,
                                           ),
                                       RemoteToolAction(
                                         icon: LucideIcons.moon,
-                                        label: '熄屏',
+                                        label: context.l10n.controlSleep,
                                         onPressed: closeThen(widget.onSleep),
                                       ),
                                       RemoteToolAction(
                                         icon: LucideIcons.camera,
-                                        label: '截图',
+                                        label: context.l10n.controlScreenshot,
                                         onPressed: closeThen(
                                           widget.onScreenshot,
                                         ),
@@ -321,7 +332,9 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                                       if (!widget.independent)
                                         RemoteToolAction(
                                           icon: LucideIcons.appWindow,
-                                          label: '转换为独立应用',
+                                          label: context
+                                              .l10n
+                                              .controlConvertToAppWindow,
                                           onPressed: closeThen(
                                             widget.onConvert,
                                           ),
@@ -329,25 +342,28 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                                       if (widget.independent)
                                         RemoteToolAction(
                                           icon: LucideIcons.smartphone,
-                                          label: '移回手机屏幕',
+                                          label: context
+                                              .l10n
+                                              .controlMoveToPhoneScreen,
                                           onPressed: closeThen(
                                             widget.onMoveToPhone,
                                           ),
                                         ),
                                       RemoteToolAction(
                                         icon: LucideIcons.keyboard,
-                                        label: '键盘',
+                                        label: context.l10n.controlKeyboard,
                                         onPressed: closeThen(widget.onKeyboard),
                                       ),
                                       RemoteToolAction(
                                         icon: LucideIcons.rotateCw,
-                                        label: '旋转',
+                                        label: context.l10n.controlRotate,
                                         onPressed: closeThen(widget.onRotate),
                                       ),
                                       if (widget.onSwitchWindow != null)
                                         RemoteToolAction(
                                           icon: LucideIcons.layoutGrid,
-                                          label: '切换窗口',
+                                          label:
+                                              context.l10n.controlSwitchWindow,
                                           onPressed: closeThen(
                                             widget.onSwitchWindow,
                                           ),
@@ -363,7 +379,7 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                               role: AppButtonRole.destructiveOnGlass,
                               expand: true,
                               icon: LucideIcons.power,
-                              label: '关闭画面',
+                              label: context.l10n.controlCloseScreen,
                               onPressed: closeThen(widget.onExit),
                             ),
                           ],
@@ -426,7 +442,7 @@ class _PanelHeader extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: '收起画面工具',
+            tooltip: context.l10n.controlCollapseTools,
             onPressed: onCollapse,
             iconSize: DesignTokens.componentSectionGlyphSize,
             color: colors.textSecondary,

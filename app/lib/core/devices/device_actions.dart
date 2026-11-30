@@ -15,6 +15,7 @@ import 'package:scrcpy_connect/core/errors/request_failure.dart'
     show RequestFailure;
 import 'package:scrcpy_connect/core/files/file_failure.dart';
 import 'package:scrcpy_connect/core/identity/models/setup_identity.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 设备操作的跨能力提交顺序；设备、文件和播放器仍持有各自的实际资源与失败重试。
 final class DeviceActions
@@ -161,11 +162,14 @@ final class DeviceActions
     _checkOpen();
     for (final value in [?deviceId, ?attemptId, ?address]) {
       if (value.isEmpty || value.contains('\u0000')) {
-        throw const RequestFailure('invalid_argument', '连接参数无效。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.sysDeviceConnectionArgsInvalid,
+        );
       }
     }
     if (_isStateUnverified()) {
-      throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+      throw RequestFailure('state_unverified', l10n.sysDeviceStateVerifying);
     }
     return _change(
       ConnectionChange(.setup, deviceId: deviceId, attemptId: attemptId),
@@ -245,14 +249,17 @@ final class DeviceActions
     // 保留入口拒绝顺序：未受理的请求不能撤销已有设置或重连尝试。
     for (final value in [deviceId, ?attemptId, ?endpoint?.address]) {
       if (value.isEmpty || value.contains('\u0000')) {
-        throw const RequestFailure('invalid_argument', '连接参数无效。');
+        throw RequestFailure(
+          'invalid_argument',
+          l10n.sysDeviceConnectionArgsInvalid,
+        );
       }
     }
     if (_isStateUnverified()) {
-      throw const RequestFailure('state_unverified', '正在重新核验设备状态，完成后再操作。');
+      throw RequestFailure('state_unverified', l10n.sysDeviceStateVerifying);
     }
     if (cancellation?.isCancelled == true) {
-      throw const RequestFailure('cancelled', '本次设备操作已取消。');
+      throw RequestFailure('cancelled', l10n.sysDeviceOperationCancelled);
     }
     return _change(
       ConnectionChange(
@@ -341,7 +348,7 @@ final class DeviceActions
   Future<void> _stop(String id, {required bool forget}) async {
     _checkOpen();
     if (id.isEmpty || id.contains('\u0000')) {
-      throw const RequestFailure('invalid_argument', '设备标识无效。');
+      throw RequestFailure('invalid_argument', l10n.sysDeviceIdInvalid);
     }
     _onDisconnectRequested(DeviceDisconnectRequested(id));
     await _change(
@@ -416,7 +423,7 @@ final class DeviceActions
     try {
       await _prepareChange(change);
       if (pending?.cancelled == true) {
-        throw const RequestFailure('cancelled', '本次连接流程已停止。');
+        throw RequestFailure('cancelled', l10n.sysDeviceConnectFlowStopped);
       }
       final finish = _beginChange(change);
       try {
@@ -430,7 +437,9 @@ final class DeviceActions
   }
 
   void _checkOpen() {
-    if (_isDisposed()) throw const RequestFailure('disposed', '应用已关闭。');
+    if (_isDisposed()) {
+      throw RequestFailure('disposed', l10n.sysDeviceAppClosed);
+    }
   }
 
   Future<T> _execute<T>(FutureOr<T> Function() action) async {

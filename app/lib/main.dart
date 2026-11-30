@@ -32,10 +32,10 @@ Future<void> main([List<String> args = const []]) async {
     // ignore: riverpod_lint/missing_provider_scope
     runApp(
       MaterialApp(
-        locale: appLocale,
+        localeListResolutionCallback: resolveAppLocale,
         supportedLocales: appSupportedLocales,
         localizationsDelegates: appLocalizationsDelegates,
-        home: Scaffold(body: Center(child: Text('请在主窗口的「远控窗口」中继续。'))),
+        home: Scaffold(body: Center(child: Text(l10n.sysContinueInMainWindow))),
       ),
     );
     return;

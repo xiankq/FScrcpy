@@ -86,7 +86,7 @@ class PlatformDocuments private constructor(private val context: Context) {
                 setDataAndType(uri, resolver.getType(uri) ?: "application/octet-stream")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            activity.startActivity(Intent.createChooser(view, "使用其他应用打开"))
+            activity.startActivity(Intent.createChooser(view, activity.getString(R.string.open_with)))
             result.success(emptyMap<String, Any>())
             return true
         }

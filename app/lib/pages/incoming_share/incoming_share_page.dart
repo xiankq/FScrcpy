@@ -14,6 +14,7 @@ import 'package:scrcpy_connect/pages/incoming_share/widgets/share_device_card.da
 import 'package:scrcpy_connect/router/app_router.dart';
 import 'package:scrcpy_connect/router/navigation.dart';
 import 'package:scrcpy_connect/widgets/grouped_list_segment.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/input_field.dart';
@@ -101,10 +102,10 @@ class IncomingSharePage extends HookConsumerWidget {
     final hasReadError = share.errors.isNotEmpty;
     final leading = <Widget>[
       if (latest == null && !submission.busy && !submission.completed)
-        const StateNote('这次分享已处理或来源已变化，请重新从系统分享。'),
+        StateNote(context.l10n.pagesShareHandledOrChanged),
       if (importing) ...[
         const ContentLoadingIndicator(),
-        const StateNote('正在读取分享内容，完成后即可发送。你也可以取消本次分享。'),
+        StateNote(context.l10n.pagesShareReading),
       ],
     ];
     final fileHeader = <Widget>[
@@ -113,7 +114,7 @@ class IncomingSharePage extends HookConsumerWidget {
           first: true,
           last: false,
           child: ConnectSwitchRow(
-            title: Text('传入 ${files.length} 个文件'),
+            title: Text(context.l10n.pagesShareIncomingFiles(files.length)),
             value: includeFiles.value,
             onChanged: submission.busy || locked
                 ? null
@@ -127,7 +128,7 @@ class IncomingSharePage extends HookConsumerWidget {
         SettingsGroup(
           children: [
             ConnectSwitchRow(
-              title: const Text('写入设备剪贴板'),
+              title: Text(context.l10n.pagesShareWriteClipboard),
               value: includeText.value,
               onChanged: submission.busy || locked
                   ? null
@@ -145,18 +146,17 @@ class IncomingSharePage extends HookConsumerWidget {
           ],
         ),
       ],
-      const SectionTitle('接收设备'),
-      if (devices.isEmpty)
-        const StateNote('当前没有已连接设备。先恢复设备连接，再返回这里选择；也可以取消本次分享。'),
+      SectionTitle(context.l10n.pagesShareReceiverSection),
+      if (devices.isEmpty) StateNote(context.l10n.pagesShareNoDevices),
     ];
     final trailing = <Widget>[
       if (includeFiles.value && files.isNotEmpty) ...[
-        const SectionTitle('目标目录'),
+        SectionTitle(context.l10n.pagesShareDirectorySection),
         AppTextField(
           controller: path,
           enabled: !submission.busy && !locked,
-          label: '设备上的完整目录',
-          helperText: '同名文件会在传输中心等待你确认',
+          label: context.l10n.pagesShareDirectoryLabel,
+          helperText: context.l10n.pagesShareDirectoryHelper,
         ),
         const SizedBox(height: DesignTokens.spacingMd),
         AppButton(
@@ -181,15 +181,18 @@ class IncomingSharePage extends HookConsumerWidget {
                   }
                 },
           icon: LucideIcons.folderOpen,
-          label: '浏览设备目录',
+          label: context.l10n.pagesShareBrowseDirectory,
         ),
       ],
       if (selected != null)
         StateNote(
-          '本次目标：${deviceName(selected)}${includeFiles.value ? ' · ${path.text}' : ' · 剪贴板'}',
+          context.l10n.pagesShareTarget(
+            deviceName(selected),
+            includeFiles.value ? path.text : context.l10n.pagesShareClipboard,
+          ),
         ),
-      if (submission.pushed) const StateNote('文件任务已提交；再次确认不会重复提交这批文件。'),
-      if (submission.copied) const StateNote('文字已写入指定设备剪贴板。'),
+      if (submission.pushed) StateNote(context.l10n.pagesShareFilesSubmitted),
+      if (submission.copied) StateNote(context.l10n.pagesShareTextCopied),
       if (submission.error != null)
         StateNote(submission.error!, icon: LucideIcons.circleAlert),
       const SizedBox(height: DesignTokens.spacingMd),
@@ -220,27 +223,27 @@ class IncomingSharePage extends HookConsumerWidget {
       },
       child: PageFrame(
         title: files.isEmpty && text.isNotEmpty
-            ? '发送文字'
+            ? context.l10n.pagesShareSendText
             : files.isNotEmpty && text.isEmpty
-            ? '发送文件'
-            : '发送到设备',
+            ? context.l10n.pagesShareSendFiles
+            : context.l10n.pagesShareSendToDevice,
         bottom: AppButton(
           role: AppButtonRole.primary,
           expand: true,
           onPressed: canSubmit ? submit : null,
           label: submission.busy
-              ? '正在提交…'
+              ? context.l10n.pagesSubmitting
               : locked
-              ? '继续完成'
+              ? context.l10n.pagesShareContinue
               : includeFiles.value && files.isNotEmpty
-              ? '确认发送'
-              : '写入设备剪贴板',
+              ? context.l10n.pagesShareConfirmSend
+              : context.l10n.pagesShareWriteClipboard,
         ),
         trailingAction: AppButton(
           role: AppButtonRole.text,
           size: AppButtonSize.section,
           onPressed: submission.busy ? null : actions.cancel,
-          label: locked ? '关闭' : '取消',
+          label: locked ? context.l10n.pagesClose : context.l10n.pagesCancel,
         ),
         child: GroupedListView.builder(
           padding: const EdgeInsets.symmetric(
@@ -252,7 +255,7 @@ class IncomingSharePage extends HookConsumerWidget {
             if (index < errorsStart) return leading[index];
             if (index < fileHeaderStart) {
               return StateNote(
-                '有些分享内容无法读取。请回原应用重新分享这些内容。',
+                context.l10n.pagesShareReadErrors,
                 key: const ValueKey('incoming-error'),
                 icon: LucideIcons.circleAlert,
               );

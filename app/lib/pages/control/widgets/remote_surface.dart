@@ -15,6 +15,7 @@ import 'package:scrcpy_connect/widgets/banner.dart';
 import 'package:scrcpy_connect/widgets/buttons.dart';
 import 'package:scrcpy_connect/widgets/desktop_window_frame.dart';
 import 'package:scrcpy_connect/widgets/glass/glass_menu.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class RemoteSurface extends StatelessWidget {
   const RemoteSurface({
@@ -96,11 +97,11 @@ class RemoteStage extends StatelessWidget {
     final waiting = presentation.awaitingFirstFrame;
     final sideToolbar = liquid.GlassVerticalBar.maybeOf(context);
     final closeWait = Tooltip(
-      message: '关闭等待',
+      message: context.l10n.controlCancelWaiting,
       excludeFromSemantics: true,
       child: GlassToolbarIconButton(
         key: const ValueKey('remote-first-frame-close'),
-        semanticLabel: '关闭等待',
+        semanticLabel: context.l10n.controlCancelWaiting,
         onPressed: onClose,
         icon: const Icon(AppIcons.close),
       ),
@@ -108,7 +109,7 @@ class RemoteStage extends StatelessWidget {
     final switchWait = onSwitchWindow == null
         ? null
         : GlassToolbarIconButton(
-            semanticLabel: '切换窗口',
+            semanticLabel: context.l10n.controlSwitchWindow,
             onPressed: onSwitchWindow,
             icon: const Icon(LucideIcons.layers),
           );
@@ -120,10 +121,10 @@ class RemoteStage extends StatelessWidget {
         presentation.appLaunchUnknown;
     final showMotion = !abnormal && !presentation.exiting;
     final stage = abnormal
-        ? '无法打开'
+        ? context.l10n.controlOpenFailedStage
         : independent
-        ? '正在打开独立应用画面'
-        : '正在打开手机屏幕';
+        ? context.l10n.controlOpeningAppWindow
+        : context.l10n.controlOpeningPhoneScreen;
     return Stack(
       children: [
         Positioned.fill(
@@ -170,12 +171,15 @@ class RemoteStage extends StatelessWidget {
           ),
         ),
         if (presentation.qualityRebuilding)
-          const Align(
+          Align(
             alignment: Alignment.bottomCenter,
             child: SafeArea(
               child: Padding(
                 padding: EdgeInsets.all(DesignTokens.spacingLg),
-                child: AppBanner(message: '正在调整画面…', icon: AppIcons.refresh),
+                child: AppBanner(
+                  message: context.l10n.controlAdjustingScreen,
+                  icon: AppIcons.refresh,
+                ),
               ),
             ),
           ),
@@ -189,7 +193,7 @@ class RemoteStage extends StatelessWidget {
             presentation.errorCode != 'device_asleep')
           recovery
         else if (!loading && presentation.paused && !screenOff)
-          const Align(
+          Align(
             alignment: Alignment.topCenter,
             child: SafeArea(
               child: Padding(
@@ -199,7 +203,10 @@ class RemoteStage extends StatelessWidget {
                   DesignTokens.spacingLg,
                   0,
                 ),
-                child: AppBanner(message: '已暂停', icon: LucideIcons.pause),
+                child: AppBanner(
+                  message: context.l10n.controlPaused,
+                  icon: LucideIcons.pause,
+                ),
               ),
             ),
           ),
@@ -233,7 +240,7 @@ class RemoteStage extends StatelessWidget {
           Center(
             child: AppButton(
               role: AppButtonRole.glass,
-              label: '点亮屏幕',
+              label: context.l10n.controlWakeScreen,
               icon: LucideIcons.sun,
               onPressed: onWake,
             ),
@@ -260,7 +267,9 @@ class RemoteStage extends StatelessWidget {
                 closeWait,
                 Expanded(
                   child: Text(
-                    independent ? deviceLabel : '$deviceLabel · 手机屏幕',
+                    independent
+                        ? deviceLabel
+                        : context.l10n.controlDevicePhoneScreen(deviceLabel),
                     style: AppTypography.of(context).title3,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

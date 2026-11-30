@@ -2,6 +2,7 @@ import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 enum FileDeliveryMilestone { pending, complete, attention }
 
@@ -11,13 +12,13 @@ class FileDeliveryPath extends StatelessWidget {
     required this.sourceLabel,
     required this.staged,
     required this.systemState,
-    this.systemLabel = '系统副本',
+    this.systemLabel,
   });
 
   final String sourceLabel;
   final bool staged;
   final FileDeliveryMilestone systemState;
-  final String systemLabel;
+  final String? systemLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -30,14 +31,21 @@ class FileDeliveryPath extends StatelessWidget {
       _ => colors.text,
     };
     final stageActive = !staged;
+    final systemLabel = this.systemLabel ?? context.l10n.filesSystemCopy;
     return Semantics(
-      label:
-          '$sourceLabel，${staged ? '已取回本机暂存' : '正在取回本机暂存'}，'
-          '$systemLabel${switch (systemState) {
-            FileDeliveryMilestone.pending => '尚未开始',
-            FileDeliveryMilestone.complete => '已完成',
-            FileDeliveryMilestone.attention => '需要核对',
-          }}',
+      label: context.l10n.filesDeliverySemantics(
+        sourceLabel,
+        staged
+            ? context.l10n.filesDeliveryStaged
+            : context.l10n.filesDeliveryStaging,
+        systemLabel,
+        switch (systemState) {
+          FileDeliveryMilestone.pending => context.l10n.filesDeliveryPending,
+          FileDeliveryMilestone.complete => context.l10n.filesDeliveryComplete,
+          FileDeliveryMilestone.attention =>
+            context.l10n.filesDeliveryAttention,
+        },
+      ),
       child: Column(
         children: [
           Row(
@@ -87,7 +95,7 @@ class FileDeliveryPath extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  '本机暂存',
+                  context.l10n.filesLocalStaging,
                   textAlign: TextAlign.center,
                   style: caption.copyWith(
                     color: staged ? colors.text : colors.textSecondary,

@@ -19,6 +19,7 @@ import 'package:scrcpy_connect/styles/theme.dart';
 import 'package:scrcpy_connect/widgets/banner.dart';
 import 'package:scrcpy_connect/widgets/system_notifications.dart';
 import 'package:scrcpy_connect/widgets/overlays.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 来电横幅停留到用户能读完并决定是否查看电话。
 const _incomingCallBannerDuration = Duration(seconds: 8);
@@ -91,12 +92,12 @@ class AppPresentationHost extends HookConsumerWidget {
             showAppDialog<void>(
               context: context,
               builder: (context) => AppAlertDialog(
-                title: const Text('这条提醒已失效'),
+                title: Text(context.l10n.commonNotificationExpired),
                 content: Text(activation.reason),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('知道了'),
+                    child: Text(context.l10n.commonGotIt),
                   ),
                 ],
               ),
@@ -226,14 +227,18 @@ class AppPresentationHost extends HookConsumerWidget {
               duration: _incomingCallBannerDuration,
               content: AppBanner(
                 icon: LucideIcons.phoneIncoming,
-                message:
-                    '${deviceName(device)} · ${call.name ?? call.number ?? '当前来电'}\n声音仍在手机',
+                message: context.l10n.commonIncomingCallBanner(
+                  deviceName(device),
+                  call.name ??
+                      call.number ??
+                      context.l10n.commonIncomingCallFallback,
+                ),
                 action: TextButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).hideCurrentSnackBar();
                     CallsRoute(deviceId: device.id).push<void>(context);
                   },
-                  child: const Text('查看电话'),
+                  child: Text(context.l10n.commonViewCall),
                 ),
               ),
             ),

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/devices/models/device_snapshot.dart';
 import 'package:scrcpy_connect/core/devices/device_query_provider.dart';
 import 'package:scrcpy_connect/core/devices/device_capabilities_provider.dart';
@@ -69,20 +69,19 @@ class DeviceHero extends HookConsumerWidget {
               }
             },
       label: connecting
-          ? '取消连接'
+          ? context.l10n.devicesCancelConnection
           : online
-          ? '打开手机屏幕'
+          ? context.l10n.devicesOpenPhoneScreen
           : unauthorized
-          ? '重新授权'
+          ? context.l10n.devicesReauthorizeAction
           : device.status == .failed
-          ? '重试'
-          : '连接',
+          ? context.l10n.devicesRetry
+          : context.l10n.devicesConnect,
     );
     final details = AppButton(
       expand: true,
       onPressed: () => DeviceDetailsRoute(deviceId: id).push<void>(context),
-      icon: LucideIcons.info,
-      label: '设备详情',
+      label: context.l10n.devicesDetailsTitle,
     );
     // 工作台概览（Ardot 37:1626）：hero-card，内距 20，概览与按钮间距 20，按钮间距 12。
     return Material(

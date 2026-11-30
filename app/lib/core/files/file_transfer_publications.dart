@@ -7,6 +7,7 @@ import 'package:scrcpy_connect/core/files/file_publication_leases.dart';
 import 'package:scrcpy_connect/core/files/file_transfers.dart';
 import 'package:scrcpy_connect/core/files/models/file_transfer_record.dart';
 import 'package:uuid/uuid.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 分享来源与传输批次的交接：去重、发布回执和持久结果核对。
 /// 传输所有者先封住准入，再取消并等待这里已登记的来源交接。
@@ -49,12 +50,15 @@ final class FileTransferPublications {
     required String shareId,
   }) {
     if (plan.direction != FileTransferDirection.push) {
-      throw const FileFailure('invalid_argument', '分享来源只能发送到设备。');
+      throw FileFailure('invalid_argument', l10n.coreSharePushOnly);
     }
     final previous = _shareSubmissions[shareId];
     if (previous != null) {
       if (!previous.matches(plan)) {
-        throw const FileFailure('share_submission_mismatch', '本次分享已经使用其他传输参数。');
+        throw FileFailure(
+          'share_submission_mismatch',
+          l10n.coreShareSubmissionMismatch,
+        );
       }
       return previous.result.future;
     }
@@ -87,7 +91,10 @@ final class FileTransferPublications {
   }) async {
     final leases = _leases;
     if (leases == null) {
-      throw const FileFailure('share_not_configured', '分享来源租约执行器尚未配置。');
+      throw FileFailure(
+        'share_not_configured',
+        l10n.coreShareLeaseExecutorNotConfigured,
+      );
     }
     final batch = const Uuid().v4();
     final previous = await leases.begin(shareId, plan, transferId: batch);

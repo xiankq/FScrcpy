@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:adb/adb.dart';
 import 'package:scrcpy_connect/core/devices/device_connection.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 final class _Attempt {
   _Attempt(this.generation);
@@ -44,11 +45,11 @@ final class DeviceConnectionPool {
 
   DeviceConnection require(String recordId) =>
       current(recordId) ??
-      (throw const RequestFailure('disconnected', '这台设备当前没有可用连接。'));
+      (throw RequestFailure('disconnected', l10n.sysDeviceNoConnection));
 
   void _checkOpen() {
     if (_closed) {
-      throw const RequestFailure('disposed', '连接所有者已关闭。');
+      throw RequestFailure('disposed', l10n.sysDeviceConnectionOwnerClosed);
     }
   }
 
@@ -96,7 +97,7 @@ final class DeviceConnectionPool {
 
   void _checkAttempt(_DeviceSlot slot, _Attempt attempt) {
     if (!_isCurrent(slot, attempt)) {
-      throw const RequestFailure('cancelled', '本次连接已失效。');
+      throw RequestFailure('cancelled', l10n.sysDeviceConnectionExpired);
     }
   }
 
@@ -204,7 +205,10 @@ final class DeviceConnectionPool {
     _checkOpen();
     cancellation?.check();
     if (!identical(current(recordId), expected)) {
-      throw const RequestFailure('stale_connection', '目标连接已变化。');
+      throw RequestFailure(
+        'stale_connection',
+        l10n.sysDeviceTargetConnectionChanged,
+      );
     }
     final (:slot, :generation, :reportCancellationFailure) = _invalidate(
       recordId,
@@ -296,9 +300,9 @@ final class DeviceConnectionPool {
             await _drain(recordId, slot);
           } catch (_) {
             // 保留精确旧句柄和阶段，后续替换必须先重试清理。
-            throw const RequestFailure(
+            throw RequestFailure(
               'connection_cleanup_unconfirmed',
-              '旧连接尚未确认释放，请先重试断开。',
+              l10n.sysDeviceOldConnectionNotReleased,
             );
           }
         }

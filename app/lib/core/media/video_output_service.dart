@@ -16,6 +16,7 @@ import 'package:scrcpy_connect/core/media/models/video_pixels.dart';
 import 'package:scrcpy_connect/core/media/models/video_texture.dart';
 import 'package:scrcpy_connect/core/media/video_player.dart';
 import 'package:scrcpy_connect/core/media/video_screenshots.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 持有本机视频输出及未确认释放的旧输出；捕获协调器拥有远端控制会话与编码进程。
 class VideoOutputService {
@@ -60,14 +61,17 @@ class VideoOutputService {
     final existing = _entries[id];
     if (existing != null) {
       if (existing.device != device || existing.codec != stream.codec.name) {
-        throw const RequestFailure('session_changed', '视频输出与现有会话不一致。');
+        throw RequestFailure(
+          'session_changed',
+          l10n.coreVideoOutputSessionMismatch,
+        );
       }
       final receipt = await existing.ready!;
       _check(existing);
       return receipt;
     }
     if (_entries.length + _pending.length + _retiring.length >= 16) {
-      throw const RequestFailure('resource_busy', '视频输出数量已达上限。');
+      throw RequestFailure('resource_busy', l10n.coreVideoOutputLimitReached);
     }
     final entry = _Output(
       id,
@@ -113,7 +117,10 @@ class VideoOutputService {
     entry.startupTimingMs['relayOpenedMs'] =
         entry.startupClock.elapsedMilliseconds;
     if (endpoint.codec != entry.codec) {
-      throw const RequestFailure('invalid_endpoint', '媒体输入类型或实际编码与视频输出不一致。');
+      throw RequestFailure(
+        'invalid_endpoint',
+        l10n.coreVideoInputCodecMismatch,
+      );
     }
     entry.observer = entry.player.events.listen(
       (event) {
@@ -154,13 +161,13 @@ class VideoOutputService {
           case VideoPlayerTiming(elapsedMs: final elapsed?):
             entry.startupTimingMs[event.diagnosticCategory] = elapsed;
           case MediaPlayerFailed():
-            _playerFailed(entry, event.reason ?? '视频输入已结束。');
+            _playerFailed(entry, event.reason ?? l10n.coreVideoInputEnded);
           default:
             break;
         }
       },
       onError: (Object _, StackTrace _) {
-        _playerFailed(entry, '视频播放器事件连接已中断或数据无效。');
+        _playerFailed(entry, l10n.coreVideoPlayerEventsInterrupted);
       },
     );
     final opening = entry.player.open(endpoint);
@@ -191,7 +198,7 @@ class VideoOutputService {
         texture.height < 1 ||
         texture.width > 16384 ||
         texture.height > 16384) {
-      throw const RequestFailure('decoder_error', '播放器返回无效的视频尺寸或纹理。');
+      throw RequestFailure('decoder_error', l10n.coreVideoPlayerInvalidTexture);
     }
     entry.texture = texture;
     await _await(entry, entry.player.setPaused(false));
@@ -255,12 +262,12 @@ class VideoOutputService {
     final old = _entry(id);
     _check(old);
     if (stream.deviceId != old.device) {
-      throw const RequestFailure('session_changed', '新视频输入不属于当前设备。');
+      throw RequestFailure('session_changed', l10n.coreVideoInputWrongDevice);
     }
     final generation = math.max(stream.generation, old.generation + 1);
     final captureGeneration = stream.captureGeneration;
     if (captureGeneration <= old.captureGeneration) {
-      throw const RequestFailure('generation_changed', '新视频输入归属已经过期。');
+      throw RequestFailure('generation_changed', l10n.coreVideoInputExpired);
     }
     final opening = openSource(
       captureRef: stream.captureRef,
@@ -289,12 +296,15 @@ class VideoOutputService {
     _check(old);
     final generation = endpoint.generation;
     if (generation <= old.generation || _pending.containsKey(id)) {
-      throw const RequestFailure('generation_changed', '请等待当前重配置，或提供更新的画面版本。');
+      throw RequestFailure(
+        'generation_changed',
+        l10n.coreVideoReconfigurePending,
+      );
     }
     final nextCodec = codec ?? endpoint.codec;
     _validateCodec(nextCodec);
     if (_entries.length + _pending.length + _retiring.length >= 16) {
-      throw const RequestFailure('resource_busy', '视频输出数量已达上限。');
+      throw RequestFailure('resource_busy', l10n.coreVideoOutputLimitReached);
     }
     final candidate = _Output(
       id,
@@ -341,7 +351,7 @@ class VideoOutputService {
     final playback = _entry(id).playback;
     if (++playback.queuedControls > 8) {
       playback.queuedControls--;
-      throw const RequestFailure('renderer_busy', '视频状态操作过于频繁，请稍后再试。');
+      throw RequestFailure('renderer_busy', l10n.coreVideoUpdatesTooFrequent);
     }
     final operation = playback.control.then((_) async {
       playback.paused = paused;
@@ -360,7 +370,7 @@ class VideoOutputService {
           }
         }
       }
-      throw const RequestFailure('renderer_busy', '画面正在连续调整，请稍后重试。');
+      throw RequestFailure('renderer_busy', l10n.coreVideoAdjusting);
     });
     playback.control = operation.then<void>(
       (_) {},
@@ -395,7 +405,7 @@ class VideoOutputService {
   Future<VideoPixels?> _pixels(_Output entry, int width, int height) async {
     _check(entry);
     if (entry.snapshotBusy) {
-      throw const RequestFailure('renderer_busy', '正在读取当前画面，请稍后再试。');
+      throw RequestFailure('renderer_busy', l10n.coreVideoReadingFrame);
     }
     entry.snapshotBusy = true;
     final pending = Future<VideoPixels?>.sync(
@@ -426,11 +436,14 @@ class VideoOutputService {
     _check(entry);
     final size = entry.texture;
     if (size == null || entry.decodedReceipts == 0) {
-      throw const RequestFailure('no_frame', '当前没有可保存的画面。');
+      throw RequestFailure('no_frame', l10n.coreVideoNoFrame);
     }
     final root = Directory(directory);
     if (!root.isAbsolute || !await root.exists()) {
-      throw const RequestFailure('invalid_path', '截图目录尚未准备好。');
+      throw RequestFailure(
+        'invalid_path',
+        l10n.coreVideoScreenshotFolderNotReady,
+      );
     }
     _check(entry);
     final factor = math.min(
@@ -444,7 +457,7 @@ class VideoOutputService {
         height = math.max(1, (size.height * factor).floor());
     final pixels = await _pixels(entry, width, height);
     if (pixels == null || !pixels.valid) {
-      throw const RequestFailure('capture_failed', '未能读取实际视频帧。');
+      throw RequestFailure('capture_failed', l10n.coreVideoFrameReadFailed);
     }
     final png = await _await(entry, _png(pixels), operationTimeout);
     _check(entry);
@@ -482,8 +495,8 @@ class VideoOutputService {
         evidence: _verifiedCodecs.contains(codec.name) ? .verified : .unknown,
         canAttempt: true,
         reason: _verifiedCodecs.contains(codec.name)
-            ? '本进程已取得该编码的实际解码帧。'
-            : '需打开实际视频流后确认本机解码能力。',
+            ? l10n.coreVideoCodecVerified
+            : l10n.coreVideoCodecUnverified,
       ),
   ]);
 
@@ -532,9 +545,9 @@ class VideoOutputService {
 
   void _checkReleased([String? device]) {
     if (_retiring.any((entry) => device == null || entry.device == device)) {
-      throw const RequestFailure(
+      throw RequestFailure(
         'video_cleanup_unconfirmed',
-        '视频输出尚未确认释放，请沿原所有者重试。',
+        l10n.coreVideoOutputNotReleased,
       );
     }
   }
@@ -635,7 +648,7 @@ class VideoOutputService {
   RequestFailure _aborted(_Output entry) =>
       entry.terminalFailure ??
       (entry.timedOut
-          ? RequestFailure('video_timeout', '视频准备超过时限，已有画面保持不变。', {
+          ? RequestFailure('video_timeout', l10n.coreVideoPrepareTimedOut, {
               'diagnostics': [
                 for (final event in entry.diagnostics)
                   event.toDiagnosticFields(),
@@ -651,10 +664,12 @@ class VideoOutputService {
               'media_codec_handle',
               'media_codec_operation',
             }.contains(error.code)
-      ? RequestFailure(error.code, '本机视频输出未能初始化或完成操作。')
+      ? RequestFailure(error.code, l10n.coreVideoOutputInitFailed)
       : RequestFailure(
           error is TimeoutException ? 'video_timeout' : 'decoder_error',
-          error is TimeoutException ? '视频输出未在时限内确认。' : '视频输出未能完成，请检查实际媒体输入。',
+          error is TimeoutException
+              ? l10n.coreVideoOutputTimedOut
+              : l10n.coreVideoOutputFailed,
           {
             'diagnostics': [
               for (final event in entry.diagnostics) event.toDiagnosticFields(),
@@ -665,7 +680,7 @@ class VideoOutputService {
   _Output _entry(String id) {
     _checkOwner();
     return _entries[id] ??
-        (throw const RequestFailure('session_required', '该视频输出已结束。'));
+        (throw RequestFailure('session_required', l10n.coreVideoOutputEnded));
   }
 
   VideoOutputReceipt _receipt(_Output entry) => VideoOutputReceipt(
@@ -737,24 +752,27 @@ class _Playback {
 }
 
 RequestFailure _cancelled() =>
-    const RequestFailure('cancelled', '此视频操作已结束，不会恢复旧画面。');
+    RequestFailure('cancelled', l10n.coreVideoOperationEnded);
 void _validateCapture(VideoCapture stream) {
   if ([stream.sessionId, stream.deviceId, stream.captureRef].any(
     (value) => value.isEmpty || value.length > 256 || value.contains('\u0000'),
   )) {
-    throw const RequestFailure('invalid_endpoint', '视频源身份无效。');
+    throw RequestFailure(
+      'invalid_endpoint',
+      l10n.coreVideoSourceIdentityInvalid,
+    );
   }
   if (stream.generation < 1 || stream.captureGeneration < 1) {
-    throw const RequestFailure('invalid_endpoint', '视频版本无效。');
+    throw RequestFailure('invalid_endpoint', l10n.coreVideoVersionInvalid);
   }
   if (!RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(stream.videoSourceId)) {
-    throw const RequestFailure('invalid_endpoint', '缺少有效的原生视频源。');
+    throw RequestFailure('invalid_endpoint', l10n.coreVideoNativeSourceMissing);
   }
 }
 
 void _validateCodec(String codec) {
   if (!VideoCodec.values.any((item) => item.name == codec)) {
-    throw const RequestFailure('invalid_codec', '未知视频编码。');
+    throw RequestFailure('invalid_codec', l10n.coreVideoCodecUnknown);
   }
 }
 
@@ -773,7 +791,10 @@ Future<List<int>> _png(VideoPixels pixels) async {
     image = (await codec.getNextFrame()).image;
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     if (data == null) {
-      throw const RequestFailure('capture_failed', '截图编码未完成。');
+      throw RequestFailure(
+        'capture_failed',
+        l10n.coreVideoScreenshotEncodeFailed,
+      );
     }
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   } finally {

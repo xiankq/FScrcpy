@@ -17,6 +17,7 @@ import 'package:scrcpy_connect/widgets/page_loader.dart';
 import 'package:scrcpy_connect/widgets/page_chrome.dart';
 import 'package:scrcpy_connect/widgets/page_frame.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 class ScreenshotPage extends HookWidget {
   const ScreenshotPage({
@@ -43,7 +44,7 @@ class ScreenshotPage extends HookWidget {
     final name = '截图-${p.basename(p.dirname(path))}.png';
     if (saving.value && available.data == true) {
       return DocumentExportPage(
-        title: '保存截图到系统位置',
+        title: context.l10n.controlScreenshotSaveTitle,
         onBack: () => saving.value = false,
         localPath: path,
         name: name,
@@ -55,18 +56,18 @@ class ScreenshotPage extends HookWidget {
     final caption = AppTypography.of(context).footnote
         .copyWith(color: colors.textSecondary);
     final source = Text(
-      '${deviceName(device)} · ${capture.paused ? '最后画面' : '当前视频帧'}',
+      '${deviceName(device)} · ${capture.paused ? context.l10n.controlScreenshotLastFrame : context.l10n.controlScreenshotCurrentFrame}',
       textAlign: TextAlign.center,
       style: caption,
     );
     if (available.connectionState != ConnectionState.done) {
       return PageFrame(
-        title: '截图',
+        title: context.l10n.controlScreenshot,
         child: PageChromeBody(child: PageLoader(message: source.data)),
       );
     }
     return PageFrame(
-      title: '截图',
+      title: context.l10n.controlScreenshot,
       child: GroupedListView(
         padding: const EdgeInsets.fromLTRB(
           DesignTokens.componentPagePadding,
@@ -83,7 +84,7 @@ class ScreenshotPage extends HookWidget {
               spacing: DesignTokens.spacingSm,
               children: [
                 if (available.data != true)
-                  const StateNote('这张截图已不可用。请返回手机画面重新截图。')
+                  StateNote(context.l10n.controlScreenshotUnavailable)
                 else
                   ClipRSuperellipse(
                     borderRadius: BorderRadius.circular(DesignTokens.roundedLg),
@@ -93,15 +94,19 @@ class ScreenshotPage extends HookWidget {
                       height: MediaQuery.sizeOf(context).height * .45,
                       fit: BoxFit.contain,
                       semanticLabel: capture.paused
-                          ? '暂停前最后接收到的画面截图'
-                          : '当前接收到的视频帧截图',
-                      errorBuilder: (_, _, _) =>
-                          const StateNote('无法显示缩略图，仍可尝试保存原始截图。'),
+                          ? context.l10n.controlScreenshotPausedSemantics
+                          : context.l10n.controlScreenshotCurrentSemantics,
+                      errorBuilder: (_, _, _) => StateNote(
+                        context.l10n.controlScreenshotThumbnailFailed,
+                      ),
                     ),
                   ),
                 if (available.data == true)
                   Text(
-                    '${capture.width} × ${capture.height} 像素',
+                    context.l10n.controlScreenshotPixels(
+                      capture.width,
+                      capture.height,
+                    ),
                     textAlign: TextAlign.center,
                     style: caption,
                   ),
@@ -112,16 +117,18 @@ class ScreenshotPage extends HookWidget {
           if (available.data == true) ...[
             const SizedBox(height: DesignTokens.spacingMd),
             Text(
-              '截图已取回本机暂存，尚未保存到系统位置。',
+              context.l10n.controlScreenshotCached,
               style: AppTypography.of(context).subheadline
                   .copyWith(color: colors.textSecondary),
             ),
-            if (capture.paused) const StateNote('这是暂停前最后接收到的画面，并非手机当前实时画面。'),
-            if (capture.scaled) const StateNote('受画面尺寸限制，截图已按比例缩小。'),
+            if (capture.paused)
+              StateNote(context.l10n.controlScreenshotPausedNote),
+            if (capture.scaled)
+              StateNote(context.l10n.controlScreenshotScaledNote),
             const SizedBox(height: DesignTokens.spacingXxl),
             if (supportsSystemDocumentSave) ...[
               AppButton(
-                label: '保存到系统位置',
+                label: context.l10n.controlScreenshotSave,
                 role: AppButtonRole.primary,
                 icon: AppIcons.download,
                 expand: true,

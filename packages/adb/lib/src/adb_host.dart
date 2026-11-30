@@ -21,6 +21,13 @@ class AdbHost {
 
   AdbClient get client => _client;
 
+  /// 出现 `official_connect_result_unknown` 后为 true：这台服务器不再接受新连接，
+  /// 调用方应关闭本宿主并准备新的宿主。已交付的连接仍可正常释放。
+  bool get needsReplacement => switch (_client) {
+    final OfficialAdbClient client => client.connectionAdmissionClosed,
+    _ => false,
+  };
+
   /// 仅投影当前登记事实；恢复权限来自原生 lease，端口与 PID 不授予关闭权。
   Map<String, Object?>? get nativeConfiguration {
     final server = _server;

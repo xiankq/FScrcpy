@@ -4,10 +4,10 @@
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
   <developer id="com.github.xiankq">
-    <name>Interconnect contributors</name>
+    <name>Fscrcpy contributors</name>
   </developer>
-  <name>Interconnect</name>
-  <name xml:lang="zh-CN">邻接</name>
+  <name>Fscrcpy</name>
+  <name xml:lang="zh-CN">安卓互联</name>
   <summary>Control Android devices and transfer files</summary>
   <summary xml:lang="zh-CN">控制安卓设备并传输文件</summary>
   <description>

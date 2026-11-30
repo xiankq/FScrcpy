@@ -47,7 +47,7 @@ final class PreferencesNotifierProvider
 }
 
 String _$preferencesNotifierHash() =>
-    r'fb3b32fcdda3973e689c9195ca13b6f3b15c5303';
+    r'e404f6f4db03ce6097d269d61d7714b9b94722e5';
 
 /// 偏好投影与串行写入的唯一所有者；权威事件作废旧写入回执。
 

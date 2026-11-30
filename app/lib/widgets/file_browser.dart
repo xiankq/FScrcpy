@@ -1,3 +1,4 @@
+import 'package:scrcpy_connect/styles/locale.dart';
 import 'package:scrcpy_connect/core/errors/failure_message.dart';
 import 'package:scrcpy_connect/core/files/models/file_kind.dart';
 
@@ -85,7 +86,7 @@ int _stableNamePath(FileCatalogEntry a, FileCatalogEntry b) {
 List<FileBreadcrumb> fileBreadcrumbs(String path) {
   final normalized = path == '/' ? path : path.replaceFirst(RegExp(r'/$'), '');
   if (normalized == '/sdcard' || normalized.startsWith('/sdcard/')) {
-    final crumbs = [(label: '内部存储', path: '/sdcard')];
+    final crumbs = [(label: l10n.commonInternalStorage, path: '/sdcard')];
     for (final segment
         in normalized
             .substring('/sdcard'.length)
@@ -97,9 +98,9 @@ List<FileBreadcrumb> fileBreadcrumbs(String path) {
     return crumbs;
   }
   if (normalized == '/') {
-    return const [(label: '设备根目录', path: '/')];
+    return [(label: l10n.commonDeviceRoot, path: '/')];
   }
-  final crumbs = <FileBreadcrumb>[(label: '设备文件', path: '/')];
+  final crumbs = <FileBreadcrumb>[(label: l10n.commonDeviceFiles, path: '/')];
   for (final segment
       in normalized.split('/').where((part) => part.isNotEmpty)) {
     crumbs.add((
@@ -153,7 +154,7 @@ String fileSizeLabel(Object? input) {
 }
 
 String fileDirectoryLabel(String path) {
-  if (path == '/sdcard') return '内部存储根目录';
+  if (path == '/sdcard') return l10n.commonInternalStorageRoot;
   final crumbs = fileBreadcrumbs(path);
   return crumbs.isEmpty ? path : crumbs.last.label;
 }
@@ -163,4 +164,4 @@ bool fileCanOpen(FileCatalogEntry file) =>
 bool fileCanManage(FileCatalogEntry file) =>
     file.path?.isNotEmpty == true && file.canManage;
 String fileUnavailableReason(FileCatalogEntry file) =>
-    failureCodeMessage(file.errorCode, fallback: '无法打开这个文件。请在手机上确认文件是否仍可访问。');
+    failureCodeMessage(file.errorCode, fallback: l10n.commonFileUnavailable);

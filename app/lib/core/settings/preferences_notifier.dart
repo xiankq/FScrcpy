@@ -11,6 +11,8 @@ import 'package:scrcpy_connect/core/settings/models/preferences_state.dart';
 import 'settings_capabilities_provider.dart';
 import 'settings_management.dart';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 part 'preferences_notifier.g.dart';
 
 /// 偏好投影与串行写入的唯一所有者；权威事件作废旧写入回执。
@@ -75,7 +77,7 @@ class PreferencesNotifier extends _$PreferencesNotifier {
     } catch (error) {
       if (_current(owner) && requestId == owner.request) {
         state = state.copyWith(
-          error: failureMessage(error, fallback: '无法读取设置。请重新打开应用。'),
+          error: failureMessage(error, fallback: l10n.sysSettingsReadFailed),
         );
       }
     }

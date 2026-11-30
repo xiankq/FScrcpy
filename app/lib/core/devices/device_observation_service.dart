@@ -12,6 +12,7 @@ import 'package:scrcpy_connect/core/devices/device_observation.dart';
 import 'package:scrcpy_connect/core/devices/device_record_storage.dart';
 import 'package:scrcpy_connect/core/devices/models/observed_device_snapshot.dart';
 import 'package:scrcpy_connect/core/devices/models/device_observation_event.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 DeviceNotificationsSnapshot _unknownNotifications(
   String device,
@@ -46,7 +47,7 @@ DeviceCapability _unknownCapability(
 final class _Observation {
   _Observation(this.device, this.wanted)
     : phase = wanted ? .waitingConnection : .stopped {
-    clear('尚未建立当前连接的实时观察。');
+    clear(l10n.sysDeviceObservationNotStarted);
   }
   final String device;
   bool wanted;
@@ -113,7 +114,8 @@ final class DeviceObservationService
 
   DeviceRecord _record(String device) => records.current.devices.firstWhere(
     (record) => record.id == device,
-    orElse: () => throw const CompanionException('not_found', '这台设备的本机记录已不存在。'),
+    orElse: () =>
+        throw CompanionException('not_found', l10n.sysDeviceLocalRecordGone),
   );
   _Observation _state(String device) => _observations.putIfAbsent(
     device,
@@ -198,7 +200,7 @@ final class DeviceObservationService
         ? _unknownNotifications(
             snapshot.deviceId,
             snapshot.phase,
-            '实时观察连接已失效，等待重新核验。',
+            l10n.sysDeviceObservationStale,
           )
         : state.notifications;
   }
@@ -206,7 +208,11 @@ final class DeviceObservationService
   DeviceCallsSnapshot _currentCalls(DeviceObservationSnapshot snapshot) {
     final state = _state(snapshot.deviceId);
     return snapshot.phase != state.phase
-        ? _unknownCalls(snapshot.deviceId, snapshot.phase, '实时观察连接已失效，等待重新核验。')
+        ? _unknownCalls(
+            snapshot.deviceId,
+            snapshot.phase,
+            l10n.sysDeviceObservationStale,
+          )
         : state.calls;
   }
 
@@ -223,7 +229,11 @@ final class DeviceObservationService
           DeviceFeature.notifications,
           DeviceFeature.calls,
         ])
-          _unknownCapability(feature, snapshot.phase, '实时观察连接已失效，等待重新核验。'),
+          _unknownCapability(
+            feature,
+            snapshot.phase,
+            l10n.sysDeviceObservationStale,
+          ),
     ]);
   }
 
@@ -240,17 +250,22 @@ final class DeviceObservationService
       reason:
           raw['reason'] as String? ??
           (status == .available
-              ? '当前连接已核验此功能的实时状态。'
-              : '当前没有可核验的实时状态，请在对应功能页检查。'),
+              ? l10n.sysDeviceLiveStatusVerified
+              : l10n.sysDeviceLiveStatusUnavailable),
     );
   }
 
   void _admit({String? device, AdbCancellation? cancellation}) {
-    if (_closed) throw const CompanionException('closed', '观察所有者已关闭。');
+    if (_closed) {
+      throw CompanionException('closed', l10n.sysDeviceObservationOwnerClosed);
+    }
     cancellation?.check();
     if (device != null) {
       if (device.isEmpty || device.contains('\u0000')) {
-        throw const CompanionException('invalid_argument', '请指定设备。');
+        throw CompanionException(
+          'invalid_argument',
+          l10n.sysDeviceSpecifyDevice,
+        );
       }
       _record(device);
     }
@@ -332,7 +347,9 @@ final class DeviceObservationService
       cancellation: cancellation,
     );
     cancellation?.check();
-    if (_closed) throw const CompanionException('cancelled', '电话入口所属能力已关闭。');
+    if (_closed) {
+      throw CompanionException('cancelled', l10n.sysDevicePhoneEntryClosed);
+    }
     _confirmCallUi(raw, 'phoneApp');
   }
 
@@ -343,7 +360,9 @@ final class DeviceObservationService
     }
     throw CompanionException(
       'call_ui_unconfirmed',
-      target == 'phoneApp' ? '手机尚未确认接受打开电话应用的请求。' : '手机尚未确认接受打开系统通话界面的请求。',
+      target == 'phoneApp'
+          ? l10n.sysDevicePhoneAppUnconfirmed
+          : l10n.sysDeviceCallScreenUnconfirmed,
     );
   }
 
@@ -424,7 +443,10 @@ final class DeviceObservationService
 
   void _validateNotificationId(String id) {
     if (id.isEmpty || id.contains('\u0000')) {
-      throw const CompanionException('invalid_argument', '请指定当前通知。');
+      throw CompanionException(
+        'invalid_argument',
+        l10n.sysDeviceSpecifyNotification,
+      );
     }
   }
 
@@ -438,7 +460,11 @@ final class DeviceObservationService
     // 同步撤销旧回执；持久化失败也不能恢复旧动作准入。
     state.wanted = wanted;
     state.intentCommitted = false;
-    state.invalidate(wanted ? '正在建立实时观察。' : '已主动停止通知与来电观察。');
+    state.invalidate(
+      wanted
+          ? l10n.sysDeviceObservationStarting
+          : l10n.sysDeviceObservationStopped,
+    );
     final epoch = state.epoch;
     return _serial(device, () async {
       try {
@@ -450,7 +476,10 @@ final class DeviceObservationService
         rethrow;
       }
       if (_closed || state.epoch != epoch) {
-        throw const CompanionException('cancelled', '此观察意图已被替换。');
+        throw CompanionException(
+          'cancelled',
+          l10n.sysDeviceObservationIntentReplaced,
+        );
       }
       state.intentCommitted = true;
       cancellation?.check();
@@ -502,21 +531,27 @@ final class DeviceObservationService
         cancellation: operation,
       );
       if (!_valid(device, state, epoch, connection)) {
-        throw const CompanionException('cancelled', '观察回执所属连接或意图已变化。');
+        throw CompanionException(
+          'cancelled',
+          l10n.sysDeviceObservationReceiptStale,
+        );
       }
       if (response['observationEpoch'] is! int ||
           response['observationEpoch'] != epoch ||
           response['observationEnabled'] != state.wanted ||
           response['cleanupConfirmed'] != true) {
-        throw const CompanionException(
+        throw CompanionException(
           'observation_cleanup_unknown',
-          '尚未确认远端观察监听完成切换。',
+          l10n.sysDeviceObservationSwitchUnknown,
         );
       }
       for (final section in revisions.keys) {
         final raw = response[section.name];
         if (raw is! Map<String, Object?>) {
-          throw const CompanionException('protocol_error', '观察快照缺少分区。');
+          throw CompanionException(
+            'protocol_error',
+            l10n.sysDeviceObservationSnapshotNoSections,
+          );
         }
         if (state.revisions[section] == revisions[section]) {
           _acceptSection(state, section, raw);
@@ -552,7 +587,10 @@ final class DeviceObservationService
         (raw[name]! as List<Object?>).any(
           (value) => value is! Map<String, Object?>,
         )) {
-      throw const CompanionException('protocol_error', '观察分区不是有效的实时快照。');
+      throw CompanionException(
+        'protocol_error',
+        l10n.sysDeviceObservationSectionInvalid,
+      );
     }
     try {
       switch (section) {
@@ -581,7 +619,10 @@ final class DeviceObservationService
           state.callCapability = capability;
       }
     } on TypeError {
-      throw const CompanionException('protocol_error', '观察分区字段类型无效。');
+      throw CompanionException(
+        'protocol_error',
+        l10n.sysDeviceObservationFieldInvalid,
+      );
     }
   }
 
@@ -617,7 +658,10 @@ final class DeviceObservationService
     if (response['observationEpoch'] is! int ||
         response['observationEpoch'] != epoch ||
         response['observationEnabled'] != true) {
-      throw const CompanionException('cancelled', '实时快照代次已失效。');
+      throw CompanionException(
+        'cancelled',
+        l10n.sysDeviceSnapshotGenerationStale,
+      );
     }
     if (state.revisions[section] == revision) {
       _acceptSection(state, section, response);
@@ -634,7 +678,10 @@ final class DeviceObservationService
     final state = _state(device);
     final snapshot = currentSnapshot(device);
     if (_paused || !state.wanted || !_sectionLive(snapshot, section)) {
-      throw const CompanionException('observation_required', '请先核验此设备的实时观察。');
+      throw CompanionException(
+        'observation_required',
+        l10n.sysDeviceObservationRequired,
+      );
     }
     final epoch = state.epoch;
     final connection = state.connection!;
@@ -661,7 +708,10 @@ final class DeviceObservationService
           DeviceObservationPhase.observing,
           DeviceObservationPhase.limited,
         }.contains(state.phase)) {
-      throw const CompanionException('cancelled', '观察对象已失效，未交付旧回执。');
+      throw CompanionException(
+        'cancelled',
+        l10n.sysDeviceObservationTargetStale,
+      );
     }
     return response;
   }
@@ -676,7 +726,10 @@ final class DeviceObservationService
         _failed(
           update.device,
           state,
-          const CompanionException('disconnected', '互联服务连接已失效。'),
+          CompanionException(
+            'disconnected',
+            l10n.sysDeviceCompanionDisconnected,
+          ),
           retry: state.wanted,
         );
       }
@@ -734,7 +787,11 @@ final class DeviceObservationService
     state.phase = companion.currentConnection(device) == null && state.wanted
         ? DeviceObservationPhase.waitingConnection
         : DeviceObservationPhase.failed;
-    state.clear(error is CompanionException ? error.message : '实时观察未完成。');
+    state.clear(
+      error is CompanionException
+          ? error.message
+          : l10n.sysDeviceObservationIncomplete,
+    );
     _publish(device);
     state.retry?.cancel();
     if (!retry ||
@@ -752,7 +809,7 @@ final class DeviceObservationService
         if (_closed || _paused || state.epoch != epoch || !state.wanted) return;
         final connection = companion.currentConnection(device);
         if (connection == null) return;
-        state.invalidate('正在重新核验实时观察。');
+        state.invalidate(l10n.sysDeviceObservationRechecking);
         _track(_bind(device, state, connection, state.epoch, allowStart: true))
             .ignore();
       },
@@ -764,7 +821,7 @@ final class DeviceObservationService
       _track(_connectionChanged(device));
   Future<void> _connectionChanged(String device) async {
     final state = _state(device), old = _observations[device]?.connection;
-    state.invalidate('连接已变化，实时内容等待重新核验。');
+    state.invalidate(l10n.sysDeviceObservationConnectionChanged);
     final epoch = state.epoch;
     state.connection = null;
     _publish(device);
@@ -785,14 +842,16 @@ final class DeviceObservationService
   void pause() {
     _paused = true;
     for (final entry in _observations.entries) {
-      entry.value.invalidate('实时状态待核验，动作已暂停。');
+      entry.value.invalidate(l10n.sysDeviceLiveStatePaused);
       _publish(entry.key);
     }
   }
 
   /// 恢复只核验现存助手；不会因前台恢复而重新部署已结束的观察。
   Future<void> resume() async {
-    if (_closed) throw const CompanionException('closed', '观察所有者已关闭。');
+    if (_closed) {
+      throw CompanionException('closed', l10n.sysDeviceObservationOwnerClosed);
+    }
     _paused = false;
     for (final entry in _observations.entries.toList()) {
       final state = entry.value,
@@ -815,7 +874,7 @@ final class DeviceObservationService
   ) async {
     final state = _observations[device];
     if (state != null && identical(state.connection, connection)) {
-      state.invalidate('连接已停止，实时观察内容已失效。');
+      state.invalidate(l10n.sysDeviceObservationConnectionStopped);
       state.connection = null;
       _publish(device);
     }
@@ -826,7 +885,7 @@ final class DeviceObservationService
   Future<void> forget(String device) async {
     final state = _observations.remove(device);
     if (state == null) return;
-    state.invalidate('设备记录已删除。');
+    state.invalidate(l10n.sysDeviceRecordDeleted);
     final connection = state.connection;
     if (connection != null) {
       await companion.stopForConnection(device, connection);
@@ -837,7 +896,7 @@ final class DeviceObservationService
     if (_closing case final pending?) return pending;
     _closed = true;
     for (final state in _observations.values) {
-      state.invalidate('观察所有者已关闭。');
+      state.invalidate(l10n.sysDeviceObservationOwnerClosed);
     }
     return _closing = _close().catchError((Object error, StackTrace stack) {
       _closing = null;
@@ -863,9 +922,9 @@ final class DeviceObservationService
         if (result['observationEnabled'] != false ||
             result['cleanupConfirmed'] != true ||
             result['observationEpoch'] != state.epoch) {
-          throw const CompanionException(
+          throw CompanionException(
             'observation_cleanup_unknown',
-            '尚未确认观察监听已停止。',
+            l10n.sysDeviceObservationStopUnknown,
           );
         }
         state.connection = null;

@@ -121,12 +121,12 @@ jobs:
         run: |
           prefix="build/verified/linux-$PACKAGE_ARCH-release"
           sudo dpkg --install "$prefix.deb"
-          cmp /usr/bin/interconnect "app/build/linux/$PACKAGE_ARCH/release/bundle/interconnect"
-          adb=/opt/interconnect/platform-tools/adb
+          cmp /usr/bin/fscrcpy "app/build/linux/$PACKAGE_ARCH/release/bundle/fscrcpy"
+          adb=/opt/fscrcpy/platform-tools/adb
           cmp "$adb" "app/build/linux/$PACKAGE_ARCH/release/bundle/platform-tools/adb"
           env PATH= "$adb" version
-          sudo dpkg --remove interconnect
-          test ! -e /usr/bin/interconnect
+          sudo dpkg --remove fscrcpy
+          test ! -e /usr/bin/fscrcpy
           test ! -e "$adb"
       - if: matrix.platform == 'windows'
         name: Verify silent install and uninstall
@@ -135,18 +135,18 @@ jobs:
           PACKAGE_ARCH: ${{ matrix.arch }}
         run: |
           $arch = $env:PACKAGE_ARCH
-          $program = Join-Path $env:RUNNER_TEMP 'interconnect-install-check'
+          $program = Join-Path $env:RUNNER_TEMP 'fscrcpy-install-check'
           $setup = Resolve-Path "build/verified/windows-$arch-release-setup.exe"
-          $original = "app/build/windows/$arch/runner/Release/Interconnect.exe"
+          $original = "app/build/windows/$arch/runner/Release/Fscrcpy.exe"
           $desktop = [Environment]::GetFolderPath('DesktopDirectory', 'DoNotVerify')
-          $shortcut = Join-Path $desktop 'Interconnect.lnk'
+          $shortcut = Join-Path $desktop 'Fscrcpy.lnk'
           $result = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/MERGETASKS=desktopicon', "/DIR=`"$program`"" -Wait -PassThru
           if ($result.ExitCode -ne 0) { throw "Client installation failed: $($result.ExitCode)" }
-          if ((Get-FileHash "$program/Interconnect.exe").Hash -ne (Get-FileHash $original).Hash) {
+          if ((Get-FileHash "$program/Fscrcpy.exe").Hash -ne (Get-FileHash $original).Hash) {
             throw 'Installer payload differs from the verified binary'
           }
           $shortcutTarget = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
-          if ($shortcutTarget -ne (Join-Path $program 'Interconnect.exe')) {
+          if ($shortcutTarget -ne (Join-Path $program 'Fscrcpy.exe')) {
             throw 'Desktop shortcut does not target the installed client'
           }
           $adb = "$program/platform-tools/adb.exe"
@@ -155,7 +155,7 @@ jobs:
             throw 'Installed ADB failed to start'
           }
           $result = Start-Process "$program/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
-          if ($result.ExitCode -ne 0 -or (Test-Path "$program/Interconnect.exe") -or
+          if ($result.ExitCode -ne 0 -or (Test-Path "$program/Fscrcpy.exe") -or
               (Test-Path $adb) -or (Test-Path $shortcut)) {
             throw 'Client uninstall failed'
           }
@@ -266,7 +266,7 @@ jobs:
           ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
           ANDROID_SIGNER_SHA256: ${{ vars.ANDROID_SIGNER_SHA256 }}
           UPDATE_FEED: ${{ inputs.release && format('https://github.com/{0}/releases/latest/download/release-feed.json', github.repository) || '' }}
-          CARGO_TARGET_DIR: ${{ runner.temp }}/interconnect-cargo-target
+          CARGO_TARGET_DIR: ${{ runner.temp }}/fscrcpy-cargo-target
         run: |
           set -o pipefail
           mode=debug
@@ -275,7 +275,7 @@ jobs:
             : "${ANDROID_SIGNING_STORE_BASE64:?Missing Android keystore}"
             : "${ANDROID_SIGNER_SHA256:?Missing Android certificate fingerprint}"
             umask 077
-            ANDROID_SIGNING_STORE_FILE="$(mktemp "$RUNNER_TEMP/interconnect-signing.XXXXXX")"
+            ANDROID_SIGNING_STORE_FILE="$(mktemp "$RUNNER_TEMP/fscrcpy-signing.XXXXXX")"
             export ANDROID_SIGNING_STORE_FILE
             trap 'rm -f "$ANDROID_SIGNING_STORE_FILE"' EXIT
             printf '%s' "$ANDROID_SIGNING_STORE_BASE64" | base64 --decode > "$ANDROID_SIGNING_STORE_FILE"

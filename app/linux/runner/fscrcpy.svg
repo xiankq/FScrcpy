@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><clipPath id="tile-mask"><rect x="40" y="40" width="944" height="944" rx="213"/></clipPath></defs>
+<g clip-path="url(#tile-mask)">
+  <title>安卓互联</title>
+  <desc>一块蓝色屏幕与一部绿色手机贴边相邻的实心圆角方形，中间留出白缝。</desc>
+  <rect id="tile" width="1024" height="1024" fill="#FFFFFF"/>
+  <g id="mark">
+    <path fill="#4C88FF" d="M314 248 H602 A104 104 0 0 1 706 352 V400 H652 A108 108 0 0 0 544 508 V664 H314 A104 104 0 0 1 210 560 V352 A104 104 0 0 1 314 248 Z"/>
+    <path fill="#2BB673" d="M652 420 H724 A88 88 0 0 1 812 508 V700 A88 88 0 0 1 724 788 H652 A88 88 0 0 1 564 700 V508 A88 88 0 0 1 652 420 Z"/>
+  </g>
+</g></svg>

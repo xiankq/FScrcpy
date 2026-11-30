@@ -15,6 +15,8 @@ import 'system_notification_sink.dart';
 import 'models/system_notification_snapshot.dart';
 import 'models/system_notification_target.dart';
 
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
+
 /// 实时通知与来电提醒的去重、失效核验及有序投递所有者。
 class SystemNotifications {
   final _changes = StreamController<int>.broadcast(sync: true);
@@ -94,9 +96,7 @@ class SystemNotifications {
       if (!_disposed && _current()) await _readStatus();
     } catch (_) {
       if (!_disposed && _current()) {
-        status = const SystemNotificationStatus(
-          reason: '暂时无法开启系统提醒。请检查系统通知设置。',
-        );
+        status = SystemNotificationStatus(reason: l10n.sysNotifyEnableFailed);
         _changed();
       }
     } finally {
@@ -124,7 +124,9 @@ class SystemNotifications {
       }
     } catch (_) {
       if (!_disposed && _current() && epoch == _statusEpoch) {
-        status = const SystemNotificationStatus(reason: '无法读取通知权限。请在系统设置中检查。');
+        status = SystemNotificationStatus(
+          reason: l10n.sysNotifyPermissionUnreadable,
+        );
         configure();
         _changed();
       }
@@ -216,7 +218,7 @@ class SystemNotifications {
       _presentation = SystemNotificationActivation(
         target: target,
         available: available,
-        reason: available ? '' : '这条提醒已不可用。请在应用内查看手机的最新状态。',
+        reason: available ? '' : l10n.sysNotifyAlertUnavailable,
       );
     }
     return _presentation;
@@ -277,7 +279,7 @@ class SystemNotifications {
         callChannelEnabled: status.callChannelEnabled,
         canRequest: status.canRequest,
         canOpenSettings: status.canOpenSettings,
-        reason: '暂时无法确认系统提醒是否已开启。请检查通知设置。',
+        reason: l10n.sysNotifyStatusUnknown,
       );
       _changed();
     });
@@ -550,8 +552,8 @@ class SystemNotifications {
             SystemNotice(
               id: delivery.id,
               kind: SystemNotificationKind.notification,
-              title: '设备有新通知',
-              body: '请打开邻接查看',
+              title: l10n.sysNotifyNewNotificationTitle,
+              body: l10n.sysNotifyOpenToView,
               payload: payload,
             ),
           );
@@ -627,8 +629,8 @@ class SystemNotifications {
             SystemNotice(
               id: delivery.id,
               kind: SystemNotificationKind.call,
-              title: '设备有来电',
-              body: '请打开邻接查看',
+              title: l10n.sysNotifyIncomingCallTitle,
+              body: l10n.sysNotifyOpenToView,
               payload: payload,
             ),
           );

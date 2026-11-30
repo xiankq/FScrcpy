@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:scrcpy_connect/core/errors/request_failure.dart';
+import 'package:scrcpy_connect/core/settings/app_locale.dart';
 
 /// 主控上要用户自己确认的系统设置页。
 enum SystemSettingsPage {
@@ -51,7 +52,10 @@ final class SystemSettings {
           return result['opened'] == true;
         } on PlatformException catch (error, stack) {
           Error.throwWithStackTrace(
-            RequestFailure(error.code, error.message ?? '系统设置没有打开。'),
+            RequestFailure(
+              error.code,
+              error.message ?? l10n.sysSystemSettingsNotOpened,
+            ),
             stack,
           );
         }

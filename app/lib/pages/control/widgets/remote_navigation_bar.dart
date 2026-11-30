@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 远控三键栏（Ardot「远控 / 三键栏」37:1097）：`viewport` 底、高 48，
 /// 三键均分宽度，图形 24、2 点 `on-media` 描边。
@@ -36,9 +37,17 @@ class RemoteNavigationBar extends StatelessWidget {
           child: Row(
             children: [
               for (final (tooltip, glyph, callback) in [
-                ('返回', _RemoteNavigationGlyph.back, onBack),
-                ('主屏幕', _RemoteNavigationGlyph.home, onHome),
-                ('最近任务', _RemoteNavigationGlyph.recent, onRecent),
+                (context.l10n.commonBack, _RemoteNavigationGlyph.back, onBack),
+                (
+                  context.l10n.controlNavHome,
+                  _RemoteNavigationGlyph.home,
+                  onHome,
+                ),
+                (
+                  context.l10n.controlNavRecents,
+                  _RemoteNavigationGlyph.recent,
+                  onRecent,
+                ),
               ])
                 Expanded(
                   child: IconButton(

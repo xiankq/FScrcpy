@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scrcpy_connect/core/platform/desktop_window.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/styles/theme.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// designs/design.md「桌面窗口标题栏」；Ardot 桌面标题栏组件 41:1357。
 abstract final class DesktopTitleBarMetrics {
@@ -76,13 +77,15 @@ class DesktopTitleBar extends StatelessWidget {
             ),
             const SizedBox(width: DesktopTitleBarMetrics.buttonGap),
             _WindowButton(
-              label: '最小化',
+              label: context.l10n.commonMinimize,
               glyph: DesktopWindowGlyph.minimize,
               onPressed: controls.minimize,
             ),
             const SizedBox(width: DesktopTitleBarMetrics.buttonGap),
             _WindowButton(
-              label: maximized ? '还原' : '最大化',
+              label: maximized
+                  ? context.l10n.commonRestore
+                  : context.l10n.commonMaximize,
               glyph: maximized
                   ? DesktopWindowGlyph.restore
                   : DesktopWindowGlyph.maximize,
@@ -90,7 +93,7 @@ class DesktopTitleBar extends StatelessWidget {
             ),
             const SizedBox(width: DesktopTitleBarMetrics.buttonGap),
             _WindowButton(
-              label: '关闭',
+              label: context.l10n.commonClose,
               glyph: DesktopWindowGlyph.close,
               onPressed: controls.close,
             ),

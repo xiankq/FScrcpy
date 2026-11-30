@@ -6,6 +6,7 @@ import 'package:scrcpy_connect/core/recovery/recovery_state_notifier.dart';
 import 'package:scrcpy_connect/styles/generated/design_tokens.g.dart';
 import 'package:scrcpy_connect/widgets/content.dart';
 import 'package:scrcpy_connect/widgets/state_note.dart';
+import 'package:scrcpy_connect/styles/locale.dart';
 
 /// 恢复状态位于正常页面内容流中，保留内容访问和清理操作。
 class RecoveryStatus extends ConsumerStatefulWidget {
@@ -63,7 +64,9 @@ class _RecoveryStatusState extends ConsumerState<RecoveryStatus> {
             Flexible(
               child: SingleChildScrollView(
                 child: StateNote(
-                  failed ? '暂时无法确认手机的连接状态。请重新检查。' : '正在检查手机的连接状态，请稍候。',
+                  failed
+                      ? context.l10n.commonRecoveryCheckFailed
+                      : context.l10n.commonRecoveryChecking,
                   icon: failed ? LucideIcons.circleAlert : AppIcons.refresh,
                 ),
               ),
@@ -75,7 +78,7 @@ class _RecoveryStatusState extends ConsumerState<RecoveryStatus> {
                   AppIcons.refresh,
                   size: DesignTokens.componentSectionGlyphSize,
                 ),
-                label: const Text('重新检查'),
+                label: Text(context.l10n.commonRecheck),
               ),
           ],
         ),
