@@ -12,7 +12,7 @@
 | `widgets/`、`hooks/` | 被两个以上页面复用的控件和 Flutter Hooks。 |
 | `router/` | 路由定义、导航动作、路由资源解析。 |
 | `styles/` | 不属于某个控件的视觉定义（主题、动效、字体）。 |
-| `utils/` | 不含业务概念的通用纯函数，例如 `formatters.dart`。不能导入业务代码（自动检查）。 |
+| `utils/` | 不含业务概念的通用纯函数，例如 `shell_quote.dart`。按界面语言格式化数字、大小、百分比和日期的函数在 `core/settings/locale_format.dart`。不能导入业务代码（自动检查）。 |
 
 - 多个能力共用的类型，放在定义它规则的那个能力里。
 - 可被其他应用复用的原生能力放 `packages/`；只为本应用做的适配代码放在它服务的 `core/<能力>/`。
@@ -65,6 +65,7 @@
 
 - 用户看得到的文字都来自生成的 `AppLocalizations`：控件里用 `context.l10n.xxx`（`styles/locale.dart`），`core/` 和其他没有 `BuildContext` 的地方用 `l10n.xxx`（`core/settings/app_locale.dart`，`core/` 不能导入 `styles/`）。
 - 文案按模块写在 `app/l10n_parts/<模块>_{zh,en}.json`，键名以模块前缀开头；改完在 `app/` 下运行 `python3 l10n_parts/merge.py` 合并并生成。不要直接改 `lib/l10n/` 下的文件。
+- 给用户看的数字、文件大小、百分比和日期用 `core/settings/locale_format.dart` 按界面语言格式化，不手拼 `月/日`、`KB`、`%`；数量相关的说法用 ICU 复数。
 - 中文用简体；英文是给英文用户写的界面文案，不逐字翻译。诊断事件名、错误码、发给手机的命令不翻译。
 - 测试环境的系统语言固定为简体中文（`test/flutter_test_config.dart`），测试按中文断言。
 

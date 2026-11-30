@@ -289,6 +289,14 @@
   "controlScreenshotLastFrame": "最后画面",
   "controlScreenshotCurrentFrame": "当前视频帧",
   "controlScreenshot": "截图",
+  "controlScreenshotFileName": "截图-{id}",
+  "@controlScreenshotFileName": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "controlScreenshotUnavailable": "这张截图已不可用。请返回手机画面重新截图。",
   "controlScreenshotPausedSemantics": "暂停前最后接收到的画面截图",
   "controlScreenshotCurrentSemantics": "当前接收到的视频帧截图",
@@ -433,6 +441,17 @@
   "routerFileMissing": "文件已移动、移除或无法读取，请返回目录刷新。",
   "routerShareMissing": "这次分享已处理或不在本机队列中，请重新从系统分享。",
   "routerSourceChanged": "资源来源已变化，请重新核验此页面。",
+  "controlOpeningSemantics": "{device}，{stage}",
+  "@controlOpeningSemantics": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
   "coreFilesExecutorClosed": "文件执行器已经关闭准入。",
   "coreFilesConnectionRevoked": "原连接已撤销文件执行准入。",
   "coreFilesStagingReleaseUnconfirmed": "未取得原暂存句柄的完整释放回执。",
@@ -1127,6 +1146,7 @@
   "coreClipboardPhoneDenied": "设备系统暂不允许访问剪贴板，请在原手机上处理。",
   "coreClipboardNotText": "设备当前是非文字剪贴板，未自动同步。",
   "coreClipboardLocalDenied": "本机系统暂不允许访问剪贴板。",
+  "coreClipboardLocalUnreadable": "无法读取本机文字剪贴板，自动同步已暂停。",
   "coreClipboardCheckTimeout": "剪贴板核对超时，请主动确认两端内容。",
   "coreClipboardSyncIncomplete": "剪贴板同步未完成，请主动核对两端内容。",
   "coreRecoverySnapshotBusy": "应用状态持续变化，尚未取得完整快照，请重试。",
@@ -1195,6 +1215,19 @@
   "sysAppDataReadFailed": "暂时无法读取应用数据。请重试。",
   "sysAppRuntimeDirectoryMismatch": "应用正在使用另一个私有目录，请重新启动应用。",
   "sysBackgroundActionIncomplete": "系统后台操作未完成。",
+  "sysBackgroundAndroidReasonFailure": "系统暂时不允许应用在后台保持连接。",
+  "sysBackgroundAndroidReasonOff": "后台保持已关闭。离开应用后，连接可能中断。",
+  "sysBackgroundAndroidReasonRequested": "正在等待系统允许应用在后台保持连接。",
+  "sysBackgroundAndroidReasonRunning": "应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。",
+  "sysBackgroundAndroidReasonRunningBattery": "后台连接已开启，但电池使用受限制，系统可能在后台结束它。",
+  "sysBackgroundAndroidReasonSystem": "系统结束了后台连接，回到安卓互联时会重新开启。",
+  "sysBackgroundAndroidReasonSystemBattery": "系统结束了后台连接，回到安卓互联时会重新开启。安卓互联的电池使用受限制，系统可能再次结束它。",
+  "sysBackgroundAndroidReasonUser": "你在系统通知里停止了设备活动。",
+  "sysBackgroundAndroidTitleIdle": "后台保持尚未启动",
+  "sysBackgroundAndroidTitleRestricted": "后台保持受系统限制",
+  "sysBackgroundAndroidTitleRunning": "设备活动正在保持",
+  "sysBackgroundAndroidTitleStarting": "正在启动设备活动后台",
+  "sysBackgroundAndroidTitleStopped": "设备活动后台已停止",
   "sysBackgroundDefaultReason": "尚未确认本机后台能力。请保持 App 在前台，并核对活动的实际状态。",
   "sysBackgroundDefaultTitle": "系统后台条件",
   "sysBackgroundDesktopTitle": "关闭窗口后继续运行",
@@ -1394,6 +1427,7 @@
   "sysDeviceAuthIdentityChanged": "本机授权身份已改变，需要重新授权。",
   "sysDeviceBackgroundHint": "后台保持由主控系统权限、电量策略与当前活动决定。",
   "sysDeviceCallScreenUnconfirmed": "手机尚未确认接受打开系统通话界面的请求。",
+  "sysDeviceCallsAggregateOnly": "当前只能同步系统聚合通话状态；具体通话的安全定位尚未完成，请在手机原电话应用接听或挂断。",
   "sysDeviceCapabilityClosed": "设备能力已关闭。",
   "sysDeviceCheckStale": "检查期间设备连接、地址或授权身份已改变，请重新检查。",
   "sysDeviceCommandDataAfterEnd": "设备命令在终态后继续返回数据。",
@@ -1479,6 +1513,7 @@
   "sysDeviceNetworkStatesIndependent": "网络可达、已配对与设备连接是独立状态。",
   "sysDeviceNoConnection": "这台设备当前没有可用连接。",
   "sysDeviceNotConnectedOrVersionUnknown": "设备未连接或 Android 版本尚未读取。",
+  "sysDeviceNotificationsPartial": "部分通知未同步，请进入手机查看。",
   "sysDeviceObservationConnectionChanged": "连接已变化，实时内容等待重新核验。",
   "sysDeviceObservationConnectionStopped": "连接已停止，实时观察内容已失效。",
   "sysDeviceObservationFieldInvalid": "观察分区字段类型无效。",
@@ -1899,6 +1934,38 @@
   "sysSettingsSavedApplyUnknown": "设置已保存，当前设备应用结果尚未确认。",
   "sysSettingsVersionInvalid": "设置版本无效。",
   "sysSettingsWriteUnknown": "设置提交结果未知，请重新读取后核对。",
+  "sysSizeBytes": "{size} B",
+  "@sysSizeBytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeGigabytes": "{size} GB",
+  "@sysSizeGigabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeKilobytes": "{size} KB",
+  "@sysSizeKilobytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sysSizeMegabytes": "{size} MB",
+  "@sysSizeMegabytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "sysSystemSettingsNotOpened": "系统设置没有打开。",
   "sysUsbNoPermissionFacts": "USB 平台没有提供有效的原权限事实。",
   "sysUsbNoRecoveryReceipt": "USB 平台没有返回恢复回执。",

@@ -679,6 +679,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlScreenshot => 'Screenshot';
 
   @override
+  String controlScreenshotFileName(String id) {
+    return 'Screenshot-$id';
+  }
+
+  @override
   String get controlScreenshotUnavailable =>
       'This screenshot is no longer available. Go back to the phone screen and take a new one.';
 
@@ -1000,6 +1005,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routerSourceChanged =>
       'The source of this page changed. Check the page again.';
+
+  @override
+  String controlOpeningSemantics(String device, String stage) {
+    return '$device, $stage';
+  }
 
   @override
   String get coreFilesExecutorClosed =>
@@ -3065,6 +3075,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This device\'s system isn\'t allowing clipboard access right now.';
 
   @override
+  String get coreClipboardLocalUnreadable =>
+      'Can\'t read text from this device\'s clipboard. Auto sync is paused.';
+
+  @override
   String get coreClipboardCheckTimeout =>
       'Clipboard check timed out. Confirm the content on both sides.';
 
@@ -3160,6 +3174,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysBackgroundActionIncomplete =>
       'The system background action didn’t finish.';
+
+  @override
+  String get sysBackgroundAndroidReasonFailure =>
+      'The system isn\'t letting the app stay connected in the background right now.';
+
+  @override
+  String get sysBackgroundAndroidReasonOff =>
+      'Background activity is off. Connections may drop after you leave the app.';
+
+  @override
+  String get sysBackgroundAndroidReasonRequested =>
+      'Waiting for the system to let the app stay connected in the background.';
+
+  @override
+  String get sysBackgroundAndroidReasonRunning =>
+      'The app tries to stay connected in the background. Battery saving or network changes may interrupt it.';
+
+  @override
+  String get sysBackgroundAndroidReasonRunningBattery =>
+      'The background connection is on, but battery use is restricted, so the system may end it.';
+
+  @override
+  String get sysBackgroundAndroidReasonSystem =>
+      'The system ended the background connection. It restarts when you return to Fscrcpy.';
+
+  @override
+  String get sysBackgroundAndroidReasonSystemBattery =>
+      'The system ended the background connection. It restarts when you return to Fscrcpy. Battery use for Fscrcpy is restricted, so the system may end it again.';
+
+  @override
+  String get sysBackgroundAndroidReasonUser =>
+      'You stopped device activity from the notification.';
+
+  @override
+  String get sysBackgroundAndroidTitleIdle => 'Background activity not started';
+
+  @override
+  String get sysBackgroundAndroidTitleRestricted => 'Limited by the system';
+
+  @override
+  String get sysBackgroundAndroidTitleRunning => 'Keeping devices active';
+
+  @override
+  String get sysBackgroundAndroidTitleStarting =>
+      'Starting background activity';
+
+  @override
+  String get sysBackgroundAndroidTitleStopped => 'Background activity stopped';
 
   @override
   String get sysBackgroundDefaultReason =>
@@ -3767,6 +3829,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The phone hasn\'t confirmed the request to open the call screen.';
 
   @override
+  String get sysDeviceCallsAggregateOnly =>
+      'Only the phone\'s overall call status is synced. Answer or end calls in the phone\'s own Phone app.';
+
+  @override
   String get sysDeviceCapabilityClosed => 'The device capability has closed.';
 
   @override
@@ -4008,6 +4074,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysDeviceNotConnectedOrVersionUnknown =>
       'The phone is not connected, or its Android version has not been read yet.';
+
+  @override
+  String get sysDeviceNotificationsPartial =>
+      'Some notifications weren\'t synced. Check them on the phone.';
 
   @override
   String get sysDeviceObservationConnectionChanged =>
@@ -5338,6 +5408,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysSettingsWriteUnknown =>
       'Can’t confirm the settings were saved. Reload and check.';
+
+  @override
+  String sysSizeBytes(String size) {
+    return '$size B';
+  }
+
+  @override
+  String sysSizeGigabytes(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String sysSizeKilobytes(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String sysSizeMegabytes(String size) {
+    return '$size MB';
+  }
 
   @override
   String get sysSystemSettingsNotOpened => 'System settings didn’t open.';

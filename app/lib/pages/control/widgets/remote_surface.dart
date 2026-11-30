@@ -156,7 +156,10 @@ class RemoteStage extends StatelessWidget {
             child: loading && !screenOff
                 ? RemoteOpeningView(
                     key: const ValueKey('remote-first-frame-wait'),
-                    semanticsLabel: '$deviceLabel，$stage',
+                    semanticsLabel: context.l10n.controlOpeningSemantics(
+                      deviceLabel,
+                      stage,
+                    ),
                     title: stage,
                     detail: deviceLabel,
                     steps: remoteOpeningSteps(

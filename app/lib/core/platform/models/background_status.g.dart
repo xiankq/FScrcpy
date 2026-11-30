@@ -42,11 +42,9 @@ _BackgroundStatus _$BackgroundStatusFromJson(Map<String, dynamic> json) =>
         ),
         requested: $checkedConvert('requested', (v) => v as bool?),
         platform: $checkedConvert('platform', (v) => v as String?),
-        title: $checkedConvert('title', (v) => v as String? ?? '系统后台条件'),
-        reason: $checkedConvert(
-          'reason',
-          (v) => v as String? ?? '尚未确认本机后台能力。请保持 App 在前台，并核对活动的实际状态。',
-        ),
+        failed: $checkedConvert('failed', (v) => v as bool?),
+        title: $checkedConvert('title', (v) => v as String? ?? ''),
+        reason: $checkedConvert('reason', (v) => v as String? ?? ''),
       );
       return val;
     });
@@ -66,6 +64,7 @@ Map<String, dynamic> _$BackgroundStatusToJson(_BackgroundStatus instance) =>
       'notificationPermission': instance.notificationPermission,
       'requested': instance.requested,
       'platform': instance.platform,
+      'failed': instance.failed,
       'title': instance.title,
       'reason': instance.reason,
     };

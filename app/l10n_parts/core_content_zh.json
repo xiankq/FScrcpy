@@ -693,6 +693,7 @@
   "coreClipboardPhoneDenied": "设备系统暂不允许访问剪贴板，请在原手机上处理。",
   "coreClipboardNotText": "设备当前是非文字剪贴板，未自动同步。",
   "coreClipboardLocalDenied": "本机系统暂不允许访问剪贴板。",
+  "coreClipboardLocalUnreadable": "无法读取本机文字剪贴板，自动同步已暂停。",
   "coreClipboardCheckTimeout": "剪贴板核对超时，请主动确认两端内容。",
   "coreClipboardSyncIncomplete": "剪贴板同步未完成，请主动核对两端内容。",
   "coreRecoverySnapshotBusy": "应用状态持续变化，尚未取得完整快照，请重试。",

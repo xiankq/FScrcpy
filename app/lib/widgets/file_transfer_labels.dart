@@ -2,7 +2,7 @@ import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/files/models/file_transfer_plan.dart';
 import 'package:fscrcpy/core/files/models/file_transfer_snapshot.dart';
-import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
@@ -76,8 +76,8 @@ String transferByteSummary(FileTransferSnapshot task) {
   final total = (task.totalBytes ?? task.total);
   if ((total == null || total <= 0) && completed <= 0) return '';
   if (total == null || total <= 0) return bytes(completed);
-  final percent = ((completed / total) * 100).clamp(0, 100).floor();
-  return '${bytes(completed)} / ${bytes(total)} · $percent%';
+  final share = ((completed / total) * 100).clamp(0, 100).floor();
+  return '${bytes(completed)} / ${bytes(total)} · ${percent(share)}';
 }
 
 String transferResultSize(FileTransferSnapshot task) {

@@ -188,6 +188,7 @@
   "controlScreenshotLastFrame": "Last frame",
   "controlScreenshotCurrentFrame": "Current frame",
   "controlScreenshot": "Screenshot",
+  "controlScreenshotFileName": "Screenshot-{id}",
   "controlScreenshotUnavailable": "This screenshot is no longer available. Go back to the phone screen and take a new one.",
   "controlScreenshotPausedSemantics": "Screenshot of the last frame before pausing",
   "controlScreenshotCurrentSemantics": "Screenshot of the current video frame",
@@ -280,5 +281,6 @@
   "routerFileUnverifiable": "Couldn't verify the file's device or folder. Go back and refresh the folder.",
   "routerFileMissing": "The file was moved, removed, or can't be read. Go back and refresh the folder.",
   "routerShareMissing": "This share was already handled or isn't queued on this device. Share again from the system.",
-  "routerSourceChanged": "The source of this page changed. Check the page again."
+  "routerSourceChanged": "The source of this page changed. Check the page again.",
+  "controlOpeningSemantics": "{device}, {stage}"
 }

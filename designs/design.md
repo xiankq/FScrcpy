@@ -123,11 +123,21 @@ typography:
     fontSize: 15px
     fontWeight: 400
     lineHeight: 20px
-  label:
+  section-title:
     fontFamily: MiSans
     fontSize: 15px
     fontWeight: 600
     lineHeight: 20px
+  label:
+    fontFamily: MiSans
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 18px
+  control:
+    fontFamily: MiSans
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 18px
   footnote:
     fontFamily: MiSans
     fontSize: 13px
@@ -268,7 +278,7 @@ components:
     height: 36px
     padding: 16px
     textColor: '{colors.text-secondary}'
-    typography: '{typography.headline}'
+    typography: '{typography.section-title}'
   list-footer:
     textColor: '{colors.text-secondary}'
     typography: '{typography.footnote}'
@@ -373,7 +383,7 @@ components:
     rounded: '{rounded.full}'
     backgroundColor: '{colors.block}'
     textColor: '{colors.text-secondary}'
-    typography: '{typography.subheadline}'
+    typography: '{typography.control}'
   segmented-thumb:
     backgroundColor: '{colors.primary}'
     textColor: '{colors.on-primary}'
@@ -581,7 +591,7 @@ components:
 ## 颜色
 
 - 主色是亮蓝 `#4C88FF`，按 Prism `vivid` 风格生成整套色调。深色模式主色为 `#5C91FF`，主色上的文字为深蓝 `#001945`。
-- 对比度例外：浅色主按钮的白字对比 3.35:1，卡片上的主色文字 3.18:1，都低于正文要求的 4.5:1。因此主色底白字只用于 15 点以上、600 字重的标签和图形，按大字标准 3:1 校验；主色文字只用于同样字重的文字按钮，说明性正文不用主色。
+- 对比度例外：浅色主按钮的白字对比 3.35:1，卡片上的主色文字 3.18:1，都低于正文要求的 4.5:1。因此主色底白字只用于 14 点以上、600 字重的标签和图形，按大字标准 3:1 校验；主色文字只用于同样字重的文字按钮，说明性正文不用主色。
 - 表面、文字和分隔线取自同一套 Prism 色调。品牌主色只用于主操作、选中和进度。
 - 改用黑白主题时，只需把 `primary` 和 `on-primary` 换成 Prism `monochrome` 的值，其他角色不变。
 
@@ -634,10 +644,12 @@ components:
 | `title1` | 28/34 | 700 | 工作台设备名、通话计时 |
 | `page-title` | 24/30 | 600 | 根页（设备、传输、设置）页头标题 |
 | `title3` | 20/25 | 600 | 子页页头、抽屉和表单标题 |
-| `headline` | 17/22 | 600 | 列表组头、卡片标题、确认框标题、空态标题 |
+| `headline` | 17/22 | 600 | 卡片标题、确认框标题、空态标题 |
+| `section-title` | 15/20 | 600 | 列表组头、工作台卡片标题等小标题 |
 | `body` | 17/22 | 400 | 列表行标题、输入、搜索、确认框按钮 |
 | `subheadline` | 15/20 | 400 | 行副标题、行尾值、菜单项、说明正文 |
-| `label` | 15/20 | 600 | 所有带文字的按钮、chip、分段选中项、横幅 |
+| `label` | 14/18 | 600 | 所有带文字的按钮、chip、分段选中项、横幅 |
+| `control` | 14/18 | 400 | 分段控件未选中项 |
 | `footnote` | 13/18 | 400 | 列表脚注、字段说明、错误提示、时间 |
 | `caption` / `caption-emphasis` | 12/16 | 400 / 600 | 元数据；状态标签与底栏标签用 600 |
 | `caption2` | 11/13 | 600 | 角标、计数 |
@@ -722,7 +734,7 @@ Ardot 用 `GLASS` 效果近似库的外观，所有玻璃母组件使用同一�
 | 区块 | 36 | 20 | 列表行尾、卡片标题行、组头 |
 | 紧凑 | 32 | 20 | 密集工具、宫格角落 |
 
-- 所有带文字的按钮用 `label`（15/20 600），图标在文字前，间距 8。
+- 所有带文字的按钮用 `label`（14/18 600），图标在文字前，间距 8。按钮、分段、标签页和小标题在各语言下都应单行显示：译文按长度预算控制，放不下时改用更短的说法，而不是换行。
 - 页面上的通栏动作一律图形在前、文字居中。独立的危险动作（设备管理的「断开设备连接」与「移除设备」、清理可释放的暂存、重置身份、清空日志、清空导入记录等）不做成列表行：用整宽停靠尺寸的危险按钮，放在页面底上（`card` 底、`error` 文字），与上一组相隔 24，说明文字放在按钮下方作组脚。执行前仍用确认框确认。
 - 页头相邻的两个及以上图标按钮合成一个玻璃胶囊（库的 `GlassButtonGroup`），每项保留独立命中区，组内间距 0、项宽 44。单个按钮是 44 点正圆。
 - 返回一律是页头起始侧的 44 点玻璃圆键加 `back` 图标。照片与视频预览上改用 `clear` 玻璃。没有裸箭头返回。
@@ -736,7 +748,7 @@ Ardot 用 `GLASS` 效果近似库的外观，所有玻璃母组件使用同一�
 - 分组列表是一张 `list-group`：外圈圆角 24，行与行之间不留间隙，用 `separator` 分隔。分隔线从标题文字的起点开始，到右缘前 16 结束；最后一行、按压行及其相邻行下方不画分隔线。
 - 行最小高 56，左右内距 16，上下至少 10，前导与标题间距 16。标题 `body`，副标题 `subheadline` + `text-secondary`。行尾值用 `subheadline` + `text-secondary`，导航行尾加 18 点 `chevron`。
 - 前导可以是功能色块（30 点）、设备块（52 点）、文件格式图标或应用原图标，同一组内前导类型一致。
-- 组头在卡片外，`headline` + `text-secondary`，内距左右 16、上 24、下 8；组脚用 `footnote`。根页标题下的第一组省略上 24。
+- 组头在卡片外，`section-title` + `text-secondary`，内距左右 16、上 24、下 8；组脚用 `footnote`。根页标题下的第一组省略上 24。
 - 动态列表（文件、通知、传输任务）同样用分组卡片。只有当条目带有独立操作区或缩略图时，才拆成彼此相隔 12 的独立 `card`（圆角 24）。设备列表每台设备单独一张卡片，见[设备与工作台](#设备与工作台)。
 - 选择态在行尾用 22 点圆形 `selection-mark`：未选为 `outline` 1.5 点空心圆，选中为 `primary` 实心加白色对勾。列表里选择标记与箭头共用 22 点尾槽，切换选择态时文字宽度不变。宫格（文件与相册）的选择标记叠在缩略图区域正中，用叠放样式 `selection-mark-overlay`：直径 26，白色 1.5 圆环；未选时内部为 28% 黑底，已选时为 `primary` 实心加白色对勾。叠放标记明暗模式下都用白色，不随 `on-primary` 变化。
 
@@ -790,7 +802,7 @@ Ardot 用 `GLASS` 效果近似库的外观，所有玻璃母组件使用同一�
 - 首次添加：空态插图为设备靠近的线稿（`primary` 与 `primary-container`），标题「添加第一台设备」，下方 `button-filled`。
 - 工作台概览 `hero-card`：左侧设备名（`title1`）、系统版本、电量与连接方式；右侧手机轮廓（外框 `outline`，屏面 `device-screen`）中央显示连接状态。下方「打开手机屏幕」`button-filled` 与「设备详情」`button-tonal` 等宽并排。连接中、未连接、失败共用同一布局，只换主按钮文案与状态图形。
 - 快捷入口：文件、相册、通知、电话四个 52 点功能色块（圆角 16）加下方 `footnote` 标签，放在一张卡片内等宽排列。未连接时色块保留功能色，降到 38% 不透明并禁用。
-- 「常用应用」「正在运行」各一张卡片：标题行为 `headline` 加尾部 `button-text`（编辑、全部应用），内容为应用原图标宫格，图标 48、标签 `caption`。
+- 「常用应用」「正在运行」各一张卡片：标题行为 `section-title` 加尾部 `button-text`（编辑、全部应用），内容为应用原图标宫格，图标 48、标签 `caption`。
 
 ### 添加设备与连接
 

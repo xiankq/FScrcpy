@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include "localized_strings.h"
 #include "resource.h"
 
 namespace {
@@ -32,9 +33,6 @@ struct Tray {
   bool quitting = false;
 };
 
-// 托盘文字跟随系统界面语言：中文系统用中文，其他用英文。
-bool Chinese() { return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_CHINESE; }
-
 NOTIFYICONDATAW IconData(HWND window) {
   NOTIFYICONDATAW data{};
   data.cbSize = sizeof(data);
@@ -52,7 +50,7 @@ void AddIcon(HWND window) {
       GetModuleHandle(nullptr), MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
       GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON),
       LR_DEFAULTCOLOR));
-  wcscpy_s(data.szTip, Chinese() ? L"\u5b89\u5353\u4e92\u8054" : L"Fscrcpy");
+  wcscpy_s(data.szTip, CurrentStrings().app_name);
   Shell_NotifyIconW(NIM_ADD, &data);
   data.uVersion = NOTIFYICON_VERSION_4;
   Shell_NotifyIconW(NIM_SETVERSION, &data);
@@ -78,12 +76,11 @@ void Quit(Tray* tray) {
 void ShowMenu(Tray* tray, POINT anchor) {
   HMENU menu = CreatePopupMenu();
   if (!menu) return;
-  const bool chinese = Chinese();
-  AppendMenuW(menu, MF_STRING, kShowCommand,
-              chinese ? L"\u663e\u793a\u5b89\u5353\u4e92\u8054" : L"Show Fscrcpy");
+  // 托盘文字跟随系统界面语言，见 localized_strings.cpp。
+  const LocalizedStrings& strings = CurrentStrings();
+  AppendMenuW(menu, MF_STRING, kShowCommand, strings.tray_show);
   AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-  AppendMenuW(menu, MF_STRING, kQuitCommand,
-              chinese ? L"\u9000\u51fa\u5b89\u5353\u4e92\u8054" : L"Quit Fscrcpy");
+  AppendMenuW(menu, MF_STRING, kQuitCommand, strings.tray_quit);
   SetMenuDefaultItem(menu, kShowCommand, FALSE);
   // 菜单在点外面时能收起，需要先让主窗口成为前台。
   SetForegroundWindow(tray->window);

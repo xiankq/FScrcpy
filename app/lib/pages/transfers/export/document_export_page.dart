@@ -8,7 +8,7 @@ import 'package:fscrcpy/core/files/system_documents.dart';
 import 'package:fscrcpy/hooks/use_document_picker.dart';
 import 'package:fscrcpy/hooks/use_transfer_cache_lease.dart';
 import 'package:fscrcpy/router/app_router.dart';
-import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';

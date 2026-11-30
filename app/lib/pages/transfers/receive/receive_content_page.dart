@@ -15,7 +15,7 @@ import 'package:fscrcpy/pages/transfers/details/widgets/conflict_panel.dart';
 import 'package:fscrcpy/pages/transfers/widgets/transfer_progress.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
-import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/async_content.dart';

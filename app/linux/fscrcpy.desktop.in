@@ -1,7 +1,9 @@
 [Desktop Entry]
+# 加语言：在 Name、Comment 下各加一行 [语言] 版本。不带地区的 [zh] 是简体，
+# 繁体用 [zh_TW]、[zh_HK]、[zh_MO]（带地区的优先于 [zh]）；巴西葡萄牙语用 [pt_BR] 或 [pt]。
 Type=Application
-Name=@APP_DISPLAY_NAME@
-Name[zh]=@APP_DISPLAY_NAME_ZH@
+Name=Fscrcpy
+Name[zh]=安卓互联
 Comment=Control Android devices and transfer files
 Comment[zh]=控制安卓设备并传输文件
 Exec=@BINARY_NAME@

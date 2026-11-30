@@ -10,7 +10,7 @@ import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
-import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
 /// 同名文件处理（Ardot T5 2:1698 / 2:1828）：警告横幅、两个版本、处理方式单选与「继续」。

@@ -34,9 +34,8 @@ final class PlatformWindowHost {
       if (response?['supported'] == true && response?['windowId'] == windowId) {
         return IndependentWindowReceipt.opened(windowId);
       }
-      return IndependentWindowReceipt.fallback(
-        response?['reason'] as String? ?? l10n.sysWindowNativeUnsupported,
-      );
+      // 宿主的 reason 是诊断文字，不给用户看。
+      return IndependentWindowReceipt.fallback(l10n.sysWindowNativeUnsupported);
     } on MissingPluginException {
       return IndependentWindowReceipt.fallback(l10n.sysWindowNotProvided);
     } on PlatformException {

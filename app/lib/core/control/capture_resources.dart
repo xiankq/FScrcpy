@@ -26,6 +26,7 @@ import 'package:fscrcpy/core/settings/app_settings.dart';
 import 'package:fscrcpy/core/settings/models/settings_changed.dart';
 import 'package:fscrcpy/utils/ordered_disposal.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 
 /// 控制捕获、设备音源与共享唤醒租约的所有者。
 /// 只读空快照及关闭路径不会创建尚未使用的捕获能力。
@@ -126,8 +127,10 @@ final class CaptureResources {
       scrcpy: _scrcpy,
       requireConnection: requireConnection,
       hasAudioOwner: (id) => _sessions?.hasAudioOwner(id) ?? false,
-      deviceName: (id) =>
-          _records.current.find(id)?.name ?? l10n.sysDeviceDefaultName,
+      deviceName: (id) => switch (_records.current.find(id)) {
+        final record? => deviceDisplayName(record.name, record.model),
+        null => l10n.sysDeviceDefaultName,
+      },
       apiLevel: (id) => _records.current.find(id)?.apiLevel,
       onChanged: (DeviceAudioChanged change) {
         if (!_closed && !isDisposed()) {

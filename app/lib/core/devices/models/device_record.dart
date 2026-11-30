@@ -20,6 +20,15 @@ final class DeviceRecordsFailure implements Exception {
 
 const _absent = Object();
 
+/// 用户没有命名时保存的固定占位名。它是存储值，不随界面语言变化；显示时用 [deviceDisplayName]。
+const unnamedDeviceName = 'Android 设备';
+
+/// 给用户看的设备名：没有命名时用型号，没有型号时用当前语言的「Android 设备」。
+String deviceDisplayName(String? name, String? model) =>
+    name == null || name.isEmpty || name == unnamedDeviceName
+    ? model ?? l10n.commonAndroidDevice
+    : name;
+
 /// 产品设备记录，不包含 Client、原生句柄或私钥材料。
 final class DeviceRecord {
   factory DeviceRecord({

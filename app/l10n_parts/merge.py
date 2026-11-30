@@ -1,13 +1,22 @@
 """Merge l10n_parts/<area>_<lang>.json into lib/l10n/app_<lang>.arb, then run gen-l10n.
 
-Usage (from app/): python3 l10n_parts/merge.py
-Simplified Chinese (zh) is the template; every other language must have a
-fragment for each area and exactly the template's keys. Fails on duplicate keys.
+Usage (from app/): python3 l10n_parts/merge.py [--strict]
+Simplified Chinese (zh) is the template and English is required. Every other language
+needs a fragment for each area and exactly the template's keys; an incomplete language
+is skipped with a warning, or fails the run with --strict. Fails on duplicate keys.
 """
 import glob, json, os, subprocess, sys, tempfile
 
 LANGS = ['zh', 'en', 'zh_Hant', 'ja', 'ko', 'es', 'fr', 'de', 'pt', 'ru']
+strict = '--strict' in sys.argv[1:]
 here = os.path.dirname(os.path.abspath(__file__))
+
+
+def skip(lang, reason):
+    if strict or lang in ('zh', 'en'):
+        sys.exit(f'{lang}: {reason}')
+    print(f'warning: skipping {lang}: {reason}', file=sys.stderr)
+
 app = os.path.dirname(here)
 
 
@@ -28,7 +37,8 @@ for lang in LANGS:
         continue
     found = {os.path.basename(p)[: -len(f'_{lang}.json')] for p in paths}
     if found != set(areas):
-        sys.exit(f'{lang}: missing areas {sorted(set(areas) - found)}')
+        skip(lang, f'missing areas {sorted(set(areas) - found)}')
+        continue
     merged[lang] = {}
     for path in paths:
         for key, value in json.load(open(path, encoding='utf-8')).items():
@@ -38,10 +48,11 @@ for lang in LANGS:
             owner[(lang, key)] = path
 
 template = {k for k in merged['zh'] if not k.startswith('@')}
-for lang, messages in merged.items():
+for lang, messages in list(merged.items()):
     keys = {k for k in messages if not k.startswith('@')}
     if keys != template:
-        sys.exit(f'{lang}: missing {sorted(template - keys)[:20]} extra {sorted(keys - template)[:20]}')
+        skip(lang, f'missing {sorted(template - keys)[:20]} extra {sorted(keys - template)[:20]}')
+        del merged[lang]
 
 for lang, messages in merged.items():
     data = {'@@locale': lang, **messages}

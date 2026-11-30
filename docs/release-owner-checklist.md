@@ -75,7 +75,7 @@
 | --- | --- | --- |
 | macOS 独立下载 | 下载后的应用要通过 Gatekeeper，升级应沿用相同身份 | 提供 Apple Developer Team ID、Developer ID Application 签名身份、公证用凭据和所用 Bundle ID。接入签名、公证与凭证装订后，用另一台 Mac 从发布页下载并启动。 [Apple 公证说明](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) |
 | iOS TestFlight / App Store | iPhoneOS 编译归档需要由 Apple 的签名及渠道变成可安装包 | 确定 App Store Connect 团队、Bundle ID、分发签名和描述文件。准备 TestFlight 或商店所需的联系、隐私和设备连接说明，再在真机上验证。 [App Store Connect](https://developer.apple.com/help/app-store-connect/) |
-| Windows 签名包 | 正式签名有助于用户核对发布者，可信度也取决于实际下载和系统表现 | 选定签名服务或代码签名证书，确认发布者名称。对 exe 或安装器签名并加时间戳，再从发布页下载并验证签名。 [Microsoft SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) |
+| Windows 签名包 | 签名后安装器和程序显示发布者，SmartScreen 信誉随下载量累积 | 使用 SignPath Foundation 免费的开源项目签名，见下文「开启 Windows 签名」。 |
 | Google Play | 商店交付使用 AAB 和 Play App Signing，跨渠道覆盖安装取决于签名 | 确认是否上架、应用 ID 与应用签名方案。在 Play Console 配置应用签名和上传密钥，先走内部测试，再决定商店和 GitHub 包能否互相覆盖。 [Android 应用签名](https://developer.android.com/studio/publish/app-signing) |
 | 其他 CPU 架构与安装格式 | 不同系统和 CPU 需要各自构建、测试及更新包 | 对照发布说明核验本次的格式和架构。若新增商店或更多架构，再检查原生依赖、系统版本和干净安装。 |
 
@@ -92,3 +92,23 @@
 在同一环境配置 `MACOS_SIGNING_IDENTITY` 为证书完整名称，`MACOS_NOTARY_KEY_ID` 和 `MACOS_NOTARY_ISSUER` 为 API Key ID 和 Issuer ID。核对 Team ID 和 Bundle ID 后，在仓库级变量设置 `MACOS_RELEASE_ENABLED=true`，两种 DMG 都通过公证后才进入同一版发布。
 
 **需要你给出** 两种芯片的下载与安装验收，以及证书和公证变量已配置的确认。 [Apple 公证工具](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)
+
+### 开启 Windows 签名
+
+SignPath Foundation 为开源项目免费签名，证书以 SignPath Foundation 名义签发，不需要提交个人身份材料。打包工作流已接好签名步骤：只有公开发布（预览或正式）且配置了下面的变量时才签名，否则照常产出未签名的包。
+
+1. 申请前确认：GitHub 和 SignPath 账号都开启两步验证；README 的「代码签名」一节（签名声明、团队角色、隐私说明）与实际一致。
+2. 在 [signpath.org/apply](https://signpath.org/apply) 提交申请，项目地址填本仓库，构建方式选 GitHub Actions。审核通过后会收到组织（Organization）邀请。
+3. 在 SignPath 组织里：
+   - 新建项目，记下项目 slug，仓库关联本仓库，可信构建系统选 GitHub.com。
+   - 新建两个制品配置，slug 分别为 `windows-bundle` 和 `windows-installer`，内容复制仓库里 `.signpath/artifact-configurations/` 下的同名 XML。
+   - 在签名策略 `release-signing` 里把自己设为审批人；新建一个 CI 用户，加为该策略的提交者，生成 API Token。
+4. 在 GitHub 仓库的 **Settings → Secrets and variables → Actions**：
+   - Secret `SIGNPATH_API_TOKEN`：上一步的 API Token。
+   - 变量 `SIGNPATH_ORGANIZATION_ID`、`SIGNPATH_PROJECT_SLUG`、`SIGNPATH_SIGNING_POLICY_SLUG`（填 `release-signing`）。
+5. 之后每次发版，Windows 打包任务会提交两次签名请求（程序文件、安装器），任务日志里有 SignPath 链接；在一小时内到 SignPath 批准，否则任务超时失败，批准后重跑即可。
+
+插件新增或改名后，`windows-bundle.xml` 里的 DLL 清单要同步更新并重新上传到 SignPath，否则签名请求会因找不到文件而失败。
+
+**需要你给出** SignPath 审核通过的确认，以及一次签名发布后从发布页下载、在 Windows 上看到发布者为 SignPath Foundation 的验证。
+

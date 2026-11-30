@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/settings/locale_format.dart';
+
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -230,7 +232,7 @@ class TransferPercent extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = AppTypography.of(context);
     return Text(
-      '${(value * 100).floor()}%',
+      percent((value * 100).floor()),
       textAlign: TextAlign.end,
       style: type.subheadline.copyWith(fontWeight: type.headline.fontWeight),
     );

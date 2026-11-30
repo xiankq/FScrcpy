@@ -4,9 +4,6 @@ project(runner LANGUAGES CXX)
 
 # 应用可执行文件名称，同时决定磁盘上的文件名。
 set(BINARY_NAME "fscrcpy")
-# 显示名：中文系统用中文名，其他语言用英文名。
-set(APP_DISPLAY_NAME "Fscrcpy")
-set(APP_DISPLAY_NAME_ZH "安卓互联")
 # 应用唯一 GTK 标识，参考 https://wiki.gnome.org/HowDoI/ChooseApplicationID。
 set(APPLICATION_ID "com.fscrcpy.app")
 

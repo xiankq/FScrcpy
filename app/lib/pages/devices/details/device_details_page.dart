@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -69,16 +70,8 @@ class DeviceDetailsPage extends ConsumerWidget {
         : input
         ? yes
         : no;
-    String bytes(int? input) {
-      if (input == null || input < 0) return unavailable;
-      const megabyte = 1024 * 1024;
-      const gigabyte = 1024 * megabyte;
-      if (input < gigabyte) {
-        return '${(input / megabyte).toStringAsFixed(0)} MB';
-      }
-      final value = (input / gigabyte).toStringAsFixed(1);
-      return '${value.replaceFirst(zeroFraction, '')} GB';
-    }
+    String size(int? input) =>
+        input == null || input < 0 ? unavailable : bytes(input);
 
     Widget buildDetails(
       BuildContext context,
@@ -126,7 +119,10 @@ class DeviceDetailsPage extends ConsumerWidget {
           DeviceDetailSection.battery,
           context.l10n.devicesDetailBattery,
           [
-            (context.l10n.devicesDetailBatteryLevel, shown(battery.level, '%')),
+            (
+              context.l10n.devicesDetailBatteryLevel,
+              battery.level == null ? unavailable : percent(battery.level!),
+            ),
             (
               context.l10n.devicesDetailChargingStatus,
               deviceBatteryStatusLabel(battery.status) ?? unavailable,
@@ -214,15 +210,15 @@ class DeviceDetailsPage extends ConsumerWidget {
             (
               context.l10n.devicesDetailRam,
               context.l10n.devicesDetailCapacity(
-                bytes(memory.totalBytes),
-                bytes(memory.availableBytes),
+                size(memory.totalBytes),
+                size(memory.availableBytes),
               ),
             ),
             (
               context.l10n.devicesDetailSharedStorage,
               context.l10n.devicesDetailCapacity(
-                bytes(storage.totalBytes),
-                bytes(storage.availableBytes),
+                size(storage.totalBytes),
+                size(storage.availableBytes),
               ),
             ),
             (

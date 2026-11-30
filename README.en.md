@@ -35,6 +35,13 @@ Get it from [GitHub Releases](https://github.com/xiankq/scrcpy-connect/releases)
 
 Desktop builds include ADB, so there is nothing else to install.
 
+### Signing and verification
+
+- Windows programs and installers: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Releases published before signing was set up are unsigned.
+- Every release file has a GitHub build provenance attestation: `gh attestation verify <file> --repo xiankq/scrcpy-connect` confirms it was built by this repository's GitHub Actions.
+- Code signing roles: committer, reviewer and release approver is the maintainer [xiankq](https://github.com/xiankq).
+- Privacy: the app only connects to phones you add; stable releases read the update feed from GitHub to check for new versions. It sends no information to any other network service.
+
 ## First connection
 
 1. On the Android phone, turn on Developer options.

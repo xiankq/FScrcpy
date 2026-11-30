@@ -79,7 +79,7 @@ class WorkspaceAppGrid extends StatelessWidget {
                       children: [
                         Semantics(
                           header: true,
-                          child: Text(title, style: type.headline),
+                          child: Text(title, style: type.sectionTitle),
                         ),
                         if (actionLabel case final label?)
                           AppButton(

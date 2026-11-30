@@ -33,6 +33,13 @@
 
 桌面版自带 ADB，不用另外安装。每个文件的详细区别见[下载包说明](docs/releasing.md)。
 
+### 签名与校验
+
+- Windows 的程序和安装器由 [SignPath.io](https://about.signpath.io) 免费签名，证书由 [SignPath Foundation](https://signpath.org) 签发；签名开通前发布的版本没有签名。
+- 每个发布文件都附有 GitHub 构建来源证明，可以用 `gh attestation verify 文件名 --repo xiankq/scrcpy-connect` 确认它由本仓库的 GitHub Actions 构建。
+- 代码签名角色：提交者、审核者和发布批准者都是维护者 [xiankq](https://github.com/xiankq)。
+- 隐私：应用只连接你添加的手机；正式版会从 GitHub 读取更新清单检查新版本。除此之外不向任何网络服务发送信息。
+
 ## 第一次连接
 
 1. 在被控的 Android 手机上打开「开发者选项」。

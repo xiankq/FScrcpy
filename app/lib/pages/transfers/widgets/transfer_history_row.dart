@@ -13,7 +13,7 @@ import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/file_transfer_labels.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:fscrcpy/widgets/status_tag.dart';
-import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 
 import 'transfer_progress.dart';
 import 'transfer_task_card.dart';
@@ -171,7 +171,6 @@ class TransferHistoryRow extends HookConsumerWidget {
     final ended = terminal && task.endedAt != null
         ? DateTime.fromMillisecondsSinceEpoch(task.endedAt! * 1000)
         : null;
-    final localizations = MaterialLocalizations.of(context);
     final showPercent = progressVisible && progress != null && !busy.value;
     return TransferTaskCard(
       selected: selected,
@@ -194,9 +193,7 @@ class TransferHistoryRow extends HookConsumerWidget {
           ? transferStatusDescription(task)
           : amount,
       detailIssue: issue,
-      time: ended == null
-          ? null
-          : '${ended.month}/${ended.day} ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(ended), alwaysUse24HourFormat: true)}',
+      time: ended == null ? null : formatMonthDayTime(ended),
       trailing: busy.value
           ? const SizedBox.square(
               dimension: DesignTokens.componentBarButtonSize,

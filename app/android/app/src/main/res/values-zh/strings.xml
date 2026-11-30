@@ -1,18 +1,5 @@
 <resources>
     <string name="app_name">安卓互联</string>
-    <string name="keepalive_title_running">设备活动正在保持</string>
-    <string name="keepalive_title_stopped">设备活动后台已停止</string>
-    <string name="keepalive_title_restricted">后台保持受系统限制</string>
-    <string name="keepalive_title_starting">正在启动设备活动后台</string>
-    <string name="keepalive_title_idle">后台保持尚未启动</string>
-    <string name="keepalive_reason_user">你在系统通知里停止了设备活动。</string>
-    <string name="keepalive_reason_system_battery">系统结束了后台连接，回到安卓互联时会重新开启。安卓互联的电池使用受限制，系统可能再次结束它。</string>
-    <string name="keepalive_reason_system">系统结束了后台连接，回到安卓互联时会重新开启。</string>
-    <string name="keepalive_reason_failure">系统暂时不允许应用在后台保持连接。</string>
-    <string name="keepalive_reason_running_battery">后台连接已开启，但电池使用受限制，系统可能在后台结束它。</string>
-    <string name="keepalive_reason_running">应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。</string>
-    <string name="keepalive_reason_requested">正在等待系统允许应用在后台保持连接。</string>
-    <string name="keepalive_reason_off">后台保持已关闭。离开应用后，连接可能中断。</string>
     <string name="channel_connections">设备连接与活动</string>
     <string name="notification_keepalive_title">安卓互联正在保持设备活动</string>
     <string name="notification_keepalive_text">保持设备连接、发现与进行中的活动。</string>
@@ -23,4 +10,5 @@
     <string name="usb_chooser_title">选择被控手机</string>
     <string name="usb_default_device">Android 手机</string>
     <string name="open_with">使用其他应用打开</string>
+    <string name="shared_file_fallback_name">共享文件-%1$d</string>
 </resources>

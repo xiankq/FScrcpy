@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -106,7 +107,7 @@ class DeviceSummary extends StatelessWidget {
                 children: [
                   metric(
                     batteryIcon,
-                    level == null ? '—' : '$level%',
+                    level == null ? '—' : percent(level),
                     emphasized: true,
                     accessibilityLabel: statusLabel == null
                         ? levelLabel

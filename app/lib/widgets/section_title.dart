@@ -31,7 +31,7 @@ class SectionTitle extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: AppTypography.of(context).headline
+                style: AppTypography.of(context).sectionTitle
                     .copyWith(color: colors.textSecondary),
               ),
             ),

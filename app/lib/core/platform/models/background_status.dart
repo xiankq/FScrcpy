@@ -30,15 +30,50 @@ abstract class BackgroundStatus with _$BackgroundStatus {
     bool? notificationPermission,
     bool? requested,
     String? platform,
-    @Default('系统后台条件') String title,
-    @Default('尚未确认本机后台能力。请保持 App 在前台，并核对活动的实际状态。') String reason,
+
+    /// 宿主未能启动后台保持（系统拒绝前台服务等）。
+    bool? failed,
+    @Default('') String title,
+    @Default('') String reason,
   }) = _BackgroundStatus;
 
-  /// 宿主没有给出标题或说明时，按当前界面语言补默认文案。
+  /// Android 宿主只报告事实；标题和说明按当前界面语言在这里生成，
+  /// 这样应用内选的语言和系统语言不同时也一致。
   factory BackgroundStatus.fromJson(Map<String, dynamic> json) =>
-      _$BackgroundStatusFromJson({
-        'title': l10n.sysBackgroundDefaultTitle,
-        'reason': l10n.sysBackgroundDefaultReason,
-        ...json,
-      });
+      _described(_$BackgroundStatusFromJson(json));
+}
+
+BackgroundStatus _described(BackgroundStatus facts) {
+  if (!facts.supported) {
+    return facts.copyWith(
+      title: l10n.sysBackgroundDefaultTitle,
+      reason: l10n.sysBackgroundDefaultReason,
+    );
+  }
+  final failed = facts.failed ?? false;
+  final requested = facts.connectionRequested ?? false;
+  final battery = facts.batteryRestricted ?? false;
+  return facts.copyWith(
+    title: facts.running
+        ? l10n.sysBackgroundAndroidTitleRunning
+        : facts.stopped
+        ? l10n.sysBackgroundAndroidTitleStopped
+        : failed
+        ? l10n.sysBackgroundAndroidTitleRestricted
+        : requested
+        ? l10n.sysBackgroundAndroidTitleStarting
+        : l10n.sysBackgroundAndroidTitleIdle,
+    reason: switch (facts.stopReason) {
+      BackgroundStopReason.user => l10n.sysBackgroundAndroidReasonUser,
+      BackgroundStopReason.system when battery =>
+        l10n.sysBackgroundAndroidReasonSystemBattery,
+      BackgroundStopReason.system => l10n.sysBackgroundAndroidReasonSystem,
+      null when failed => l10n.sysBackgroundAndroidReasonFailure,
+      null when facts.running && battery =>
+        l10n.sysBackgroundAndroidReasonRunningBattery,
+      null when facts.running => l10n.sysBackgroundAndroidReasonRunning,
+      null when requested => l10n.sysBackgroundAndroidReasonRequested,
+      null => l10n.sysBackgroundAndroidReasonOff,
+    },
+  );
 }

@@ -4,6 +4,7 @@ import 'package:fscrcpy/core/devices/device_connection_control.dart'
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/models/device_wake_receipt.dart';
 import 'package:fscrcpy/core/identity/models/setup_identity.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 
 export 'package:fscrcpy/core/devices/models/device_wake_receipt.dart';
 
@@ -12,7 +13,7 @@ abstract interface class DeviceManagement {
   /// 创建手动连接记录并绑定本次身份；保存记录不代表已连接或已授权。
   Future<DeviceSnapshot> addDevice(
     DeviceEndpoint endpoint, {
-    String name = 'Android 设备',
+    String name = unnamedDeviceName,
     SetupIdentity? identity,
     AdbCancellation? cancellation,
   });

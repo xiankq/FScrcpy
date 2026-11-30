@@ -707,7 +707,7 @@ final class DeviceService
   @override
   Future<DeviceSnapshot> addDevice(
     DeviceEndpoint endpoint, {
-    String name = 'Android 设备',
+    String name = unnamedDeviceName,
     SetupIdentity? identity,
     AdbCancellation? cancellation,
   }) {
@@ -1062,7 +1062,7 @@ final class DeviceService
                 androidVersion:
                     observed.androidVersion ?? record.androidVersion,
                 apiLevel: observed.apiLevel ?? record.apiLevel,
-                name: record.name == 'Android 设备'
+                name: record.name == unnamedDeviceName
                     ? observed.model ?? record.name
                     : record.name,
                 reason: null,

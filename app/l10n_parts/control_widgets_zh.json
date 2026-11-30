@@ -282,6 +282,14 @@
   "controlScreenshotLastFrame": "最后画面",
   "controlScreenshotCurrentFrame": "当前视频帧",
   "controlScreenshot": "截图",
+  "controlScreenshotFileName": "截图-{id}",
+  "@controlScreenshotFileName": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "controlScreenshotUnavailable": "这张截图已不可用。请返回手机画面重新截图。",
   "controlScreenshotPausedSemantics": "暂停前最后接收到的画面截图",
   "controlScreenshotCurrentSemantics": "当前接收到的视频帧截图",
@@ -425,5 +433,16 @@
   "routerFileUnverifiable": "文件所属设备或目录无法核验，请返回目录刷新。",
   "routerFileMissing": "文件已移动、移除或无法读取，请返回目录刷新。",
   "routerShareMissing": "这次分享已处理或不在本机队列中，请重新从系统分享。",
-  "routerSourceChanged": "资源来源已变化，请重新核验此页面。"
+  "routerSourceChanged": "资源来源已变化，请重新核验此页面。",
+  "controlOpeningSemantics": "{device}，{stage}",
+  "@controlOpeningSemantics": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  }
 }

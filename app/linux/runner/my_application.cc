@@ -3,6 +3,7 @@
 #include <flutter_linux/flutter_linux.h>
 
 #include "background_tray.h"
+#include "localized_strings.h"
 #include "flutter/generated_plugin_registrant.h"
 #include <desktop_multi_window/desktop_multi_window_plugin.h>
 
@@ -294,13 +295,7 @@ void register_desktop_window(FlView* view, bool title_bar) {
 
 }  // namespace
 
-gboolean app_prefers_chinese() {
-  return g_str_has_prefix(g_get_language_names()[0], "zh");
-}
-
-const char* app_display_name() {
-  return app_prefers_chinese() ? APP_DISPLAY_NAME_ZH : APP_DISPLAY_NAME;
-}
+const char* app_display_name() { return app_localized_strings()->app_name; }
 
 // 收到 Flutter 首帧时调用。
 static void first_frame_cb(MyApplication* self, FlView* view) {

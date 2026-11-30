@@ -96,7 +96,7 @@ class GalleryDateGrid extends HookWidget {
                                 '${day.month}',
                                 '${day.day}',
                               ),
-                        style: AppTypography.of(context).headline.copyWith(
+                        style: AppTypography.of(context).sectionTitle.copyWith(
                           color: AppColors.of(context).textSecondary,
                         ),
                       ),

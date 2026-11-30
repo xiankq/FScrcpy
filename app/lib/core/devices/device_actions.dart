@@ -11,8 +11,7 @@ import 'package:fscrcpy/core/devices/models/device_record.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
-import 'package:fscrcpy/core/errors/request_failure.dart'
-    show RequestFailure;
+import 'package:fscrcpy/core/errors/request_failure.dart' show RequestFailure;
 import 'package:fscrcpy/core/files/file_failure.dart';
 import 'package:fscrcpy/core/identity/models/setup_identity.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
@@ -291,7 +290,7 @@ final class DeviceActions
   @override
   Future<DeviceSnapshot> addDevice(
     DeviceEndpoint endpoint, {
-    String name = 'Android 设备',
+    String name = unnamedDeviceName,
     SetupIdentity? identity,
     AdbCancellation? cancellation,
   }) => _saveRecord(

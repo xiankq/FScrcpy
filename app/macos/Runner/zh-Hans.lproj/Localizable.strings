@@ -1,0 +1,6 @@
+/* Menu bar icon tooltip: app name */
+"status_item.tooltip" = "安卓互联";
+/* Menu bar item: bring back the main window */
+"status_item.show" = "显示安卓互联";
+/* Menu bar item: quit the app */
+"status_item.quit" = "退出安卓互联";

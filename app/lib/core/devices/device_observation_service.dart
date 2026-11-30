@@ -13,6 +13,7 @@ import 'package:fscrcpy/core/devices/device_record_storage.dart';
 import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
 import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 
 DeviceNotificationsSnapshot _unknownNotifications(
   String device,
@@ -247,11 +248,17 @@ final class DeviceObservationService
     return DeviceCapability(
       feature: feature,
       status: status,
-      reason:
-          raw['reason'] as String? ??
-          (status == .available
-              ? l10n.sysDeviceLiveStatusVerified
-              : l10n.sysDeviceLiveStatusUnavailable),
+      // 手机端的 reason 是中文诊断文字；说明按状态在本机生成。
+      reason: switch (status) {
+        .available => l10n.sysDeviceLiveStatusVerified,
+        .stopped => l10n.sysDeviceObservationStopped,
+        .limited || .unavailable
+            when raw['live'] == true && feature == .calls =>
+          l10n.sysDeviceCallsAggregateOnly,
+        .limited when raw['live'] == true && raw['truncated'] == true =>
+          l10n.sysDeviceNotificationsPartial,
+        _ => l10n.sysDeviceLiveStatusUnavailable,
+      },
     );
   }
 
@@ -610,7 +617,10 @@ final class DeviceObservationService
               for (final call in raw['calls']! as List<Object?>)
                 {
                   ...call! as Map<String, Object?>,
-                  'deviceName': _record(state.device).name,
+                  'deviceName': deviceDisplayName(
+                    _record(state.device).name,
+                    _record(state.device).model,
+                  ),
                 },
             ],
           });

@@ -134,7 +134,8 @@ void main() {
         .currentCapabilities(fixture.device)
         .singleWhere((value) => value.feature == DeviceFeature.calls);
     expect(capability.status, DeviceFeatureStatus.unavailable);
-    expect(capability.reason, '当前只能观察通话，不能接力控制。');
+    // 手机端的说明不直接显示，按状态换成本机文案。
+    expect(capability.reason, '当前只能同步系统聚合通话状态；具体通话的安全定位尚未完成，请在手机原电话应用接听或挂断。');
     fixture.connection = DeviceConnection(
       client: fixture.client,
       device: const AdbDevice(

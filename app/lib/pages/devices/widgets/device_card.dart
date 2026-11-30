@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -186,7 +187,7 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
           ? context.l10n.devicesLastSeenToday(time)
           : day == DateTime(today.year, today.month, today.day - 1)
           ? context.l10n.devicesLastSeenYesterday(time)
-          : '${date.month}/${date.day} $time';
+          : formatMonthDayTime(date);
     } else if (current.transport != null) {
       detail = deviceTransportLabel(current);
     }

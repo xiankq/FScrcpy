@@ -206,7 +206,7 @@ final class AppColors extends ThemeExtension<AppColors> {
   }
 }
 
-/// designs/design.md「文字」的 13 个角色，已带宿主字族与正文色。
+/// designs/design.md「文字」的 15 个角色，已带宿主字族与正文色。
 @immutable
 final class AppTypography extends ThemeExtension<AppTypography> {
   const AppTypography({
@@ -217,7 +217,9 @@ final class AppTypography extends ThemeExtension<AppTypography> {
     required this.headline,
     required this.body,
     required this.subheadline,
+    required this.sectionTitle,
     required this.label,
+    required this.control,
     required this.footnote,
     required this.caption,
     required this.captionEmphasis,
@@ -232,7 +234,9 @@ final class AppTypography extends ThemeExtension<AppTypography> {
   final TextStyle headline;
   final TextStyle body;
   final TextStyle subheadline;
+  final TextStyle sectionTitle;
   final TextStyle label;
+  final TextStyle control;
   final TextStyle footnote;
   final TextStyle caption;
   final TextStyle captionEmphasis;
@@ -260,7 +264,9 @@ final class AppTypography extends ThemeExtension<AppTypography> {
       headline: s(headline, other.headline),
       body: s(body, other.body),
       subheadline: s(subheadline, other.subheadline),
+      sectionTitle: s(sectionTitle, other.sectionTitle),
       label: s(label, other.label),
+      control: s(control, other.control),
       footnote: s(footnote, other.footnote),
       caption: s(caption, other.caption),
       captionEmphasis: s(captionEmphasis, other.captionEmphasis),
@@ -354,6 +360,18 @@ abstract final class ConnectTokens {
         DesignTokens.typographyLabelFontWeight,
         DesignTokens.typographyLabelLineHeight,
         DesignTokens.typographyLabelLetterSpacing,
+      ),
+      sectionTitle: role(
+        DesignTokens.typographySectionTitleFontSize,
+        DesignTokens.typographySectionTitleFontWeight,
+        DesignTokens.typographySectionTitleLineHeight,
+        DesignTokens.typographySectionTitleLetterSpacing,
+      ),
+      control: role(
+        DesignTokens.typographyControlFontSize,
+        DesignTokens.typographyControlFontWeight,
+        DesignTokens.typographyControlLineHeight,
+        DesignTokens.typographyControlLetterSpacing,
       ),
       footnote: role(
         DesignTokens.typographyFootnoteFontSize,

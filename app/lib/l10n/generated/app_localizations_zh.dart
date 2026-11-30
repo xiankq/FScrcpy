@@ -615,6 +615,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlScreenshot => '截图';
 
   @override
+  String controlScreenshotFileName(String id) {
+    return '截图-$id';
+  }
+
+  @override
   String get controlScreenshotUnavailable => '这张截图已不可用。请返回手机画面重新截图。';
 
   @override
@@ -904,6 +909,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routerSourceChanged => '资源来源已变化，请重新核验此页面。';
+
+  @override
+  String controlOpeningSemantics(String device, String stage) {
+    return '$device，$stage';
+  }
 
   @override
   String get coreFilesExecutorClosed => '文件执行器已经关闭准入。';
@@ -2596,6 +2606,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreClipboardLocalDenied => '本机系统暂不允许访问剪贴板。';
 
   @override
+  String get coreClipboardLocalUnreadable => '无法读取本机文字剪贴板，自动同步已暂停。';
+
+  @override
   String get coreClipboardCheckTimeout => '剪贴板核对超时，请主动确认两端内容。';
 
   @override
@@ -2677,6 +2690,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysBackgroundActionIncomplete => '系统后台操作未完成。';
+
+  @override
+  String get sysBackgroundAndroidReasonFailure => '系统暂时不允许应用在后台保持连接。';
+
+  @override
+  String get sysBackgroundAndroidReasonOff => '后台保持已关闭。离开应用后，连接可能中断。';
+
+  @override
+  String get sysBackgroundAndroidReasonRequested => '正在等待系统允许应用在后台保持连接。';
+
+  @override
+  String get sysBackgroundAndroidReasonRunning =>
+      '应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。';
+
+  @override
+  String get sysBackgroundAndroidReasonRunningBattery =>
+      '后台连接已开启，但电池使用受限制，系统可能在后台结束它。';
+
+  @override
+  String get sysBackgroundAndroidReasonSystem => '系统结束了后台连接，回到安卓互联时会重新开启。';
+
+  @override
+  String get sysBackgroundAndroidReasonSystemBattery =>
+      '系统结束了后台连接，回到安卓互联时会重新开启。安卓互联的电池使用受限制，系统可能再次结束它。';
+
+  @override
+  String get sysBackgroundAndroidReasonUser => '你在系统通知里停止了设备活动。';
+
+  @override
+  String get sysBackgroundAndroidTitleIdle => '后台保持尚未启动';
+
+  @override
+  String get sysBackgroundAndroidTitleRestricted => '后台保持受系统限制';
+
+  @override
+  String get sysBackgroundAndroidTitleRunning => '设备活动正在保持';
+
+  @override
+  String get sysBackgroundAndroidTitleStarting => '正在启动设备活动后台';
+
+  @override
+  String get sysBackgroundAndroidTitleStopped => '设备活动后台已停止';
 
   @override
   String get sysBackgroundDefaultReason => '尚未确认本机后台能力。请保持 App 在前台，并核对活动的实际状态。';
@@ -3169,6 +3224,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysDeviceCallScreenUnconfirmed => '手机尚未确认接受打开系统通话界面的请求。';
 
   @override
+  String get sysDeviceCallsAggregateOnly =>
+      '当前只能同步系统聚合通话状态；具体通话的安全定位尚未完成，请在手机原电话应用接听或挂断。';
+
+  @override
   String get sysDeviceCapabilityClosed => '设备能力已关闭。';
 
   @override
@@ -3366,6 +3425,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysDeviceNotConnectedOrVersionUnknown => '设备未连接或 Android 版本尚未读取。';
+
+  @override
+  String get sysDeviceNotificationsPartial => '部分通知未同步，请进入手机查看。';
 
   @override
   String get sysDeviceObservationConnectionChanged => '连接已变化，实时内容等待重新核验。';
@@ -4437,6 +4499,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysSettingsWriteUnknown => '设置提交结果未知，请重新读取后核对。';
+
+  @override
+  String sysSizeBytes(String size) {
+    return '$size B';
+  }
+
+  @override
+  String sysSizeGigabytes(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String sysSizeKilobytes(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String sysSizeMegabytes(String size) {
+    return '$size MB';
+  }
 
   @override
   String get sysSystemSettingsNotOpened => '系统设置没有打开。';

@@ -166,7 +166,7 @@ object IncomingShares {
         try {worker.execute {
             var failure: Exception? = null
             try {
-                var name = "共享文件-${index + 1}"
+                var name = context.getString(R.string.shared_file_fallback_name, index + 1)
                 context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null, signal)?.use {cursor ->
                     if (cursor.moveToFirst() && !cursor.isNull(0)) name = cursor.getString(0)
                 }

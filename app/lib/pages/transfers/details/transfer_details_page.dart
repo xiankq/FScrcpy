@@ -26,7 +26,7 @@ import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/status_tag.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
-import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/file_transfer_labels.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';

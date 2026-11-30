@@ -41,7 +41,8 @@ class ScreenshotPage extends HookWidget {
       ).then((type) => type == FileSystemEntityType.file);
     }, [path]);
     final available = useFuture(check);
-    final name = '截图-${p.basename(p.dirname(path))}.png';
+    final name =
+        '${context.l10n.controlScreenshotFileName(p.basename(p.dirname(path)))}.png';
     if (saving.value && available.data == true) {
       return DocumentExportPage(
         title: context.l10n.controlScreenshotSaveTitle,

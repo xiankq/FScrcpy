@@ -343,7 +343,7 @@ class _ClipboardCoordinator {
       final remote = result.text;
       final local = await _readLocal(target, generation);
       if (!_active(target, generation)) return;
-      if (local == null) throw StateError('无法读取本机文字剪贴板，自动同步已暂停。');
+      if (local == null) throw const _LocalClipboardUnreadable();
       _capture = result.capture;
       _remote = remote;
       _local = local;
@@ -380,7 +380,7 @@ class _ClipboardCoordinator {
           return;
         }
         if (current == null) {
-          throw StateError('无法读取本机文字剪贴板，自动同步已暂停。');
+          throw const _LocalClipboardUnreadable();
         }
         if (current == _local) return;
         if (current == _remote) {
@@ -539,10 +539,10 @@ class _ClipboardCoordinator {
         l10n.coreClipboardPhoneDenied,
       RequestFailure(code: 'clipboard_not_text') => l10n.coreClipboardNotText,
       RequestFailure(:final message) => message,
-      PlatformException(:final message) =>
-        message ?? l10n.coreClipboardLocalDenied,
+      // 系统返回的说明是英文诊断文字，不给用户看。
+      PlatformException() => l10n.coreClipboardLocalDenied,
       TimeoutException() => l10n.coreClipboardCheckTimeout,
-      StateError(:final message) => message,
+      _LocalClipboardUnreadable() => l10n.coreClipboardLocalUnreadable,
       _ => l10n.coreClipboardSyncIncomplete,
     };
     onStatus(ClipboardSyncStatus.limited, message);
@@ -561,4 +561,9 @@ class _ClipboardCoordinator {
     _timer?.cancel();
     _events?.cancel();
   }
+}
+
+/// 本机剪贴板读不出文字（为空或不是文字），自动同步暂停。
+final class _LocalClipboardUnreadable implements Exception {
+  const _LocalClipboardUnreadable();
 }

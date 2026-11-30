@@ -8,7 +8,7 @@ import 'package:fscrcpy/core/files/file_transfers.dart';
 import 'package:fscrcpy/core/files/system_documents.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
-import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/pages/files/widgets/file_kind_style.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';

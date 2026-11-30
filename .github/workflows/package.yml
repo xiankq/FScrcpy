@@ -64,6 +64,9 @@ concurrency:
 
 jobs:
   desktop:
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -103,6 +106,18 @@ jobs:
           $install = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=`"$inno`"" -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Inno Setup installation failed: $($install.ExitCode)" }
           $inno >> $env:GITHUB_PATH
+      # Public Windows builds are signed through SignPath once the repository variables are set.
+      - if: matrix.platform == 'windows'
+        id: signing
+        name: Decide whether to sign the Windows files
+        shell: bash
+        env:
+          ORGANIZATION: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PUBLIC: ${{ inputs.release || inputs.preview }}
+        run: |
+          if [[ "$PUBLIC" == true && -n "$ORGANIZATION" ]]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Build verified desktop packages
         shell: bash
         env:
@@ -110,10 +125,68 @@ jobs:
           PACKAGE_PLATFORM: ${{ matrix.platform }}
           PACKAGE_ARCH: ${{ matrix.arch }}
           WINDOWS_TIMING: ${{ inputs.windows_timing && inputs.windows_timing != 'off' }}
+          SIGN_WINDOWS: ${{ steps.signing.outputs.enabled }}
         run: |
           flags=()
           if [[ "$WINDOWS_TIMING" == true ]]; then flags+=(--verbose); fi
-          dart scripts/build_host.dart "$PACKAGE_PLATFORM" --arch "$PACKAGE_ARCH" --installers "${flags[@]}" --update-feed "$UPDATE_FEED"
+          # Signed builds package the installers after SignPath has signed the application files.
+          if [[ "$SIGN_WINDOWS" != true ]]; then flags+=(--installers); fi
+          dart scripts/build_host.dart "$PACKAGE_PLATFORM" --arch "$PACKAGE_ARCH" "${flags[@]}" --update-feed "$UPDATE_FEED"
+      - if: steps.signing.outputs.enabled == 'true'
+        id: unsigned-bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-windows-${{ matrix.arch }}-bundle
+          path: app/build/windows/${{ matrix.arch }}/runner/Release/
+          if-no-files-found: error
+          retention-days: 1
+      - if: steps.signing.outputs.enabled == 'true'
+        name: Sign the Windows application files
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: windows-bundle
+          github-artifact-id: ${{ steps.unsigned-bundle.outputs.artifact-id }}
+          # Release signing waits for an approver in SignPath.
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: ${{ runner.temp }}/signed-bundle
+      - if: steps.signing.outputs.enabled == 'true'
+        name: Package the signed application
+        shell: bash
+        env:
+          PACKAGE_ARCH: ${{ matrix.arch }}
+        run: |
+          cp -R "$RUNNER_TEMP/signed-bundle/." "app/build/windows/$PACKAGE_ARCH/runner/Release/"
+          dart scripts/build_host.dart windows --arch "$PACKAGE_ARCH" --verify-only --installers
+      - if: steps.signing.outputs.enabled == 'true'
+        id: unsigned-installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-windows-${{ matrix.arch }}-setup
+          path: build/verified/windows-${{ matrix.arch }}-release-setup.exe
+          if-no-files-found: error
+          retention-days: 1
+      - if: steps.signing.outputs.enabled == 'true'
+        name: Sign the Windows installer
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: windows-installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: ${{ runner.temp }}/signed-setup
+      - if: steps.signing.outputs.enabled == 'true'
+        name: Use the signed installer
+        shell: bash
+        env:
+          PACKAGE_ARCH: ${{ matrix.arch }}
+        run: cp "$RUNNER_TEMP/signed-setup/windows-$PACKAGE_ARCH-release-setup.exe" build/verified/
       - if: matrix.platform == 'linux'
         name: Verify DEB install and uninstall
         env:
@@ -133,11 +206,18 @@ jobs:
         shell: pwsh
         env:
           PACKAGE_ARCH: ${{ matrix.arch }}
+          SIGNED: ${{ steps.signing.outputs.enabled }}
         run: |
           $arch = $env:PACKAGE_ARCH
           $program = Join-Path $env:RUNNER_TEMP 'fscrcpy-install-check'
           $setup = Resolve-Path "build/verified/windows-$arch-release-setup.exe"
           $original = "app/build/windows/$arch/runner/Release/Fscrcpy.exe"
+          if ($env:SIGNED -eq 'true') {
+            foreach ($file in @($setup, $original)) {
+              $signature = Get-AuthenticodeSignature $file
+              if ($signature.Status -ne 'Valid') { throw "$file is not validly signed: $($signature.Status)" }
+            }
+          }
           $desktop = [Environment]::GetFolderPath('DesktopDirectory', 'DoNotVerify')
           $shortcut = Join-Path $desktop 'Fscrcpy.lnk'
           $result = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/MERGETASKS=desktopicon', "/DIR=`"$program`"" -Wait -PassThru

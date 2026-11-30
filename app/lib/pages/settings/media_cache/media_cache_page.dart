@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -261,11 +262,7 @@ class MediaCachePage extends HookConsumerWidget {
   }
 }
 
-String _size(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-}
+String _size(int amount) => bytes(amount);
 
 String _cacheSourceLabel(DeviceSnapshot? device, ProtectedCacheItem item) =>
     device == null ? item.sourceLabel : deviceName(device);

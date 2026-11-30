@@ -161,7 +161,13 @@ class VideoOutputService {
           case VideoPlayerTiming(elapsedMs: final elapsed?):
             entry.startupTimingMs[event.diagnosticCategory] = elapsed;
           case MediaPlayerFailed():
-            _playerFailed(entry, event.reason ?? l10n.coreVideoInputEnded);
+            // 播放器的 reason 是原生诊断文字；给用户看的说明按错误码选。
+            _playerFailed(
+              entry,
+              event.code == 'media_source_ended'
+                  ? l10n.coreVideoInputEnded
+                  : l10n.coreVideoOutputFailed,
+            );
           default:
             break;
         }

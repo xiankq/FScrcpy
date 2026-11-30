@@ -6,7 +6,7 @@ import 'package:fscrcpy/core/content/cache_status_provider.dart';
 import 'package:fscrcpy/core/content/content_cache_failure.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
-import 'package:fscrcpy/utils/formatters.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/state_note.dart';

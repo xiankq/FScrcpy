@@ -543,6 +543,7 @@
   "coreClipboardPhoneDenied": "The phone's system isn't allowing clipboard access right now. Handle it on the phone.",
   "coreClipboardNotText": "The phone's clipboard doesn't contain text, so it wasn't synced.",
   "coreClipboardLocalDenied": "This device's system isn't allowing clipboard access right now.",
+  "coreClipboardLocalUnreadable": "Can't read text from this device's clipboard. Auto sync is paused.",
   "coreClipboardCheckTimeout": "Clipboard check timed out. Confirm the content on both sides.",
   "coreClipboardSyncIncomplete": "Clipboard sync didn't finish. Check the content on both sides.",
   "coreRecoverySnapshotBusy": "App state keeps changing, so a complete snapshot isn't available yet. Try again.",

@@ -103,31 +103,14 @@ class ConnectionService : Service() {
             val allowed = Build.VERSION.SDK_INT < 33 ||
                 context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
             val batteryRestricted = SystemSettingsPages.batteryRestricted(context)
-            val title = when {
-                owner.running -> context.getString(R.string.keepalive_title_running)
-                owner.stoppedReason != null -> context.getString(R.string.keepalive_title_stopped)
-                owner.failure != null -> context.getString(R.string.keepalive_title_restricted)
-                owner.requested -> context.getString(R.string.keepalive_title_starting)
-                else -> context.getString(R.string.keepalive_title_idle)
-            }
-            // 操作入口由「后台运行」页按下方字段提供，这里只说明发生了什么。
-            val reason = when {
-                owner.stoppedReason == BackgroundKeepAliveState.USER -> context.getString(R.string.keepalive_reason_user)
-                owner.stoppedReason == BackgroundKeepAliveState.SYSTEM && batteryRestricted -> context.getString(R.string.keepalive_reason_system_battery)
-                owner.stoppedReason == BackgroundKeepAliveState.SYSTEM -> context.getString(R.string.keepalive_reason_system)
-                owner.failure != null -> context.getString(R.string.keepalive_reason_failure)
-                owner.running && batteryRestricted -> context.getString(R.string.keepalive_reason_running_battery)
-                owner.running -> context.getString(R.string.keepalive_reason_running)
-                owner.requested -> context.getString(R.string.keepalive_reason_requested)
-                else -> context.getString(R.string.keepalive_reason_off)
-            }
+            // 标题和说明由 Dart 按应用当前语言从下方事实生成。
             val status = mutableMapOf<String, Any>("supported" to true, "running" to owner.running,
                 "connectionRequested" to owner.requested, "audioRequested" to audioRequested,
                 "mediaPlaybackReady" to mediaPlaybackReady, "notificationPermission" to allowed,
                 "canRequest" to (!allowed || !owner.running), "stopped" to (owner.stoppedReason != null),
                 "batteryRestricted" to batteryRestricted,
                 "autostartSettings" to SystemSettingsPages.autostartAvailable(context),
-                "title" to title, "reason" to reason)
+                "failed" to (owner.failure != null))
             owner.stoppedReason?.let { status["stopReason"] = it }
             return status
         }

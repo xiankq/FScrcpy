@@ -101,7 +101,7 @@ final class DeviceRecordStorage {
     required String address,
     required int port,
     DeviceTransport transport = DeviceTransport.tcp,
-    String name = 'Android 设备',
+    String name = unnamedDeviceName,
     String? guid,
     String? serial,
     String? identityFingerprint,

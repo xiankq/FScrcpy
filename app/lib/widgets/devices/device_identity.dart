@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
@@ -257,8 +258,5 @@ String deviceConnectionLabel(DeviceSnapshot device) {
   final seconds = device.lastSeen;
   if (seconds == null || seconds <= 0) return l10n.devicesOfflineNoLastSeen;
   final time = DateTime.fromMillisecondsSinceEpoch(seconds * 1000).toLocal();
-  String two(int number) => number.toString().padLeft(2, '0');
-  return l10n.devicesOfflineLastSeen(
-    '${time.year}/${two(time.month)}/${two(time.day)} ${two(time.hour)}:${two(time.minute)}',
-  );
+  return l10n.devicesOfflineLastSeen(formatDateTime(time));
 }

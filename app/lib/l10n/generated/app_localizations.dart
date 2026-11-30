@@ -1251,6 +1251,12 @@ abstract class AppLocalizations {
   /// **'截图'**
   String get controlScreenshot;
 
+  /// No description provided for @controlScreenshotFileName.
+  ///
+  /// In zh, this message translates to:
+  /// **'截图-{id}'**
+  String controlScreenshotFileName(String id);
+
   /// No description provided for @controlScreenshotUnavailable.
   ///
   /// In zh, this message translates to:
@@ -1808,6 +1814,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'资源来源已变化，请重新核验此页面。'**
   String get routerSourceChanged;
+
+  /// No description provided for @controlOpeningSemantics.
+  ///
+  /// In zh, this message translates to:
+  /// **'{device}，{stage}'**
+  String controlOpeningSemantics(String device, String stage);
 
   /// No description provided for @coreFilesExecutorClosed.
   ///
@@ -5073,6 +5085,12 @@ abstract class AppLocalizations {
   /// **'本机系统暂不允许访问剪贴板。'**
   String get coreClipboardLocalDenied;
 
+  /// No description provided for @coreClipboardLocalUnreadable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取本机文字剪贴板，自动同步已暂停。'**
+  String get coreClipboardLocalUnreadable;
+
   /// No description provided for @coreClipboardCheckTimeout.
   ///
   /// In zh, this message translates to:
@@ -5216,6 +5234,84 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'系统后台操作未完成。'**
   String get sysBackgroundActionIncomplete;
+
+  /// No description provided for @sysBackgroundAndroidReasonFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统暂时不允许应用在后台保持连接。'**
+  String get sysBackgroundAndroidReasonFailure;
+
+  /// No description provided for @sysBackgroundAndroidReasonOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台保持已关闭。离开应用后，连接可能中断。'**
+  String get sysBackgroundAndroidReasonOff;
+
+  /// No description provided for @sysBackgroundAndroidReasonRequested.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在等待系统允许应用在后台保持连接。'**
+  String get sysBackgroundAndroidReasonRequested;
+
+  /// No description provided for @sysBackgroundAndroidReasonRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。'**
+  String get sysBackgroundAndroidReasonRunning;
+
+  /// No description provided for @sysBackgroundAndroidReasonRunningBattery.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台连接已开启，但电池使用受限制，系统可能在后台结束它。'**
+  String get sysBackgroundAndroidReasonRunningBattery;
+
+  /// No description provided for @sysBackgroundAndroidReasonSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统结束了后台连接，回到安卓互联时会重新开启。'**
+  String get sysBackgroundAndroidReasonSystem;
+
+  /// No description provided for @sysBackgroundAndroidReasonSystemBattery.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统结束了后台连接，回到安卓互联时会重新开启。安卓互联的电池使用受限制，系统可能再次结束它。'**
+  String get sysBackgroundAndroidReasonSystemBattery;
+
+  /// No description provided for @sysBackgroundAndroidReasonUser.
+  ///
+  /// In zh, this message translates to:
+  /// **'你在系统通知里停止了设备活动。'**
+  String get sysBackgroundAndroidReasonUser;
+
+  /// No description provided for @sysBackgroundAndroidTitleIdle.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台保持尚未启动'**
+  String get sysBackgroundAndroidTitleIdle;
+
+  /// No description provided for @sysBackgroundAndroidTitleRestricted.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台保持受系统限制'**
+  String get sysBackgroundAndroidTitleRestricted;
+
+  /// No description provided for @sysBackgroundAndroidTitleRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'设备活动正在保持'**
+  String get sysBackgroundAndroidTitleRunning;
+
+  /// No description provided for @sysBackgroundAndroidTitleStarting.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在启动设备活动后台'**
+  String get sysBackgroundAndroidTitleStarting;
+
+  /// No description provided for @sysBackgroundAndroidTitleStopped.
+  ///
+  /// In zh, this message translates to:
+  /// **'设备活动后台已停止'**
+  String get sysBackgroundAndroidTitleStopped;
 
   /// No description provided for @sysBackgroundDefaultReason.
   ///
@@ -6159,6 +6255,12 @@ abstract class AppLocalizations {
   /// **'手机尚未确认接受打开系统通话界面的请求。'**
   String get sysDeviceCallScreenUnconfirmed;
 
+  /// No description provided for @sysDeviceCallsAggregateOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前只能同步系统聚合通话状态；具体通话的安全定位尚未完成，请在手机原电话应用接听或挂断。'**
+  String get sysDeviceCallsAggregateOnly;
+
   /// No description provided for @sysDeviceCapabilityClosed.
   ///
   /// In zh, this message translates to:
@@ -6542,6 +6644,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'设备未连接或 Android 版本尚未读取。'**
   String get sysDeviceNotConnectedOrVersionUnknown;
+
+  /// No description provided for @sysDeviceNotificationsPartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分通知未同步，请进入手机查看。'**
+  String get sysDeviceNotificationsPartial;
 
   /// No description provided for @sysDeviceObservationConnectionChanged.
   ///
@@ -8624,6 +8732,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'设置提交结果未知，请重新读取后核对。'**
   String get sysSettingsWriteUnknown;
+
+  /// No description provided for @sysSizeBytes.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size} B'**
+  String sysSizeBytes(String size);
+
+  /// No description provided for @sysSizeGigabytes.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size} GB'**
+  String sysSizeGigabytes(String size);
+
+  /// No description provided for @sysSizeKilobytes.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size} KB'**
+  String sysSizeKilobytes(String size);
+
+  /// No description provided for @sysSizeMegabytes.
+  ///
+  /// In zh, this message translates to:
+  /// **'{size} MB'**
+  String sysSizeMegabytes(String size);
 
   /// No description provided for @sysSystemSettingsNotOpened.
   ///
