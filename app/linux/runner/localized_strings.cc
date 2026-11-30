@@ -9,8 +9,8 @@ namespace {
 // 加语言：在下面加一行，键见 LocalizedStrings::language。第一行英文是兜底。
 const LocalizedStrings kStrings[] = {
     {"en", "FScrcpy", "Show FScrcpy", "Quit FScrcpy"},
-    {"zh-Hans", "安卓互联", "显示安卓互联", "退出安卓互联"},
-    {"zh-Hant", "安卓互聯", "顯示安卓互聯", "結束安卓互聯"},
+    {"zh-Hans", "FScrcpy", "显示 FScrcpy", "退出 FScrcpy"},
+    {"zh-Hant", "FScrcpy", "顯示 FScrcpy", "結束 FScrcpy"},
     {"ja", "FScrcpy", "FScrcpy を表示", "FScrcpy を終了"},
     {"ko", "FScrcpy", "FScrcpy 보기", "FScrcpy 종료"},
     {"es", "FScrcpy", "Mostrar FScrcpy", "Salir de FScrcpy"},

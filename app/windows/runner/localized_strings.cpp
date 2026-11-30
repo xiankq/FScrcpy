@@ -13,14 +13,14 @@ namespace {
 // 非 ASCII 文字写成 Unicode 转义（反斜杠、u、四位十六进制），避免源文件编码问题。第一行英文是兜底。
 const LocalizedStrings kStrings[] = {
     {L"en", L"FScrcpy", L"Show FScrcpy", L"Quit FScrcpy"},
-    // 安卓互联 / 显示安卓互联 / 退出安卓互联
-    {L"zh-Hans", L"\u5b89\u5353\u4e92\u8054",
-     L"\u663e\u793a\u5b89\u5353\u4e92\u8054",
-     L"\u9000\u51fa\u5b89\u5353\u4e92\u8054"},
-    // 安卓互聯 / 顯示安卓互聯 / 結束安卓互聯
-    {L"zh-Hant", L"\u5b89\u5353\u4e92\u806f",
-     L"\u986f\u793a\u5b89\u5353\u4e92\u806f",
-     L"\u7d50\u675f\u5b89\u5353\u4e92\u806f"},
+    // FScrcpy / 显示 FScrcpy / 退出 FScrcpy
+    {L"zh-Hans", L"FScrcpy",
+     L"\u663e\u793a FScrcpy",
+     L"\u9000\u51fa FScrcpy"},
+    // FScrcpy / 顯示 FScrcpy / 結束 FScrcpy
+    {L"zh-Hant", L"FScrcpy",
+     L"\u986f\u793a FScrcpy",
+     L"\u7d50\u675f FScrcpy"},
     // FScrcpy / FScrcpy を表示 / FScrcpy を終了
     {L"ja", L"FScrcpy",
      L"FScrcpy \u3092\u8868\u793a",

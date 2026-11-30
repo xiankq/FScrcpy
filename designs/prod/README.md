@@ -14,4 +14,4 @@
 | [电话接力](calls.md) | 电话入口、来电、在主控通话和切回手机 |
 | [应用版本与更新](app-updates.md) | 当前版本、检查更新、更新记录、下载和系统安装 |
 
-术语见[词表](../../GLOSSARY.md)。视觉规则和画板位置见[视觉规范](../design.md)，设计稿为 [Ardot《安卓互联 · 近场工作台》](https://ardot.tencent.com/file/749360133997361?node_id=2%3A14)。
+术语见[词表](../../GLOSSARY.md)。视觉规则和画板位置见[视觉规范](../design.md)，设计稿为 [Ardot《FScrcpy》](https://ardot.tencent.com/file/749360133997361?node_id=2%3A14)。

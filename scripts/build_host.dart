@@ -301,7 +301,7 @@ Future<void> verifyApple(
   final info = jsonDecode(result.stdout as String) as Map<String, dynamic>;
   final name = info['CFBundleExecutable'] as String;
   if (info['CFBundleIdentifier'] != 'com.fscrcpy.app' ||
-      info['CFBundleDisplayName'] != '安卓互联') {
+      info['CFBundleDisplayName'] != 'FScrcpy') {
     throw StateError('Unexpected $platform application identity');
   }
   if (platform == 'macos') {

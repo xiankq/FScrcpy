@@ -1,7 +1,7 @@
 ---
 version: beta
-name: 安卓互联 FScrcpy
-description: 近场工作台。以 Prism UI 的分层实体面、连续圆角与液态玻璃为基础，品牌亮蓝标记主操作，功能色帮助识别入口。
+name: FScrcpy
+description: 以 Prism UI 的分层实体面、连续圆角与液态玻璃为基础，品牌亮蓝标记主操作，功能色帮助识别入口。
 colors:
   primary: '#4C88FF'
   primary-dark: '#5C91FF'
@@ -572,20 +572,20 @@ components:
     typography: '{typography.footnote}'
 ---
 
-# 安卓互联 · 设计规范
+# FScrcpy · 设计规范
 
-安卓互联以当前设备、文件、来电或画面为焦点。界面沿用 [Prism UI 0.1.3](https://github.com/chen08209/prism_ui/tree/v0.1.3) 的视觉语言：灰色页面上的白色内容面、连续圆角、所有控件为胶囊，液态玻璃只用于浮在内容上的操作层。行为见[产品规格](prod/README.md)，过渡与触点反馈见[页面交互与动效](interaction-motion.md)，画板见 [Ardot《安卓互联 · 近场工作台》](https://ardot.tencent.com/file/749360133997361?node_id=2%3A14)。
+FScrcpy 以当前设备、文件、来电或画面为焦点。界面沿用 [Prism UI 0.1.3](https://github.com/chen08209/prism_ui/tree/v0.1.3) 的视觉语言：灰色页面上的白色内容面、连续圆角、所有控件为胶囊，液态玻璃只用于浮在内容上的操作层。行为见[产品规格](prod/README.md)，过渡与触点反馈见[页面交互与动效](interaction-motion.md)，画板见 [Ardot《FScrcpy》](https://ardot.tencent.com/file/749360133997361?node_id=2%3A14)。
 
 ## 设计系统
 
 | 对象 | 唯一来源 | 使用方式 |
 | --- | --- | --- |
-| 颜色、字号、圆角、间距、组件尺寸、玻璃参数 | 本文 frontmatter | Flutter 生成 `DesignTokens`；Ardot 由 [ardot.mjs](../scripts/design_tokens/ardot.mjs) 导出「安卓互联 · 主题」「安卓互联 · 固定色」「安卓互联 · 尺寸」三个变量集合 |
+| 颜色、字号、圆角、间距、组件尺寸、玻璃参数 | 本文 frontmatter | Flutter 生成 `DesignTokens`；Ardot 由 [ardot.mjs](../scripts/design_tokens/ardot.mjs) 导出「FScrcpy · 主题」「FScrcpy · 固定色」「FScrcpy · 尺寸」三个变量集合 |
 | 界面图标 | [图标角色登记表](icons.json) | 全部使用 Lucide。Flutter 生成 `AppIcons`；Ardot 图标库按 Lucide 名称命名（`图标 / chevron-left`），角色到图形的对照以登记表为准 |
 | 控件外形、状态与材质 | Ardot 母组件集及 Flutter 共享控件 | 页面只提供文案、图标角色和状态，尺寸、材质、间距和交互由母组件决定 |
 
 - `-dark` 后缀是同一角色的夜间值，无此后缀的颜色在明暗主题下相同。
-- 页面不直接写色值，也不直接写尺寸。Ardot 中每个填充、描边、文字色都绑定变量；固定媒体色和功能色绑定「安卓互联 · 固定色」。
+- 页面不直接写色值，也不直接写尺寸。Ardot 中每个填充、描边、文字色都绑定变量；固定媒体色和功能色绑定「FScrcpy · 固定色」。
 - 同步步骤见[生成与同步](../scripts/design_tokens/README.md)。
 
 ## 颜色
@@ -700,10 +700,10 @@ Ardot 用 `GLASS` 效果近似库的外观，所有玻璃母组件使用同一�
 
 | 预设 | 填充 | GLASS（lightIntensity / lightAngle / refraction / depth / dispersion / radius / splay） |
 | --- | --- | --- |
-| regular | `安卓互联 · 主题/glass-regular` | 0.6 / 90 / 0.9 / min(20, 高/4) / 0.05 / 5 / 0.2 |
+| regular | `FScrcpy · 主题/glass-regular` | 0.6 / 90 / 0.9 / min(20, 高/4) / 0.05 / 5 / 0.2 |
 | pill | `glass-pill` | 0.7 / 90 / 0.9 / 20 / 0.05 / 14 / 0.2 |
 | menu、alert | `glass-menu` | 0.5 / 90 / 0.6 / 20 / 0 / 24（alert 32）/ 0.15 |
-| clear | `安卓互联 · 固定色/glass-clear` | 0.8 / 90 / 0.9 / min(20, 高/4) / 0.1 / 2 / 0.25 |
+| clear | `FScrcpy · 固定色/glass-clear` | 0.8 / 90 / 0.9 / min(20, 高/4) / 0.1 / 2 / 0.25 |
 
 ### 底部导航
 
@@ -911,17 +911,17 @@ macOS 主窗口：
 
 ## 应用图标
 
-安卓互联的标记是一块屏幕与一部手机贴边相邻：横向屏幕为亮蓝 `#4C88FF`、右下角竖向手机为绿色 `#2BB673`，都是实心圆角方形，两者之间留出等宽白缝。默认外观为纯白底；深色外观为 `#131315` 底、`#5C91FF` 屏幕与 `#78DC77` 手机；着色与单色外观只保留两块形状的明暗。白缝在 16–32 像素下仍可分辨两块形状。
+FScrcpy 的标记是一块屏幕与一部手机贴边相邻：横向屏幕为亮蓝 `#4C88FF`、右下角竖向手机为绿色 `#2BB673`，都是实心圆角方形，两者之间留出等宽白缝。默认外观为纯白底；深色外观为 `#131315` 底、`#5C91FF` 屏幕与 `#78DC77` 手机；着色与单色外观只保留两块形状的明暗。白缝在 16–32 像素下仍可分辨两块形状。
 
 iOS 与 iPadOS 使用出血方形，由系统加遮罩，提供默认、深色和着色外观。Android 分离前景、底色和单色层，前景放在 108 dp 画板的安全区中央。macOS Dock 使用带外缘留白的版本，Windows 使用多分辨率 ICO，Linux 应用菜单与窗口共用同一 SVG。[图标源文件](assets/app-icon.svg) · [Ardot 标识稿](https://ardot.tencent.com/file/749360133997361?node_id=12%3A985)
 
 ## Ardot 画布约定
 
-- 文件分三页：「规范与组件」放变量说明、母组件集和图标库；「安卓互联 · 产品设计」放产品画板，按业务流程自上而下分区，区内从左到右按操作顺序排列，每行最多八张；「README 插画」放 README 配图，中英文各一套，以 0.625 倍导出为 JPEG 到 `docs/assets/readme/`。配图由产品画板复制拼成，画板改版后重新复制并导出。
+- 文件分三页：「规范与组件」放变量说明、母组件集和图标库；「FScrcpy · 产品设计」放产品画板，按业务流程自上而下分区，区内从左到右按操作顺序排列，每行最多八张；「README 插画」放 README 配图，中英文各一套，以 0.625 倍导出为 JPEG 到 `docs/assets/readme/`。配图由产品画板复制拼成，画板改版后重新复制并导出。
 - 画板命名「编号  页面 · 状态」，同页状态、就地面板、深色、200% 字号和分镜紧跟主稿，命名为「编号 · 类型  说明」。移动或重做画板时保留节点 ID，以免文档链接失效。
 - 母组件都是组件集，用变体表达尺寸、状态和明暗（例如「按钮」：角色 × 尺寸 × 状态）。同一控件只保留一个组件集；页面只放实例，不脱离组件。
 - 所有容器使用自动布局。只有叠放关系（状态点、玻璃浮层、媒体保护）使用绝对定位。
-- 明暗主题通过在画板上切换「安卓互联 · 主题」的日间／夜间模式实现，不复制一套深色组件。
+- 明暗主题通过在画板上切换「FScrcpy · 主题」的日间／夜间模式实现，不复制一套深色组件。
 - 说明文字用 `canvas-label`，放在画板外；画板内只放真实界面。
 
 ## 改稿验收

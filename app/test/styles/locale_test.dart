@@ -38,12 +38,21 @@ void main() {
       localeListResolutionCallback: resolveAppLocale,
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
-      home: Builder(builder: (context) => Text(context.l10n.appName)),
+      home: Builder(
+        builder: (context) => Column(
+          children: [
+            Text(context.l10n.appName),
+            Text(context.l10n.languageTitle),
+          ],
+        ),
+      ),
     );
-    await tester.pumpWidget(app(AppLanguage.system));
-    expect(find.text('安卓互联'), findsOneWidget);
+    await tester.pumpWidget(app(AppLanguage.zh));
+    expect(find.text('FScrcpy'), findsOneWidget);
+    expect(find.text('语言'), findsOneWidget);
     await tester.pumpWidget(app(AppLanguage.en));
     await tester.pumpAndSettle();
     expect(find.text('FScrcpy'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
   });
 }

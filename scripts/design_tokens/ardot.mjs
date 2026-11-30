@@ -38,9 +38,9 @@ for (const [name] of colors) {
 }
 
 const variables = {
-  '安卓互联 · 主题': { modes: ['日间', '夜间'], variables: themed },
-  '安卓互联 · 固定色': { variables: fixed },
-  '安卓互联 · 尺寸': { variables: dimensions },
+  'FScrcpy · 主题': { modes: ['日间', '夜间'], variables: themed },
+  'FScrcpy · 固定色': { variables: fixed },
+  'FScrcpy · 尺寸': { variables: dimensions },
 };
 
 const icons = readIcons().map(({ role, glyph, svg }) => ({ role, glyph, svg }));

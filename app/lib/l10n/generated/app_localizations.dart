@@ -121,7 +121,7 @@ abstract class AppLocalizations {
   /// 应用名称
   ///
   /// In zh, this message translates to:
-  /// **'安卓互联'**
+  /// **'FScrcpy'**
   String get appName;
 
   /// No description provided for @languageTitle.
@@ -5299,13 +5299,13 @@ abstract class AppLocalizations {
   /// No description provided for @sysBackgroundAndroidReasonSystem.
   ///
   /// In zh, this message translates to:
-  /// **'系统结束了后台连接，回到安卓互联时会重新开启。'**
+  /// **'系统结束了后台连接，回到 FScrcpy 时会重新开启。'**
   String get sysBackgroundAndroidReasonSystem;
 
   /// No description provided for @sysBackgroundAndroidReasonSystemBattery.
   ///
   /// In zh, this message translates to:
-  /// **'系统结束了后台连接，回到安卓互联时会重新开启。安卓互联的电池使用受限制，系统可能再次结束它。'**
+  /// **'系统结束了后台连接，回到 FScrcpy 时会重新开启。FScrcpy 的电池使用受限制，系统可能再次结束它。'**
   String get sysBackgroundAndroidReasonSystemBattery;
 
   /// No description provided for @sysBackgroundAndroidReasonUser.
@@ -5377,13 +5377,13 @@ abstract class AppLocalizations {
   /// No description provided for @sysBackgroundLinuxReason.
   ///
   /// In zh, this message translates to:
-  /// **'关闭主窗口后，安卓互联留在系统托盘继续保持连接和传输。从托盘菜单选「退出安卓互联」才会结束。看不到托盘图标时，再次打开安卓互联即可回到主窗口；系统缺少 AppIndicator 组件时，关闭主窗口会直接退出。'**
+  /// **'关闭主窗口后，FScrcpy 留在系统托盘继续保持连接和传输。从托盘菜单选「退出 FScrcpy」才会结束。看不到托盘图标时，再次打开 FScrcpy 即可回到主窗口；系统缺少 AppIndicator 组件时，关闭主窗口会直接退出。'**
   String get sysBackgroundLinuxReason;
 
   /// No description provided for @sysBackgroundMacosReason.
   ///
   /// In zh, this message translates to:
-  /// **'关闭主窗口后，安卓互联留在菜单栏继续保持连接和传输。从菜单栏选「退出安卓互联」或按 ⌘Q 才会结束。电脑睡眠时连接可能暂停。'**
+  /// **'关闭主窗口后，FScrcpy 留在菜单栏继续保持连接和传输。从菜单栏选「退出 FScrcpy」或按 ⌘Q 才会结束。电脑睡眠时连接可能暂停。'**
   String get sysBackgroundMacosReason;
 
   /// No description provided for @sysBackgroundStatusInvalid.
@@ -5413,7 +5413,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysBackgroundWindowsReason.
   ///
   /// In zh, this message translates to:
-  /// **'关闭主窗口后，安卓互联留在任务栏通知区域继续保持连接和传输。从托盘图标菜单选「退出安卓互联」才会结束。电脑睡眠时连接可能暂停。'**
+  /// **'关闭主窗口后，FScrcpy 留在任务栏通知区域继续保持连接和传输。从托盘图标菜单选「退出 FScrcpy」才会结束。电脑睡眠时连接可能暂停。'**
   String get sysBackgroundWindowsReason;
 
   /// No description provided for @sysContinueInMainWindow.
@@ -7213,7 +7213,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysErrorAdbServerUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'电脑上的 ADB 服务没有启动成功。安卓互联会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。'**
+  /// **'电脑上的 ADB 服务没有启动成功。FScrcpy 会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。'**
   String get sysErrorAdbServerUnavailable;
 
   /// No description provided for @sysErrorAtomicSaveUnavailable.
@@ -7273,7 +7273,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysErrorDesktopAdbMissing.
   ///
   /// In zh, this message translates to:
-  /// **'安卓互联内置的 ADB 文件缺失。请重新安装安卓互联，或重新解压完整的便携包。'**
+  /// **'FScrcpy 内置的 ADB 文件缺失。请重新安装 FScrcpy，或重新解压完整的便携包。'**
   String get sysErrorDesktopAdbMissing;
 
   /// No description provided for @sysErrorDevicePermissionDenied.
@@ -7291,7 +7291,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysErrorHostPermissionDenied.
   ///
   /// In zh, this message translates to:
-  /// **'本机系统没有允许安卓互联这样做。请在系统弹窗或系统设置里允许后再试。'**
+  /// **'本机系统没有允许 FScrcpy 这样做。请在系统弹窗或系统设置里允许后再试。'**
   String get sysErrorHostPermissionDenied;
 
   /// No description provided for @sysErrorIdentityResultInvalid.
@@ -7387,7 +7387,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysErrorSelfDevice.
   ///
   /// In zh, this message translates to:
-  /// **'这台手机就是正在运行安卓互联的手机，不能连接自己。请连接另一部手机。'**
+  /// **'这台手机就是正在运行 FScrcpy 的手机，不能连接自己。请连接另一部手机。'**
   String get sysErrorSelfDevice;
 
   /// No description provided for @sysErrorShareEmptySelection.
@@ -8191,7 +8191,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysLinkSelfDevice.
   ///
   /// In zh, this message translates to:
-  /// **'这台手机就是正在运行安卓互联的手机，不能连接自己。'**
+  /// **'这台手机就是正在运行 FScrcpy 的手机，不能连接自己。'**
   String get sysLinkSelfDevice;
 
   /// No description provided for @sysLinkSetupCandidateTransport.
@@ -8395,7 +8395,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysNotifyChannelCallsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'打开安卓互联查看来电，不自动接听或开启麦克风'**
+  /// **'打开 FScrcpy 查看来电，不自动接听或开启麦克风'**
   String get sysNotifyChannelCallsDescription;
 
   /// No description provided for @sysNotifyChannelNotifications.
@@ -8407,7 +8407,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysNotifyChannelNotificationsDescription.
   ///
   /// In zh, this message translates to:
-  /// **'被控设备仍有效的通知；正文仅在安卓互联中查看'**
+  /// **'被控设备仍有效的通知；正文仅在 FScrcpy 中查看'**
   String get sysNotifyChannelNotificationsDescription;
 
   /// No description provided for @sysNotifyEnableFailed.
@@ -8443,13 +8443,13 @@ abstract class AppLocalizations {
   /// No description provided for @sysNotifyOpenApp.
   ///
   /// In zh, this message translates to:
-  /// **'打开安卓互联'**
+  /// **'打开 FScrcpy'**
   String get sysNotifyOpenApp;
 
   /// No description provided for @sysNotifyOpenToView.
   ///
   /// In zh, this message translates to:
-  /// **'请打开安卓互联查看'**
+  /// **'请打开 FScrcpy 查看'**
   String get sysNotifyOpenToView;
 
   /// No description provided for @sysNotifyPermissionUnreadable.
@@ -9661,7 +9661,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesCheckNetworkDeniedMessage.
   ///
   /// In zh, this message translates to:
-  /// **'在系统设置里允许安卓互联访问本地网络，再重新检查。'**
+  /// **'在系统设置里允许 FScrcpy 访问本地网络，再重新检查。'**
   String get devicesCheckNetworkDeniedMessage;
 
   /// No description provided for @devicesCheckReachableMessage.
@@ -9745,7 +9745,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesOpenLocalNetworkSettingsFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法打开系统设置。请在系统设置的隐私与安全性里允许安卓互联访问本地网络。'**
+  /// **'无法打开系统设置。请在系统设置的隐私与安全性里允许 FScrcpy 访问本地网络。'**
   String get devicesOpenLocalNetworkSettingsFailed;
 
   /// No description provided for @devicesFeatureChecks.
@@ -10195,7 +10195,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupPairingHelpStep2.
   ///
   /// In zh, this message translates to:
-  /// **'选择「使用配对码配对设备」。在安卓互联填写配对窗口中的地址、端口和六位配对码。'**
+  /// **'选择「使用配对码配对设备」。在 FScrcpy 填写配对窗口中的地址、端口和六位配对码。'**
   String get setupPairingHelpStep2;
 
   /// No description provided for @setupPairingHelpStep3.
@@ -10219,7 +10219,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupQrHelpStep2.
   ///
   /// In zh, this message translates to:
-  /// **'选择「使用二维码配对设备」，扫描安卓互联显示的二维码。'**
+  /// **'选择「使用二维码配对设备」，扫描 FScrcpy 显示的二维码。'**
   String get setupQrHelpStep2;
 
   /// No description provided for @setupQrHelpStep3.
@@ -13374,7 +13374,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAlertsNotAllowedMessage.
   ///
   /// In zh, this message translates to:
-  /// **'在系统设置里允许安卓互联发送通知。回到安卓互联后会自动开启这项提醒。'**
+  /// **'在系统设置里允许 FScrcpy 发送通知。回到 FScrcpy 后会自动开启这项提醒。'**
   String get settingsAlertsNotAllowedMessage;
 
   /// No description provided for @settingsOpenSettingsAction.
@@ -13680,7 +13680,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLicenseAppName.
   ///
   /// In zh, this message translates to:
-  /// **'安卓互联 FScrcpy'**
+  /// **'FScrcpy FScrcpy'**
   String get settingsLicenseAppName;
 
   /// No description provided for @settingsLicenseLegalese.
@@ -13746,7 +13746,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOpenSystemPageFailed.
   ///
   /// In zh, this message translates to:
-  /// **'无法打开这个系统设置页。请在系统设置里找到安卓互联后修改。'**
+  /// **'无法打开这个系统设置页。请在系统设置里找到 FScrcpy 后修改。'**
   String get settingsOpenSystemPageFailed;
 
   /// No description provided for @settingsNotificationsNotAllowedTitle.
@@ -13758,7 +13758,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotificationsNotAllowedMessage.
   ///
   /// In zh, this message translates to:
-  /// **'在系统设置里允许安卓互联发送通知。回到安卓互联后会自动重新检查。'**
+  /// **'在系统设置里允许 FScrcpy 发送通知。回到 FScrcpy 后会自动重新检查。'**
   String get settingsNotificationsNotAllowedMessage;
 
   /// No description provided for @settingsSystemAlertsUnavailable.
@@ -13836,7 +13836,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutostartHint.
   ///
   /// In zh, this message translates to:
-  /// **'在系统列表里允许安卓互联自启动，系统结束后台后才能恢复连接。'**
+  /// **'在系统列表里允许 FScrcpy 自启动，系统结束后台后才能恢复连接。'**
   String get settingsAutostartHint;
 
   /// No description provided for @settingsSystemAlertsSection.
@@ -14826,7 +14826,7 @@ abstract class AppLocalizations {
   /// No description provided for @pagesAlertsNotAllowedMessage.
   ///
   /// In zh, this message translates to:
-  /// **'在系统设置里允许安卓互联发送通知。回到安卓互联后会自动重新检查。'**
+  /// **'在系统设置里允许 FScrcpy 发送通知。回到 FScrcpy 后会自动重新检查。'**
   String get pagesAlertsNotAllowedMessage;
 
   /// No description provided for @pagesOpenSettingsAction.

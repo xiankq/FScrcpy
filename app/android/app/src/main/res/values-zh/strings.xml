@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">安卓互联</string>
+    <string name="app_name">FScrcpy</string>
     <string name="channel_connections">设备连接与活动</string>
-    <string name="notification_keepalive_title">安卓互联正在保持设备活动</string>
+    <string name="notification_keepalive_title">FScrcpy 正在保持设备活动</string>
     <string name="notification_keepalive_text">保持设备连接、发现与进行中的活动。</string>
     <string name="notification_keepalive_stop">停止设备活动</string>
     <string name="channel_audio">设备声音</string>
-    <string name="notification_audio_title">安卓互联正在播放设备声音</string>
+    <string name="notification_audio_title">FScrcpy 正在播放设备声音</string>
     <string name="notification_audio_text">返回应用可调整或停止当前设备声音。</string>
     <string name="usb_chooser_title">选择被控手机</string>
     <string name="usb_default_device">Android 手机</string>

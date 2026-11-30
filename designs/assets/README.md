@@ -4,7 +4,7 @@
 
 ## 原创素材
 
-- [应用图标](app-icon.svg)：安卓互联的原创矢量稿。形状、颜色、各平台遮罩和使用场景见[应用图标规范](../design.md#应用图标)。
+- [应用图标](app-icon.svg)：FScrcpy 的原创矢量稿。形状、颜色、各平台遮罩和使用场景见[应用图标规范](../design.md#应用图标)。
 - `app/assets/device/`：从 Ardot 导出的原创图层。
   - `intro-*.png`：「首次添加」插画里的卡片、手机和各自的阴影。[Ardot 首次添加插画](https://ardot.tencent.com/file/749360133997361?node_id=12%3A1)
   - `connection-*.png`：「连接等待」用的本机标记（明暗两套）和共用的手机轮廓。[Ardot 连接等待组件](https://ardot.tencent.com/file/749360133997361?node_id=9%3A801)
@@ -36,7 +36,7 @@
 | `com.google.android.apps.photos-api36.png` | `com.google.android.apps.photos` | 相册 |
 | `com.android.camera2-api36.png` | `com.android.camera2` | 相机 |
 
-这些图标保持原色，只代表对应的手机应用，不能当作安卓互联的品牌图标或功能图标。
+这些图标保持原色，只代表对应的手机应用，不能当作 FScrcpy 的品牌图标或功能图标。
 
 ## 设计稿字体
 

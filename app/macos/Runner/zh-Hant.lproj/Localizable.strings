@@ -1,6 +1,6 @@
 /* Menu bar icon tooltip: app name */
-"status_item.tooltip" = "安卓互聯";
+"status_item.tooltip" = "FScrcpy";
 /* Menu bar item: bring back the main window */
-"status_item.show" = "顯示安卓互聯";
+"status_item.show" = "顯示 FScrcpy";
 /* Menu bar item: quit the app */
-"status_item.quit" = "結束安卓互聯";
+"status_item.quit" = "結束 FScrcpy";

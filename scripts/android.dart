@@ -254,7 +254,7 @@ Future<Map<String, Object>> verifyApk(
     throw StateError('The APK must use versionCode $expectedVersionCode.');
   }
   if (!lines.contains("application-label:'FScrcpy'") ||
-      !lines.contains("application-label-zh:'安卓互联'") ||
+      !lines.contains("application-label-zh:'FScrcpy'") ||
       !lines.any((line) => line.startsWith('application-icon-'))) {
     throw StateError('The final APK lacks the app label or launcher icon.');
   }

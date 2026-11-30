@@ -1,6 +1,6 @@
 <p align="right"><a href="README.md">简体中文</a> · English</p>
 
-# FScrcpy · 安卓互联
+# FScrcpy
 
 ![FScrcpy: see and control the Android phone next to you, right from your computer or tablet](docs/assets/readme/hero-en.jpg)
 

@@ -181,7 +181,7 @@ Future<void> main(List<String> arguments) async {
         '$notes\n\n## 下载\n\n${rows.join("\n")}\n\n'
         '[安装和校验说明](https://github.com/$repository/blob/$tag/docs/releasing.md) · '
         '[SHA256SUMS]($download/SHA256SUMS)\n\n'
-        '安卓互联使用 LGPL 2.1 许可的 FFmpeg。'
+        'FScrcpy 使用 LGPL 2.1 许可的 FFmpeg。'
         '[对应媒体源码]($download/fscrcpy-$tag-media-source.tar.gz) · '
         '[重新构建说明](https://github.com/$repository/blob/$tag/docs/releasing.md#替换-ffmpeg-后重新构建)\n',
       );

@@ -74,7 +74,7 @@ void main() {
     final cases = <(Object, String)>[
       (
         PlatformException(code: 'permission_denied'),
-        '本机系统没有允许安卓互联这样做。请在系统弹窗或系统设置里允许后再试。',
+        '本机系统没有允许 FScrcpy 这样做。请在系统弹窗或系统设置里允许后再试。',
       ),
       (
         const RequestFailure('device_permission_denied', 'SecurityException'),

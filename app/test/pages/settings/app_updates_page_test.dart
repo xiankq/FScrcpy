@@ -137,7 +137,7 @@ Future<void> _showUpdates(
         appInfoReaderProvider.overrideWithValue(
           readInfo ??
               () async => const AppInfo(
-                appName: '安卓互联',
+                appName: 'FScrcpy',
                 packageName: 'com.fscrcpy.app',
                 version: '0.1.0',
                 buildNumber: '5',

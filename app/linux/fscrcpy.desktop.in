@@ -3,10 +3,10 @@
 # 繁体用 [zh_TW]、[zh_HK]、[zh_MO]（带地区的优先于 [zh]）；葡萄牙语只用 [pt]，各地区共用。
 Type=Application
 Name=FScrcpy
-Name[zh]=安卓互联
-Name[zh_TW]=安卓互聯
-Name[zh_HK]=安卓互聯
-Name[zh_MO]=安卓互聯
+Name[zh]=FScrcpy
+Name[zh_TW]=FScrcpy
+Name[zh_HK]=FScrcpy
+Name[zh_MO]=FScrcpy
 Name[ja]=FScrcpy
 Name[ko]=FScrcpy
 Name[es]=FScrcpy
