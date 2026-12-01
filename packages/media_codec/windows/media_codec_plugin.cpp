@@ -584,7 +584,9 @@ private:
       // FFmpeg 的 D3D11VA 数值设备选择 DXGI adapter 序号。
       std::string hardware_device = audio ? "" : output->gpu.hardware_device();
       config.hardware_device =
-          hardware_device.empty() ? nullptr : hardware_device.c_str();
+          !audio && string(args, "hardwareDevice") == "none"
+              ? "none"
+              : hardware_device.empty() ? nullptr : hardware_device.c_str();
       config.user = output.get();
       config.frame_ready = [](void *p) {
         auto *o = static_cast<Output *>(p);

@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:fscrcpy/core/files/file_search.dart';
+import 'package:fscrcpy/pages/files/search/file_search_page.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
@@ -18,12 +22,65 @@ import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/pages/files/files_page.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 
 import '../../support/fixed_state.dart';
 
 const _device = DeviceSnapshot(id: 'phone', name: '测试手机');
 
 void main() {
+  testWidgets('文件首页从页头进入搜索，自动聚焦，返回后保留原目录', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/files',
+      routes: [
+        GoRoute(
+          path: '/files',
+          builder: (_, _) => const FilesPage(device: _device),
+        ),
+        GoRoute(
+          path: '/devices/:deviceId/file-search',
+          builder: (_, _) => const FileSearchPage(device: _device),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    final directories = _Directories({
+      '/sdcard': [_folder('/sdcard/相机')],
+    });
+    await _showFiles(tester, directories, router: router);
+    expect(find.byType(EditableText), findsNothing);
+    await tester.tap(find.byIcon(AppIcons.search).hitTestable());
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('page-search-field'));
+    final editable = find.descendant(
+      of: field,
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(editable).focusNode.hasFocus, isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(find.byTooltip('关闭搜索'));
+    await tester.pumpAndSettle();
+    expect(find.text('相机'), findsOneWidget);
+    expect(directories.reads, ['/sdcard']);
+
+    for (final (label, option) in [('更多', '新建文件夹'), ('视图与排序', '名称')]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      final panel = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(liquid.GlassPopover),
+      );
+      expect(panel, findsOneWidget);
+      expect(
+        tester.widget<liquid.GlassPopover>(panel).alignment,
+        liquid.GlassMenuAlignment.bottomCenter,
+      );
+      expect(find.text(option).hitTestable(), findsOneWidget);
+      await tester.tapAt(const Offset(32, 54));
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('从多级子目录返回时复用父目录列表和滚动位置', (tester) async {
     final directories = _Directories({
       '/sdcard': [_folder('/sdcard/相机')],
@@ -150,6 +207,7 @@ Future<void> _showFiles(
   WidgetTester tester,
   FileDirectories directories, {
   Stream<FileChange> changes = const Stream.empty(),
+  GoRouter? router,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -169,13 +227,19 @@ Future<void> _showFiles(
         recoveryStateProvider.overrideWith(FixedRecovery.new),
         fileChangesProvider.overrideWithValue(changes),
         fileDirectoriesProvider.overrideWithValue(directories),
+        fileSearchSourceProvider.overrideWithValue(_UnusedSearch()),
         fileMutationsProvider.overrideWithValue(_Mutations()),
         fileTransfersProvider.overrideWithValue(_Transfers()),
       ],
-      child: MaterialApp(
-        theme: ConnectTokens.theme(Brightness.light),
-        home: const FilesPage(device: _device),
-      ),
+      child: router == null
+          ? MaterialApp(
+              theme: ConnectTokens.theme(Brightness.light),
+              home: const FilesPage(device: _device),
+            )
+          : MaterialApp.router(
+              theme: ConnectTokens.theme(Brightness.light),
+              routerConfig: router,
+            ),
     ),
   );
   await tester.pumpAndSettle();
@@ -215,6 +279,11 @@ class _Mutations implements FileMutations {
 }
 
 class _Transfers implements FileTransfers {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _UnusedSearch implements FileSearch {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

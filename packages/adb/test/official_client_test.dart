@@ -34,6 +34,7 @@ final class _FakeServer
     var exitCode = 0;
     switch (arguments.first) {
       case 'connect':
+        if (target == 'phone-usb') throw StateError('USB sent to adb connect');
         if (reachable) {
           transports.add(target);
           stdout = 'connected to $target';
@@ -41,6 +42,9 @@ final class _FakeServer
           stdout = "failed to connect to '$target': Connection refused";
         }
       case 'disconnect':
+        if (target == 'phone-usb') {
+          throw StateError('USB sent to adb disconnect');
+        }
         if (transports.remove(target)) {
           stdout = 'disconnected $target';
         } else {
@@ -92,6 +96,7 @@ final class _FakeServer
 Future<void> main() async {
   await _reconnectsAfterRefusedConnect();
   await _releasesConnectionTheServerAlreadyDropped();
+  await _attachesEnumeratedUsb();
 }
 
 /// 断网时 `adb connect` 被拒绝、server 没留下传输；之后的清理 `adb disconnect` 回复
@@ -121,6 +126,24 @@ Future<void> _releasesConnectionTheServerAlreadyDropped() async {
   final again = await client.connect(target);
 
   _expect(again.serial == target, 'server 已移除传输后应能重新连接');
+}
+
+Future<void> _attachesEnumeratedUsb() async {
+  final server = _fakeServer();
+  final client = OfficialAdbClient(server, server.info);
+  const transport = AdbTransport(
+    serial: 'phone-usb',
+    state: 'device',
+    usbPath: '1-1',
+  );
+  server.transports.add(transport.serial);
+
+  final device = await client.attachUsb(transport);
+  _expect(device.serial == transport.serial, 'attach should select USB');
+  await client.disconnect(device);
+  _expect(server.transports.contains(transport.serial), 'USB stays attached');
+  final again = await client.attachUsb(transport);
+  _expect(again.id != device.id, 'new attachment has its own native handle');
 }
 
 _FakeServer _fakeServer() => _FakeServer(

@@ -227,7 +227,7 @@ extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM* value, void*) {
 #define JNI_METHOD(name) Java_com_fscrcpy_media_1codec_MediaCodecPlugin_##name
 extern "C" JNIEXPORT jlong JNICALL JNI_METHOD(nativeCreate)(JNIEnv* env, jclass,
     jobject listener, jobject surface, jint codec, jint width, jint height,
-    jlong generation, jstring source, jlong attach, jlong detach) {
+    jlong generation, jstring source, jlong attach, jlong detach, jboolean software_decoding) {
   auto value = std::make_unique<Output>();
   if (!listener) return 0;
   value->listener = env->NewGlobalRef(listener);
@@ -265,6 +265,7 @@ extern "C" JNIEXPORT jlong JNICALL JNI_METHOD(nativeCreate)(JNIEnv* env, jclass,
   config.width = width; config.height = height; config.generation = generation;
   config.user = value.get(); config.frame_ready = frame_ready; config.pcm = pcm_ready;
   config.native_window = value->window;
+  config.hardware_device = software_decoding ? "none" : nullptr;
   config.audio_pause = audio_pause; config.audio_state = audio_state;
   config.hardware_kind = hardware_kind; config.audio_close = audio_close;
   value->decoder = mc_create(&config);

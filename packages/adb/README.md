@@ -74,6 +74,7 @@ isolate 重启后，用原生层保存的当前 lease（本包的授权凭证）
 
 ## 移动端直连、配对和 USB
 
+- 桌面从官方服务器枚举 USB 传输，再用 `attachUsb` 打开选中的传输。释放连接时，USB 设备仍可由该服务器枚举。
 - 移动端直连、配对和 USB 连接用 `AdbCancellation` 取消。
 - 需要单独重试 USB 清理时，先用 `beginUsbFdConnection` 拿到并保存这次 attempt。连接成功交付后，由连接负责关闭。
 - Android 的 `UsbDeviceConnection` 对象必须一直保留，直到 SDK 断开，或未交付的 attempt 确认已清理。

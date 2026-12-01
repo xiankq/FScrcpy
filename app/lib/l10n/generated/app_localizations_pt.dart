@@ -575,6 +575,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get controlOriginalQuality => 'Original';
 
   @override
+  String get controlVideoFormat => 'Formato de vídeo';
+
+  @override
+  String get controlVideoEncoder => 'Codificador de vídeo';
+
+  @override
+  String get controlVideoDecoder => 'Descodificação de vídeo';
+
+  @override
+  String get controlAutomaticDecoder => 'Auto (prioridade ao hardware)';
+
+  @override
+  String get controlSoftwareDecoder => 'Descodificação por software';
+
+  @override
+  String get controlReopenAffectedWindows =>
+      'Fecha e volta a abrir as janelas afetadas.';
+
+  @override
   String get controlCodecUnknown =>
       'Não foi possível verificar que formatos de vídeo o telefone suporta.';
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -23,6 +25,7 @@ import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/state_note.dart';
 import 'package:fscrcpy/widgets/system_notifications.dart';
 
@@ -165,21 +168,27 @@ class SettingsPage extends HookConsumerWidget {
     final enabled = !busy.value && preferences.error == null;
     final status = background.value;
     final alertStatus = alerts.status;
-    final appearanceOptions = [
-      (Appearance.system, context.l10n.settingsAppearanceSystem),
-      (Appearance.light, context.l10n.settingsAppearanceLight),
-      (Appearance.dark, context.l10n.settingsAppearanceDark),
-    ];
-    ConnectSegmentedControl<Appearance> appearance({required bool compact}) =>
-        ConnectSegmentedControl<Appearance>(
-          compact: compact,
-          options: appearanceOptions,
-          selected: settings.appearance,
-          onSelected: enabled
-              ? (next) =>
-                    update(() => save(PreferenceChanges(appearance: next)))
-              : null,
-        );
+    const appearances = [Appearance.system, Appearance.light, Appearance.dark];
+    String appearanceLabel(Appearance mode) => switch (mode) {
+      .system => context.l10n.settingsAppearanceSystem,
+      .light => context.l10n.settingsAppearanceLight,
+      .dark => context.l10n.settingsAppearanceDark,
+    };
+    Future<void> setAppearance(Appearance next) =>
+        update(() => save(PreferenceChanges(appearance: next)));
+    Future<void> chooseAppearance() async {
+      final next = await showChoicePicker<Appearance>(
+        context: context,
+        title: (l10n) => l10n.settingsAppearanceTitle,
+        options: appearances,
+        label: appearanceLabel,
+        isSelected: (mode) => mode == settings.appearance,
+      );
+      if (next != null && next != settings.appearance && current()) {
+        await setAppearance(next);
+      }
+    }
+
     // 未选择过时使用本平台的默认档位，不单独提供「跟随平台」选项。
     final effectiveGlass = settings.glassEffects == GlassEffects.automatic
         ? platformGlassEffects(Theme.of(context).platform)
@@ -236,54 +245,51 @@ class SettingsPage extends HookConsumerWidget {
           SectionTitle(context.l10n.settingsPreferencesSection, first: true),
           SettingsGroup(
             children: [
-              // 外观分段：标题和量出的紧凑分段在一行里放得下时放在行尾，否则移到行下方。
               LayoutBuilder(
                 builder: (context, constraints) {
                   final title = context.l10n.settingsAppearanceTitle;
-                  final segments = ConnectSegmentedControl.naturalWidth(
+                  final options = [
+                    for (final mode in appearances)
+                      (mode, appearanceLabel(mode)),
+                  ];
+                  final segments = ConnectSegmentedControl.widths(context, [
+                    for (final (_, label) in options) label,
+                  ], compact: true);
+                  final titleWidth = _textWidth(
                     context,
-                    [for (final (_, label) in appearanceOptions) label],
-                    compact: true,
+                    title,
+                    AppTypography.of(context).body,
                   );
-                  final needed =
-                      tileRowSeparatorIndent +
-                      _textWidth(
-                        context,
-                        title,
-                        AppTypography.of(context).body,
-                      ) +
-                      DesignTokens.componentListRowGap +
-                      segments +
+                  final available =
+                      constraints.maxWidth -
+                      tileRowSeparatorIndent -
+                      DesignTokens.componentListRowGap -
                       DesignTokens.componentListRowPadding;
-                  if (needed <= constraints.maxWidth) {
-                    return SettingsRow(
-                      icon: LucideIcons.sun,
-                      color: FunctionTone.display,
-                      title: title,
-                      trailing: SizedBox(
-                        width: segments,
-                        child: appearance(compact: true),
-                      ),
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SettingsRow(
-                        icon: LucideIcons.sun,
-                        color: FunctionTone.display,
-                        title: title,
-                      ),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          tileRowSeparatorIndent,
-                          0,
-                          DesignTokens.componentListRowPadding,
-                          DesignTokens.spacingMd,
-                        ),
-                        child: appearance(compact: false),
-                      ),
-                    ],
+                  final segmentWidth = math.min(
+                    segments.natural,
+                    available - titleWidth * singleLineComfortScale,
+                  );
+                  final fitsInline = segmentWidth >= segments.minimum;
+                  return SettingsRow(
+                    icon: LucideIcons.sun,
+                    color: FunctionTone.display,
+                    title: title,
+                    singleLineTitle: true,
+                    value: fitsInline
+                        ? null
+                        : appearanceLabel(settings.appearance),
+                    onTap: !fitsInline && enabled ? chooseAppearance : null,
+                    trailing: fitsInline
+                        ? SizedBox(
+                            width: segmentWidth,
+                            child: ConnectSegmentedControl<Appearance>(
+                              compact: true,
+                              options: options,
+                              selected: settings.appearance,
+                              onSelected: enabled ? setAppearance : null,
+                            ),
+                          )
+                        : null,
                   );
                 },
               ),

@@ -569,6 +569,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlOriginalQuality => '원⁠본';
 
   @override
+  String get controlVideoFormat => '동⁠영⁠상 형⁠식';
+
+  @override
+  String get controlVideoEncoder => '동⁠영⁠상 인⁠코⁠더';
+
+  @override
+  String get controlVideoDecoder => '동⁠영⁠상 디⁠코⁠딩';
+
+  @override
+  String get controlAutomaticDecoder => '자⁠동(하⁠드⁠웨⁠어 우⁠선)';
+
+  @override
+  String get controlSoftwareDecoder => '소⁠프⁠트⁠웨⁠어 디⁠코⁠딩';
+
+  @override
+  String get controlReopenAffectedWindows => '영⁠향⁠을 받⁠은 창⁠을 닫⁠았⁠다⁠가 다⁠시 여⁠세⁠요.';
+
+  @override
   String get controlCodecUnknown =>
       '휴⁠대⁠전⁠화⁠가 지⁠원⁠하⁠는 동⁠영⁠상 형⁠식⁠을 확⁠인⁠할 수 없⁠습⁠니⁠다.';
 

@@ -36,6 +36,8 @@ class PageFrame extends StatefulWidget {
     this.pane = false,
     this.titleContent,
     this.search,
+    this.searchOnEntry = false,
+    this.onSearchSubmitted,
     this.primaryScrollController,
     this.titleStyle,
     this.headerHeight = DesignTokens.componentPageBarHeight,
@@ -43,6 +45,7 @@ class PageFrame extends StatefulWidget {
     this.groupHorizontalActions = true,
     this.trailingAction,
     this.bottom,
+    this.extendBody = true,
     this.onBack,
     this.leading,
     this.backgroundColor,
@@ -53,6 +56,8 @@ class PageFrame extends StatefulWidget {
   final bool pane;
   final Widget? titleContent;
   final PageSearch? search;
+  final bool searchOnEntry;
+  final ValueChanged<String>? onSearchSubmitted;
   final ScrollController? primaryScrollController;
   final TextStyle? titleStyle;
   final double headerHeight;
@@ -65,6 +70,7 @@ class PageFrame extends StatefulWidget {
 
   /// Material is owned by the footer widget. PageFrame provides its layout.
   final Widget? bottom;
+  final bool extendBody;
   final VoidCallback? onBack;
   final Widget? leading;
   final Color? backgroundColor;
@@ -100,6 +106,16 @@ class _PageFrameState extends State<PageFrame>
   }
 
   Drag? _headerDrag;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.searchOnEntry) {
+      _searchOpen = true;
+      _searchMotion.value = 1;
+      _searchFocus.requestFocus();
+    }
+  }
 
   @override
   void didUpdateWidget(PageFrame oldWidget) {
@@ -232,6 +248,7 @@ class _PageFrameState extends State<PageFrame>
         hasWindowChrome ||
         (platformBar == null && metrics.workspaceWindow);
     final verticalBar = workspaceToolbar ? null : platformBar;
+    final onBack = widget.onBack ?? () => closePage<void>(context);
     final search = widget.search;
     final searching = search != null && _searchOpen;
     final searchHeight = pageSearchFieldHeight(context);
@@ -283,7 +300,8 @@ class _PageFrameState extends State<PageFrame>
                   origin: _searchOrigin,
                   search: search,
                   focus: _searchFocus,
-                  onClose: _closeSearch,
+                  onClose: widget.searchOnEntry ? onBack : _closeSearch,
+                  onSubmitted: widget.onSearchSubmitted,
                   height: searchHeight,
                   inset: inset,
                   interactive: searching,
@@ -319,7 +337,6 @@ class _PageFrameState extends State<PageFrame>
           : 0,
     );
     final backLabel = MaterialLocalizations.of(context).backButtonTooltip;
-    final onBack = widget.onBack ?? () => closePage<void>(context);
     final actions = widget.actions ?? const <Widget>[];
     final groupSearch =
         widget.groupHorizontalActions &&
@@ -426,7 +443,7 @@ class _PageFrameState extends State<PageFrame>
     final scaffold = Scaffold(
       backgroundColor: widget.backgroundColor,
       extendBodyBehindAppBar: true,
-      extendBody: true,
+      extendBody: widget.extendBody,
       appBar: workspaceToolbar
           ? null
           : PreferredSize(
@@ -485,18 +502,26 @@ class _PageFrameState extends State<PageFrame>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (workspaceToolbar)
-                withSearch(
-                  WorkspaceToolbar(
-                    title: widget.title,
-                    titleContent: widget.titleContent,
-                    titleStyle: titleStyle,
-                    leading: searching ? null : widget.leading,
-                    actions: horizontalActions,
-                    actionMargin: actionMargin,
-                    trailingAction: trailingAction,
-                    onBack: onBack,
-                    hasBack: hasBack && !searching,
-                    draggableTitle: !searching,
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: DesignTokens.componentPageMaxWidth,
+                    ),
+                    child: withSearch(
+                      WorkspaceToolbar(
+                        title: widget.title,
+                        titleContent: widget.titleContent,
+                        titleStyle: titleStyle,
+                        leading: searching ? null : widget.leading,
+                        actions: horizontalActions,
+                        height: toolbarHeight,
+                        trailingAction: trailingAction,
+                        onBack: onBack,
+                        hasBack: hasBack && !searching,
+                        draggableTitle: !searching,
+                      ),
+                    ),
                   ),
                 ),
               Expanded(
@@ -600,6 +625,12 @@ class _PageFrameState extends State<PageFrame>
             ],
           );
     if (search == null) return page;
+    if (widget.searchOnEntry) {
+      return CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): onBack},
+        child: page,
+      );
+    }
     return PopScope(
       canPop: !searching,
       onPopInvokedWithResult: (popped, _) {

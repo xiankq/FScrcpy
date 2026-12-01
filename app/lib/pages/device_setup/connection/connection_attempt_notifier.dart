@@ -96,16 +96,20 @@ class ConnectionAttemptNotifier extends _$ConnectionAttemptNotifier {
             _verifyConnection(receipt, deviceId);
             connectedId = receipt.deviceId;
           } else {
-            saved = deviceId == null
+            final target = deviceId ?? owner.draftDeviceId;
+            saved = target == null
                 ? await owner.management.addDevice(
                     endpoint,
                     cancellation: attempt.stop,
                   )
                 : await owner.management.updateDeviceEndpoint(
-                    deviceId,
+                    target,
                     endpoint,
                     cancellation: attempt.stop,
                   );
+            if (_accepts(owner, attempt) && target == null) {
+              owner.draftDeviceId = saved.id;
+            }
           }
       }
       if (!_accepts(owner, attempt)) return;
@@ -251,6 +255,7 @@ class ConnectionAttemptNotifier extends _$ConnectionAttemptNotifier {
     if (!await cancel() || !_current(owner) || owner.attempt != null) {
       return false;
     }
+    owner.draftDeviceId = null;
     state = const ConnectionAttemptState();
     return true;
   }
@@ -319,6 +324,7 @@ final class _ConnectionAttemptOwner {
   final DeviceManagement management;
   final DeviceConnectionControl connections;
   ConnectionAttemptRequest? request;
+  String? draftDeviceId;
   _ConnectionAttempt? attempt;
   int revision = 0, next = 0;
   bool disposed = false;

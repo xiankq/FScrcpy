@@ -592,7 +592,7 @@ class DeviceConnectionService implements DeviceSetup {
             usbSerial.contains(RegExp(r'[\x00-\x1f]')))) {
       throw RequestFailure('invalid_argument', l10n.sysDeviceUsbSerialInvalid);
     }
-    String? selector;
+    AdbTransport? usbTransport;
     final fd = authorized?.fd;
     if (fd == null) {
       final client = await _client(flow);
@@ -626,10 +626,10 @@ class DeviceConnectionService implements DeviceSetup {
             ),
         ]);
       }
-      selector = selected.serial;
+      usbTransport = selected;
     }
     _check(flow);
-    final serial = selector ?? usbSerial;
+    final serial = usbTransport?.serial ?? usbSerial;
     if (flow.deviceId == null && serial != null && serial.isNotEmpty) {
       // 同一台手机只应有一条记录；旧版本留下多条时连上列表里较早的那条，
       // 连接核验后其余同序列号的记录会并入它，不让用户在无法区分的记录间选择。
@@ -685,8 +685,8 @@ class DeviceConnectionService implements DeviceSetup {
           flow.usbAccess = null;
           return device;
         }
-        return client.connect(
-          selector!,
+        return (client as AdbTransportDiscovery).attachUsb(
+          usbTransport!,
           authorize: policy.requestAuthorization,
           timeout: policy.connectTimeout,
           cancellation: stop,

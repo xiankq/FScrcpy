@@ -27,6 +27,7 @@ const qualityKeys = {
   'videoBitRate',
   'videoCodec',
   'videoEncoder',
+  'softwareVideoDecoding',
 };
 const _retired = {
   'backgroundConnection',
@@ -202,6 +203,7 @@ bool _qualityValue(String key, Object? value) => switch (key) {
             value.isNotEmpty &&
             utf8.encode(value).length <= 64),
   'videoCodec' => const ['h264', 'h265', 'av1', 'vp8', 'vp9'].contains(value),
+  'softwareVideoDecoding' => value is bool,
   'videoEncoder' =>
     value == null ||
         (value is String &&

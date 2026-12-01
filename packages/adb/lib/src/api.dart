@@ -104,12 +104,21 @@ final class AdbTransport {
   final int? transportId;
 }
 
-/// 列举服务器可见传输，不建立连接，不过滤未授权或离线设备。
+/// 列举服务器可见传输并打开已经存在的 USB 传输。
 abstract interface class AdbTransportDiscovery {
-  /// 取消等待本次受控 CLI 实际退出；不关闭服务器或其它连接。
+  /// 包含未授权和离线设备；取消时等待本次受控 CLI 实际退出。
   Future<List<AdbTransport>> transports({
     Duration timeout = const Duration(seconds: 3),
     AdbCancellation? cancellation,
+  });
+
+  /// 打开已枚举的 USB 传输，等待手机授权并返回可释放的本机连接。
+  Future<AdbDevice> attachUsb(
+    AdbTransport transport, {
+    bool authorize = true,
+    Duration timeout = const Duration(seconds: 15),
+    AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
   });
 }
 

@@ -15,7 +15,7 @@ class WorkspaceToolbar extends StatelessWidget {
     required this.titleStyle,
     required this.leading,
     required this.actions,
-    required this.actionMargin,
+    required this.height,
     required this.trailingAction,
     required this.onBack,
     required this.hasBack,
@@ -27,7 +27,7 @@ class WorkspaceToolbar extends StatelessWidget {
   final TextStyle? titleStyle;
   final Widget? leading;
   final Widget? actions;
-  final double actionMargin;
+  final double height;
   final Widget? trailingAction;
   final VoidCallback onBack;
   final bool hasBack;
@@ -49,19 +49,16 @@ class WorkspaceToolbar extends StatelessWidget {
       ),
     );
     final leadingSlot = leading != null || hasBack;
-    // 页头行高 72，位于安全区或桌面沉浸标题栏之下；起始距边根页 16、有返回时 8。
+    // 页头位于安全区或桌面沉浸标题栏下，操作与正文卡片对齐。
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        leadingSlot ? DesignTokens.spacingSm : DesignTokens.spacingLg,
+        DesignTokens.componentPagePadding,
         math.max(MediaQuery.paddingOf(context).top, window?.top ?? 0),
-        actionMargin,
+        DesignTokens.componentPagePadding,
         0,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: DesignTokens.componentPageMaxWidth,
-          minHeight: DesignTokens.componentPageBarHeight,
-        ),
+        constraints: BoxConstraints(minHeight: height),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

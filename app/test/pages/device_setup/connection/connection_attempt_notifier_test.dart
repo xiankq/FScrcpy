@@ -475,6 +475,47 @@ void main() {
     expect(connections.calls, isEmpty);
   });
 
+  testWidgets('修改失败的 IP 后更新本次新建的记录，再拨号', (tester) async {
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: const ConnectionFormPage(address: '192.0.2.10'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('连接设备'));
+    await tester.pump();
+    management.saves.single.result.complete(const DeviceSnapshot(id: 'draft'));
+    await tester.pump();
+    connections.calls.single.result.completeError(
+      const RequestFailure('connect_failed', 'connection refused'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('连接失败'), findsOneWidget);
+
+    await tester.tap(find.text('返回修改'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).first, '192.0.2.11');
+    await tester.tap(find.text('连接设备'));
+    await tester.pump();
+    final updated = management.saves.last;
+    expect(updated.endpoint.address, '192.0.2.11');
+    expect(updated.id, 'draft');
+    updated.result.complete(const DeviceSnapshot(id: 'draft'));
+    await tester.pump();
+    expect(
+      connections.calls.last.attempt,
+      isNot(connections.calls.first.attempt),
+    );
+    connections.calls.last.result.completeError(
+      const RequestFailure('auth_failed', 'awaiting authorization'),
+    );
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('连接失败返回配对码表单，主动切到 IP 才修改连接信息', (tester) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(

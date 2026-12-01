@@ -572,6 +572,25 @@ class AppLocalizationsTh extends AppLocalizations {
   String get controlOriginalQuality => 'ต้นฉบับ';
 
   @override
+  String get controlVideoFormat => 'รูปแบบวิดีโอ';
+
+  @override
+  String get controlVideoEncoder => 'ตัวเข้ารหัสวิดีโอ';
+
+  @override
+  String get controlVideoDecoder => 'การถอดรหัสวิดีโอ';
+
+  @override
+  String get controlAutomaticDecoder => 'อัตโนมัติ (ใช้ฮาร์ดแวร์ก่อน)';
+
+  @override
+  String get controlSoftwareDecoder => 'ถอดรหัสด้วยซอฟต์แวร์';
+
+  @override
+  String get controlReopenAffectedWindows =>
+      'ปิดแล้วเปิดหน้าต่างที่ได้รับผลกระทบอีกครั้ง';
+
+  @override
   String get controlCodecUnknown =>
       'ตรวจสอบไม่ได้ว่าโทรศัพท์รองรับรูปแบบวิดีโอใดบ้าง';
 

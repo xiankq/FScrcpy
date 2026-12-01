@@ -12,15 +12,20 @@ AsyncSnapshot<String> useTransferCacheLease(
   String? transferId, {
   int attempt = 0,
 }) {
-  final acquireLease = ref.watch(transferCacheLeaseProvider);
-  final content = ref.watch(contentReaderProvider);
+  final source = transferId == null || transferId.isEmpty
+      ? null
+      : (
+          id: transferId,
+          acquire: ref.watch(transferCacheLeaseProvider),
+          content: ref.watch(contentReaderProvider),
+        );
   final request = useMemoized(
-    () => transferId == null || transferId.isEmpty
+    () => source == null
         ? null
-        : ContentCacheRequest(() => acquireLease(transferId), (id) async {
-            await content.releaseLease(id);
+        : ContentCacheRequest(() => source.acquire(source.id), (id) async {
+            await source.content.releaseLease(id);
           }, leaseId: (id) => id),
-    [acquireLease, content, transferId, attempt],
+    [source, attempt],
   );
   useEffect(() => request?.dispose, [request]);
   return useFuture(request?.result, preserveState: false);

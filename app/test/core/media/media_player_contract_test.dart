@@ -285,7 +285,9 @@ final class _Fixture {
             required captureRef,
             required sourceId,
             required generation,
+            required softwareDecoding,
           }) async => MediaCodecSource(
+            softwareDecoding: softwareDecoding,
             sourceId: sourceId,
             generation: generation,
             codec: 'h264',

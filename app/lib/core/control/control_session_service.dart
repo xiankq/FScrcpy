@@ -595,6 +595,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       generation: slot.state.generation,
       videoSourceId: info.source!.sourceId,
       codec: VideoCodec.values.byName(info.videoCodec.name),
+      softwareDecoding: slot.state.quality?.softwareDecoding ?? false,
       width: slot.state.width!,
       height: slot.state.height!,
     );

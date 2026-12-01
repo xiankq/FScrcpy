@@ -14,6 +14,7 @@ abstract class VideoCapture with _$VideoCapture {
     required int generation,
     required String videoSourceId,
     required VideoCodec codec,
+    @Default(false) bool softwareDecoding,
     required int width,
     required int height,
   }) = _VideoCapture;

@@ -14,6 +14,7 @@ final class ScrcpyCaptureAdapter {
     required String captureRef,
     required String sourceId,
     required int generation,
+    required bool softwareDecoding,
   }) async {
     if (captureRef.isEmpty) {
       throw RequestFailure(
@@ -43,6 +44,7 @@ final class ScrcpyCaptureAdapter {
         height: source.height,
         attachAddress: source.attachAddress,
         detachAddress: source.detachAddress,
+        softwareDecoding: softwareDecoding,
       );
     } on ScrcpyException catch (error) {
       throw RequestFailure(error.code, error.message);

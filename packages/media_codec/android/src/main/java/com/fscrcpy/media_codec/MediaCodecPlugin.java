@@ -249,7 +249,8 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
         if (disposed || decoder != 0) return;
         decoder = nativeCreate(this, surface, audio != null ? 100 : codec(config.get("codec")),
             width, height, number(config, "generation", 0), (String) config.get("sourceId"),
-            number(config, "attachAddress", 0), number(config, "detachAddress", 0));
+            number(config, "attachAddress", 0), number(config, "detachAddress", 0),
+            "none".equals(config.get("hardwareDevice")));
         if (decoder == 0) throw new IllegalStateException("Unable to attach native media output");
         if (paused) nativeSetPaused(decoder, true);
       }
@@ -344,7 +345,7 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
   }
 
   private static native long nativeCreate(Object listener, Surface surface, int codec, int width,
-      int height, long generation, String sourceId, long attachAddress, long detachAddress);
+      int height, long generation, String sourceId, long attachAddress, long detachAddress, boolean softwareDecoding);
   private static native Map<String, Object> nativeBindings(long decoder);
   private static native void nativeSetSurface(long decoder, Surface surface);
   private static native Map<String, Object> nativeSnapshot(long decoder, int maxWidth, int maxHeight);

@@ -32,6 +32,7 @@ class PageSearchMorph extends StatelessWidget {
     required this.search,
     required this.focus,
     required this.onClose,
+    this.onSubmitted,
     required this.height,
     required this.inset,
     required this.interactive,
@@ -42,6 +43,7 @@ class PageSearchMorph extends StatelessWidget {
   final PageSearch search;
   final FocusNode focus;
   final VoidCallback onClose;
+  final ValueChanged<String>? onSubmitted;
   final double height;
 
   /// 层顶部被状态栏占去的高度；目标位置在其下方的页头行里居中。
@@ -130,6 +132,7 @@ class PageSearchMorph extends StatelessWidget {
                         focusNode: focus,
                         style: type.body,
                         textInputAction: TextInputAction.search,
+                        onSubmitted: onSubmitted,
                         textAlignVertical: TextAlignVertical.center,
                         cursorColor: colors.primary,
                         decoration: InputDecoration(

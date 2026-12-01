@@ -553,6 +553,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get controlOriginalQuality => 'オリジナル';
 
   @override
+  String get controlVideoFormat => '動画形式';
+
+  @override
+  String get controlVideoEncoder => '動画エンコーダー';
+
+  @override
+  String get controlVideoDecoder => '動画デコード';
+
+  @override
+  String get controlAutomaticDecoder => '自動（ハードウェア優先）';
+
+  @override
+  String get controlSoftwareDecoder => 'ソフトウェアデコード';
+
+  @override
+  String get controlReopenAffectedWindows => '影響のあるウィンドウを閉じて開き直してください。';
+
+  @override
   String get controlCodecUnknown => 'スマートフォンが対応している動画形式を確認できませんでした。';
 
   @override

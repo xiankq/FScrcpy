@@ -27,20 +27,20 @@ $VideoQualityPreferencesCopyWith<VideoQualityPreferences> get copyWith => _$Vide
 @override
 bool operator ==(Object other) {
   final _this = this as VideoQualityPreferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoQualityPreferences&&(identical(other.qualityPreset, _this.qualityPreset) || other.qualityPreset == _this.qualityPreset)&&(identical(other.maxSize, _this.maxSize) || other.maxSize == _this.maxSize)&&(identical(other.maxFps, _this.maxFps) || other.maxFps == _this.maxFps)&&(identical(other.videoBitRate, _this.videoBitRate) || other.videoBitRate == _this.videoBitRate)&&(identical(other.videoCodec, _this.videoCodec) || other.videoCodec == _this.videoCodec)&&(identical(other.videoEncoder, _this.videoEncoder) || other.videoEncoder == _this.videoEncoder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoQualityPreferences&&(identical(other.qualityPreset, _this.qualityPreset) || other.qualityPreset == _this.qualityPreset)&&(identical(other.maxSize, _this.maxSize) || other.maxSize == _this.maxSize)&&(identical(other.maxFps, _this.maxFps) || other.maxFps == _this.maxFps)&&(identical(other.videoBitRate, _this.videoBitRate) || other.videoBitRate == _this.videoBitRate)&&(identical(other.videoCodec, _this.videoCodec) || other.videoCodec == _this.videoCodec)&&(identical(other.videoEncoder, _this.videoEncoder) || other.videoEncoder == _this.videoEncoder)&&(identical(other.softwareVideoDecoding, _this.softwareVideoDecoding) || other.softwareVideoDecoding == _this.softwareVideoDecoding));
 }
 
 
 @override
 int get hashCode {
   final _this = this as VideoQualityPreferences;
-  return Object.hash(runtimeType,_this.qualityPreset,_this.maxSize,_this.maxFps,_this.videoBitRate,_this.videoCodec,_this.videoEncoder);
+  return Object.hash(runtimeType,_this.qualityPreset,_this.maxSize,_this.maxFps,_this.videoBitRate,_this.videoCodec,_this.videoEncoder,_this.softwareVideoDecoding);
 }
 
 @override
 String toString() {
   final _this = this as VideoQualityPreferences;
-  return 'VideoQualityPreferences(qualityPreset: ${_this.qualityPreset}, maxSize: ${_this.maxSize}, maxFps: ${_this.maxFps}, videoBitRate: ${_this.videoBitRate}, videoCodec: ${_this.videoCodec}, videoEncoder: ${_this.videoEncoder})';
+  return 'VideoQualityPreferences(qualityPreset: ${_this.qualityPreset}, maxSize: ${_this.maxSize}, maxFps: ${_this.maxFps}, videoBitRate: ${_this.videoBitRate}, videoCodec: ${_this.videoCodec}, videoEncoder: ${_this.videoEncoder}, softwareVideoDecoding: ${_this.softwareVideoDecoding})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $VideoQualityPreferencesCopyWith<$Res>  {
   factory $VideoQualityPreferencesCopyWith(VideoQualityPreferences value, $Res Function(VideoQualityPreferences) _then) = _$VideoQualityPreferencesCopyWithImpl;
 @useResult
 $Res call({
- ({String? name,})? qualityPreset, int? maxSize, int? maxFps, int? videoBitRate, VideoCodec? videoCodec, ({String? name,})? videoEncoder
+ ({String? name,})? qualityPreset, int? maxSize, int? maxFps, int? videoBitRate, VideoCodec? videoCodec, ({String? name,})? videoEncoder, bool? softwareVideoDecoding
 });
 
 
@@ -68,7 +68,7 @@ class _$VideoQualityPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of VideoQualityPreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? qualityPreset = freezed,Object? maxSize = freezed,Object? maxFps = freezed,Object? videoBitRate = freezed,Object? videoCodec = freezed,Object? videoEncoder = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? qualityPreset = freezed,Object? maxSize = freezed,Object? maxFps = freezed,Object? videoBitRate = freezed,Object? videoCodec = freezed,Object? videoEncoder = freezed,Object? softwareVideoDecoding = freezed,}) {
   return _then(VideoQualityPreferences(
 qualityPreset: freezed == qualityPreset ? _self.qualityPreset : qualityPreset // ignore: cast_nullable_to_non_nullable
 as ({String? name,})?,maxSize: freezed == maxSize ? _self.maxSize : maxSize // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,8 @@ as int?,maxFps: freezed == maxFps ? _self.maxFps : maxFps // ignore: cast_nullab
 as int?,videoBitRate: freezed == videoBitRate ? _self.videoBitRate : videoBitRate // ignore: cast_nullable_to_non_nullable
 as int?,videoCodec: freezed == videoCodec ? _self.videoCodec : videoCodec // ignore: cast_nullable_to_non_nullable
 as VideoCodec?,videoEncoder: freezed == videoEncoder ? _self.videoEncoder : videoEncoder // ignore: cast_nullable_to_non_nullable
-as ({String? name,})?,
+as ({String? name,})?,softwareVideoDecoding: freezed == softwareVideoDecoding ? _self.softwareVideoDecoding : softwareVideoDecoding // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

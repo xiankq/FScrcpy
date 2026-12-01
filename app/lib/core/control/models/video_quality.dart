@@ -19,6 +19,7 @@ abstract class VideoQualityPatch with _$VideoQualityPatch {
     int? bitRate,
     VideoCodec? codec,
     ({String? name})? encoder,
+    bool? softwareDecoding,
   }) = _VideoQualityPatch;
 }
 
@@ -34,6 +35,9 @@ abstract class VideoQuality with _$VideoQuality {
     @JsonKey(name: 'videoBitRate') required int bitRate,
     @JsonKey(name: 'videoCodec') required VideoCodec codec,
     @JsonKey(name: 'videoEncoder', includeIfNull: true) String? encoder,
+    @JsonKey(name: 'softwareVideoDecoding')
+    @Default(false)
+    bool softwareDecoding,
   }) = _VideoQuality;
 
   factory VideoQuality.fromJson(Map<String, dynamic> json) =>
@@ -46,6 +50,7 @@ abstract class VideoQuality with _$VideoQuality {
     videoBitRate: bitRate,
     videoCodec: codec,
     videoEncoder: (name: encoder),
+    softwareVideoDecoding: softwareDecoding,
   );
 }
 

@@ -36,6 +36,7 @@ class VideoOutputService {
     required String captureRef,
     required String sourceId,
     required int generation,
+    required bool softwareDecoding,
   })
   openSource;
   final void Function(VideoOutputEvent) emit;
@@ -96,6 +97,7 @@ class VideoOutputService {
         captureRef: stream.captureRef,
         sourceId: stream.videoSourceId,
         generation: entry.generation,
+        softwareDecoding: stream.softwareDecoding,
       );
       final endpoint = await _await(entry, opening);
       entry.relay = endpoint.sourceId;
@@ -292,6 +294,7 @@ class VideoOutputService {
       captureRef: stream.captureRef,
       sourceId: stream.videoSourceId,
       generation: generation,
+      softwareDecoding: stream.softwareDecoding,
     );
     final endpoint = await opening.timeout(operationTimeout);
     _check(old);

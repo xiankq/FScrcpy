@@ -14,12 +14,42 @@ void feedback(
   BuildContext context,
   String message, {
   BannerTone tone = BannerTone.info,
-}) => ScaffoldMessenger.of(context).showSnackBar(
-  appSnackBar(message, tone: tone),
-  snackBarAnimationStyle: reduceMotionOf(context)
-      ? AnimationStyle.noAnimation
-      : const AnimationStyle(reverseDuration: bannerExitDuration),
-);
+}) {
+  showFeedback(
+    ScaffoldMessenger.of(context),
+    message,
+    tone: tone,
+    animationStyle: reduceMotionOf(context) ? AnimationStyle.noAnimation : null,
+  );
+}
+
+final _queuedFeedback = Expando<Set<(String, BannerTone)>>();
+
+/// 同一窗口的相同提示只保留一条，直到它退出。
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showFeedback(
+  ScaffoldMessengerState messenger,
+  String message, {
+  BannerTone tone = BannerTone.info,
+  AnimationStyle? animationStyle,
+}) {
+  final queued = _queuedFeedback[messenger] ??= {};
+  final key = (message, tone);
+  if (queued.contains(key)) return null;
+  final notice = messenger.showSnackBar(
+    appSnackBar(message, tone: tone),
+    snackBarAnimationStyle:
+        animationStyle ??
+        const AnimationStyle(
+          duration: Duration(milliseconds: 250),
+          reverseDuration: bannerExitDuration,
+        ),
+  );
+  queued.add(key);
+  notice.closed.then<void>((_) {
+    queued.remove(key);
+  });
+  return notice;
+}
 
 /// 文字反馈以横幅呈现；停留时长随语气（信息、成功 3 秒，警告 5 秒，错误 6 秒）。
 SnackBar appSnackBar(String message, {BannerTone tone = BannerTone.info}) =>

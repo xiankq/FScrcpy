@@ -98,6 +98,7 @@ abstract final class PreferenceCodec {
         videoEncoder: values.containsKey('videoEncoder')
             ? (name: values['videoEncoder'] as String?)
             : null,
+        softwareVideoDecoding: values['softwareVideoDecoding'] as bool?,
       );
 
   static Map<String, Object?> encode(Preferences values) => encodeChanges(
@@ -177,5 +178,6 @@ abstract final class PreferenceCodec {
     'videoBitRate': ?values.videoBitRate,
     if (values.videoCodec case final value?) 'videoCodec': value.name,
     if (values.videoEncoder case final value?) 'videoEncoder': value.name,
+    'softwareVideoDecoding': ?values.softwareVideoDecoding,
   };
 }

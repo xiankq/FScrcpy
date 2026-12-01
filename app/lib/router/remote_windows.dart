@@ -16,7 +16,7 @@ import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
-import 'package:fscrcpy/widgets/dialogs.dart' show appSnackBar;
+import 'package:fscrcpy/widgets/dialogs.dart' show showFeedback;
 import 'package:fscrcpy/widgets/remote_failure.dart';
 import 'package:fscrcpy/core/platform/platform_window_host.dart';
 import 'package:fscrcpy/core/platform/window_host_provider.dart';
@@ -397,11 +397,11 @@ class RemoteWindowsState extends State<RemoteWindows>
     try {
       await stop();
     } finally {
-      if (sleepFailure != null && mounted) {
-        workbenchMessenger?.showSnackBar(
-          appSnackBar(
-            remoteFailure(sleepFailure, fallback: l10n.controlSleepUnconfirmed),
-          ),
+      final messenger = workbenchMessenger;
+      if (sleepFailure != null && mounted && messenger != null) {
+        showFeedback(
+          messenger,
+          remoteFailure(sleepFailure, fallback: l10n.controlSleepUnconfirmed),
         );
       }
     }

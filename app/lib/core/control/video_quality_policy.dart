@@ -54,9 +54,13 @@ class VideoQualityPolicy {
       bitRate:
           patch.bitRate ?? selected?.videoBitRate ?? inherited.videoBitRate!,
       codec: patch.codec ?? inherited.videoCodec!,
-      encoder: patch.encoder == null
+      encoder: patch.encoder != null
+          ? patch.encoder!.name
+          : patch.codec == null || patch.codec == inherited.videoCodec
           ? inherited.videoEncoder?.name
-          : patch.encoder!.name,
+          : null,
+      softwareDecoding:
+          patch.softwareDecoding ?? inherited.softwareVideoDecoding ?? false,
     );
     if ((quality.maxSize != 0 && quality.maxSize < 320) ||
         quality.maxSize > 4096 ||

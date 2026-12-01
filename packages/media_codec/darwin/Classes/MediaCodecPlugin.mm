@@ -139,6 +139,7 @@ static uint32_t MCCodec(id value) {
   mc_config config = {};
   config.struct_size = sizeof(config);
   config.codec = audio ? 100 : MCCodec(arguments[@"codec"]);
+  if (!audio && [@"none" isEqual:arguments[@"hardwareDevice"]]) config.hardware_device = "none";
   config.width = [arguments[@"width"] unsignedIntValue];
   config.height = [arguments[@"height"] unsignedIntValue];
   config.generation = [arguments[@"generation"] unsignedLongLongValue];

@@ -15,6 +15,7 @@ class MediaCodecSource {
     required this.detachAddress,
     this.width = 0,
     this.height = 0,
+    this.softwareDecoding = false,
   }) {
     if (sourceId.isEmpty ||
         sourceId.length > 256 ||
@@ -38,6 +39,7 @@ class MediaCodecSource {
   }
 
   final String sourceId, codec;
+  final bool softwareDecoding;
   final int generation, attachAddress, detachAddress, width, height;
   Map<String, Object> toMap() => {
     'sourceId': sourceId,
@@ -47,6 +49,7 @@ class MediaCodecSource {
     'detachAddress': detachAddress,
     'width': width,
     'height': height,
+    if (softwareDecoding) 'hardwareDevice': 'none',
   };
 }
 

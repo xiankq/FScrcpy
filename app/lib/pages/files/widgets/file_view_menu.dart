@@ -18,7 +18,7 @@ import 'package:fscrcpy/styles/locale.dart';
 const _panelRounded = DesignTokens.roundedXxl;
 const _panelMaxWidth = 370.0;
 
-class FileViewMenuButton extends HookWidget {
+class FileViewMenuButton extends StatelessWidget {
   const FileViewMenuButton({
     super.key,
     required this.viewMode,
@@ -38,9 +38,108 @@ class FileViewMenuButton extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return FileActionPopover(
+      label: context.l10n.filesViewAndSort,
+      icon: const Icon(AppIcons.viewOptions),
+      content: (context, close) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            container: true,
+            label: context.l10n.filesSort,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, (value, title)) in [
+                  (FileSortKey.name, context.l10n.filesSortName),
+                  (FileSortKey.size, context.l10n.filesSize),
+                  (FileSortKey.modified, context.l10n.filesModified),
+                  (FileSortKey.type, context.l10n.filesSortType),
+                ].indexed) ...[
+                  if (index > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DesignTokens.componentListRowPadding,
+                      ),
+                      child: SizedBox(
+                        height: DesignTokens.componentSeparatorHeight,
+                        child: ColoredBox(color: colors.separator),
+                      ),
+                    ),
+                  ChoiceRow<FileSortKey>(
+                    value: value,
+                    title: Text(title),
+                    selected: value == sortKey,
+                    onChanged: (value) {
+                      onSortKeyChanged(value);
+                      close();
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: DesignTokens.spacingSm),
+          Semantics(
+            container: true,
+            label: context.l10n.filesOrder,
+            child: ConnectSegmentedControl<bool>(
+              onGlass: true,
+              options: [
+                (true, context.l10n.filesAscending),
+                (false, context.l10n.filesDescending),
+              ],
+              selected: ascending,
+              onSelected: (value) {
+                onAscendingChanged(value);
+                close();
+              },
+            ),
+          ),
+          const SizedBox(height: DesignTokens.spacingSm),
+          Semantics(
+            container: true,
+            label: context.l10n.filesLayout,
+            child: ConnectSegmentedControl<FileViewMode>(
+              onGlass: true,
+              options: [
+                (FileViewMode.list, context.l10n.filesList),
+                (FileViewMode.grid, context.l10n.filesGrid),
+              ],
+              selected: viewMode,
+              onSelected: (value) {
+                onViewModeChanged(value);
+                close();
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 文件底栏的就地面板共用玻璃材质、宽度、展开方向和键盘行为。
+class FileActionPopover extends HookWidget {
+  const FileActionPopover({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.content,
+    this.tooltip,
+  });
+
+  final String label;
+  final Widget icon;
+  final String? tooltip;
+  final Widget Function(BuildContext context, VoidCallback close) content;
+
+  @override
+  Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final menu = useMemoized(liquid.GlassPopoverController.new);
-    final colors = AppColors.of(context);
     final width = math.min(
       _panelMaxWidth,
       size.width -
@@ -58,8 +157,9 @@ class FileViewMenuButton extends HookWidget {
         alignment: liquid.GlassMenuAlignment.bottomCenter,
         quality: opaqueGlass(context) ? liquid.GlassQuality.minimal : null,
         triggerBuilder: (context, toggle) => GlassActionBarButton(
-          label: context.l10n.filesViewAndSort,
-          icon: const Icon(AppIcons.viewOptions),
+          label: label,
+          icon: icon,
+          tooltip: tooltip,
           onPressed: toggle,
         ),
         contentBuilder: (context, close) => EscapeToClose(
@@ -71,82 +171,7 @@ class FileViewMenuButton extends HookWidget {
               constraints: BoxConstraints(maxHeight: size.height * .65),
               child: SingleChildScrollView(
                 primary: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      container: true,
-                      label: context.l10n.filesSort,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (index, (value, title)) in [
-                            (FileSortKey.name, context.l10n.filesSortName),
-                            (FileSortKey.size, context.l10n.filesSize),
-                            (FileSortKey.modified, context.l10n.filesModified),
-                            (FileSortKey.type, context.l10n.filesSortType),
-                          ].indexed) ...[
-                            if (index > 0)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal:
-                                      DesignTokens.componentListRowPadding,
-                                ),
-                                child: SizedBox(
-                                  height: DesignTokens.componentSeparatorHeight,
-                                  child: ColoredBox(color: colors.separator),
-                                ),
-                              ),
-                            ChoiceRow<FileSortKey>(
-                              value: value,
-                              title: Text(title),
-                              selected: value == sortKey,
-                              onChanged: (value) {
-                                onSortKeyChanged(value);
-                                menu.close();
-                              },
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: DesignTokens.spacingSm),
-                    Semantics(
-                      container: true,
-                      label: context.l10n.filesOrder,
-                      child: ConnectSegmentedControl<bool>(
-                        onGlass: true,
-                        options: [
-                          (true, context.l10n.filesAscending),
-                          (false, context.l10n.filesDescending),
-                        ],
-                        selected: ascending,
-                        onSelected: (value) {
-                          onAscendingChanged(value);
-                          menu.close();
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: DesignTokens.spacingSm),
-                    Semantics(
-                      container: true,
-                      label: context.l10n.filesLayout,
-                      child: ConnectSegmentedControl<FileViewMode>(
-                        onGlass: true,
-                        options: [
-                          (FileViewMode.list, context.l10n.filesList),
-                          (FileViewMode.grid, context.l10n.filesGrid),
-                        ],
-                        selected: viewMode,
-                        onSelected: (value) {
-                          onViewModeChanged(value);
-                          menu.close();
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+                child: content(context, close),
               ),
             ),
           ),

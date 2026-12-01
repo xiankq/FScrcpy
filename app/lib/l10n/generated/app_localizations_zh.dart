@@ -524,6 +524,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlOriginalQuality => '原画';
 
   @override
+  String get controlVideoFormat => '视频格式';
+
+  @override
+  String get controlVideoEncoder => '视频编码器';
+
+  @override
+  String get controlVideoDecoder => '视频解码';
+
+  @override
+  String get controlAutomaticDecoder => '自动（硬件优先）';
+
+  @override
+  String get controlSoftwareDecoder => '软件解码';
+
+  @override
+  String get controlReopenAffectedWindows => '请关闭受影响的画面后重新打开。';
+
+  @override
   String get controlCodecUnknown => '暂时无法确认手机支持哪些画面格式。';
 
   @override
@@ -548,7 +566,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String controlSettingsWindowFailed(String name) {
-    return '$name 的画面设置未能更新。请关闭该窗口后重新打开。';
+    return '设置已保存。$name的画面设置未能更新，请关闭该窗口后重新打开。';
   }
 
   @override
@@ -8704,6 +8722,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get controlOriginalQuality => '原始畫質';
+
+  @override
+  String get controlVideoFormat => '視訊格式';
+
+  @override
+  String get controlVideoEncoder => '視訊編碼器';
+
+  @override
+  String get controlVideoDecoder => '視訊解碼';
+
+  @override
+  String get controlAutomaticDecoder => '自動（硬體優先）';
+
+  @override
+  String get controlSoftwareDecoder => '軟體解碼';
+
+  @override
+  String get controlReopenAffectedWindows => '請關閉受影響的畫面後重新開啟。';
 
   @override
   String get controlCodecUnknown => '目前無法確認手機支援哪些影片格式。';

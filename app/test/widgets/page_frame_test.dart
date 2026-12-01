@@ -222,6 +222,34 @@ void main() {
     );
   });
 
+  testWidgets('宽屏工作区的起始和尾部动作与正文卡片边缘对齐', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    const card = ValueKey('reading-card');
+    const leading = ValueKey('leading');
+    const trailing = ValueKey('trailing');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ConnectTokens.theme(Brightness.dark),
+        home: const PageFrame(
+          pane: true,
+          title: '设备详情',
+          leading: SizedBox.square(key: leading, dimension: 44),
+          trailingAction: SizedBox.square(key: trailing, dimension: 44),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox.expand(key: card),
+          ),
+        ),
+      ),
+    );
+    final content = tester.getRect(find.byKey(card));
+    expect(tester.getRect(find.byKey(leading)).left, content.left);
+    expect(tester.getRect(find.byKey(trailing)).right, content.right);
+    expect(tester.getRect(find.text('设备详情')).left, greaterThan(content.left));
+  });
+
   testWidgets('正文与底部操作在同一安全窗格内水平居中', (tester) async {
     const bodyKey = ValueKey('page-body');
     const bottomKey = ValueKey('page-bottom');
