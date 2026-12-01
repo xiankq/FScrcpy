@@ -1,8 +1,7 @@
 {
   "android.app_name": "FScrcpy",
   "android.channel_connections": "デバイスの接続とアクティビティ",
-  "android.notification_keepalive_title": "FScrcpy がデバイスをアクティブに保っています",
-  "android.notification_keepalive_text": "デバイスの接続、検出、進行中のアクティビティを維持しています。",
+  "android.notification_keepalive_title": "FScrcpy がバックグラウンドで実行中",
   "android.notification_keepalive_stop": "アクティビティを停止",
   "android.channel_audio": "デバイスの音声",
   "android.notification_audio_title": "FScrcpy がデバイスの音声を再生しています",

@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">FScrcpy</string>
     <string name="channel_connections">Kết nối và hoạt động của thiết bị</string>
-    <string name="notification_keepalive_title">FScrcpy đang duy trì hoạt động thiết bị</string>
-    <string name="notification_keepalive_text">Đang duy trì kết nối, tìm kiếm thiết bị và hoạt động.</string>
+    <string name="notification_keepalive_title">FScrcpy đang chạy trong nền</string>
     <string name="notification_keepalive_stop">Dừng hoạt động thiết bị</string>
     <string name="channel_audio">Âm thanh thiết bị</string>
     <string name="notification_audio_title">FScrcpy đang phát âm thanh thiết bị</string>

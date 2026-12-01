@@ -213,7 +213,7 @@ public final class Main {
         } catch(Exception unavailable) {
             // 元数据读取失败不应让原本可操作的内容失效。
         }
-        return "手机通知";
+        return "";
     }
     private void refreshNotifications(boolean event) throws Exception {
         if(!observationEnabled || !notificationsListening || notificationError!=null) return;
@@ -228,7 +228,7 @@ public final class Main {
             JSONObject data=new JSONObject().put("key",sbn.getKey()).put("packageName",sbn.getPackageName())
                 .put("appName",notificationAppName(sbn)).put("userId",sbn.getUserId()).put("uid",sbn.getUid())
                 .put("title",NotificationContent.title(extras))
-                .put("body",NotificationContent.body(extras))
+                .put("body",NotificationContent.body(n))
                 .put("postedAt",sbn.getPostTime()).put("canOpen",n.contentIntent!=null)
                 .put("groupSummary",(n.flags & Notification.FLAG_GROUP_SUMMARY)!=0)
                 .put("canDismiss",sbn.isClearable());

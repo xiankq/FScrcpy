@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">FScrcpy</string>
     <string name="channel_connections">기기 연결 및 활동</string>
-    <string name="notification_keepalive_title">FScrcpy에서 기기 활동을 유지하는 중</string>
-    <string name="notification_keepalive_text">기기 연결, 검색 및 진행 중인 활동을 유지합니다.</string>
+    <string name="notification_keepalive_title">FScrcpy가 백그라운드에서 실행 중</string>
     <string name="notification_keepalive_stop">기기 활동 중지</string>
     <string name="channel_audio">기기 소리</string>
     <string name="notification_audio_title">FScrcpy에서 기기 소리를 재생하는 중</string>

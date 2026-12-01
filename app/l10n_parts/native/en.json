@@ -7,13 +7,9 @@
   "@android.channel_connections": {
     "description": "Android notification channel name (system notification settings). Max ~40 chars. File: android/app/src/main/res/values*/strings.xml"
   },
-  "android.notification_keepalive_title": "FScrcpy is keeping devices active",
+  "android.notification_keepalive_title": "FScrcpy is running in the background",
   "@android.notification_keepalive_title": {
     "description": "Title of the ongoing notification while the app keeps device connections in the background. Max ~45 chars. File: android/app/src/main/res/values*/strings.xml"
-  },
-  "android.notification_keepalive_text": "Keeping device connections, discovery and ongoing activity.",
-  "@android.notification_keepalive_text": {
-    "description": "Body of the ongoing background-connection notification. One line, max ~60 chars. File: android/app/src/main/res/values*/strings.xml"
   },
   "android.notification_keepalive_stop": "Stop device activity",
   "@android.notification_keepalive_stop": {

@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">FScrcpy</string>
     <string name="channel_connections">Подключения и действия устройств</string>
-    <string name="notification_keepalive_title">FScrcpy поддерживает подключения</string>
-    <string name="notification_keepalive_text">Подключения, поиск устройств и текущие действия активны.</string>
+    <string name="notification_keepalive_title">FScrcpy работает в фоновом режиме</string>
     <string name="notification_keepalive_stop">Остановить работу</string>
     <string name="channel_audio">Звук устройства</string>
     <string name="notification_audio_title">FScrcpy воспроизводит звук устройства</string>

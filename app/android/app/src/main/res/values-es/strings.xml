@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">FScrcpy</string>
     <string name="channel_connections">Conexiones y actividad de dispositivos</string>
-    <string name="notification_keepalive_title">FScrcpy mantiene los dispositivos activos</string>
-    <string name="notification_keepalive_text">Manteniendo conexiones, detección y actividad en curso.</string>
+    <string name="notification_keepalive_title">FScrcpy se ejecuta en segundo plano</string>
     <string name="notification_keepalive_stop">Detener actividad</string>
     <string name="channel_audio">Audio del dispositivo</string>
     <string name="notification_audio_title">FScrcpy reproduce audio del dispositivo</string>

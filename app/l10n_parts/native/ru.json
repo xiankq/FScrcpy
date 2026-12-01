@@ -1,8 +1,7 @@
 {
   "android.app_name": "FScrcpy",
   "android.channel_connections": "Подключения и действия устройств",
-  "android.notification_keepalive_title": "FScrcpy поддерживает подключения",
-  "android.notification_keepalive_text": "Подключения, поиск устройств и текущие действия активны.",
+  "android.notification_keepalive_title": "FScrcpy работает в фоновом режиме",
   "android.notification_keepalive_stop": "Остановить работу",
   "android.channel_audio": "Звук устройства",
   "android.notification_audio_title": "FScrcpy воспроизводит звук устройства",
