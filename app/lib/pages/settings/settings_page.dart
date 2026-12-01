@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -20,6 +21,7 @@ import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart' show EscapeToClose;
 import 'package:fscrcpy/widgets/grouped_list.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
@@ -169,16 +171,18 @@ class SettingsPage extends HookConsumerWidget {
     final status = background.value;
     final alertStatus = alerts.status;
     const appearances = [Appearance.system, Appearance.light, Appearance.dark];
-    String appearanceLabel(Appearance mode) => switch (mode) {
-      .system => context.l10n.settingsAppearanceSystem,
-      .light => context.l10n.settingsAppearanceLight,
-      .dark => context.l10n.settingsAppearanceDark,
-    };
+    String appearanceLabel(AppLocalizations l10n, Appearance mode) =>
+        switch (mode) {
+          .system => l10n.settingsAppearanceSystem,
+          .light => l10n.settingsAppearanceLight,
+          .dark => l10n.settingsAppearanceDark,
+        };
     Future<void> setAppearance(Appearance next) =>
         update(() => save(PreferenceChanges(appearance: next)));
-    Future<void> chooseAppearance() async {
+    Future<void> chooseAppearance(BuildContext anchor) async {
       final next = await showChoicePicker<Appearance>(
         context: context,
+        anchor: anchor,
         title: (l10n) => l10n.settingsAppearanceTitle,
         options: appearances,
         label: appearanceLabel,
@@ -193,27 +197,14 @@ class SettingsPage extends HookConsumerWidget {
     final effectiveGlass = settings.glassEffects == GlassEffects.automatic
         ? platformGlassEffects(Theme.of(context).platform)
         : settings.glassEffects;
-    Future<void> chooseGlassEffects() async {
-      final selected = await showChoicePicker<GlassEffects>(
-        context: context,
-        title: (AppLocalizations l10n) => l10n.settingsGlassTitle,
-        options: const [
-          GlassEffects.premium,
-          GlassEffects.standard,
-          GlassEffects.off,
-        ],
-        label: _glassEffectsLabel,
-        isSelected: (mode) => effectiveGlass == mode,
-      );
-      if (selected == null || selected == effectiveGlass || !current()) {
-        return;
-      }
+    final glassMenu = useMemoized(liquid.GlassMenuController.new);
+    Future<void> chooseGlassEffects(GlassEffects selected) async {
+      if (selected == effectiveGlass || !current()) return;
       await update(() => save(PreferenceChanges(glassEffects: selected)));
     }
 
-    String languageLabel(AppLanguage language) => language == .system
-        ? context.l10n.languageSystem
-        : appLanguageName(language);
+    String languageLabel(AppLocalizations l10n, AppLanguage language) =>
+        language == .system ? l10n.languageSystem : appLanguageName(language);
     Future<void> chooseLanguage() async {
       final selected = await showChoicePicker<AppLanguage>(
         context: context,
@@ -250,7 +241,7 @@ class SettingsPage extends HookConsumerWidget {
                   final title = context.l10n.settingsAppearanceTitle;
                   final options = [
                     for (final mode in appearances)
-                      (mode, appearanceLabel(mode)),
+                      (mode, appearanceLabel(context.l10n, mode)),
                   ];
                   final segments = ConnectSegmentedControl.widths(context, [
                     for (final (_, label) in options) label,
@@ -277,8 +268,10 @@ class SettingsPage extends HookConsumerWidget {
                     singleLineTitle: true,
                     value: fitsInline
                         ? null
-                        : appearanceLabel(settings.appearance),
-                    onTap: !fitsInline && enabled ? chooseAppearance : null,
+                        : appearanceLabel(context.l10n, settings.appearance),
+                    onTap: !fitsInline && enabled
+                        ? () => chooseAppearance(context)
+                        : null,
                     trailing: fitsInline
                         ? SizedBox(
                             width: segmentWidth,
@@ -297,15 +290,39 @@ class SettingsPage extends HookConsumerWidget {
                 icon: LucideIcons.languages,
                 color: FunctionTone.display,
                 title: context.l10n.languageTitle,
-                value: languageLabel(settings.language),
+                value: languageLabel(context.l10n, settings.language),
                 onTap: enabled ? chooseLanguage : null,
               ),
-              SettingsRow(
-                icon: LucideIcons.droplet,
-                color: FunctionTone.display,
-                title: context.l10n.settingsGlassTitle,
-                value: _glassEffectsLabel(effectiveGlass),
-                onTap: enabled ? chooseGlassEffects : null,
+              liquid.GlassMenu(
+                controller: glassMenu,
+                menuSemanticLabel: context.l10n.settingsGlassTitle,
+                autoAdjustToScreen: true,
+                triggerBuilder: (context, toggle) => SettingsRow(
+                  icon: LucideIcons.droplet,
+                  color: FunctionTone.display,
+                  title: context.l10n.settingsGlassTitle,
+                  value: _glassEffectsLabel(effectiveGlass),
+                  onTap: enabled ? toggle : null,
+                ),
+                items: [
+                  for (final mode in [
+                    GlassEffects.premium,
+                    GlassEffects.standard,
+                    GlassEffects.off,
+                  ])
+                    EscapeToClose(
+                      autofocus: mode == GlassEffects.premium,
+                      onClose: glassMenu.close,
+                      child: liquid.GlassMenuItem(
+                        title: _glassEffectsLabel(mode),
+                        semanticsSelected: mode == effectiveGlass,
+                        trailing: mode == effectiveGlass
+                            ? const Icon(AppIcons.confirm)
+                            : null,
+                        onTap: () => chooseGlassEffects(mode),
+                      ),
+                    ),
+                ],
               ),
               SettingsRow(
                 icon: LucideIcons.coffee,

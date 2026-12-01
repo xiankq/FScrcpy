@@ -938,6 +938,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get controlRotate => 'Rodar';
 
   @override
+  String get controlRotationUnchanged =>
+      'O ecrã do telemóvel ainda não rodou. A aplicação atual pode restringir a rotação.';
+
+  @override
   String get controlCloseScreen => 'Fechar ecrã';
 
   @override

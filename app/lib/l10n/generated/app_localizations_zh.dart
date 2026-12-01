@@ -851,6 +851,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlRotate => '旋转';
 
   @override
+  String get controlRotationUnchanged => '手机画面方向暂无变化，当前应用可能限制了旋转。';
+
+  @override
   String get controlCloseScreen => '关闭画面';
 
   @override
@@ -9054,6 +9057,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get controlRotate => '旋轉';
+
+  @override
+  String get controlRotationUnchanged => '手機畫面方向暫未改變，目前的應用程式可能限制了旋轉。';
 
   @override
   String get controlCloseScreen => '關閉畫面';

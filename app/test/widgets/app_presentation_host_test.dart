@@ -135,7 +135,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(sink.shown, hasLength(1));
-    expect(sink.shown.single.body, isNot(contains('private body')));
+    expect(sink.shown.single.body, 'private body');
+    expect(sink.shown.single.payload, isNot(contains('private body')));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
     sink.clicks.add(sink.shown.single.payload);

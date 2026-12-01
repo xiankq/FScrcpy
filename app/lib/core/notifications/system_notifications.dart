@@ -8,6 +8,7 @@ import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
 import 'package:fscrcpy/core/companion/models/companion_event.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
 import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
@@ -575,12 +576,20 @@ class SystemNotifications {
             return;
           }
           delivery.issued = true;
+          final device = _readSnapshot().devices
+              .where((device) => device.id == deviceId)
+              .firstOrNull;
+          final deviceName = deviceDisplayName(device?.name, device?.model);
+          final appName = item.appName.isNotEmpty
+              ? item.appName
+              : item.packageName;
+          final source = appName.isEmpty ? deviceName : '$deviceName·$appName';
           await sink.show(
             SystemNotice(
               id: delivery.id,
               kind: SystemNotificationKind.notification,
-              title: l10n.sysNotifyNewNotificationTitle,
-              body: l10n.sysNotifyOpenToView,
+              title: '[$source]${item.title}',
+              body: item.body,
               payload: payload,
             ),
           );

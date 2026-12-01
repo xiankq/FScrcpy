@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
 import 'package:fscrcpy/core/control/video_quality_provider.dart';
@@ -11,7 +12,9 @@ import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
 import 'package:fscrcpy/core/settings/settings_management.dart';
 import 'package:fscrcpy/pages/devices/workspace/widgets/control_settings_section.dart';
+import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/choice_row.dart';
 import 'package:fscrcpy/widgets/banner.dart';
 
@@ -20,6 +23,57 @@ import '../../support/fixed_state.dart';
 const _device = DeviceSnapshot(id: 'phone');
 
 void main() {
+  testWidgets('锚定单选菜单打开后仍更新选项和禁用说明的语言', (tester) async {
+    final language = ValueNotifier(const Locale('zh'));
+    addTearDown(language.dispose);
+    await tester.pumpWidget(
+      ValueListenableBuilder(
+        valueListenable: language,
+        builder: (context, locale, _) => MaterialApp(
+          locale: locale,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: appSupportedLocales,
+          home: Scaffold(
+            body: Center(
+              child: Builder(
+                builder: (anchor) => TextButton(
+                  onPressed: () => showChoicePicker<bool>(
+                    context: anchor,
+                    anchor: anchor,
+                    title: (l10n) => l10n.controlVideoDecoder,
+                    options: const [false, true],
+                    label: (l10n, software) => software
+                        ? l10n.controlSoftwareDecoder
+                        : l10n.controlAutomaticDecoder,
+                    isSelected: (software) => !software,
+                    disabledReason: (l10n, software) =>
+                        software ? l10n.commonTryAgainLater : null,
+                  ),
+                  child: const Text('open picker'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open picker'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('软件解码'), findsOneWidget);
+
+    language.value = const Locale('en');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('软件解码'), findsNothing);
+    final option = tester.widget<liquid.GlassContextMenuAction>(
+      find.ancestor(
+        of: find.textContaining('Software decoding'),
+        matching: find.byType(liquid.GlassContextMenuAction),
+      ),
+    );
+    expect(option.enabled, isFalse);
+    expect((option.child as Text).data, contains('Try again later.'));
+  });
+
   // 防回归：清晰度和帧率曾整块依赖读取手机，未连接时只显示「请先连接手机」。
   testWidgets('未连接手机时仍按本机偏好显示清晰度和帧率，并可改为帧率原画', (tester) async {
     final quality = _Quality();
@@ -32,9 +86,11 @@ void main() {
     await _open(tester, '帧率上限');
     expect(
       tester
-          .widgetList<ChoiceRow<int>>(find.byType(ChoiceRow<int>))
-          .map((row) => row.value),
-      [30, 60, 90, 120, 0],
+          .widgetList<liquid.GlassContextMenuAction>(
+            find.byType(liquid.GlassContextMenuAction),
+          )
+          .map((row) => (row.child as Text).data),
+      ['30 FPS', '60 FPS', '90 FPS', '120 FPS', '原画'],
     );
     await _choose(tester, '原画');
 
@@ -91,7 +147,7 @@ void main() {
 
     quality.failures = [];
     await _open(tester, '视频解码');
-    final software = find.widgetWithText(ChoiceRow<bool>, '软件解码');
+    final software = find.widgetWithText(liquid.GlassContextMenuAction, '软件解码');
     await tester.ensureVisible(software);
     await tester.tap(software);
     await tester.pumpAndSettle();
@@ -167,7 +223,13 @@ Future<void> _open(WidgetTester tester, String title) async {
 }
 
 Future<void> _choose(WidgetTester tester, String label) async {
-  final row = find.widgetWithText(ChoiceRow<int>, label);
+  final row =
+      find
+          .widgetWithText(liquid.GlassContextMenuAction, label)
+          .evaluate()
+          .isEmpty
+      ? find.widgetWithText(ChoiceRow<int>, label)
+      : find.widgetWithText(liquid.GlassContextMenuAction, label);
   await Scrollable.ensureVisible(tester.element(row));
   await tester.pumpAndSettle();
   await tester.tap(row);

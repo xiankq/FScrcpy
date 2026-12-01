@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">FScrcpy</string>
     <string name="channel_connections">デバイスの接続とアクティビティ</string>
-    <string name="notification_keepalive_title">FScrcpy がデバイスをアクティブに保っています</string>
-    <string name="notification_keepalive_text">デバイスの接続、検出、進行中のアクティビティを維持しています。</string>
+    <string name="notification_keepalive_title">FScrcpy がバックグラウンドで実行中</string>
     <string name="notification_keepalive_stop">アクティビティを停止</string>
     <string name="channel_audio">デバイスの音声</string>
     <string name="notification_audio_title">FScrcpy がデバイスの音声を再生しています</string>

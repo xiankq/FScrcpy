@@ -1502,6 +1502,10 @@ class _UnusedAudioPlatform implements AudioPlatform {
 
 final class _StoppedBackground implements BackgroundControl {
   const _StoppedBackground();
+
+  @override
+  Future<void> setNotificationLanguage(String languageTag) async {}
+
   static const _status = BackgroundStatus(
     supported: true,
     stopped: true,

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
@@ -42,6 +44,34 @@ final class SystemSettings {
     'macos' || 'ios' => page == .localNetwork,
     _ => false,
   };
+
+  /// 当前操作能否访问局域网。没有确定的系统判断时继续由相应操作报告结果。
+  Future<bool?> checkLocalNetwork({String? address}) async {
+    if (operatingSystem != 'macos' && operatingSystem != 'ios') return null;
+    if (address != null &&
+        !address
+            .toLowerCase()
+            .replaceFirst(RegExp(r'\.$'), '')
+            .endsWith('.local')) {
+      final ip = InternetAddress.tryParse(address);
+      if (ip == null) return null;
+      final bytes = ip.rawAddress;
+      final local =
+          ip.isLinkLocal ||
+          (ip.type == InternetAddressType.IPv4
+              ? bytes[0] == 10 ||
+                    bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31 ||
+                    bytes[0] == 192 && bytes[1] == 168
+              : (bytes[0] & 0xfe) == 0xfc);
+      if (!local) return null;
+    }
+    try {
+      final result = await _request('network.checkLocalAccess', const {});
+      return result['allowed'] as bool?;
+    } on MissingPluginException {
+      return null;
+    }
+  }
 
   Future<bool> open(SystemSettingsPage page) async {
     if (!canOpen(page)) return false;

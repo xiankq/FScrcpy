@@ -96,6 +96,10 @@ class DevicesPage extends HookConsumerWidget {
                               .contains(needle),
                         )
                         .toList();
+                    final positions = {
+                      for (final (index, device) in devices.indexed)
+                        device.id: index,
+                    };
                     return SliverMainAxisGroup(
                       slivers: [
                         if (showWelcome)
@@ -137,17 +141,16 @@ class DevicesPage extends HookConsumerWidget {
                             const SliverPadding(
                               padding: contentPadding,
                               sliver: SliverToBoxAdapter(
-                                child: SettingsGroup(
-                                  children: [
-                                    SkeletonRows(
-                                      height:
-                                          DesignTokens.componentDeviceTileSize +
-                                          2 * DesignTokens.spacingMd,
-                                      leadingSize:
-                                          DesignTokens.componentDeviceTileSize,
-                                      trailing: true,
-                                    ),
-                                  ],
+                                child: SkeletonRows(
+                                  height:
+                                      DesignTokens.componentDeviceTileSize +
+                                      2 * DesignTokens.spacingMd,
+                                  leadingSize:
+                                      DesignTokens.componentDeviceTileSize,
+                                  trailing: true,
+                                  cardRadius:
+                                      DesignTokens.componentListGroupRounded,
+                                  gap: DesignTokens.spacingMd,
                                 ),
                               ),
                             )
@@ -157,6 +160,8 @@ class DevicesPage extends HookConsumerWidget {
                               padding: contentPadding,
                               sliver: SliverList.separated(
                                 itemCount: devices.length,
+                                findItemIndexCallback: (key) =>
+                                    positions[(key as ValueKey<String>).value],
                                 separatorBuilder: (_, _) => const SizedBox(
                                   height: DesignTokens.spacingMd,
                                 ),

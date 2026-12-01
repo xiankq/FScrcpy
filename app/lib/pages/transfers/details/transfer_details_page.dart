@@ -140,9 +140,9 @@ class TransferDetailsPage extends HookConsumerWidget {
           : context.l10n.transfersDetailsTitle,
       actions: [
         GlassActionIcon(
-          onPressed: refresh,
+          onPressed: query.isLoading ? null : refresh,
           tooltip: context.l10n.transfersRecheck,
-          icon: const Icon(AppIcons.refresh),
+          icon: AppRefreshIcon(refreshing: query.isLoading),
         ),
       ],
       bottom: switch (query.value) {

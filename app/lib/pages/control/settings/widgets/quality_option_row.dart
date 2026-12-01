@@ -17,7 +17,7 @@ class QualityOptionRow extends StatelessWidget implements GroupedRow {
   final String title;
   final IconData icon;
   final String currentValue;
-  final VoidCallback? onTap;
+  final ValueChanged<BuildContext>? onTap;
 
   @override
   double get separatorIndent => tileRowSeparatorIndent;
@@ -29,6 +29,6 @@ class QualityOptionRow extends StatelessWidget implements GroupedRow {
     title: title,
     value: currentValue,
     enabled: onTap != null,
-    onTap: onTap,
+    onTap: onTap == null ? null : () => onTap!(context),
   );
 }

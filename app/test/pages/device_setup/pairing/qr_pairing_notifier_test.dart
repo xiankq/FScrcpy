@@ -11,6 +11,8 @@ import 'package:fscrcpy/core/devices/device_setup.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/identity/models/setup_identity.dart';
 import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/system_settings.dart';
 import 'package:fscrcpy/pages/device_setup/pairing/models/qr_pairing_state.dart';
 import 'package:fscrcpy/pages/device_setup/pairing/qr_pairing_notifier.dart';
 import 'package:fscrcpy/pages/device_setup/connection/connection_form_page.dart';
@@ -32,6 +34,13 @@ void main() {
     deviceManagementProvider.overrideWithValue(management),
     deviceReaderProvider.overrideWithValue(management),
     deviceConnectionsProvider.overrideWithValue(connections),
+    systemSettingsProvider.overrideWithValue(
+      SystemSettings(
+        operatingSystem: 'macos',
+        request: (_, _) async => {'allowed': true},
+        launch: (_) async => false,
+      ),
+    ),
   ];
   setUp(() {
     setup = _Setup();

@@ -11,6 +11,7 @@ import 'package:fscrcpy/core/devices/device_setup.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
 import 'package:fscrcpy/pages/device_setup/connection/connection_attempt_notifier.dart';
 import 'package:fscrcpy/pages/device_setup/connection/models/connection_attempt_request.dart';
 import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_address_fields.dart';
@@ -23,6 +24,7 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/tab_transition.dart';
@@ -150,12 +152,32 @@ class ConnectionFormPage extends HookConsumerWidget {
         ? currentDeviceId.value
         : deviceId;
 
-    Future<bool> prepareConnection() async {
-      final invalid = form.currentState?.validateGranularly();
-      if (invalid == null) return false;
-      if (invalid.isNotEmpty) {
-        if (invalid.first.widget.key case ValueKey<FocusNode>(:final value)) {
-          value.requestFocus();
+    final preparing = useState(false);
+    Future<bool> prepareConnection({String? address}) async {
+      final selected = mode.value;
+      final settings = ref.read(systemSettingsProvider);
+      final allowed = selected == .usb || !settings.canOpen(.localNetwork)
+          ? null
+          : await settings.checkLocalNetwork(address: address);
+      if (!context.mounted || !ownsScope() || mode.value != selected) {
+        return false;
+      }
+      if (allowed == false) {
+        final openSettings = await confirm(
+          context,
+          (l10n) => l10n.devicesCheckNetworkDenied,
+          (l10n) => l10n.devicesCheckNetworkDeniedMessage,
+          action: (l10n) => l10n.devicesOpenLocalNetworkSettings,
+        );
+        if (openSettings &&
+            context.mounted &&
+            !await settings.open(.localNetwork) &&
+            context.mounted) {
+          feedback(
+            context,
+            context.l10n.devicesOpenLocalNetworkSettingsFailed,
+            tone: BannerTone.error,
+          );
         }
         return false;
       }
@@ -173,23 +195,26 @@ class ConnectionFormPage extends HookConsumerWidget {
     }
 
     Future<void> submit() async {
-      if (!flow.canSubmit) return;
-      if (!await prepareConnection() ||
-          !context.mounted ||
-          !ownsScope() ||
-          !ref.read(provider).canSubmit) {
+      if (preparing.value || !flow.canSubmit) return;
+      final invalid = form.currentState?.validateGranularly();
+      if (invalid == null) return;
+      if (invalid.isNotEmpty) {
+        if (invalid.first.widget.key case ValueKey<FocusNode>(:final value)) {
+          value.requestFocus();
+        }
         return;
       }
+      final address = host.text.trim();
       final request = pairing
           ? ConnectionAttemptRequest.pair(
-              address: host.text.trim(),
+              address: address,
               port: int.parse(activePort.text.trim()),
               code: code.text.trim(),
               deviceId: targetDeviceId(),
             )
           : ConnectionAttemptRequest.connect(
               endpoint: DeviceEndpoint(
-                address: host.text.trim(),
+                address: address,
                 port: int.parse(activePort.text.trim()),
                 transport: effectiveTransport == ConnectionTransport.tls
                     ? .tls
@@ -198,10 +223,21 @@ class ConnectionFormPage extends HookConsumerWidget {
               deviceId: targetDeviceId(),
               configure: configuring || reauthorizing,
             );
-      FocusScope.of(context).unfocus();
-      if (pairing) code.clear();
-      attemptPage.value = true;
-      await actions.submit(request);
+      preparing.value = true;
+      try {
+        if (!await prepareConnection(address: address) ||
+            !context.mounted ||
+            !ownsScope() ||
+            !ref.read(provider).canSubmit) {
+          return;
+        }
+        FocusScope.of(context).unfocus();
+        if (pairing) code.clear();
+        attemptPage.value = true;
+        await actions.submit(request);
+      } finally {
+        if (context.mounted) preparing.value = false;
+      }
     }
 
     Future<bool> selectMode(AddDeviceMode next) async {
@@ -304,7 +340,8 @@ class ConnectionFormPage extends HookConsumerWidget {
       _ => AppButton(
         role: AppButtonRole.primary,
         expand: true,
-        onPressed: flow.busy ? null : submit,
+        onPressed: flow.busy || preparing.value ? null : submit,
+        busy: preparing.value,
         icon: LucideIcons.link,
         label: pairing
             ? context.l10n.setupPairAndConnect
@@ -323,7 +360,7 @@ class ConnectionFormPage extends HookConsumerWidget {
             pairingCode: code,
             pairing: pairing,
             legacyTcp: legacyTcp,
-            enabled: !flow.busy,
+            enabled: !flow.busy && !preparing.value,
             onAddressChanged: (next) {
               if (next.trim() != identityAddress.value) actions.clearFeedback();
             },

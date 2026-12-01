@@ -137,6 +137,7 @@ void main() {
       const DevicesPage(),
       devices: [_phone, _offline, _tablet, _failed],
       connections: connections,
+      management: _HangingManagement(),
     );
     expect(
       find.byWidgetPredicate(
@@ -154,6 +155,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('连接配置'), findsOneWidget);
     expect(find.text('移除此设备'), findsOneWidget);
+    await tester.tap(find.text('移除此设备'));
+    await tester.pumpAndSettle();
+    expect(find.text('取消').hitTestable(), findsOneWidget);
   });
 
   // 防回归：断网时旧连接收尾要等一阵，卡片按钮直接变灰、文字不变，用户不知道是否点上了。

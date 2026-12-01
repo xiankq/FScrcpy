@@ -283,10 +283,18 @@ Future<T?> showAppModalSheet<T>({
   Widget content(BuildContext context) =>
       Material(type: MaterialType.transparency, child: builder(context));
   if (centered) {
-    return showAppDialog<T>(
+    // 宽窗固定玻璃采样区域，只淡入整个面板。缩放玻璃会同时缩放其背后的采样区域。
+    return showDialog<T>(
       context: context,
+      barrierColor: colors.scrim,
       barrierDismissible: isDismissible,
       routeSettings: routeSettings,
+      animationStyle: reduceMotionOf(context)
+          ? AnimationStyle.noAnimation
+          : const AnimationStyle(
+              duration: shortTransitionDuration,
+              reverseDuration: shortTransitionDuration,
+            ),
       builder: (context) => Dialog(
         backgroundColor: colors.page.withAlpha(0),
         elevation: 0,

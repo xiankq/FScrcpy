@@ -14,6 +14,7 @@ import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/async_content.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/loading_skeleton.dart';
 import 'package:fscrcpy/widgets/page_chrome.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
@@ -46,6 +47,13 @@ class DeviceAppsPage extends HookConsumerWidget {
     return PageFrame(
       title: context.l10n.pagesAppsTitle,
       search: (controller: query, hint: context.l10n.pagesAppsSearchHint),
+      actions: [
+        GlassActionIcon(
+          tooltip: context.l10n.devicesRefresh,
+          onPressed: result.isLoading ? null : refresh,
+          icon: AppRefreshIcon(refreshing: result.isLoading),
+        ),
+      ],
       child: AsyncContent(
         loading: result.isLoading,
         data: result.value,
@@ -73,13 +81,17 @@ class DeviceAppsPage extends HookConsumerWidget {
           label: context.l10n.pagesContinueOnPhone,
         ),
         builder: (context, data) {
+          final search = query.text.toLowerCase();
           final apps = data
               .where(
                 (app) => '${app.name} ${app.packageName}'
                     .toLowerCase()
-                    .contains(query.text.toLowerCase()),
+                    .contains(search),
               )
               .toList();
+          final positions = {
+            for (final (index, app) in apps.indexed) app.packageName: index,
+          };
           return CustomScrollView(
             slivers: [
               const PageChromeSliver(),
@@ -111,18 +123,21 @@ class DeviceAppsPage extends HookConsumerWidget {
                   ),
                   sliver: _GridCard(
                     itemCount: apps.length,
+                    findChildIndexCallback: (key) =>
+                        positions[(key as ValueKey<String>).value],
                     itemBuilder: (context, index) {
                       final app = apps[index];
                       return _AppCell(
+                        key: ValueKey(app.packageName),
                         deviceId: device.id,
                         name: app.name,
                         packageName: app.packageName,
-                        onTap: () => openPhoneApp(
+                        onTap: (source) => openPhoneApp(
                           context,
                           ref,
                           device,
                           app,
-                          source: context,
+                          source: source,
                         ),
                       );
                     },
@@ -166,9 +181,14 @@ double _cellHeight(BuildContext context) {
 
 /// 全部应用的宫格卡片：`card` 圆角 24，按 78 点列宽等分列数，每行高随文字缩放。
 class _GridCard extends StatelessWidget {
-  const _GridCard({required this.itemCount, required this.itemBuilder});
+  const _GridCard({
+    required this.itemCount,
+    required this.itemBuilder,
+    required this.findChildIndexCallback,
+  });
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
+  final ChildIndexGetter findChildIndexCallback;
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +217,7 @@ class _GridCard extends StatelessWidget {
             ),
             itemCount: itemCount,
             itemBuilder: itemBuilder,
+            findChildIndexCallback: findChildIndexCallback,
           ),
         ),
       ),
@@ -269,6 +290,7 @@ class _SkeletonGrid extends StatelessWidget {
 
 class _AppCell extends StatelessWidget {
   const _AppCell({
+    super.key,
     required this.deviceId,
     required this.name,
     required this.packageName,
@@ -277,7 +299,7 @@ class _AppCell extends StatelessWidget {
   final String deviceId;
   final String name;
   final String packageName;
-  final VoidCallback onTap;
+  final ValueChanged<BuildContext> onTap;
 
   @override
   Widget build(BuildContext context) => AppTooltip(
@@ -289,7 +311,7 @@ class _AppCell extends StatelessWidget {
       ),
       splashFactory: NoSplash.splashFactory,
       highlightColor: AppColors.of(context).pressed,
-      onTap: onTap,
+      onTap: () => onTap(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: _cellPadding),
         child: Column(

@@ -20,7 +20,9 @@ import 'package:fscrcpy/core/notifications/system_notifications.dart';
 
 void main() {
   final snapshot = SystemNotificationSnapshot(
-    devices: [const DeviceSnapshot(id: 'device', status: .connected)],
+    devices: [
+      const DeviceSnapshot(id: 'device', name: 'Pixel 8', status: .connected),
+    ],
     settings: Preferences(notificationAlerts: true),
     loading: false,
     reconciliationPending: false,
@@ -39,6 +41,8 @@ void main() {
     events.add(notificationsChanged('live'));
     await notifications.drain();
     expect(sink.shown, hasLength(1));
+    expect(sink.shown.single.title, '[Pixel 8·Chrome]下载完成');
+    expect(sink.shown.single.body, 'sensitive message');
     events.add(RuntimeEvent(DeviceListChanged([])));
     events.add(notificationsChanged('late'));
     await notifications.drain();
@@ -363,6 +367,8 @@ DeviceNotificationsSnapshot notificationData(String? id) =>
             id: id,
             key: id,
             revision: 'revision',
+            appName: 'Chrome',
+            title: '下载完成',
             body: 'sensitive message',
           ),
       ],

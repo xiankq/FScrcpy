@@ -62,7 +62,7 @@ void main() {
         context: context,
         title: (AppLocalizations l10n) => l10n.languageTitle,
         options: const [true],
-        label: (_) => context.l10n.commonCancel,
+        label: (l10n, _) => l10n.commonCancel,
         isSelected: (_) => false,
       ),
     );

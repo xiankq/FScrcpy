@@ -168,7 +168,7 @@ class BackgroundPage extends HookConsumerWidget {
       actions: [
         GlassActionIcon(
           tooltip: context.l10n.settingsRecheckTooltip,
-          icon: const Icon(AppIcons.refresh),
+          icon: AppRefreshIcon(refreshing: background.isLoading),
           onPressed: refresh,
         ),
       ],

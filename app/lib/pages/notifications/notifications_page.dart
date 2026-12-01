@@ -398,7 +398,7 @@ class NotificationsPage extends HookConsumerWidget {
           final now = DateTime.now();
           final yesterday = DateTime(now.year, now.month, now.day - 1);
           Key notificationKey(DeviceNotification item) =>
-              ValueKey('${device.id}:${item.id}');
+              ValueKey((device.id, item.key ?? item.id));
           final indices = <Key, int>{
             for (var index = 0; index < notifications.length; index++)
               notificationKey(notifications[index]): index + offset,

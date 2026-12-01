@@ -1,8 +1,7 @@
 {
   "android.app_name": "FScrcpy",
   "android.channel_connections": "Conexiones y actividad de dispositivos",
-  "android.notification_keepalive_title": "FScrcpy mantiene los dispositivos activos",
-  "android.notification_keepalive_text": "Manteniendo conexiones, detección y actividad en curso.",
+  "android.notification_keepalive_title": "FScrcpy se ejecuta en segundo plano",
   "android.notification_keepalive_stop": "Detener actividad",
   "android.channel_audio": "Audio del dispositivo",
   "android.notification_audio_title": "FScrcpy reproduce audio del dispositivo",

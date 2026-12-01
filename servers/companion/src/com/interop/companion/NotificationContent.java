@@ -15,28 +15,30 @@ final class NotificationContent {
 
     static String title(Bundle extras) {
         if (extras == null) return "";
-        String expanded = bounded(extras.getCharSequence(Notification.EXTRA_TITLE_BIG), 4096);
-        return expanded.isEmpty()
-            ? bounded(extras.getCharSequence(Notification.EXTRA_TITLE), 4096) : expanded;
+        String title = bounded(extras.getCharSequence(Notification.EXTRA_TITLE), 4096);
+        return title.isEmpty()
+            ? bounded(extras.getCharSequence(Notification.EXTRA_TITLE_BIG), 4096) : title;
     }
 
-    static String body(Bundle extras) {
-        if (extras == null) return "";
+    static String body(Notification notification) {
+        Bundle extras = notification.extras;
+        if (extras == null) return bounded(notification.tickerText, 16384);
+        String text = bounded(extras.getCharSequence(Notification.EXTRA_TEXT), 16384);
+        if (!text.isEmpty()) return text;
         String expanded = bounded(extras.getCharSequence(Notification.EXTRA_BIG_TEXT), 16384);
         if (!expanded.isEmpty()) return expanded;
         CharSequence[] lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
         if (lines != null && lines.length > 0) {
-            StringBuilder text = new StringBuilder();
+            StringBuilder preview = new StringBuilder();
             for (CharSequence line : lines) {
                 if (line == null || line.length() == 0) continue;
-                if (text.length() > 0) text.append('\n');
-                text.append(bounded(line, 16384 - text.length()));
-                if (text.length() >= 16384) break;
+                if (preview.length() > 0) preview.append('\n');
+                preview.append(bounded(line, 16384 - preview.length()));
+                if (preview.length() >= 16384) break;
             }
-            if (text.length() > 0) return text.toString();
+            if (preview.length() > 0) return preview.toString();
         }
-        // MessagingStyle 通过 EXTRA_TITLE/EXTRA_TEXT 提供当前会话预览，保留系统提供的归因。
-        //
-        return bounded(extras.getCharSequence(Notification.EXTRA_TEXT), 16384);
+        String subtext = bounded(extras.getCharSequence(Notification.EXTRA_SUB_TEXT), 16384);
+        return subtext.isEmpty() ? bounded(notification.tickerText, 16384) : subtext;
     }
 }

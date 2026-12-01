@@ -944,6 +944,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get controlRotate => 'Faire pivoter';
 
   @override
+  String get controlRotationUnchanged =>
+      'L’écran du téléphone n’a pas pivoté. L’app en cours peut limiter la rotation.';
+
+  @override
   String get controlCloseScreen => 'Fermer l’écran';
 
   @override

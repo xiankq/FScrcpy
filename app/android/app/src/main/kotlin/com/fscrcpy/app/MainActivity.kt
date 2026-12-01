@@ -221,6 +221,10 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "usb.authorize" -> authorizeUsb(call, result)
                 "background.status" -> result.success(backgroundStatus())
+                "background.language" -> {
+                    ConnectionService.setNotificationLanguage(this, requireNotNull(call.argument<String>("language")))
+                    result.success(null)
+                }
                 "settings.open" -> {
                     val page = call.argument<String>("page") ?: throw IllegalArgumentException("Missing settings page")
                     result.success(mapOf("opened" to SystemSettingsPages.open(this, page)))

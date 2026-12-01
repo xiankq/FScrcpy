@@ -289,7 +289,8 @@ pub enum Completion {
     ClipboardAcknowledged,
 }
 struct Request {
-    message: Message,
+    encoded: Vec<u8>,
+    needs_clipboard_ack: bool,
     deadline: tokio::time::Instant,
     reply: tokio::sync::oneshot::Sender<Result<Completion>>,
 }
@@ -359,26 +360,16 @@ impl Channel {
                     {
                         continue;
                     }
-                    let mut message = request.message;
+                    let mut encoded = request.encoded;
                     let mut acknowledgement = None;
-                    if let Message::Clipboard {
-                        sequence: requested,
-                        ..
-                    } = &mut message
-                    {
-                        *requested = sequence;
+                    if request.needs_clipboard_ack {
+                        // The clipboard sequence immediately follows the message type.
+                        encoded[1..9].copy_from_slice(&sequence.to_be_bytes());
                         let (send, receive) = tokio::sync::oneshot::channel();
                         pending.lock().await.insert(sequence, send);
                         acknowledgement = Some(receive);
                         sequence = sequence.wrapping_add(1).max(1);
                     }
-                    let encoded = match message.encode() {
-                        Ok(encoded) => encoded,
-                        Err(error) => {
-                            let _ = request.reply.send(Err(error));
-                            continue;
-                        }
-                    };
                     let operation = async {
                         writer.write_all(&encoded).await?;
                         if let Some(acknowledgement) = acknowledgement {
@@ -424,13 +415,15 @@ impl Channel {
         self.events.subscribe()
     }
     pub async fn send(&self, message: Message, timeout: std::time::Duration) -> Result<Completion> {
-        message.encode()?;
+        let needs_clipboard_ack = matches!(message, Message::Clipboard { .. });
+        let encoded = message.encode()?;
         let deadline = tokio::time::Instant::now() + timeout;
         let (reply, receive) = tokio::sync::oneshot::channel();
         let operation = async {
             self.requests
                 .send(Request {
-                    message,
+                    encoded,
+                    needs_clipboard_ack,
                     deadline,
                     reply,
                 })

@@ -107,6 +107,8 @@ import UserNotifications
         return
       }
       switch call.method {
+      case "network.checkLocalAccess":
+        LocalNetworkPermission.check { result($0) }
       case "window.openIndependent":
         self.openIndependentScene(call, result: result)
       case "window.showWorkbench":

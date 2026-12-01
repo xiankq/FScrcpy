@@ -937,6 +937,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlRotate => 'Повернуть';
 
   @override
+  String get controlRotationUnchanged =>
+      'Экран телефона ещё не повернулся. Возможно, текущее приложение ограничивает поворот.';
+
+  @override
   String get controlCloseScreen => 'Закрыть экран';
 
   @override

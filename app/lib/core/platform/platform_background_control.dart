@@ -15,6 +15,12 @@ final class PlatformBackgroundControl implements BackgroundControl {
   bool get _disposed => isDisposed();
 
   @override
+  Future<void> setNotificationLanguage(String languageTag) async {
+    if (_disposed) throw RequestFailure('disposed', l10n.sysPlatformClosed);
+    await _request('background.language', {'language': languageTag});
+  }
+
+  @override
   Future<BackgroundStatus> readBackgroundStatus() =>
       _readBackground('background.status', const {});
 

@@ -286,8 +286,8 @@ class DeviceDetailsPage extends ConsumerWidget {
       actions: [
         GlassActionIcon(
           tooltip: context.l10n.devicesRefresh,
-          onPressed: refresh,
-          icon: const Icon(AppIcons.refresh),
+          onPressed: query.isLoading ? null : refresh,
+          icon: AppRefreshIcon(refreshing: query.isLoading),
         ),
       ],
       child: AsyncContent<DeviceReading<DeviceDetails>>(

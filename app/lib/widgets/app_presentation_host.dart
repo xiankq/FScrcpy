@@ -2,6 +2,7 @@ import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/notifications/models/system_notice.dart';
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -13,6 +14,7 @@ import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
 import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
 import 'package:fscrcpy/core/lifecycle/app_snapshot_notifier.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/widgets/clipboard_visibility.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
@@ -52,6 +54,26 @@ class AppPresentationHost extends HookConsumerWidget {
     useStream(systemNotifications.changes);
     // 切换界面语言（应用内或跟随系统）后，系统设置里的提醒渠道名称跟着换。
     final locale = Localizations.maybeLocaleOf(context);
+    final background = Platform.isAndroid
+        ? ref.watch(backgroundControlProvider)
+        : null;
+    useEffect(() {
+      if (background == null || locale == null) return null;
+      unawaited(() async {
+        try {
+          await background.setNotificationLanguage(locale.toLanguageTag());
+        } catch (error, stack) {
+          FlutterError.reportError(
+            FlutterErrorDetails(
+              exception: error,
+              stack: stack,
+              library: 'background notification language',
+            ),
+          );
+        }
+      }());
+      return null;
+    }, [background, locale]);
     final shownLocale = useRef(locale);
     useEffect(() {
       if (shownLocale.value == locale) return null;

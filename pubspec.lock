@@ -624,10 +624,10 @@ packages:
     dependency: transitive
     description:
       name: liquid_glass_widgets
-      sha256: ec477e8724e9e74576dbfec1fd083591acb618e64c87d4f826ccfa4d44e07c11
+      sha256: b109b702b4c14ac2301b6ac9af1e822aac28d42b22ff4723cd80210321f7356e
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "1.19.0"
+    version: "1.24.0"
   listen:
     dependency: transitive
     description:

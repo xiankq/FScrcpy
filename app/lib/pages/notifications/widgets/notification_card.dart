@@ -147,10 +147,23 @@ class NotificationCard extends HookConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: DesignTokens.spacingXs,
                   children: [
+                    if (appName.isNotEmpty &&
+                        notification.title.isNotEmpty &&
+                        appName != notification.title)
+                      Text(
+                        appName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.footnote.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
                     Text(
-                      notification.title.isEmpty
-                          ? context.l10n.pagesPhoneNotification
-                          : notification.title,
+                      notification.title.isNotEmpty
+                          ? notification.title
+                          : notification.appName.isNotEmpty
+                          ? notification.appName
+                          : context.l10n.pagesPhoneNotification,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: type.headline,

@@ -927,6 +927,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get controlRotate => 'หมุน';
 
   @override
+  String get controlRotationUnchanged =>
+      'หน้าจอโทรศัพท์ยังไม่หมุน แอปที่ใช้อยู่อาจจำกัดการหมุนหน้าจอ';
+
+  @override
   String get controlCloseScreen => 'ปิดหน้าจอ';
 
   @override

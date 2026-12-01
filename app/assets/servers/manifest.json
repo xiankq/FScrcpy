@@ -10,8 +10,8 @@
     {
       "id": "companion",
       "file": "companion.zlib",
-      "sha256": "c6a0cab5b8b13a41bdd976cb27550e00fccb3aeb9a016a31c75273785486a00a",
-      "size": 59731
+      "sha256": "0b4bc6b9b703860a6cb77e96c8c63d1983e3a274df7a68421e1c6446bbe2b5ed",
+      "size": 59851
     },
     {
       "id": "arm64-v8a",

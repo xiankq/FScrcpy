@@ -112,8 +112,8 @@ class TransfersPage extends HookConsumerWidget {
         ),
       GlassActionIcon(
         tooltip: context.l10n.transfersRefresh,
-        onPressed: refresh,
-        icon: const Icon(AppIcons.refresh),
+        onPressed: query.isLoading ? null : refresh,
+        icon: AppRefreshIcon(refreshing: query.isLoading),
       ),
     ];
     return WorkspacePanes(

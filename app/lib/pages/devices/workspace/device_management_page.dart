@@ -149,7 +149,6 @@ class DeviceManagementPage extends ConsumerWidget {
             children: [
               ConnectSwitchRow(
                 title: Text(context.l10n.devicesClipboardSync),
-                subtitle: Text(context.l10n.devicesClipboardSyncSubtitle),
                 icon: LucideIcons.clipboard,
                 iconColor: FunctionTone.transfer,
                 value: preferences.clipboardSync ?? false,

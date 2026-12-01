@@ -235,8 +235,6 @@ done''';
     } on SocketException catch (error) {
       final code = switch (error.osError?.errorCode) {
         1 || 13 || 10013 => 'permission_denied',
-        // macOS 15+/iOS 的本地网络隐私拒绝在套接字层表现为 EHOSTUNREACH(65)；其他系统的 65 不是这个含义。
-        65 when Platform.isMacOS || Platform.isIOS => 'permission_denied',
         61 || 111 || 10061 => 'connection_refused',
         _ => 'network_error',
       };

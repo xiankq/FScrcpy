@@ -35,6 +35,19 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
     );
     final query = ref.watch(provider);
     final systemSettings = ref.watch(systemSettingsProvider);
+    final localAccess = useFuture(
+      useMemoized(
+        () => device.transport == .usb
+            ? Future<bool?>.value(null)
+            : systemSettings.checkLocalNetwork(address: device.address),
+        [device.transport, device.address, revision.value, systemSettings],
+      ),
+      preserveState: false,
+    );
+    final checking =
+        query.isLoading ||
+        localAccess.connectionState == ConnectionState.waiting;
+    void refresh() => revision.value++;
     // 从这里打开本地网络设置后，回到前台时自动重新检查一次。
     final returningFromSettings = useRef(false);
     useEffect(() {
@@ -42,7 +55,7 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
         onResume: () {
           if (!returningFromSettings.value) return;
           returningFromSettings.value = false;
-          revision.value++;
+          refresh();
         },
       );
       return listener.dispose;
@@ -50,12 +63,13 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
     // 连接诊断（Ardot H16 2:704）：连接检查、处理入口与功能检查分组，底部通栏「重新检查」。
     return PageFrame(
       title: context.l10n.devicesConnectionDiagnostics,
-      bottom: query.hasValue
+      bottom: query.hasValue || revision.value > 0
           ? AppButton(
               role: AppButtonRole.primary,
               expand: true,
-              onPressed: () => revision.value++,
+              onPressed: checking ? null : refresh,
               icon: AppIcons.refresh,
+              busy: checking,
               label: context.l10n.devicesRecheck,
             )
           : null,
@@ -64,7 +78,7 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
           loading: query.isLoading,
           data: query.value,
           error: query.error,
-          onRefresh: () => ref.invalidate(provider),
+          onRefresh: refresh,
           emptyTitle: context.l10n.devicesDiagnosticsEmpty,
           builder: (context, data) {
             final current = data.device;
@@ -74,7 +88,9 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
             final usb = current.transport == DeviceTransport.usb;
             final reachable = data.tcpReachable;
             final networkDenied =
-                !usb && data.networkError == 'permission_denied';
+                !usb &&
+                (data.networkError == 'permission_denied' ||
+                    reachable != true && localAccess.data == false);
             final identity = data.identityPresent;
             final checks = <({String name, bool ok, String message})>[
               (

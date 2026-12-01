@@ -223,13 +223,12 @@ class AppUpdatesPage extends HookConsumerWidget {
                 subtitle: status.value == null
                     ? null
                     : Text(status.value!(context.l10n)),
-                trailing: checking.value
-                    ? null
-                    : AppButton(
-                        size: AppButtonSize.section,
-                        onPressed: check,
-                        label: context.l10n.settingsCheckAction,
-                      ),
+                trailing: AppButton(
+                  size: AppButtonSize.section,
+                  onPressed: checking.value ? null : check,
+                  busy: checking.value,
+                  label: context.l10n.settingsCheckAction,
+                ),
                 onTap: checking.value ? null : check,
               ),
               if (newer != null && installed != null)

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/system_settings.dart';
+
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -39,6 +42,8 @@ void main() {
   late _Connections connections;
   late _Reconcile probe;
   late Future<void> Function() reconcile;
+  Completer<Map<String, dynamic>>? networkPermission;
+  late List<Uri> settingsOpened;
   late ProviderContainer container;
   final scope = Object();
   final provider = connectionAttemptProvider(scope: scope);
@@ -52,8 +57,22 @@ void main() {
     deviceReaderProvider.overrideWithValue(management),
     deviceConnectionsProvider.overrideWithValue(connections),
     reconcileStateProvider.overrideWithValue(reconcile),
+    systemSettingsProvider.overrideWithValue(
+      SystemSettings(
+        operatingSystem: 'ios',
+        request: (_, _) async => networkPermission == null
+            ? {'allowed': true}
+            : await networkPermission!.future,
+        launch: (uri) async {
+          settingsOpened.add(uri);
+          return true;
+        },
+      ),
+    ),
   ];
   setUp(() {
+    networkPermission = null;
+    settingsOpened = [];
     setup = _Setup();
     management = _Management();
     connections = _Connections();
@@ -65,6 +84,46 @@ void main() {
     actions = container.read(provider.notifier);
   });
   tearDown(() => container.dispose());
+
+  testWidgets('局域网授权期间锁定表单，拒绝时打开设置，允许后连接原端口', (tester) async {
+    final denied = networkPermission = Completer();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: const ConnectionFormPage(address: '192.168.1.42', port: '5555'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('连接设备'));
+    await tester.pump();
+    final fields = tester.widget<ConnectionAddressFields>(
+      find.byType(ConnectionAddressFields),
+    );
+    expect(fields.enabled, isFalse);
+    expect(management.saves, isEmpty);
+
+    denied.complete({'allowed': false});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('打开本地网络设置'));
+    await tester.pumpAndSettle();
+    expect(settingsOpened, [Uri.parse('app-settings:')]);
+    expect(management.saves, isEmpty);
+
+    final permission = networkPermission = Completer();
+    await tester.tap(find.text('连接设备'));
+    await tester.pump();
+    permission.complete({'allowed': true});
+    await tester.pump();
+    expect(management.saves.single.endpoint.port, 5555);
+    management.saves.single.result.completeError(
+      const RequestFailure('connect_failed', 'test completed'),
+    );
+    await tester.pumpAndSettle();
+  });
 
   test('保存记录期间取消，迟到记录不接续连接；回收失败只重试原尝试', () async {
     final submission = actions.submit(_connect);

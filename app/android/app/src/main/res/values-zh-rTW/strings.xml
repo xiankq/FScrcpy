@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">FScrcpy</string>
     <string name="channel_connections">裝置連線與活動</string>
-    <string name="notification_keepalive_title">FScrcpy 正在保持裝置活動</string>
-    <string name="notification_keepalive_text">保持裝置連線、探索和進行中的活動。</string>
+    <string name="notification_keepalive_title">FScrcpy 正在背景執行</string>
     <string name="notification_keepalive_stop">停止裝置活動</string>
     <string name="channel_audio">裝置聲音</string>
     <string name="notification_audio_title">FScrcpy 正在播放裝置聲音</string>

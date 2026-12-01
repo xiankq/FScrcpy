@@ -117,6 +117,7 @@ class ControlSettingsSection extends HookConsumerWidget {
 
     // 标题和选项文字在弹层里按当时的界面语言生成，打开期间切换语言会跟着换。
     Future<void> choose(
+      BuildContext anchor,
       Localized title,
       Map<int, String> Function(AppLocalizations) labels,
       int selected,
@@ -130,9 +131,10 @@ class ControlSettingsSection extends HookConsumerWidget {
             ..add(0);
       final next = await showChoicePicker<int>(
         context: context,
+        anchor: anchor,
         title: title,
         options: options,
-        label: (option) => labels(context.l10n)[option] ?? fallback(option),
+        label: (l10n, option) => labels(l10n)[option] ?? fallback(option),
         isSelected: (option) => option == selected,
       );
       if (next != null && next != selected && context.mounted) {
@@ -195,7 +197,8 @@ class ControlSettingsSection extends HookConsumerWidget {
                   '${current.maxSize}P',
               onTap: applying.value
                   ? null
-                  : () => choose(
+                  : (anchor) => choose(
+                      anchor,
                       (l10n) => l10n.controlClarity,
                       _clarity,
                       current.maxSize,
@@ -211,7 +214,8 @@ class ControlSettingsSection extends HookConsumerWidget {
                   '${current.maxFps} FPS',
               onTap: applying.value
                   ? null
-                  : () => choose(
+                  : (anchor) => choose(
+                      anchor,
                       (l10n) => l10n.controlFrameRateLimit,
                       _frameRates,
                       current.maxFps,
@@ -225,9 +229,10 @@ class ControlSettingsSection extends HookConsumerWidget {
               currentValue: _codecLabel(current.codec),
               onTap: applying.value
                   ? null
-                  : () async {
+                  : (anchor) async {
                       final next = await showChoicePicker<VideoCodec>(
                         context: context,
+                        anchor: anchor,
                         title: (l10n) => l10n.controlVideoFormat,
                         options: {
                           VideoCodec.h264,
@@ -235,13 +240,13 @@ class ControlSettingsSection extends HookConsumerWidget {
                           VideoCodec.av1,
                           current.codec,
                         },
-                        label: _codecLabel,
+                        label: (_, value) => _codecLabel(value),
                         isSelected: (value) => value == current.codec,
-                        disabledReason: (value) {
+                        disabledReason: (l10n, value) {
                           final option = codecs[value];
                           return option == null
                               ? null
-                              : _codecReason(context.l10n, option);
+                              : _codecReason(l10n, option);
                         },
                       );
                       if (next != null && next != current.codec) {
@@ -255,16 +260,17 @@ class ControlSettingsSection extends HookConsumerWidget {
               currentValue: current.encoder ?? auto,
               onTap: applying.value || encoders.isEmpty
                   ? null
-                  : () async {
+                  : (anchor) async {
                       final next = await showChoicePicker<({String? name})>(
                         context: context,
+                        anchor: anchor,
                         title: (l10n) => l10n.controlVideoEncoder,
                         options: [
                           (name: null),
                           for (final name in encoders) (name: name),
                         ],
-                        label: (value) =>
-                            value.name ?? context.l10n.settingsValueAuto,
+                        label: (l10n, value) =>
+                            value.name ?? l10n.settingsValueAuto,
                         isSelected: (value) => value.name == current.encoder,
                       );
                       if (next != null && next.name != current.encoder) {
@@ -280,14 +286,15 @@ class ControlSettingsSection extends HookConsumerWidget {
                   : context.l10n.controlAutomaticDecoder,
               onTap: applying.value
                   ? null
-                  : () async {
+                  : (anchor) async {
                       final next = await showChoicePicker<bool>(
                         context: context,
+                        anchor: anchor,
                         title: (l10n) => l10n.controlVideoDecoder,
                         options: const [false, true],
-                        label: (value) => value
-                            ? context.l10n.controlSoftwareDecoder
-                            : context.l10n.controlAutomaticDecoder,
+                        label: (l10n, value) => value
+                            ? l10n.controlSoftwareDecoder
+                            : l10n.controlAutomaticDecoder,
                         isSelected: (value) =>
                             value == current.softwareDecoding,
                       );

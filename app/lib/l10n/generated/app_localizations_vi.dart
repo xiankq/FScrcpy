@@ -933,6 +933,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get controlRotate => 'Xoay';
 
   @override
+  String get controlRotationUnchanged =>
+      'Màn hình điện thoại chưa xoay. Ứng dụng hiện tại có thể hạn chế xoay màn hình.';
+
+  @override
   String get controlCloseScreen => 'Đóng màn hình';
 
   @override

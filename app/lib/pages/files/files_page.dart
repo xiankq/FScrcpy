@@ -384,6 +384,11 @@ class FilesPage extends HookConsumerWidget {
                   ]
                 : [
                     GlassActionIcon(
+                      tooltip: context.l10n.filesRefresh,
+                      onPressed: busy || query.loading ? null : refresh,
+                      icon: AppRefreshIcon(refreshing: query.loading),
+                    ),
+                    GlassActionIcon(
                       tooltip: atStorageRoot
                           ? context.l10n.filesSearchFiles
                           : context.l10n.filesSearchThisFolder,
@@ -564,11 +569,6 @@ class FilesPage extends HookConsumerWidget {
                                           () => actions.createDirectory(name),
                                         );
                                       },
-                              ),
-                              GlassMenuAction(
-                                label: context.l10n.filesRefresh,
-                                icon: const Icon(AppIcons.refresh),
-                                onPressed: busy ? null : refresh,
                               ),
                             ])
                               liquid.GlassMenuItem(

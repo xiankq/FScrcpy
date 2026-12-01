@@ -1,8 +1,7 @@
 {
   "android.app_name": "FScrcpy",
   "android.channel_connections": "การเชื่อมต่อและกิจกรรมของอุปกรณ์",
-  "android.notification_keepalive_title": "FScrcpy กำลังให้อุปกรณ์ทำงานต่อ",
-  "android.notification_keepalive_text": "กำลังรักษาการเชื่อมต่อ การค้นหา และกิจกรรมของอุปกรณ์",
+  "android.notification_keepalive_title": "FScrcpy กำลังทำงานในเบื้องหลัง",
   "android.notification_keepalive_stop": "หยุดกิจกรรมของอุปกรณ์",
   "android.channel_audio": "เสียงของอุปกรณ์",
   "android.notification_audio_title": "FScrcpy กำลังเล่นเสียงของอุปกรณ์",

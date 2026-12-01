@@ -262,6 +262,7 @@
   "controlConvertToAppWindow": "Abrir como ventana de app",
   "controlKeyboard": "Teclado",
   "controlRotate": "Girar",
+  "controlRotationUnchanged": "La pantalla del teléfono aún no ha girado. Es posible que la app actual limite el giro.",
   "controlCloseScreen": "Cerrar pantalla",
   "controlCollapseTools": "Ocultar herramientas de pantalla",
   "routerDevice": "Dispositivo",

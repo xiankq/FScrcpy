@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
@@ -304,50 +303,4 @@ class GlassSideToolbar extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 库的 `GlassPopover`（liquid_glass_widgets 1.19.0）收起后，形变控制器的「正在收起」
-/// 标志要等下次真正展开才复位，而下次展开前的内容测量见到这个标志就放弃，面板从此
-/// 打不开。这里在每次完全收起后换一个新的面板状态；展开、收起仍是库的形变与弹簧。
-class ReopenableGlassPopover extends StatefulWidget {
-  const ReopenableGlassPopover({
-    super.key,
-    required this.controller,
-    required this.builder,
-  });
-
-  final liquid.GlassPopoverController controller;
-
-  /// 用给定的 key 与收起回调构建库的 `GlassPopover`（传给它的 `key` 与 `onClose`）。
-  final liquid.GlassPopover Function(Key key, VoidCallback onClose) builder;
-
-  @override
-  State<ReopenableGlassPopover> createState() => _ReopenableGlassPopoverState();
-}
-
-class _ReopenableGlassPopoverState extends State<ReopenableGlassPopover> {
-  var _generation = 0;
-  var _watching = false;
-
-  void _closing() {
-    if (_watching) return;
-    _watching = true;
-    // 浮层在收起动画结束时隐藏并重建一帧；逐帧检查，隐藏后换状态。中途又展开时
-    // 继续等到真正收起。
-    void check(Duration _) {
-      if (!mounted) return;
-      if (widget.controller.isOpen) {
-        SchedulerBinding.instance.addPostFrameCallback(check);
-        return;
-      }
-      _watching = false;
-      setState(() => _generation++);
-    }
-
-    SchedulerBinding.instance.addPostFrameCallback(check);
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.builder(ValueKey(_generation), _closing);
 }

@@ -266,6 +266,7 @@
   "controlConvertToAppWindow": "Ouvrir en fenêtre d’app",
   "controlKeyboard": "Clavier",
   "controlRotate": "Faire pivoter",
+  "controlRotationUnchanged": "L’écran du téléphone n’a pas pivoté. L’app en cours peut limiter la rotation.",
   "controlCloseScreen": "Fermer l’écran",
   "controlCollapseTools": "Masquer les outils d’écran",
   "routerDevice": "Appareil",

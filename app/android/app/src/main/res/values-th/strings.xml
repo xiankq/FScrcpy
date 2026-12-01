@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">FScrcpy</string>
     <string name="channel_connections">การเชื่อมต่อและกิจกรรมของอุปกรณ์</string>
-    <string name="notification_keepalive_title">FScrcpy กำลังให้อุปกรณ์ทำงานต่อ</string>
-    <string name="notification_keepalive_text">กำลังรักษาการเชื่อมต่อ การค้นหา และกิจกรรมของอุปกรณ์</string>
+    <string name="notification_keepalive_title">FScrcpy กำลังทำงานในเบื้องหลัง</string>
     <string name="notification_keepalive_stop">หยุดกิจกรรมของอุปกรณ์</string>
     <string name="channel_audio">เสียงของอุปกรณ์</string>
     <string name="notification_audio_title">FScrcpy กำลังเล่นเสียงของอุปกรณ์</string>

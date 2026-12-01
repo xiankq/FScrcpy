@@ -45,7 +45,8 @@ import 'package:fscrcpy/router/route_observers.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 
-import 'package:fscrcpy/widgets/dialogs.dart' show confirm, showFeedback;
+import 'package:fscrcpy/widgets/dialogs.dart'
+    show confirm, feedback, showFeedback;
 import 'package:fscrcpy/widgets/remote_failure.dart';
 import 'package:fscrcpy/widgets/remote_views.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -84,6 +85,8 @@ class _ControlPageState extends ConsumerState<ControlPage>
   StreamSubscription<MobileRemoteRequest>? _mobileRequests;
   RemoteWindowPane? _pane;
   (Size, double)? _desktopScreenGeometry;
+  bool? _mobileLandscape;
+  Timer? _rotationConfirmation;
   var _windowActive = true;
   var _windowFocused = true;
   RemoteWindowRequest? _request;
@@ -445,7 +448,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
     // 副作用提交前先消耗意图，缺少回执意味着结果未知，恢复画面不能自动重放。
     switch (action.tool) {
       case RemoteTool.rotate:
-        await send(const ControlAction.rotate());
+        await rotate();
       case RemoteTool.screen:
         await send(ControlAction.screenPower(on: action.value == 'on'));
       case RemoteTool.text:
@@ -810,6 +813,23 @@ class _ControlPageState extends ConsumerState<ControlPage>
       inputs.releaseInputs(binding: binding);
   Future<void> send(ControlAction action, {RemoteBinding? binding}) =>
       inputs.send(action, binding: binding);
+  Future<void> rotate() async {
+    if (!canSendInput) return;
+    final binding = presentation.binding;
+    final landscape = presentation.imageWidth > presentation.imageHeight;
+    await send(const ControlAction.rotate(), binding: binding);
+    if (!mounted || presentation.binding != binding || !canSendInput) return;
+    _rotationConfirmation?.cancel();
+    _rotationConfirmation = Timer(const Duration(seconds: 2), () {
+      if (mounted &&
+          presentation.binding == binding &&
+          canSendInput &&
+          landscape == (presentation.imageWidth > presentation.imageHeight)) {
+        feedback(context, context.l10n.controlRotationUnchanged);
+      }
+    });
+  }
+
   KeyEventResult key(FocusNode node, KeyEvent event) =>
       inputs.key(event, ime: ime);
   void pressNavigationKey(int code) {
@@ -908,6 +928,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
   @override
   void dispose() {
     _retired = true;
+    _rotationConfirmation?.cancel();
     _pane?.close = null;
     _clipboardFocusRevision++;
     sessionLifecycle.dispose();
@@ -926,6 +947,9 @@ class _ControlPageState extends ConsumerState<ControlPage>
     keyboardFocus.dispose();
     if (_pane == null) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
+    if (_mobileLandscape != null) {
+      unawaited(SystemChrome.setPreferredOrientations(const []));
     }
     super.dispose();
   }
@@ -996,6 +1020,35 @@ class _ControlPageState extends ConsumerState<ControlPage>
       ),
     );
     final desktop = _pane?.desktop;
+    final platform = Theme.of(context).platform;
+    final display = View.of(context).display;
+    final phone = (display.size / display.devicePixelRatio).shortestSide < 600;
+    if (desktop == null &&
+        phone &&
+        (platform == TargetPlatform.android ||
+            platform == TargetPlatform.iOS) &&
+        !presentation.covered &&
+        !loadingBackdrop &&
+        valid &&
+        presentation.imageGeometryReady) {
+      final landscape = presentation.imageWidth > presentation.imageHeight;
+      if (_mobileLandscape != landscape) {
+        _mobileLandscape = landscape;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _mobileLandscape != landscape) return;
+          unawaited(
+            SystemChrome.setPreferredOrientations(
+              landscape
+                  ? const [
+                      DeviceOrientation.landscapeLeft,
+                      DeviceOrientation.landscapeRight,
+                    ]
+                  : const [DeviceOrientation.portraitUp],
+            ),
+          );
+        });
+      }
+    }
     if (desktop != null &&
         !loadingBackdrop &&
         valid &&
@@ -1103,9 +1156,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
                       ? screenshot
                       : null,
                   onKeyboard: canSendInput ? showKeyboard : null,
-                  onRotate: canSendInput
-                      ? () => unawaited(send(const ControlAction.rotate()))
-                      : null,
+                  onRotate: canSendInput ? () => unawaited(rotate()) : null,
                   deviceLabel: deviceName(currentDevice ?? widget.device),
                   connectionLabel: unverified || currentDevice == null
                       ? context.l10n.controlConnectionUnverified

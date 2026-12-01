@@ -151,6 +151,7 @@ class WorkspaceAppGrid extends StatelessWidget {
                             children: [
                               for (final app in apps)
                                 SizedBox(
+                                  key: ValueKey((app.userId, app.packageName)),
                                   width: constraints.maxWidth / fit,
                                   child: Builder(
                                     builder: (source) => Tooltip(

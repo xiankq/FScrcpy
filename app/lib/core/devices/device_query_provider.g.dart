@@ -499,7 +499,7 @@ final class InstalledDeviceAppsProvider
 }
 
 String _$installedDeviceAppsHash() =>
-    r'fd857708c10cee1effb7d56313484ad24902a5fc';
+    r'1f450cd1065b942b67d43d95c770a2222d5813e6';
 
 final class InstalledDeviceAppsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<DeviceApp>>, String> {
@@ -576,7 +576,7 @@ final class RunningDeviceAppsProvider
   }
 }
 
-String _$runningDeviceAppsHash() => r'866f1e5f88f6969bc992202b855a84db1c700d84';
+String _$runningDeviceAppsHash() => r'd011457d8998eab95a8a52a30dbf4a5869baa815';
 
 final class RunningDeviceAppsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<RunningDeviceApps>, String> {
@@ -651,7 +651,7 @@ final class DeviceAppIconProvider
   }
 }
 
-String _$deviceAppIconHash() => r'a7f456074ab4571303d7b1f90af9beec20d7035d';
+String _$deviceAppIconHash() => r'd4fb65edd6ea540b6a0329b4d1865d3b6dd3e99f';
 
 final class DeviceAppIconFamily extends $Family
     with

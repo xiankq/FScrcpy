@@ -10,15 +10,18 @@ import android.app.Service
 import android.content.Intent
 import android.content.Context
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import java.util.Locale
 
 /** 应用拥有的设备连接前台服务，与媒体独立。 */
 class ConnectionService : Service() {
     companion object {
         private const val STOP = "com.fscrcpy.app.STOP_CONNECTIONS"
         private var lifetime: BackgroundKeepAliveState? = null
+        private var notificationLanguage: String? = null
         val running get() = lifetime?.running == true
         val connectionRequested get() = lifetime?.requested == true
         val audioRequested get() = AudioPlaybackService.requested
@@ -86,6 +89,12 @@ class ConnectionService : Service() {
             }
         }
 
+        fun setNotificationLanguage(context: Context, language: String) {
+            if (notificationLanguage == language) return
+            notificationLanguage = language
+            refreshNotification(context)
+        }
+
         private fun resumeConnections(context: Context) {
             try {
                 keepConnections(context, true, automatic = true)
@@ -132,9 +141,14 @@ class ConnectionService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, ConnectionService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "connections") else @Suppress("DEPRECATION") Notification.Builder(this)
+        val localized = notificationLanguage?.let { tag ->
+            val configuration = Configuration(resources.configuration)
+            configuration.setLocale(Locale.forLanguageTag(tag))
+            createConfigurationContext(configuration)
+        } ?: this
         val notification = builder.setSmallIcon(R.drawable.ic_connection)
-            .setContentTitle(getString(R.string.notification_keepalive_title)).setContentText(getString(R.string.notification_keepalive_text))
-            .setContentIntent(open).setOngoing(true).addAction(Notification.Action.Builder(null, getString(R.string.notification_keepalive_stop), stop).build()).build()
+            .setContentTitle(localized.getString(R.string.notification_keepalive_title))
+            .setContentIntent(open).setOngoing(true).addAction(Notification.Action.Builder(null, localized.getString(R.string.notification_keepalive_stop), stop).build()).build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(2101, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         else startForeground(2101, notification)
         state(this).started()

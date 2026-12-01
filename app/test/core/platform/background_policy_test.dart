@@ -107,6 +107,10 @@ final _disposed = throwsA(
 
 final class _Background implements BackgroundControl {
   final receipt = Completer<BackgroundStatus>();
+
+  @override
+  Future<void> setNotificationLanguage(String languageTag) async {}
+
   final requests = <({bool enabled, bool automatic})>[];
 
   @override
