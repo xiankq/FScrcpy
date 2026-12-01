@@ -13,7 +13,7 @@
 
 | 要改的东西 | 先读 |
 | --- | --- |
-| 术语、设备身份、连接和资源由谁负责 | [词表](GLOSSARY.md)、[领域文档约定](.agents/skills/setup-matt-pocock-skills/domain.md) |
+| 术语、设备身份、连接和资源由谁负责 | [词表](GLOSSARY.md)、[领域文档约定](docs/agents/domain.md) |
 | 产品行为、功能范围 | [产品规格](designs/prod/README.md)、[规格写法](designs/prod/AGENTS.md) |
 | 页面、路由、状态、服务 | [应用代码规则](app/lib/AGENTS.md) |
 | 视觉、主题、token、共享控件 | [设计规则](designs/AGENTS.md)、[视觉规范](designs/design.md) |
@@ -43,6 +43,6 @@
 
 ## Agent skills
 
-- 工单和规格写成 `.scratch/<功能名>/` 下的 Markdown。处理工单前读[本地工单约定](.agents/skills/setup-matt-pocock-skills/issue-tracker-local.md)。
-- 分诊使用五个默认角色。分诊前读[标签映射](.agents/skills/setup-matt-pocock-skills/triage-labels.md)。
-- 探索代码前读[领域文档约定](.agents/skills/setup-matt-pocock-skills/domain.md)和[词表](GLOSSARY.md)。本项目只有一个领域上下文；`docs/adr/` 下有 ADR 时读与改动相关的那几篇。
+- 工单和规格写成 `.scratch/<功能名>/` 下的 Markdown。处理工单前读[本地工单约定](docs/agents/issue-tracker-local.md)。
+- 分诊使用五个默认角色。分诊前读[标签映射](docs/agents/triage-labels.md)。
+- 探索代码前读[领域文档约定](docs/agents/domain.md)和[词表](GLOSSARY.md)。本项目只有一个领域上下文；`docs/adr/` 下有 ADR 时读与改动相关的那几篇。

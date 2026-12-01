@@ -179,7 +179,6 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
     final long id;
     final Map<?, ?> config;
     final TextureRegistry.SurfaceProducer producer;
-    final TextureRegistry.SurfaceTextureEntry surfaceTexture;
     final Object decoderLock = new Object();
     final Object audioLock = new Object();
     AudioTrack audio;
@@ -201,7 +200,7 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
       width = Math.max(1, (int) number(config, "width", 1));
       height = Math.max(1, (int) number(config, "height", 1));
       if (isAudio) {
-        producer = null; surfaceTexture = null;
+        producer = null;
         int minimum = AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
         {
           AudioTrack.Builder builder = new AudioTrack.Builder()
@@ -219,38 +218,31 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
         audio.play();
       } else {
         audio = null;
-        TextureRegistry.SurfaceProducer candidate = textures.createSurfaceProducer();
-        // 部分引擎上的 ImageReader 生产者不能应用编解码器裁剪和旋转；Flutter SurfaceTexture 消费者会应用生产者变换矩阵。
-        if (candidate.handlesCropAndRotation()) {
-          producer = candidate; surfaceTexture = null;
-          producer.setSize(width, height);
-          surface = producer.getSurface();
-          producer.setCallback(new TextureRegistry.SurfaceProducer.Callback() {
-            @Override public void onSurfaceCleanup() {
-              // 此回调是释放栅栏，返回后 Flutter 立即销毁消费者；只向 worker 投递任务会与销毁发生竞态。
-              synchronized (decoderLock) {
-                if (decoder != 0) nativeSetSurface(decoder, null);
-                surface = null;
-              }
+        // 屏幕采集在编码前已应用旋转。让 Flutter 选择与当前 GPU 后端匹配的纹理，
+        // 避免在 Vulkan 下逐帧从 OpenGL SurfaceTexture 拷贝。
+        producer = textures.createSurfaceProducer();
+        producer.setSize(width, height);
+        surface = producer.getSurface();
+        producer.setCallback(new TextureRegistry.SurfaceProducer.Callback() {
+          @Override public void onSurfaceCleanup() {
+            // Flutter 在回调返回后销毁消费者，先同步移除解码器的目标。
+            synchronized (decoderLock) {
+              if (decoder != 0) nativeSetSurface(decoder, null);
+              surface = null;
             }
-            @Override public void onSurfaceAvailable() {
-              synchronized (decoderLock) {
-                surface = producer.getSurface();
-                if (!disposed && decoder != 0) nativeSetSurface(decoder, surface);
-              }
+          }
+          @Override public void onSurfaceAvailable() {
+            synchronized (decoderLock) {
+              surface = producer.getSurface();
+              if (!disposed && decoder != 0) nativeSetSurface(decoder, surface);
             }
-          });
-        } else {
-          candidate.release(); producer = null;
-          surfaceTexture = textures.createSurfaceTexture();
-          surfaceTexture.surfaceTexture().setDefaultBufferSize(width, height);
-          surface = new Surface(surfaceTexture.surfaceTexture());
-        }
+          }
+        });
       }
     }
 
     long textureId() {
-      return producer != null ? producer.id() : surfaceTexture != null ? surfaceTexture.id() : -1L;
+      return producer != null ? producer.id() : -1L;
     }
     void open() {
       synchronized (decoderLock) {
@@ -272,10 +264,6 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
       if (textureReleased) return;
       textureReleased = true;
       if (producer != null) { producer.setCallback(null); producer.release(); }
-      if (surfaceTexture != null) {
-        if (surface != null) surface.release();
-        surfaceTexture.release();
-      }
     }
     void releasePlatform() {
       if (platformReleased) return;
@@ -291,12 +279,8 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
         width = nextWidth; height = nextHeight;
         synchronized (decoderLock) {
           if (disposed) return;
-          if (producer != null) {
-            producer.setSize(width, height);
-            surface = producer.getSurface();
-          } else if (surfaceTexture != null) {
-            surfaceTexture.surfaceTexture().setDefaultBufferSize(width, height);
-          }
+          producer.setSize(width, height);
+          surface = producer.getSurface();
           if (decoder != 0) nativeSetSurface(decoder, surface);
         }
       });

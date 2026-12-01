@@ -3,6 +3,7 @@ pub mod native;
 pub mod video;
 pub const MAX_PACKET_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_CONFIGURATION_BYTES: usize = 256 * 1024;
+pub(crate) const PACKET_PADDING: usize = 64;
 pub type MediaResult<T> = std::result::Result<T, MediaError>;
 #[derive(Debug, thiserror::Error)]
 #[error("{message}")]
