@@ -1823,7 +1823,10 @@ impl AdbStream {
                     self.offset += count;
                     if self.inner.burst_mode {
                         self.pending_credit += count;
-                        self.try_return_credit();
+                        // 协议解析可能分开读取包头与负载，把同一个 WRTE 的信用合并归还。
+                        if self.offset == self.buffer.len() {
+                            self.try_return_credit();
+                        }
                     }
                     if self.offset == self.buffer.len() && self.pending_ack {
                         // 先同步尝试，避免读取取消丢失已复制字节。
