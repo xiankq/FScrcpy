@@ -2,80 +2,67 @@
 
 # FScrcpy
 
-![FScrcpy：在电脑和平板上，直接看见并操作身边的 Android 手机](docs/assets/readme/hero-zh.jpg)
+在电脑、平板或另一部手机上查看并操作你的 Android 手机。通过 USB 或无线调试授权后，就能打开手机屏幕、浏览文件和相册，并在两端传送文件。被控手机无需另外安装应用。
 
-FScrcpy 让你在电脑、平板或另一部手机上，直接看见并操作身边的 Android 手机。用 USB 或无线调试连上之后，可以打开手机屏幕、管理文件、浏览相册、收发文件。手机上不需要安装任何 App，用的是 Android 自带的调试授权。
+![FScrcpy 的 macOS 设备工作台与同一台 Android 设备的远控画面](docs/assets/readme/workbench-zh.jpg)
 
-![手机屏幕，开在电脑上](docs/assets/readme/screen-zh.jpg)
+[下载 FScrcpy](https://github.com/xiankq/FScrcpy/releases) · [项目官网](https://xiankq.github.io/FScrcpy/) · [变更记录](CHANGELOG.md)
 
-![文件、相册与传输](docs/assets/readme/files-zh.jpg)
+## 下载与更新
 
-![几步就能连上](docs/assets/readme/connect-zh.jpg)
-
-## 能做什么
-
-- **打开手机屏幕**：整机画面开在窗口里，键盘、鼠标、触控都能操作；也可以把某个应用单独开成一个窗口。
-- **文件与相册**：浏览手机里的文件和照片，在两边之间发送、取回，每个任务都能看到进度和结果。
-- **连接**：同一网络里的手机会自动出现；扫码或输入配对码即可无线连接，也可以直接插 USB。
-- **多平台**：Windows、macOS、Linux、Android、iOS 和 iPadOS 都能当主控。各平台支持的功能见[平台与能力](designs/prod/compatibility.md)。
-
-## 下载
-
-到 [GitHub Releases](https://github.com/xiankq/FScrcpy/releases) 下载。当前是预览版。
-
-| 平台 | 选哪个文件 |
+| 主控平台 | GitHub Releases 下载包 |
 | --- | --- |
-| Windows | x64 或 ARM64 的安装器 `.exe`；不想安装就下载 `.zip`，完整解压后运行 `FScrcpy.exe`。安装器没有签名，SmartScreen 拦截时点「更多信息 › 仍要运行」 |
-| macOS | Apple 芯片或 Intel 的 `.dmg`，把「FScrcpy」拖进「应用程序」。应用未经 Apple 公证，首次打开前在终端运行 `xattr -dr com.apple.quarantine "/Applications/FScrcpy.app"`，或者先打开一次，再到「系统设置 › 隐私与安全性」点「仍要打开」 |
-| Linux | x64 或 ARM64 的 AppImage、DEB、RPM 或 tar.gz |
-| Android | 按 CPU 架构选 APK；不确定就下载 `android-universal.apk` |
-| iOS / iPadOS | 预览版只能在 Apple 芯片 Mac 的模拟器里运行；真机安装需要自行签名 |
+| Windows | 按系统架构选择 x64 或 ARM64 安装器 `.exe`，也可下载便携 `.zip`，完整解压后运行 `FScrcpy.exe`。 |
+| macOS | Apple 芯片选 arm64，Intel 选 x64。打开 DMG，将 FScrcpy 拖入「应用程序」。 |
+| Linux | 按系统和架构选择 AppImage、DEB、RPM 或 tar.gz。 |
+| Android | 选择与手机架构对应的 APK，或下载以 `-android-universal.apk` 结尾的通用包。 |
+| iOS / iPadOS | GitHub 预览版提供 Apple 芯片 Mac 的模拟器包和未签名的真机编译归档。真机安装需要自行签名。 |
 
-桌面版自带 ADB，不用另外安装。每个文件的详细区别见[下载包说明](docs/releasing.md)。
+桌面包已内置 ADB。Windows 安装器未签名，macOS 应用未经 Apple 公证。下载后可按发布页的 `SHA256SUMS` 或 GitHub 构建来源证明校验文件。各格式的安装、首次打开和校验方法见[下载包说明](docs/releasing.md#怎么选下载包)。
 
-### 校验
-
-仓库改名后构建的发布文件可以用 `gh attestation verify 文件名 --repo xiankq/FScrcpy` 校验 GitHub 构建来源。也可以对照对应发布页的 `SHA256SUMS` 核对文件的 SHA-256。
+配置了更新渠道的正式包可在「设置 › 关于与更新」手动检查。发现新版后，点击「前往发布渠道」打开下载页。公开预览版请从 GitHub Releases 手动下载新版并安装。
 
 ## 第一次连接
 
-1. 在被控的 Android 手机上打开「开发者选项」。
-2. 用 USB 连接就打开「USB 调试」；无线连接就打开「无线调试」。
-3. 在 FScrcpy 里点「添加设备」，按提示插线、扫码或输入配对码。
-4. 手机弹出授权提示时，只授权你信任的电脑。
+1. 在被控 Android 手机上启用「开发者选项」。
+2. 连 USB 时打开「USB 调试」并使用支持数据传输的线缆。使用 Wi‑Fi 时，将两台设备连到同一网络，在手机上打开「无线调试」。
+3. 在 FScrcpy 中选择「添加设备」，按提示检查 USB 连接、扫码或输入配对码。手机出现授权请求时，先核对主控设备再允许。
+4. 设备显示已连接后，打开设备工作台，选择「打开手机屏幕」「文件」或「相册」。
 
-连接、配对、重连的区别见[设备连接](designs/prod/device-connection.md)。
+iPhone 和 iPad 通过无线方式连接。不同主控平台和 Android 版本支持的能力见[平台与能力](designs/prod/compatibility.md)。更多操作见[使用指南](docs/interaction-flow-manual.md)。
+
+## 产品预览
+
+- 用键盘、鼠标或触控操作整机画面。在支持的设备上，可以把手机应用单独打开为一个窗口。
+- 浏览文件和相册，在两端发送或取回文件，并在「传输」查看进度和结果。
+- 界面默认跟随系统语言，也可以在「设置 › 语言」中切换。
+
+![桌面上的手机屏幕和独立应用窗口](docs/assets/readme/screen-zh.jpg)
+
+<details>
+<summary>查看文件传输和设备连接示意</summary>
+
+![文件、相册和传输进度](docs/assets/readme/files-zh.jpg)
+
+![附近设备、扫码配对和设备列表](docs/assets/readme/connect-zh.jpg)
+
+</details>
 
 ## 从源码运行
 
-需要 Flutter 3.50.1、`rust-toolchain.toml` 指定的 Rust、Node.js 22 和 Python 3。编译 Android 还需要 JDK 21 和 Android SDK；编译桌面版需要对应系统的原生编译工具。
+按[贡献指南](CONTRIBUTING.md#准备开发环境)安装 Flutter、Rust 和目标平台所需的工具。然后在仓库根目录运行：
 
 ```sh
-export PUB_HOSTED_URL=https://pub.flutter-io.cn   # 使用锁文件里的 Pub 镜像
+export PUB_HOSTED_URL=https://pub.flutter-io.cn
 flutter pub get --enforce-lockfile
 cd app
-flutter run -d <设备>
+flutter run
 ```
 
-各系统的构建依赖、检查命令和提交流程见[贡献指南](CONTRIBUTING.md)。
+了解功能与实现约定，可查阅[产品规格](designs/prod/README.md)、[视觉规范](designs/design.md)、[构建脚本](scripts/README.md)和[发布流程](docs/releasing.md)。
 
-## 文档
+## 反馈与参与
 
-| 文档 | 内容 |
-| --- | --- |
-| [产品规格](designs/prod/README.md) | 每个页面和功能应该怎么表现 |
-| [视觉规范](designs/design.md) | 颜色、字体、控件和布局 |
-| [构建脚本](scripts/README.md) | 本机检查、构建、打包和清理缓存 |
-| [发布流程](docs/releasing.md) | 从试打包到公开发布 |
-| [变更记录](CHANGELOG.md) | 每个版本的变化 |
-| [第三方组件](THIRD_PARTY_NOTICES.md) | 随附的外部代码、素材和许可 |
+欢迎用中文或英文[提交问题或建议](https://github.com/xiankq/FScrcpy/issues/new/choose)。涉及设备授权或私人数据的安全问题，请按[安全报告](SECURITY.md)私下提交。参与开发前可以阅读[贡献指南](CONTRIBUTING.md)和[社区行为准则](CODE_OF_CONDUCT.md)。
 
-目录：Flutter 应用在 `app/`；可复用的 Dart 接口在 `packages/`，对应的 Rust 实现在 `rust/`；在手机上临时运行的组件在 `servers/`。
-
-## 反馈
-
-问题和建议请[提交 issue](https://github.com/xiankq/FScrcpy/issues)。安全问题请按[安全报告](SECURITY.md)私下提交。
-
-## 许可
-
-项目代码使用 [MIT 许可证](LICENSE)。外部组件和设计素材沿用各自的许可，见[第三方组件](THIRD_PARTY_NOTICES.md)。
+项目代码使用 [MIT 许可证](LICENSE)。随附的外部组件和素材沿用各自的许可证，详见[第三方声明](THIRD_PARTY_NOTICES.md)。

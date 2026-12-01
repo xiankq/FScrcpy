@@ -12,4 +12,4 @@
 | nv-codec-headers / libva | Linux 媒体构建用头文件、随桌面包提供的 libva 与其声明 | [nv-codec-headers 固定版本](packages/media_codec/third_party/nv-codec-headers.lock.json) · [libva 上游](https://github.com/intel/libva) |
 | 设计素材 | 设计稿中的示例照片、Android 应用图标与 MiSans 字体 | [设计素材来源](designs/assets/README.md) · [MiSans 来源与许可](designs/assets/fonts/misans/README.md) |
 
-GitHub 发布流程会收集对应的媒体上游归档、校验文件、补丁和构建脚本，应用包也保留原生依赖随附的许可。首次公开前需验证静态链接媒体库的重新链接材料。办理步骤见[维护者清单](docs/release-owner-checklist.md)。
+GitHub Release 附带媒体库的对应源码、校验文件、补丁和构建脚本。应用包保留原生依赖随附的许可。修改或替换媒体库时，请使用同一版本的项目源码和媒体源码归档。[替换 FFmpeg 后重新构建](docs/releasing.md#替换-ffmpeg-后重新构建)

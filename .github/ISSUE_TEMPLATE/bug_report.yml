@@ -1,0 +1,49 @@
+name: 问题反馈 / Bug report
+description: 报告安装、更新、连接或使用中的问题 / Report an installation, update, connection or usage problem
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有 Issues。请勿公开发布漏洞详情、密钥、配对码、设备地址、序列号或个人内容。
+        Search existing issues first. Keep security details, keys, pairing codes, device addresses, serial numbers and personal data out of public reports.
+        [私下报告安全问题 / Report a security issue privately](https://github.com/xiankq/FScrcpy/security/advisories/new)
+  - type: input
+    id: version
+    attributes:
+      label: FScrcpy 版本 / FScrcpy version
+      description: 在「设置 › 关于与更新」查看版本和构建号。也可填写安装包文件名。Use Settings › About and updates, or enter the package filename.
+      placeholder: 0.1.0 (9) / Preview 9
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: 主控系统 / Host system
+      placeholder: Windows 11 ARM64, macOS 26 arm64, Android 16…
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 被控设备与连接方式 / Android device and connection
+      description: 连接相关问题请填写。For connection issues, include the model, Android version and connection method.
+      placeholder: Pixel 8, Android 16, USB / wireless pairing / IP
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 从哪个页面或安装步骤开始？每次都能遇到吗？Where does it start, and how often does it happen?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果 / Expected and actual result
+      description: 写明期望的结果和看到的现象，可附错误原文。Describe what you expected and what you saw, including any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 截图、录屏或日志 / Screenshots, recordings or logs
+      description: 可选。上传前请移除个人信息和调试凭据。Optional. Remove personal information and debugging credentials before uploading.

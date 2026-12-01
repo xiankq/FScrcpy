@@ -1,88 +1,65 @@
 # 发布 FScrcpy
 
-## 先试打包
+## 试打包
 
-- 自动：改动了构建配置、打包工具或依赖锁文件的提交合入 `main` 后，**Packages** 工作流自动试打包，同时为之后的发版准备依赖缓存。
-- 手动：任何分支都可以在 **Actions → Packages → Run workflow** 启动。完成后在这次运行的 **Artifacts** 里下载产物。
-- 手动启动时的 `windows_timing` 选项：
-  - `off`（默认）：跑完整的试打包矩阵。
-  - `x64` 或 `x64-and-arm64`：只构建选定的 Windows 架构，并输出详细编译日志。`x64-and-arm64` 使用单独的媒体缓存，可以反复运行，对比冷构建和缓存命中时的耗时。
+在 GitHub **Actions › Packages › Run workflow** 为候选分支试打包，从本次运行的 **Artifacts** 下载产物。构建配置、打包工具或依赖锁变更合入 `main` 时也会自动试打包。Windows 构建耗时可用该工作流的 `windows_timing` 选项单独排查。
 
-| 平台 | 架构 | Actions 试打包 | GitHub 公开预览 | 正式发布 |
-| --- | --- | --- | --- | --- |
-| Android | arm64-v8a、armeabi-v7a、x86_64、通用 | 调试 APK | 4 个同签名、同构建号的 APK | 使用发布签名 |
-| Windows | x64、ARM64 | 未签名的安装器 EXE、便携 ZIP | 同试打包 | 同试打包 |
-| Linux | x64、ARM64 | AppImage、DEB、RPM、tar.gz | 同试打包 | 同试打包 |
-| macOS | Apple 芯片、Intel | 两个 DMG（应用只做临时签名，未经 Apple 公证） | 同试打包 | 同试打包 |
-| iOS 和 iPadOS | arm64 | Apple 芯片 Mac 用的模拟器包、未签名的 iPhoneOS 编译归档 | 同试打包 | 通过 TestFlight 或 App Store 分发 |
+试打包会检验原生库和资源，并在运行器上试装 Windows 安装器及 Linux DEB。用实际设备验证启动、连接和覆盖安装。Android 试打包使用调试签名，覆盖安装的验收应使用与旧版签名一致的发布包。
 
-桌面包不使用付费或第三方代码签名：Windows、Linux 包不签名，macOS 应用只有构建时的临时签名（ad-hoc）、不做 Apple 公证。用户首次打开的方法写在 [README](../README.md#下载)。只有 Android 用项目自己的密钥签名。
+## 发布前检查
 
-CI（`ci.yml`）在 PR 以及 `main`、`dev` 分支上运行，检查生成物、代码格式、静态分析和测试。试打包会校验原生库、运行资源和应用标识，并在对应的运行器上试装、卸载 Windows 安装器和 Linux DEB。启动和实际使用仍需要下载后在真实设备上验证。
+- 用上一版与候选版核对覆盖安装。Android 应用 ID、Apple Bundle ID、桌面应用标识、数据目录及签名发生变化时，先验证迁移或重装流程，并在版本说明里告诉用户。
+- Android 公开预览和正式版共用发布签名。`release` 环境使用 [Packages 工作流](../.github/workflows/package.yml) 声明的签名 Secrets，`ANDROID_SIGNER_SHA256` 保存证书 SHA-256 指纹。用 `apksigner verify --print-certs 旧版.apk` 核对上一版，再配置发布环境。密钥库和密码存放在密钥管理器中。
+- 新增或更换分发组件、字体、截图或插画时，确认可以公开分发，并更新[第三方声明](../THIRD_PARTY_NOTICES.md)或[设计素材来源](../designs/assets/README.md)。媒体库、补丁或构建方式有变化时，按下文核对媒体源码归档并实测重新链接。
+- 公开入口有变更时，用普通 GitHub 账号检查 Issues 表单和[私下安全报告](../SECURITY.md)入口。
 
-### 在 iOS 模拟器试用
+## 发布预览版或正式版
 
-在 Apple 芯片 Mac 上解压 `ios-simulator-arm64-debug.tar.gz`，启动一个 iPhone 或 iPad 模拟器，把解压出的 `Runner.app` 拖进模拟器。也可以在仓库根目录运行 `dart scripts/build_host.dart ios --simulator` 自己生成。这个流程不需要 Apple 开发者证书。
+1. 更新 `app/pubspec.yaml` 的版本和构建号。每次公开新包都递增构建号。把面向用户的变更写进 [CHANGELOG.md](../CHANGELOG.md) 对应的版本节，例如 `## 0.2.0`。
+2. 将改动合入 `main`，为通过推送 CI 的候选提交创建发布标签。公开预览由 `PUBLIC_PREVIEWS_ENABLED=true` 启用，对应 `v0.2.0-preview.1`。正式发布由 `PUBLIC_RELEASES_ENABLED=true` 启用，对应 `v0.2.0`。有上一正式版时，正式发布的基础版本号和构建号均须高于上一版。
+3. **Release** 工作流等待该提交的 **CI** 和全部打包作业成功。收到环境审核请求时核对标签和 Android 签名。工作流会生成构建来源证明，在草稿中核对上传后的文件和 SHA-256，再公开发布。
+4. 从公开的发布页下载本次包，核对文件校验值并按实际提供的平台试装。Android 从上一已发布版本覆盖并打开应用，Windows 试装安装器并启动便携包，Linux 试装对应包并启动 AppImage，macOS 从下载的 DMG 安装并打开。确认原设备记录和设置仍可读取。
 
-`ios-arm64-release.tar.gz` 只用来确认真机目标能编译通过。要在自己的 iPhone 或 iPad 上调试，用 Apple 账号登录 Xcode，选 Personal Team，Xcode 会生成短期开发签名。TestFlight 和 App Store 分发需要加入 Apple Developer Program。[Apple 开发者账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account/)
+公开预览标记为 **Pre-release**，并附带 iOS 模拟器包和未签名的真机编译归档。正式版标记为 **Latest**，附带更新清单。iOS 真机公开分发需另行配置 Apple 签名及 TestFlight 或 App Store。
 
-## 公开预览和正式发布
+上传中断时重跑失败的工作流。它会复用草稿里校验和一致的附件。已公开的版本有问题时，递增版本或构建号并发布修正版，保留旧发布供用户核对来源。
 
-1. 首次公开前，先完成[发布前补充清单](release-owner-checklist.md)里「首次公开前」的事项，再开启自动发布。
-2. 更新 `app/pubspec.yaml` 的版本，例如 `0.2.0+2`，并在 [CHANGELOG.md](../CHANGELOG.md) 加 `## 0.2.0`。每次公开新构建都要递增构建号（`+` 后的数字），Android 靠它判断能否覆盖升级。
-3. 改动合入 `main` 后推送发布标签：
-   - 公开预览：设置仓库变量 `PUBLIC_PREVIEWS_ENABLED=true`，推送 `v0.2.0-preview.1`。
-   - 正式发布：设置 `PUBLIC_RELEASES_ENABLED=true`，推送 `v0.2.0`。
-   - 各平台打包和该提交在 `main` 上的推送 CI 同时进行，两者都成功才会公开。两种标签使用同一个应用基础版本和同一套发布签名。
-4. **Release** 工作流出现审核请求时，核对标签和签名来源后批准。公开前工作流为每个附件生成 GitHub 构建来源证明。工作流先把附件上传到草稿，核对 GitHub 返回的完整附件清单和 SHA-256，再公开。预览标记为 **Pre-release**；正式版标记为 **Latest**，并附带应用更新清单。
-5. 从 Releases 页面下载并验证：
-   - Android：先装上一个已发布版本，再覆盖安装新版。
-   - Windows：安装、卸载，以及便携版启动。
-   - Linux：安装包和 AppImage。
-   - macOS：把下载的 DMG 拖进「应用程序」，按 [README](../README.md#下载) 的首次打开方法启动。
+### 验证应用更新
 
-发布页按操作系统和架构列出直达下载链接。
+正式 Android、Windows、macOS 和 Linux 包从 GitHub 最新正式发布读取 `release-feed.json`。清单保留历次正式版本的记录和对应下载页。公开预览与 Actions 试打包使用各自的手动下载渠道。
 
-- 公开预览：18 个客户端安装包和 2 个 iOS 编译归档，另附媒体对应源码和 `SHA256SUMS`。
-- 正式版：18 个客户端安装包，另附媒体对应源码、`SHA256SUMS` 和 `release-feed.json`（更新清单）。更新清单保留上一版本的记录；应用从更新入口打开对应的下载页面，由用户自己安装。
-
-覆盖升级要求以下标识保持不变：Android 应用 ID、Apple Bundle ID、Linux 和 Windows 的系统应用标识、应用数据目录。改这些标识之前，先检查数据迁移、系统授权和覆盖安装。
-
-## 替换 FFmpeg 后重新构建
-
-安装包里的媒体模块静态链接了 FFmpeg。要修改 FFmpeg 并重新链接，下载同一个 Release 的项目源码和 `media-source.tar.gz`。媒体源码归档里有精确的上游源码、补丁、锁文件和构建脚本。
-
-1. 解压项目源码，按[开发环境](../CONTRIBUTING.md#准备开发环境)安装 Flutter、Rust 和平台 SDK，在仓库根目录运行 `flutter pub get --enforce-lockfile`。另外解压媒体源码归档，把其中 `upstream/` 里的归档复制到仓库的 `.dart_tool/media_codec/source/`，文件名保持不变。
-2. 解压其中的 FFmpeg 上游归档，打上 `packages/media_codec/third_party/ffmpeg.lock.json` 里列出的原有补丁。把你的改动保存成基于这棵源码树的 Git 补丁，放进 `packages/media_codec/third_party/patches/`，并按现有条目的格式把补丁的相对路径和 SHA-256 追加到锁文件。构建工具会按顺序打补丁，库版本或补丁变化时自动重新编译。
-3. 在对应的系统和架构上构建：
-   - Android：`dart scripts/android.dart build --mode debug --abi universal`。也可以先用 `dart scripts/android.dart init-signing` 生成自己的签名，再用 `--mode release` 构建。
-   - 桌面：`dart scripts/build_host.dart <linux|windows|macos> --arch <x64|arm64>`。
-   - iOS 模拟器：`dart scripts/build_host.dart ios --simulator`。
-   - iPhoneOS：`dart scripts/build_host.dart ios` 编译，再在 Xcode 里用自己的签名安装。
-4. 确认新包里是改过的媒体模块：启动应用，播放一段短视频或打开一次远控画面，确认能正常解码。各平台需要的 SDK 和额外工具见 [Packages 工作流](../.github/workflows/package.yml)。
+1. 以未登录状态打开 [正式版更新清单](https://github.com/xiankq/FScrcpy/releases/latest/download/release-feed.json)。首个正式版公开后，确认清单可下载，且最新记录中的版本、构建号和 GitHub 发布页与安装包一致。
+2. 在已配置同一更新源的较低版本中打开「设置 › 关于与更新」，手动检查。核对「发现新版本」显示的版本与摘要，确认「前往发布渠道」打开该版下载页。首次正式发布时，可用配置同一地址的较低版本测试包代替旧正式包。
+3. 手动安装新版并重新检查，确认已是最新版本。安装前后核对已有设备记录和设置。
 
 ## 怎么选下载包
 
-Windows、Linux 和 macOS 的下载包都已内置 ADB。
+| 平台 | 安装与首次启动 |
+| --- | --- |
+| Windows | 按架构下载安装器或便携 ZIP。便携版需完整解压，再运行 `FScrcpy.exe`。从可信的发布页下载并校验来源后，若 SmartScreen 拦截，可在「更多信息」选择「仍要运行」。 |
+| macOS | Apple 芯片选 arm64，Intel 选 x64。打开 DMG，将 FScrcpy 拖进「应用程序」。应用使用临时签名，未经 Apple 公证。校验来源后若系统阻止打开，先尝试启动，再在「系统设置 › 隐私与安全性」选择「仍要打开」。 |
+| Linux | Debian、Ubuntu 可用 DEB，Fedora 可用 RPM。AppImage 需加执行权限，缺少 FUSE 时可设置 `APPIMAGE_EXTRACT_AND_RUN=1` 运行，也可解压 tar.gz 后运行 `bundle/fscrcpy`。 |
+| Android | 不确定手机架构时选通用 APK。覆盖安装需保持签名兼容，并使用较高构建号。 |
+| iOS / iPadOS | 在 Apple 芯片 Mac 上解压预览版模拟器包，把 `Runner.app` 拖进已启动的模拟器。真机归档需要自行签名。 |
 
-- Android：近几年的真机通常选 `arm64-v8a`。不确定架构就选通用 APK。各个包可以按 Android 的签名和版本规则互相覆盖安装。
-- Windows：选和系统架构一致的安装器或便携 ZIP。安装向导里可以选择创建桌面快捷方式。便携版要解压整个目录，再运行 `FScrcpy.exe`。
-- Linux：Debian、Ubuntu 系列用 DEB，Fedora 系列用 RPM。AppImage 加上执行权限后直接打开；系统没有 FUSE 时，在命令前加 `APPIMAGE_EXTRACT_AND_RUN=1`，或者解压 tar.gz 后运行 `bundle/fscrcpy`。
-  - 构建基线是 Ubuntu 24.04。AppImage 和 tar.gz 依赖系统里的 GTK 3 和媒体相关库；ARM64 还依赖 libusb 1.0 和 zlib。
-  - 托盘图标用系统的 libayatana-appindicator3（DEB 和 RPM 列为推荐依赖）。系统里没有它时没有托盘，关闭主窗口直接退出。
-  - USB 连接需要系统允许当前用户访问手机；做不到时改用无线连接。
-- macOS：在「关于本机」查看芯片。Apple 芯片选 `arm64`，Intel 处理器选 `x64`。
+桌面包已内置 ADB。Linux 包以 Ubuntu 24.04 为构建基线。AppImage 和 tar.gz 仍需系统 GTK 3 与媒体相关库，ARM64 还需 libusb 1.0 和 zlib。在 Linux 上用 USB 时，系统需要允许当前用户访问被控手机。使用系统托盘需安装 libayatana-appindicator3。
 
-## 出错时怎么处理
+### 校验下载
 
-- CI 或签名失败：在 Actions 里打开失败的步骤查看。修改签名配置前先核对签名指纹，用错密钥生成的 APK 无法覆盖用户已安装的版本。
-- Android 的三个 ABI 包和通用包来自同一次构建，每个都单独校验包体和签名。依赖仓库返回限流或临时服务错误时，构建会等待后自动重试一次。
-- 上传中断：重新运行这个标签失败的那次运行。工作流会复用草稿里校验和一致的附件，只上传缺失或不一致的文件，最后再核对完整附件清单。
-- 排查耗时：在 Actions 里分别看运行器的开始时间和各步骤用时。构建脚本按编译、校验、归档、签名等阶段计时；仓库脚本的错误信息带阶段名，第三方工具的原始输出在对应阶段的日志里。
-- 已公开的版本有问题时，发布一个新版本来修正。不要删除已发布的标签、签名和附件，用户需要靠它们追溯手上的安装包。
+用 `SHA256SUMS` 中同名文件的值核对下载。macOS 可运行 `shasum -a 256 文件名`，Linux 用 `sha256sum 文件名`，Windows 在 PowerShell 中用 `Get-FileHash -Algorithm SHA256 文件名`。
 
-`SHA256SUMS` 用来确认下载的文件和上传到 GitHub 时一致：
+带有 GitHub 构建来源证明的附件可用 `gh attestation verify 文件名 --repo xiankq/FScrcpy` 核对构建仓库。
 
-- Linux：`sha256sum -c SHA256SUMS`
-- macOS：`shasum -a 256 -c SHA256SUMS`
-- Windows：PowerShell 运行 `Get-FileHash -Algorithm SHA256 文件名`，和清单里同名文件的值对比。
+## 替换 FFmpeg 后重新构建
+
+安装包里的媒体模块静态链接了 FFmpeg。从同一个 Release 下载项目源码和对应的 `media-source.tar.gz`，其中包含上游源码、补丁、锁文件和构建脚本。
+
+1. 按[开发环境](../CONTRIBUTING.md#准备开发环境)安装 Flutter、Rust 和平台 SDK。解压源码后，在仓库根目录使用 README 中的 Pub 镜像恢复锁定依赖。
+2. 解压媒体源码归档，将其中 `upstream/` 下的归档原名复制到仓库的 `.dart_tool/media_codec/source/`。解压 FFmpeg 上游归档，先应用 `packages/media_codec/third_party/ffmpeg.lock.json` 里已有的补丁，再将你的改动保存为 Git 补丁。把补丁放进 `packages/media_codec/third_party/patches/`，并在锁文件中追加相对路径和 SHA-256。
+3. 用目标平台的[构建脚本](../scripts/README.md#常用命令)重新构建。安装新包并打开一段视频或一次远控画面，确认媒体模块能正常解码。
+
+## 项目官网
+
+官网由 `main` 分支的 `/docs` 发布到 GitHub Pages。在仓库根目录运行 `python3 -m http.server 4173 --bind 127.0.0.1 --directory docs` 即可预览。
+
+下载区使用 GitHub 的公开 Releases。API 暂时不可用时，页面读取 `docs/site/release.json`，安装包仍从 GitHub 下载。公开新版后核对官网下载入口，并同步备用的公开版本记录。
