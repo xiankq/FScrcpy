@@ -920,6 +920,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlRotate => '회⁠전';
 
   @override
+  String get controlRotationUnchanged =>
+      '휴⁠대⁠폰 화⁠면⁠이 아⁠직 회⁠전⁠하⁠지 않⁠았⁠습⁠니⁠다. 현⁠재 앱⁠이 회⁠전⁠을 제⁠한⁠할 수 있⁠습⁠니⁠다.';
+
+  @override
   String get controlCloseScreen => '화⁠면 닫⁠기';
 
   @override

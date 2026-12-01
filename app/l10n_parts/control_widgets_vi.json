@@ -262,6 +262,7 @@
   "controlConvertToAppWindow": "Mở dạng cửa sổ ứng dụng",
   "controlKeyboard": "Bàn phím",
   "controlRotate": "Xoay",
+  "controlRotationUnchanged": "Màn hình điện thoại chưa xoay. Ứng dụng hiện tại có thể hạn chế xoay màn hình.",
   "controlCloseScreen": "Đóng màn hình",
   "controlCollapseTools": "Ẩn công cụ màn hình",
   "routerDevice": "Thiết bị",

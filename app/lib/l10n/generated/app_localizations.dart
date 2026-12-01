@@ -1714,6 +1714,12 @@ abstract class AppLocalizations {
   /// **'旋转'**
   String get controlRotate;
 
+  /// No description provided for @controlRotationUnchanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机画面方向暂无变化，当前应用可能限制了旋转。'**
+  String get controlRotationUnchanged;
+
   /// No description provided for @controlCloseScreen.
   ///
   /// In zh, this message translates to:

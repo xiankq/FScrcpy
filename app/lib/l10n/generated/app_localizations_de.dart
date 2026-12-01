@@ -939,6 +939,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlRotate => 'Drehen';
 
   @override
+  String get controlRotationUnchanged =>
+      'Der Bildschirm wurde noch nicht gedreht. Die aktuelle App kann die Drehung einschränken.';
+
+  @override
   String get controlCloseScreen => 'Bildschirm schließen';
 
   @override

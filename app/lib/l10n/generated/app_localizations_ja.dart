@@ -896,6 +896,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get controlRotate => '回転';
 
   @override
+  String get controlRotationUnchanged =>
+      'スマートフォンの画面はまだ回転していません。現在のアプリが回転を制限している場合があります。';
+
+  @override
   String get controlCloseScreen => '画面を閉じる';
 
   @override

@@ -262,6 +262,7 @@
   "controlConvertToAppWindow": "轉為獨立 App",
   "controlKeyboard": "鍵盤",
   "controlRotate": "旋轉",
+  "controlRotationUnchanged": "手機畫面方向暫未改變，目前的應用程式可能限制了旋轉。",
   "controlCloseScreen": "關閉畫面",
   "controlCollapseTools": "收起畫面工具",
   "routerDevice": "裝置",

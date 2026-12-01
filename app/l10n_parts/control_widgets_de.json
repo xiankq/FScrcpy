@@ -262,6 +262,7 @@
   "controlConvertToAppWindow": "Als App-Fenster öffnen",
   "controlKeyboard": "Tastatur",
   "controlRotate": "Drehen",
+  "controlRotationUnchanged": "Der Bildschirm wurde noch nicht gedreht. Die aktuelle App kann die Drehung einschränken.",
   "controlCloseScreen": "Bildschirm schließen",
   "controlCollapseTools": "Bildschirmtools ausblenden",
   "routerDevice": "Gerät",

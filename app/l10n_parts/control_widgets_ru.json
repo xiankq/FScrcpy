@@ -262,6 +262,7 @@
   "controlConvertToAppWindow": "Открыть в окне приложения",
   "controlKeyboard": "Клавиатура",
   "controlRotate": "Повернуть",
+  "controlRotationUnchanged": "Экран телефона ещё не повернулся. Возможно, текущее приложение ограничивает поворот.",
   "controlCloseScreen": "Закрыть экран",
   "controlCollapseTools": "Скрыть инструменты экрана",
   "routerDevice": "Устройство",

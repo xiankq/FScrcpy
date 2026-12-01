@@ -266,6 +266,7 @@
   "controlConvertToAppWindow": "Abrir como janela da app",
   "controlKeyboard": "Teclado",
   "controlRotate": "Rodar",
+  "controlRotationUnchanged": "O ecrã do telemóvel ainda não rodou. A aplicação atual pode restringir a rotação.",
   "controlCloseScreen": "Fechar ecrã",
   "controlCollapseTools": "Ocultar ferramentas do ecrã",
   "routerDevice": "Dispositivo",

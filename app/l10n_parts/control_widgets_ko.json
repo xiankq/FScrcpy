@@ -262,6 +262,7 @@
   "controlConvertToAppWindow": "앱 창으로 열기",
   "controlKeyboard": "키보드",
   "controlRotate": "회전",
+  "controlRotationUnchanged": "휴대폰 화면이 아직 회전하지 않았습니다. 현재 앱이 회전을 제한할 수 있습니다.",
   "controlCloseScreen": "화면 닫기",
   "controlCollapseTools": "화면 도구 숨기기",
   "routerDevice": "기기",

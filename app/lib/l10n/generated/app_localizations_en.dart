@@ -930,6 +930,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlRotate => 'Rotate';
 
   @override
+  String get controlRotationUnchanged =>
+      'The phone screen has not rotated. The current app may restrict rotation.';
+
+  @override
   String get controlCloseScreen => 'Close screen';
 
   @override

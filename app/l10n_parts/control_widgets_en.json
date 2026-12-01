@@ -262,6 +262,7 @@
   "controlConvertToAppWindow": "Open as app window",
   "controlKeyboard": "Keyboard",
   "controlRotate": "Rotate",
+  "controlRotationUnchanged": "The phone screen has not rotated. The current app may restrict rotation.",
   "controlCloseScreen": "Close screen",
   "controlCollapseTools": "Hide screen tools",
   "routerDevice": "Device",

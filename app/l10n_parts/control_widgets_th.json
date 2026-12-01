@@ -262,6 +262,7 @@
   "controlConvertToAppWindow": "เปิดเป็นหน้าต่างแอป",
   "controlKeyboard": "แป้นพิมพ์",
   "controlRotate": "หมุน",
+  "controlRotationUnchanged": "หน้าจอโทรศัพท์ยังไม่หมุน แอปที่ใช้อยู่อาจจำกัดการหมุนหน้าจอ",
   "controlCloseScreen": "ปิดหน้าจอ",
   "controlCollapseTools": "ซ่อนเครื่องมือหน้าจอ",
   "routerDevice": "อุปกรณ์",

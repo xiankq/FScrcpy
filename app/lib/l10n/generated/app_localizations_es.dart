@@ -940,6 +940,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get controlRotate => 'Girar';
 
   @override
+  String get controlRotationUnchanged =>
+      'La pantalla del teléfono aún no ha girado. Es posible que la app actual limite el giro.';
+
+  @override
   String get controlCloseScreen => 'Cerrar pantalla';
 
   @override

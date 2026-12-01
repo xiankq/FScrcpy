@@ -421,6 +421,7 @@
   "controlConvertToAppWindow": "转换为独立应用",
   "controlKeyboard": "键盘",
   "controlRotate": "旋转",
+  "controlRotationUnchanged": "手机画面方向暂无变化，当前应用可能限制了旋转。",
   "controlCloseScreen": "关闭画面",
   "controlCollapseTools": "收起画面工具",
   "routerDevice": "设备",

@@ -11,6 +11,7 @@
 #include <atomic>
 #include <cstring>
 #include <mutex>
+#include <tuple>
 #include <utility>
 #include <vector>
 #include "media_codec.h"
@@ -26,6 +27,7 @@ extern "C" {
   mc_decoder *_decoder;
   CVPixelBufferRef _pixelBuffer;
   CVPixelBufferPoolRef _pixelPool;
+  CGSize _pixelPoolSize;
   AVFrame *_latestFrame;
   uint64_t _latestSequence;
   uint64_t _pixelSequence;
@@ -33,7 +35,9 @@ extern "C" {
   const char *_pixelPath;
   dispatch_queue_t _worker;
   CIContext *_imageContext;
+  CGColorSpaceRef _outputColorSpace;
   SwsContext *_scaler;
+  std::tuple<int, int, int, int, bool> _scalerFormat;
   std::mutex _audioControlMutex;
   uint64_t _audioFramesSubmitted;
   double _audioClockOrigin;
@@ -173,13 +177,9 @@ static uint32_t MCCodec(id value) {
          (format == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange ||
           format == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange))) return CVPixelBufferRetain(source);
   }
-  if (_pixelPool) {
-    CFDictionaryRef attributes = CVPixelBufferPoolGetPixelBufferAttributes(_pixelPool);
-    NSDictionary *values = (__bridge NSDictionary *)attributes;
-    if ([values[(id)kCVPixelBufferWidthKey] intValue] != frame->width ||
-        [values[(id)kCVPixelBufferHeightKey] intValue] != frame->height) {
-      CVPixelBufferPoolRelease(_pixelPool); _pixelPool = NULL;
-    }
+  const CGSize size = CGSizeMake(frame->width, frame->height);
+  if (_pixelPool && !CGSizeEqualToSize(_pixelPoolSize, size)) {
+    CVPixelBufferPoolRelease(_pixelPool); _pixelPool = NULL;
   }
   if (!_pixelPool) {
     NSDictionary *attributes = @{(id)kCVPixelBufferWidthKey: @(frame->width),
@@ -187,6 +187,7 @@ static uint32_t MCCodec(id value) {
         (id)kCVPixelBufferIOSurfacePropertiesKey: @{}, (id)kCVPixelBufferMetalCompatibilityKey: @YES};
     if (CVPixelBufferPoolCreate(kCFAllocatorDefault, NULL, (__bridge CFDictionaryRef)attributes, &_pixelPool) != kCVReturnSuccess)
       return NULL;
+    _pixelPoolSize = size;
   }
   CVPixelBufferRef target = NULL;
   NSDictionary *limit = @{(id)kCVPixelBufferPoolAllocationThresholdKey: @4};
@@ -209,23 +210,33 @@ static uint32_t MCCodec(id value) {
       if (device) _imageContext = [CIContext contextWithMTLDevice:device options:@{kCIContextCacheIntermediates: @NO}];
     }
     if (!_imageContext) { CVPixelBufferRelease(target); return NULL; }
-    CGColorSpaceRef color = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    if (!_outputColorSpace) _outputColorSpace = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
     @try {
       CIImage *image = [CIImage imageWithCVPixelBuffer:source];
-      [_imageContext render:image toCVPixelBuffer:target bounds:CGRectMake(0, 0, frame->width, frame->height) colorSpace:color];
+      [_imageContext render:image toCVPixelBuffer:target bounds:CGRectMake(0, 0, frame->width, frame->height) colorSpace:_outputColorSpace];
     } @catch (NSException *exception) {
-      CGColorSpaceRelease(color); CVPixelBufferRelease(target); return NULL;
+      CVPixelBufferRelease(target); return NULL;
     }
-    CGColorSpaceRelease(color);
   } else {
-    _scaler = sws_getCachedContext(_scaler, frame->width, frame->height, (AVPixelFormat)frame->format,
-        frame->width, frame->height, AV_PIX_FMT_BGRA, SWS_BILINEAR, NULL, NULL, NULL);
     int space = matrix == AVCOL_SPC_SMPTE170M || matrix == AVCOL_SPC_BT470BG ? SWS_CS_ITU601 :
         matrix == AVCOL_SPC_SMPTE240M ? SWS_CS_SMPTE240M : matrix == AVCOL_SPC_FCC ? SWS_CS_FCC :
         matrix == AVCOL_SPC_BT2020_NCL || matrix == AVCOL_SPC_BT2020_CL ? SWS_CS_BT2020 : SWS_CS_ITU709;
-    const int *coefficients = sws_getCoefficients(space);
-    if (!_scaler || sws_setColorspaceDetails(_scaler, coefficients, frame->color_range == AVCOL_RANGE_JPEG,
-        coefficients, 1, 0, 1 << 16, 1 << 16) < 0 || CVPixelBufferLockBaseAddress(target, 0) != kCVReturnSuccess) {
+    const bool fullRange = frame->color_range == AVCOL_RANGE_JPEG;
+    const auto format = std::make_tuple(frame->width, frame->height, frame->format, space, fullRange);
+    if (!_scaler || _scalerFormat != format) {
+      _scaler = sws_getCachedContext(_scaler, frame->width, frame->height, (AVPixelFormat)frame->format,
+          frame->width, frame->height, AV_PIX_FMT_BGRA, SWS_BILINEAR, NULL, NULL, NULL);
+      const int *coefficients = sws_getCoefficients(space);
+      if (!_scaler || sws_setColorspaceDetails(_scaler, coefficients, fullRange,
+          coefficients, 1, 0, 1 << 16, 1 << 16) < 0) {
+        sws_freeContext(_scaler);
+        _scaler = NULL;
+        CVPixelBufferRelease(target);
+        return NULL;
+      }
+      _scalerFormat = format;
+    }
+    if (CVPixelBufferLockBaseAddress(target, 0) != kCVReturnSuccess) {
       CVPixelBufferRelease(target); return NULL;
     }
     uint8_t *planes[4] = {(uint8_t *)CVPixelBufferGetBaseAddress(target), NULL, NULL, NULL};
@@ -412,6 +423,7 @@ static uint32_t MCCodec(id value) {
   if (_pixelBuffer) { CVPixelBufferRelease(_pixelBuffer); _pixelBuffer = NULL; }
   if (_latestFrame) { mc_release_frame(_latestFrame); _latestFrame = NULL; }
   if (_pixelPool) { CVPixelBufferPoolRelease(_pixelPool); _pixelPool = NULL; }
+  if (_outputColorSpace) { CGColorSpaceRelease(_outputColorSpace); _outputColorSpace = NULL; }
   sws_freeContext(_scaler); _scaler = NULL; _imageContext = nil;
 }
 - (void)dealloc { [self close]; }
