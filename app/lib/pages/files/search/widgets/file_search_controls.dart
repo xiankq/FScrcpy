@@ -5,7 +5,9 @@ import 'package:fscrcpy/widgets/chips.dart';
 import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
-Map<FileCatalogFilter, String> get fileSearchFilters => {
+Map<FileCatalogFilter, String> get fileSearchFilters => _filters(l10n);
+
+Map<FileCatalogFilter, String> _filters(AppLocalizations l10n) => {
   FileCatalogFilter.all: l10n.filesTypeAllTypes,
   FileCatalogFilter.images: l10n.filesTypeImages,
   FileCatalogFilter.videos: l10n.filesTypeVideos,
@@ -66,9 +68,10 @@ class FileSearchTypeField extends StatelessWidget {
     onPressed: () async {
       final next = await showChoicePicker<FileCatalogFilter>(
         context: context,
+        anchor: context,
         title: (AppLocalizations l10n) => l10n.filesChooseFileType,
         options: fileSearchFilters.keys,
-        label: (option) => fileSearchFilters[option]!,
+        label: (l10n, option) => _filters(l10n)[option]!,
         isSelected: (option) => option == value,
       );
       if (next != null && context.mounted) onChanged(next);

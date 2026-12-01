@@ -20,6 +20,7 @@ import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/glass/glass_action_bar.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/loading_skeleton.dart';
 import 'package:fscrcpy/widgets/page_chrome.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
@@ -142,7 +143,7 @@ class GalleryPage extends HookConsumerWidget {
           else ...[
             GlassActionBarButton(
               label: context.l10n.galleryRefresh,
-              icon: const Icon(AppIcons.refresh),
+              icon: AppRefreshIcon(refreshing: gallery.loading),
               onPressed: gallery.loading ? null : reload,
             ),
             GlassActionBarButton(

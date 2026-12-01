@@ -87,10 +87,10 @@ class MediaCachePage extends HookConsumerWidget {
       actions: [
         GlassActionIcon(
           tooltip: context.l10n.settingsCacheRecheckTooltip,
-          onPressed: busy.value
+          onPressed: busy.value || query.isLoading
               ? null
               : () => ref.invalidate(cacheStatusProvider),
-          icon: const Icon(AppIcons.refresh),
+          icon: AppRefreshIcon(refreshing: query.isLoading),
         ),
       ],
       child: query.when(

@@ -144,7 +144,7 @@ Future<AppOpenMode?> _chooseMode(
   required bool hasIndependentWindow,
   required bool windowAvailable,
   BuildContext? source,
-}) {
+}) async {
   final colors = AppColors.of(context);
   final type = AppTypography.of(context);
   // 按传入控件的界面语言取文字；弹窗和抽屉用自己的 context，打开期间切换语言会跟着换。
@@ -155,9 +155,9 @@ Future<AppOpenMode?> _chooseMode(
       ? context.l10n.pagesAppSwitchToWindow
       : context.l10n.pagesAppOpenWindow;
   final anchor = source?.mounted == true ? source!.findRenderObject() : null;
-  if (hasIndependentWindow && anchor is RenderBox && anchor.hasSize) {
-    final navigator = Navigator.of(context, rootNavigator: true);
-    return liquid.showGlassContextMenu<AppOpenMode>(
+  if (anchor is RenderBox && anchor.hasSize) {
+    AppOpenMode? choice;
+    await liquid.showGlassContextMenu<void>(
       context: context,
       targetRect: anchor.localToGlobal(Offset.zero) & anchor.size,
       menuWidth: DesignTokens.componentMenuWidth,
@@ -182,17 +182,15 @@ Future<AppOpenMode?> _chooseMode(
           (AppOpenMode.phone, phoneLabel(context), AppIcons.navigationDevices),
           (AppOpenMode.window, windowLabel(context), LucideIcons.panelsTopLeft),
         ])
-          liquid.GlassMenuItem(
-            title: label,
-            height: DesignTokens.componentMenuItemHeight,
-            titleStyle: type.subheadline,
+          liquid.GlassContextMenuAction(
             icon: Icon(icon),
-            iconColor: colors.text,
-            iconSize: DesignTokens.componentMenuItemSize,
-            onTap: () => navigator.pop(mode),
+            enabled: mode == AppOpenMode.phone || windowAvailable,
+            onPressed: () => choice = mode,
+            child: Text(label, style: type.subheadline),
           ),
       ],
     );
+    return choice;
   }
 
   // 抽屉的关闭由标题栏 ✕ 承担；居中弹窗保留文字「取消」。

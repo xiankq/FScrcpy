@@ -19,20 +19,20 @@ Future<void> chooseScreenRatio(
   bool ownsScope() =>
       context.mounted &&
       identical(ref.read(settingsManagementProvider), source);
-  final options = {
-    ScreenAspectRatio.original: context.l10n.controlRatioOriginal,
-    ScreenAspectRatio.automatic: context.l10n.controlRatioAutomatic,
+  Map<ScreenAspectRatio, String> options(AppLocalizations l10n) => {
+    ScreenAspectRatio.original: l10n.controlRatioOriginal,
+    ScreenAspectRatio.automatic: l10n.controlRatioAutomatic,
     ScreenAspectRatio.portrait: '9:16',
     ScreenAspectRatio.photo: '3:4',
     ScreenAspectRatio.square: '1:1',
     ScreenAspectRatio.landscape: '16:9',
-    ScreenAspectRatio.custom: context.l10n.controlRatioCustom,
+    ScreenAspectRatio.custom: l10n.controlRatioCustom,
   };
   final choice = await showChoicePicker<ScreenAspectRatio>(
     context: context,
     title: (AppLocalizations l10n) => l10n.controlAspectRatio,
-    options: options.keys,
-    label: (option) => options[option]!,
+    options: ScreenAspectRatio.values,
+    label: (l10n, option) => options(l10n)[option]!,
     isSelected: (option) =>
         option == (preferences.remoteAspectRatio ?? ScreenAspectRatio.original),
   );

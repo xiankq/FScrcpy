@@ -169,12 +169,13 @@ class WirelessSetupPage extends HookConsumerWidget {
                         onPressed:
                             state.busy || state.loading || options.isEmpty
                             ? null
-                            : (anchor) async {
+                            : (_) async {
                                 final next = await showChoicePicker<String>(
                                   context: field.context,
+                                  anchor: field.context,
                                   title: (l10n) => l10n.setupTargetAddress,
                                   options: options.keys,
-                                  label: (option) => options[option]!,
+                                  label: (_, option) => options[option]!,
                                   isSelected: (option) => option == choice,
                                 );
                                 if (next != null && current()) {

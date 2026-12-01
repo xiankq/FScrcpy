@@ -1,31 +1,70 @@
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/choice_row.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/widgets/overlays.dart';
 
-/// 单选弹层。[title] 传 `(l10n) => l10n.xxx`；[label] 和 [disabledReason] 在弹层每次重建时
-/// 调用，用 `context.l10n` 取文案时打开期间切换语言也会跟着换。
+/// 在弹层自己的界面语言下构建标题、选项和禁用说明。
 Future<T?> showChoicePicker<T>({
   required BuildContext context,
   required Localized title,
   required Iterable<T> options,
-  required String Function(T) label,
+  required String Function(AppLocalizations, T) label,
   required bool Function(T) isSelected,
-  String? Function(T)? disabledReason,
-}) {
-  final rows = options.map((option) {
+  String? Function(AppLocalizations, T)? disabledReason,
+  BuildContext? anchor,
+}) async {
+  final choices = options.toList();
+  final box = anchor?.findRenderObject();
+  if (choices.length <= 5 && box is RenderBox) {
+    final colors = AppColors.of(context);
+    final type = AppTypography.of(context);
+    T? selection;
+    await liquid.showGlassContextMenu<void>(
+      context: context,
+      targetRect: box.localToGlobal(Offset.zero) & box.size,
+      menuWidth: DesignTokens.componentMenuWidth,
+      borderRadius: DesignTokens.componentMenuRounded,
+      rowBorderRadius: DesignTokens.componentMenuItemRounded,
+      quality: GlassMaterial.quality(context),
+      barrierColor: colors.scrim,
+      actions: [
+        for (final option in choices)
+          Builder(
+            builder: (context) {
+              final strings = context.l10n;
+              final name = label(strings, option);
+              final reason = disabledReason?.call(strings, option);
+              return liquid.GlassContextMenuAction(
+                isSelected: isSelected(option),
+                enabled: reason == null,
+                onPressed: () => selection = option,
+                child: Text(
+                  reason == null ? name : '$name\n$reason',
+                  style: type.subheadline,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            },
+          ),
+      ],
+    );
+    return selection;
+  }
+  final rows = choices.map((option) {
     return Builder(
       builder: (context) {
-        // 依赖本弹层的界面语言，切换语言时重建这一行并重新取文字。
-        Localizations.localeOf(context);
-        final reason = disabledReason?.call(option);
+        final strings = context.l10n;
+        final reason = disabledReason?.call(strings, option);
         return ChoiceRow<T>(
           value: option,
-          title: Text(label(option)),
+          title: Text(label(strings, option)),
           selected: isSelected(option),
           disabledReason: reason,
           onChanged: reason == null

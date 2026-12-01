@@ -21,7 +21,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  liquid_glass_widgets: ^1.19.0
+  liquid_glass_widgets: ^1.24.0
   hooks_riverpod: ^3.5.0
   flutter_hooks: ^0.21.4
   lucide_icons_flutter: ^4.0.3

@@ -146,33 +146,28 @@ class FileActionPopover extends HookWidget {
           MediaQuery.paddingOf(context).horizontal -
           2 * DesignTokens.componentPagePadding,
     );
-    return ReopenableGlassPopover(
+    return liquid.GlassPopover(
       controller: menu,
-      builder: (key, onClose) => liquid.GlassPopover(
-        key: key,
-        onClose: onClose,
-        controller: menu,
-        popoverWidth: width,
-        popoverBorderRadius: _panelRounded,
-        alignment: liquid.GlassMenuAlignment.bottomCenter,
-        quality: opaqueGlass(context) ? liquid.GlassQuality.minimal : null,
-        triggerBuilder: (context, toggle) => GlassActionBarButton(
-          label: label,
-          icon: icon,
-          tooltip: tooltip,
-          onPressed: toggle,
-        ),
-        contentBuilder: (context, close) => EscapeToClose(
-          onClose: close,
-          autofocus: true,
-          child: Padding(
-            padding: const EdgeInsets.all(DesignTokens.componentMenuPadding),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: size.height * .65),
-              child: SingleChildScrollView(
-                primary: false,
-                child: content(context, close),
-              ),
+      popoverWidth: width,
+      popoverBorderRadius: _panelRounded,
+      alignment: liquid.GlassMenuAlignment.bottomCenter,
+      quality: opaqueGlass(context) ? liquid.GlassQuality.minimal : null,
+      triggerBuilder: (context, toggle) => GlassActionBarButton(
+        label: label,
+        icon: icon,
+        tooltip: tooltip,
+        onPressed: toggle,
+      ),
+      contentBuilder: (context, close) => EscapeToClose(
+        onClose: close,
+        autofocus: true,
+        child: Padding(
+          padding: const EdgeInsets.all(DesignTokens.componentMenuPadding),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: size.height * .65),
+            child: SingleChildScrollView(
+              primary: false,
+              child: content(context, close),
             ),
           ),
         ),

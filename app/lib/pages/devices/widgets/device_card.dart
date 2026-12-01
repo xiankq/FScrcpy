@@ -2,6 +2,7 @@ import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -9,12 +10,12 @@ import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/navigation.dart';
-import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/devices/device_access.dart';
 import 'package:fscrcpy/widgets/devices/device_identity.dart';
 import 'package:fscrcpy/widgets/devices/device_status.dart';
@@ -140,49 +141,27 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
 
     Future<void> openMenu([Offset? position]) async {
       if (pending.value) return;
-      final overlay =
-          Overlay.of(context).context.findRenderObject()! as RenderBox;
       final box = context.findRenderObject()! as RenderBox;
-      final anchor =
-          position ?? box.localToGlobal(box.size.bottomRight(Offset.zero));
-      final action = await showMenu<VoidCallback>(
+      VoidCallback? selectedAction;
+      await liquid.showGlassContextMenu<void>(
         context: context,
-        popUpAnimationStyle: reduceMotionOf(context)
-            ? AnimationStyle.noAnimation
-            : null,
-        position: RelativeRect.fromSize(
-          Offset(anchor.dx, anchor.dy) & Size.zero,
-          overlay.size,
-        ),
-        items: [
+        targetRect: position == null
+            ? box.localToGlobal(Offset.zero) & box.size
+            : position & Size.zero,
+        menuWidth: DesignTokens.componentMenuWidth,
+        quality: GlassMaterial.quality(context),
+        barrierColor: colors.scrim,
+        actions: [
           for (final (label, icon, action) in actions)
-            PopupMenuItem(
-              value: action,
-              height: DesignTokens.componentMenuItemHeight,
-              child: Row(
-                children: [
-                  Icon(
-                    icon,
-                    size: DesignTokens.componentMenuItemSize,
-                    color: label == removeLabel ? colors.error : colors.text,
-                  ),
-                  const SizedBox(width: DesignTokens.spacingMd),
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: AppTypography.of(context).subheadline.copyWith(
-                        color: label == removeLabel
-                            ? colors.error
-                            : colors.text,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            liquid.GlassContextMenuAction(
+              isDestructive: label == removeLabel,
+              icon: Icon(icon),
+              onPressed: () => selectedAction = action,
+              child: Text(label),
             ),
         ],
       );
-      if (context.mounted) action?.call();
+      if (context.mounted) selectedAction?.call();
     }
 
     final status = switch (current.status) {

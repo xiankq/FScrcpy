@@ -3,18 +3,54 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
 import 'package:fscrcpy/core/control/models/video_session.dart';
 import 'package:fscrcpy/core/devices/device_apps.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 import 'package:fscrcpy/core/media/video_sessions.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/pages/apps/phone_app_launcher.dart';
+import 'package:fscrcpy/pages/apps/device_apps_page.dart';
+import 'package:fscrcpy/styles/theme.dart';
 
 import '../../support/fixed_state.dart';
 
 void main() {
+  testWidgets('从全部应用点击图标时在该应用项上打开菜单', (tester) async {
+    final videos = _Videos();
+    const device = DeviceSnapshot(id: 'device');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          deviceListProvider.overrideWith(FixedDeviceList.new),
+          recoveryStateProvider.overrideWith(FixedRecovery.new),
+          videoSessionsProvider.overrideWithValue(videos),
+          installedDeviceAppsProvider(device.id).overrideWith(
+            (_) async => [const DeviceApp(packageName: 'package', name: 'App')],
+          ),
+          deviceAppIconProvider((
+            deviceId: device.id,
+            packageName: 'package',
+            userId: null,
+          )).overrideWith((_) async => throw StateError('no test icon')),
+        ],
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: const DeviceAppsPage(device: device),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('App'));
+    videos.reads.single.complete([]);
+    await tester.pumpAndSettle();
+    expect(find.byType(liquid.GlassContextMenuAction), findsNWidgets(2));
+  });
+
   testWidgets('同一应用不重复打开，换源及离页后的旧核验不继续导航', (tester) async {
     final previous = _Videos();
     final replacement = _Videos();
