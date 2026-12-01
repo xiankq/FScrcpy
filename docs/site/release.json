@@ -1,0 +1,105 @@
+[
+  {
+    "tag_name": "v0.1.0-preview.9",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-11-30T17:51:18Z",
+    "assets": [
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-android-arm64-v8a.apk",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-android-arm64-v8a.apk",
+        "size": 23492614
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-android-armeabi-v7a.apk",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-android-armeabi-v7a.apk",
+        "size": 22905254
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-android-universal.apk",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-android-universal.apk",
+        "size": 61927948
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-android-x86_64.apk",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-android-x86_64.apk",
+        "size": 24636536
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-ios-simulator-arm64.tar.gz",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-ios-simulator-arm64.tar.gz",
+        "size": 73414880
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-linux-arm64.AppImage",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-linux-arm64.AppImage",
+        "size": 28162568
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-linux-arm64.deb",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-linux-arm64.deb",
+        "size": 29370930
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-linux-arm64.rpm",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-linux-arm64.rpm",
+        "size": 29894491
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-linux-arm64.tar.gz",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-linux-arm64.tar.gz",
+        "size": 30037709
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-linux-x64.AppImage",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-linux-x64.AppImage",
+        "size": 31201784
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-linux-x64.deb",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-linux-x64.deb",
+        "size": 32309580
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-linux-x64.rpm",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-linux-x64.rpm",
+        "size": 33018947
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-linux-x64.tar.gz",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-linux-x64.tar.gz",
+        "size": 33257831
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-macos-arm64.dmg",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-macos-arm64.dmg",
+        "size": 37953708
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-macos-x64.dmg",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-macos-x64.dmg",
+        "size": 40865046
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-windows-arm64-portable.zip",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-windows-arm64-portable.zip",
+        "size": 33637265
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-windows-arm64-setup.exe",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-windows-arm64-setup.exe",
+        "size": 23324977
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-windows-x64-portable.zip",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-windows-x64-portable.zip",
+        "size": 35429916
+      },
+      {
+        "name": "fscrcpy-v0.1.0-preview.9-windows-x64-setup.exe",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.9/fscrcpy-v0.1.0-preview.9-windows-x64-setup.exe",
+        "size": 24711839
+      }
+    ]
+  }
+]
