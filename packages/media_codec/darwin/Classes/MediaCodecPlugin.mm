@@ -11,6 +11,7 @@
 #include <atomic>
 #include <cstring>
 #include <mutex>
+#include <utility>
 #include <vector>
 #include "media_codec.h"
 #include "frb_library.h"
@@ -27,7 +28,10 @@ extern "C" {
   CVPixelBufferPoolRef _pixelPool;
   AVFrame *_latestFrame;
   uint64_t _latestSequence;
-  uint64_t _convertedSequence;
+  uint64_t _pixelSequence;
+  uint64_t _reportedSequence;
+  const char *_pixelPath;
+  dispatch_queue_t _worker;
   CIContext *_imageContext;
   SwsContext *_scaler;
   std::mutex _audioControlMutex;
@@ -48,9 +52,11 @@ extern "C" {
 @property(nonatomic) int64_t handle;
 @property(nonatomic) int64_t textureId;
 @property(nonatomic, strong) NSObject<FlutterTextureRegistry> *textures;
+- (instancetype)initWithWorker:(dispatch_queue_t)worker;
 - (BOOL)open:(NSDictionary *)arguments audio:(BOOL)audio;
 - (void)close;
 - (void)publishFrame;
+- (void)preparePixelBuffer;
 - (int64_t)writePCM:(const uint8_t *)bytes length:(size_t)length;
 - (void)recycleAudioBuffer:(AudioQueueBufferRef)buffer;
 - (void)pauseAudio:(BOOL)paused;
@@ -90,8 +96,9 @@ static uint32_t MCCodec(id value) {
 }
 
 @implementation MCMediaOutput
-- (instancetype)init {
+- (instancetype)initWithWorker:(dispatch_queue_t)worker {
   if ((self = [super init])) {
+    _worker = worker;
     _textureId = -1; _disposed = false; _notificationPending = false;
     _audioPaused = false; _audioInterrupted = false;
   }
@@ -143,20 +150,13 @@ static uint32_t MCCodec(id value) {
   return mc_attach(_decoder, source.UTF8String, [arguments[@"attachAddress"] unsignedLongLongValue],
                    [arguments[@"detachAddress"] unsignedLongLongValue]) == 0;
 }
-// Flutter 消费最新槽位时才转换，已被替换的解码帧不在解码线程执行 swscale/CoreImage 工作。
+// Flutter 光栅线程只读取已经转换的纹理。
 - (CVPixelBufferRef)copyPixelBuffer {
   std::lock_guard<std::mutex> guard(_pixelMutex);
   if (_disposed) return NULL;
-  if (_latestFrame && _latestSequence != _convertedSequence) {
-    CVPixelBufferRef next = [self convertFrame:_latestFrame];
-    if (next) {
-      if (_pixelBuffer) CVPixelBufferRelease(_pixelBuffer);
-      _pixelBuffer = next; _convertedSequence = _latestSequence;
-      mc_report_present(_decoder, _latestSequence,
-          _latestFrame->format == AV_PIX_FMT_VIDEOTOOLBOX ? "apple-videotoolbox" : "apple-software-bgra", NULL);
-    } else {
-      mc_report_present(_decoder, _latestSequence, "apple-texture", "Pixel buffer conversion/import failed");
-    }
+  if (_pixelSequence != _reportedSequence) {
+    mc_report_present(_decoder, _pixelSequence, _pixelPath, NULL);
+    _reportedSequence = _pixelSequence;
   }
   return _pixelBuffer ? CVPixelBufferRetain(_pixelBuffer) : NULL;
 }
@@ -240,11 +240,39 @@ static uint32_t MCCodec(id value) {
   uint64_t sequence = 0;
   AVFrame *frame = mc_acquire_frame_snapshot(_decoder, &sequence);
   if (!frame) return;
+  std::lock_guard<std::mutex> guard(_pixelMutex);
+  if (_disposed) { mc_release_frame(frame); return; }
+  AVFrame *previous = std::exchange(_latestFrame, frame);
+  _latestSequence = sequence;
+  if (previous) {
+    mc_release_frame(previous);
+  } else {
+    // 转换跟不上时，每路只保留最新待转换帧。转换、快照和销毁在同一队列上执行。
+    dispatch_async(_worker, ^{ @autoreleasepool { [self preparePixelBuffer]; } });
+  }
+}
+- (void)preparePixelBuffer {
+  AVFrame *frame;
+  uint64_t sequence;
   {
     std::lock_guard<std::mutex> guard(_pixelMutex);
-    if (_disposed) { mc_release_frame(frame); return; }
-    if (_latestFrame) mc_release_frame(_latestFrame);
-    _latestFrame = frame; _latestSequence = sequence;
+    if (_disposed) return;
+    frame = std::exchange(_latestFrame, nullptr);
+    sequence = _latestSequence;
+  }
+  CVPixelBufferRef next = [self convertFrame:frame];
+  const char *path = frame->format == AV_PIX_FMT_VIDEOTOOLBOX ? "apple-videotoolbox" : "apple-software-bgra";
+  mc_release_frame(frame);
+  if (!next) {
+    mc_report_present(_decoder, sequence, "apple-texture", "Pixel buffer conversion/import failed");
+    return;
+  }
+  {
+    std::lock_guard<std::mutex> guard(_pixelMutex);
+    if (_pixelBuffer) CVPixelBufferRelease(_pixelBuffer);
+    _pixelBuffer = next;
+    _pixelSequence = sequence;
+    _pixelPath = path;
   }
   if (!_notificationPending.exchange(true)) {
     dispatch_async(dispatch_get_main_queue(), ^{
@@ -413,7 +441,7 @@ static uint32_t MCCodec(id value) {
   NSDictionary *args = [call.arguments isKindOfClass:NSDictionary.class] ? call.arguments : @{};
   if ([call.method isEqualToString:@"createVideo"] || [call.method isEqualToString:@"createAudio"]) {
     BOOL audio = [call.method isEqualToString:@"createAudio"];
-    MCMediaOutput *output = [[MCMediaOutput alloc] init];
+    MCMediaOutput *output = [[MCMediaOutput alloc] initWithWorker:self.worker];
     output.handle = self.nextHandle++; output.textures = self.textures;
     if (!audio) output.textureId = [self.textures registerTexture:output];
     self.outputs[@(output.handle)] = output;
