@@ -1,16 +1,23 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:fscrcpy/core/devices/models/device_disconnect_requested.dart';
+import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
 import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
 import 'package:fscrcpy/core/devices/device_discovery_provider.dart';
 import 'package:fscrcpy/core/devices/device_inspection.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/device_query_provider.dart';
 import 'package:fscrcpy/core/devices/device_setup.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/platform/system_settings.dart';
 import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
 import '../../support/video_events.dart';
@@ -110,13 +117,63 @@ void main() {
     });
   });
 
-  test('发现扫描只需替换设备设置能力，离页后取消在途扫描', () async {
+  test('设备状态刷新与离页重进复用图标，同包名的其他设备独立读取', () async {
+    final apps = _Apps();
+    final events = StreamController<RuntimeEvent>.broadcast(sync: true);
+    const phone = DeviceSnapshot(id: 'a', connectionId: 'connected-a');
+    final container = ProviderContainer(
+      overrides: [
+        deviceAppsProvider.overrideWithValue(apps),
+        deviceListProvider.overrideWith(
+          () => FixedDeviceList(devices: [phone]),
+        ),
+        runtimeEventsProvider.overrideWithValue(events.stream),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await events.close();
+    });
+    const target = (deviceId: 'a', packageName: 'org.test.app', userId: 0);
+    final provider = deviceAppIconProvider(target);
+    final open = container.listen(provider, (_, _) {});
+    final icon = await container.read(provider.future);
+    events.add(RuntimeEvent(DeviceListChanged([phone.copyWith(battery: 85)])));
+    await flushProviders(container);
+    open.close();
+    await flushProviders(container);
+    final reopened = container.listen(provider, (_, _) {});
+    expect(await container.read(provider.future), same(icon));
+    expect(apps.reads, ['a']);
+    final other = await container.read(
+      deviceAppIconProvider((
+        deviceId: 'b',
+        packageName: target.packageName,
+        userId: target.userId,
+      )).future,
+    );
+    expect(other.deviceId, 'b');
+    expect(apps.reads, ['a', 'b']);
+    reopened.close();
+  });
+
+  test('发现扫描在允许访问局域网后启动，离页后取消在途扫描', () async {
     final setup = _Setup();
     final container = ProviderContainer(
-      overrides: [deviceSetupProvider.overrideWithValue(setup)],
+      overrides: [
+        deviceSetupProvider.overrideWithValue(setup),
+        systemSettingsProvider.overrideWithValue(
+          SystemSettings(
+            operatingSystem: 'macos',
+            request: (_, _) async => {'allowed': true},
+            launch: (_) async => false,
+          ),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     final listener = container.listen(deviceDiscoveryProvider, (_, _) {});
+    await flushProviders(container);
     expect(setup.cancellation.isCancelled, isFalse);
     listener.close();
     await container.pump();
@@ -171,6 +228,32 @@ class _Setup implements DeviceSetup {
   }) {
     this.cancellation = cancellation!;
     return result.future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Apps implements DeviceApps {
+  final reads = <String>[];
+
+  @override
+  Future<DeviceAppIcon> readAppIcon(
+    String deviceId,
+    String packageName, {
+    int? userId,
+    bool allowStart = true,
+    AdbCancellation? cancellation,
+  }) async {
+    reads.add(deviceId);
+    return DeviceAppIcon(
+      deviceId: deviceId,
+      packageName: packageName,
+      userId: userId!,
+      bytes: Uint8List(1),
+      width: 1,
+      height: 1,
+    );
   }
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:adb/adb.dart' show AdbCancellation;
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fscrcpy/core/devices/device_apps.dart';
 import 'package:fscrcpy/core/devices/device_assessment.dart';
@@ -10,6 +11,7 @@ import 'package:fscrcpy/core/devices/device_inspection.dart';
 import 'package:fscrcpy/core/devices/device_notifications.dart';
 import 'package:fscrcpy/core/devices/models/device_battery.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
 import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 
@@ -113,8 +115,17 @@ Future<List<DeviceApp>> installedDeviceApps(Ref ref, String deviceId) {
     ref,
     ref.watch(runtimeEventsProvider),
     deviceId,
+    connectionOnly: true,
   );
-  return source.readInstalledApps(deviceId, cancellation: cancellation);
+  return source.readInstalledApps(deviceId, cancellation: cancellation).then((
+    apps,
+  ) {
+    if (!ref.mounted) return apps;
+    final lease = ref.keepAlive();
+    final expiration = Timer(const Duration(minutes: 1), lease.close);
+    ref.onDispose(expiration.cancel);
+    return apps;
+  });
 }
 
 @Riverpod(retry: _noRetry)
@@ -124,6 +135,7 @@ Future<RunningDeviceApps> runningDeviceApps(Ref ref, String deviceId) {
     ref,
     ref.watch(runtimeEventsProvider),
     deviceId,
+    connectionOnly: true,
   );
   return source.readRunningApps(deviceId, cancellation: cancellation);
 }
@@ -139,6 +151,7 @@ Future<DeviceAppIcon> deviceAppIcon(
     ref,
     ref.watch(runtimeEventsProvider),
     target.deviceId,
+    connectionOnly: true,
   );
   return source
       .readAppIcon(
@@ -221,7 +234,18 @@ AdbCancellation _observeConnection(
   Stream<RuntimeEvent> events,
   String deviceId, {
   List<String> eventPrefixes = const [],
+  bool connectionOnly = false,
 }) {
+  if (connectionOnly) {
+    ref.watch(
+      deviceListProvider.select(
+        (list) => list.devices
+            .where((device) => device.id == deviceId)
+            .firstOrNull
+            ?.connectionId,
+      ),
+    );
+  }
   final cancellation = AdbCancellation();
   final subscription = events.listen((event) {
     if (event.data is RecoveryEvent) {
@@ -232,8 +256,8 @@ AdbCancellation _observeConnection(
     if (event.telemetry) return;
     final owner = event.deviceId;
     if (owner != null && owner != deviceId) return;
-    if (type == 'devices.changed' ||
-        type.startsWith('device.') ||
+    if ((!connectionOnly &&
+            (type == 'devices.changed' || type.startsWith('device.'))) ||
         type == 'connections.stopped' ||
         eventPrefixes.any(type.startsWith)) {
       ref.invalidateSelf();

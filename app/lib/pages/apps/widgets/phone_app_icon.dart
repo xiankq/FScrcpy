@@ -50,7 +50,7 @@ class PhoneAppIcon extends ConsumerWidget {
         userId: userId,
       ), revision: refreshKey),
     );
-    final icon = result.asData?.value;
+    final icon = result.value;
     Widget placeholder() => Icon(
       !result.isLoading ? LucideIcons.imageOff : LucideIcons.image,
       color: AppColors.of(context).textSecondary,
