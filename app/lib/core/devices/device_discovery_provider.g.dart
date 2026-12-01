@@ -54,4 +54,4 @@ final class DeviceDiscoveryProvider
   }
 }
 
-String _$deviceDiscoveryHash() => r'232eb31f9136e3efba97e9fd39cec1b9d8414e0e';
+String _$deviceDiscoveryHash() => r'7d62cba9f1877a095074e88f648fc823562f5df4';

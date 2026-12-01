@@ -57,6 +57,10 @@ class MainFlutterWindow: NSWindow {
         self.fileShare.show(call.arguments, result: result)
         return
       }
+      if call.method == "network.checkLocalAccess" {
+        LocalNetworkPermission.check { result($0) }
+        return
+      }
       guard call.method == "window.openIndependent" else {
         result(FlutterMethodNotImplemented)
         return

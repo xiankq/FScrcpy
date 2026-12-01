@@ -85,6 +85,8 @@ class QrPairingPage extends HookConsumerWidget {
   final setup = ref.watch(deviceSetupProvider);
   final scope = useMemoized(Object.new, [deviceId, active]);
   final viewScope = useRef(scope)..value = scope;
+  final checkingAccess = useValueNotifier(false, [scope]);
+  final checking = useValueListenable(checkingAccess);
   final provider = qrPairingProvider(deviceId: deviceId, scope: scope);
   bool ownsView() =>
       context.mounted &&
@@ -93,10 +95,14 @@ class QrPairingPage extends HookConsumerWidget {
       identical(deviceManagement, ref.read(deviceManagementProvider));
 
   Future<void> generate() async {
-    if (!ownsView() || ref.read(provider).busy) return;
-    final allowed = await prepareConnection?.call() ?? true;
-    if (!allowed || !ownsView()) return;
-    await ref.read(provider.notifier).generate();
+    if (!ownsView() || checkingAccess.value || ref.read(provider).busy) return;
+    checkingAccess.value = true;
+    try {
+      final allowed = await prepareConnection?.call() ?? true;
+      if (allowed && ownsView()) await ref.read(provider.notifier).generate();
+    } finally {
+      if (ownsView()) checkingAccess.value = false;
+    }
   }
 
   useEffect(() {
@@ -214,8 +220,9 @@ class QrPairingPage extends HookConsumerWidget {
   final primary = AppButton(
     role: AppButtonRole.primary,
     expand: true,
-    onPressed: state.busy ? null : generate,
+    onPressed: state.busy || checking ? null : generate,
     icon: AppIcons.refresh,
+    busy: state.busy || checking,
     label: context.l10n.setupRegenerate,
   );
   return (

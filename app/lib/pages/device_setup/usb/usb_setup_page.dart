@@ -172,6 +172,7 @@ class UsbSetupPage extends HookConsumerWidget {
         ? null
         : () => check(),
     icon: AppIcons.refresh,
+    busy: state.phase == .checking || state.phase == .cancelling,
     label: switch (state.phase) {
       .checking => context.l10n.setupChecking,
       .awaitingApproval => context.l10n.setupRecheck,

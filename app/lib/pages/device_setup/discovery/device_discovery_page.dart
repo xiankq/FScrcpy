@@ -6,6 +6,8 @@ import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/core/devices/connection_validation.dart';
 import 'package:fscrcpy/core/devices/device_discovery_provider.dart';
 import 'package:fscrcpy/core/devices/device_setup.dart';
+import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/async_content.dart';
@@ -26,24 +28,45 @@ class DeviceDiscoveryPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(deviceDiscoveryProvider);
+    final settings = ref.watch(systemSettingsProvider);
+    final denied = switch (state.error) {
+      RequestFailure(code: 'permission_denied') => true,
+      _ => false,
+    };
     void refresh() => ref.invalidate(deviceDiscoveryProvider);
     return PageFrame(
       title: context.l10n.setupDiscoverTitle,
       actions: [
         GlassActionIcon(
-          onPressed: refresh,
+          onPressed: state.isLoading ? null : refresh,
           tooltip: context.l10n.setupRefresh,
-          icon: const Icon(AppIcons.refresh),
+          icon: AppRefreshIcon(refreshing: state.isLoading),
         ),
       ],
       child: ConnectionContent(
         child: AsyncContent<List<DiscoveredDevice>>(
-          loadingPlaceholder: const GroupedListView(
+          loadingPlaceholder: GroupedListView(
             padding: _listPadding,
             children: [
-              SkeletonRows(
-                cardRadius: DesignTokens.componentListGroupRounded,
-                trailing: true,
+              LoadingSkeleton(
+                child: SettingsGroup(
+                  separatorIndent: tileRowSeparatorIndent,
+                  children: [
+                    for (var index = 0; index < 3; index++)
+                      const AppListRow(
+                        leading: SkeletonBlock(
+                          width: DesignTokens.componentIconTileSize,
+                          height: DesignTokens.componentIconTileSize,
+                        ),
+                        title: SkeletonLine(fraction: 0.68),
+                        subtitle: SkeletonLine(fraction: 0.5, secondary: true),
+                        trailing: SkeletonBlock(
+                          width: DesignTokens.spacingJumbo,
+                          height: DesignTokens.spacingMd,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -52,7 +75,15 @@ class DeviceDiscoveryPage extends ConsumerWidget {
           error: state.error,
           onRefresh: refresh,
           emptyTitle: context.l10n.setupDiscoverUnavailable,
-          failure: context.l10n.setupDiscoverFailure,
+          failure: denied
+              ? context.l10n.devicesCheckNetworkDeniedMessage
+              : context.l10n.setupDiscoverFailure,
+          alternative: denied && settings.canOpen(.localNetwork)
+              ? AppButton(
+                  label: context.l10n.devicesOpenLocalNetworkSettings,
+                  onPressed: () => settings.open(.localNetwork),
+                )
+              : null,
           builder: (context, list) {
             if (list.isEmpty) {
               return GroupedListView(
@@ -80,6 +111,7 @@ class DeviceDiscoveryPage extends ConsumerWidget {
                   children: [
                     for (final d in list)
                       _DiscoveredRow(
+                        key: ValueKey(d.serviceName),
                         device: d,
                         onTap: () {
                           if (returnSelection) {
@@ -122,7 +154,7 @@ const _listPadding = EdgeInsets.fromLTRB(
 
 /// 附近设备行（Ardot A1 2:942）：设备色块、名称与端点，行尾为配对状态和箭头。
 class _DiscoveredRow extends StatelessWidget implements GroupedRow {
-  const _DiscoveredRow({required this.device, required this.onTap});
+  const _DiscoveredRow({super.key, required this.device, required this.onTap});
 
   final DiscoveredDevice device;
   final VoidCallback onTap;
