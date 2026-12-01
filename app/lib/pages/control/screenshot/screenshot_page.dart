@@ -69,85 +69,106 @@ class ScreenshotPage extends HookWidget {
     }
     return PageFrame(
       title: context.l10n.controlScreenshot,
-      child: GroupedListView(
-        padding: const EdgeInsets.fromLTRB(
-          DesignTokens.componentPagePadding,
-          0,
-          DesignTokens.componentPagePadding,
-          DesignTokens.spacingLg,
-        ),
-        children: [
-          // 截图预览卡（Ardot R4 2:1240）：卡片内放 20 圆角的截图，下方为来源与尺寸说明。
-          ContentSurface(
-            padding: const EdgeInsets.all(DesignTokens.componentCardPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: DesignTokens.spacingSm,
-              children: [
-                if (available.data != true)
-                  StateNote(context.l10n.controlScreenshotUnavailable)
-                else
-                  ClipRSuperellipse(
-                    borderRadius: BorderRadius.circular(DesignTokens.roundedLg),
-                    child: Image.file(
-                      File(path),
-                      cacheWidth: 720,
-                      height: MediaQuery.sizeOf(context).height * .45,
-                      fit: BoxFit.contain,
-                      semanticLabel: capture.paused
-                          ? context.l10n.controlScreenshotPausedSemantics
-                          : context.l10n.controlScreenshotCurrentSemantics,
-                      errorBuilder: (_, _, _) => StateNote(
-                        context.l10n.controlScreenshotThumbnailFailed,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final previewHeight = constraints.maxHeight * .45;
+          final pixelHeight =
+              (previewHeight * MediaQuery.devicePixelRatioOf(context))
+                  .ceil()
+                  .clamp(1, 720);
+          return GroupedListView(
+            padding: const EdgeInsets.fromLTRB(
+              DesignTokens.componentPagePadding,
+              0,
+              DesignTokens.componentPagePadding,
+              DesignTokens.spacingLg,
+            ),
+            children: [
+              // 截图预览卡（Ardot R4 2:1240）：卡片内放 20 圆角的截图，下方为来源与尺寸说明。
+              ContentSurface(
+                padding: const EdgeInsets.all(
+                  DesignTokens.componentCardPadding,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: DesignTokens.spacingSm,
+                  children: [
+                    if (available.data != true)
+                      StateNote(context.l10n.controlScreenshotUnavailable)
+                    else
+                      SizedBox(
+                        height: previewHeight,
+                        child: ClipRSuperellipse(
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.roundedLg,
+                          ),
+                          child: Image(
+                            image: ResizeImage(
+                              FileImage(File(path)),
+                              width: 720,
+                              height: pixelHeight,
+                              policy: ResizeImagePolicy.fit,
+                            ),
+                            fit: BoxFit.contain,
+                            semanticLabel: capture.paused
+                                ? context.l10n.controlScreenshotPausedSemantics
+                                : context
+                                      .l10n
+                                      .controlScreenshotCurrentSemantics,
+                            errorBuilder: (_, _, _) => StateNote(
+                              context.l10n.controlScreenshotThumbnailFailed,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                    if (available.data == true)
+                      Text(
+                        context.l10n.controlScreenshotPixels(
+                          capture.width,
+                          capture.height,
+                        ),
+                        textAlign: TextAlign.center,
+                        style: caption,
+                      ),
+                    source,
+                  ],
+                ),
+              ),
+              if (available.data == true) ...[
+                const SizedBox(height: DesignTokens.spacingMd),
+                Text(
+                  context.l10n.controlScreenshotCached,
+                  style: AppTypography.of(context).subheadline
+                      .copyWith(color: colors.textSecondary),
+                ),
+                if (capture.paused)
+                  StateNote(context.l10n.controlScreenshotPausedNote),
+                if (capture.scaled)
+                  StateNote(context.l10n.controlScreenshotScaledNote),
+                const SizedBox(height: DesignTokens.spacingXxl),
+                if (supportsSystemDocumentSave) ...[
+                  AppButton(
+                    label: context.l10n.controlScreenshotSave,
+                    role: AppButtonRole.primary,
+                    icon: AppIcons.download,
+                    expand: true,
+                    onPressed: () => saving.value = true,
                   ),
-                if (available.data == true)
-                  Text(
-                    context.l10n.controlScreenshotPixels(
-                      capture.width,
-                      capture.height,
-                    ),
-                    textAlign: TextAlign.center,
-                    style: caption,
+                  const SizedBox(height: DesignTokens.spacingSm),
+                ],
+                if (supportsSystemFileShare)
+                  SystemFileShareForm(
+                    localPath: path,
+                    name: name,
+                    sourceLabel: deviceName(device),
+                    role: supportsSystemDocumentSave
+                        ? AppButtonRole.secondaryOnPage
+                        : AppButtonRole.primary,
                   ),
-                source,
               ],
-            ),
-          ),
-          if (available.data == true) ...[
-            const SizedBox(height: DesignTokens.spacingMd),
-            Text(
-              context.l10n.controlScreenshotCached,
-              style: AppTypography.of(context).subheadline
-                  .copyWith(color: colors.textSecondary),
-            ),
-            if (capture.paused)
-              StateNote(context.l10n.controlScreenshotPausedNote),
-            if (capture.scaled)
-              StateNote(context.l10n.controlScreenshotScaledNote),
-            const SizedBox(height: DesignTokens.spacingXxl),
-            if (supportsSystemDocumentSave) ...[
-              AppButton(
-                label: context.l10n.controlScreenshotSave,
-                role: AppButtonRole.primary,
-                icon: AppIcons.download,
-                expand: true,
-                onPressed: () => saving.value = true,
-              ),
-              const SizedBox(height: DesignTokens.spacingSm),
             ],
-            if (supportsSystemFileShare)
-              SystemFileShareForm(
-                localPath: path,
-                name: name,
-                sourceLabel: deviceName(device),
-                role: supportsSystemDocumentSave
-                    ? AppButtonRole.secondaryOnPage
-                    : AppButtonRole.primary,
-              ),
-          ],
-        ],
+          );
+        },
       ),
     );
   }

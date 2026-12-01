@@ -45,7 +45,7 @@ import 'package:fscrcpy/router/route_observers.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 
-import 'package:fscrcpy/widgets/dialogs.dart' show confirm, appSnackBar;
+import 'package:fscrcpy/widgets/dialogs.dart' show confirm, showFeedback;
 import 'package:fscrcpy/widgets/remote_failure.dart';
 import 'package:fscrcpy/widgets/remote_views.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -828,7 +828,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
   }) {
     void show(String message) {
       if (feedback?.mounted != true) return;
-      feedback!.showSnackBar(appSnackBar(message));
+      showFeedback(feedback!, message);
     }
 
     unawaited(
@@ -969,7 +969,9 @@ class _ControlPageState extends ConsumerState<ControlPage>
       onRetry: _retired
           ? null
           : presentation.qualityRetryable
-          ? () => QualityRoute(deviceId: widget.device.id).push<void>(context)
+          ? () =>
+                DeviceManagementRoute(deviceId: widget.device.id)
+                    .push<void>(context)
           : presentation.appLaunchUnknown
           ? sessionLifecycle.checkAppLaunch
           // 待核验时先核验再接续；原会话已结束时直接重新打开。

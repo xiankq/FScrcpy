@@ -17,8 +17,9 @@ final class _OfficialAttempt {
 }
 
 final class _ConnectionSlot {
-  _ConnectionSlot(this.serial);
+  _ConnectionSlot(this.serial, {this.usb = false});
   final String serial;
+  final bool usb;
   int generation = 0;
   AdbDevice? admitted;
   final retiring = <String, _RetiringConnection>{};
@@ -267,6 +268,7 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
   Future<AdbDevice> _resolve(
     AdbDevice device, {
     AdbCancellation? cancellation,
+    bool usb = false,
   }) {
     _check();
     cancellation?.check();
@@ -281,7 +283,7 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
     }
     final slot = _connections.putIfAbsent(
       device.serial,
-      () => _ConnectionSlot(device.serial),
+      () => _ConnectionSlot(device.serial, usb: usb),
     );
     if (slot.admitted case final admitted?) return Future.value(admitted);
     _checkConnectionAdmission();
@@ -464,10 +466,53 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
           state: transport.state,
         );
         return device.state == 'device'
-            ? _resolve(device, cancellation: cancellation)
+            ? _resolve(
+                device,
+                cancellation: cancellation,
+                usb: transport.usbPath != null,
+              )
             : Future.value(device);
       }),
     );
+  }
+
+  @override
+  Future<AdbDevice> attachUsb(
+    AdbTransport transport, {
+    bool authorize = true,
+    Duration timeout = const Duration(seconds: 15),
+    AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
+  }) {
+    if (transport.usbPath == null) {
+      throw const AdbException('invalid_argument');
+    }
+    return _attempt(cancellation, (stop) async {
+      _checkConnectionAdmission();
+      if (transport.state == 'unauthorized' ||
+          transport.state == 'authorizing') {
+        if (!authorize) throw const AdbException('auth_failed');
+        onAuthorizationRequested?.call();
+        await _awaitAuthorization(
+          transport.serial,
+          Stopwatch()..start(),
+          timeout,
+          stop,
+        );
+      } else if (transport.state != 'device') {
+        throw const AdbException('disconnected');
+      }
+      final slot = _connections.putIfAbsent(
+        transport.serial,
+        () => _ConnectionSlot(transport.serial, usb: true),
+      );
+      _revoke(slot);
+      final generation = slot.generation;
+      return _ownOpening(slot, () async {
+        await _drain(slot);
+        return _open(slot, generation, cancellation: stop);
+      });
+    });
   }
 
   /// 取消 CLI 不确认服务器在途建连已退出；本客户端拒绝全部新连接与设备解析，须关闭原服务器。
@@ -699,7 +744,7 @@ final class OfficialAdbClient implements AdbClient, AdbTransportDiscovery {
     final slot = selected;
     // 在任何 await 前撤销旧准入；旧精确句柄不能按 serial 找到后继连接。
     _revoke(slot);
-    slot.disconnectServer = true;
+    slot.disconnectServer = !slot.usb;
     return _serial(slot, () => _drain(slot));
   }
 

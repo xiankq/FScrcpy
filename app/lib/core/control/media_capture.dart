@@ -47,14 +47,17 @@ class MediaCapture {
     VideoQualityPatch patch,
   ) async {
     await _preferences.read();
-    // 清晰度和帧率上限是本机偏好，未连接手机也能保存；只有换编码格式或编码器才需核对手机清单。
-    final quality = patch.codec == null && patch.encoder == null
-        ? VideoQualityPolicy.resolveQuality(
+    // 离线时保存本机偏好；下次捕获会核对设备的格式和编码器。
+    final checkEncoder =
+        (patch.codec != null || patch.encoder != null) &&
+        _connectionForDevice(deviceId) != null;
+    final quality = checkEncoder
+        ? await _sessions.selectVideoQuality(deviceId, patch)
+        : VideoQualityPolicy.resolveQuality(
             _preferences.settings,
             deviceId,
             patch,
-          )
-        : await _sessions.selectVideoQuality(deviceId, patch);
+          );
     await _preferences.saveDeviceQuality(deviceId, quality.preferences);
     return quality;
   }

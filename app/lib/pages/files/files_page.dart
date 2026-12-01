@@ -43,7 +43,6 @@ import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/loading_skeleton.dart';
 import 'package:fscrcpy/widgets/page_chrome.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
-import 'package:fscrcpy/widgets/search_field.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
 import 'package:fscrcpy/widgets/state_note.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -383,7 +382,20 @@ class FilesPage extends HookConsumerWidget {
                       ),
                     ),
                   ]
-                : null,
+                : [
+                    GlassActionIcon(
+                      tooltip: atStorageRoot
+                          ? context.l10n.filesSearchFiles
+                          : context.l10n.filesSearchThisFolder,
+                      onPressed: verified
+                          ? () => FileSearchRoute(
+                              deviceId: sourceId,
+                              path: path.value,
+                            ).push<void>(context)
+                          : null,
+                      icon: const Icon(AppIcons.search),
+                    ),
+                  ],
             bottom: selecting.value
                 ? FileSelectionBar(
                     menuController: selectionMenu,
@@ -507,54 +519,69 @@ class FilesPage extends HookConsumerWidget {
                           ),
                         ),
                       ),
-                      GlassMenuButton(
+                      FileActionPopover(
                         label: context.l10n.filesMore,
                         tooltip: context.l10n.filesMoreActions,
                         icon: const Icon(AppIcons.more),
-                        actions: [
-                          GlassMenuAction(
-                            label: context.l10n.filesSelect,
-                            icon: const Icon(AppIcons.selectMode),
-                            onPressed: () => selecting.value = true,
-                          ),
-                          GlassMenuAction(
-                            label: context.l10n.filesNewFolder,
-                            icon: const Icon(LucideIcons.folderPlus),
-                            onPressed: busy || !verified
-                                ? null
-                                : () async {
-                                    final name = await askText(
-                                      context,
-                                      title: context.l10n.filesNewFolder,
-                                      label: context.l10n.filesFolderName,
-                                      action: context.l10n.filesCreate,
-                                    );
-                                    if (name == null || !context.mounted) {
-                                      return;
-                                    }
-                                    if (name.isEmpty ||
-                                        name.contains('/') ||
-                                        name == '.' ||
-                                        name == '..') {
-                                      feedback(
-                                        context,
-                                        context
-                                            .l10n
-                                            .filesFolderNameInvalidChars,
-                                      );
-                                      return;
-                                    }
-                                    await mutate(
-                                      () => actions.createDirectory(name),
-                                    );
-                                  },
-                          ),
-                          GlassMenuAction(
-                            label: context.l10n.filesRefresh,
-                            icon: const Icon(AppIcons.refresh),
-                            onPressed: busy ? null : refresh,
-                          ),
-                        ],
+                        content: (_, close) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final action in <GlassMenuAction>[
+                              GlassMenuAction(
+                                label: context.l10n.filesSelect,
+                                icon: const Icon(AppIcons.selectMode),
+                                onPressed: () => selecting.value = true,
+                              ),
+                              GlassMenuAction(
+                                label: context.l10n.filesNewFolder,
+                                icon: const Icon(LucideIcons.folderPlus),
+                                onPressed: busy || !verified
+                                    ? null
+                                    : () async {
+                                        final name = await askText(
+                                          context,
+                                          title: context.l10n.filesNewFolder,
+                                          label: context.l10n.filesFolderName,
+                                          action: context.l10n.filesCreate,
+                                        );
+                                        if (name == null || !context.mounted) {
+                                          return;
+                                        }
+                                        if (name.isEmpty ||
+                                            name.contains('/') ||
+                                            name == '.' ||
+                                            name == '..') {
+                                          feedback(
+                                            context,
+                                            context
+                                                .l10n
+                                                .filesFolderNameInvalidChars,
+                                          );
+                                          return;
+                                        }
+                                        await mutate(
+                                          () => actions.createDirectory(name),
+                                        );
+                                      },
+                              ),
+                              GlassMenuAction(
+                                label: context.l10n.filesRefresh,
+                                icon: const Icon(AppIcons.refresh),
+                                onPressed: busy ? null : refresh,
+                              ),
+                            ])
+                              liquid.GlassMenuItem(
+                                title: action.label,
+                                icon: action.icon,
+                                enabled: action.onPressed != null,
+                                onTap: () {
+                                  close();
+                                  action.onPressed?.call();
+                                },
+                              ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -616,26 +643,11 @@ class FilesPage extends HookConsumerWidget {
                                   StateNote(
                                     context.l10n.filesSelectionPartlyMissing,
                                   ),
-                                if (!selecting.value) ...[
-                                  AppSearchField(
-                                    readOnly: true,
-                                    hintText: atStorageRoot
-                                        ? context.l10n.filesSearchFiles
-                                        : context.l10n.filesSearchThisFolder,
-                                    onTap: !verified
-                                        ? null
-                                        : () => FileSearchRoute(
-                                            deviceId: sourceId,
-                                            path: path.value,
-                                          ).push<void>(context),
+                                if (!selecting.value && !atStorageRoot)
+                                  FileBreadcrumbs(
+                                    path: path.value,
+                                    onSelected: openDirectory,
                                   ),
-                                  const SizedBox(height: _headerGap),
-                                  if (!atStorageRoot)
-                                    FileBreadcrumbs(
-                                      path: path.value,
-                                      onSelected: openDirectory,
-                                    ),
-                                ],
                                 if (atStorageRoot) ...[
                                   FileTypeFilterGrid(
                                     selected: typeFilter,

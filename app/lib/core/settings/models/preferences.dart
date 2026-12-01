@@ -43,6 +43,7 @@ class VideoQualityPreferences with _$VideoQualityPreferences {
     this.videoBitRate,
     this.videoCodec,
     this.videoEncoder,
+    this.softwareVideoDecoding,
   });
 
   /// 手机和平板屏幕小，720P 已足够清楚且省流量与电量。
@@ -79,6 +80,7 @@ class VideoQualityPreferences with _$VideoQualityPreferences {
   final int? videoBitRate;
   final VideoCodec? videoCodec;
   final ({String? name})? videoEncoder;
+  final bool? softwareVideoDecoding;
 
   VideoQualityPreferences merge(VideoQualityPreferences patch) => copyWith(
     qualityPreset: patch.qualityPreset ?? qualityPreset,
@@ -87,6 +89,7 @@ class VideoQualityPreferences with _$VideoQualityPreferences {
     videoBitRate: patch.videoBitRate ?? videoBitRate,
     videoCodec: patch.videoCodec ?? videoCodec,
     videoEncoder: patch.videoEncoder ?? videoEncoder,
+    softwareVideoDecoding: patch.softwareVideoDecoding ?? softwareVideoDecoding,
   );
 }
 

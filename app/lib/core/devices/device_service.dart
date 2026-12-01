@@ -1096,9 +1096,16 @@ final class DeviceService
           timeout: policy.probeTimeout,
         );
         observed.assertNotHost(await hostBootId());
+        // 从未连通也未配对的记录还没有旧身份可核对，允许用新端点首次核验并绑定序列号。
+        final firstVerification =
+            saved.serial == null &&
+            saved.guid == null &&
+            saved.lastSeen == null &&
+            observed.serial != null;
         observed.assertMatches(
           saved,
-          requireKnownSerial: setup?.requireKnownSerial ?? configure,
+          requireKnownSerial:
+              setup?.requireKnownSerial ?? (configure && !firstVerification),
         );
         if (setup?.expectedSerial case final serial?) {
           if (observed.serial != serial) {

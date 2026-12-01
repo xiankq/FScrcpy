@@ -151,6 +151,20 @@ void main() {
             ),
             indexes[tag]!,
           );
+          if (scenario.name == 'settings') {
+            expect(run.$2, isNull);
+            expect(
+              run.$1.where(
+                (finding) =>
+                    finding.keys.contains('settingsAppearanceTitle') &&
+                    (finding.kind == IssueKind.stacked ||
+                        finding.kind == IssueKind.wrapped ||
+                        finding.ellipsized),
+              ),
+              isEmpty,
+              reason: '外观选择器应与完整标题同排',
+            );
+          }
         });
       }
     }

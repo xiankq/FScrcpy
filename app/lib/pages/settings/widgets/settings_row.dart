@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 
 /// 设置行（Ardot 列表行「前导=色块」）：功能色块 + 标题，可带副标题、行尾值与控件。
 ///
@@ -18,6 +19,7 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
     this.trailing,
     this.onTap,
     this.enabled = true,
+    this.singleLineTitle = false,
     this.subtitleMaxLines = 2,
   });
 
@@ -32,6 +34,7 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
 
   /// 关闭时整行与色块呈禁用色。导航行未提供 [onTap] 时不必关闭。
   final bool enabled;
+  final bool singleLineTitle;
 
   /// 副标题是操作说明时放宽行数，不能把步骤截断。
   final int subtitleMaxLines;
@@ -47,7 +50,7 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
       icon: icon,
       backgroundColor: enabled ? color : AppColors.of(context).disabled,
     ),
-    title: Text(title),
+    title: singleLineTitle ? SingleLineText(title) : Text(title),
     subtitle: subtitle == null ? null : Text(subtitle!),
     subtitleMaxLines: subtitleMaxLines,
     value: value,

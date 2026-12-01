@@ -206,13 +206,9 @@ class ConnectSegmentedControl<T> extends StatelessWidget {
       ? type.footnote.copyWith(fontWeight: type.label.fontWeight)
       : type.label;
 
-  static double _segmentPadding(bool compact) =>
-      compact ? DesignTokens.spacingSm : DesignTokens.spacingXs;
-
-  /// 不带图标的分段在当前语言和字号下让每项标签都排一行所需的总宽度：
-  /// 最宽标签（按选中时的字重）加项内距，乘以项数，再加轨道内距。
-  /// 调用方用它决定分段放在行尾还是移到行下方。
-  static double naturalWidth(
+  /// 不带图标的分段的原始宽度，以及缩小标签后仍能完整显示的宽度。
+  /// 以最宽的选中态标签为准，内距保持不变。
+  static ({double natural, double minimum}) widths(
     BuildContext context,
     Iterable<String> labels, {
     bool compact = false,
@@ -231,8 +227,14 @@ class ConnectSegmentedControl<T> extends StatelessWidget {
       if (painter.width > widest) widest = painter.width;
     }
     painter.dispose();
-    return labels.length * (widest + 2 * _segmentPadding(compact)) +
+    final padding =
+        labels.length * 2 * DesignTokens.spacingXs +
         2 * DesignTokens.componentSegmentedPadding;
+    final text = labels.length * widest;
+    return (
+      natural: padding + text,
+      minimum: padding + text * singleLineMinScale,
+    );
   }
 
   @override
@@ -390,8 +392,8 @@ class _Segment extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: ConnectSegmentedControl._segmentPadding(compact),
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.spacingXs,
               vertical: DesignTokens.spacingXxs,
             ),
             // 高度只取内容与 minHeight：放进行尾等有界高度的槽时不撑满。

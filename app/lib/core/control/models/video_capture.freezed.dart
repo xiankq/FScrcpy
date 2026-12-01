@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VideoCapture {
 
- String get sessionId; String get deviceId; String get captureRef; int get captureGeneration; int get generation; String get videoSourceId; VideoCodec get codec; int get width; int get height;
+ String get sessionId; String get deviceId; String get captureRef; int get captureGeneration; int get generation; String get videoSourceId; VideoCodec get codec; bool get softwareDecoding; int get width; int get height;
 /// Create a copy of VideoCapture
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $VideoCaptureCopyWith<VideoCapture> get copyWith => _$VideoCaptureCopyWithImpl<V
 @override
 bool operator ==(Object other) {
   final _this = this as VideoCapture;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoCapture&&(identical(other.sessionId, _this.sessionId) || other.sessionId == _this.sessionId)&&(identical(other.deviceId, _this.deviceId) || other.deviceId == _this.deviceId)&&(identical(other.captureRef, _this.captureRef) || other.captureRef == _this.captureRef)&&(identical(other.captureGeneration, _this.captureGeneration) || other.captureGeneration == _this.captureGeneration)&&(identical(other.generation, _this.generation) || other.generation == _this.generation)&&(identical(other.videoSourceId, _this.videoSourceId) || other.videoSourceId == _this.videoSourceId)&&(identical(other.codec, _this.codec) || other.codec == _this.codec)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoCapture&&(identical(other.sessionId, _this.sessionId) || other.sessionId == _this.sessionId)&&(identical(other.deviceId, _this.deviceId) || other.deviceId == _this.deviceId)&&(identical(other.captureRef, _this.captureRef) || other.captureRef == _this.captureRef)&&(identical(other.captureGeneration, _this.captureGeneration) || other.captureGeneration == _this.captureGeneration)&&(identical(other.generation, _this.generation) || other.generation == _this.generation)&&(identical(other.videoSourceId, _this.videoSourceId) || other.videoSourceId == _this.videoSourceId)&&(identical(other.codec, _this.codec) || other.codec == _this.codec)&&(identical(other.softwareDecoding, _this.softwareDecoding) || other.softwareDecoding == _this.softwareDecoding)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height));
 }
 
 
 @override
 int get hashCode {
   final _this = this as VideoCapture;
-  return Object.hash(runtimeType,_this.sessionId,_this.deviceId,_this.captureRef,_this.captureGeneration,_this.generation,_this.videoSourceId,_this.codec,_this.width,_this.height);
+  return Object.hash(runtimeType,_this.sessionId,_this.deviceId,_this.captureRef,_this.captureGeneration,_this.generation,_this.videoSourceId,_this.codec,_this.softwareDecoding,_this.width,_this.height);
 }
 
 @override
 String toString() {
   final _this = this as VideoCapture;
-  return 'VideoCapture(sessionId: ${_this.sessionId}, deviceId: ${_this.deviceId}, captureRef: ${_this.captureRef}, captureGeneration: ${_this.captureGeneration}, generation: ${_this.generation}, videoSourceId: ${_this.videoSourceId}, codec: ${_this.codec}, width: ${_this.width}, height: ${_this.height})';
+  return 'VideoCapture(sessionId: ${_this.sessionId}, deviceId: ${_this.deviceId}, captureRef: ${_this.captureRef}, captureGeneration: ${_this.captureGeneration}, generation: ${_this.generation}, videoSourceId: ${_this.videoSourceId}, codec: ${_this.codec}, softwareDecoding: ${_this.softwareDecoding}, width: ${_this.width}, height: ${_this.height})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $VideoCaptureCopyWith<$Res>  {
   factory $VideoCaptureCopyWith(VideoCapture value, $Res Function(VideoCapture) _then) = _$VideoCaptureCopyWithImpl;
 @useResult
 $Res call({
- String sessionId, String deviceId, String captureRef, int captureGeneration, int generation, String videoSourceId, VideoCodec codec, int width, int height
+ String sessionId, String deviceId, String captureRef, int captureGeneration, int generation, String videoSourceId, VideoCodec codec, bool softwareDecoding, int width, int height
 });
 
 
@@ -68,7 +68,7 @@ class _$VideoCaptureCopyWithImpl<$Res>
 
 /// Create a copy of VideoCapture
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? deviceId = null,Object? captureRef = null,Object? captureGeneration = null,Object? generation = null,Object? videoSourceId = null,Object? codec = null,Object? width = null,Object? height = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? deviceId = null,Object? captureRef = null,Object? captureGeneration = null,Object? generation = null,Object? videoSourceId = null,Object? codec = null,Object? softwareDecoding = null,Object? width = null,Object? height = null,}) {
   return _then(VideoCapture(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
@@ -77,7 +77,8 @@ as String,captureGeneration: null == captureGeneration ? _self.captureGeneration
 as int,generation: null == generation ? _self.generation : generation // ignore: cast_nullable_to_non_nullable
 as int,videoSourceId: null == videoSourceId ? _self.videoSourceId : videoSourceId // ignore: cast_nullable_to_non_nullable
 as String,codec: null == codec ? _self.codec : codec // ignore: cast_nullable_to_non_nullable
-as VideoCodec,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
+as VideoCodec,softwareDecoding: null == softwareDecoding ? _self.softwareDecoding : softwareDecoding // ignore: cast_nullable_to_non_nullable
+as bool,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
 as int,height: null == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  String deviceId,  String captureRef,  int captureGeneration,  int generation,  String videoSourceId,  VideoCodec codec,  int width,  int height)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  String deviceId,  String captureRef,  int captureGeneration,  int generation,  String videoSourceId,  VideoCodec codec,  bool softwareDecoding,  int width,  int height)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VideoCapture() when $default != null:
-return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGeneration,_that.generation,_that.videoSourceId,_that.codec,_that.width,_that.height);case _:
+return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGeneration,_that.generation,_that.videoSourceId,_that.codec,_that.softwareDecoding,_that.width,_that.height);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGen
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  String deviceId,  String captureRef,  int captureGeneration,  int generation,  String videoSourceId,  VideoCodec codec,  int width,  int height)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  String deviceId,  String captureRef,  int captureGeneration,  int generation,  String videoSourceId,  VideoCodec codec,  bool softwareDecoding,  int width,  int height)  $default,) {final _that = this;
 switch (_that) {
 case _VideoCapture():
-return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGeneration,_that.generation,_that.videoSourceId,_that.codec,_that.width,_that.height);case _:
+return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGeneration,_that.generation,_that.videoSourceId,_that.codec,_that.softwareDecoding,_that.width,_that.height);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGen
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  String deviceId,  String captureRef,  int captureGeneration,  int generation,  String videoSourceId,  VideoCodec codec,  int width,  int height)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  String deviceId,  String captureRef,  int captureGeneration,  int generation,  String videoSourceId,  VideoCodec codec,  bool softwareDecoding,  int width,  int height)?  $default,) {final _that = this;
 switch (_that) {
 case _VideoCapture() when $default != null:
-return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGeneration,_that.generation,_that.videoSourceId,_that.codec,_that.width,_that.height);case _:
+return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGeneration,_that.generation,_that.videoSourceId,_that.codec,_that.softwareDecoding,_that.width,_that.height);case _:
   return null;
 
 }
@@ -220,7 +221,7 @@ return $default(_that.sessionId,_that.deviceId,_that.captureRef,_that.captureGen
 
 
 class _VideoCapture implements VideoCapture {
-  const _VideoCapture({required this.sessionId, required this.deviceId, required this.captureRef, required this.captureGeneration, required this.generation, required this.videoSourceId, required this.codec, required this.width, required this.height});
+  const _VideoCapture({required this.sessionId, required this.deviceId, required this.captureRef, required this.captureGeneration, required this.generation, required this.videoSourceId, required this.codec, this.softwareDecoding = false, required this.width, required this.height});
   
 
 @override final  String sessionId;
@@ -230,6 +231,7 @@ class _VideoCapture implements VideoCapture {
 @override final  int generation;
 @override final  String videoSourceId;
 @override final  VideoCodec codec;
+@override@JsonKey() final  bool softwareDecoding;
 @override final  int width;
 @override final  int height;
 
@@ -243,18 +245,18 @@ _$VideoCaptureCopyWith<_VideoCapture> get copyWith => __$VideoCaptureCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoCapture&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId)&&(identical(other.captureRef, captureRef) || other.captureRef == captureRef)&&(identical(other.captureGeneration, captureGeneration) || other.captureGeneration == captureGeneration)&&(identical(other.generation, generation) || other.generation == generation)&&(identical(other.videoSourceId, videoSourceId) || other.videoSourceId == videoSourceId)&&(identical(other.codec, codec) || other.codec == codec)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoCapture&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId)&&(identical(other.captureRef, captureRef) || other.captureRef == captureRef)&&(identical(other.captureGeneration, captureGeneration) || other.captureGeneration == captureGeneration)&&(identical(other.generation, generation) || other.generation == generation)&&(identical(other.videoSourceId, videoSourceId) || other.videoSourceId == videoSourceId)&&(identical(other.codec, codec) || other.codec == codec)&&(identical(other.softwareDecoding, softwareDecoding) || other.softwareDecoding == softwareDecoding)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,sessionId,deviceId,captureRef,captureGeneration,generation,videoSourceId,codec,width,height);
+    return Object.hash(runtimeType,sessionId,deviceId,captureRef,captureGeneration,generation,videoSourceId,codec,softwareDecoding,width,height);
 }
 
 @override
 String toString() {
-    return 'VideoCapture(sessionId: $sessionId, deviceId: $deviceId, captureRef: $captureRef, captureGeneration: $captureGeneration, generation: $generation, videoSourceId: $videoSourceId, codec: $codec, width: $width, height: $height)';
+    return 'VideoCapture(sessionId: $sessionId, deviceId: $deviceId, captureRef: $captureRef, captureGeneration: $captureGeneration, generation: $generation, videoSourceId: $videoSourceId, codec: $codec, softwareDecoding: $softwareDecoding, width: $width, height: $height)';
 }
 
 
@@ -265,7 +267,7 @@ abstract mixin class _$VideoCaptureCopyWith<$Res> implements $VideoCaptureCopyWi
   factory _$VideoCaptureCopyWith(_VideoCapture value, $Res Function(_VideoCapture) _then) = __$VideoCaptureCopyWithImpl;
 @override @useResult
 $Res call({
- String sessionId, String deviceId, String captureRef, int captureGeneration, int generation, String videoSourceId, VideoCodec codec, int width, int height
+ String sessionId, String deviceId, String captureRef, int captureGeneration, int generation, String videoSourceId, VideoCodec codec, bool softwareDecoding, int width, int height
 });
 
 
@@ -282,7 +284,7 @@ class __$VideoCaptureCopyWithImpl<$Res>
 
 /// Create a copy of VideoCapture
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? deviceId = null,Object? captureRef = null,Object? captureGeneration = null,Object? generation = null,Object? videoSourceId = null,Object? codec = null,Object? width = null,Object? height = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? deviceId = null,Object? captureRef = null,Object? captureGeneration = null,Object? generation = null,Object? videoSourceId = null,Object? codec = null,Object? softwareDecoding = null,Object? width = null,Object? height = null,}) {
   return _then(_VideoCapture(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
@@ -291,7 +293,8 @@ as String,captureGeneration: null == captureGeneration ? _self.captureGeneration
 as int,generation: null == generation ? _self.generation : generation // ignore: cast_nullable_to_non_nullable
 as int,videoSourceId: null == videoSourceId ? _self.videoSourceId : videoSourceId // ignore: cast_nullable_to_non_nullable
 as String,codec: null == codec ? _self.codec : codec // ignore: cast_nullable_to_non_nullable
-as VideoCodec,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
+as VideoCodec,softwareDecoding: null == softwareDecoding ? _self.softwareDecoding : softwareDecoding // ignore: cast_nullable_to_non_nullable
+as bool,width: null == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
 as int,height: null == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
 as int,
   ));

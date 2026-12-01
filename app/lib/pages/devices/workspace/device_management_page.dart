@@ -14,6 +14,7 @@ import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/action_row.dart';
+import 'package:fscrcpy/pages/devices/workspace/widgets/control_settings_section.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/devices/device_access.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
@@ -76,7 +77,6 @@ class DeviceManagementPage extends ConsumerWidget {
       }
     }
 
-    // 设备管理（Ardot H12 2:553）：设备信息与诊断、画面与剪贴板、危险动作三组，组间 24。
     return PageFrame(
       title: context.l10n.devicesManagement,
       child: GroupedListView(
@@ -147,12 +147,6 @@ class DeviceManagementPage extends ConsumerWidget {
           const SizedBox(height: DesignTokens.componentListSectionGap),
           SettingsGroup(
             children: [
-              ActionRow(
-                icon: LucideIcons.monitor,
-                color: FunctionTone.media,
-                title: context.l10n.devicesDisplayAndControl,
-                onTap: () => QualityRoute(deviceId: id).push<void>(context),
-              ),
               ConnectSwitchRow(
                 title: Text(context.l10n.devicesClipboardSync),
                 subtitle: Text(context.l10n.devicesClipboardSyncSubtitle),
@@ -163,6 +157,8 @@ class DeviceManagementPage extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: DesignTokens.componentListSectionGap),
+          ControlSettingsSection(device: current),
           const SizedBox(height: DesignTokens.componentListSectionGap),
           // 危险动作：页面上的通栏胶囊，图形在前、文字居中（design.md「按钮」）。
           AppButton(

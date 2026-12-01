@@ -576,6 +576,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlOriginalQuality => 'Оригинал';
 
   @override
+  String get controlVideoFormat => 'Формат видео';
+
+  @override
+  String get controlVideoEncoder => 'Видеокодировщик';
+
+  @override
+  String get controlVideoDecoder => 'Декодирование видео';
+
+  @override
+  String get controlAutomaticDecoder => 'Авто (приоритет оборудования)';
+
+  @override
+  String get controlSoftwareDecoder => 'Программное декодирование';
+
+  @override
+  String get controlReopenAffectedWindows =>
+      'Закройте и снова откройте затронутые окна.';
+
+  @override
   String get controlCodecUnknown =>
       'Не удалось проверить, какие видеоформаты поддерживает телефон.';
 

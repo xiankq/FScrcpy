@@ -19,6 +19,7 @@ _VideoQuality _$VideoQualityFromJson(Map<String, dynamic> json) =>
       bitRate: (json['videoBitRate'] as num).toInt(),
       codec: $enumDecode(_$VideoCodecEnumMap, json['videoCodec']),
       encoder: json['videoEncoder'] as String?,
+      softwareDecoding: json['softwareVideoDecoding'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$VideoQualityToJson(_VideoQuality instance) =>
@@ -29,6 +30,7 @@ Map<String, dynamic> _$VideoQualityToJson(_VideoQuality instance) =>
       'videoBitRate': instance.bitRate,
       'videoCodec': _$VideoCodecEnumMap[instance.codec]!,
       'videoEncoder': instance.encoder,
+      'softwareVideoDecoding': instance.softwareDecoding,
     };
 
 const _$VideoQualityPresetEnumMap = {

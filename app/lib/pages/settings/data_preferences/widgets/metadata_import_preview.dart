@@ -108,6 +108,7 @@ String _preferenceName(String key) =>
       'videoBitRate': l10n.settingsPrefVideoBitRate,
       'videoCodec': l10n.settingsPrefVideoCodec,
       'videoEncoder': l10n.settingsPrefVideoEncoder,
+      'softwareVideoDecoding': l10n.controlVideoDecoder,
     }[key] ??
     l10n.settingsPrefGlobal;
 String _preferenceValue(Object? input, {required String key}) =>
@@ -121,6 +122,8 @@ String _preferenceValue(Object? input, {required String key}) =>
       0 when key == 'maxSize' || key == 'maxFps' => l10n.settingsValueOriginal,
       final int size when key == 'maxSize' => '${size}P',
       final int fps when key == 'maxFps' => '$fps FPS',
+      true when key == 'softwareVideoDecoding' => l10n.controlSoftwareDecoder,
+      false when key == 'softwareVideoDecoding' => l10n.controlAutomaticDecoder,
       true => l10n.settingsValueOn,
       false => l10n.settingsGlassOff,
       null => l10n.settingsValueAuto,

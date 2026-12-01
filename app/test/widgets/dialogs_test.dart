@@ -6,6 +6,35 @@ import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 
 void main() {
+  testWidgets('重复操作反馈只排一次，下一条不同反馈仍会出现', (tester) async {
+    final messenger = GlobalKey<ScaffoldMessengerState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ConnectTokens.theme(Brightness.light),
+        scaffoldMessengerKey: messenger,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () {
+                feedback(context, '相同提示');
+                feedback(context, '相同提示');
+                feedback(context, '下一条提示');
+              },
+              child: const Text('显示反馈'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('显示反馈'));
+    await tester.pumpAndSettle();
+    expect(find.text('相同提示'), findsOneWidget);
+    messenger.currentState!.hideCurrentSnackBar();
+    await tester.pumpAndSettle();
+    expect(find.text('相同提示'), findsNothing);
+    expect(find.text('下一条提示'), findsOneWidget);
+  });
+
   // 防回归：对话框和弹层的文字在打开时就固定下来，打开期间切换语言（跟随系统时系统换了语言，
   // 或桌面另一个窗口里改了语言）仍显示旧语言。
   testWidgets('打开着的确认框随界面语言切换', (tester) async {

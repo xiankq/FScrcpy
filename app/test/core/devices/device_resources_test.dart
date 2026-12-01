@@ -40,6 +40,32 @@ import 'package:fscrcpy/core/settings/app_settings.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
+  test('未核验的设备可用改正的端点首次核验并绑定序列号', () async {
+    final resources = await _resources();
+    final client = _WirelessClient(_WirelessFacts());
+    final devices = DeviceService(
+      records: resources.records,
+      identities: resources.identities,
+      clientForIdentity: (_) => client,
+      prepareConnection: (_, _, _, _) async {},
+      stopActivities: (_, _) async {},
+    );
+    addTearDown(client.services.close);
+    addTearDown(devices.close);
+    final record = await devices.addDevice(
+      const DeviceEndpoint(address: '192.0.2.1', port: 5555),
+    );
+    final connected = await devices.configureDevice(
+      record.id,
+      const DeviceEndpoint(address: '192.0.2.2', port: 5555),
+    );
+
+    expect(connected.device.id, record.id);
+    expect(connected.device.serial, 'phone');
+    expect(connected.device.address, '192.0.2.2');
+    expect(connected.device.status, DeviceConnectionStatus.connected);
+  });
+
   test('无线切换拒绝已被替换的确认来源，不查询或重启后继连接', () async {
     final resources = await _resources();
     final api = _WirelessFacts();
@@ -1369,6 +1395,18 @@ final class _DroppingProbeClient extends _WirelessClient {
 final class _AttachedUsbClient extends _WirelessClient
     implements AdbTransportDiscovery {
   _AttachedUsbClient(super.api);
+  @override
+  Future<AdbDevice> attachUsb(
+    AdbTransport transport, {
+    bool authorize = true,
+    Duration timeout = const Duration(seconds: 15),
+    AdbCancellation? cancellation,
+    void Function()? onAuthorizationRequested,
+  }) {
+    expect(transport.usbPath, 'usb:1-1');
+    return super.connect(transport.serial, cancellation: cancellation);
+  }
+
   @override
   Future<List<AdbTransport>> transports({
     Duration timeout = const Duration(seconds: 3),

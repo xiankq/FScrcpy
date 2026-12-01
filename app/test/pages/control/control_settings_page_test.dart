@@ -10,9 +10,10 @@ import 'package:fscrcpy/core/settings/models/preferences_state.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
 import 'package:fscrcpy/core/settings/settings_management.dart';
-import 'package:fscrcpy/pages/control/settings/control_settings_page.dart';
+import 'package:fscrcpy/pages/devices/workspace/widgets/control_settings_section.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/choice_row.dart';
+import 'package:fscrcpy/widgets/banner.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -66,6 +67,40 @@ void main() {
     expect(find.text('30 FPS'), findsOneWidget);
     expect(find.text('1280P'), findsOneWidget);
   });
+  testWidgets('同名画面的更新失败合并成一条横幅，改解码方式成功后清除', (tester) async {
+    final quality = _Quality()
+      ..failures = [
+        for (var index = 0; index < 3; index++)
+          VideoQualityFailure(
+            sessionId: 'window-$index',
+            name: '手机屏幕',
+            reason: 'failed',
+          ),
+      ];
+    await _pump(
+      tester,
+      quality,
+      options: Future.value(_options(available: true)),
+    );
+    expect(find.text('H.264'), findsOneWidget);
+    expect(find.text('自动（硬件优先）'), findsOneWidget);
+    await _open(tester, '帧率上限');
+    await _choose(tester, '30 FPS');
+    expect(find.byType(AppBanner), findsOneWidget);
+    expect(find.textContaining('画面设置未能更新'), findsOneWidget);
+
+    quality.failures = [];
+    await _open(tester, '视频解码');
+    final software = find.widgetWithText(ChoiceRow<bool>, '软件解码');
+    await tester.ensureVisible(software);
+    await tester.tap(software);
+    await tester.pumpAndSettle();
+    expect(
+      quality.changes.last,
+      const VideoQualityPatch(softwareDecoding: true),
+    );
+    expect(find.byType(AppBanner), findsNothing);
+  });
 }
 
 const _offline = RequestFailure('disconnected', '这台设备当前没有可用连接。');
@@ -112,7 +147,11 @@ Future<void> _pump(
           ),
           child: child!,
         ),
-        home: const ControlSettingsPage(device: _device),
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: ControlSettingsSection(device: _device),
+          ),
+        ),
       ),
     ),
   );
@@ -179,6 +218,7 @@ class _SavedPreferences extends PreferencesNotifier {
             VideoQualityPreferences(
               maxSize: patch.maxSize,
               maxFps: patch.maxFps,
+              softwareVideoDecoding: patch.softwareDecoding,
             ),
           ),
         },
@@ -189,6 +229,7 @@ class _SavedPreferences extends PreferencesNotifier {
 
 class _Quality implements VideoQualityControl {
   final changes = <VideoQualityPatch>[];
+  List<VideoQualityFailure> failures = [];
   void Function(VideoQualityPatch)? save;
 
   @override
@@ -202,16 +243,16 @@ class _Quality implements VideoQualityControl {
   ) async {
     changes.add(patch);
     save!(patch);
-    return const VideoQualityApplication(
-      current: VideoQuality(
+    return VideoQualityApplication(
+      current: const VideoQuality(
         maxSize: 720,
         maxFps: 60,
         bitRate: 4000000,
         codec: VideoCodec.h264,
       ),
-      appliedToAll: true,
+      appliedToAll: failures.isEmpty,
       appliedSessions: [],
-      failures: [],
+      failures: failures,
       skippedSessions: [],
       reason: '',
     );

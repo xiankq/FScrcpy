@@ -10,7 +10,6 @@ import 'package:fscrcpy/pages/apps/device_apps_page.dart';
 import 'package:fscrcpy/pages/calls/calls_page.dart';
 import 'package:fscrcpy/pages/control/control_page.dart';
 import 'package:fscrcpy/pages/control/screenshot/screenshot_page.dart';
-import 'package:fscrcpy/pages/control/settings/control_settings_page.dart';
 import 'package:fscrcpy/pages/device_setup/add_device_page.dart';
 import 'package:fscrcpy/pages/device_setup/connection/connection_form_page.dart';
 import 'package:fscrcpy/pages/device_setup/discovery/device_discovery_page.dart';
@@ -747,11 +746,8 @@ class QualityRoute extends _AppPageRoute with $QualityRoute {
   final String deviceId;
   static GlobalKey<NavigatorState> get $parentNavigatorKey => _content;
   @override
-  Widget build(BuildContext context, GoRouterState state) {
-    Widget page(BuildContext _, GoRouterState state, DeviceSnapshot device) =>
-        ControlSettingsPage(device: device);
-    return _deviceRecord(context, state, deviceId, 'quality', page);
-  }
+  String redirect(BuildContext context, GoRouterState state) =>
+      DeviceManagementRoute(deviceId: deviceId).location;
 }
 
 @TypedGoRoute<SessionToolsRoute>(

@@ -134,6 +134,7 @@ abstract class VideoSessionSnapshot with _$VideoSessionSnapshot {
       generation: generation,
       videoSourceId: source,
       codec: codec,
+      softwareDecoding: quality?.softwareDecoding ?? false,
       width: w,
       height: h,
     );

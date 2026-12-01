@@ -347,7 +347,9 @@ void method(FlMethodChannel *, FlMethodCall *call, gpointer user) {
     if (!hardware_device.empty())
       hardware_device = "vaapi:" + hardware_device;
     config.hardware_device =
-        hardware_device.empty() ? nullptr : hardware_device.c_str();
+        !audio && string(args, "hardwareDevice") == "none"
+            ? "none"
+            : hardware_device.empty() ? nullptr : hardware_device.c_str();
     config.user = output.get();
     config.frame_ready = ready;
     config.pcm = pcm;

@@ -574,6 +574,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get controlOriginalQuality => 'Gốc';
 
   @override
+  String get controlVideoFormat => 'Định dạng video';
+
+  @override
+  String get controlVideoEncoder => 'Bộ mã hóa video';
+
+  @override
+  String get controlVideoDecoder => 'Giải mã video';
+
+  @override
+  String get controlAutomaticDecoder => 'Tự động (ưu tiên phần cứng)';
+
+  @override
+  String get controlSoftwareDecoder => 'Giải mã bằng phần mềm';
+
+  @override
+  String get controlReopenAffectedWindows =>
+      'Đóng rồi mở lại các cửa sổ bị ảnh hưởng.';
+
+  @override
   String get controlCodecUnknown =>
       'Không thể kiểm tra điện thoại hỗ trợ những định dạng video nào.';
 

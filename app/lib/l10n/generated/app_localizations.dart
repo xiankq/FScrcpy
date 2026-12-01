@@ -1096,6 +1096,42 @@ abstract class AppLocalizations {
   /// **'原画'**
   String get controlOriginalQuality;
 
+  /// No description provided for @controlVideoFormat.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频格式'**
+  String get controlVideoFormat;
+
+  /// No description provided for @controlVideoEncoder.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频编码器'**
+  String get controlVideoEncoder;
+
+  /// No description provided for @controlVideoDecoder.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频解码'**
+  String get controlVideoDecoder;
+
+  /// No description provided for @controlAutomaticDecoder.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动（硬件优先）'**
+  String get controlAutomaticDecoder;
+
+  /// No description provided for @controlSoftwareDecoder.
+  ///
+  /// In zh, this message translates to:
+  /// **'软件解码'**
+  String get controlSoftwareDecoder;
+
+  /// No description provided for @controlReopenAffectedWindows.
+  ///
+  /// In zh, this message translates to:
+  /// **'请关闭受影响的画面后重新打开。'**
+  String get controlReopenAffectedWindows;
+
   /// No description provided for @controlCodecUnknown.
   ///
   /// In zh, this message translates to:
@@ -1141,7 +1177,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlSettingsWindowFailed.
   ///
   /// In zh, this message translates to:
-  /// **'{name} 的画面设置未能更新。请关闭该窗口后重新打开。'**
+  /// **'设置已保存。{name}的画面设置未能更新，请关闭该窗口后重新打开。'**
   String controlSettingsWindowFailed(String name);
 
   /// No description provided for @controlClarity.

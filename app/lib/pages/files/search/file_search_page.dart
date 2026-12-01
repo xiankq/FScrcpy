@@ -17,7 +17,6 @@ import 'package:fscrcpy/widgets/grouped_list_segment.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
-import 'package:fscrcpy/widgets/input_field.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/file_browser.dart';
@@ -75,6 +74,12 @@ class FileSearchPage extends HookConsumerWidget {
         (result != null && entries.isEmpty && !running ? 1 : 0);
     return PageFrame(
       title: context.l10n.filesSearchFiles,
+      search: (controller: query, hint: context.l10n.filesFileNameHint),
+      searchOnEntry: true,
+      extendBody: false,
+      onSearchSubmitted: (_) {
+        if (canSearch && !running) search();
+      },
       bottom: AppButton(
         label: searchState.stopping
             ? context.l10n.filesStopping
@@ -100,18 +105,7 @@ class FileSearchPage extends HookConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppTextField(
-                    label: context.l10n.filesFileName,
-                    controller: query,
-                    maxLength: 256,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) {
-                      if (canSearch && !running) search();
-                    },
-                    hintText: context.l10n.filesFileNameHint,
-                    errorText: tooLong ? context.l10n.filesSearchTooLong : null,
-                  ),
-                  const SizedBox(height: _controlGap),
+                  if (tooLong) StateNote(context.l10n.filesSearchTooLong),
                   FileSearchScopeSelector(
                     entireStorage: entireStorage.value,
                     onChanged: (entire) => entireStorage.value = entire,
@@ -293,8 +287,6 @@ class FileSearchPage extends HookConsumerWidget {
   }
 }
 
-/// 名称输入框与条件 chip 之间、两行 chip 之间的间距（Ardot F3 2:1400）。
-const _controlGap = DesignTokens.spacingMd;
 const _chipRowGap = DesignTokens.spacingSm;
 
 String _submittedScopeLabel(FileSearchSnapshot result) =>

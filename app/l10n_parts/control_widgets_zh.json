@@ -239,6 +239,12 @@
   "controlClarity1080": "1080P（清晰）",
   "controlClarity1920": "1920P（超清）",
   "controlOriginalQuality": "原画",
+  "controlVideoFormat": "视频格式",
+  "controlVideoEncoder": "视频编码器",
+  "controlVideoDecoder": "视频解码",
+  "controlAutomaticDecoder": "自动（硬件优先）",
+  "controlSoftwareDecoder": "软件解码",
+  "controlReopenAffectedWindows": "请关闭受影响的画面后重新打开。",
   "controlCodecUnknown": "暂时无法确认手机支持哪些画面格式。",
   "controlCodecNoEncoder": "手机无法使用当前的画面格式，画面可能打不开。",
   "controlCodecNoDecoder": "本机无法播放当前的画面格式，画面可能打不开。",
@@ -253,7 +259,7 @@
   },
   "controlSettingsSaveFailed": "无法保存画面设置。请稍后重试。",
   "controlSettingsTitle": "画面与控制",
-  "controlSettingsWindowFailed": "{name} 的画面设置未能更新。请关闭该窗口后重新打开。",
+  "controlSettingsWindowFailed": "设置已保存。{name}的画面设置未能更新，请关闭该窗口后重新打开。",
   "@controlSettingsWindowFailed": {
     "placeholders": {
       "name": {

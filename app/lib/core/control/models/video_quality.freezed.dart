@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$VideoQualityPatch {
 
- VideoQualityPreset? get preset; int? get maxSize; int? get maxFps; int? get bitRate; VideoCodec? get codec; ({String? name,})? get encoder;
+ VideoQualityPreset? get preset; int? get maxSize; int? get maxFps; int? get bitRate; VideoCodec? get codec; ({String? name,})? get encoder; bool? get softwareDecoding;
 /// Create a copy of VideoQualityPatch
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $VideoQualityPatchCopyWith<VideoQualityPatch> get copyWith => _$VideoQualityPatc
 @override
 bool operator ==(Object other) {
   final _this = this as VideoQualityPatch;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoQualityPatch&&(identical(other.preset, _this.preset) || other.preset == _this.preset)&&(identical(other.maxSize, _this.maxSize) || other.maxSize == _this.maxSize)&&(identical(other.maxFps, _this.maxFps) || other.maxFps == _this.maxFps)&&(identical(other.bitRate, _this.bitRate) || other.bitRate == _this.bitRate)&&(identical(other.codec, _this.codec) || other.codec == _this.codec)&&(identical(other.encoder, _this.encoder) || other.encoder == _this.encoder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoQualityPatch&&(identical(other.preset, _this.preset) || other.preset == _this.preset)&&(identical(other.maxSize, _this.maxSize) || other.maxSize == _this.maxSize)&&(identical(other.maxFps, _this.maxFps) || other.maxFps == _this.maxFps)&&(identical(other.bitRate, _this.bitRate) || other.bitRate == _this.bitRate)&&(identical(other.codec, _this.codec) || other.codec == _this.codec)&&(identical(other.encoder, _this.encoder) || other.encoder == _this.encoder)&&(identical(other.softwareDecoding, _this.softwareDecoding) || other.softwareDecoding == _this.softwareDecoding));
 }
 
 
 @override
 int get hashCode {
   final _this = this as VideoQualityPatch;
-  return Object.hash(runtimeType,_this.preset,_this.maxSize,_this.maxFps,_this.bitRate,_this.codec,_this.encoder);
+  return Object.hash(runtimeType,_this.preset,_this.maxSize,_this.maxFps,_this.bitRate,_this.codec,_this.encoder,_this.softwareDecoding);
 }
 
 @override
 String toString() {
   final _this = this as VideoQualityPatch;
-  return 'VideoQualityPatch(preset: ${_this.preset}, maxSize: ${_this.maxSize}, maxFps: ${_this.maxFps}, bitRate: ${_this.bitRate}, codec: ${_this.codec}, encoder: ${_this.encoder})';
+  return 'VideoQualityPatch(preset: ${_this.preset}, maxSize: ${_this.maxSize}, maxFps: ${_this.maxFps}, bitRate: ${_this.bitRate}, codec: ${_this.codec}, encoder: ${_this.encoder}, softwareDecoding: ${_this.softwareDecoding})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $VideoQualityPatchCopyWith<$Res>  {
   factory $VideoQualityPatchCopyWith(VideoQualityPatch value, $Res Function(VideoQualityPatch) _then) = _$VideoQualityPatchCopyWithImpl;
 @useResult
 $Res call({
- VideoQualityPreset? preset, int? maxSize, int? maxFps, int? bitRate, VideoCodec? codec, ({String? name,})? encoder
+ VideoQualityPreset? preset, int? maxSize, int? maxFps, int? bitRate, VideoCodec? codec, ({String? name,})? encoder, bool? softwareDecoding
 });
 
 
@@ -68,7 +68,7 @@ class _$VideoQualityPatchCopyWithImpl<$Res>
 
 /// Create a copy of VideoQualityPatch
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? preset = freezed,Object? maxSize = freezed,Object? maxFps = freezed,Object? bitRate = freezed,Object? codec = freezed,Object? encoder = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? preset = freezed,Object? maxSize = freezed,Object? maxFps = freezed,Object? bitRate = freezed,Object? codec = freezed,Object? encoder = freezed,Object? softwareDecoding = freezed,}) {
   return _then(VideoQualityPatch(
 preset: freezed == preset ? _self.preset : preset // ignore: cast_nullable_to_non_nullable
 as VideoQualityPreset?,maxSize: freezed == maxSize ? _self.maxSize : maxSize // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,8 @@ as int?,maxFps: freezed == maxFps ? _self.maxFps : maxFps // ignore: cast_nullab
 as int?,bitRate: freezed == bitRate ? _self.bitRate : bitRate // ignore: cast_nullable_to_non_nullable
 as int?,codec: freezed == codec ? _self.codec : codec // ignore: cast_nullable_to_non_nullable
 as VideoCodec?,encoder: freezed == encoder ? _self.encoder : encoder // ignore: cast_nullable_to_non_nullable
-as ({String? name,})?,
+as ({String? name,})?,softwareDecoding: freezed == softwareDecoding ? _self.softwareDecoding : softwareDecoding // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VideoQualityPreset? preset,  int? maxSize,  int? maxFps,  int? bitRate,  VideoCodec? codec,  ({String? name,})? encoder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VideoQualityPreset? preset,  int? maxSize,  int? maxFps,  int? bitRate,  VideoCodec? codec,  ({String? name,})? encoder,  bool? softwareDecoding)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VideoQualityPatch() when $default != null:
-return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder);case _:
+return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder,_that.softwareDecoding);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.code
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VideoQualityPreset? preset,  int? maxSize,  int? maxFps,  int? bitRate,  VideoCodec? codec,  ({String? name,})? encoder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VideoQualityPreset? preset,  int? maxSize,  int? maxFps,  int? bitRate,  VideoCodec? codec,  ({String? name,})? encoder,  bool? softwareDecoding)  $default,) {final _that = this;
 switch (_that) {
 case _VideoQualityPatch():
-return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder);case _:
+return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder,_that.softwareDecoding);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.code
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VideoQualityPreset? preset,  int? maxSize,  int? maxFps,  int? bitRate,  VideoCodec? codec,  ({String? name,})? encoder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VideoQualityPreset? preset,  int? maxSize,  int? maxFps,  int? bitRate,  VideoCodec? codec,  ({String? name,})? encoder,  bool? softwareDecoding)?  $default,) {final _that = this;
 switch (_that) {
 case _VideoQualityPatch() when $default != null:
-return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder);case _:
+return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder,_that.softwareDecoding);case _:
   return null;
 
 }
@@ -217,7 +218,7 @@ return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.code
 
 
 class _VideoQualityPatch implements VideoQualityPatch {
-  const _VideoQualityPatch({this.preset, this.maxSize, this.maxFps, this.bitRate, this.codec, this.encoder});
+  const _VideoQualityPatch({this.preset, this.maxSize, this.maxFps, this.bitRate, this.codec, this.encoder, this.softwareDecoding});
   
 
 @override final  VideoQualityPreset? preset;
@@ -226,6 +227,7 @@ class _VideoQualityPatch implements VideoQualityPatch {
 @override final  int? bitRate;
 @override final  VideoCodec? codec;
 @override final  ({String? name,})? encoder;
+@override final  bool? softwareDecoding;
 
 /// Create a copy of VideoQualityPatch
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +239,18 @@ _$VideoQualityPatchCopyWith<_VideoQualityPatch> get copyWith => __$VideoQualityP
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoQualityPatch&&(identical(other.preset, preset) || other.preset == preset)&&(identical(other.maxSize, maxSize) || other.maxSize == maxSize)&&(identical(other.maxFps, maxFps) || other.maxFps == maxFps)&&(identical(other.bitRate, bitRate) || other.bitRate == bitRate)&&(identical(other.codec, codec) || other.codec == codec)&&(identical(other.encoder, encoder) || other.encoder == encoder));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoQualityPatch&&(identical(other.preset, preset) || other.preset == preset)&&(identical(other.maxSize, maxSize) || other.maxSize == maxSize)&&(identical(other.maxFps, maxFps) || other.maxFps == maxFps)&&(identical(other.bitRate, bitRate) || other.bitRate == bitRate)&&(identical(other.codec, codec) || other.codec == codec)&&(identical(other.encoder, encoder) || other.encoder == encoder)&&(identical(other.softwareDecoding, softwareDecoding) || other.softwareDecoding == softwareDecoding));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,preset,maxSize,maxFps,bitRate,codec,encoder);
+    return Object.hash(runtimeType,preset,maxSize,maxFps,bitRate,codec,encoder,softwareDecoding);
 }
 
 @override
 String toString() {
-    return 'VideoQualityPatch(preset: $preset, maxSize: $maxSize, maxFps: $maxFps, bitRate: $bitRate, codec: $codec, encoder: $encoder)';
+    return 'VideoQualityPatch(preset: $preset, maxSize: $maxSize, maxFps: $maxFps, bitRate: $bitRate, codec: $codec, encoder: $encoder, softwareDecoding: $softwareDecoding)';
 }
 
 
@@ -259,7 +261,7 @@ abstract mixin class _$VideoQualityPatchCopyWith<$Res> implements $VideoQualityP
   factory _$VideoQualityPatchCopyWith(_VideoQualityPatch value, $Res Function(_VideoQualityPatch) _then) = __$VideoQualityPatchCopyWithImpl;
 @override @useResult
 $Res call({
- VideoQualityPreset? preset, int? maxSize, int? maxFps, int? bitRate, VideoCodec? codec, ({String? name,})? encoder
+ VideoQualityPreset? preset, int? maxSize, int? maxFps, int? bitRate, VideoCodec? codec, ({String? name,})? encoder, bool? softwareDecoding
 });
 
 
@@ -276,7 +278,7 @@ class __$VideoQualityPatchCopyWithImpl<$Res>
 
 /// Create a copy of VideoQualityPatch
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? preset = freezed,Object? maxSize = freezed,Object? maxFps = freezed,Object? bitRate = freezed,Object? codec = freezed,Object? encoder = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? preset = freezed,Object? maxSize = freezed,Object? maxFps = freezed,Object? bitRate = freezed,Object? codec = freezed,Object? encoder = freezed,Object? softwareDecoding = freezed,}) {
   return _then(_VideoQualityPatch(
 preset: freezed == preset ? _self.preset : preset // ignore: cast_nullable_to_non_nullable
 as VideoQualityPreset?,maxSize: freezed == maxSize ? _self.maxSize : maxSize // ignore: cast_nullable_to_non_nullable
@@ -284,7 +286,8 @@ as int?,maxFps: freezed == maxFps ? _self.maxFps : maxFps // ignore: cast_nullab
 as int?,bitRate: freezed == bitRate ? _self.bitRate : bitRate // ignore: cast_nullable_to_non_nullable
 as int?,codec: freezed == codec ? _self.codec : codec // ignore: cast_nullable_to_non_nullable
 as VideoCodec?,encoder: freezed == encoder ? _self.encoder : encoder // ignore: cast_nullable_to_non_nullable
-as ({String? name,})?,
+as ({String? name,})?,softwareDecoding: freezed == softwareDecoding ? _self.softwareDecoding : softwareDecoding // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -295,7 +298,7 @@ as ({String? name,})?,
 /// @nodoc
 mixin _$VideoQuality {
 
-@JsonKey(name: 'qualityPreset') VideoQualityPreset? get preset; int get maxSize; int get maxFps;@JsonKey(name: 'videoBitRate') int get bitRate;@JsonKey(name: 'videoCodec') VideoCodec get codec;@JsonKey(name: 'videoEncoder', includeIfNull: true) String? get encoder;
+@JsonKey(name: 'qualityPreset') VideoQualityPreset? get preset; int get maxSize; int get maxFps;@JsonKey(name: 'videoBitRate') int get bitRate;@JsonKey(name: 'videoCodec') VideoCodec get codec;@JsonKey(name: 'videoEncoder', includeIfNull: true) String? get encoder;@JsonKey(name: 'softwareVideoDecoding') bool get softwareDecoding;
 /// Create a copy of VideoQuality
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -309,20 +312,20 @@ $VideoQualityCopyWith<VideoQuality> get copyWith => _$VideoQualityCopyWithImpl<V
 @override
 bool operator ==(Object other) {
   final _this = this as VideoQuality;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoQuality&&(identical(other.preset, _this.preset) || other.preset == _this.preset)&&(identical(other.maxSize, _this.maxSize) || other.maxSize == _this.maxSize)&&(identical(other.maxFps, _this.maxFps) || other.maxFps == _this.maxFps)&&(identical(other.bitRate, _this.bitRate) || other.bitRate == _this.bitRate)&&(identical(other.codec, _this.codec) || other.codec == _this.codec)&&(identical(other.encoder, _this.encoder) || other.encoder == _this.encoder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoQuality&&(identical(other.preset, _this.preset) || other.preset == _this.preset)&&(identical(other.maxSize, _this.maxSize) || other.maxSize == _this.maxSize)&&(identical(other.maxFps, _this.maxFps) || other.maxFps == _this.maxFps)&&(identical(other.bitRate, _this.bitRate) || other.bitRate == _this.bitRate)&&(identical(other.codec, _this.codec) || other.codec == _this.codec)&&(identical(other.encoder, _this.encoder) || other.encoder == _this.encoder)&&(identical(other.softwareDecoding, _this.softwareDecoding) || other.softwareDecoding == _this.softwareDecoding));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as VideoQuality;
-  return Object.hash(runtimeType,_this.preset,_this.maxSize,_this.maxFps,_this.bitRate,_this.codec,_this.encoder);
+  return Object.hash(runtimeType,_this.preset,_this.maxSize,_this.maxFps,_this.bitRate,_this.codec,_this.encoder,_this.softwareDecoding);
 }
 
 @override
 String toString() {
   final _this = this as VideoQuality;
-  return 'VideoQuality(preset: ${_this.preset}, maxSize: ${_this.maxSize}, maxFps: ${_this.maxFps}, bitRate: ${_this.bitRate}, codec: ${_this.codec}, encoder: ${_this.encoder})';
+  return 'VideoQuality(preset: ${_this.preset}, maxSize: ${_this.maxSize}, maxFps: ${_this.maxFps}, bitRate: ${_this.bitRate}, codec: ${_this.codec}, encoder: ${_this.encoder}, softwareDecoding: ${_this.softwareDecoding})';
 }
 
 
@@ -333,7 +336,7 @@ abstract mixin class $VideoQualityCopyWith<$Res>  {
   factory $VideoQualityCopyWith(VideoQuality value, $Res Function(VideoQuality) _then) = _$VideoQualityCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'qualityPreset') VideoQualityPreset? preset, int maxSize, int maxFps,@JsonKey(name: 'videoBitRate') int bitRate,@JsonKey(name: 'videoCodec') VideoCodec codec,@JsonKey(name: 'videoEncoder', includeIfNull: true) String? encoder
+@JsonKey(name: 'qualityPreset') VideoQualityPreset? preset, int maxSize, int maxFps,@JsonKey(name: 'videoBitRate') int bitRate,@JsonKey(name: 'videoCodec') VideoCodec codec,@JsonKey(name: 'videoEncoder', includeIfNull: true) String? encoder,@JsonKey(name: 'softwareVideoDecoding') bool softwareDecoding
 });
 
 
@@ -350,7 +353,7 @@ class _$VideoQualityCopyWithImpl<$Res>
 
 /// Create a copy of VideoQuality
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? preset = freezed,Object? maxSize = null,Object? maxFps = null,Object? bitRate = null,Object? codec = null,Object? encoder = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? preset = freezed,Object? maxSize = null,Object? maxFps = null,Object? bitRate = null,Object? codec = null,Object? encoder = freezed,Object? softwareDecoding = null,}) {
   return _then(VideoQuality(
 preset: freezed == preset ? _self.preset : preset // ignore: cast_nullable_to_non_nullable
 as VideoQualityPreset?,maxSize: null == maxSize ? _self.maxSize : maxSize // ignore: cast_nullable_to_non_nullable
@@ -358,7 +361,8 @@ as int,maxFps: null == maxFps ? _self.maxFps : maxFps // ignore: cast_nullable_t
 as int,bitRate: null == bitRate ? _self.bitRate : bitRate // ignore: cast_nullable_to_non_nullable
 as int,codec: null == codec ? _self.codec : codec // ignore: cast_nullable_to_non_nullable
 as VideoCodec,encoder: freezed == encoder ? _self.encoder : encoder // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,softwareDecoding: null == softwareDecoding ? _self.softwareDecoding : softwareDecoding // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -443,10 +447,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'qualityPreset')  VideoQualityPreset? preset,  int maxSize,  int maxFps, @JsonKey(name: 'videoBitRate')  int bitRate, @JsonKey(name: 'videoCodec')  VideoCodec codec, @JsonKey(name: 'videoEncoder', includeIfNull: true)  String? encoder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'qualityPreset')  VideoQualityPreset? preset,  int maxSize,  int maxFps, @JsonKey(name: 'videoBitRate')  int bitRate, @JsonKey(name: 'videoCodec')  VideoCodec codec, @JsonKey(name: 'videoEncoder', includeIfNull: true)  String? encoder, @JsonKey(name: 'softwareVideoDecoding')  bool softwareDecoding)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _VideoQuality() when $default != null:
-return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder);case _:
+return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder,_that.softwareDecoding);case _:
   return orElse();
 
 }
@@ -464,10 +468,10 @@ return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.code
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'qualityPreset')  VideoQualityPreset? preset,  int maxSize,  int maxFps, @JsonKey(name: 'videoBitRate')  int bitRate, @JsonKey(name: 'videoCodec')  VideoCodec codec, @JsonKey(name: 'videoEncoder', includeIfNull: true)  String? encoder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'qualityPreset')  VideoQualityPreset? preset,  int maxSize,  int maxFps, @JsonKey(name: 'videoBitRate')  int bitRate, @JsonKey(name: 'videoCodec')  VideoCodec codec, @JsonKey(name: 'videoEncoder', includeIfNull: true)  String? encoder, @JsonKey(name: 'softwareVideoDecoding')  bool softwareDecoding)  $default,) {final _that = this;
 switch (_that) {
 case _VideoQuality():
-return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder);case _:
+return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder,_that.softwareDecoding);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -484,10 +488,10 @@ return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.code
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'qualityPreset')  VideoQualityPreset? preset,  int maxSize,  int maxFps, @JsonKey(name: 'videoBitRate')  int bitRate, @JsonKey(name: 'videoCodec')  VideoCodec codec, @JsonKey(name: 'videoEncoder', includeIfNull: true)  String? encoder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'qualityPreset')  VideoQualityPreset? preset,  int maxSize,  int maxFps, @JsonKey(name: 'videoBitRate')  int bitRate, @JsonKey(name: 'videoCodec')  VideoCodec codec, @JsonKey(name: 'videoEncoder', includeIfNull: true)  String? encoder, @JsonKey(name: 'softwareVideoDecoding')  bool softwareDecoding)?  $default,) {final _that = this;
 switch (_that) {
 case _VideoQuality() when $default != null:
-return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder);case _:
+return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.codec,_that.encoder,_that.softwareDecoding);case _:
   return null;
 
 }
@@ -499,7 +503,7 @@ return $default(_that.preset,_that.maxSize,_that.maxFps,_that.bitRate,_that.code
 
 @JsonSerializable(includeIfNull: false)
 class _VideoQuality extends VideoQuality {
-  const _VideoQuality({@JsonKey(name: 'qualityPreset') this.preset, required this.maxSize, required this.maxFps, @JsonKey(name: 'videoBitRate') required this.bitRate, @JsonKey(name: 'videoCodec') required this.codec, @JsonKey(name: 'videoEncoder', includeIfNull: true) this.encoder}): super._();
+  const _VideoQuality({@JsonKey(name: 'qualityPreset') this.preset, required this.maxSize, required this.maxFps, @JsonKey(name: 'videoBitRate') required this.bitRate, @JsonKey(name: 'videoCodec') required this.codec, @JsonKey(name: 'videoEncoder', includeIfNull: true) this.encoder, @JsonKey(name: 'softwareVideoDecoding') this.softwareDecoding = false}): super._();
   factory _VideoQuality.fromJson(Map<String, dynamic> json) => _$VideoQualityFromJson(json);
 
 @override@JsonKey(name: 'qualityPreset') final  VideoQualityPreset? preset;
@@ -508,6 +512,7 @@ class _VideoQuality extends VideoQuality {
 @override@JsonKey(name: 'videoBitRate') final  int bitRate;
 @override@JsonKey(name: 'videoCodec') final  VideoCodec codec;
 @override@JsonKey(name: 'videoEncoder', includeIfNull: true) final  String? encoder;
+@override@JsonKey(name: 'softwareVideoDecoding') final  bool softwareDecoding;
 
 /// Create a copy of VideoQuality
 /// with the given fields replaced by the non-null parameter values.
@@ -522,18 +527,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoQuality&&(identical(other.preset, preset) || other.preset == preset)&&(identical(other.maxSize, maxSize) || other.maxSize == maxSize)&&(identical(other.maxFps, maxFps) || other.maxFps == maxFps)&&(identical(other.bitRate, bitRate) || other.bitRate == bitRate)&&(identical(other.codec, codec) || other.codec == codec)&&(identical(other.encoder, encoder) || other.encoder == encoder));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoQuality&&(identical(other.preset, preset) || other.preset == preset)&&(identical(other.maxSize, maxSize) || other.maxSize == maxSize)&&(identical(other.maxFps, maxFps) || other.maxFps == maxFps)&&(identical(other.bitRate, bitRate) || other.bitRate == bitRate)&&(identical(other.codec, codec) || other.codec == codec)&&(identical(other.encoder, encoder) || other.encoder == encoder)&&(identical(other.softwareDecoding, softwareDecoding) || other.softwareDecoding == softwareDecoding));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,preset,maxSize,maxFps,bitRate,codec,encoder);
+    return Object.hash(runtimeType,preset,maxSize,maxFps,bitRate,codec,encoder,softwareDecoding);
 }
 
 @override
 String toString() {
-    return 'VideoQuality(preset: $preset, maxSize: $maxSize, maxFps: $maxFps, bitRate: $bitRate, codec: $codec, encoder: $encoder)';
+    return 'VideoQuality(preset: $preset, maxSize: $maxSize, maxFps: $maxFps, bitRate: $bitRate, codec: $codec, encoder: $encoder, softwareDecoding: $softwareDecoding)';
 }
 
 
@@ -544,7 +549,7 @@ abstract mixin class _$VideoQualityCopyWith<$Res> implements $VideoQualityCopyWi
   factory _$VideoQualityCopyWith(_VideoQuality value, $Res Function(_VideoQuality) _then) = __$VideoQualityCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'qualityPreset') VideoQualityPreset? preset, int maxSize, int maxFps,@JsonKey(name: 'videoBitRate') int bitRate,@JsonKey(name: 'videoCodec') VideoCodec codec,@JsonKey(name: 'videoEncoder', includeIfNull: true) String? encoder
+@JsonKey(name: 'qualityPreset') VideoQualityPreset? preset, int maxSize, int maxFps,@JsonKey(name: 'videoBitRate') int bitRate,@JsonKey(name: 'videoCodec') VideoCodec codec,@JsonKey(name: 'videoEncoder', includeIfNull: true) String? encoder,@JsonKey(name: 'softwareVideoDecoding') bool softwareDecoding
 });
 
 
@@ -561,7 +566,7 @@ class __$VideoQualityCopyWithImpl<$Res>
 
 /// Create a copy of VideoQuality
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? preset = freezed,Object? maxSize = null,Object? maxFps = null,Object? bitRate = null,Object? codec = null,Object? encoder = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? preset = freezed,Object? maxSize = null,Object? maxFps = null,Object? bitRate = null,Object? codec = null,Object? encoder = freezed,Object? softwareDecoding = null,}) {
   return _then(_VideoQuality(
 preset: freezed == preset ? _self.preset : preset // ignore: cast_nullable_to_non_nullable
 as VideoQualityPreset?,maxSize: null == maxSize ? _self.maxSize : maxSize // ignore: cast_nullable_to_non_nullable
@@ -569,7 +574,8 @@ as int,maxFps: null == maxFps ? _self.maxFps : maxFps // ignore: cast_nullable_t
 as int,bitRate: null == bitRate ? _self.bitRate : bitRate // ignore: cast_nullable_to_non_nullable
 as int,codec: null == codec ? _self.codec : codec // ignore: cast_nullable_to_non_nullable
 as VideoCodec,encoder: freezed == encoder ? _self.encoder : encoder // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,softwareDecoding: null == softwareDecoding ? _self.softwareDecoding : softwareDecoding // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
