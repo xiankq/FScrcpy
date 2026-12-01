@@ -1,5 +1,5 @@
 //! 上游视频分段和编码首帧读取；不依赖呈现器或应用状态。
-use crate::{Error, Result};
+use crate::{Error, Result, media::PACKET_PADDING};
 use interop_adb::AdbStream;
 use std::time::Duration;
 pub const MAX_PACKET: usize = 16 * 1024 * 1024;
@@ -23,7 +23,8 @@ pub async fn read_video_unit(video: &mut AdbStream) -> Result<VideoUnit> {
         if length == 0 || length > MAX_PACKET {
             return Err(Error::new("video_protocol", "视频数据包长度无效。"));
         }
-        let mut bytes = vec![0; length];
+        let mut bytes = vec![0; length + PACKET_PADDING];
+        bytes.truncate(length);
         video.read_exact(&mut bytes).await?;
         Ok(VideoUnit::Packet {
             flags: u64::from_be_bytes(header[..8].try_into().expect("固定头长度")),

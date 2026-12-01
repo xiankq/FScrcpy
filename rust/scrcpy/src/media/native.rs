@@ -302,7 +302,7 @@ impl MediaSource {
         if length == 0 || length > super::MAX_PACKET_BYTES {
             return Err(MediaError::new("media_protocol", "媒体数据包大小无效。"));
         }
-        data.resize(length + 64, 0);
+        data.resize(length + super::PACKET_PADDING, 0);
         let owner = Box::into_raw(Box::new(data)) as usize;
         struct Owned(usize);
         unsafe impl Send for Owned {}
