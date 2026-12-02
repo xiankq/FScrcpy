@@ -1,23 +1,14 @@
-# 设计规则
+# 设计维护规则
 
-- 产品行为在[产品规格](prod/README.md)里改，不写在设计稿或本目录。
-- 颜色、尺寸、材质和图标角色只在[设计系统](design.md#设计系统)里改。改完重新生成 Flutter 代码并同步 Ardot 变量，步骤见[生成与同步](../scripts/design_tokens/README.md)。
+- 改交互行为先从[产品规格](prod/README.md)找到对应规则。改界面样式、共享控件和窗口布局时读[视觉规范](design.md)。
+- 视觉 token 改 [design.md](design.md)，共享图标角色改 [icons.json](icons.json)。按[生成与同步](../scripts/design_tokens/README.md)更新 Flutter 生成文件和 Ardot 变量。
+- 改 Ardot 时按[画布约定](design.md#ardot-画布约定)维护母组件和实例，并完成[改稿验收](design.md#改稿验收)。
 
-## Ardot 设计稿
+按生成说明安装依赖后，在仓库根目录检查设计规范和生成文件：
 
-- 当前设计稿：[Ardot《FScrcpy》](https://ardot.tencent.com/file/749360133997361?node_id=2%3A14)。
-- 母组件、图标和变量说明在「规范与组件」页；产品画板在「FScrcpy · 产品设计」页。
-- 改共享样式时只改母组件，页面上只放实例。改完核对母组件和所有受影响的实例。
-- 画板的排列、命名和布局规则见[画布约定](design.md#ardot-画布约定)。
+```sh
+npm run lint --prefix scripts/design_tokens
+node scripts/design_tokens/generate.mjs --check
+```
 
-## 验证
-
-- 改窗口尺寸、折叠屏或多窗口相关的界面时，对照[适配规范](design.md#自适应窗口与形态)逐项核对。
-- 改视觉或共享控件后，在运行中的应用里检查：明暗两种主题、窄窗口、大字号、安全区、系统辅助偏好（如降低透明度）。
-- 动效、玻璃等光学材质和 GPU 效果只能用实际渲染结果（截图或录屏）确认，不以代码或设计稿推断。
-
-## 文件
-
-- 预览图导出到系统临时目录（如 `/tmp`），不提交。`designs/previews/` 已被 `.gitignore` 忽略。
-- 仓库只保留规范文档、实际被引用的素材和它们的[来源与许可](assets/README.md)。
-- 设计稿用的字体见 [MiSans](assets/fonts/misans/README.md)。
+预览图导出到系统临时目录。提交被项目引用的素材时记录[来源与许可](assets/README.md)。

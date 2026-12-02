@@ -9,21 +9,20 @@
 
 窗口重排见[窗口环境与响应式结构](interaction-rules.md#窗口环境与响应式结构)，画面与会话的对应关系见[画面与窗口](interaction-rules.md#画面与窗口)，各形态的导航和窗格见[自适应窗口与形态](../design.md#自适应窗口与形态)。
 
-| 平台 | 窗口与姿态从哪里获得 |
+| 主控平台 | 窗口行为与限制 |
 | --- | --- |
-| Android | WindowManager 提供尺寸和折叠特征，是否分割窗格依据 `FoldingFeature.isSeparating`。每个画面打开为独立 Activity，在系统最近任务里显示设备名和画面名。平板能否打开浮窗由系统桌面窗口模式决定，初始尺寸按手机画面比例请求。系统以全屏显示时，仍使用同一个独立 Activity |
-| iOS 与 iPadOS | 窗口尺寸和安全区来自 Scene。iPad 通过 UIKit Scene 打开独立窗口，窗口呈现和尺寸由系统决定。iPhone，以及无法创建独立 Scene 的 iPad，使用应用内全屏控制页。iPhone Duo 通过 `foldable` 取得外屏、内屏和折叠保留区 |
-| macOS、Windows、Linux | 手机屏幕和每个独立应用画面都打开为独立系统窗口，使用 Flutter 3.50 官方（实验性）的单引擎多窗口能力，与主窗口共用连接和会话。窗口按手机屏幕比例打开并保持比例，初始大小不超过主窗口所在屏幕短边的 3/4（新窗口的位置由系统决定，留出任务栏和错开摆放的余量）；读不到屏幕尺寸时先按默认竖屏大小打开，收到首帧后调整。系统不支持多窗口时改用应用内窗口切换。macOS 的 Flutter 读屏桥只服务主窗口，画面窗口不提供读屏树。标题栏见[桌面窗口标题栏](../design.md#桌面窗口标题栏) |
-| HarmonyOS | 只有 Flutter 侧的布局接口，原生宿主还没接入。接入时：`windowSizeChange` 更新尺寸，`windowStatusChange` 更新窗口模式，`foldStatusChange` 触发重新读取姿态。API 12+ 可用 `FoldSplitContainer` |
+| Android | 每个画面在系统最近任务中独立显示，标题包含设备名和画面名。平板由系统决定以浮窗或全屏打开。打开浮窗时按手机画面比例请求初始尺寸。 |
+| iOS 与 iPadOS | iPad 可用系统独立窗口，呈现和尺寸由系统决定。iPhone 和无法打开独立窗口的 iPad 使用应用内全屏控制页。iPhone Duo 的外屏、内屏与折叠布局见 [iPhone Duo 专项](../design.md#iphone-duo-专项)。 |
+| macOS、Windows、Linux | 手机屏幕和独立应用画面各自使用系统窗口。初始长边最多为主窗口所在屏幕短边的 3/4，位置由系统决定。无法读取手机屏幕尺寸时先按默认竖屏尺寸打开，收到首帧后调整。系统不支持多窗口时使用应用内窗口切换。macOS 读屏支持主窗口，远控子窗口目前无法提供读屏导航。 |
+| HarmonyOS | 原生窗口宿主待接入。 |
 
-- 各平台把可用边界、安全区、保留区、姿态和窗口模式汇总为 `WindowEnvironment` 交给布局使用。半折时的安全窗格见 [iPhone Duo 专项](../design.md#iphone-duo-专项)。
-- Android 的独立 Activity 和 iPad 的 Scene 与工作台共用设备连接和控制会话，各自显示自己的画面。系统拒绝打开新窗口时，改用应用内控制页。
+- 独立窗口和工作台共用设备连接与已有控制会话。系统拒绝打开新窗口时，改用应用内控制页。
 - 宽屏和展开的折叠屏，在安全宽度足够时可以并排两路画面。
 - 系统恢复窗口时，只接续仍然有效的会话；会话已失效时提供关闭入口。
 
 窗口验收覆盖：两台设备同时控制；同一设备的整机画面和独立应用并行；重复打开时聚焦原窗口；尺寸和折叠变化；后台和恢复；关闭单个窗口；活动中的 USB 连接保持。
 
-[Flutter 多引擎](https://docs.flutter.dev/add-to-app/multiple-flutters) · [Android 最近任务](https://developer.android.com/guide/components/activities/recents) · [UIKit 多场景](https://developer.apple.com/documentation/uikit/uiapplication/supportsmultiplescenes) · [Flutter 桌面窗口](https://flutter.dev/blog/desktop-windowing-apis) · [HarmonyOS Window API](https://developer.huawei.com/consumer/en/doc/harmonyos-references/arkts-apis-window-window/)
+平台接口和代码入口见[窗口宿主开发说明](../../app/README.md#窗口宿主)。
 
 ## 功能条件与替代路径
 

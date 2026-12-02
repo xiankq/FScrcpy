@@ -28,6 +28,8 @@
 
 正式 Android、Windows、macOS 和 Linux 包从 GitHub 最新正式发布读取 `release-feed.json`。清单保留历次正式版本的记录和对应下载页。公开预览与 Actions 试打包使用各自的手动下载渠道。
 
+清单由[发布脚本](../scripts/release.dart)生成，字段和校验以 [`AppRelease.fromJson`](../app/lib/core/platform/app_release.dart) 为准。改动格式时，核对已发布的客户端仍能读取清单。
+
 1. 以未登录状态打开 [正式版更新清单](https://github.com/xiankq/FScrcpy/releases/latest/download/release-feed.json)。首个正式版公开后，确认清单可下载，且最新记录中的版本、构建号和 GitHub 发布页与安装包一致。
 2. 在已配置同一更新源的较低版本中打开「设置 › 关于与更新」，手动检查。核对「发现新版本」显示的版本与摘要，确认「前往发布渠道」打开该版下载页。首次正式发布时，可用配置同一地址的较低版本测试包代替旧正式包。
 3. 手动安装新版并重新检查，确认已是最新版本。安装前后核对已有设备记录和设置。
@@ -62,4 +64,4 @@
 
 官网由 `main` 分支的 `/docs` 发布到 GitHub Pages。在仓库根目录运行 `python3 -m http.server 4173 --bind 127.0.0.1 --directory docs` 即可预览。
 
-下载区使用 GitHub 的公开 Releases。API 暂时不可用时，页面读取 `docs/site/release.json`，安装包仍从 GitHub 下载。公开新版后核对官网下载入口，并同步备用的公开版本记录。
+下载区使用 GitHub 的公开 Releases，API 不可用时读取[官网备用版本](site/release.json)。公开新版后核对官网下载入口，并同步备用记录。官网备用记录和应用读取的 `release-feed.json` 分别维护。

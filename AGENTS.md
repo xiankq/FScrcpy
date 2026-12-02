@@ -1,48 +1,42 @@
-# 仓库规则
+# 仓库开发规则
 
-## 代码放在哪里
+## 工程边界
 
-- `app/`：页面、业务状态、流程控制和视觉。
-- `packages/`：通用原生能力包（`adb`、`scrcpy`、`media_codec`），对外只提供 Dart 接口。
-- `rust/<包名>/`：`packages/<包名>` 的 Rust 实现。
-- `servers/`：在被控手机上临时运行的程序和构建它们的脚本。
+- `app/` 负责页面、状态和应用流程。应用通过 `packages/` 的公开 Dart 接口调用原生能力。应用代码禁止直接导入能力包的私有实现或 FRB 生成物。
+- `packages/` 提供可复用的 Flutter 能力包。对应 Rust 实现在 `rust/`，职责和调用约定见 [adb](packages/adb/README.md)、[scrcpy](packages/scrcpy/README.md)、[media_codec](packages/media_codec/README.md)。
+- `servers/` 存放在被控 Android 上运行的临时程序及其构建工具，改动时读[程序维护规则](servers/AGENTS.md)。
 
-`app/` 只通过能力包公开的 Dart 接口调用原生能力，不直接导入 FRB 生成物或 Rust 代码。改完运行 `dart --disable-dart-dev scripts/check_architecture.dart` 检查这些依赖规则。
+## 编码约束
 
-## 改之前先读
+- 外部数据进入系统时校验一次，内部用类型传递。先沿用已有接口。同一职责的逻辑出现在多处时，再提取共用实现。
+- 在能恢复、返回明确失败或记录诊断的那一层捕获已知错误。其余错误保留原异常和堆栈。分别表示失败、空结果、默认值和用户取消。
+- Dart 在 `finally` 中安排资源清理。分别保留操作错误和清理错误。遇到少见边界或并发场景，先说明触发条件、发生概率和影响，确认后再加分支。
 
-| 要改的东西 | 先读 |
+## 按改动查阅
+
+| 改动 | 入口 |
 | --- | --- |
-| 术语、设备身份、连接和资源由谁负责 | [词表](GLOSSARY.md)、[领域文档约定](docs/agents/domain.md) |
-| 产品行为、功能范围 | [产品规格](designs/prod/README.md)、[规格写法](designs/prod/AGENTS.md) |
-| 页面、路由、状态、服务 | [应用代码规则](app/lib/AGENTS.md) |
-| 视觉、主题、token、共享控件 | [设计规则](designs/AGENTS.md)、[视觉规范](designs/design.md) |
-| 原生能力 | [adb](packages/adb/README.md)、[scrcpy](packages/scrcpy/README.md)、[media_codec](packages/media_codec/README.md)、[Rust ADB](rust/adb/README.md) |
-| 被控程序的协议、构建和资源 | [被控程序规则](servers/AGENTS.md) |
-| 生成、构建、打包、清理缓存 | [脚本说明](scripts/README.md) |
-| 测试：写什么、不写什么、怎么跑 | [测试说明](test/README.md) |
+| Flutter 页面、路由和状态 | [应用代码规则](app/lib/AGENTS.md) |
+| 产品行为与功能范围 | [产品规格](designs/prod/README.md)、[规格写法](designs/prod/AGENTS.md) |
+| 视觉、共享控件和设计 token | [设计规则](designs/AGENTS.md)、[视觉规范](designs/design.md) |
+| 生成、构建、打包 | [脚本说明](scripts/README.md) |
+| 测试、验收 | [测试说明](test/README.md) |
 | 发布 | [发布说明](docs/releasing.md) |
 
-改产品行为或视觉时，在同一次改动里同步更新受影响的规格、设计稿组件和代码。测试范围按实际改变的行为选，见[测试说明](test/README.md)。
+同步更新受产品行为或视觉改动影响的规格、设计稿组件和代码。注释和文档写清原因、约束和用法，代码与配置中已有的清单直接引用来源。文档更新原文，变更历史交给 Git，任务结果在回复中交代。
 
-## 错误处理
+## 检查命令
 
-- 在能处理错误的那一层捕获已知错误，并给出其中一种结果：自动恢复、明确的失败结果、诊断日志。处理不了就把原错误和堆栈原样抛给上层。
-- 必须完成的操作失败时返回失败。失败、空结果、默认值、用户取消是四种不同结果，不要用一种代替另一种。例如：用户关掉文件选择框返回"取消"，不返回空列表。
-- 释放资源写在 `finally` 里。操作本身的结果和释放的结果分别保留，释放失败不能覆盖操作的错误。
-- 外部输入（用户输入、设备返回、文件内容）只在进入系统的那一层校验一次，内部代码按类型直接使用。
-- 要为罕见情况加分支时，先向用户说明：什么场景、什么条件下发生、不处理会怎样。用户确认后再写。
-- 只有代码真的重复出现、且职责相同时才抽成共用函数。
+在仓库根目录运行。按改动范围选测试，新增用例前先看现有测试能否覆盖或扩展。
 
-## 写文档
+```sh
+dart --disable-dart-dev scripts/check_architecture.dart
+./scripts/check.sh
+```
 
-- 文档只写当前有效的规则、必要用法和看代码看不出来的决定。规则变了就改原文、删掉旧内容，不追加"更新说明"。
-- 代码或配置里能直接查到的清单（命令参数、文件列表）不要抄进文档。
-- 过程记录交给 Git 历史；任务结果写在回复里，不另建文档。
-- 规格写法见[规格写法](designs/prod/AGENTS.md)，设计稿规则见[设计规则](designs/AGENTS.md)。
+修改代码后运行架构检查，提交前按[开发环境说明](CONTRIBUTING.md#准备开发环境)准备依赖并运行完整检查。
 
-## Agent skills
+## 工单与领域资料
 
-- 工单和规格写成 `.scratch/<功能名>/` 下的 Markdown。处理工单前读[本地工单约定](docs/agents/issue-tracker-local.md)。
-- 分诊使用五个默认角色。分诊前读[标签映射](docs/agents/triage-labels.md)。
-- 探索代码前读[领域文档约定](docs/agents/domain.md)和[词表](GLOSSARY.md)。本项目只有一个领域上下文；`docs/adr/` 下有 ADR 时读与改动相关的那几篇。
+- 探索代码前读[词表](GLOSSARY.md)和[领域文档约定](docs/agents/domain.md)。`docs/adr/` 有相关决定时一并阅读。
+- 创建或处理本地工单时读[工单约定](docs/agents/issue-tracker-local.md)，分诊时读[标签映射](docs/agents/triage-labels.md)。

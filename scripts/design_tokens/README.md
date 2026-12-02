@@ -31,10 +31,10 @@ node scripts/design_tokens/ardot.mjs > /tmp/fscrcpy-ardot-design-system.json
 ## lint 检查什么
 
 - 项目扩展 schema 检查 maxWidth、间距、透明度、形变和玻璃光学参数的类型、`px` 单位和取值范围。只接受已声明且通过校验的扩展字段。
-- 官方规则全部保留：未知属性、断开的引用、对比度不足、未引用的颜色都会报出。有任何错误或警告时 lint 失败。
+- 检查未知属性、断开的引用、对比度和未引用的颜色。有任何错误或警告时 lint 失败。
 - 只用 `npm run lint --prefix scripts/design_tokens`。直接运行上游的 `designmd lint` 用的是通用 schema，会把项目扩展字段报为未知。
 - 检查对比度时分清三种情况：文字、旁边有文字标签的装饰图形、透明叠加层。叠加层要按实际叠加后的颜色检查。
-- 唯一的放宽：`primary` 底上的 `on-primary` 按大字标准 3:1 检查，因为规范只在它上面放 15 点以上、600 字重的标签和图形。
+- 项目对 `primary` 底配 `on-primary` 及 `button-destructive` 的对比度应用 3:1 阈值。按钮实际字号和字重见[视觉规范](../../designs/design.md#按钮)。
 
 ## 更新 Ardot
 

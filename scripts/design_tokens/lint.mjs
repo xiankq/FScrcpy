@@ -56,7 +56,7 @@ export function lintDesign(markdown) {
     if (dark && /never referenced/.test(finding.message)) {
       return rule(state).some(other => other.path === `colors.${dark[1]}` && /never referenced/.test(other.message));
     }
-    // 主色底上的 on-primary、按钮里的 error 文字只用于 15 点以上 600 字重的标签，按大字标准 3:1 校验（见 design.md「颜色」）。
+    // 项目对主色按钮和危险按钮的指定配色采用 3:1 阈值，见 design.md「颜色」。
     const contrast = /textColor \((#[0-9a-f]{6,8})\) on backgroundColor \((#[0-9a-f]{6,8})\) has contrast ratio ([\d.]+):1/i.exec(finding.message ?? '');
     if (contrast) {
       const hex = token => {

@@ -59,7 +59,7 @@ cd app
 flutter run
 ```
 
-See the [product specs](designs/prod/README.md), [design guidelines](designs/design.md), [build scripts](scripts/README.md) and [release guide](docs/releasing.md) for project details (in Chinese).
+See the [app development guide](app/README.md) for the code layout, window hosts and localization. The [product specs](designs/prod/README.md), [design guidelines](designs/design.md), [build scripts](scripts/README.md) and [release guide](docs/releasing.md) cover their respective areas. These guides are in Chinese.
 
 ## Feedback and contributions
 

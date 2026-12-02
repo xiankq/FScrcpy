@@ -591,7 +591,7 @@ FScrcpy 以当前设备、文件、来电或画面为焦点。界面沿用 [Pris
 ## 颜色
 
 - 主色是亮蓝 `#4C88FF`，按 Prism `vivid` 风格生成整套色调。深色模式主色为 `#5C91FF`，主色上的文字为深蓝 `#001945`。
-- 对比度例外：浅色主按钮的白字对比 3.35:1，卡片上的主色文字 3.18:1，都低于正文要求的 4.5:1。因此主色底白字只用于 14 点以上、600 字重的标签和图形，按大字标准 3:1 校验；主色文字只用于同样字重的文字按钮，说明性正文不用主色。
+- 主色底上的 `on-primary` 用于主按钮的文字和图形，按钮字号和字重以 [label 样式](#按钮)为准。主色文字用于文字按钮，说明性正文使用正文颜色。项目校验对 `primary` 底配 `on-primary` 和危险按钮的对比度采用 [3:1 例外](../scripts/design_tokens/README.md#lint-检查什么)。
 - 表面、文字和分隔线取自同一套 Prism 色调。品牌主色只用于主操作、选中和进度。
 - 改用黑白主题时，只需把 `primary` 和 `on-primary` 换成 Prism `monochrome` 的值，其他角色不变。
 
@@ -935,6 +935,8 @@ iOS 与 iPadOS 使用出血方形，由系统加遮罩，提供默认、深色�
 
 ## 改稿验收
 
-改稿后的检查项只写在[设计规则 · 验证](AGENTS.md#验证)。本文的校验与 Ardot 变量核对命令见[生成与同步](../scripts/design_tokens/README.md)。
+- 改共享控件后，核对 Ardot 母组件和受影响的页面实例。改 token 时按[生成与同步](../scripts/design_tokens/README.md)校验规范、Flutter 输出和 Ardot 变量。
+- 在运行中的应用检查受影响的场景，覆盖明暗主题、窄窗口、大字号、安全区和系统辅助偏好。涉及折叠屏或多窗口时按[自适应窗口与形态](#自适应窗口与形态)核对。
+- 用截图或录屏核对动效、玻璃和 GPU 效果。分别打开系统的「减少动态」和「降低透明度」，确认界面仍可操作。
 
 依据：[Prism UI 0.1.3](https://github.com/chen08209/prism_ui/tree/v0.1.3)、[Apple 材料指南](https://developer.apple.com/design/human-interface-guidelines/materials)、[Apple 无障碍指南](https://developer.apple.com/design/human-interface-guidelines/accessibility)、[Apple 字体指南](https://developer.apple.com/design/human-interface-guidelines/typography)、[Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/)。
