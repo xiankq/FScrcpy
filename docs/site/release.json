@@ -1,118 +1,118 @@
 [
   {
-    "tag_name": "v0.1.0-preview.12",
+    "tag_name": "v0.1.0-preview.13",
     "draft": false,
     "prerelease": true,
-    "published_at": "2026-12-01T18:10:12Z",
+    "published_at": "2026-12-02T15:56:52Z",
     "assets": [
       {
-        "name": "fscrcpy-v0.1.0-preview.12-android-arm64-v8a.apk",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-android-arm64-v8a.apk",
-        "size": 23804862
+        "name": "fscrcpy-v0.1.0-preview.13-android-arm64-v8a.apk",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-android-arm64-v8a.apk",
+        "size": 23804654
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-android-armeabi-v7a.apk",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-android-armeabi-v7a.apk",
-        "size": 23219266
+        "name": "fscrcpy-v0.1.0-preview.13-android-armeabi-v7a.apk",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-android-armeabi-v7a.apk",
+        "size": 23218594
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-android-universal.apk",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-android-universal.apk",
-        "size": 62319248
+        "name": "fscrcpy-v0.1.0-preview.13-android-universal.apk",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-android-universal.apk",
+        "size": 62322288
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-android-x86_64.apk",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-android-x86_64.apk",
-        "size": 24949208
+        "name": "fscrcpy-v0.1.0-preview.13-android-x86_64.apk",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-android-x86_64.apk",
+        "size": 24953120
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-ios-simulator-arm64.tar.gz",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-ios-simulator-arm64.tar.gz",
-        "size": 73832939
+        "name": "fscrcpy-v0.1.0-preview.13-ios-simulator-arm64.tar.gz",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-ios-simulator-arm64.tar.gz",
+        "size": 73835820
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-iphoneos-arm64-unsigned.tar.gz",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-iphoneos-arm64-unsigned.tar.gz",
-        "size": 22135980
+        "name": "fscrcpy-v0.1.0-preview.13-iphoneos-arm64-unsigned.tar.gz",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-iphoneos-arm64-unsigned.tar.gz",
+        "size": 22135019
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-linux-arm64.AppImage",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-linux-arm64.AppImage",
-        "size": 28437000
+        "name": "fscrcpy-v0.1.0-preview.13-linux-arm64.AppImage",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-linux-arm64.AppImage",
+        "size": 28432904
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-linux-arm64.deb",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-linux-arm64.deb",
-        "size": 29671918
+        "name": "fscrcpy-v0.1.0-preview.13-linux-arm64.deb",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-linux-arm64.deb",
+        "size": 29670990
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-linux-arm64.rpm",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-linux-arm64.rpm",
-        "size": 30200117
+        "name": "fscrcpy-v0.1.0-preview.13-linux-arm64.rpm",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-linux-arm64.rpm",
+        "size": 30199527
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-linux-arm64.tar.gz",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-linux-arm64.tar.gz",
-        "size": 30344911
+        "name": "fscrcpy-v0.1.0-preview.13-linux-arm64.tar.gz",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-linux-arm64.tar.gz",
+        "size": 30345388
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-linux-x64.AppImage",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-linux-x64.AppImage",
-        "size": 31463928
+        "name": "fscrcpy-v0.1.0-preview.13-linux-x64.AppImage",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-linux-x64.AppImage",
+        "size": 31468024
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-linux-x64.deb",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-linux-x64.deb",
-        "size": 32573002
+        "name": "fscrcpy-v0.1.0-preview.13-linux-x64.deb",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-linux-x64.deb",
+        "size": 32575246
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-linux-x64.rpm",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-linux-x64.rpm",
-        "size": 33328943
+        "name": "fscrcpy-v0.1.0-preview.13-linux-x64.rpm",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-linux-x64.rpm",
+        "size": 33329366
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-linux-x64.tar.gz",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-linux-x64.tar.gz",
-        "size": 33578732
+        "name": "fscrcpy-v0.1.0-preview.13-linux-x64.tar.gz",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-linux-x64.tar.gz",
+        "size": 33568994
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-macos-arm64.dmg",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-macos-arm64.dmg",
-        "size": 37924793
+        "name": "fscrcpy-v0.1.0-preview.13-macos-arm64.dmg",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-macos-arm64.dmg",
+        "size": 37922036
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-macos-x64.dmg",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-macos-x64.dmg",
-        "size": 40969669
+        "name": "fscrcpy-v0.1.0-preview.13-macos-x64.dmg",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-macos-x64.dmg",
+        "size": 40962586
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-media-source.tar.gz",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-media-source.tar.gz",
-        "size": 19908382
+        "name": "fscrcpy-v0.1.0-preview.13-media-source.tar.gz",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-media-source.tar.gz",
+        "size": 19908530
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-windows-arm64-portable.zip",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-windows-arm64-portable.zip",
-        "size": 34016479
+        "name": "fscrcpy-v0.1.0-preview.13-windows-arm64-portable.zip",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-windows-arm64-portable.zip",
+        "size": 34017208
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-windows-arm64-setup.exe",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-windows-arm64-setup.exe",
-        "size": 23488225
+        "name": "fscrcpy-v0.1.0-preview.13-windows-arm64-setup.exe",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-windows-arm64-setup.exe",
+        "size": 23491435
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-windows-x64-portable.zip",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-windows-x64-portable.zip",
-        "size": 35809342
+        "name": "fscrcpy-v0.1.0-preview.13-windows-x64-portable.zip",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-windows-x64-portable.zip",
+        "size": 35815802
       },
       {
-        "name": "fscrcpy-v0.1.0-preview.12-windows-x64-setup.exe",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/fscrcpy-v0.1.0-preview.12-windows-x64-setup.exe",
-        "size": 24876950
+        "name": "fscrcpy-v0.1.0-preview.13-windows-x64-setup.exe",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/fscrcpy-v0.1.0-preview.13-windows-x64-setup.exe",
+        "size": 24890127
       },
       {
         "name": "SHA256SUMS",
-        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.12/SHA256SUMS",
+        "browser_download_url": "https://github.com/xiankq/FScrcpy/releases/download/v0.1.0-preview.13/SHA256SUMS",
         "size": 2361
       }
     ]
