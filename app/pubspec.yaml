@@ -1,7 +1,7 @@
 name: fscrcpy
 description: FScrcpy：通过 Rust ADB 使用另一台 Android 手机。
 publish_to: none
-version: 0.1.0+12
+version: 0.1.0+13
 resolution: workspace
 environment:
   sdk: ^3.14.0

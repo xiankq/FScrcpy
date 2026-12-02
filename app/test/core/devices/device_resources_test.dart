@@ -40,6 +40,38 @@ import 'package:fscrcpy/core/settings/app_settings.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 
 void main() {
+  test('没有组播接口时仍可找到已保存且 TCP 可达的 IPv4 端点', () async {
+    final resources = await _resources();
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    final accepted = server.listen((connection) => connection.destroy());
+    addTearDown(accepted.cancel);
+    final record = await resources.records.add(
+      address: server.address.address,
+      port: server.port,
+      serial: 'known-phone',
+    );
+    final discovery = DeviceDiscovery(listInterfaces: () async => []);
+    addTearDown(discovery.close);
+    final setup = DeviceConnectionService(
+      devices: resources.devices,
+      discovery: discovery,
+      clientForIdentity: (_) => _UnusedClient(),
+      releaseIdentityClient: (_) async {},
+      policy: const ConnectionPolicy(),
+      isStateUnverified: () => false,
+    );
+    addTearDown(setup.dispose);
+
+    final found = await setup.discoverDevices();
+
+    expect(found.single.endpoint, (
+      address: server.address.address,
+      port: server.port,
+    ));
+    expect(found.single.deviceId, record.id);
+  });
+
   test('未核验的设备可用改正的端点首次核验并绑定序列号', () async {
     final resources = await _resources();
     final client = _WirelessClient(_WirelessFacts());

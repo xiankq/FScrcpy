@@ -7182,14 +7182,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesNoMatchesInScope => 'Keine Treffer in den geprüften Ordnern';
 
   @override
-  String get filesInternalStorage => 'Interner Smartphone-Speicher';
+  String get filesInternalStorage => 'Interner Speicher';
 
   @override
   String get filesCurrentFolderAndSubfolders => 'Dieser Ordner und Unterordner';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders =>
-      'Dieser Ordner und seine Unterordner';
+  String get filesCurrentFolderAndItsSubfolders => 'Ordner und Unterordner';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7327,7 +7326,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'Alle Typen';
+  String get filesTypeAllTypes => 'Alle';
 
   @override
   String get filesTypeArchives => 'Archive';

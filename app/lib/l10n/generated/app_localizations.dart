@@ -11593,7 +11593,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesInternalStorage.
   ///
   /// In zh, this message translates to:
-  /// **'手机内部存储'**
+  /// **'内部储存'**
   String get filesInternalStorage;
 
   /// No description provided for @filesCurrentFolderAndSubfolders.
@@ -11605,7 +11605,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesCurrentFolderAndItsSubfolders.
   ///
   /// In zh, this message translates to:
-  /// **'当前目录及其子目录'**
+  /// **'当前及其子目录'**
   String get filesCurrentFolderAndItsSubfolders;
 
   /// No description provided for @filesSearchCompleted.
@@ -11713,7 +11713,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesTypeAllTypes.
   ///
   /// In zh, this message translates to:
-  /// **'全部类型'**
+  /// **'全部'**
   String get filesTypeAllTypes;
 
   /// No description provided for @filesTypeArchives.

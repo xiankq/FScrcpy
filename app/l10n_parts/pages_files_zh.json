@@ -203,9 +203,9 @@
   "filesSearchLocationFailed": "无法搜索这个位置。请检查手机上的文件访问权限。",
   "filesNoMatchingFiles": "没有匹配的文件",
   "filesNoMatchesInScope": "已检查范围内没有匹配结果",
-  "filesInternalStorage": "手机内部存储",
+  "filesInternalStorage": "内部储存",
   "filesCurrentFolderAndSubfolders": "当前目录及子目录",
-  "filesCurrentFolderAndItsSubfolders": "当前目录及其子目录",
+  "filesCurrentFolderAndItsSubfolders": "当前及其子目录",
   "filesSearchCompleted": "找到 {count} 项",
   "@filesSearchCompleted": {
     "placeholders": {
@@ -320,7 +320,7 @@
       }
     }
   },
-  "filesTypeAllTypes": "全部类型",
+  "filesTypeAllTypes": "全部",
   "filesTypeArchives": "压缩包",
   "filesTypeFolders": "文件夹",
   "filesChooseFileType": "选择文件类型",

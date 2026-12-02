@@ -189,6 +189,11 @@ List<AuditScenario> auditScenarios() {
       expectText: () => l10n.filesNewFolder,
     ),
     AuditScenario('files · send', location: device(p.id, '/files/send')),
+    AuditScenario(
+      'files · search',
+      location: device(p.id, '/file-search'),
+      expectText: () => l10n.filesTypeAllTypes,
+    ),
     AuditScenario('gallery', location: device(p.id, '/gallery')),
     // --------------------------------------------------------- add device
     const AuditScenario(

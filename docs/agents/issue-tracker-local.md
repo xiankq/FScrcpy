@@ -1,19 +1,11 @@
-# Issue tracker: Local Markdown
+# 本地工单
 
-Issues and specs for this repo live as markdown files in `.scratch/`.
+在 `.scratch/<功能名>/` 里维护开发规格和实现工单。产品规格的正式入口见[产品规格索引](../../designs/prod/README.md)。
 
-## Conventions
+## 文件约定
 
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- 开发规格写在 `spec.md`。
+- 每张工单一个 `issues/<编号>-<名称>.md` 文件，编号从 `01` 开始。
+- 在工单开头用 `Status:` 记录[分诊标签](triage-labels.md)。评论和讨论记录追加到文件末尾的 `## Comments`。
 
-## When a skill says "publish to the issue tracker"
-
-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
-
-## When a skill says "fetch the relevant ticket"
-
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+技能要求发布时，按上面的路径创建 Markdown。技能要求读取工单时，使用用户给出的路径或编号查找对应文件。

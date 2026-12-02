@@ -6969,14 +6969,13 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่มีรายการที่ตรงกันในโฟลเดอร์ที่ตรวจสอบแล้ว';
 
   @override
-  String get filesInternalStorage => 'พื้นที่เก็บข้อมูลภายในโทรศัพท์';
+  String get filesInternalStorage => 'พื้นที่เก็บข้อมูลภายใน';
 
   @override
   String get filesCurrentFolderAndSubfolders => 'โฟลเดอร์นี้และโฟลเดอร์ย่อย';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders =>
-      'โฟลเดอร์นี้และโฟลเดอร์ย่อยทั้งหมด';
+  String get filesCurrentFolderAndItsSubfolders => 'โฟลเดอร์นี้และโฟลเดอร์ย่อย';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7099,7 +7098,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'ทุกประเภท';
+  String get filesTypeAllTypes => 'ทั้งหมด';
 
   @override
   String get filesTypeArchives => 'ไฟล์บีบอัด';

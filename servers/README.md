@@ -36,4 +36,5 @@ dart --disable-dart-dev servers/build.dart --rebuild companion helpers
 
 - 所有被控程序打包后只放在 `app/assets/servers/`。
 - 文件助手按被控手机的 ABI 选用，主控 APK 按 ABI 拆包时也保留全部四份。
-- 许可证和对应源码归档跟构建输入一起保留，规则见[被控程序规则](AGENTS.md)。
+- 由应用读取并校验产物，再把字节交给对应能力包。例如 `createNativeScrcpyHost` 接收 server JAR 的字节。接口见 [scrcpy 包说明](../packages/scrcpy/README.md#创建)。
+- 三方产物的许可证和对应源码归档随构建输入保留，详见 [scrcpy server 来源](vendor/README.md#许可证与对应源码)。

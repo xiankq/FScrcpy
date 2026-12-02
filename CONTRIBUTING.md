@@ -21,7 +21,7 @@ cargo install --locked flutter_rust_bridge_codegen --version 2.13.0
 
 | 构建目标 | 额外工具 |
 | --- | --- |
-| Android | JDK 21、Android SDK 36 和 37、Build Tools 37.0.0、NDK 28.2.13676358、CMake 3.22.1。先接受 SDK 组件许可再构建。 |
+| Android 主控应用 | JDK 21、SDK Platforms `android-36` 和 `android-37.0`、Build Tools 37.0.0、NDK 28.2.13676358、CMake 3.22.1。先接受 SDK 组件许可再构建。 |
 | Linux x64 / ARM64 | GCC、Clang、CMake、pkg-config，以及 GTK 3、libdrm、libepoxy、libclang、libva 的开发包。ARM64 还需要发行版自带的 ADB。 |
 | Windows x64 / ARM64 | Visual Studio 的「使用 C++ 的桌面开发」工作负载和对应架构的工具、Windows SDK、LLVM 的 `clang` 和 `clang-cl`、MSYS2 的 Bash、`make` 和 `diffutils`。 |
 | macOS / iOS | Xcode、CocoaPods 和对应平台的 SDK。 |
@@ -29,7 +29,7 @@ cargo install --locked flutter_rust_bridge_codegen --version 2.13.0
 ## 检查改动
 
 - 只改 Flutter 界面时，在 `app/` 下运行 `flutter test --no-pub`。
-- 提交前按改动范围运行对应测试，见[测试说明](test/README.md)。
+- 选择测试和人工验收项见[测试说明](test/README.md)。
 - 完整检查要先编译当前电脑的 FFmpeg，例如在 Apple 芯片 Mac 上：
 
 ```sh
@@ -37,11 +37,11 @@ python3 packages/media_codec/tool/build_ffmpeg.py --platform macos --arch arm64
 ./scripts/check.sh
 ```
 
-改页面行为或视觉时，同步更新[产品规格](designs/prod/README.md)或[视觉规范](designs/design.md)。代码放在哪里见[仓库规则](AGENTS.md)。
+开发 Flutter 页面、窗口宿主和本地化时，见[应用开发说明](app/README.md)。改页面行为或视觉时，同步更新受影响的[产品规格](designs/prod/README.md)、[视觉规范与设计稿](designs/design.md#ardot-画布约定)和代码。重建被控手机上的程序时，按[被控程序构建说明](servers/README.md)准备各自的工具链。
 
 ## 翻译界面
 
-以简体中文文案确认含义，参考英文确定精简程度。系统设置名沿用对应系统的写法。保留占位符及 ICU `select` 的分支键，按目标语言处理复数。产品名统一写作 FScrcpy。按钮、标签页和短状态文案要在窄屏上能读全。文案来源和生成命令见[应用代码规则](app/lib/AGENTS.md)，界面宽度用[布局检查](test/README.md#布局检查)验证。
+以简体中文确认含义，为目标语言写自然、简洁的文案。系统设置名沿用系统的写法，产品名统一写作 FScrcpy。保留占位符及 ICU `select` 的分支键，按目标语言处理复数。按钮、标签页和短状态文案要在窄屏上能读全。源文件、生成命令和布局检查见[界面本地化](app/README.md#界面本地化)。
 
 ## 提交 PR
 

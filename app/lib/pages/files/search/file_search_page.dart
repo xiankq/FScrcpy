@@ -106,14 +106,11 @@ class FileSearchPage extends HookConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (tooLong) StateNote(context.l10n.filesSearchTooLong),
-                  FileSearchScopeSelector(
+                  FileSearchControls(
                     entireStorage: entireStorage.value,
-                    onChanged: (entire) => entireStorage.value = entire,
-                  ),
-                  const SizedBox(height: _chipRowGap),
-                  FileSearchTypeField(
-                    value: filter.value,
-                    onChanged: (next) => filter.value = next,
+                    filter: filter.value,
+                    onScopeChanged: (entire) => entireStorage.value = entire,
+                    onTypeChanged: (next) => filter.value = next,
                   ),
                   if (!entireStorage.value && initialPath != '/sdcard')
                     Padding(
@@ -286,8 +283,6 @@ class FileSearchPage extends HookConsumerWidget {
     );
   }
 }
-
-const _chipRowGap = DesignTokens.spacingSm;
 
 String _submittedScopeLabel(FileSearchSnapshot result) =>
     result.path == '/sdcard'

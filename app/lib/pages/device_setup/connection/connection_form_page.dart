@@ -310,7 +310,7 @@ class ConnectionFormPage extends HookConsumerWidget {
       }
       actions.clearFeedback();
       final device = selection;
-      final endpoint = device.endpoints.firstOrNull;
+      final endpoint = device.endpoint;
       final isPairing = device.kind == .pairing;
       if (!await selectMode(
         isPairing ? AddDeviceMode.pairing : AddDeviceMode.ip,
@@ -319,10 +319,9 @@ class ConnectionFormPage extends HookConsumerWidget {
       }
       if (!context.mounted || !ownsScope()) return;
       completingPairing.value = false;
-      host.text = endpoint?.address ?? '';
+      host.text = endpoint.address;
       if (isPairing) portField.clear();
-      (isPairing ? pairingPort : portField).text =
-          endpoint?.port.toString() ?? '';
+      (isPairing ? pairingPort : portField).text = endpoint.port.toString();
       currentDeviceId.value = deviceId ?? device.deviceId;
       identityAddress.value = host.text.trim();
       tlsLocked.value =

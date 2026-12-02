@@ -18,6 +18,7 @@ import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/pages/gallery/gallery_page.dart';
 import 'package:fscrcpy/pages/gallery/widgets/gallery_media_tile.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -63,13 +64,24 @@ void main() {
   );
 
   testWidgets('进入相册直接显示照片宫格，不出现检查进度或检查范围', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844)
+      ..padding = const FakeViewPadding(top: 47, bottom: 34)
+      ..viewPadding = tester.view.padding;
+    addTearDown(tester.view.reset);
     final library = _Library();
     final navigator = await pumpApp(tester, library);
 
     await openGallery(tester, navigator);
+    final placeholder = find.byWidgetPredicate(
+      (widget) => widget is SkeletonBlock && widget.radius == 0,
+    );
+    final firstTileBounds = tester.getRect(placeholder.first);
     library.reads.single.add([_photo('first.jpg')]);
     await tester.pump();
     expect(tile('first.jpg'), findsOneWidget);
+    expect(tester.getRect(tile('first.jpg')), firstTileBounds);
 
     await library.reads.single.close();
     await tester.pumpAndSettle();

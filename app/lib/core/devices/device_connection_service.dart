@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:adb/adb.dart';
@@ -291,43 +292,122 @@ class DeviceConnectionService implements DeviceSetup {
           .replaceAll('=', '');
 
   Future<List<DiscoveredDevice>> _discover(_SetupFlow flow) async {
-    final endpoints = await discovery.scan(cancellation: flow.stop);
-    _check(flow);
-    final grouped = <String, List<AdbDiscoveryEndpoint>>{};
-    for (final endpoint in endpoints) {
-      grouped.putIfAbsent(endpoint.serviceName, () => []).add(endpoint);
-    }
-    return List.unmodifiable([
-      for (final group in grouped.values) _discoveredService(group),
+    final records = devices.records.current.devices;
+    List<AdbDiscoveryEndpoint> endpoints = const [];
+    List<DiscoveredDevice> saved = const [];
+    RequestFailure? multicastFailure;
+    await Future.wait<void>([
+      () async {
+        try {
+          endpoints = await discovery.scan(cancellation: flow.stop);
+        } on RequestFailure catch (error) {
+          if (error.code != 'discovery_unavailable') rethrow;
+          multicastFailure = error;
+        }
+      }(),
+      () async {
+        saved = await _reachableSavedEndpoints(flow, records);
+      }(),
     ]);
+    _check(flow);
+    final found =
+        <(DiscoveredDeviceKind, DiscoveredEndpoint), DiscoveredDevice>{};
+    for (final endpoint in endpoints) {
+      final device = _discoveredService(endpoint, records);
+      found[(device.kind, device.endpoint)] = device;
+    }
+    for (final device in saved) {
+      found.putIfAbsent((device.kind, device.endpoint), () => device);
+    }
+    if (multicastFailure case final failure? when found.isEmpty) {
+      throw failure;
+    }
+    return List.unmodifiable(found.values);
   }
 
-  DiscoveredDevice _discoveredService(List<AdbDiscoveryEndpoint> endpoints) {
-    final first = endpoints.first;
-    final matches = first.kind == AdbDiscoveryKind.tlsConnect
-        ? devices.records.current.devices
+  DiscoveredDevice _discoveredService(
+    AdbDiscoveryEndpoint endpoint,
+    List<DeviceRecord> records,
+  ) {
+    final matches = endpoint.kind == AdbDiscoveryKind.tlsConnect
+        ? records
               .where(
                 (record) =>
                     record.guid != null &&
-                    DeviceDiscovery.matchesGuid(first.instance, record.guid!),
+                    DeviceDiscovery.matchesGuid(
+                      endpoint.instance,
+                      record.guid!,
+                    ),
               )
               .toList()
         : <DeviceRecord>[];
     return DiscoveredDevice(
-      kind: switch (first.kind) {
+      kind: switch (endpoint.kind) {
         AdbDiscoveryKind.pairing => .pairing,
         AdbDiscoveryKind.tlsConnect => .tls,
         AdbDiscoveryKind.tcpConnect => .tcp,
       },
-      instance: first.instance,
-      serviceName: first.serviceName,
-      hostname: first.hostname,
-      endpoints: [
-        for (final endpoint in endpoints)
-          (address: endpoint.address, port: endpoint.port),
-      ],
+      instance: endpoint.instance,
+      endpoint: (address: endpoint.address, port: endpoint.port),
       deviceId: matches.length == 1 ? matches.single.id : null,
     );
+  }
+
+  Future<List<DiscoveredDevice>> _reachableSavedEndpoints(
+    _SetupFlow flow,
+    List<DeviceRecord> records,
+  ) async {
+    // 无组播的网络也能通过系统路由验证已有端点的 TCP 可达性。
+    final candidates = [
+      for (final record in records)
+        if (record.transport != .usb &&
+            record.port > 0 &&
+            (record.guid != null || record.serial != null))
+          if (InternetAddress.tryParse(record.address) case final address?
+              when address.type == InternetAddressType.IPv4)
+            (record, address),
+    ].take(discovery.maxEndpoints).iterator;
+    final reachable = <DiscoveredDevice>[];
+    final elapsed = Stopwatch()..start();
+    await Future.wait([
+      for (
+        var index = 0;
+        index < min(records.length, discovery.maxConcurrentResolutions);
+        index++
+      )
+        () async {
+          while (!flow.stop.isCancelled &&
+              elapsed.elapsed < discovery.timeout &&
+              candidates.moveNext()) {
+            final (record, address) = candidates.current;
+            final remaining = discovery.timeout - elapsed.elapsed;
+            const perEndpoint = Duration(milliseconds: 500);
+            Socket? socket;
+            try {
+              socket = await Socket.connect(
+                address,
+                record.port,
+                timeout: remaining < perEndpoint ? remaining : perEndpoint,
+              );
+            } on SocketException {
+              continue;
+            } finally {
+              socket?.destroy();
+            }
+            reachable.add(
+              DiscoveredDevice(
+                kind: record.transport == .tcp && record.guid == null
+                    ? .tcp
+                    : .tls,
+                instance: deviceDisplayName(record.name, record.model),
+                endpoint: (address: address.address, port: record.port),
+                deviceId: record.id,
+              ),
+            );
+          }
+        }(),
+    ]);
+    return reachable;
   }
 
   Future<IdentityAttempt> _identity(

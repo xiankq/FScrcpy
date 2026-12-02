@@ -10,7 +10,7 @@
 - 成功检查后，更新记录按发布日期从新到旧展示，并标明当前安装的版本。
 - 公开预览版和 Actions 试打包未配置更新源。此时检查会提示渠道尚未配置，公开预览版用户可从 GitHub Releases 手动下载。
 
-正式 Android、Linux、Windows 和 macOS 构建使用同一份 GitHub 更新清单。清单是 JSON 数组，每条记录包含 `version`（稳定版版本号）、`build`（整数构建号）、`publishedAt`（ISO 8601 时间）、`notes`（字符串数组）、`url`（HTTPS 发布页）和可选的 `bytes`（安装包字节数）。发布与实装验收见[发布手册](../../docs/releasing.md#验证应用更新)。
+正式 Android、Linux、Windows 和 macOS 构建使用同一份 GitHub 更新清单。清单的生成与实装验收见[发布手册](../../docs/releasing.md#验证应用更新)。
 
 ## 后续渠道能力
 

@@ -16,6 +16,7 @@
 | 导出应用图标 | `npm run generate --prefix scripts/app_icons`；检查：`npm run check --prefix scripts/app_icons` |
 
 - 构建命令结束时会自动校验最终产物。
+- Flutter 文案片段另用 `l10n_parts/merge.py` 生成，命令和平台资源同步方式见[界面本地化](../app/README.md#界面本地化)。
 - 被控手机上的程序（scrcpy server、companion、helpers）不在这里构建，统一用 `servers/build.dart`，见[被控程序构建](../servers/README.md)。
 - 测试的选择和运行见[测试说明](../test/README.md)。
 

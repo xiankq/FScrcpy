@@ -1,6 +1,6 @@
 # 测试
 
-这里是全仓测试规则的唯一出处。应用和能力包的测试放在各自模块的 `test/`，仓库工具的测试放在本目录。
+应用和能力包的测试放在各自模块的 `test/`，仓库工具的测试放在本目录。应用测试默认使用简体中文，文字断言按 `app/test/flutter_test_config.dart` 的语言设置编写。
 
 ## 什么值得测
 
@@ -12,7 +12,7 @@
 - 无障碍回退：减少动态、降低透明度、大字号时显示的是哪种控件、内容是否还能操作。
 - 状态机的关键转换：连接尝试、会话、传输任务、配对。
 - 解析外部输入：平台通道消息、ADB 和 shell 输出、协议回复、旧版本保存的文件、设置导入。
-- 修 bug：先写一个能复现这个 bug 的测试，再修。测试名或注释写明它防的是哪个问题。
+- 修复缺陷时，先看现有测试能否复现或扩展。确实缺少覆盖时再添加最小复现，测试名写明要防住的行为回归。
 
 ## 不写什么
 
@@ -41,11 +41,11 @@
 
 ## 怎么跑
 
-在仓库根目录运行。提交前跑 `./scripts/check.sh`，它会跑下表除最后两行外的全部命令，另外做生成一致性和格式检查。
+从仓库根目录运行下表命令。提交前运行 [`./scripts/check.sh`](../scripts/check.sh) 做完整检查，它包含生成一致性、格式、静态分析和常规宿主测试。依赖准备见[贡献指南](../CONTRIBUTING.md#检查改动)。
 
 | 改了什么 | 命令 |
 | --- | --- |
-| 应用 | `cd app && flutter test --no-pub`；只跑一个文件：`flutter test --no-pub test/pages/files/files_page_test.dart` |
+| 应用 | `cd app && flutter test --no-pub`。只测某个文件时，在 `app/` 内追加对应的 `test/..._test.dart` 路径。 |
 | 静态分析 | `flutter analyze --no-pub --fatal-infos`，要求 0 个问题 |
 | 架构检查规则 | `dart --disable-dart-dev scripts/check_architecture.dart` 和 `dart --disable-dart-dev test/architecture_test.dart` |
 | ADB 构建钩子 | `dart --disable-dart-dev packages/adb/test/native_hook_test.dart`：不用的原生库不应被构建或打包 |
@@ -53,12 +53,15 @@
 | 媒体库 Apple 构建脚本 | `python3 -m unittest discover -s packages/media_codec/test -p '*_test.py'` |
 | 发布脚本 | `python3 -m unittest discover -s test -p 'release_publish_test.py'` |
 | Rust | `cargo test --workspace`。身份测试用官方 ADB/OpenSSL 固定向量，核对公钥编码、PEM 往返和授权签名 |
-| Android 宿主（Kotlin） | `cd app/android && ./gradlew :app:testDebugUnitTest`，需要 Android 构建环境，`check.sh` 不跑 |
-| 手机端文件助手 | `cargo test --manifest-path rust/adb/device_fs_helper/Cargo.toml`，只能在 Linux 编译，`check.sh` 不跑 |
 
 macOS 的临时目录经过 `/var` 链接。单独跑涉及临时目录的测试前，先执行 `export TMPDIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)"`，和 `check.sh` 保持一致。
 
-新增其他模块的测试时，把运行命令加进 `scripts/check.sh` 和上表。
+### 平台专项测试
+
+按改动选择单独运行：
+
+- Android 主控 Kotlin 代码：`cd app/android && ./gradlew :app:testDebugUnitTest`。需要 [Android 开发环境](../CONTRIBUTING.md#准备开发环境)。
+- 被控文件助手：在 Linux 上按[文件助手构建说明](../servers/helpers/README.md#构建)运行对应的 Cargo 单元测试。完整检查在 Linux 上检查该 crate 的格式和 Clippy。
 
 ### 断线重连集成测试
 
@@ -76,22 +79,21 @@ cd app && flutter test --no-pub -d macos integration_test/real_device/reconnect_
 cd app && flutter test --no-pub test_tools/layout_audit
 ```
 
-它用测试替身装配真实路由和页面，在手机（360、390 宽，字号 1.0 和 1.3）、平板和桌面（含刚好分栏的 1080 宽）尺寸下逐页渲染，报告：布局溢出错误、单词被拆到两行、文字被省略号截断、行标题等应单行的文字换行、自适应布局把控件挪到下方（「外观」分段、设备卡片按钮、并排按钮改为上下排列）、单行标签被挤压（`squeezed`：用 `SingleLineText` 的按钮、分段、chip、导航、底栏、页头和组头文字缩到 92% 以下或被省略，`scale` 列是实际缩放比例，应改短译文）。报告按语言 → 页面 → 尺寸写到 `app/build/layout_audit/report.md` 和 `report.json`，终端打印按优先级（P0 最先处理）去重后的摘要。每条带 ARB 键：有键的是译文，可以改短译文或改布局；`(data)` 是设备名、文件名等用户数据，只能改布局。
+工具用测试替身打开真实路由和页面，覆盖手机、平板、桌面及大字号场景。它报告溢出、断词、截断、单行标签换行或缩小，以及控件因宽度不足改为上下排列的情况。报告按语言、页面和尺寸写入 `app/build/layout_audit/` 下的 `report.md` 和 `report.json`，终端输出按优先级去重。根据 ARB 键找到对应译文，标为 `(data)` 的设备名、文件名等用户数据通过布局处理。
 
 环境变量：
 
 - `LAYOUT_AUDIT_LOCALES=en,de`：只查这些语言；默认查 `app/lib/l10n/` 下每个 `app_<语言>.arb`。
 - `LAYOUT_AUDIT_PAGES=settings,files`、`LAYOUT_AUDIT_SIZES=390x844,@1.3`：按场景名、尺寸标签的子串筛选。
 - `LAYOUT_AUDIT_FONT=sf|roboto|<字体文件>`：拉丁字体，默认 SF Pro（`/System/Library/Fonts/SFNS.ttf`），没有时用 Flutter SDK 自带的 Roboto。
+- `LAYOUT_AUDIT_OUT=/tmp/layout-audit`：将报告写到指定目录。
 - `LAYOUT_AUDIT_DUMP=/tmp/texts.md`：追加写出每次渲染看到的全部文字，用来确认场景真的打开了要查的界面。
 
-字体：flutter_test 默认把每个字画成等宽方块，宽度不能用，所以工具用 `FontLoader` 载入本机真实字体，并把主题字族换成它们。中日韩文字用 macOS 自带的冬青黑体（简体）、ヒラギノ角ゴシック（日文）、Apple SD Gothic Neo（韩文），汉字全角等宽，换哪种字体宽度都一样。SF Pro 比 Android 的 Roboto 略宽，结果偏保守。SFNS 是可变字体，粗体宽度可能和真机略有出入；小于 1～2 像素的差距要在真机上确认。
+工具用 `FontLoader` 加载实际字体，替换 Flutter 测试默认的等宽方块。字体与真机存在细小宽度差异时，在目标设备上确认临界布局。
 
 ## 手动核对
 
-材质、动效和多窗口没有自动测试。改到这些地方时，在真机或原生宿主上按下面核对。
-
-材质与动效：在设备上对照 Ardot 设计稿截图，分别打开系统的「减少动态」和「降低透明度」各看一遍。
+材质和动效的实际渲染按[改稿验收](../designs/design.md#改稿验收)核对。多窗口行为在真机或桌面宿主上核对。
 
 多窗口：
 

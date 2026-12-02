@@ -59,7 +59,7 @@ cd app
 flutter run
 ```
 
-了解功能与实现约定，可查阅[产品规格](designs/prod/README.md)、[视觉规范](designs/design.md)、[构建脚本](scripts/README.md)和[发布流程](docs/releasing.md)。
+开发应用见[目录、窗口宿主和本地化](app/README.md)，也可按需查阅[产品规格](designs/prod/README.md)、[视觉规范](designs/design.md)、[构建脚本](scripts/README.md)和[发布流程](docs/releasing.md)。
 
 ## 反馈与参与
 

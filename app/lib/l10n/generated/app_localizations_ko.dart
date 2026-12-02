@@ -6926,13 +6926,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filesNoMatchesInScope => '확⁠인⁠한 폴⁠더⁠에 일⁠치⁠하⁠는 항⁠목 없⁠음';
 
   @override
-  String get filesInternalStorage => '휴⁠대⁠전⁠화 내⁠부 저⁠장⁠소';
+  String get filesInternalStorage => '내⁠부 저⁠장⁠소';
 
   @override
   String get filesCurrentFolderAndSubfolders => '이 폴⁠더 및 하⁠위 폴⁠더';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders => '이 폴⁠더 및 해⁠당 하⁠위 폴⁠더';
+  String get filesCurrentFolderAndItsSubfolders => '현⁠재 및 하⁠위 폴⁠더';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7053,7 +7053,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => '모⁠든 유⁠형';
+  String get filesTypeAllTypes => '전⁠체';
 
   @override
   String get filesTypeArchives => '압⁠축 파⁠일';

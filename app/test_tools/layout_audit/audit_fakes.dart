@@ -35,6 +35,7 @@ import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/file_changes_provider.dart';
 import 'package:fscrcpy/core/files/file_directories.dart';
 import 'package:fscrcpy/core/files/file_mutations.dart';
+import 'package:fscrcpy/core/files/file_search.dart';
 import 'package:fscrcpy/core/files/file_transfers.dart';
 import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
 import 'package:fscrcpy/core/gallery/gallery_library.dart';
@@ -210,6 +211,7 @@ List<Override> auditOverrides({
       _Directories(directories ?? auditDirectories()),
     ),
     fileMutationsProvider.overrideWithValue(_Mutations()),
+    fileSearchSourceProvider.overrideWithValue(_Search()),
     fileTransfersProvider.overrideWithValue(_Transfers(transferList)),
     fileChangesProvider.overrideWithValue(const Stream.empty()),
     galleryLibraryProvider.overrideWithValue(_Gallery(media ?? auditMedia())),
@@ -379,16 +381,12 @@ class _Setup implements DeviceSetup {
     DiscoveredDevice(
       kind: DiscoveredDeviceKind.pairing,
       instance: 'adb-3A281FDJH000AB-pairing',
-      serviceName: '_adb-tls-pairing._tcp',
-      hostname: 'Pixel-8-Pro.local',
-      endpoints: [(address: '192.168.10.23', port: 37199)],
+      endpoint: (address: '192.168.10.23', port: 37199),
     ),
     DiscoveredDevice(
       kind: DiscoveredDeviceKind.tls,
       instance: 'adb-R5CT21ABCDE-connect',
-      serviceName: '_adb-tls-connect._tcp',
-      hostname: 'Galaxy-Tab-S9-Ultra.local',
-      endpoints: [(address: '192.168.10.41', port: 41235)],
+      endpoint: (address: '192.168.10.41', port: 41235),
       deviceId: 'tablet',
     ),
   ];
@@ -644,6 +642,11 @@ class _Directories implements FileDirectories {
 }
 
 class _Mutations implements FileMutations {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Search implements FileSearch {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

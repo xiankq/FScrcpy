@@ -7089,15 +7089,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không có kết quả phù hợp trong các thư mục đã kiểm tra';
 
   @override
-  String get filesInternalStorage => 'Bộ nhớ trong của điện thoại';
+  String get filesInternalStorage => 'Bộ nhớ trong';
 
   @override
   String get filesCurrentFolderAndSubfolders =>
       'Thư mục này và các thư mục con';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders =>
-      'Thư mục này và các thư mục con của nó';
+  String get filesCurrentFolderAndItsSubfolders => 'Mục này và thư mục con';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7220,7 +7219,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'Tất cả các loại';
+  String get filesTypeAllTypes => 'Tất cả';
 
   @override
   String get filesTypeArchives => 'Tệp nén';

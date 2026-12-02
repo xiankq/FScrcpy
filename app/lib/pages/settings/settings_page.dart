@@ -257,7 +257,11 @@ class SettingsPage extends HookConsumerWidget {
                       DesignTokens.componentListRowGap -
                       DesignTokens.componentListRowPadding;
                   final segmentWidth = math.min(
-                    segments.natural,
+                    math.max(
+                      segments.natural,
+                      options.length * DesignTokens.componentListRowHeight +
+                          2 * DesignTokens.componentSegmentedPadding,
+                    ),
                     available - titleWidth * singleLineComfortScale,
                   );
                   final fitsInline = segmentWidth >= segments.minimum;
