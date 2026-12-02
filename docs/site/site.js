@@ -3,6 +3,7 @@ const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
 const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
 
 function selectFeature(index) {
+  tablist.style.setProperty('--index', index);
   tabs.forEach((tab, position) => {
     const selected = position === index;
     tab.setAttribute('aria-selected', String(selected));
@@ -15,7 +16,11 @@ tabs.forEach((tab, index) => {
   panels[index].setAttribute('role', 'tabpanel');
   panels[index].setAttribute('aria-labelledby', tab.id);
   panels[index].tabIndex = 0;
-  tab.addEventListener('click', () => selectFeature(index));
+  tab.addEventListener('click', () => {
+    if (tab.getAttribute('aria-selected') === 'true') return;
+    selectFeature(index);
+    panels[index].classList.add('is-switching');
+  });
   tab.addEventListener('keydown', (event) => {
     const destinations = {
       ArrowLeft: (index + tabs.length - 1) % tabs.length,
@@ -26,12 +31,33 @@ tabs.forEach((tab, index) => {
     const next = destinations[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    selectFeature(next);
+    tabs[next].click();
     tabs[next].focus();
   });
 });
 selectFeature(0);
 tablist.hidden = false;
+
+const illustration = document.querySelector('.connection-art');
+const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+if (motion.matches && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    illustration.classList.add('is-visible');
+    observer.disconnect();
+  }, { threshold: 0.35 });
+  observer.observe(illustration);
+}
+
+const remoteSetup = document.getElementById('remote-setup');
+function revealRemoteSetup() {
+  if (window.location.hash === '#remote-setup') remoteSetup.open = true;
+}
+window.addEventListener('hashchange', revealRemoteSetup);
+document.querySelector('.faq a[href="#remote-setup"]').addEventListener('click', () => {
+  remoteSetup.open = true;
+});
+revealRemoteSetup();
 
 const releasesUrl = 'https://github.com/xiankq/FScrcpy/releases';
 const releaseApi = 'https://api.github.com/repos/xiankq/FScrcpy/releases?per_page=10';
@@ -60,6 +86,11 @@ const packageTypes = {
     'arm64-v8a.apk': 'arm64-v8a · APK',
     'armeabi-v7a.apk': 'armeabi-v7a · APK',
     'x86_64.apk': 'x86_64 · APK',
+  },
+  ios: {
+    'ios-simulator-arm64.tar.gz': 'Apple 芯片 · 模拟器包',
+    'ios-simulator-arm64-debug.tar.gz': 'Apple 芯片 · 模拟器包',
+    'iphoneos-arm64-unsigned.tar.gz': 'ARM64 · 未签名真机归档',
   },
 };
 
@@ -104,7 +135,8 @@ async function showRelease() {
     const links = [];
     for (const [suffix, label] of Object.entries(packageTypes[name])) {
       // Match the platform suffix so older release package prefixes also work.
-      const asset = assets.find((entry) => entry.name.endsWith(`-${name}-${suffix}`));
+      const packageSuffix = name === 'ios' ? suffix : `${name}-${suffix}`;
+      const asset = assets.find((entry) => entry.name.endsWith(`-${packageSuffix}`));
       if (!asset) continue;
       const link = document.createElement('a');
       link.href = asset.browser_download_url;
@@ -123,13 +155,6 @@ async function showRelease() {
       packages.querySelector('a').href = releaseLink.href;
       packages.querySelector('a').textContent = '在版本发布页查看附件';
     }
-  }
-
-  const iosAsset = assets.find((asset) => /-ios-simulator-arm64(?:-debug)?\.tar\.gz$/.test(asset.name));
-  if (iosAsset) {
-    const iosLink = document.getElementById('ios-download');
-    iosLink.href = iosAsset.browser_download_url;
-    iosLink.hidden = false;
   }
 }
 
