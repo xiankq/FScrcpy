@@ -6011,13 +6011,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesNoMatchesInScope => '已检查范围内没有匹配结果';
 
   @override
-  String get filesInternalStorage => '手机内部存储';
+  String get filesInternalStorage => '内部储存';
 
   @override
   String get filesCurrentFolderAndSubfolders => '当前目录及子目录';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders => '当前目录及其子目录';
+  String get filesCurrentFolderAndItsSubfolders => '当前及其子目录';
 
   @override
   String filesSearchCompleted(int count) {
@@ -6097,7 +6097,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => '全部类型';
+  String get filesTypeAllTypes => '全部';
 
   @override
   String get filesTypeArchives => '压缩包';
@@ -14246,13 +14246,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get filesNoMatchesInScope => '已檢查的資料夾中沒有符合的項目';
 
   @override
-  String get filesInternalStorage => '手機內部儲存空間';
+  String get filesInternalStorage => '內部儲存';
 
   @override
   String get filesCurrentFolderAndSubfolders => '這個資料夾及子資料夾';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders => '這個資料夾及其子資料夾';
+  String get filesCurrentFolderAndItsSubfolders => '目前及其子資料夾';
 
   @override
   String filesSearchCompleted(int count) {
@@ -14377,7 +14377,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get filesTypeAllTypes => '所有類型';
+  String get filesTypeAllTypes => '全部';
 
   @override
   String get filesTypeArchives => '壓縮檔';

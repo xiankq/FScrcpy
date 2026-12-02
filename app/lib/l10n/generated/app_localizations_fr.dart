@@ -7214,15 +7214,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun résultat dans les dossiers vérifiés';
 
   @override
-  String get filesInternalStorage => 'Mémoire interne du téléphone';
+  String get filesInternalStorage => 'Mémoire interne';
 
   @override
   String get filesCurrentFolderAndSubfolders =>
       'Ce dossier et ses sous-dossiers';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders =>
-      'Ce dossier et ses sous-dossiers';
+  String get filesCurrentFolderAndItsSubfolders => 'Dossier et sous-dossiers';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7360,7 +7359,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'Tous les types';
+  String get filesTypeAllTypes => 'Tous';
 
   @override
   String get filesTypeArchives => 'Archives';

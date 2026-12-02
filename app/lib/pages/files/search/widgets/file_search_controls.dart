@@ -3,9 +3,8 @@ import 'package:fscrcpy/core/files/file_search.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/chips.dart';
 import 'package:fscrcpy/widgets/choice_picker.dart';
+import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/styles/locale.dart';
-
-Map<FileCatalogFilter, String> get fileSearchFilters => _filters(l10n);
 
 Map<FileCatalogFilter, String> _filters(AppLocalizations l10n) => {
   FileCatalogFilter.all: l10n.filesTypeAllTypes,
@@ -17,35 +16,81 @@ Map<FileCatalogFilter, String> _filters(AppLocalizations l10n) => {
   FileCatalogFilter.folders: l10n.filesTypeFolders,
 };
 
-/// 范围 chip 之间的间距（Ardot F3 2:1400 条件行：间距 8）。
-const _chipGap = DesignTokens.spacingSm;
+String _scopeLabel(AppLocalizations l10n, bool entireStorage) => entireStorage
+    ? l10n.filesInternalStorage
+    : l10n.filesCurrentFolderAndItsSubfolders;
 
-/// 搜索范围：两个单选 chip，选中项为 primary 底。
-class FileSearchScopeSelector extends StatelessWidget {
-  const FileSearchScopeSelector({
+class FileSearchControls extends StatelessWidget {
+  const FileSearchControls({
     super.key,
     required this.entireStorage,
-    required this.onChanged,
+    required this.filter,
+    required this.onScopeChanged,
+    required this.onTypeChanged,
   });
 
   final bool entireStorage;
-  final ValueChanged<bool> onChanged;
+  final FileCatalogFilter filter;
+  final ValueChanged<bool> onScopeChanged;
+  final ValueChanged<FileCatalogFilter> onTypeChanged;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: _chipGap,
-    runSpacing: _chipGap,
-    children: [
+  Widget build(BuildContext context) {
+    final scopes = [
       for (final entire in [false, true])
-        AppChip(
-          label: entire
-              ? context.l10n.filesInternalStorage
-              : context.l10n.filesCurrentFolderAndItsSubfolders,
-          selected: entireStorage == entire,
-          onPressed: () => onChanged(entire),
-        ),
-    ],
-  );
+        (entire, _scopeLabel(context.l10n, entire)),
+    ];
+    final widths = ConnectSegmentedControl.widths(
+      context,
+      scopes.map((option) => option.$2),
+      compact: true,
+    );
+    return LayoutBuilder(
+      builder: (context, row) => Row(
+        children: [
+          Flexible(
+            child: LayoutBuilder(
+              builder: (context, scope) {
+                if (scope.maxWidth < widths.minimum) {
+                  return AppChip(
+                    label: _scopeLabel(context.l10n, entireStorage),
+                    selected: false,
+                    dropdown: true,
+                    onPressed: () async {
+                      final next = await showChoicePicker<bool>(
+                        context: context,
+                        anchor: context,
+                        title: (l10n) => l10n.filesSearchFiles,
+                        options: const [false, true],
+                        label: _scopeLabel,
+                        isSelected: (option) => option == entireStorage,
+                      );
+                      if (next != null && context.mounted) onScopeChanged(next);
+                    },
+                  );
+                }
+                return SizedBox(
+                  width: widths.natural,
+                  child: ConnectSegmentedControl<bool>(
+                    options: scopes,
+                    selected: entireStorage,
+                    onSelected: onScopeChanged,
+                    onPage: true,
+                    compact: true,
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: DesignTokens.spacingSm),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: row.maxWidth / 2),
+            child: FileSearchTypeField(value: filter, onChanged: onTypeChanged),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// 文件类型：带下拉的 chip，点按打开单选弹层。
@@ -60,21 +105,24 @@ class FileSearchTypeField extends StatelessWidget {
   final ValueChanged<FileCatalogFilter> onChanged;
 
   @override
-  Widget build(BuildContext context) => AppChip(
-    key: const ValueKey('file-search-type-field'),
-    label: fileSearchFilters[value]!,
-    selected: false,
-    dropdown: true,
-    onPressed: () async {
-      final next = await showChoicePicker<FileCatalogFilter>(
-        context: context,
-        anchor: context,
-        title: (AppLocalizations l10n) => l10n.filesChooseFileType,
-        options: fileSearchFilters.keys,
-        label: (l10n, option) => _filters(l10n)[option]!,
-        isSelected: (option) => option == value,
-      );
-      if (next != null && context.mounted) onChanged(next);
-    },
-  );
+  Widget build(BuildContext context) {
+    final labels = _filters(context.l10n);
+    return AppChip(
+      key: const ValueKey('file-search-type-field'),
+      label: labels[value]!,
+      selected: false,
+      dropdown: true,
+      onPressed: () async {
+        final next = await showChoicePicker<FileCatalogFilter>(
+          context: context,
+          anchor: context,
+          title: (AppLocalizations l10n) => l10n.filesChooseFileType,
+          options: labels.keys,
+          label: (l10n, option) => _filters(l10n)[option]!,
+          isSelected: (option) => option == value,
+        );
+        if (next != null && context.mounted) onChanged(next);
+      },
+    );
+  }
 }

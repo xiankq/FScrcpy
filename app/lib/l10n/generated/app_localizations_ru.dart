@@ -7136,14 +7136,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filesNoMatchesInScope => 'В проверенных папках совпадений нет';
 
   @override
-  String get filesInternalStorage => 'Внутренняя память телефона';
+  String get filesInternalStorage => 'Внутренняя память';
 
   @override
   String get filesCurrentFolderAndSubfolders => 'Эта папка и вложенные';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders =>
-      'Эта папка и вложенные в неё';
+  String get filesCurrentFolderAndItsSubfolders => 'Папка и подпапки';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7299,7 +7298,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'Все типы';
+  String get filesTypeAllTypes => 'Все';
 
   @override
   String get filesTypeArchives => 'Архивы';

@@ -21,7 +21,6 @@ import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/glass/glass_action_bar.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
-import 'package:fscrcpy/widgets/loading_skeleton.dart';
 import 'package:fscrcpy/widgets/page_chrome.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/state_note.dart';
@@ -199,30 +198,7 @@ class GalleryPage extends HookConsumerWidget {
               waiting: firstLoad,
               child: SliverMainAxisGroup(
                 slivers: [
-                  if (firstLoad)
-                    SliverPadding(
-                      padding: const EdgeInsets.only(
-                        top: DesignTokens.spacingLg,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: LoadingSkeleton(
-                          child: GridView.builder(
-                            primary: false,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate: gridDelegate,
-                            itemCount:
-                                (MediaQuery.sizeOf(context).width /
-                                        gridDelegate.maxCrossAxisExtent)
-                                    .ceil() *
-                                4,
-                            itemBuilder: (_, _) =>
-                                const SkeletonBlock(radius: 0),
-                          ),
-                        ),
-                      ),
-                    )
-                  else if (media.isEmpty)
+                  if (!firstLoad && media.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: switch (gallery.error) {
@@ -243,15 +219,15 @@ class GalleryPage extends HookConsumerWidget {
                           message: context.l10n.galleryEmptyMessage,
                         ),
                       },
-                    ),
-                  SliverPadding(
-                    padding: EdgeInsets.zero,
-                    sliver: GalleryDateGrid(
+                    )
+                  else
+                    GalleryDateGrid(
                       device: device,
                       entries: media,
                       delegate: gridDelegate,
                       selected: selected.value,
                       selectionActive: selecting,
+                      loading: firstLoad,
                       onTap: (file) {
                         final path = file.path!;
                         if (selecting) {
@@ -273,7 +249,6 @@ class GalleryPage extends HookConsumerWidget {
                         }
                       },
                     ),
-                  ),
                 ],
               ),
             ),

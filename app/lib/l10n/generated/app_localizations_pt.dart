@@ -7195,14 +7195,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhuma correspondência nas pastas verificadas';
 
   @override
-  String get filesInternalStorage => 'Armazenamento interno do telefone';
+  String get filesInternalStorage => 'Armazenamento interno';
 
   @override
   String get filesCurrentFolderAndSubfolders => 'Esta pasta e subpastas';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders =>
-      'Esta pasta e as suas subpastas';
+  String get filesCurrentFolderAndItsSubfolders => 'Pasta e subpastas';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7340,7 +7339,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'Todos os tipos';
+  String get filesTypeAllTypes => 'Todos';
 
   @override
   String get filesTypeArchives => 'Arquivos';

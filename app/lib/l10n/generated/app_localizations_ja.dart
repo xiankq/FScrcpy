@@ -6479,13 +6479,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filesNoMatchesInScope => '確認したフォルダに一致する項目はありません';
 
   @override
-  String get filesInternalStorage => 'スマートフォンの内部ストレージ';
+  String get filesInternalStorage => '内部ストレージ';
 
   @override
   String get filesCurrentFolderAndSubfolders => 'このフォルダとサブフォルダ';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders => 'このフォルダとそのサブフォルダ';
+  String get filesCurrentFolderAndItsSubfolders => 'このフォルダ以下';
 
   @override
   String filesSearchCompleted(int count) {
@@ -6566,7 +6566,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'すべての種類';
+  String get filesTypeAllTypes => 'すべて';
 
   @override
   String get filesTypeArchives => 'アーカイブ';

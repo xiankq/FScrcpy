@@ -19,13 +19,11 @@ final class DeviceDiscovery {
     MDnsClient Function(RawDatagramSocketFactory)? clientFactory,
     RawDatagramSocketFactory? socketFactory,
     DateTime Function()? now,
-    List<InternetAddress>? listenAddresses,
+    Future<List<NetworkInterface>> Function()? listInterfaces,
   }) : _clientFactory = clientFactory ?? _defaultClient,
        _socketFactory = socketFactory ?? RawDatagramSocket.bind,
        _now = now ?? DateTime.now,
-       _listenAddresses = List.unmodifiable(
-         listenAddresses ?? [InternetAddress.anyIPv4, InternetAddress.anyIPv6],
-       ) {
+       _listInterfaces = listInterfaces ?? _ipv4Interfaces {
     if (timeout <= Duration.zero ||
         timeout > const Duration(minutes: 1) ||
         maxServices < 1 ||
@@ -33,14 +31,8 @@ final class DeviceDiscovery {
         maxEndpoints < 1 ||
         maxEndpoints > 4096 ||
         maxConcurrentResolutions < 1 ||
-        maxConcurrentResolutions > 32 ||
-        _listenAddresses.isEmpty ||
-        _listenAddresses.any(
-          (address) =>
-              address != InternetAddress.anyIPv4 &&
-              address != InternetAddress.anyIPv6,
-        )) {
-      throw ArgumentError('发现期限、容量和监听地址必须有效且有界。');
+        maxConcurrentResolutions > 32) {
+      throw ArgumentError('发现期限和容量必须有效且有界。');
     }
   }
 
@@ -49,7 +41,7 @@ final class DeviceDiscovery {
   final MDnsClient Function(RawDatagramSocketFactory) _clientFactory;
   final RawDatagramSocketFactory _socketFactory;
   final DateTime Function() _now;
-  final List<InternetAddress> _listenAddresses;
+  final Future<List<NetworkInterface>> Function() _listInterfaces;
   final _operations = <_DiscoveryScan>{};
   final _endpoints = <String, AdbDiscoveryEndpoint>{};
   Future<void> _tail = Future.value();
@@ -60,6 +52,12 @@ final class DeviceDiscovery {
 
   static MDnsClient _defaultClient(RawDatagramSocketFactory sockets) =>
       MDnsClient(rawDatagramSocketFactory: sockets);
+
+  static Future<List<NetworkInterface>> _ipv4Interfaces() =>
+      NetworkInterface.list(
+        type: InternetAddressType.IPv4,
+        includeLinkLocal: true,
+      );
 
   /// 只允许 GUID 本身或 mDNS 的数字冲突别名；名称前缀不构成身份。
   static bool matchesGuid(String instance, String guid) =>
@@ -166,10 +164,11 @@ final class DeviceDiscovery {
       }
       operation.check();
       deadline = Timer(timeout, operation.endWindow);
-      final clients = <MDnsClient>[];
-      final startupErrors = <Object>[];
+      final interfaces = await _listInterfaces();
+      operation.check();
+      if (interfaces.isEmpty) return const [];
       await Future.wait([
-        for (final address in _listenAddresses)
+        for (final interface in interfaces)
           () async {
             final client = _clientFactory((
               host,
@@ -187,27 +186,34 @@ final class DeviceDiscovery {
               );
               // 即使 start 尚未交付或随后抛错，也必须拥有已经创建的 socket。
               operation.sockets.add(socket);
+              // 绑定 0.0.0.0 可接收组播。发送时仍需指定网卡，避免所有查询走默认路由。
+              socket.setRawOption(
+                RawSocketOption(
+                  RawSocketOption.levelIPv4,
+                  RawSocketOption.IPv4MulticastInterface,
+                  interface.addresses.first.rawAddress,
+                ),
+              );
               return socket;
             });
             operation.clients.add(client);
             try {
               await client.start(
-                listenAddress: address,
-                onError: (Object error) => operation.stop(error),
+                listenAddress: InternetAddress.anyIPv4,
+                interfacesFactory: (_) async => [interface],
+                onError: (Object error) {
+                  if (!operation.recordSocketError(client, error)) {
+                    operation.stop(error);
+                  }
+                },
               );
-              clients.add(client);
             } catch (error) {
-              startupErrors.add(error);
+              // 只提供 IP 路由的隧道可能不支持组播，其他网卡继续发现。
+              if (!operation.recordSocketError(client, error)) rethrow;
             }
           }(),
       ]);
       operation.check();
-      if (clients.isEmpty) {
-        throw RequestFailure(
-          'discovery_unavailable',
-          l10n.sysDeviceDiscoveryOpenFailed('${startupErrors.firstOrNull}'),
-        );
-      }
       if (operation.windowEnded) {
         throw RequestFailure('timeout', l10n.sysDeviceDiscoveryStartTimeout);
       }
@@ -285,7 +291,7 @@ final class DeviceDiscovery {
       }
 
       await Future.wait([
-        for (final client in clients)
+        for (final client in operation.clients)
           for (final (kind, suffix) in _services)
             if (pairingInstance == null || kind == AdbDiscoveryKind.pairing)
               _query<PtrResourceRecord>(
@@ -299,6 +305,14 @@ final class DeviceDiscovery {
         await Future.wait(running.toList());
       }
       operation.check();
+      if (operation.clients.every(operation.socketErrors.containsKey)) {
+        throw RequestFailure(
+          'discovery_unavailable',
+          l10n.sysDeviceDiscoveryOpenFailed(
+            '${operation.socketErrors.values.first}',
+          ),
+        );
+      }
       cleanupAttempted = true;
       await _cleanup(operation);
       operation.check();
@@ -396,17 +410,15 @@ final class DeviceDiscovery {
             l10n.sysDeviceDiscoveryTargetLimit,
           );
         }
-        for (final query in [
-          ResourceRecordQuery.addressIPv4(hostname),
-          ResourceRecordQuery.addressIPv6(hostname),
-        ]) {
-          addresses.add(
-            _query<IPAddressResourceRecord>(operation, client, query, (record) {
+        addresses.add(
+          _query<IPAddressResourceRecord>(
+            operation,
+            client,
+            ResourceRecordQuery.addressIPv4(hostname),
+            (record) {
               final ip = record.address;
-              // DNS AAAA 不携带接口索引；未带 zone 的链路本地地址不能交给连接层猜测接口。
               if (ip.isMulticast ||
                   ip.isLoopback ||
-                  ip.isLinkLocal && !ip.address.contains('%') ||
                   ip.rawAddress.every((byte) => byte == 0)) {
                 return;
               }
@@ -441,11 +453,11 @@ final class DeviceDiscovery {
                 );
               }
               found[endpoint.key] = endpoint;
-            }).catchError((Object error, StackTrace stack) {
-              operation.stop(error);
-            }),
-          );
-        }
+            },
+          ).catchError((Object error, StackTrace stack) {
+            operation.stop(error);
+          }),
+        );
       },
     );
     await Future.wait(addresses);
@@ -458,7 +470,9 @@ final class DeviceDiscovery {
     void Function(T) accept,
   ) async {
     operation.check();
-    if (operation.windowEnded) return;
+    if (operation.windowEnded || operation.socketErrors.containsKey(client)) {
+      return;
+    }
     final done = Completer<void>();
     var count = 0;
     final subscription = client
@@ -467,7 +481,8 @@ final class DeviceDiscovery {
           (record) {
             if (done.isCompleted ||
                 operation.stopped ||
-                operation.windowEnded) {
+                operation.windowEnded ||
+                operation.socketErrors.containsKey(client)) {
               return;
             }
             try {
@@ -484,7 +499,12 @@ final class DeviceDiscovery {
             }
           },
           onError: (Object error, StackTrace stack) {
-            if (!done.isCompleted) done.completeError(error, stack);
+            if (done.isCompleted) return;
+            if (operation.recordSocketError(client, error)) {
+              done.complete();
+            } else {
+              done.completeError(error, stack);
+            }
           },
           onDone: () {
             if (!done.isCompleted) done.complete();
@@ -575,11 +595,19 @@ final class _SharedRound {
 final class _DiscoveryScan {
   final sockets = <RawDatagramSocket>{};
   final clients = <MDnsClient>{};
+  final socketErrors = <MDnsClient, Object>{};
   final pending = <void Function()>{};
   final subscriptions = <StreamSubscription<ResourceRecord>>{};
   bool windowEnded = false, finished = false;
   Object? failure;
   bool get stopped => failure != null;
+
+  bool recordSocketError(MDnsClient client, Object error) {
+    if (error is! SocketException && error is! OSError) return false;
+    socketErrors[client] = error;
+    return true;
+  }
+
   void check() {
     if (failure case final error?) throw error;
   }

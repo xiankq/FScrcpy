@@ -14,9 +14,7 @@ abstract class DiscoveredDevice with _$DiscoveredDevice {
   const factory DiscoveredDevice({
     required DiscoveredDeviceKind kind,
     required String instance,
-    required String serviceName,
-    required String hostname,
-    required List<DiscoveredEndpoint> endpoints,
+    required DiscoveredEndpoint endpoint,
     String? deviceId,
   }) = _DiscoveredDevice;
 

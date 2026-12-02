@@ -111,14 +111,14 @@ class DeviceDiscoveryPage extends ConsumerWidget {
                   children: [
                     for (final d in list)
                       _DiscoveredRow(
-                        key: ValueKey(d.serviceName),
+                        key: ValueKey((d.kind, d.endpoint)),
                         device: d,
                         onTap: () {
                           if (returnSelection) {
                             Navigator.of(context).pop(d);
                             return;
                           }
-                          final endpoint = d.endpoints.firstOrNull;
+                          final endpoint = d.endpoint;
                           final pairingService = d.kind == .pairing;
                           ConnectionFormRoute(
                             pairing: pairingService,
@@ -127,8 +127,8 @@ class DeviceDiscoveryPage extends ConsumerWidget {
                                 : d.kind == .tcp
                                 ? ConnectionTransport.tcp
                                 : ConnectionTransport.tls,
-                            address: endpoint?.address ?? '',
-                            port: endpoint?.port.toString() ?? '',
+                            address: endpoint.address,
+                            port: endpoint.port.toString(),
                             deviceId: d.deviceId,
                           ).push<void>(context);
                         },
@@ -173,7 +173,9 @@ class _DiscoveredRow extends StatelessWidget implements GroupedRow {
           ? context.l10n.setupNearbyAndroidDevice
           : device.instance,
     ),
-    subtitle: SingleLineText(_endpointLabel(device.endpoints.firstOrNull)),
+    subtitle: SingleLineText(
+      '${device.endpoint.address}:${device.endpoint.port}',
+    ),
     value: device.kind == .pairing
         ? context.l10n.setupAwaitingPairing
         : device.trusted
@@ -182,13 +184,4 @@ class _DiscoveredRow extends StatelessWidget implements GroupedRow {
     chevron: true,
     onTap: onTap,
   );
-}
-
-String _endpointLabel(DiscoveredEndpoint? endpoint) {
-  if (endpoint == null) return l10n.setupEndpointUnavailable;
-  final (:address, :port) = endpoint;
-  final host = address.contains(':') && !address.startsWith('[')
-      ? '[$address]'
-      : address;
-  return '$host:$port';
 }

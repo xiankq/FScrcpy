@@ -9,6 +9,7 @@ import 'package:fscrcpy/pages/gallery/widgets/gallery_media_tile.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/widgets/loading_skeleton.dart';
 
 /// 日期组头（Ardot F6 2:1429）：`headline` + `text-secondary`，左右 16，上 16、下 8；
 /// 缩略图通栏排列。
@@ -29,6 +30,7 @@ class GalleryDateGrid extends HookWidget {
     required this.selected,
     required this.onTap,
     this.selectionActive = false,
+    this.loading = false,
   });
 
   final DeviceSnapshot device;
@@ -37,6 +39,7 @@ class GalleryDateGrid extends HookWidget {
   final Set<String> selected;
   final ValueChanged<FileCatalogEntry> onTap;
   final bool selectionActive;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +63,27 @@ class GalleryDateGrid extends HookWidget {
         final layout =
             delegate.getLayout(constraints) as SliverGridRegularTileLayout;
         final columns = layout.crossAxisCount;
+        if (loading) {
+          return SliverToBoxAdapter(
+            child: LoadingSkeleton(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _dateHeading(context),
+                  for (var row = 0; row < 4; row++)
+                    _thumbnailRow(
+                      layout,
+                      first: row == 0,
+                      children: List.filled(
+                        columns,
+                        const SkeletonBlock(radius: 0),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        }
         return HookBuilder(
           builder: (context) {
             final rows = useMemoized(
@@ -79,54 +103,34 @@ class GalleryDateGrid extends HookWidget {
                 final row = rows[index];
                 if (row.files.isEmpty) {
                   final day = row.day;
-                  return Padding(
-                    padding: _headerPadding,
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        day == null
-                            ? context.l10n.galleryDateUnknown
-                            : day.year == year
-                            ? context.l10n.galleryDate(
-                                '${day.month}',
-                                '${day.day}',
-                              )
-                            : context.l10n.galleryDateWithYear(
-                                '${day.year}',
-                                '${day.month}',
-                                '${day.day}',
-                              ),
-                        style: AppTypography.of(context).sectionTitle.copyWith(
-                          color: AppColors.of(context).textSecondary,
-                        ),
-                      ),
-                    ),
+                  return _dateHeading(
+                    context,
+                    day == null
+                        ? context.l10n.galleryDateUnknown
+                        : day.year == year
+                        ? context.l10n.galleryDate('${day.month}', '${day.day}')
+                        : context.l10n.galleryDateWithYear(
+                            '${day.year}',
+                            '${day.month}',
+                            '${day.day}',
+                          ),
                   );
                 }
                 final end = math.min(row.files.length, row.start + columns);
-                return Padding(
-                  padding: EdgeInsets.only(
-                    top: row.start == 0 ? 0 : delegate.mainAxisSpacing,
-                  ),
-                  child: Row(
-                    children: [
-                      for (var i = row.start; i < end; i++) ...[
-                        if (i > row.start)
-                          SizedBox(width: delegate.crossAxisSpacing),
-                        SizedBox.square(
-                          dimension: layout.childCrossAxisExtent,
-                          child: GalleryMediaTile(
-                            key: ValueKey(row.files[i].path),
-                            file: row.files[i],
-                            device: device,
-                            selected: selected.contains(row.files[i].path),
-                            selectionActive: selectionActive,
-                            onTap: () => onTap(row.files[i]),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                return _thumbnailRow(
+                  layout,
+                  first: row.start == 0,
+                  children: [
+                    for (final file in row.files.getRange(row.start, end))
+                      GalleryMediaTile(
+                        key: ValueKey(file.path),
+                        file: file,
+                        device: device,
+                        selected: selected.contains(file.path),
+                        selectionActive: selectionActive,
+                        onTap: () => onTap(file),
+                      ),
+                  ],
                 );
               },
             );
@@ -135,4 +139,37 @@ class GalleryDateGrid extends HookWidget {
       },
     );
   }
+
+  Widget _thumbnailRow(
+    SliverGridRegularTileLayout layout, {
+    required bool first,
+    required List<Widget> children,
+  }) => Padding(
+    padding: EdgeInsets.only(top: first ? 0 : delegate.mainAxisSpacing),
+    child: Row(
+      children: [
+        for (final (index, child) in children.indexed) ...[
+          if (index > 0) SizedBox(width: delegate.crossAxisSpacing),
+          SizedBox.square(dimension: layout.childCrossAxisExtent, child: child),
+        ],
+      ],
+    ),
+  );
+}
+
+Widget _dateHeading(BuildContext context, [String? label]) {
+  final line = Text(
+    label ?? '\u00a0',
+    style: AppTypography.of(context).sectionTitle
+        .copyWith(color: AppColors.of(context).textSecondary),
+  );
+  return Padding(
+    padding: _headerPadding,
+    child: label == null
+        ? Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [line, const SkeletonLine(fraction: 0.25)],
+          )
+        : Semantics(header: true, child: line),
+  );
 }

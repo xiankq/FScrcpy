@@ -7064,14 +7064,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesNoMatchesInScope => 'No matches in the folders checked';
 
   @override
-  String get filesInternalStorage => 'Phone internal storage';
+  String get filesInternalStorage => 'Internal storage';
 
   @override
   String get filesCurrentFolderAndSubfolders => 'This folder and subfolders';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders =>
-      'This folder and its subfolders';
+  String get filesCurrentFolderAndItsSubfolders => 'Folder + subfolders';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7208,7 +7207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'All types';
+  String get filesTypeAllTypes => 'All';
 
   @override
   String get filesTypeArchives => 'Archives';

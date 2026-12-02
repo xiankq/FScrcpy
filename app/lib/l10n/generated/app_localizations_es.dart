@@ -7201,14 +7201,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay coincidencias en las carpetas revisadas';
 
   @override
-  String get filesInternalStorage => 'Almacenamiento interno del teléfono';
+  String get filesInternalStorage => 'Almacenamiento interno';
 
   @override
   String get filesCurrentFolderAndSubfolders => 'Esta carpeta y subcarpetas';
 
   @override
-  String get filesCurrentFolderAndItsSubfolders =>
-      'Esta carpeta y sus subcarpetas';
+  String get filesCurrentFolderAndItsSubfolders => 'Carpeta y subcarpetas';
 
   @override
   String filesSearchCompleted(int count) {
@@ -7346,7 +7345,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get filesTypeAllTypes => 'Todos los tipos';
+  String get filesTypeAllTypes => 'Todos';
 
   @override
   String get filesTypeArchives => 'Comprimidos';

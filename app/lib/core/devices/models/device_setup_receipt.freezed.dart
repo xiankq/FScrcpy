@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DiscoveredDevice {
 
- DiscoveredDeviceKind get kind; String get instance; String get serviceName; String get hostname; List<DiscoveredEndpoint> get endpoints; String? get deviceId;
+ DiscoveredDeviceKind get kind; String get instance; DiscoveredEndpoint get endpoint; String? get deviceId;
 /// Create a copy of DiscoveredDevice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $DiscoveredDeviceCopyWith<DiscoveredDevice> get copyWith => _$DiscoveredDeviceCo
 @override
 bool operator ==(Object other) {
   final _this = this as DiscoveredDevice;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoveredDevice&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.instance, _this.instance) || other.instance == _this.instance)&&(identical(other.serviceName, _this.serviceName) || other.serviceName == _this.serviceName)&&(identical(other.hostname, _this.hostname) || other.hostname == _this.hostname)&&const DeepCollectionEquality().equals(other.endpoints, _this.endpoints)&&(identical(other.deviceId, _this.deviceId) || other.deviceId == _this.deviceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscoveredDevice&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.instance, _this.instance) || other.instance == _this.instance)&&(identical(other.endpoint, _this.endpoint) || other.endpoint == _this.endpoint)&&(identical(other.deviceId, _this.deviceId) || other.deviceId == _this.deviceId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DiscoveredDevice;
-  return Object.hash(runtimeType,_this.kind,_this.instance,_this.serviceName,_this.hostname,const DeepCollectionEquality().hash(_this.endpoints),_this.deviceId);
+  return Object.hash(runtimeType,_this.kind,_this.instance,_this.endpoint,_this.deviceId);
 }
 
 @override
 String toString() {
   final _this = this as DiscoveredDevice;
-  return 'DiscoveredDevice(kind: ${_this.kind}, instance: ${_this.instance}, serviceName: ${_this.serviceName}, hostname: ${_this.hostname}, endpoints: ${_this.endpoints}, deviceId: ${_this.deviceId})';
+  return 'DiscoveredDevice(kind: ${_this.kind}, instance: ${_this.instance}, endpoint: ${_this.endpoint}, deviceId: ${_this.deviceId})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $DiscoveredDeviceCopyWith<$Res>  {
   factory $DiscoveredDeviceCopyWith(DiscoveredDevice value, $Res Function(DiscoveredDevice) _then) = _$DiscoveredDeviceCopyWithImpl;
 @useResult
 $Res call({
- DiscoveredDeviceKind kind, String instance, String serviceName, String hostname, List<DiscoveredEndpoint> endpoints, String? deviceId
+ DiscoveredDeviceKind kind, String instance, DiscoveredEndpoint endpoint, String? deviceId
 });
 
 
@@ -68,14 +68,12 @@ class _$DiscoveredDeviceCopyWithImpl<$Res>
 
 /// Create a copy of DiscoveredDevice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? instance = null,Object? serviceName = null,Object? hostname = null,Object? endpoints = null,Object? deviceId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? instance = null,Object? endpoint = null,Object? deviceId = freezed,}) {
   return _then(DiscoveredDevice(
 kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as DiscoveredDeviceKind,instance: null == instance ? _self.instance : instance // ignore: cast_nullable_to_non_nullable
-as String,serviceName: null == serviceName ? _self.serviceName : serviceName // ignore: cast_nullable_to_non_nullable
-as String,hostname: null == hostname ? _self.hostname : hostname // ignore: cast_nullable_to_non_nullable
-as String,endpoints: null == endpoints ? _self.endpoints : endpoints // ignore: cast_nullable_to_non_nullable
-as List<DiscoveredEndpoint>,deviceId: freezed == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
+as String,endpoint: null == endpoint ? _self.endpoint : endpoint // ignore: cast_nullable_to_non_nullable
+as DiscoveredEndpoint,deviceId: freezed == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -161,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DiscoveredDeviceKind kind,  String instance,  String serviceName,  String hostname,  List<DiscoveredEndpoint> endpoints,  String? deviceId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DiscoveredDeviceKind kind,  String instance,  DiscoveredEndpoint endpoint,  String? deviceId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DiscoveredDevice() when $default != null:
-return $default(_that.kind,_that.instance,_that.serviceName,_that.hostname,_that.endpoints,_that.deviceId);case _:
+return $default(_that.kind,_that.instance,_that.endpoint,_that.deviceId);case _:
   return orElse();
 
 }
@@ -182,10 +180,10 @@ return $default(_that.kind,_that.instance,_that.serviceName,_that.hostname,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DiscoveredDeviceKind kind,  String instance,  String serviceName,  String hostname,  List<DiscoveredEndpoint> endpoints,  String? deviceId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DiscoveredDeviceKind kind,  String instance,  DiscoveredEndpoint endpoint,  String? deviceId)  $default,) {final _that = this;
 switch (_that) {
 case _DiscoveredDevice():
-return $default(_that.kind,_that.instance,_that.serviceName,_that.hostname,_that.endpoints,_that.deviceId);case _:
+return $default(_that.kind,_that.instance,_that.endpoint,_that.deviceId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +200,10 @@ return $default(_that.kind,_that.instance,_that.serviceName,_that.hostname,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DiscoveredDeviceKind kind,  String instance,  String serviceName,  String hostname,  List<DiscoveredEndpoint> endpoints,  String? deviceId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DiscoveredDeviceKind kind,  String instance,  DiscoveredEndpoint endpoint,  String? deviceId)?  $default,) {final _that = this;
 switch (_that) {
 case _DiscoveredDevice() when $default != null:
-return $default(_that.kind,_that.instance,_that.serviceName,_that.hostname,_that.endpoints,_that.deviceId);case _:
+return $default(_that.kind,_that.instance,_that.endpoint,_that.deviceId);case _:
   return null;
 
 }
@@ -217,20 +215,12 @@ return $default(_that.kind,_that.instance,_that.serviceName,_that.hostname,_that
 
 
 class _DiscoveredDevice extends DiscoveredDevice {
-  const _DiscoveredDevice({required this.kind, required this.instance, required this.serviceName, required this.hostname, required  List<DiscoveredEndpoint> endpoints, this.deviceId}): _endpoints = endpoints,super._();
+  const _DiscoveredDevice({required this.kind, required this.instance, required this.endpoint, this.deviceId}): super._();
   
 
 @override final  DiscoveredDeviceKind kind;
 @override final  String instance;
-@override final  String serviceName;
-@override final  String hostname;
- final  List<DiscoveredEndpoint> _endpoints;
-@override List<DiscoveredEndpoint> get endpoints {
-  if (_endpoints is EqualUnmodifiableListView) return _endpoints;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_endpoints);
-}
-
+@override final  DiscoveredEndpoint endpoint;
 @override final  String? deviceId;
 
 /// Create a copy of DiscoveredDevice
@@ -243,18 +233,18 @@ _$DiscoveredDeviceCopyWith<_DiscoveredDevice> get copyWith => __$DiscoveredDevic
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiscoveredDevice&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.instance, instance) || other.instance == instance)&&(identical(other.serviceName, serviceName) || other.serviceName == serviceName)&&(identical(other.hostname, hostname) || other.hostname == hostname)&&const DeepCollectionEquality().equals(other.endpoints, _endpoints)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DiscoveredDevice&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.instance, instance) || other.instance == instance)&&(identical(other.endpoint, endpoint) || other.endpoint == endpoint)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,instance,serviceName,hostname,const DeepCollectionEquality().hash(_endpoints),deviceId);
+    return Object.hash(runtimeType,kind,instance,endpoint,deviceId);
 }
 
 @override
 String toString() {
-    return 'DiscoveredDevice(kind: $kind, instance: $instance, serviceName: $serviceName, hostname: $hostname, endpoints: $endpoints, deviceId: $deviceId)';
+    return 'DiscoveredDevice(kind: $kind, instance: $instance, endpoint: $endpoint, deviceId: $deviceId)';
 }
 
 
@@ -265,7 +255,7 @@ abstract mixin class _$DiscoveredDeviceCopyWith<$Res> implements $DiscoveredDevi
   factory _$DiscoveredDeviceCopyWith(_DiscoveredDevice value, $Res Function(_DiscoveredDevice) _then) = __$DiscoveredDeviceCopyWithImpl;
 @override @useResult
 $Res call({
- DiscoveredDeviceKind kind, String instance, String serviceName, String hostname, List<DiscoveredEndpoint> endpoints, String? deviceId
+ DiscoveredDeviceKind kind, String instance, DiscoveredEndpoint endpoint, String? deviceId
 });
 
 
@@ -282,14 +272,12 @@ class __$DiscoveredDeviceCopyWithImpl<$Res>
 
 /// Create a copy of DiscoveredDevice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? instance = null,Object? serviceName = null,Object? hostname = null,Object? endpoints = null,Object? deviceId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? kind = null,Object? instance = null,Object? endpoint = null,Object? deviceId = freezed,}) {
   return _then(_DiscoveredDevice(
 kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as DiscoveredDeviceKind,instance: null == instance ? _self.instance : instance // ignore: cast_nullable_to_non_nullable
-as String,serviceName: null == serviceName ? _self.serviceName : serviceName // ignore: cast_nullable_to_non_nullable
-as String,hostname: null == hostname ? _self.hostname : hostname // ignore: cast_nullable_to_non_nullable
-as String,endpoints: null == endpoints ? _self._endpoints : endpoints // ignore: cast_nullable_to_non_nullable
-as List<DiscoveredEndpoint>,deviceId: freezed == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
+as String,endpoint: null == endpoint ? _self.endpoint : endpoint // ignore: cast_nullable_to_non_nullable
+as DiscoveredEndpoint,deviceId: freezed == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
