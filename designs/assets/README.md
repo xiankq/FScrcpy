@@ -6,7 +6,7 @@
 
 - [应用图标](app-icon.svg)：FScrcpy 的原创矢量稿。形状、颜色、各平台遮罩和使用场景见[应用图标规范](../design.md#应用图标)。
 - README 封面使用 FScrcpy 的 macOS 设备工作台截图和应用捕获的 Android 模拟器画面，并排展示主控与远控窗口。[中文版](../../docs/assets/readme/workbench-zh.jpg) · [英文版](../../docs/assets/readme/workbench-en.jpg)
-- [官网](../../docs/index.html)从 `docs/assets/readme/` 的工作台截图和项目预览图选取原有界面区域。首屏并排展示工作台和远控窗口，功能区使用手机工作台、整机画面、独立应用窗口以及文件、相册、传输画面。`docs/site/art/` 中的卡片和手机是「首次添加」设计图层在官网发布目录下的副本。`docs/site/` 中使用的应用图标来自 macOS 128 点导出。
+- [官网](../../docs/index.html)的「实机界面」直接展示 `docs/assets/readme/` 的截图原图。`docs/site/img/wallpaper.svg` 是官网手机示意的原创壁纸，由品牌色柔光和应用图标的屏幕、手机两块形状组成。同目录的示例照片是本目录 `sample-*.jpg` 的缩小副本，只作为相册和传输内容出现；`app-*.png` 是下方 Android 应用图标的副本。`docs/site/` 中使用的应用图标来自 macOS 128 点导出。官网的界面图形来自 Lucide（与应用相同），Linux 标记取自 [Simple Icons 13.21.0](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/linux.svg)（CC0），其余平台标记为项目自绘。
 - `app/assets/device/`：从 Ardot 导出的原创图层。
   - `intro-*.png`：「首次添加」插画里的卡片、手机和各自的阴影。[Ardot 首次添加插画](https://ardot.tencent.com/file/749360133997361?node_id=12%3A1)
   - `connection-*.png`：「连接等待」用的本机标记（明暗两套）和共用的手机轮廓。[Ardot 连接等待组件](https://ardot.tencent.com/file/749360133997361?node_id=9%3A801)
