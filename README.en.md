@@ -6,7 +6,7 @@ See and control your Android phone from a computer, tablet or another phone. Onc
 
 ![FScrcpy's macOS workbench alongside the Android screen it controls](docs/assets/readme/workbench-en.jpg)
 
-[Download FScrcpy](https://github.com/xiankq/FScrcpy/releases) · [Project website](https://xiankq.github.io/FScrcpy/) · [Changelog](CHANGELOG.md)
+[Download FScrcpy](https://github.com/xiankq/FScrcpy/releases) · [Project website](https://xiankq.github.io/FScrcpy/?lang=en) · [Changelog](CHANGELOG.md)
 
 ## Download and update
 

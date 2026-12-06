@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1300" preserveAspectRatio="xMidYMid slice">
+  <!-- 官网示意用的手机壁纸：品牌蓝底上的柔光，加应用图标里屏幕与手机两块形状的放大变体。 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#0C1A44"/>
+      <stop offset=".5" stop-color="#173E8C"/>
+      <stop offset="1" stop-color="#0A4E63"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8DB2FF"/>
+      <stop offset="1" stop-color="#4C88FF"/>
+    </linearGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7BE8A0"/>
+      <stop offset="1" stop-color="#2BB673"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="80"/></filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  <rect width="600" height="1300" fill="url(#bg)"/>
+  <g filter="url(#glow)">
+    <circle cx="500" cy="230" r="210" fill="#4C88FF" opacity=".8"/>
+    <circle cx="110" cy="150" r="150" fill="#9266E5" opacity=".45"/>
+    <circle cx="60" cy="820" r="230" fill="#00ADC1" opacity=".55"/>
+    <circle cx="540" cy="1150" r="230" fill="#2BB673" opacity=".55"/>
+  </g>
+  <g transform="rotate(-14 300 760)" filter="url(#soft)">
+    <rect x="-40" y="520" width="520" height="360" rx="92" fill="url(#screen)" opacity=".62"/>
+    <rect x="-40" y="520" width="520" height="360" rx="92" fill="url(#sheen)"/>
+    <rect x="370" y="700" width="240" height="400" rx="76" fill="url(#phone)" opacity=".72"/>
+    <rect x="370" y="700" width="240" height="400" rx="76" fill="url(#sheen)"/>
+  </g>
+</svg>

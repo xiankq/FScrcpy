@@ -2,240 +2,660 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用另一部手机、平板或电脑操作 Android 手机，打开屏幕和应用、浏览相册并收发文件。通过 USB 或无线调试授权，被控手机无需安装应用。">
-  <meta property="og:title" content="FScrcpy · 在手边的设备上操作 Android">
-  <meta property="og:description" content="用另一部手机、平板或电脑接续 Android 的应用、照片和文件。">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="FScrcpy 是开源的 Android 远控应用：用电脑、平板或另一部手机操作 Android 的屏幕和应用，浏览相册、双向传输文件。被控手机无需安装应用，不需要账号，也不经过云端。" data-en-content="FScrcpy is an open-source Android remote control app. Use a computer, tablet or another phone to operate an Android's screen and apps, browse photos and move files both ways. Nothing to install on the phone, no account and no cloud relay.">
+  <meta name="theme-color" content="#F0EDF0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FScrcpy · 一台 Android，任何一块屏幕">
+  <meta property="og:description" content="开源的 Android 远控：电脑、平板和手机都能当主控，被控手机无需安装应用。">
   <meta property="og:image" content="https://xiankq.github.io/FScrcpy/assets/readme/workbench-zh.jpg">
-  <title>FScrcpy · 在手边的设备上操作 Android</title>
+  <meta name="twitter:card" content="summary_large_image">
+  <title data-en="FScrcpy · One Android. Any screen.">FScrcpy · 一台 Android，任何一块屏幕</title>
   <link rel="icon" href="site/app-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="site/app-icon.png">
   <link rel="stylesheet" href="site/site.css">
+  <script>
+    // Pick the language before first paint so English visitors never see a flash of Chinese.
+    (() => {
+      const param = new URLSearchParams(location.search).get('lang');
+      let saved = null;
+      try { saved = localStorage.getItem('fscrcpy-lang'); } catch {}
+      const lang = param === 'en' || param === 'zh' ? param
+        : saved === 'en' || saved === 'zh' ? saved
+        : (navigator.languages || [navigator.language]).some((l) => /^zh\b/i.test(l)) ? 'zh' : 'en';
+      document.documentElement.dataset.lang = lang;
+      document.documentElement.classList.add('js');
+      // 脚本加载失败时不让进场动效把内容一直藏着。
+      setTimeout(() => {
+        if (!window.__fscrcpySiteReady) document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in'));
+      }, 2500);
+    })();
+  </script>
   <script defer src="site/site.js"></script>
 </head>
 <body id="top">
   <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-tablet-smartphone" viewBox="0 0 24 24"><rect width="10" height="14" x="3" y="8" rx="2"/><path d="M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4"/><path d="M8 18h.01"/></symbol>
+    <symbol id="i-monitor-smartphone" viewBox="0 0 24 24"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-3.96 3.15"/><path d="M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/></symbol>
+    <symbol id="i-app-window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-images" viewBox="0 0 24 24"><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+    <symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-scan-qr-code" viewBox="0 0 24 24"><path d="M17 12v4a1 1 0 0 1-1 1h-4"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M17 8V7"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M7 17h.01"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></symbol>
+    <symbol id="i-usb" viewBox="0 0 24 24"><circle cx="10" cy="7" r="1"/><circle cx="4" cy="20" r="1"/><path d="M4.7 19.3 19 5"/><path d="m21 3-3 1 2 2Z"/><path d="M9.26 7.68 5 12l2 5"/><path d="m10 14 5 2 3.5-3.5"/><path d="m18 12 1-1 1 1-1 1Z"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></symbol>
+    <symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-clipboard-copy" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M16 4h2a2 2 0 0 1 2 2v4"/><path d="M21 14H11"/><path d="m15 10-4 4 4 4"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></symbol>
+    <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+    <symbol id="i-settings-2" viewBox="0 0 24 24"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+    <symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></symbol>
+    <symbol id="i-layers-2" viewBox="0 0 24 24"><path d="m16.02 12 5.48 3.13a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74L7.98 12"/><path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74Z"/></symbol>
+    <symbol id="i-git-fork" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></symbol>
+    <symbol id="i-user-round-x" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 11.873-7"/><circle cx="10" cy="8" r="5"/><path d="m17 17 5 5"/><path d="m22 17-5 5"/></symbol>
+    <symbol id="i-package-check" viewBox="0 0 24 24"><path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-battery-medium" viewBox="0 0 24 24"><rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/><line x1="6" x2="6" y1="11" y2="13"/><line x1="10" x2="10" y1="11" y2="13"/></symbol>
+    <symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-moon-star" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/><path d="M20 3v4"/><path d="M22 5h-4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
     <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54l-.02-2.1c-3.13.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1.01 1.73 2.65 1.23 3.3.94.1-.73.4-1.23.72-1.51-2.5-.29-5.14-1.25-5.14-5.56 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.44.11-2.99 0 0 .95-.3 3.1 1.15a10.72 10.72 0 0 1 5.65 0c2.15-1.45 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.99.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.4.35.77 1.03.77 2.08l-.01 3.1c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
-    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 4h.01"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></symbol>
-    <symbol id="i-call" viewBox="0 0 24 24"><path d="m8 3 3 5-3 2a13 13 0 0 0 6 6l2-3 5 3v3c0 2-2 2-3 2A17 17 0 0 1 3 6c0-1 0-3 2-3Z"/></symbol>
-    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-2 2m3 5a4 4 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l2-2"/></symbol>
-    <symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 4.6 10.4 3.6v7.6H3zm8.6-1.2L21 2v9.2h-9.4zM3 12.6h7.4v7.7L3 19.3zm8.6 0H21V22l-9.4-1.3z"/></symbol>
     <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.7 2.2c0 1.1-.4 2.1-1.1 2.9-.8.9-1.8 1.4-2.9 1.3-.1-1 .4-2.1 1.1-2.9.7-.8 1.8-1.3 2.9-1.3ZM20 17.2c-.4 1-.7 1.5-1.3 2.4-.8 1.1-1.7 2.2-2.8 2.2-1.1 0-1.5-.7-3-.7s-2 .7-3.1.7c-1.2.1-2-1-2.8-2.1-2.2-3.1-2.7-6.8-1.4-8.8.9-1.5 2.4-2.4 3.9-2.4 1.3 0 2.3.7 3.2.7.8 0 2-.8 3.5-.7 1.2 0 2.5.7 3.4 1.8a3.8 3.8 0 0 0 .4 6.9Z"/></symbol>
-    <symbol id="i-linux" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
-    <symbol id="i-android" viewBox="0 0 24 24"><path d="M3 17a9 9 0 0 1 18 0v2H3Zm4-9L5 5m12 3 2-3M8 14h.01M16 14h.01"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M2.5 18.5a9.5 9.5 0 0 1 19 0Zm5-3.25a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0Zm6.5 0a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 1 0-2.5 0Z"/><path d="m6.5 10.5-2-3.5m13 3.5 2-3.5"/></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol>
   </svg>
 
+  <a class="skip-link" href="#main" data-en="Skip to content">跳到正文</a>
 
-  <a class="skip-link" href="#main">跳到正文</a>
   <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="#top"><img src="site/app-icon.png" alt="" width="39" height="39">FScrcpy</a>
-      <nav aria-label="主导航">
-        <a href="#features">功能体验</a>
-        <a href="#setup">连接指南</a>
-        <a href="#faq">常见问题</a>
+    <div class="header-bar glass">
+      <a class="brand" href="#top" aria-label="FScrcpy 首页" data-en-aria-label="FScrcpy home"><img src="site/app-icon.png" alt="" width="32" height="32">FScrcpy</a>
+      <nav class="header-nav" id="header-nav" aria-label="主导航" data-en-aria-label="Main">
+        <a href="#highlights" data-en="Highlights">亮点</a>
+        <a href="#control" data-en="Remote control">远控</a>
+        <a href="#performance" data-en="Performance">性能</a>
+        <a href="#connect" data-en="Connect">连接</a>
+        <a href="#download" data-en="Download">下载</a>
+        <a href="#open-source" data-en="Open source">开源</a>
+        <a href="#faq" data-en="FAQ">常见问题</a>
       </nav>
       <div class="header-actions">
-        <a class="source-link" href="https://github.com/xiankq/FScrcpy" aria-label="GitHub 源代码"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
-        <a class="button header-download" href="#download">下载<svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></a>
+        <button class="lang-toggle" type="button" id="lang-toggle" aria-label="Switch to English" data-en-aria-label="切换到简体中文"><svg class="i" aria-hidden="true"><use href="#i-languages"/></svg><span data-en="中文">EN</span></button>
+        <a class="github-chip" href="https://github.com/xiankq/FScrcpy" aria-label="GitHub 源代码" data-en-aria-label="Source code on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span class="star-count" data-stars hidden></span></a>
+        <a class="button primary compact header-download" href="#download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-en="Download">下载</span></a>
+        <button class="menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="header-nav" aria-label="打开菜单" data-en-aria-label="Open menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
       </div>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
+    <!-- 首屏：主张 + 用应用自身组件拼出的工作台与远控窗口 -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="shell hero-layout">
-        <div class="hero-copy">
-          <h1 id="hero-title">你的 Android，<br><em>就在手边。</em></h1>
-          <p class="hero-description">用另一部手机、平板或电脑，直接操作 Android 的屏幕和应用，也能翻相册、收发文件。</p>
-          <div class="hero-actions">
-            <a class="button primary" href="#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>下载 FScrcpy</a>
-            <a class="button secondary" href="#features">看看能做什么<svg class="icon arrow-down" aria-hidden="true"><use href="#i-chevron"/></svg></a>
-          </div>
-          <p class="hero-detail"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>被控手机无需安装应用，只需开启调试并授权</p>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="shell hero-copy">
+        <a class="release-pill reveal" id="release-pill" href="https://github.com/xiankq/FScrcpy/releases">
+          <span class="pill-tag" data-en="Open source">开源</span>
+          <span id="release-pill-text" data-en="MIT licensed · Releases on GitHub">MIT 许可 · 在 GitHub 发布</span>
+          <svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </a>
+        <h1 id="hero-title" class="reveal" data-en="One Android.<br><span class=&quot;accent&quot;>Any screen.</span>">一台 Android。<br><span class="accent">任何一块屏幕。</span></h1>
+        <p class="hero-lede reveal" data-en="A computer, a tablet, even another phone. Open its screen, browse its photos, move its files. Nothing to install on the phone.">电脑、平板，甚至另一部手机。打开它的屏幕，翻它的相册，传它的文件。手机上什么都不用装。</p>
+        <div class="hero-actions reveal">
+          <a class="button primary large" id="hero-download" href="#download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span id="hero-download-label" data-en="Download FScrcpy">下载 FScrcpy</span></a>
+          <a class="button tonal large" href="https://github.com/xiankq/FScrcpy"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span data-en="View on GitHub">GitHub 源代码</span></a>
         </div>
-        <figure class="hero-figure">
-          <div class="hero-visual">
-            <div class="screen-crop hero-workbench"><img src="assets/readme/workbench-zh.jpg" width="1440" height="818" alt="macOS 上的 FScrcpy 工作台，显示已连接的 Pixel 6 和屏幕、文件、相册等入口" fetchpriority="high"></div>
-            <div class="screen-crop hero-android"><img src="assets/readme/workbench-zh.jpg" width="1440" height="818" alt="FScrcpy 打开的 Pixel 6 整机远控窗口，画面是 Android 设置"></div>
+        <p class="hero-platforms reveal" aria-label="支持的主控平台" data-en-aria-label="Supported controller platforms">
+          <span><svg class="i" aria-hidden="true"><use href="#i-windows"/></svg>Windows</span>
+          <span><svg class="i" aria-hidden="true"><use href="#i-apple"/></svg>macOS</span>
+          <span><svg class="i" aria-hidden="true"><use href="#i-linux"/></svg>Linux</span>
+          <span><svg class="i" aria-hidden="true"><use href="#i-android"/></svg>Android</span>
+          <span><svg class="i" aria-hidden="true"><use href="#i-apple"/></svg>iOS · iPadOS</span>
+        </p>
+      </div>
+
+      <div class="hero-stage-wrap" aria-hidden="true">
+        <div class="hero-stage">
+          <div class="hero-stage-inner">
+          <!-- 主窗口：设备工作台 -->
+          <div class="win win-main">
+            <div class="win-bar"><i class="lights"><b></b><b></b><b></b></i><span class="win-title"><img src="site/app-icon.png" alt="">FScrcpy</span></div>
+            <div class="win-body app-shell">
+              <div class="rail">
+                <span class="rail-item is-on"><svg class="i"><use href="#i-smartphone"/></svg><em data-en="Devices">设备</em></span>
+                <span class="rail-item"><svg class="i"><use href="#i-arrow-up-down"/></svg><em data-en="Transfers">传输</em></span>
+                <span class="rail-item"><svg class="i"><use href="#i-settings-2"/></svg><em data-en="Settings">设置</em></span>
+              </div>
+              <div class="app-page">
+                <div class="page-bar">
+                  <span class="glass-btn"><svg class="i"><use href="#i-chevron-left"/></svg></span>
+                  <strong data-en="Workbench">设备工作台</strong>
+                  <span class="glass-btn end"><svg class="i"><use href="#i-settings-2"/></svg></span>
+                </div>
+                <div class="ui-hero-card">
+                  <div class="ui-hero-info">
+                    <b class="ui-device-name">Pixel 8</b>
+                    <span class="ui-muted">Android 15</span>
+                    <span class="ui-meta"><svg class="i ok"><use href="#i-battery-medium"/></svg><b>78%</b></span>
+                    <span class="ui-meta"><svg class="i"><use href="#i-wifi"/></svg><span data-en="Wireless debugging · 192.168.1.8:37000">无线调试 · 192.168.1.8:37000</span></span>
+                  </div>
+                  <div class="ui-phone-outline"><svg class="i"><use href="#i-check"/></svg></div>
+                  <div class="ui-hero-actions">
+                    <span class="ui-btn primary" data-en="Open phone screen">打开手机屏幕</span>
+                    <span class="ui-btn tonal" data-en="Device details">设备详情</span>
+                  </div>
+                </div>
+                <div class="ui-card ui-quick">
+                  <span><i class="tile t-indigo"><svg class="i"><use href="#i-folder"/></svg></i><em data-en="Files">文件</em></span>
+                  <span><i class="tile t-teal"><svg class="i"><use href="#i-images"/></svg></i><em data-en="Photos">相册</em></span>
+                  <span><i class="tile t-red"><svg class="i"><use href="#i-bell"/></svg></i><em data-en="Alerts">通知</em></span>
+                  <span><i class="tile t-green"><svg class="i"><use href="#i-phone"/></svg></i><em data-en="Phone">电话</em></span>
+                </div>
+                <div class="ui-card ui-apps">
+                  <div class="ui-card-head"><b data-en="Favorite apps">常用应用</b><span class="ui-link" data-en="Edit">编辑</span></div>
+                  <div class="ui-app-row">
+                    <span><img src="site/img/app-settings.png" alt=""><em data-en="Settings">设置</em></span>
+                    <span><img src="site/img/app-chrome.png" alt=""><em>Chrome</em></span>
+                    <span><img src="site/img/app-photos.png" alt=""><em data-en="Photos">相册</em></span>
+                    <span><img src="site/img/app-calendar.png" alt=""><em data-en="Calendar">日历</em></span>
+                    <span><img src="site/img/app-camera.png" alt=""><em data-en="Camera">相机</em></span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <figcaption><span><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>设备工作台</span><span><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Android 远控窗口</span></figcaption>
-        </figure>
+
+          <!-- 远控窗口：Android 整机画面 -->
+          <div class="win win-remote">
+            <div class="win-bar"><i class="lights"><b></b><b></b><b></b></i><span class="win-title" data-en="Pixel 8 · Phone screen">Pixel 8 · 手机屏幕</span></div>
+            <div class="android-screen wallpaper">
+              <div class="a-status"><span>9:41</span><span class="a-status-icons"><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery-medium"/></svg></span></div>
+              <div class="a-clock"><b>09:41</b><span data-en="Fri, Nov 20">11 月 20 日 星期五</span></div>
+              <div class="a-dock">
+                <span><img src="site/img/app-chrome.png" alt=""><em>Chrome</em></span>
+                <span><img src="site/img/app-calendar.png" alt=""><em data-en="Calendar">日历</em></span>
+                <span><img src="site/img/app-photos.png" alt=""><em data-en="Photos">相册</em></span>
+                <span><img src="site/img/app-camera.png" alt=""><em data-en="Camera">相机</em></span>
+              </div>
+              <div class="a-nav"><i class="nav-back"></i><i class="nav-home"></i><i class="nav-recent"></i></div>
+              <span class="remote-handle"></span>
+            </div>
+          </div>
+
+          <!-- 漂浮：传输任务卡片 -->
+          <div class="float-card transfer-float">
+            <img class="thumb" src="site/img/lake.jpg" alt="">
+            <div class="tf-body">
+              <div class="tf-row"><b data-en="Lakeside.jpg">湖边的照片.jpg</b><span class="tf-pct">60%</span></div>
+              <span class="ui-muted small" data-en="Fetch · Pixel 8 → This Mac">取回 · Pixel 8 → 本机</span>
+              <span class="progress"><i></i></span>
+            </div>
+          </div>
+
+          <!-- 漂浮：连接状态胶囊 -->
+          <div class="float-pill glass status-float"><i class="dot ok"></i><span data-en="Connected · Wireless">已连接 · 无线调试</span></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="section shell" id="features" aria-labelledby="features-title">
-      <div class="section-heading feature-heading">
-        <h2 id="features-title"><span>连上手机，</span><span>接着做手上的事。</span></h2>
-        <div class="feature-tabs" role="tablist" aria-label="功能体验" hidden>
-          <button type="button" id="tab-mobile" role="tab" aria-controls="feature-mobile" aria-selected="true">手机控手机</button>
-          <button type="button" id="tab-screen" role="tab" aria-controls="feature-screen" aria-selected="false" tabindex="-1">屏幕与应用</button>
-          <button type="button" id="tab-files" role="tab" aria-controls="feature-files" aria-selected="false" tabindex="-1">文件与相册</button>
-        </div>
-      </div>
+    <!-- 亮点 bento -->
+    <section class="section shell" id="highlights" aria-labelledby="highlights-title">
+      <header class="section-head reveal">
+        <p class="eyebrow" data-en="Why FScrcpy">为什么是 FScrcpy</p>
+        <h2 id="highlights-title" data-en="Beyond mirroring.">不止投屏。</h2>
+      </header>
 
-      <div class="feature-panels">
-        <article class="feature-panel" id="feature-mobile">
-          <div class="feature-copy">
-            <span class="feature-icon remote-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
-            <h3>用这部手机，<br>接着操作另一部。</h3>
-            <p>在主控手机或平板上选中一台已授权的 Android，从设备工作台打开整机屏幕。手指就能点按、滑动，继续用手机上的原应用。</p>
-            <p class="feature-note">常用应用可按设备保存，下次直接从工作台打开。</p>
+      <div class="bento">
+        <article class="bento-card span-4 reveal">
+          <div class="bento-text">
+            <i class="tile t-blue"><svg class="i"><use href="#i-monitor-smartphone"/></svg></i>
+            <h3 data-en="Whatever's in reach.">手边哪台，就用哪台。</h3>
+            <p data-en="Windows, Mac, Linux, Android, iPhone and iPad can all take control.">Windows、Mac、Linux，Android、iPhone、iPad，都能当主控。</p>
           </div>
-          <figure class="feature-art mobile-art">
-            <div class="screen-crop mobile-workbench"><img src="assets/readme/hero-zh.jpg" width="1600" height="1000" loading="lazy" alt="手机端的设备工作台"></div>
-            <div class="screen-crop mobile-remote"><img src="assets/readme/hero-zh.jpg" width="1600" height="1000" loading="lazy" alt="Android 的整机远控画面"></div>
-          </figure>
-        </article>
-        <article class="feature-panel" id="feature-screen">
-          <div class="feature-copy">
-            <span class="feature-icon remote-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
-            <h3>打开整机画面，<br>也能只开一个应用。</h3>
-            <p>在电脑上用键盘和鼠标控制手机。支持独立应用窗口时，可以只打开要用的那个应用，沿用手机上原来的登录状态。</p>
-            <p class="feature-note">独立应用窗口需要 Android 10 或更新版本，并取决于设备与系统的支持。</p>
+          <div class="hosts-visual" aria-hidden="true">
+            <div class="host-chips">
+              <span><svg class="i"><use href="#i-windows"/></svg>Windows</span>
+              <span><svg class="i"><use href="#i-apple"/></svg>macOS</span>
+              <span><svg class="i"><use href="#i-linux"/></svg>Linux</span>
+              <span><svg class="i"><use href="#i-android"/></svg>Android</span>
+              <span><svg class="i"><use href="#i-apple"/></svg>iPhone</span>
+              <span><svg class="i"><use href="#i-apple"/></svg>iPad</span>
+            </div>
+            <div class="host-link"><i></i><i></i><i></i></div>
+            <div class="host-target">
+              <div class="mini-phone wallpaper"></div>
+              <span data-en="Your Android">你的 Android</span>
+            </div>
           </div>
-          <figure class="feature-art window-art">
-            <div class="screen-crop app-window"><img src="assets/readme/screen-zh.jpg" width="1600" height="900" loading="lazy" alt="横向独立应用窗口，打开 Android 相册中的照片"></div>
-            <div class="screen-crop phone-tools"><img src="assets/readme/screen-zh.jpg" width="1600" height="900" loading="lazy" alt="手机整机画面上的控制工具面板"></div>
-          </figure>
         </article>
-        <article class="feature-panel" id="feature-files">
-          <div class="feature-copy">
-            <span class="feature-icon files-icon"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg></span>
-            <h3>找文件，翻相册，<br>两边都能传。</h3>
-            <p>按目录找文件，按名称搜索，或按日期翻手机相册。把资料发到手机，也可以取回原件，在「传输」查看每个任务的进度和结果。</p>
-            <p class="feature-note">可取用的内容以手机授予的访问权限为准。保存方式因主控平台而异。</p>
-          </div>
-          <figure class="feature-art files-art">
-            <div class="screen-crop files-browser"><img src="assets/readme/files-zh.jpg" width="1600" height="900" loading="lazy" alt="手机文件浏览和类型入口"></div>
-            <div class="screen-crop files-photos"><img src="assets/readme/files-zh.jpg" width="1600" height="900" loading="lazy" alt="按日期排列的相册"></div>
-            <div class="screen-crop files-transfer"><img src="assets/readme/files-zh.jpg" width="1600" height="900" loading="lazy" alt="显示任务方向、进度和结果的传输列表"></div>
-          </figure>
-        </article>
-      </div>
 
-      <div class="companion-grid">
-        <article class="companion">
-          <span class="feature-icon notifications-icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span>
-          <div><h3>从通知接续原应用</h3><p>查看这台手机当前的通知，点仍有效的一条，尝试在手机画面里接着处理。</p></div>
+        <article class="bento-card span-2 reveal">
+          <div class="bento-text">
+            <i class="tile t-green"><svg class="i"><use href="#i-shield-check"/></svg></i>
+            <h3 data-en="Nothing to install.">零安装。</h3>
+            <p data-en="Turn on debugging. Tap Allow. That's it.">打开调试，点「允许」。就这样。</p>
+          </div>
+          <ul class="check-list">
+            <li><svg class="i"><use href="#i-check"/></svg><span data-en="Developer options">开发者选项</span></li>
+            <li><svg class="i"><use href="#i-check"/></svg><span data-en="USB or wireless debugging">USB 或无线调试</span></li>
+            <li><svg class="i"><use href="#i-check"/></svg><span data-en="Tap Allow on the phone">在手机上点「允许」</span></li>
+          </ul>
         </article>
-        <article class="companion">
-          <span class="feature-icon calls-icon"><svg class="icon" aria-hidden="true"><use href="#i-call"/></svg></span>
-          <div><h3>打开手机电话</h3><p>从工作台进入手机上的原电话应用，拨号和通话仍由被控手机处理。</p></div>
+
+        <article class="bento-card span-3 reveal">
+          <div class="bento-text">
+            <i class="tile t-amber"><svg class="i"><use href="#i-app-window"/></svg></i>
+            <h3 data-en="One app. One window.">一个应用，一扇窗。</h3>
+            <p data-en="Open any phone app in its own window, still signed in.">把手机上的应用单独开成窗口，登录状态都在。</p>
+            <p class="fine" data-en="Requires Android 10 or later.">需要 Android 10 或更新版本。</p>
+          </div>
+          <div class="windows-visual" aria-hidden="true">
+            <div class="mini-win w1"><span class="mini-bar"><i class="lights"><b></b><b></b><b></b></i><em data-en="Pixel 8 · Photos">Pixel 8 · 相册</em></span><span class="mini-shot" style="background-image:url(site/img/lake.jpg)"></span><span class="mini-nav"></span></div>
+            <div class="mini-win w2"><span class="mini-bar"><i class="lights"><b></b><b></b><b></b></i><em data-en="Tab S9 · Screen">Tab S9 · 手机屏幕</em></span><span class="mini-shot" style="background-image:url(site/img/wallpaper.svg)"></span><span class="mini-nav"></span></div>
+            <div class="mini-win w3"><span class="mini-bar"><i class="lights"><b></b><b></b><b></b></i><em>Pixel 8</em></span><span class="mini-shot" style="background-image:url(site/img/wallpaper.svg)"></span><span class="mini-nav"></span></div>
+          </div>
+        </article>
+
+        <article class="bento-card span-3 reveal">
+          <div class="bento-text">
+            <i class="tile t-orange"><svg class="i"><use href="#i-arrow-up-down"/></svg></i>
+            <h3 data-en="Files, both ways.">文件，双向。</h3>
+            <p data-en="Browse, search, scroll your photos. Send and fetch, with progress you can see.">浏览、搜索、翻相册。发出去，取回来，进度一目了然。</p>
+          </div>
+          <div class="files-visual" aria-hidden="true">
+            <div class="photo-strip">
+              <span style="background-image:url(site/img/lake.jpg)"></span>
+              <span style="background-image:url(site/img/forest.jpg)"></span>
+              <span style="background-image:url(site/img/architecture.jpg)"></span>
+            </div>
+            <div class="ui-task">
+              <i class="tile t-amber small"><svg class="i"><use href="#i-folder"/></svg></i>
+              <div><b data-en="Project files">项目资料</b><span class="ui-muted small" data-en="Send · This Mac → Pixel 8">发送 · 本机 → Pixel 8</span><span class="progress p30"><i></i></span></div>
+              <span class="tag tag-ok" data-en="30%">30%</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card span-2 reveal">
+          <div class="bento-text">
+            <i class="tile t-purple"><svg class="i"><use href="#i-cloud-off"/></svg></i>
+            <h3 data-en="No cloud. No account.">没有云。没有账号。</h3>
+            <p data-en="Screens and files stay on USB or your own network. Keys never leave this device.">画面和文件只走 USB 或你自己的网络。授权密钥只留在本机。</p>
+          </div>
+        </article>
+
+        <article class="bento-card span-2 reveal">
+          <div class="bento-text">
+            <i class="tile t-blue"><svg class="i"><use href="#i-refresh-cw"/></svg></i>
+            <h3 data-en="Drops? It picks up.">断了，自己接上。</h3>
+            <p data-en="When the network returns, the screen and transfers carry on.">网络回来，画面和传输接着走。</p>
+          </div>
+          <div class="reconnect-visual" aria-hidden="true">
+            <span class="ui-device-row"><i class="dev-tile"><svg class="i"><use href="#i-smartphone"/></svg><i class="status-dot"></i></i><span><b>Pixel 8</b><em class="state-text"><span class="s-wait" data-en="Reconnecting…">等待重连…</span><span class="s-ok" data-en="Connected · Wireless">已连接 · 无线调试</span></em></span></span>
+          </div>
+        </article>
+
+        <article class="bento-card span-2 reveal">
+          <div class="bento-text">
+            <i class="tile t-red"><svg class="i"><use href="#i-bell"/></svg></i>
+            <h3 data-en="From notification to app.">从通知，回到应用。</h3>
+            <p data-en="Tap a notification. Pick up right where it leads.">点一条通知，在手机画面里接着处理。</p>
+          </div>
+          <div class="notif-visual" aria-hidden="true">
+            <span class="ui-notif"><img src="site/img/app-messages.png" alt=""><span><b data-en="Messages">信息</b><em data-en="See you at 7 tonight 👋">晚上七点见 👋</em></span><time data-en="now">刚刚</time></span>
+          </div>
+        </article>
+
+        <article class="bento-card span-6 details-card reveal">
+          <h3 class="details-title" data-en="And plenty of details.">还有很多细节。</h3>
+          <ul class="details-grid">
+            <li><i class="tile t-blue small"><svg class="i"><use href="#i-keyboard"/></svg></i><span><b data-en="Keyboard, mouse, touch">键盘、鼠标与触控</b><em data-en="Esc goes Back">Esc 即返回</em></span></li>
+            <li><i class="tile t-teal small"><svg class="i"><use href="#i-volume-2"/></svg></i><span><b data-en="Device audio">设备声音</b><em data-en="Android 11 and later">Android 11 起</em></span></li>
+            <li><i class="tile t-gray small"><svg class="i"><use href="#i-clipboard-copy"/></svg></i><span><b data-en="Clipboard sync">剪贴板同步</b><em data-en="Both directions">两端互通</em></span></li>
+            <li><i class="tile t-teal small"><svg class="i"><use href="#i-sliders-horizontal"/></svg></i><span><b>H.264 · H.265 · AV1</b><em data-en="Hardware decoding first">优先硬件解码</em></span></li>
+            <li><i class="tile t-green small"><svg class="i"><use href="#i-tablet-smartphone"/></svg></i><span><b data-en="Several devices">多台设备</b><em data-en="Connect and control at once">同时连接，同时操作</em></span></li>
+            <li><i class="tile t-gray small"><svg class="i"><use href="#i-layers-2"/></svg></i><span><b data-en="Keeps running in the tray">托盘常驻</b><em data-en="Close the window, stay connected">关窗不断线</em></span></li>
+            <li><i class="tile t-amber small"><svg class="i"><use href="#i-moon-star"/></svg></i><span><b data-en="Dark mode & Liquid Glass">深色模式与液态玻璃</b><em data-en="Matches your system">跟随系统外观</em></span></li>
+            <li><i class="tile t-indigo small"><svg class="i"><use href="#i-languages"/></svg></i><span><b data-en="12 languages">12 种语言</b><em data-en="Down to the tray and alerts">托盘和通知也一样</em></span></li>
+          </ul>
         </article>
       </div>
     </section>
 
-    <section class="setup section" id="setup" aria-labelledby="setup-title">
+    <!-- 远控：画面工具面板 -->
+    <section class="section showcase" id="control" aria-labelledby="control-title">
+      <div class="shell showcase-grid">
+        <div class="showcase-copy reveal">
+          <p class="eyebrow" data-en="Remote control">远控画面</p>
+          <h2 id="control-title" data-en="The whole phone.<br>Or just one app.">整台手机，<br>或者一个应用。</h2>
+          <p class="lede" data-en="Every screen gets its own window. Tools wait at the edge, one tap away.">每个画面都是独立窗口。工具藏在边缘，轻点即开。</p>
+          <ul class="feature-rows">
+            <li><i class="tile t-blue small"><svg class="i"><use href="#i-app-window"/></svg></i><div><b data-en="Switch windows">切换窗口</b><span data-en="Many devices, many screens, one tap apart.">多台设备、多个画面，随时切换。</span></div></li>
+            <li><i class="tile t-amber small"><svg class="i"><use href="#i-rotate-cw"/></svg></i><div><b data-en="Rotate & screen off">旋转与熄屏</b><span data-en="Turn the phone's display off. Keep working.">手机熄屏，画面照常。</span></div></li>
+            <li><i class="tile t-teal small"><svg class="i"><use href="#i-camera"/></svg></i><div><b data-en="Screenshot & quality">截图与画质</b><span data-en="Resolution, frame rate and codec, per device.">清晰度、帧率、编码，按设备调整。</span></div></li>
+          </ul>
+        </div>
+        <div class="showcase-visual reveal" aria-hidden="true">
+          <div class="phone-frame">
+            <div class="android-screen wallpaper">
+              <div class="a-status"><span>9:41</span><span class="a-status-icons"><svg class="i"><use href="#i-wifi"/></svg><svg class="i"><use href="#i-battery-medium"/></svg></span></div>
+              <div class="a-clock"><b>09:41</b><span data-en="Fri, Nov 20">11 月 20 日 星期五</span></div>
+              <div class="tool-panel glass-media">
+                <div class="tp-head"><b>Pixel 8</b><span data-en="Connected · Wireless">已连接 · 无线调试</span></div>
+                <div class="tp-grid">
+                  <span><svg class="i"><use href="#i-volume-2"/></svg><em data-en="Audio">设备声音</em></span>
+                  <span><svg class="i"><use href="#i-moon-star"/></svg><em data-en="Screen off">熄屏</em></span>
+                  <span><svg class="i"><use href="#i-camera"/></svg><em data-en="Screenshot">截图</em></span>
+                  <span><svg class="i"><use href="#i-app-window"/></svg><em data-en="App window">独立应用</em></span>
+                  <span><svg class="i"><use href="#i-keyboard"/></svg><em data-en="Keyboard">键盘</em></span>
+                  <span><svg class="i"><use href="#i-rotate-cw"/></svg><em data-en="Rotate">旋转</em></span>
+                  <span><svg class="i"><use href="#i-layers-2"/></svg><em data-en="Switch">切换窗口</em></span>
+                  <span><svg class="i"><use href="#i-sliders-horizontal"/></svg><em data-en="Display">画面设置</em></span>
+                </div>
+                <span class="tp-close"><svg class="i"><use href="#i-x"/></svg><span data-en="Close screen">关闭画面</span></span>
+              </div>
+              <div class="a-dock">
+                <span><img src="site/img/app-chrome.png" alt=""><em>Chrome</em></span>
+                <span><img src="site/img/app-calendar.png" alt=""><em data-en="Calendar">日历</em></span>
+                <span><img src="site/img/app-photos.png" alt=""><em data-en="Photos">相册</em></span>
+                <span><img src="site/img/app-camera.png" alt=""><em data-en="Camera">相机</em></span>
+              </div>
+              <div class="a-nav"><i class="nav-back"></i><i class="nav-home"></i><i class="nav-recent"></i></div>
+              <span class="remote-handle is-open"></span>
+            </div>
+          </div>
+          <div class="win app-float">
+            <div class="win-bar"><i class="lights"><b></b><b></b><b></b></i><span class="win-title" data-en="Pixel 8 · Photos">Pixel 8 · 相册</span></div>
+            <div class="app-float-shot" style="background-image:url(site/img/lake.jpg)"></div>
+            <div class="a-nav"><i class="nav-back"></i><i class="nav-home"></i><i class="nav-recent"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 性能：数值来自 designs/prod/compatibility.md 的验收标准和 interaction-rules.md 的画面选项 -->
+    <section class="section perf" id="performance" aria-labelledby="perf-title">
+      <div class="perf-stage">
+        <div class="perf-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="shell">
+          <header class="section-head center reveal">
+            <p class="eyebrow" data-en="Performance">性能</p>
+            <h2 id="perf-title" data-en="Fast. And steady.">快，而且稳。</h2>
+            <p class="lede" data-en="From opening to the first frame, from a keypress to the pixels changing. Every release is held to the same bar.">从打开到第一帧，从按下按键到画面变化，每个版本都按同一把尺子验收。</p>
+          </header>
+
+          <ul class="perf-tiles">
+            <li class="perf-tile reveal">
+              <span class="perf-label" data-en="Open to first frame">打开到首帧</span>
+              <b class="perf-value"><small>≤</small>1<small>s</small></b>
+              <span class="perf-note" data-en="First real decoded frame">第一帧真实解码画面</span>
+            </li>
+            <li class="perf-tile reveal">
+              <span class="perf-label" data-en="Input response · P50">输入响应 · P50</span>
+              <b class="perf-value"><small>≤</small>200<small>ms</small></b>
+              <span class="perf-note" data-en="P95 ≤ 300 ms, keypress to decoded frame">P95 ≤ 300 ms，按键到解码帧</span>
+            </li>
+            <li class="perf-tile reveal">
+              <span class="perf-label" data-en="Frame-rate cap">帧率上限</span>
+              <b class="perf-value">120<small>FPS</small></b>
+              <span class="perf-note" data-en="60 FPS by default">默认 60 FPS</span>
+            </li>
+            <li class="perf-tile reveal">
+              <span class="perf-label" data-en="Resolution">清晰度</span>
+              <b class="perf-value">1920<small>P</small></b>
+              <span class="perf-note" data-en="Or full original resolution">也可选「原画」</span>
+            </li>
+          </ul>
+
+          <div class="perf-specs reveal">
+            <div>
+              <span class="perf-label" data-en="Codecs">编码</span>
+              <p class="codec-chips"><span>H.264</span><span>H.265</span><span>AV1</span></p>
+              <span class="perf-note" data-en="Pick the format and the phone's encoder per device">按设备选择格式和手机端编码器</span>
+            </div>
+            <div>
+              <span class="perf-label" data-en="Decoding">解码</span>
+              <b class="perf-spec" data-en="Hardware first">硬件优先</b>
+              <span class="perf-note" data-en="Switch the controller's decoder when needed">需要时可切换主控的解码方式</span>
+            </div>
+            <div>
+              <span class="perf-label" data-en="How it's measured">怎么测</span>
+              <b class="perf-spec" data-en="Every result labeled">每个结果都注明条件</b>
+              <span class="perf-note" data-en="Device, decoder, build mode, frame size and connection">设备、解码后端、构建模式、画面尺寸和连接方式</span>
+            </div>
+          </div>
+
+          <p class="perf-foot reveal"><span data-en="Latency figures are the project's acceptance targets. Real-world results depend on the device, network and decoder.">时延数值是项目的验收标准，实际表现取决于设备、网络和解码方式。</span> <a class="text-link" href="https://github.com/xiankq/FScrcpy/blob/main/designs/prod/compatibility.md#远控性能验收目标"><span data-en="Acceptance criteria">验收标准</span><svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 实机界面 -->
+    <section class="section shell gallery" id="gallery" aria-labelledby="gallery-title">
+      <header class="section-head center reveal">
+        <p class="eyebrow" data-en="The real app">实机界面</p>
+        <h2 id="gallery-title" data-en="Designed for every screen it runs on.">为每一块屏幕设计。</h2>
+        <p class="lede" data-en="Desktop, tablet, phone. One design language.">桌面、平板、手机，同一套设计语言。</p>
+      </header>
+      <div class="segmented gallery-tabs reveal" role="tablist" aria-label="界面截图" data-en-aria-label="Screenshots">
+        <button type="button" role="tab" id="g-tab-0" aria-controls="g-panel" aria-selected="true" data-en="Workbench">工作台</button>
+        <button type="button" role="tab" id="g-tab-1" aria-controls="g-panel" aria-selected="false" tabindex="-1" data-en="Screens">手机画面</button>
+        <button type="button" role="tab" id="g-tab-2" aria-controls="g-panel" aria-selected="false" tabindex="-1" data-en="Files">文件传输</button>
+        <button type="button" role="tab" id="g-tab-3" aria-controls="g-panel" aria-selected="false" tabindex="-1" data-en="Connect">连接设备</button>
+        <i class="seg-thumb" aria-hidden="true"></i>
+      </div>
+      <figure class="gallery-frame reveal" id="g-panel" role="tabpanel" aria-labelledby="g-tab-0">
+        <img id="gallery-image" src="assets/readme/workbench-zh.jpg" width="1440" height="818" loading="lazy" alt="macOS 上的 FScrcpy 设备工作台和同一台 Android 的远控窗口">
+      </figure>
+    </section>
+
+    <!-- 连接 -->
+    <section class="section connect" id="connect" aria-labelledby="connect-title">
       <div class="shell">
-        <div class="setup-grid">
-          <div class="setup-copy">
-            <h2 id="setup-title">连好一次，<br>下次从设备列表接着用。</h2>
-            <ol class="steps">
-              <li><span class="step-number" aria-hidden="true">1</span><div><h3>在主控设备安装 FScrcpy</h3><p>选你手边的电脑、平板或另一部手机。</p></div></li>
-              <li><span class="step-number" aria-hidden="true">2</span><div><h3>在被控 Android 开启调试</h3><p>到「开发者选项」开启无线调试，或为数据线开启 USB 调试。</p></div></li>
-              <li><span class="step-number" aria-hidden="true">3</span><div><h3>添加设备并确认授权</h3><p>无线可扫码或输入六位配对码。USB 用数据线连接，再按手机提示确认授权。</p></div></li>
-            </ol>
-            <a class="text-link" href="https://github.com/xiankq/FScrcpy/blob/main/docs/interaction-flow-manual.md">查看首次连接步骤 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-          <div class="setup-aside">
-            <div class="connection-art" aria-hidden="true">
-              <img class="connection-card" src="site/art/intro-card.png" width="479" height="370" loading="lazy" alt="">
-              <img class="connection-phone" src="site/art/intro-phone.png" width="353" height="570" loading="lazy" alt="">
-            </div>
-            <div class="connection-notes">
-              <article><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg><div><h3>无线调试</h3><p>首次配对时建议连到同一个 Wi-Fi。附近设备会在可用的物理网卡和支持 IPv4 发现的虚拟网卡上查找。</p></div></article>
-              <article><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><div><h3>USB 或已授权 IP</h3><p>桌面和部分 Android 主控可以用数据线。已授权的手机也可以用可达的 IP 和连接端口连接。</p></div></article>
-            </div>
+        <header class="section-head reveal">
+          <p class="eyebrow" data-en="Connect">连接</p>
+          <h2 id="connect-title" data-en="Connect once.<br>Then just tap.">连一次，<br>以后一点即开。</h2>
+        </header>
+
+        <div class="connect-grid">
+          <ol class="steps reveal">
+            <li>
+              <span class="step-no">1</span>
+              <div><h3 data-en="Install FScrcpy">安装 FScrcpy</h3><p data-en="On whichever device is in your hand.">装在你手边的那台设备上。</p></div>
+            </li>
+            <li>
+              <span class="step-no">2</span>
+              <div><h3 data-en="Turn on debugging">打开调试</h3><p data-en="In the Android's Developer options, turn on Wireless or USB debugging.">在 Android 的「开发者选项」里，打开无线调试或 USB 调试。</p></div>
+            </li>
+            <li>
+              <span class="step-no">3</span>
+              <div><h3 data-en="Tap Allow">点「允许」</h3><p data-en="Pick a nearby device, scan, or enter the code. Then allow it on the phone.">选附近设备、扫码或输入配对码，然后在手机上允许。</p></div>
+            </li>
+          </ol>
+
+          <div class="methods-card reveal">
+            <p class="card-label" data-en="Five ways to connect">五种连接方式</p>
+            <ul class="methods">
+              <li><svg class="i c-teal"><use href="#i-radar"/></svg><b data-en="Nearby">附近设备</b><span data-en="Appears on its own">自动出现</span></li>
+              <li><svg class="i c-green"><use href="#i-key-round"/></svg><b data-en="Pairing code">配对码</b><span data-en="Six digits">六位数字</span></li>
+              <li><svg class="i c-purple"><use href="#i-scan-qr-code"/></svg><b data-en="QR code">扫码</b><span data-en="One scan">扫一下</span></li>
+              <li><svg class="i c-orange"><use href="#i-usb"/></svg><b>USB</b><span data-en="Over a cable">插线连接</span></li>
+              <li><svg class="i c-blue"><use href="#i-wifi"/></svg><b data-en="IP address">IP 连接</b><span data-en="Straight to an authorized phone">直连已授权的手机</span></li>
+            </ul>
           </div>
         </div>
 
-        <details class="remote-setup" id="remote-setup">
-          <summary><span><strong>不在同一网络，怎么连？</strong><small>用你已有的 VPN、网关或隧道连接已授权的 Android。</small></span><svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+        <details class="remote-setup reveal" id="remote-setup">
+          <summary>
+            <i class="tile t-indigo small"><svg class="i"><use href="#i-globe"/></svg></i>
+            <span><strong data-en="Not on the same network?">不在同一网络？</strong><small data-en="Use your own VPN or tunnel. FScrcpy adds no relay.">用你自己的 VPN 或隧道。FScrcpy 不做中继。</small></span>
+            <svg class="i disclosure"><use href="#i-chevron-down"/></svg>
+          </summary>
           <div class="remote-content">
             <ol>
-              <li>先让两台设备连到同一个 Wi-Fi，在 FScrcpy 里完成无线配对。</li>
-              <li>让两台设备加入同一个虚拟网络，记下被控手机在该网络里的 IP。</li>
-              <li>在设备的「连接配置」填入虚拟 IP。端口使用手机「无线调试」主页显示的连接端口。</li>
+              <li data-en="Pair once over the same Wi-Fi in FScrcpy.">先让两台设备连同一个 Wi-Fi，在 FScrcpy 里完成无线配对。</li>
+              <li data-en="Join both devices to the same virtual network and note the phone's IP there.">让两台设备加入同一个虚拟网络，记下被控手机在该网络里的 IP。</li>
+              <li data-en="In the device's connection settings, enter that IP with the connect port from Wireless debugging.">在设备的「连接配置」填入虚拟 IP，端口用手机「无线调试」主页显示的连接端口。</li>
             </ol>
-            <p>配对弹窗显示的端口只用于配对。连接失败时，检查手机是否仍开启无线调试，以及调试端口是否在虚拟网内可达。</p>
-            <p class="network-options">组网工具文档 <a href="https://tailscale.com/docs/how-to/connect-to-devices">Tailscale</a><a href="https://docs.zerotier.com/quickstart/">ZeroTier</a><a href="https://easytier.cn/guide/gui/basic.html">EasyTier</a><a href="https://docs.netbird.io/get-started">NetBird</a><a href="https://www.wireguard.com/quickstart/">WireGuard</a></p>
+            <p data-en="The port in the pairing dialog is for pairing only. If it fails, check that Wireless debugging is still on and the port is reachable inside the virtual network.">配对弹窗里的端口只用于配对。连接失败时，检查手机是否仍开启无线调试，以及调试端口在虚拟网内是否可达。</p>
+            <p class="network-options"><span data-en="Networking tools">组网工具</span><a href="https://tailscale.com/kb/1017/install">Tailscale</a><a href="https://docs.zerotier.com/quickstart/">ZeroTier</a><a href="https://easytier.cn/guide/gui/basic.html">EasyTier</a><a href="https://docs.netbird.io/get-started">NetBird</a><a href="https://www.wireguard.com/quickstart/">WireGuard</a></p>
           </div>
         </details>
       </div>
     </section>
 
+    <!-- 下载 -->
     <section class="section shell" id="download" aria-labelledby="download-title">
-      <div class="download-surface">
-        <div class="download-heading">
-          <img src="site/app-icon.png" alt="" width="76" height="76" loading="lazy">
-          <h2 id="download-title">下载 FScrcpy</h2>
-          <p>选择要安装 FScrcpy 的主控设备。</p>
-          <p id="release-status" role="status">安装包由 GitHub Releases 提供。</p>
-          <a class="button download-source" id="release-link" href="https://github.com/xiankq/FScrcpy/releases"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>打开 GitHub Releases</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <div class="download-meta">
-            <a href="https://github.com/xiankq/FScrcpy/blob/main/docs/releasing.md#怎么选下载包">安装说明</a>
-            <a href="https://github.com/xiankq/FScrcpy/releases">所有版本</a>
+      <div class="download-surface reveal">
+        <div class="download-hero">
+          <img class="download-icon" src="site/app-icon.png" alt="" width="88" height="88" loading="lazy">
+          <h2 id="download-title" data-en="Download FScrcpy">下载 FScrcpy</h2>
+          <p class="release-line" id="release-status" role="status" data-en="Packages are published on GitHub Releases.">安装包由 GitHub Releases 发布。</p>
+          <div class="download-cta">
+            <a class="button primary large" id="recommended-link" href="https://github.com/xiankq/FScrcpy/releases"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span id="recommended-label" data-en="Open GitHub Releases">打开 GitHub Releases</span></a>
+            <a class="button tonal large" id="release-link" href="https://github.com/xiankq/FScrcpy/releases"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span data-en="Release notes">版本说明</span></a>
           </div>
+          <p class="recommend-note" id="recommended-note" hidden></p>
+          <div class="source-switch">
+            <span class="source-label" id="mirror-label" data-en="Download via">下载线路</span>
+            <div class="segmented compact" id="mirror-switch" role="radiogroup" aria-labelledby="mirror-label" style="--count: 2">
+              <button type="button" role="radio" data-mirror="github" aria-checked="true">GitHub</button>
+              <button type="button" role="radio" data-mirror="gh-proxy" aria-checked="false" tabindex="-1" data-en="Mirror">加速镜像</button>
+              <i class="seg-thumb" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="mirror-note" id="mirror-note" hidden data-en="The mirror is relayed by the third-party gh-proxy.com. Files are identical to GitHub; verify them with SHA256SUMS.">镜像由第三方 gh-proxy.com 转发，文件与 GitHub 相同，可用 SHA256SUMS 校验。</p>
         </div>
-        <div class="download-list" id="download-list">
-          <details data-platform="android">
-            <summary><svg class="icon platform-icon" aria-hidden="true"><use href="#i-android"/></svg><span><strong>Android</strong><small>通用 APK · 分架构包</small></span><svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases">在 GitHub Releases 选择 Android 安装包</a></div>
-          </details>
-          <details data-platform="windows">
-            <summary><svg class="icon platform-icon" aria-hidden="true"><use href="#i-windows"/></svg><span><strong>Windows</strong><small>安装程序 · 便携版</small></span><svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases">在 GitHub Releases 选择 Windows 安装包</a></div>
-          </details>
-          <details data-platform="macos">
-            <summary><svg class="icon platform-icon" aria-hidden="true"><use href="#i-apple"/></svg><span><strong>macOS</strong><small>Apple 芯片 · Intel</small></span><svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases">在 GitHub Releases 选择 macOS 安装包</a></div>
-          </details>
-          <details data-platform="linux">
-            <summary><svg class="icon platform-icon" aria-hidden="true"><use href="#i-linux"/></svg><span><strong>Linux</strong><small>AppImage · DEB · RPM · tar.gz</small></span><svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases">在 GitHub Releases 选择 Linux 安装包</a></div>
-          </details>
-          <details data-platform="ios">
-            <summary><svg class="icon platform-icon" aria-hidden="true"><use href="#i-phone"/></svg><span><strong>iOS / iPadOS</strong><small>模拟器 · 未签名真机归档</small></span><svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-            <p class="platform-note">模拟器包用于 Apple 芯片 Mac。真机归档需要自行签名。</p>
-            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases">在 GitHub Releases 查看 iOS 预览附件</a></div>
-          </details>
+
+        <div class="platform-grid" id="download-list">
+          <article class="platform" data-platform="windows">
+            <header><i class="tile t-blue"><svg class="i"><use href="#i-windows"/></svg></i><div><h3>Windows</h3><span data-en="Installer · Portable · x64 / ARM64">安装程序 · 便携版 · x64 / ARM64</span></div></header>
+            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases" data-en="Choose on GitHub Releases">在 GitHub Releases 选择</a></div>
+            <p class="platform-note" data-en="The installer is unsigned; if SmartScreen warns, choose More info → Run anyway.">安装程序未签名，若 SmartScreen 拦截，选择「更多信息 › 仍要运行」。</p>
+          </article>
+          <article class="platform" data-platform="macos">
+            <header><i class="tile t-gray"><svg class="i"><use href="#i-apple"/></svg></i><div><h3>macOS</h3><span data-en="DMG · Apple silicon / Intel">DMG · Apple 芯片 / Intel</span></div></header>
+            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases" data-en="Choose on GitHub Releases">在 GitHub Releases 选择</a></div>
+            <p class="platform-note" data-en="Not notarized by Apple yet. Drag it into Applications, then allow it in System Settings › Privacy &amp; Security on first launch.">暂未经 Apple 公证。拖入「应用程序」后，首次打开时在「系统设置 › 隐私与安全性」中允许。</p>
+          </article>
+          <article class="platform" data-platform="linux">
+            <header><i class="tile t-amber"><svg class="i"><use href="#i-linux"/></svg></i><div><h3>Linux</h3><span>AppImage · DEB · RPM · tar.gz</span></div></header>
+            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases" data-en="Choose on GitHub Releases">在 GitHub Releases 选择</a></div>
+          </article>
+          <article class="platform" data-platform="android">
+            <header><i class="tile t-green"><svg class="i"><use href="#i-android"/></svg></i><div><h3>Android</h3><span data-en="Universal APK · per-ABI APKs">通用 APK · 分架构 APK</span></div></header>
+            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases" data-en="Choose on GitHub Releases">在 GitHub Releases 选择</a></div>
+          </article>
+          <article class="platform" data-platform="ios">
+            <header><i class="tile t-indigo"><svg class="i"><use href="#i-smartphone"/></svg></i><div><h3>iOS · iPadOS</h3><span data-en="Preview builds · self-signing">预览构建 · 需自行签名</span></div></header>
+            <div class="package-list"><a href="https://github.com/xiankq/FScrcpy/releases" data-en="See iOS preview assets">查看 iOS 预览附件</a></div>
+            <p class="platform-note" data-en="A simulator build for Apple silicon Macs and an unsigned device archive. Sign it yourself to install on hardware.">提供 Apple 芯片 Mac 的模拟器包和未签名的真机归档，真机安装需要自行签名。</p>
+          </article>
         </div>
+        <p class="download-foot"><svg class="i" aria-hidden="true"><use href="#i-package-check"/></svg><span data-en="Every package ships with SHA256SUMS and a GitHub build provenance attestation.">每个安装包都附带 SHA256SUMS 和 GitHub 构建来源证明。</span><a class="text-link" href="https://github.com/xiankq/FScrcpy/blob/main/docs/releasing.md#怎么选下载包"><span data-en="Which package?">怎么选下载包</span><svg class="i" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
       </div>
     </section>
 
-    <section class="section shell faq" id="faq" aria-labelledby="faq-title">
-      <div class="section-heading">
-        <h2 id="faq-title">常见问题</h2>
-        <a class="text-link" href="https://github.com/xiankq/FScrcpy/blob/main/designs/prod/compatibility.md">查看平台与能力 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <!-- 开源 -->
+    <section class="section shell" id="open-source" aria-labelledby="oss-title">
+      <div class="oss-grid">
+        <div class="oss-copy reveal">
+          <p class="eyebrow" data-en="Open source">开源</p>
+          <h2 id="oss-title" data-en="Open source.<br>All the way.">开源。<br>从头到尾。</h2>
+          <p class="lede" data-en="MIT licensed. Code, design and release process, all in the open.">MIT 许可。代码、设计和发布流程，全部公开。</p>
+          <div class="oss-actions">
+            <a class="button primary" href="https://github.com/xiankq/FScrcpy"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span data-en="Star on GitHub">在 GitHub 加星</span></a>
+            <a class="button tonal" href="https://github.com/xiankq/FScrcpy/issues/new/choose"><span data-en="Report an issue">提交问题或建议</span></a>
+          </div>
+        </div>
+        <a class="repo-card reveal" href="https://github.com/xiankq/FScrcpy">
+          <div class="repo-head">
+            <svg class="i repo-logo" aria-hidden="true"><use href="#i-github"/></svg>
+            <div><b>xiankq / FScrcpy</b><span data-en="One Android. Any screen.">一台 Android，任何一块屏幕。</span></div>
+          </div>
+          <div class="repo-stats">
+            <span><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><b data-stars>—</b><em data-en="Stars">Star</em></span>
+            <span><svg class="i" aria-hidden="true"><use href="#i-git-fork"/></svg><b data-forks>—</b><em data-en="Forks">Fork</em></span>
+            <span><svg class="i" aria-hidden="true"><use href="#i-scale"/></svg><b>MIT</b><em data-en="License">许可证</em></span>
+          </div>
+          <div class="stack">
+            <p class="card-label" data-en="Built with">技术栈</p>
+            <ul>
+              <li><b>Flutter</b><span data-en="One UI for six platforms">六个平台共用的界面</span></li>
+              <li><b>Rust</b><span data-en="ADB, streaming and decode core">ADB、视频流与解码核心</span></li>
+              <li><b>scrcpy server</b><span data-en="Screen capture and input on the phone">手机端的画面捕获与输入</span></li>
+              <li><b>FFmpeg · dav1d</b><span data-en="H.264 / H.265 / AV1 decoding">H.264 / H.265 / AV1 解码</span></li>
+            </ul>
+          </div>
+        </a>
       </div>
-      <div class="faq-list">
-        <details><summary>被控手机要安装 FScrcpy 吗？<svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>只需在主控设备安装。被控 Android 开启调试并授权后，连接时会自动运行所需的临时组件。</p></details>
-        <details><summary>可以用 iPhone 或 iPad 控制 Android 吗？<svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>iPhone 和 iPad 使用无线方式连接。公开预览提供 Apple 芯片 Mac 上的模拟器包和未签名的真机归档，真机安装需要自行签名。</p></details>
-        <details><summary>两台设备必须连同一个 Wi-Fi 吗？<svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>使用 USB 时无需同一个 Wi-Fi。首次无线配对时建议接入同一网络。配对后可通过已有的 VPN、网关或隧道连接可达设备。<a class="text-link" href="#remote-setup">查看跨网连接步骤</a></p></details>
-        <details><summary>手机画面和文件会经过服务器吗？<svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>画面和文件通过 USB 或你自己的网络传输，设备授权密钥保存在主控本机。FScrcpy 无需项目账号。</p></details>
-        <details><summary>桌面版需要另装 ADB 吗？<svg class="icon disclosure" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>Windows、macOS 和 Linux 发布包都内置了 ADB。使用便携包时，先解压完整目录再运行 FScrcpy。</p></details>
+      <ul class="oss-links reveal">
+        <li><a href="https://github.com/xiankq/FScrcpy/blob/main/CHANGELOG.md"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span data-en="Changelog">变更记录</span></a></li>
+        <li><a href="https://github.com/xiankq/FScrcpy/blob/main/CONTRIBUTING.md"><svg class="i" aria-hidden="true"><use href="#i-git-fork"/></svg><span data-en="Contributing">贡献指南</span></a></li>
+        <li><a href="https://github.com/xiankq/FScrcpy/blob/main/designs/prod/README.md"><svg class="i" aria-hidden="true"><use href="#i-layers-2"/></svg><span data-en="Product specs">产品规格</span></a></li>
+        <li><a href="https://github.com/xiankq/FScrcpy/blob/main/SECURITY.md"><svg class="i" aria-hidden="true"><use href="#i-shield-check"/></svg><span data-en="Security">安全报告</span></a></li>
+      </ul>
+    </section>
+
+    <!-- 常见问题 -->
+    <section class="section shell faq" id="faq" aria-labelledby="faq-title">
+      <header class="section-head reveal">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title" data-en="Common questions">常见问题</h2>
+      </header>
+      <div class="faq-list reveal">
+        <details><summary><span data-en="Do I need to root the phone?">手机需要 Root 吗？</span><svg class="i disclosure" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p data-en="No. FScrcpy works through Android's own debugging and the access you allow on the phone. Nothing on the system is modified.">不需要。FScrcpy 通过 Android 自带的调试功能和你在手机上的授权工作，不改动系统。</p></details>
+        <details><summary><span data-en="Is it free?">要付费吗？</span><svg class="i disclosure" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p data-en="It's free and open source under the MIT license. No account, no subscription.">免费，以 MIT 许可证开源。不需要账号，也没有订阅。</p></details>
+        <details><summary><span data-en="How is this different from scrcpy?">和 scrcpy 有什么不同？</span><svg class="i disclosure" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p data-en="FScrcpy uses the scrcpy server on the phone for screen and input, and builds a complete app around it: graphical pairing and device list, standalone app windows, files, photos and transfers, notifications, and controllers on Android, iOS and iPadOS as well as desktops.">FScrcpy 在手机端使用 scrcpy server 负责画面与输入，在此之上做成完整的应用：图形化的配对与设备列表、独立应用窗口、文件相册与传输、通知接续，主控也从桌面扩展到 Android、iOS 和 iPadOS。</p></details>
+        <details><summary><span data-en="Which Android versions work?">支持哪些 Android 版本？</span><svg class="i disclosure" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p><span data-en="Screen and input from Android 5.0. Standalone app windows need Android 10, device audio Android 11.">整机画面与输入从 Android 5.0 起可用；独立应用窗口需要 Android 10，设备声音需要 Android 11。</span> <a class="text-link" href="https://github.com/xiankq/FScrcpy/blob/main/designs/prod/compatibility.md" data-en="Platforms and capabilities">平台与能力</a></p></details>
+        <details><summary><span data-en="Does it work outside my home network?">不在同一个 Wi-Fi 能用吗？</span><svg class="i disclosure" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><p><span data-en="Yes, with USB or through your own VPN or tunnel. Pair once on the same network first.">可以。用 USB，或者通过你自己的 VPN、隧道连接；首次无线配对需要在同一网络完成。</span> <a class="text-link" href="#remote-setup" data-en="See how">查看步骤</a></p></details>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <a class="brand" href="#top"><img src="site/app-icon.png" alt="" width="36" height="36" loading="lazy">FScrcpy</a>
-      <nav aria-label="项目链接">
-        <a href="https://github.com/xiankq/FScrcpy">源代码</a>
-        <a href="https://github.com/xiankq/FScrcpy/issues/new/choose">问题反馈</a>
-        <a href="https://github.com/xiankq/FScrcpy/blob/main/CHANGELOG.md">更新记录</a>
-        <a href="https://github.com/xiankq/FScrcpy/blob/main/LICENSE">MIT 许可证</a>
+      <div class="footer-brand">
+        <a class="brand" href="#top"><img src="site/app-icon.png" alt="" width="32" height="32" loading="lazy">FScrcpy</a>
+        <p data-en="Open-source Android remote control. MIT licensed.">开源的 Android 远控应用 · MIT 许可证</p>
+      </div>
+      <nav aria-label="项目链接" data-en-aria-label="Project links">
+        <a href="https://github.com/xiankq/FScrcpy" data-en="Source">源代码</a>
+        <a href="https://github.com/xiankq/FScrcpy/releases" data-en="Releases">发布版本</a>
+        <a href="https://github.com/xiankq/FScrcpy/issues/new/choose" data-en="Feedback">问题反馈</a>
+        <a href="https://github.com/xiankq/FScrcpy/blob/main/THIRD_PARTY_NOTICES.md" data-en="Third-party notices">第三方声明</a>
+        <a href="https://github.com/xiankq/FScrcpy/blob/main/LICENSE" data-en="MIT License">MIT 许可证</a>
       </nav>
     </div>
+    <p class="shell footer-fine" data-en="Android is a trademark of Google LLC. Sample photos from Unsplash. FScrcpy is not affiliated with Genymobile or the scrcpy project.">Android 是 Google LLC 的商标。示例照片来自 Unsplash。FScrcpy 与 Genymobile 及 scrcpy 项目无隶属关系。</p>
   </footer>
 </body>
 </html>
