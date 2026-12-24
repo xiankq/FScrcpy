@@ -19,7 +19,10 @@ enum BannerTone {
 }
 
 /// 横幅退出淡出时长（interaction-motion「导航与覆盖层」）。
-const bannerExitDuration = Duration(milliseconds: 170);
+const bannerAnimationStyle = AnimationStyle(
+  duration: Duration(milliseconds: 250),
+  reverseDuration: Duration(milliseconds: 170),
+);
 
 /// Ardot 横幅 37:796 上下内距与图形尺寸。
 const _bannerVerticalPadding = 14.0;
@@ -34,9 +37,11 @@ class AppBanner extends StatelessWidget {
     this.tone = BannerTone.info,
     this.icon,
     this.action,
+    this.maxLines = _bannerMaxLines,
   });
 
   final String message;
+  final int? maxLines;
   final BannerTone tone;
   final IconData? icon;
 
@@ -118,8 +123,10 @@ class AppBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              maxLines: _bannerMaxLines,
-              overflow: TextOverflow.ellipsis,
+              maxLines: maxLines,
+              overflow: maxLines == null
+                  ? TextOverflow.clip
+                  : TextOverflow.ellipsis,
               style: AppTypography.of(context).label
                   .copyWith(color: foreground),
             ),
@@ -129,6 +136,38 @@ class AppBanner extends StatelessWidget {
             action!,
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// ScaffoldMessenger 负责排队和手势，横幅直接使用完整的动画进度。
+/// Material 3 浮动 SnackBar 默认只在进度 0.4 到 0.6 之间改变透明度。
+class BannerSnackBar extends SnackBar {
+  const BannerSnackBar({
+    required super.content,
+    required super.duration,
+    super.key,
+  });
+
+  @override
+  SnackBar withAnimation(Animation<double> newAnimation, {Key? fallbackKey}) {
+    return SnackBar(
+      key: key ?? fallbackKey,
+      duration: duration,
+      behavior: SnackBarBehavior.floating,
+      elevation: 0,
+      backgroundColor: DesignTokens.colorOnMedia.withAlpha(0),
+      padding: EdgeInsets.zero,
+      animation: kAlwaysCompleteAnimation,
+      content: FadeTransition(
+        opacity: newAnimation,
+        child: SlideTransition(
+          position: newAnimation
+              .drive(CurveTween(curve: Curves.easeOutBack))
+              .drive(Tween(begin: const Offset(0, -.2), end: Offset.zero)),
+          child: content,
+        ),
       ),
     );
   }

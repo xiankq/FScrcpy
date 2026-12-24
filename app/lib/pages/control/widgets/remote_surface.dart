@@ -140,7 +140,7 @@ class RemoteStage extends StatelessWidget {
             duration: reduceMotionOf(context) || screenOff
                 ? Duration.zero
                 : contentArrivalDuration,
-            switchOutCurve: panelCurve,
+            switchOutCurve: Curves.linear,
             layoutBuilder: (current, outgoing) => Stack(
               fit: StackFit.expand,
               children: [

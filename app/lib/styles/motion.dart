@@ -40,7 +40,7 @@ class DesktopPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (reduceMotionOf(context)) return child;
-    final progress = animation.drive(CurveTween(curve: panelCurve));
+    final progress = animation.drive(CurveTween(curve: Curves.easeInOut));
     return FadeTransition(
       opacity: progress,
       child: SlideTransition(

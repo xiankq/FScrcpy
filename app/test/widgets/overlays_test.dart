@@ -145,6 +145,10 @@ void main() {
     expect(action.top, greaterThanOrEqualTo(24));
     expect(action.bottom, lessThanOrEqualTo(360));
     await tester.tap(find.text('保存'));
+    tester.view.resetViewInsets();
+    await tester.pump();
+    await tester.pump(alertExitDuration ~/ 2);
+    expect(tester.getRect(find.text('保存')), action);
     await tester.pumpAndSettle();
     expect(result, '保留输入与焦点');
     expect(tester.takeException(), isNull);

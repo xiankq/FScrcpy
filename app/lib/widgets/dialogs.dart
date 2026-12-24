@@ -37,12 +37,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showFeedback(
   if (queued.contains(key)) return null;
   final notice = messenger.showSnackBar(
     appSnackBar(message, tone: tone),
-    snackBarAnimationStyle:
-        animationStyle ??
-        const AnimationStyle(
-          duration: Duration(milliseconds: 250),
-          reverseDuration: bannerExitDuration,
-        ),
+    snackBarAnimationStyle: animationStyle ?? bannerAnimationStyle,
   );
   queued.add(key);
   notice.closed.then<void>((_) {
@@ -53,11 +48,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showFeedback(
 
 /// 文字反馈以横幅呈现；停留时长随语气（信息、成功 3 秒，警告 5 秒，错误 6 秒）。
 SnackBar appSnackBar(String message, {BannerTone tone = BannerTone.info}) =>
-    SnackBar(
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: DesignTokens.colorOnMedia.withAlpha(0),
-      elevation: 0,
-      padding: EdgeInsets.zero,
+    BannerSnackBar(
       duration: tone.duration,
       content: AppBanner(message: message, tone: tone),
     );

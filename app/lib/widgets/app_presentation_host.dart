@@ -18,7 +18,7 @@ import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/widgets/clipboard_visibility.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
-import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/widgets/banner.dart';
 import 'package:fscrcpy/widgets/system_notifications.dart';
 import 'package:fscrcpy/widgets/overlays.dart';
@@ -262,11 +262,7 @@ class AppPresentationHost extends HookConsumerWidget {
             return;
           }
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: AppColors.of(context).card.withAlpha(0),
-              elevation: 0,
-              padding: EdgeInsets.zero,
+            BannerSnackBar(
               duration: _incomingCallBannerDuration,
               content: AppBanner(
                 icon: LucideIcons.phoneIncoming,
@@ -285,6 +281,9 @@ class AppPresentationHost extends HookConsumerWidget {
                 ),
               ),
             ),
+            snackBarAnimationStyle: reduceMotionOf(context)
+                ? AnimationStyle.noAnimation
+                : bannerAnimationStyle,
           );
         });
       });
