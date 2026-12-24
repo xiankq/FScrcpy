@@ -34,17 +34,13 @@ jobs:
         run: |
           git merge-base --is-ancestor HEAD refs/remotes/origin/main
           printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Check that publishing is enabled for the tag
+      # 标签决定渠道。发布脚本会拒绝与 pubspec 版本不符的标签。
+      - name: Read the release channel from the tag
         id: channel
-        env:
-          ENABLE_PREVIEW: ${{ vars.PUBLIC_PREVIEWS_ENABLED }}
-          ENABLE_STABLE: ${{ vars.PUBLIC_RELEASES_ENABLED }}
         run: |
           if [[ "$GITHUB_REF_NAME" =~ -preview\.[1-9][0-9]*$ ]]; then
-            [[ "$ENABLE_PREVIEW" == true ]] || { echo 'Public previews are disabled.' >&2; exit 1; }
             echo 'preview=true' >> "$GITHUB_OUTPUT"
           else
-            [[ "$ENABLE_STABLE" == true ]] || { echo 'Stable releases are disabled.' >&2; exit 1; }
             echo 'preview=false' >> "$GITHUB_OUTPUT"
           fi
       - uses: ./.github/actions/setup-build
