@@ -41,6 +41,10 @@ PY_HOST
 )}"
   export CARGO_TARGET_DIR="$media_rust_target"
   cargo clippy --locked --manifest-path rust/media_codec/Cargo.toml --lib --bins -- -D warnings
+  # 测试只覆盖与平台无关的逻辑，在能链接固定 FFmpeg 的 macOS 宿主上运行。
+  if [[ "$(uname -s)" == Darwin* ]]; then
+    cargo test --locked --manifest-path rust/media_codec/Cargo.toml --lib
+  fi
 )
 # 被控助手独立于宿主 workspace，Linux 宿主检查其格式和编译。
 if [[ "$(uname -s)" == Linux* ]]; then

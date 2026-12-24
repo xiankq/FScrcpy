@@ -7,6 +7,7 @@ mod controls;
 mod frb_generated;
 mod image;
 mod pcm;
+mod presentation;
 mod texture;
 
 /// 本机解码与像素转换的资源上限，不限制媒体来源协议所能表达的尺寸。
@@ -17,8 +18,6 @@ use image::{Conversion, Frame};
 use backend::{codec_id, Backend};
 mod packet;
 
-#[cfg(test)]
-use packet::{GopHistory, HISTORY_MAX_BYTES, HISTORY_MAX_PACKETS, MAX_PACKETS};
 use packet::{Packet, PacketBytes, PacketQueue, Storage, MAX_BYTES};
 
 mod ff {
@@ -76,6 +75,7 @@ struct Shared {
     texture: texture::Texture,
     stopping: bool,
     latest: *mut ff::AVFrame,
+    presentation: presentation::Presentation<Frame>,
     window_request: u64,
     window_applied: u64,
     next_window: usize,
@@ -310,6 +310,7 @@ unsafe fn run(pointer: usize) {
                     continue;
                 }
                 ff::av_frame_unref(shared.latest);
+                shared.presentation.clear();
                 drop(shared);
                 let reopen = backend.set_window(window);
                 let mut shared = decoder.shared.lock().unwrap();
@@ -552,6 +553,7 @@ pub unsafe extern "C" fn mc_create(config: *const ff::mc_config) -> *mut ff::mc_
             texture: texture::Texture::default(),
             stopping: false,
             latest,
+            presentation: presentation::Presentation::default(),
             window_request: 0,
             window_applied: 0,
             next_window: (*config).native_window as usize,
@@ -769,6 +771,28 @@ pub unsafe extern "C" fn mc_acquire_frame_snapshot(
     } else {
         ff::av_frame_clone(shared.latest)
     }
+}
+/// # Safety
+/// 非空 value 必须指向存活的解码器；sequence 和 pending 必须可写。返回的非空帧引用须由 mc_release_frame 释放。
+#[no_mangle]
+pub unsafe extern "C" fn mc_next_frame(
+    value: *mut ff::mc_decoder,
+    sequence: *mut u64,
+    pending: *mut i32,
+) -> *mut ff::AVFrame {
+    *pending = 0;
+    if value.is_null() {
+        return ptr::null_mut();
+    }
+    {
+        let mut shared = decoder(value).shared.lock().unwrap();
+        if let Some((number, mut frame)) = shared.presentation.take() {
+            *sequence = number;
+            *pending = shared.presentation.pending() as i32;
+            return std::mem::replace(&mut frame.0, ptr::null_mut());
+        }
+    }
+    mc_acquire_frame_snapshot(value, sequence)
 }
 /// # Safety
 /// 非空 value 必须指向存活的解码器；path/failure 为有效 C 字符串或空指针，调用期间不得销毁解码器。

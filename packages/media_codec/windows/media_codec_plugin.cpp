@@ -268,14 +268,19 @@ public:
     return "";
   }
 
-  const FlutterDesktopGpuSurfaceDescriptor *update(mc_decoder *decoder) {
+  // more 表示还有待显示的帧，调用方须再请求一次重绘。
+  const FlutterDesktopGpuSurfaceDescriptor *update(mc_decoder *decoder,
+                                                   bool *more) {
+    *more = false;
     mc_status current_status{};
     mc_get_status(decoder, &current_status);
     if (!output_ || rendered_frame_ != current_status.frame_count) {
       uint64_t sequence = 0;
-      AVFrame *frame = mc_acquire_frame_snapshot(decoder, &sequence);
+      int32_t pending = 0;
+      AVFrame *frame = mc_next_frame(decoder, &sequence, &pending);
       if (!frame)
         return nullptr;
+      *more = pending != 0;
       bool converted = false;
       if (frame->format == AV_PIX_FMT_D3D11)
         converted = hardware(frame);
@@ -562,7 +567,13 @@ private:
                 kFlutterDesktopGpuSurfaceTypeDxgiSharedHandle,
                 [raw](size_t, size_t) {
                   std::lock_guard<std::mutex> lock(raw->mutex);
-                  return raw->decoder ? raw->gpu.update(raw->decoder) : nullptr;
+                  bool more = false;
+                  auto *surface = raw->decoder
+                                      ? raw->gpu.update(raw->decoder, &more)
+                                      : nullptr;
+                  if (more)
+                    raw->registrar->MarkTextureFrameAvailable(raw->texture_id);
+                  return surface;
                 }));
         output->texture_id =
             output->registrar->RegisterTexture(output->texture.get());
