@@ -46,11 +46,26 @@ void main() {
   late ShareSubmissionNotifier actions;
   late void Function() leave;
   final provider = shareSubmissionProvider('share', scope: scope);
-  final dependencies = _Session();
+  final devices = _Devices();
+  final dependencies = AppSession(
+    initialize: false,
+    initialState: AppState(
+      pendingShares: [_share],
+      devices: [
+        const DeviceSnapshot(
+          id: 'device',
+          name: 'Phone',
+          status: .connected,
+          connectionId: 'connection',
+        ),
+      ],
+      loading: false,
+    ),
+  );
   const events = Stream<RuntimeEvent>.empty();
   sourceOverrides() => [
     appSessionProvider.overrideWithValue(dependencies),
-    deviceReaderProvider.overrideWithValue(dependencies.devices),
+    deviceReaderProvider.overrideWithValue(devices),
     incomingSharesProvider.overrideWithValue(incoming),
     fileDirectoriesProvider.overrideWithValue(directories),
     fileTransfersProvider.overrideWithValue(transfers),
@@ -348,31 +363,6 @@ class _Shares implements IncomingShares {
     consumed.add((id: id, result: result));
     return result.future;
   }
-}
-
-class _Session implements AppSession {
-  final DeviceReader devices = _Devices();
-  @override
-  final initialState = AppState(
-    pendingShares: [_share],
-    devices: [
-      const DeviceSnapshot(
-        id: 'device',
-        name: 'Phone',
-        status: .connected,
-        connectionId: 'connection',
-      ),
-    ],
-    loading: false,
-  );
-  @override
-  Stream<RuntimeEvent> get events => const Stream.empty();
-  @override
-  bool get initialize => false;
-  @override
-  Future<void> Function()? get close => null;
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Devices implements DeviceReader {

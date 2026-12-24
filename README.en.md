@@ -16,7 +16,7 @@ See and control your Android phone from a computer, tablet or another phone. Onc
 | macOS | Choose arm64 for Apple silicon or x64 for Intel. Open the DMG and drag FScrcpy into Applications. |
 | Linux | Choose an AppImage, DEB, RPM or tar.gz for your distribution and architecture. |
 | Android | Choose an APK for your architecture, or use the universal file ending in `-android-universal.apk`. |
-| iOS / iPadOS | GitHub previews include a simulator build for Apple silicon Macs and an unsigned device archive. Installing on a physical device requires your own signing credentials. |
+| iOS / iPadOS | GitHub releases include a simulator build for Apple silicon Macs and an unsigned device archive. Installing on a physical device requires your own signing credentials. |
 
 Desktop builds include ADB. The Windows installer is unsigned, and the macOS app is not notarized. Verify downloads against `SHA256SUMS` on the release page or run `gh attestation verify <file> --repo xiankq/FScrcpy` for builds with a GitHub provenance attestation. See the [package and installation guide](docs/releasing.md#怎么选下载包) for platform-specific instructions (in Chinese).
 

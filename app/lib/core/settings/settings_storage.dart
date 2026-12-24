@@ -7,6 +7,7 @@ import 'package:fscrcpy/core/settings/models/settings_snapshot.dart';
 import 'package:fscrcpy/core/settings/preference_codec.dart';
 import 'package:fscrcpy/core/settings/preference_schema.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/utils/stored_json.dart';
 
 const _format = 'scrcpy-connect-preferences';
 const _maxBytes = 8 * 1024 * 1024;
@@ -260,7 +261,7 @@ Future<Object?> _readJson(File file) async {
         l10n.sysSettingsLocalRecordTooLarge,
       );
     }
-    return jsonDecode(utf8.decode(bytes));
+    return await decodeStoredJson(bytes);
   } on FormatException {
     throw PreferenceFailure(
       'preferences_corrupt',

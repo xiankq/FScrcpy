@@ -4,7 +4,8 @@ import 'package:foldable/foldable.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
-import 'package:fscrcpy/widgets/content_arrival.dart';
+import 'package:fscrcpy/widgets/tab_transition.dart';
+import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/widgets/adaptive_window.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
@@ -95,63 +96,60 @@ final class WorkspacePanes extends StatelessWidget {
 
       final closeDetail = split ? null : onCloseDetail;
       final showDetail = closeDetail != null;
-      final layout = Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned(
-            top: 0,
-            bottom: 0,
-            left: split ? left : width - singleWidth,
-            width: listWidth,
-            child: ExcludeFocus(
-              excluding: showDetail && !split,
+      // 详情进出共用同一过渡。列表在详情完全盖住后才隐藏，返回时先恢复为底层。
+      final layout = AnimatedSwitcher(
+        duration: reduceMotionOf(context)
+            ? Duration.zero
+            : contentArrivalDuration,
+        layoutBuilder: (current, previous) => Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              top: 0,
+              bottom: 0,
+              left: split ? left : width - singleWidth,
+              width: listWidth,
               child: Offstage(
-                offstage: showDetail && !split,
-                child: TickerMode(
-                  enabled: !showDetail || split,
+                offstage: showDetail && previous.isEmpty,
+                child: PaneActivity(
+                  active: !showDetail,
                   child: inPane(panes.list, detail: false),
                 ),
               ),
             ),
-          ),
-          if (split && !hasDivider)
+            if (split && !hasDivider)
+              Positioned(
+                top: 0,
+                bottom: 0,
+                left: left + listWidth + gap / 2,
+                child: ColoredBox(
+                  color: AppColors.of(context).separator,
+                  child: const SizedBox(width: DesignTokens.spacingHairline),
+                ),
+              ),
             Positioned(
               top: 0,
               bottom: 0,
-              left: left + listWidth + gap / 2,
-              child: ColoredBox(
-                color: AppColors.of(context).separator,
-                child: const SizedBox(width: DesignTokens.spacingHairline),
+              right: split ? right : 0,
+              width: detailWidth,
+              child: crossFadeLayout(current, previous, fill: true),
+            ),
+            if (sideToolbar != null && panes.sideActions.isNotEmpty)
+              GlassSideToolbar(
+                bar: sideToolbar,
+                children: [
+                  for (final action in panes.sideActions)
+                    GlassToolbarGroup(children: [action]),
+                ],
               ),
-            ),
-          Positioned(
-            top: 0,
-            bottom: 0,
-            right: split ? right : 0,
-            width: detailWidth,
-            child: ExcludeFocus(
-              excluding: !showDetail && !split,
-              child: Offstage(
-                offstage: !showDetail && !split,
-                child: TickerMode(
-                  enabled: split || showDetail,
-                  child: ContentArrival(
-                    state: (panes.detail.key, split || showDetail),
-                    child: inPane(panes.detail, detail: true),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (sideToolbar != null && panes.sideActions.isNotEmpty)
-            GlassSideToolbar(
-              bar: sideToolbar,
-              children: [
-                for (final action in panes.sideActions)
-                  GlassToolbarGroup(children: [action]),
-              ],
-            ),
-        ],
+          ],
+        ),
+        child: split || showDetail
+            ? KeyedSubtree(
+                key: ValueKey(panes.detail.key ?? panes.detail.runtimeType),
+                child: inPane(panes.detail, detail: true),
+              )
+            : const SizedBox.expand(),
       );
       return PopScope(
         canPop: !showDetail,

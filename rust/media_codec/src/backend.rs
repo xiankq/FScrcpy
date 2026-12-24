@@ -362,7 +362,25 @@ impl Backend {
             }
         }
     }
-    unsafe fn decode(&mut self, packet: &Packet) -> c_int {
+    // 重放只用于恢复参考帧。完整解码后只发布最后一帧，避免把整段旧画面送回窗口。
+    unsafe fn replay(&mut self, packets: impl IntoIterator<Item = Packet>) -> c_int {
+        let mut last = Frame(ff::av_frame_alloc());
+        if last.0.is_null() {
+            return ff::MC_ENOMEM;
+        }
+        for packet in packets {
+            let result = self.decode(&packet, Some(&mut last));
+            if result < 0 {
+                return result;
+            }
+        }
+        if (*last.0).width > 0 {
+            self.publish(last.0);
+        }
+        0
+    }
+
+    unsafe fn decode(&mut self, packet: &Packet, mut last: Option<&mut Frame>) -> c_int {
         let input = self.packet;
         if input.is_null() {
             return ff::MC_ENOMEM;
@@ -394,7 +412,7 @@ impl Backend {
         }
         let mut result = ff::avcodec_send_packet(self.codec, input);
         if result == ff::MC_EAGAIN {
-            let drained = self.receive();
+            let drained = self.receive(last.as_deref_mut());
             if drained < 0 {
                 ff::av_packet_unref(input);
                 return drained;
@@ -405,9 +423,9 @@ impl Backend {
         if result < 0 {
             return result;
         }
-        self.receive()
+        self.receive(last)
     }
-    unsafe fn receive(&mut self) -> c_int {
+    unsafe fn receive(&mut self, last: Option<&mut Frame>) -> c_int {
         loop {
             let result = ff::avcodec_receive_frame(self.codec, self.frame.0);
             if result == ff::MC_EAGAIN || result == ff::MC_EOF {
@@ -416,8 +434,13 @@ impl Backend {
             if result < 0 {
                 return result;
             }
-            self.publish(self.frame.0);
-            ff::av_frame_unref(self.frame.0);
+            if let Some(saved) = &last {
+                ff::av_frame_unref(saved.0);
+                ff::av_frame_move_ref(saved.0, self.frame.0);
+            } else {
+                self.publish(self.frame.0);
+                ff::av_frame_unref(self.frame.0);
+            }
         }
     }
     pub(super) unsafe fn process(&mut self, packet: Packet) {
@@ -463,7 +486,7 @@ impl Backend {
         if !self.hardware.is_null() {
             self.history.record(&packet);
         }
-        let mut result = self.decode(&packet);
+        let mut result = self.decode(&packet, None);
         if result < 0
             && result != ff::MC_EAGAIN
             && result != ff::MC_ENOMEM
@@ -473,15 +496,10 @@ impl Backend {
             self.hardware_failed = true;
             if self.open(true) {
                 if let Some(replay) = self.history.replay() {
-                    for previous in replay {
-                        result = self.decode(&previous);
-                        if result < 0 {
-                            break;
-                        }
-                    }
+                    result = self.replay(replay);
                 } else if packet.flags & 1 != 0 {
                     // 超限关键帧不能留作历史，但仍可直接解码。
-                    result = self.decode(&packet);
+                    result = self.decode(&packet, None);
                 } else {
                     self.waiting_for_key = true;
                     return;
@@ -532,7 +550,7 @@ impl Backend {
     }
 
     /// 纹理切换、解码器重开和 GOP 重放共同维护同一捕获的连续性。
-    pub(super) unsafe fn set_window(&mut self, window: usize) {
+    pub(super) unsafe fn set_window(&mut self, window: usize) -> bool {
         let decoder = &*self.decoder;
         #[allow(unused_mut)]
         let mut swapped = false;
@@ -545,20 +563,19 @@ impl Backend {
         }
         decoder.native_window.store(window, Ordering::Release);
         if swapped {
-            return;
+            return false;
         }
         self.close();
-        // 没有呈现目标时停止解码，避免后台包静默触发 CPU 回退。
-        if window != 0 && decoder.config.codec != 100 && self.open(false) {
+        window != 0 && decoder.config.codec != 100
+    }
+
+    pub(super) unsafe fn restore_window(&mut self) {
+        if self.open(false) {
             self.waiting_for_key = true;
             if let Some(replay) = self.history.replay() {
-                self.waiting_for_key = false;
-                for packet in replay {
-                    if self.decode(&packet) < 0 {
-                        self.waiting_for_key = true;
-                        self.history.clear();
-                        break;
-                    }
+                self.waiting_for_key = self.replay(replay) < 0;
+                if self.waiting_for_key {
+                    self.history.clear();
                 }
             }
         }

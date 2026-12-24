@@ -145,12 +145,21 @@ class NotificationsPage extends HookConsumerWidget {
     final queryProvider = deviceNotificationsSnapshotProvider(device.id);
     final query = ref.watch(queryProvider);
     final snapshot = query.value;
-    final clearable = {
-      if (snapshot?.live == true)
-        for (final notification in snapshot!.notifications)
-          if (!notification.groupSummary && notification.canDismiss == true)
-            notification.id,
-    };
+    final (notifications, clearable) = useMemoized(() {
+      final items = [
+        for (final item
+            in snapshot?.notifications ?? const <DeviceNotification>[])
+          if (!item.groupSummary) item,
+      ]..sort((a, b) => (b.postedAt ?? 0).compareTo(a.postedAt ?? 0));
+      return (
+        items,
+        {
+          if (snapshot?.live == true)
+            for (final item in items)
+              if (item.canDismiss == true) item.id,
+        },
+      );
+    }, [snapshot]);
     void refresh() => ref.invalidate(queryProvider);
     final clearing = useValueNotifier(false, [notificationsAccess, device.id]);
     useListenable(clearing);
@@ -334,9 +343,6 @@ class NotificationsPage extends HookConsumerWidget {
             }
           }
 
-          final notifications =
-              data.notifications.where((n) => !n.groupSummary).toList()
-                ..sort((a, b) => (b.postedAt ?? 0).compareTo(a.postedAt ?? 0));
           final state = data.status;
           if (notifications.isEmpty && state != .available) {
             return emptyWithHeader(

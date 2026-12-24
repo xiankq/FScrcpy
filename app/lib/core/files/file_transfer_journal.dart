@@ -3,6 +3,7 @@ import 'package:fscrcpy/core/files/models/file_transfer_record.dart';
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:path/path.dart' as p;
 import 'package:fscrcpy/core/settings/app_locale.dart';
@@ -14,27 +15,43 @@ class FileTransferJournal {
   File get file => File(p.join(root.path, 'file_tasks.v2.journal'));
   bool poisoned = false;
   int sequence = 0;
-  int _records = 0, _bytes = 0;
-  final _rows = <String, Map<String, Object?>>{};
+  int _bytes = 0;
+  var _rows = <String, Map<String, Object?>>{};
   Future<void> _pending = Future.value();
   Future<Map<String, FileTransferRecord>> load() async {
-    final tasks = <String, Map<String, Object?>>{};
+    // 整份日志在同一个 isolate 内校验、回放和迁移，完成后交还追加所需的状态。
+    final directory = root;
+    final strings = l10n;
+    final (records, rows, count, bytes) = await Isolate.run(() async {
+      final journal = FileTransferJournal(directory);
+      final records = await journal._restore(strings);
+      return (records, journal._rows, journal.sequence, journal._bytes);
+    });
+    _rows = rows;
+    sequence = count;
+    _bytes = bytes;
+    return records;
+  }
+
+  Future<Map<String, FileTransferRecord>> _restore(
+    AppLocalizations strings,
+  ) async {
+    final tasks = _rows;
     if (await file.exists()) {
       final bytes = await file.readAsBytes();
       _bytes = bytes.length;
       if (bytes.isNotEmpty && bytes.last != 10) {
         throw FileFailure(
           'transfer_storage_corrupt',
-          l10n.coreTransferLogTailIncomplete,
+          strings.coreTransferLogTailIncomplete,
         );
       }
       for (final line in const LineSplitter().convert(utf8.decode(bytes))) {
         final value = jsonDecode(line) as Map<String, dynamic>;
-        _records++;
         if (value['version'] != 2 || value['sequence'] != ++sequence) {
           throw FileFailure(
             'transfer_storage_corrupt',
-            l10n.coreTransferLogSequenceInvalid,
+            strings.coreTransferLogSequenceInvalid,
           );
         }
         final task = value['task'];
@@ -47,7 +64,7 @@ class FileTransferJournal {
                   (tasks[id]?['generation'] as int? ?? 0)) {
             throw FileFailure(
               'transfer_storage_corrupt',
-              l10n.coreTransferIdentityInvalid,
+              strings.coreTransferIdentityInvalid,
             );
           }
           tasks[row['id']! as String] = row;
@@ -58,10 +75,7 @@ class FileTransferJournal {
           tasks.remove(id);
         }
       }
-      _rows.addAll(
-        tasks.map((id, task) => MapEntry(id, Map<String, Object?>.from(task))),
-      );
-      return _decodeRecords(tasks);
+      return _decodeRecords(tasks, strings);
     }
     // 只读旧 Rust 检查点和日志，不修改或删除它们。
     final checkpoint = File(p.join(root.path, 'transfers.json')),
@@ -78,7 +92,7 @@ class FileTransferJournal {
         if (map['version'] != 1) {
           throw FileFailure(
             'transfer_storage_corrupt',
-            l10n.coreTransferLegacyVersionUnsupported,
+            strings.coreTransferLegacyVersionUnsupported,
           );
         }
         legacySequence = map['sequence'] as int;
@@ -91,7 +105,7 @@ class FileTransferJournal {
         if (id is! String || id.isEmpty || tasks.containsKey(id)) {
           throw FileFailure(
             'transfer_storage_corrupt',
-            l10n.coreTransferLegacyIdInvalid,
+            strings.coreTransferLegacyIdInvalid,
           );
         }
         tasks[id] = row;
@@ -102,7 +116,7 @@ class FileTransferJournal {
       if (bytes.isNotEmpty && (!checkpointPresent || bytes.last != 10)) {
         throw FileFailure(
           'transfer_storage_corrupt',
-          l10n.coreTransferLegacyCheckpointMissing,
+          strings.coreTransferLegacyCheckpointMissing,
         );
       }
       int? previous;
@@ -114,7 +128,7 @@ class FileTransferJournal {
             previous != null && seq != previous + 1) {
           throw FileFailure(
             'transfer_storage_corrupt',
-            l10n.coreTransferLegacyLogGap,
+            strings.coreTransferLegacyLogGap,
           );
         }
         previous = seq;
@@ -122,7 +136,7 @@ class FileTransferJournal {
         if (seq != legacySequence + 1) {
           throw FileFailure(
             'transfer_storage_corrupt',
-            l10n.coreTransferLegacyLogMissing,
+            strings.coreTransferLegacyLogMissing,
           );
         }
         for (final entry
@@ -131,7 +145,7 @@ class FileTransferJournal {
           if (row['id'] != entry.key) {
             throw FileFailure(
               'transfer_storage_corrupt',
-              l10n.coreTransferLegacyIdMismatch,
+              strings.coreTransferLegacyIdMismatch,
             );
           }
           final incoming = row['generation'] as int? ?? 0,
@@ -139,7 +153,7 @@ class FileTransferJournal {
           if (incoming < 0 || incoming < saved) {
             throw FileFailure(
               'transfer_storage_corrupt',
-              l10n.coreTransferLegacyOverridesNewer,
+              strings.coreTransferLegacyOverridesNewer,
             );
           }
           tasks[entry.key] = row;
@@ -152,16 +166,14 @@ class FileTransferJournal {
     }
     await root.create(recursive: true);
     // 在未发布文件内完成迁移；崩溃时保留旧存储。
-    final records = _decodeRecords(tasks);
+    final records = _decodeRecords(tasks, strings);
     await _writeSnapshot(tasks, 'migration');
-    _rows.addAll(
-      tasks.map((id, task) => MapEntry(id, Map<String, Object?>.from(task))),
-    );
     return records;
   }
 
   Map<String, FileTransferRecord> _decodeRecords(
     Map<String, Map<String, Object?>> tasks,
+    AppLocalizations strings,
   ) {
     try {
       return tasks.map((id, row) {
@@ -188,7 +200,7 @@ class FileTransferJournal {
     } catch (error) {
       throw FileFailure(
         'transfer_storage_corrupt',
-        l10n.coreTransferRecordUnrecoverable(error),
+        strings.coreTransferRecordUnrecoverable(error),
       );
     }
   }
@@ -230,7 +242,6 @@ class FileTransferJournal {
         await handle.close();
       }
       sequence++;
-      _records++;
       _bytes += bytes.length;
       final task = change['task'];
       if (task is Map<String, Object?>) {
@@ -242,8 +253,8 @@ class FileTransferJournal {
         _rows.remove(id);
       }
       if (_rows.isEmpty ||
-          _records > _rows.length + 1024 ||
-          _bytes > 4 * 1024 * 1024 && _records > _rows.length + 128) {
+          sequence > _rows.length + 1024 ||
+          _bytes > 4 * 1024 * 1024 && sequence > _rows.length + 128) {
         await _writeSnapshot(_rows, 'compact');
       }
     } catch (_) {
@@ -278,7 +289,6 @@ class FileTransferJournal {
     }
     await temporary.rename(file.path);
     sequence = next;
-    _records = next;
     _bytes = await file.length();
   }
 }

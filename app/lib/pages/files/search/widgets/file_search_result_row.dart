@@ -43,6 +43,7 @@ class FileSearchResultRow extends StatelessWidget {
           ),
           title: WordSafeText(file.name),
           titleMaxLines: 2,
+          subtitleMaxLines: reason == null ? 2 : null,
           subtitle: reason != null
               ? FileUnavailableNote(reason)
               : location.isEmpty

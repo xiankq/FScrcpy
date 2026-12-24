@@ -7,6 +7,7 @@ mod controls;
 mod frb_generated;
 mod image;
 mod pcm;
+mod texture;
 
 /// 本机解码与像素转换的资源上限，不限制媒体来源协议所能表达的尺寸。
 const MAX_VIDEO_DIMENSION: u32 = 16 * 1024;
@@ -72,6 +73,7 @@ struct Attachment {
 struct Shared {
     status: ff::mc_status,
     packets: PacketQueue,
+    texture: texture::Texture,
     stopping: bool,
     latest: *mut ff::AVFrame,
     window_request: u64,
@@ -106,6 +108,8 @@ struct Decoder {
     volume: AtomicU64,
     worker: Mutex<Option<JoinHandle<()>>>,
     conversion: Mutex<Conversion>,
+    texture_worker: Mutex<Option<JoinHandle<()>>>,
+    texture_wake: Condvar,
 }
 // 配置和回调指针不可变；FFmpeg 上下文仅由工作线程访问，
 // 共享帧及转换上下文分别受其互斥锁保护。
@@ -307,10 +311,15 @@ unsafe fn run(pointer: usize) {
                 }
                 ff::av_frame_unref(shared.latest);
                 drop(shared);
-                backend.set_window(window);
+                let reopen = backend.set_window(window);
                 let mut shared = decoder.shared.lock().unwrap();
                 shared.window_applied = sequence;
                 decoder.wake.notify_all();
+                drop(shared);
+                // 旧窗口已解除引用。新解码器初始化和重放不占用平台线程的替换屏障。
+                if reopen {
+                    backend.restore_window();
+                }
                 continue;
             }
             if shared.present_requested {
@@ -540,6 +549,7 @@ pub unsafe extern "C" fn mc_create(config: *const ff::mc_config) -> *mut ff::mc_
         shared: Mutex::new(Shared {
             status,
             packets: PacketQueue::default(),
+            texture: texture::Texture::default(),
             stopping: false,
             latest,
             window_request: 0,
@@ -561,6 +571,8 @@ pub unsafe extern "C" fn mc_create(config: *const ff::mc_config) -> *mut ff::mc_
         volume: AtomicU64::new(1.0_f64.to_bits()),
         worker: Mutex::new(None),
         conversion: Mutex::new(Conversion::default()),
+        texture_worker: Mutex::new(None),
+        texture_wake: Condvar::new(),
     });
     let pointer = Box::into_raw(value);
     let address = pointer as usize;
@@ -809,27 +821,10 @@ pub unsafe extern "C" fn mc_copy_rgba_scaled(
     if value.is_null() || out.is_null() {
         return -1;
     }
+    *out = std::mem::zeroed();
     let mut conversion = decoder(value).conversion.lock().unwrap();
     let frame = Frame(mc_acquire_frame(value));
     conversion.copy(frame.0, max_width, max_height, ff::AV_PIX_FMT_RGBA, out)
-}
-/// # Safety
-/// frame 必须为空或有效且在调用期间不被修改的 FFmpeg 帧，out 指向可写的 mc_image；成功结果须用 mc_image_free 释放。
-#[no_mangle]
-pub unsafe extern "C" fn mc_copy_frame_rgba(
-    frame: *mut ff::AVFrame,
-    out: *mut ff::mc_image,
-) -> c_int {
-    Conversion::default().copy(frame, 0, 0, ff::AV_PIX_FMT_RGBA, out)
-}
-/// # Safety
-/// frame 必须为空或有效且在调用期间不被修改的 FFmpeg 帧，out 指向可写的 mc_image；成功结果须用 mc_image_free 释放。
-#[no_mangle]
-pub unsafe extern "C" fn mc_copy_frame_bgra(
-    frame: *mut ff::AVFrame,
-    out: *mut ff::mc_image,
-) -> c_int {
-    Conversion::default().copy(frame, 0, 0, ff::AV_PIX_FMT_BGRA, out)
 }
 /// # Safety
 /// image 必须为空或指向本库返回且尚未释放的 mc_image；调用期间不得与图像读取并发。
@@ -860,6 +855,10 @@ pub unsafe extern "C" fn mc_destroy(value: *mut ff::mc_decoder) {
         let mut shared = decoder.shared.lock().unwrap();
         shared.stopping = true;
         decoder.wake.notify_all();
+        decoder.texture_wake.notify_one();
+    }
+    if let Some(worker) = decoder.texture_worker.lock().unwrap().take() {
+        let _ = worker.join();
     }
     if let Some(worker) = decoder.worker.lock().unwrap().take() {
         let _ = worker.join();

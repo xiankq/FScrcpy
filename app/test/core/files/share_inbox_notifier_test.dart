@@ -8,7 +8,6 @@ import 'package:fscrcpy/core/files/incoming_shares.dart';
 import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
 import 'package:fscrcpy/core/files/models/share_inbox_event.dart';
 import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
-import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
 import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
 import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
@@ -16,12 +15,12 @@ import 'package:fscrcpy/core/settings/models/preferences.dart';
 void main() {
   late StreamController<RuntimeEvent> events;
   late _Shares source;
-  late _Session dependencies;
+  late AppSession dependencies;
   late ProviderContainer container;
   setUp(() {
     events = StreamController.broadcast(sync: true);
     source = _Shares();
-    dependencies = _Session(events.stream);
+    dependencies = AppSession(events: events.stream, initialize: false);
     container = ProviderContainer(
       overrides: [
         appSessionProvider.overrideWithValue(dependencies),
@@ -153,18 +152,4 @@ class _Shares implements IncomingShares {
     consumed.add((id: id, result: result));
     return result.future;
   }
-}
-
-class _Session implements AppSession {
-  _Session(this.events);
-  @override
-  final Stream<RuntimeEvent> events;
-  @override
-  final initialState = AppState();
-  @override
-  bool get initialize => false;
-  @override
-  Future<void> Function()? get close => null;
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

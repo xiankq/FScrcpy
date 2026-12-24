@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
@@ -13,7 +12,6 @@ import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/incoming_shares.dart';
 import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
 import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
-import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
 import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 import 'package:fscrcpy/core/media/video_sessions.dart';
 import 'package:fscrcpy/router/route_resource_resolver_provider.dart';
@@ -85,7 +83,7 @@ void main() {
     final shares = _Shares();
     final container = ProviderContainer(
       overrides: [
-        appSessionProvider.overrideWithValue(_Session()),
+        appSessionProvider.overrideWithValue(AppSession(initialize: false)),
         incomingSharesProvider.overrideWithValue(shares),
       ],
     );
@@ -146,17 +144,4 @@ class _Shares implements IncomingShares {
   ];
   @override
   Future<void> consumeShare(String id) async => consumed.add(id);
-}
-
-class _Session implements AppSession {
-  @override
-  final initialState = AppState();
-  @override
-  Stream<RuntimeEvent> get events => const Stream.empty();
-  @override
-  bool get initialize => false;
-  @override
-  Future<void> Function()? get close => null;
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -218,41 +218,117 @@ Future<T?> showAppDialog<T>({
   Offset? anchorPoint,
 }) {
   assert(builder != null || content != null);
-  final reduced = reduceMotionOf(context);
-  return showDialog<T>(
-    context: context,
-    barrierColor: AppColors.of(context).scrim,
-    barrierDismissible: barrierDismissible,
-    routeSettings: routeSettings,
+  return _showOverlay<T>(
+    context,
+    kind: _OverlayKind.alert,
+    dismissible: barrierDismissible,
+    settings: routeSettings,
     anchorPoint: anchorPoint,
-    animationStyle: reduced
-        ? AnimationStyle.noAnimation
-        : const AnimationStyle(
-            duration: alertEnterDuration,
-            reverseDuration: alertExitDuration,
-            curve: enterCurve,
-          ),
-    builder: (context) {
-      final dialog =
-          builder?.call(context) ??
-          AppAlertDialog(title: title, content: content!, actions: actions);
-      final animation = ModalRoute.of(context)?.animation;
-      if (reduced || animation == null) return dialog;
-      return AnimatedBuilder(
-        animation: animation,
-        child: dialog,
-        builder: (context, child) {
-          final exiting = animation.status == AnimationStatus.reverse;
-          final scale = exiting
-              ? 1.0
-              : _alertEnterScale +
-                    (1 - _alertEnterScale) *
-                        enterCurve.transform(animation.value);
-          return Transform.scale(scale: scale, child: child);
-        },
-      );
-    },
+    builder:
+        builder ??
+        (_) =>
+            AppAlertDialog(title: title, content: content!, actions: actions),
   );
+}
+
+enum _OverlayKind { alert, panel, sheet }
+
+Future<T?> _showOverlay<T>(
+  BuildContext context, {
+  required _OverlayKind kind,
+  required WidgetBuilder builder,
+  required bool dismissible,
+  RouteBarrierBuilder? barrierBuilder,
+  RouteSettings? settings,
+  Offset? anchorPoint,
+}) {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  return navigator.push(
+    _OverlayRoute<T>(
+      kind: kind,
+      reduced: reduceMotionOf(context),
+      barrierColor: AppColors.of(context).scrim,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierDismissible: dismissible,
+      barrierBuilder: barrierBuilder,
+      settings: settings,
+      anchorPoint: anchorPoint,
+      pageBuilder: (context, _, _) {
+        final page = themes.wrap(Builder(builder: builder));
+        return kind == _OverlayKind.sheet ? page : SafeArea(child: page);
+      },
+    ),
+  );
+}
+
+/// 路由统一驱动遮罩和内容。关闭时保留最后的布局，避免键盘收起或入场中断造成跳动。
+class _OverlayRoute<T> extends RawDialogRoute<T> {
+  _OverlayRoute({
+    required this.kind,
+    required bool reduced,
+    required super.pageBuilder,
+    required super.barrierLabel,
+    required super.barrierColor,
+    required super.barrierDismissible,
+    super.barrierBuilder,
+    super.settings,
+    super.anchorPoint,
+  }) : super(
+         traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+         transitionDuration: reduced
+             ? Duration.zero
+             : switch (kind) {
+                 _OverlayKind.alert => alertEnterDuration,
+                 _OverlayKind.panel => shortTransitionDuration,
+                 _OverlayKind.sheet => panelOpenDuration,
+               },
+       );
+
+  final _OverlayKind kind;
+  double? _exitStart;
+  EdgeInsets _insets = EdgeInsets.zero;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      transitionDuration == Duration.zero ? Duration.zero : alertExitDuration;
+
+  @override
+  Curve get barrierCurve => Curves.linear;
+
+  @override
+  bool didPop(T? result) {
+    final popped = super.didPop(result);
+    if (popped) _exitStart = animation!.value;
+    return popped;
+  }
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final media = MediaQuery.of(context);
+    if (_exitStart == null) _insets = media.viewInsets;
+    final progress = enterCurve.transform(_exitStart ?? animation.value);
+    final content = switch (kind) {
+      _OverlayKind.alert => Transform.scale(
+        scale: 1 + (_alertEnterScale - 1) * (1 - progress),
+        child: child,
+      ),
+      _OverlayKind.panel => child,
+      _OverlayKind.sheet => FractionalTranslation(
+        translation: Offset(0, 1 - progress),
+        child: child,
+      ),
+    };
+    return MediaQuery(
+      data: media.copyWith(viewInsets: _insets),
+      child: FadeTransition(opacity: animation, child: content),
+    );
+  }
 }
 
 /// 抽屉：窄窗为库的 `GlassModalSheet`（玻璃底、液态拖动、停在中档与 0.9 屏高），
@@ -284,17 +360,11 @@ Future<T?> showAppModalSheet<T>({
       Material(type: MaterialType.transparency, child: builder(context));
   if (centered) {
     // 宽窗固定玻璃采样区域，只淡入整个面板。缩放玻璃会同时缩放其背后的采样区域。
-    return showDialog<T>(
-      context: context,
-      barrierColor: colors.scrim,
-      barrierDismissible: isDismissible,
-      routeSettings: routeSettings,
-      animationStyle: reduceMotionOf(context)
-          ? AnimationStyle.noAnimation
-          : const AnimationStyle(
-              duration: shortTransitionDuration,
-              reverseDuration: shortTransitionDuration,
-            ),
+    return _showOverlay<T>(
+      context,
+      kind: _OverlayKind.panel,
+      dismissible: isDismissible,
+      settings: routeSettings,
       builder: (context) => Dialog(
         backgroundColor: colors.page.withAlpha(0),
         elevation: 0,
@@ -319,9 +389,6 @@ Future<T?> showAppModalSheet<T>({
   final compact = height * _sheetCompactHeightFactor;
   final bottomInset = MediaQuery.paddingOf(context).bottom;
   final quality = opaqueGlass(context) ? liquid.GlassQuality.minimal : null;
-  final animationStyle = reduceMotionOf(context)
-      ? AnimationStyle.noAnimation
-      : null;
   final contentHeight = fittedHeight == null
       ? await _measureSheetContent(
           context,
@@ -335,24 +402,51 @@ Future<T?> showAppModalSheet<T>({
   final fitted = contentHeight == null
       ? compact
       : math.min(compact, contentHeight + _sheetBottomMargin);
-  return liquid.GlassModalSheet.show<T>(
-    context: context,
-    // 抽屉盖住底部导航与侧栏：推到根导航器，不推到分支导航器。
-    useRootNavigator: true,
-    builder: content,
-    halfSize: fitted,
-    fullSize: _sheetMaxHeightFactor,
-    detents: fits
-        ? const {liquid.GlassSheetDetent.medium}
-        : const {liquid.GlassSheetDetent.medium, liquid.GlassSheetDetent.large},
-    dismissible: isDismissible && enableDrag,
-    isDismissible: isDismissible,
-    barrierColor: colors.scrim,
-    routeSettings: routeSettings,
-    expandedColor: AppColors.light.page,
-    expandedDarkColor: AppColors.dark.page,
-    quality: quality,
-    sheetAnimationStyle: animationStyle,
+  final controller = liquid.GlassModalSheetController();
+  // 点遮罩、关闭按钮和返回键都由路由处理。只有实际下拉才启动抽屉自己的弹簧。
+  return _showOverlay<T>(
+    context,
+    kind: _OverlayKind.sheet,
+    // 等抽屉挂载后订阅拖动位置。下拉到屏幕外时，遮罩也应完全消失。
+    barrierBuilder: (context, _, barrier) => LayoutBuilder(
+      builder: (context, constraints) => ListenableBuilder(
+        listenable: controller.progressListenable!,
+        child: barrier,
+        builder: (context, child) => Opacity(
+          opacity: (controller.value * constraints.maxHeight / fitted).clamp(
+            0.0,
+            1.0,
+          ),
+          child: child,
+        ),
+      ),
+    ),
+    dismissible: isDismissible,
+    settings: routeSettings,
+    builder: (context) => Stack(
+      fit: StackFit.expand,
+      children: [
+        liquid.GlassModalSheet(
+          controller: controller,
+          halfSize: fitted,
+          fullSize: _sheetMaxHeightFactor,
+          detents: fits
+              ? const {liquid.GlassSheetDetent.medium}
+              : const {
+                  liquid.GlassSheetDetent.medium,
+                  liquid.GlassSheetDetent.large,
+                },
+          dismissible: isDismissible && enableDrag,
+          expandedColor: AppColors.light.page,
+          expandedDarkColor: AppColors.dark.page,
+          quality: quality,
+          onStateChanged: (state) {
+            if (state == liquid.GlassSheetState.hidden) Navigator.pop(context);
+          },
+          child: Builder(builder: content),
+        ),
+      ],
+    ),
   );
 }
 

@@ -1,5 +1,6 @@
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:material_ui/material_ui.dart';
@@ -155,7 +156,7 @@ class _ChoiceFieldState extends State<ChoiceField> {
         child: InputDecorator(
           isFocused: _focused,
           decoration: InputDecoration(
-            labelText: widget.label,
+            label: widget.label == null ? null : SingleLineText(widget.label!),
             errorText: widget.errorText,
             enabled: enabled,
             filled: true,

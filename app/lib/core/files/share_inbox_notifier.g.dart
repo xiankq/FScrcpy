@@ -44,7 +44,7 @@ final class ShareInboxNotifierProvider
 }
 
 String _$shareInboxNotifierHash() =>
-    r'958a036608513b520909ec56fe06167353f44f95';
+    r'b3bb9c9c37cbaac7269f35d941a83b94ce7db13f';
 
 abstract class _$ShareInboxNotifier extends $Notifier<ShareInboxState> {
   ShareInboxState build();

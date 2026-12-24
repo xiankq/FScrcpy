@@ -337,20 +337,20 @@ final _wordPattern = RegExp(
 /// 自适应布局用它判断：给标题留的宽度是否至少放得下其中最长的词，放不下时改排版，
 /// 而不是让词被拆到两行。
 double longestWordWidth(BuildContext context, String text, TextStyle style) {
+  // 在无限宽度下每个词独占一行，段落宽度就是最长行的宽度，只需排版一次。
+  final words = _wordPattern.allMatches(text).map((m) => m[0]!).join('\n');
+  if (words.isEmpty) return 0;
   final painter = TextPainter(
+    text: TextSpan(text: words, style: style),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 1,
   );
-  var widest = 0.0;
-  for (final match in _wordPattern.allMatches(text)) {
-    painter
-      ..text = TextSpan(text: match.group(0), style: style)
-      ..layout();
-    if (painter.width > widest) widest = painter.width;
+  try {
+    painter.layout();
+    return painter.width;
+  } finally {
+    painter.dispose();
   }
-  painter.dispose();
-  return widest;
 }
 
 /// 用户数据文字（文件名、设备名、地址）：只在词间换行，最多 [maxLines] 行；
@@ -413,7 +413,8 @@ class WordFitText extends StatelessWidget {
         final floor = enlarged > 1
             ? singleLineMinScale / enlarged
             : singleLineMinScale;
-        final factor = math.max(floor, constraints.maxWidth / word);
+        // 给缩放后的字形取整留出一个逻辑像素。
+        final factor = math.max(floor, (constraints.maxWidth - 1) / word);
         return MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(enlarged * factor)),

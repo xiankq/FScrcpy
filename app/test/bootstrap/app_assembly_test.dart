@@ -218,7 +218,7 @@ void main() {
           .device('00000000-0000-0000-0000-000000000001'),
       throwsA(isA<RequestFailure>().having((e) => e.code, 'code', 'not_found')),
     );
-    container.read(appSnapshotProvider);
+    expect(container.read(appSnapshotProvider).loading, isFalse);
     await container.read(reconcileStateProvider)();
     await container.pump();
     final state = container.read(appSnapshotProvider);

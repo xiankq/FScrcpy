@@ -12,6 +12,7 @@ import 'package:fscrcpy/core/recovery/models/runtime_snapshot.dart';
 import 'package:fscrcpy/core/recovery/models/recovery_event.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/pages/control/remote_session_lifecycle.dart';
+import 'package:fscrcpy/pages/control/remote_input_queue.dart';
 import 'package:fscrcpy/core/control/models/session_activity.dart';
 import 'package:fscrcpy/core/control/models/video_session.dart';
 import 'package:fscrcpy/core/control/remote_control.dart';
@@ -27,6 +28,48 @@ import 'package:fscrcpy/widgets/models/device_audio_view_snapshot.dart';
 import 'package:fscrcpy/widgets/remote_views.dart';
 
 void main() {
+  test('慢写入时只合并同方向、同目标且单包可表达的相邻滚动', () async {
+    final sent = <ControlAction>[];
+    final writing = Completer<void>();
+    final queue = RemoteInputQueue(
+      admits: (_, _, _) => true,
+      dispatch: (action, _, _) async {
+        sent.add(action);
+        await writing.future;
+      },
+    );
+    ControlAction scroll(double dy) => ControlAction.scroll(
+      (x: 10, y: 10, width: 100, height: 100),
+      horizontal: 0,
+      vertical: dy,
+    );
+    const key = ControlAction.key(4);
+    final pending = [
+      for (final action in [
+        key,
+        scroll(3),
+        scroll(5),
+        scroll(8),
+        scroll(-2),
+        key,
+        scroll(-1),
+      ])
+        queue.enqueue(action, const ControlTarget(sessionId: 'a'), ('a', 1)),
+      queue.enqueue(scroll(-1), const ControlTarget(sessionId: 'b'), ('b', 1)),
+    ];
+    writing.complete();
+    await Future.wait(pending);
+    expect(sent, [
+      key,
+      scroll(8),
+      scroll(8),
+      scroll(-2),
+      key,
+      scroll(-1),
+      scroll(-1),
+    ]);
+  });
+
   test('启动先核验原会话，命令完成仍等待权威快照，重复快照不重复协调视图', () async {
     final fixture = _Window();
     fixture.videos.listed = [_view()];

@@ -32,6 +32,7 @@ import 'package:fscrcpy/core/identity/identity_management_provider.dart';
 import 'package:fscrcpy/core/lifecycle/app_lifecycle.dart';
 import 'package:fscrcpy/core/lifecycle/app_lifetime.dart';
 import 'package:fscrcpy/core/lifecycle/app_session_provider.dart';
+import 'package:fscrcpy/core/lifecycle/models/app_state.dart';
 import 'package:fscrcpy/core/lifecycle/app_window_visibility_provider.dart';
 import 'package:fscrcpy/core/media/audio_focus_service.dart';
 import 'package:fscrcpy/core/media/audio_platform.dart';
@@ -55,11 +56,7 @@ import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
 
 /// 组合应用级所有者和功能的延迟绑定；内部资源由所属模块创建与关闭。
 final class AppComposition {
-  AppComposition._({
-    required this._dataDirectory,
-    required this._host,
-    required this.diagnostics,
-  });
+  AppComposition._({required this._host, required this.diagnostics});
 
   final NativeHost _host;
   final _lifetime = AppLifetime();
@@ -137,8 +134,6 @@ final class AppComposition {
     isDisposed: () => _isDisposed,
   );
 
-  final String _dataDirectory;
-
   late final BackgroundPolicy _background = BackgroundPolicy(
     platform: Platform.isAndroid ? _backgroundControl : null,
     audioPolicy: (enabled) async {
@@ -201,7 +196,7 @@ final class AppComposition {
     emit: _events.emitEvent,
     isDisposed: () => _isDisposed,
     requireVerifiedState: () => _stateRecovery.requireVerifiedState(),
-    dataDirectory: _dataDirectory,
+    dataDirectory: _host.directory.path,
     capture: () => ScrcpyCaptureAdapter(_host.scrcpy.api),
     diagnostics: diagnostics,
   );
@@ -247,16 +242,11 @@ final class AppComposition {
 
   static Future<AppComposition> open(
     NativeHost host,
-    String dataDirectory,
     ConnectionPolicy policy,
     DiagnosticLog? diagnostics, {
     required void Function(FileShareService?) onSharingOpened,
   }) async {
-    final session = AppComposition._(
-      host: host,
-      dataDirectory: dataDirectory,
-      diagnostics: diagnostics,
-    );
+    final session = AppComposition._(host: host, diagnostics: diagnostics);
     final connections = session._connections = await DeviceResources.open(
       directory: host.directory,
       identities: host.identities,
@@ -316,7 +306,7 @@ final class AppComposition {
         isDisposed: () => session._isDisposed,
       ),
       localFiles: host.localFiles,
-      dataDirectory: dataDirectory,
+      dataDirectory: host.directory.path,
       records: connections.records,
       requireConnection: (id) => connections.devices.requireConnection(id),
       request: () => session._connections.companion.request,
@@ -372,8 +362,15 @@ final class AppComposition {
     diagnostics: _diagnostics,
   );
   List<Override> overrides({required Future<void> Function() close}) => [
-    appSessionProvider.overrideWithValue(
-      AppSession(
+    appSessionProvider.overrideWith(
+      (ref) => AppSession(
+        initialize: false,
+        initializeShares: _files.sharing != null,
+        initialState: AppState(
+          loading: false,
+          devices: _connections.devices.readDevices(),
+          settings: _host.preferences.current.values,
+        ),
         events: _events.stream,
         close: close,
         setVisible: (visible) =>

@@ -125,6 +125,27 @@ class VideoOutputService {
         l10n.coreVideoInputCodecMismatch,
       );
     }
+    // Android 可以在 open 返回纹理编号之前就提交首帧，拿到编号后再核对归属。
+    VideoPlayerPresented? earlyPresentation;
+    void presented(VideoPlayerPresented event) {
+      if (event.generation != entry.generation) return;
+      if (entry.texture == null) {
+        earlyPresentation = event;
+        return;
+      }
+      if (event.textureId != entry.texture!.id) return;
+      entry.decoder = entry.decoder.copyWith(
+        platformTexturePrepared: event.platformTexturePrepared,
+        presentedSequence: event.presentedSequence,
+        presentationPath: event.presentationPath,
+      );
+      if (entry.decodedReceipts > 0 &&
+          identical(_entries[entry.id], entry) &&
+          !_pending.containsKey(entry.id)) {
+        emit(VideoOutputFrame(_receipt(entry)));
+      }
+    }
+
     entry.observer = entry.player.events.listen(
       (event) {
         if (!_owns(entry) || entry.closed || _disposed || isDisposed()) return;
@@ -148,19 +169,7 @@ class VideoOutputService {
               backendHardwareFrames: event.backendHardwareFrames,
             );
           case VideoPlayerPresented():
-            if (event.generation != entry.generation ||
-                event.textureId != entry.texture?.id) {
-              return;
-            }
-            entry.decoder = entry.decoder.copyWith(
-              platformTexturePrepared: event.platformTexturePrepared,
-              presentedSequence: event.presentedSequence,
-              presentationPath: event.presentationPath,
-            );
-            if (identical(_entries[entry.id], entry) &&
-                !_pending.containsKey(entry.id)) {
-              emit(VideoOutputFrame(_receipt(entry)));
-            }
+            presented(event);
           case VideoPlayerTiming(elapsedMs: final elapsed?):
             entry.startupTimingMs[event.diagnosticCategory] = elapsed;
           case MediaPlayerFailed():
@@ -222,6 +231,7 @@ class VideoOutputService {
       throw RequestFailure('decoder_error', l10n.coreVideoPlayerInvalidTexture);
     }
     entry.texture = texture;
+    if (earlyPresentation case final event?) presented(event);
     await _await(entry, entry.player.setPaused(false));
     entry.startupTimingMs['playingMs'] = entry.startupClock.elapsedMilliseconds;
     await _verifyFrame(entry);

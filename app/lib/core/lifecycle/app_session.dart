@@ -13,7 +13,9 @@ class AppSession {
     this.diagnostics,
     AppState? initialState,
     this.initialize = true,
-  }) : initialState = initialState ?? AppState();
+    bool? initializeShares,
+  }) : initializeShares = initializeShares ?? initialize,
+       initialState = initialState ?? AppState();
 
   final Stream<RuntimeEvent> events;
   final Future<void> Function()? close;
@@ -21,4 +23,6 @@ class AppSession {
   final DiagnosticLog? diagnostics;
   final AppState initialState;
   final bool initialize;
+  // Android 分享收件箱独立于同步可读的设备和设置，需要在订阅事件后读取。
+  final bool initializeShares;
 }

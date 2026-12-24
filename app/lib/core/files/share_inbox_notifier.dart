@@ -50,7 +50,7 @@ class ShareInboxNotifier extends _$ShareInboxNotifier {
       owner.disposed = true;
       unawaited(subscription.cancel());
     });
-    if (session.session.initialize) {
+    if (session.session.initializeShares) {
       scheduleMicrotask(() {
         if (_current(owner)) unawaited(load());
       });

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:hooks_riverpod/misc.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:fscrcpy/bootstrap/app_composition.dart';
 import 'package:fscrcpy/core/devices/models/connection_policy.dart';
 import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
@@ -15,11 +14,11 @@ import 'package:fscrcpy/core/settings/app_locale.dart';
 
 /// 完成启动与目录配置后交付功能绑定，配置失败仍由 bootstrap 关闭资源。
 Future<AppBootstrap> bootstrapApp({
-  Future<AppBootstrap> Function()? createSession,
+  required Future<AppBootstrap> Function() createSession,
   DiagnosticLog? diagnostics,
   Future<Directory> Function()? prepareOutgoingDirectory,
 }) async {
-  final session = await (createSession ?? () => _createSession(diagnostics))();
+  final session = await createSession();
   try {
     final outgoing =
         await (prepareOutgoingDirectory ?? outgoingMediaDirectory)();
@@ -42,16 +41,6 @@ void _recordCleanupFailure(DiagnosticLog? log, String stage, Object error) {
     level: LogLevel.error,
     fields: {'stage': stage, 'errorType': error.runtimeType.toString()},
   );
-}
-
-Future<AppBootstrap> _createSession(DiagnosticLog? diagnostics) async {
-  final directory = await getApplicationSupportDirectory();
-  await directory.create(recursive: true);
-  final session = await AppBootstrap.initialize(
-    dataDirectory: await directory.resolveSymbolicLinks(),
-    diagnostics: diagnostics,
-  );
-  return session;
 }
 
 /// 启动并发门禁与尚未交付宿主的所有者；功能资源由所属模块管理。
@@ -156,7 +145,7 @@ class AppBootstrap {
     _startingHost = host;
     AppBootstrap? session;
     try {
-      session = await _assemble(host, dataDirectory, policy, diagnostics);
+      session = await _assemble(host, policy, diagnostics);
       // 会话接管启动阶段取得的资源。
       _startingHost = null;
       _startingSharing = null;
@@ -196,13 +185,11 @@ class AppBootstrap {
 
   static Future<AppBootstrap> _assemble(
     NativeHost host,
-    String dataDirectory,
     ConnectionPolicy policy,
     DiagnosticLog? diagnostics,
   ) async => AppBootstrap._(
     await AppComposition.open(
       host,
-      dataDirectory,
       policy,
       diagnostics,
       onSharingOpened: (sharing) => _startingSharing = sharing,

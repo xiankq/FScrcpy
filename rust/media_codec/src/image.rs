@@ -6,6 +6,19 @@ use std::{
     ptr,
 };
 
+/// 截图和各平台软件纹理使用同一组 YUV 系数。未标注的投屏视频沿用 BT.709。
+#[no_mangle]
+pub extern "C" fn mc_sws_colorspace(space: c_int) -> c_int {
+    let matrix = match space as ff::AVColorSpace {
+        ff::AVCOL_SPC_SMPTE170M | ff::AVCOL_SPC_BT470BG => ff::SWS_CS_ITU601,
+        ff::AVCOL_SPC_SMPTE240M => ff::SWS_CS_SMPTE240M,
+        ff::AVCOL_SPC_FCC => ff::SWS_CS_FCC,
+        ff::AVCOL_SPC_BT2020_NCL | ff::AVCOL_SPC_BT2020_CL => ff::SWS_CS_BT2020,
+        _ => ff::SWS_CS_ITU709,
+    };
+    matrix as c_int
+}
+
 pub(super) struct Frame(pub(super) *mut ff::AVFrame);
 impl Drop for Frame {
     fn drop(&mut self) {
@@ -38,7 +51,6 @@ impl Conversion {
         if out.is_null() {
             return -1;
         }
-        *out = std::mem::zeroed();
         // 借用调用方的帧引用；本模块仅拥有可选的硬件下载帧。
         let frame = std::mem::ManuallyDrop::new(Frame(input));
         if frame.0.is_null() {
@@ -62,6 +74,7 @@ impl Conversion {
                 return result;
             }
         }
+        (*out).readback = (!software.0.is_null()) as c_int;
         let source = if software.0.is_null() {
             &*frame.0
         } else {
@@ -84,8 +97,12 @@ impl Conversion {
         (*out).width = ((source.width as f64 * scale) as u32).max(1);
         (*out).height = ((source.height as f64 * scale) as u32).max(1);
         (*out).stride = (*out).width as usize * 4;
-        (*out).size = (*out).stride * (*out).height as usize;
-        (*out).rgba = ff::av_malloc((*out).size) as *mut u8;
+        let size = (*out).stride * (*out).height as usize;
+        if (*out).size != size {
+            ff::av_free((*out).rgba as *mut c_void);
+            (*out).rgba = ff::av_malloc(size) as *mut u8;
+            (*out).size = size;
+        }
         if (*out).rgba.is_null() {
             *out = std::mem::zeroed();
             return ff::MC_ENOMEM;
@@ -106,14 +123,9 @@ impl Conversion {
         let result = if self.scaler.is_null() {
             -1
         } else {
-            let matrix = match source.colorspace {
-                ff::AVCOL_SPC_BT709 => ff::SWS_CS_ITU709,
-                ff::AVCOL_SPC_BT2020_NCL | ff::AVCOL_SPC_BT2020_CL => ff::SWS_CS_BT2020,
-                ff::AVCOL_SPC_UNSPECIFIED => ff::SWS_CS_ITU709,
-                _ => ff::SWS_CS_ITU601,
-            };
-            let coefficients = ff::sws_getCoefficients(matrix as c_int);
-            ff::sws_setColorspaceDetails(
+            let coefficients =
+                ff::sws_getCoefficients(mc_sws_colorspace(source.colorspace as c_int));
+            let setup = ff::sws_setColorspaceDetails(
                 self.scaler,
                 coefficients,
                 (source.color_range == ff::AVCOL_RANGE_JPEG) as c_int,
@@ -123,6 +135,10 @@ impl Conversion {
                 1 << 16,
                 1 << 16,
             );
+            if setup < 0 {
+                free(out);
+                return setup;
+            }
             let planes = [
                 (*out).rgba,
                 ptr::null_mut(),
@@ -140,9 +156,9 @@ impl Conversion {
                 strides.as_ptr(),
             )
         };
-        if result < 0 {
+        if result != (*out).height as c_int {
             free(out);
-            result
+            result.min(-1)
         } else {
             0
         }

@@ -18,6 +18,7 @@ import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/async_content.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/call_stage_background.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
@@ -805,7 +806,7 @@ class _StagePrimaryButton extends StatelessWidget {
         ),
         onPressed: onPressed,
         icon: Icon(icon),
-        label: Text(label, textAlign: TextAlign.center),
+        label: SingleLineText(label, textAlign: TextAlign.center),
       ),
     );
   }

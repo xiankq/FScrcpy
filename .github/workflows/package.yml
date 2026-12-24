@@ -167,7 +167,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.release && '[{"platform":"macos","arch":"x64"},{"platform":"macos","arch":"arm64"}]' || '[{"platform":"macos","arch":"x64"},{"platform":"macos","arch":"arm64"},{"platform":"ios","arch":"arm64"},{"platform":"ios","arch":"arm64","simulator":true}]') }}
+        include:
+          - { platform: macos, arch: x64 }
+          - { platform: macos, arch: arm64 }
+          - { platform: ios, arch: arm64 }
+          - { platform: ios, arch: arm64, simulator: true }
     runs-on: macos-26
     timeout-minutes: 90
     environment: package-preview

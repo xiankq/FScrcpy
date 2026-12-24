@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:path/path.dart' as p;
 import 'package:fscrcpy/core/events/models/app_event.dart';
@@ -92,34 +93,39 @@ final class FileCatalog implements FileSearch, FileDirectories {
       cancellation: token,
     );
     token.check();
-    final entries = facts.entries
-        .map((e) => _entry(path, e))
-        .where((e) => _matches(e, filter))
-        .toList();
-    entries.sort((a, b) {
-      final directory = (a.kind == 'directory' ? 0 : 1).compareTo(
-        b.kind == 'directory' ? 0 : 1,
+    // 文件属性映射和全目录排序都在后台完成，只把请求的分页交给界面。
+    final snapshot = await Isolate.run(() {
+      final entries = facts.entries
+          .map((e) => _entry(path, e))
+          .where((e) => _matches(e, filter))
+          .toList();
+      entries.sort((a, b) {
+        final directory = (a.kind == 'directory' ? 0 : 1).compareTo(
+          b.kind == 'directory' ? 0 : 1,
+        );
+        if (directory != 0) return directory;
+        final int result = switch (sort) {
+          .size => (a.size ?? 0).compareTo(b.size ?? 0),
+          .modified => (a.modified ?? 0).compareTo(b.modified ?? 0),
+          .type => a.mime.compareTo(b.mime),
+          .name => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        };
+        return (descending ? -result : result) != 0
+            ? (descending ? -result : result)
+            : a.name.compareTo(b.name);
+      });
+      return FileDirectorySnapshot(
+        deviceId: target.deviceId,
+        path: path,
+        entries: List.unmodifiable(entries.skip(offset).take(limit)),
+        total: entries.length,
+        offset: offset,
+        hasMore: offset + limit < entries.length,
+        truncated: facts.truncated,
       );
-      if (directory != 0) return directory;
-      final int result = switch (sort) {
-        .size => (a.size ?? 0).compareTo(b.size ?? 0),
-        .modified => (a.modified ?? 0).compareTo(b.modified ?? 0),
-        .type => a.mime.compareTo(b.mime),
-        .name => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-      };
-      return (descending ? -result : result) != 0
-          ? (descending ? -result : result)
-          : a.name.compareTo(b.name);
     });
-    return FileDirectorySnapshot(
-      deviceId: target.deviceId,
-      path: path,
-      entries: List.unmodifiable(entries.skip(offset).take(limit)),
-      total: entries.length,
-      offset: offset,
-      hasMore: offset + limit < entries.length,
-      truncated: facts.truncated,
-    );
+    token.check();
+    return snapshot;
   }
 
   _Scan _startScan(

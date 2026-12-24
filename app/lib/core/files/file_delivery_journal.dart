@@ -10,6 +10,7 @@ import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/files/file_delivery.dart';
 import 'package:fscrcpy/core/files/system_documents.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/utils/stored_json.dart';
 import 'package:fscrcpy/core/settings/app_text.dart';
 
 typedef _Json = Map<String, dynamic>;
@@ -41,60 +42,16 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
     ContentCacheGate? cacheGate,
     Future<void> Function(String)? validateSource,
   }) async {
-    final records = <String, DeliveryJournalRecord>{};
-    final operations = <String>{};
     final file = File(p.join(root.path, 'deliveries.json'));
     final bytes = await _read(file);
-    if (bytes != null) {
+    final Map<String, DeliveryJournalRecord> records;
+    final Set<String> operations;
+    if (bytes == null) {
+      records = {};
+      operations = {};
+    } else {
       try {
-        final value = jsonDecode(utf8.decode(bytes));
-        if (value is! _Json ||
-            !_fields(value, const {'version', 'records', 'operations'}) ||
-            value['version'] is! int ||
-            value['version'] != 1 ||
-            value['records'] is! _Json ||
-            value['operations'] is! List) {
-          throw const FormatException();
-        }
-        for (final operation in value['operations'] as List) {
-          if (!_validText(operation, 256)) throw const FormatException();
-          operations.add(operation as String);
-        }
-        final stored = value['records'] as _Json;
-        if (stored.length > _maxRecords || operations.length > _maxOperations) {
-          throw const FormatException();
-        }
-        for (final entry in stored.entries) {
-          final record = entry.value;
-          if (record is! _Json ||
-              !_fields(record, const {
-                'operationId',
-                'sourceId',
-                'localPath',
-                'kind',
-                'name',
-                'status',
-                'result',
-                'updatedAt',
-              }) ||
-              _key(record) != entry.key ||
-              !_validText(record['operationId'], 256) ||
-              !_validText(record['name'], 1024) ||
-              !operations.contains(record['operationId']) ||
-              !_unsigned(record['updatedAt'])) {
-            throw const FormatException();
-          }
-          if (record['status'] == 'pending') {
-            if (record['result'] != null) throw const FormatException();
-          } else {
-            final clean = _cleanResult(record['result']);
-            if (record['status'] != clean['status'] ||
-                !_same(clean, record['result'])) {
-              throw const FormatException();
-            }
-          }
-          records[entry.key] = DeliveryJournalRecord.fromJson(record);
-        }
+        (records, operations) = await parseStoredJson(bytes, _decode);
       } on Object {
         throw RequestFailure(
           'delivery_storage_invalid',
@@ -125,6 +82,61 @@ final class FileDeliveryJournal implements FileDeliveryRecords {
     }
     if (changed) await journal._write(records, operations);
     return journal;
+  }
+
+  static (Map<String, DeliveryJournalRecord>, Set<String>) _decode(
+    Object? value,
+  ) {
+    final records = <String, DeliveryJournalRecord>{};
+    final operations = <String>{};
+    if (value is! _Json ||
+        !_fields(value, const {'version', 'records', 'operations'}) ||
+        value['version'] is! int ||
+        value['version'] != 1 ||
+        value['records'] is! _Json ||
+        value['operations'] is! List) {
+      throw const FormatException();
+    }
+    for (final operation in value['operations'] as List) {
+      if (!_validText(operation, 256)) throw const FormatException();
+      operations.add(operation as String);
+    }
+    final stored = value['records'] as _Json;
+    if (stored.length > _maxRecords || operations.length > _maxOperations) {
+      throw const FormatException();
+    }
+    for (final entry in stored.entries) {
+      final record = entry.value;
+      if (record is! _Json ||
+          !_fields(record, const {
+            'operationId',
+            'sourceId',
+            'localPath',
+            'kind',
+            'name',
+            'status',
+            'result',
+            'updatedAt',
+          }) ||
+          _key(record) != entry.key ||
+          !_validText(record['operationId'], 256) ||
+          !_validText(record['name'], 1024) ||
+          !operations.contains(record['operationId']) ||
+          !_unsigned(record['updatedAt'])) {
+        throw const FormatException();
+      }
+      if (record['status'] == 'pending') {
+        if (record['result'] != null) throw const FormatException();
+      } else {
+        final clean = _cleanResult(record['result']);
+        if (record['status'] != clean['status'] ||
+            !_same(clean, record['result'])) {
+          throw const FormatException();
+        }
+      }
+      records[entry.key] = DeliveryJournalRecord.fromJson(record);
+    }
+    return (records, operations);
   }
 
   /// 与保存操作共用提交队列；缓存清理不能越过尚未落盘的准入或完成回执。

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -136,7 +137,7 @@ class PageSearchMorph extends StatelessWidget {
                         textAlignVertical: TextAlignVertical.center,
                         cursorColor: colors.primary,
                         decoration: InputDecoration(
-                          hintText: search.hint,
+                          hint: SingleLineText(search.hint),
                           hintStyle: type.body.copyWith(
                             color: colors.textSecondary,
                           ),

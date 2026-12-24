@@ -20,7 +20,6 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
     this.onTap,
     this.enabled = true,
     this.singleLineTitle = false,
-    this.subtitleMaxLines = 2,
   });
 
   final IconData icon;
@@ -36,9 +35,6 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
   final bool enabled;
   final bool singleLineTitle;
 
-  /// 副标题是操作说明时放宽行数，不能把步骤截断。
-  final int subtitleMaxLines;
-
   @override
   double get separatorIndent => tileRowSeparatorIndent;
 
@@ -51,8 +47,8 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
       backgroundColor: enabled ? color : AppColors.of(context).disabled,
     ),
     title: singleLineTitle ? SingleLineText(title) : Text(title),
-    subtitle: subtitle == null ? null : Text(subtitle!),
-    subtitleMaxLines: subtitleMaxLines,
+    subtitle: subtitle == null ? null : WordFitText(Text(subtitle!)),
+    subtitleMaxLines: null,
     value: value,
     trailing: trailing,
     chevron: trailing == null && onTap != null,

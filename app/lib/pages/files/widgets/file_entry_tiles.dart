@@ -8,6 +8,7 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/content/media_thumbnail.dart';
 import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
@@ -111,6 +112,7 @@ class FileListTile extends StatelessWidget {
         child: WordSafeText(file.name),
       ),
       titleMaxLines: 2,
+      subtitleMaxLines: unavailableReason == null ? 2 : null,
       subtitle: unavailableReason != null
           ? FileUnavailableNote(unavailableReason)
           : detail.isEmpty
@@ -154,8 +156,6 @@ class FileUnavailableNote extends StatelessWidget {
           TextSpan(text: reason),
         ],
       ),
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
       textAlign: center ? TextAlign.center : TextAlign.start,
     );
   }
@@ -239,7 +239,7 @@ class FileGridTile extends StatelessWidget {
     final media =
         (kind == FileKind.images || kind == FileKind.videos) && openable;
     return _GridTile(
-      semanticsLabel: '${file.name}\n${(file.path ?? '')}',
+      semanticsLabel: '${file.name}\n${unavailableReason ?? file.path ?? ''}',
       button: openable || manageable,
       selected: selected,
       onTap: openable || selectionActive ? onTap : null,
@@ -285,9 +285,14 @@ class FileGridTile extends StatelessWidget {
           ? SelectionMark(selected: selected, overlay: true)
           : null,
       name: file.name.isEmpty ? context.l10n.filesUnnamedFile : file.name,
-      tooltip: file.path ?? fileUnavailableReason(file),
+      tooltip: file.path ?? unavailableReason!,
       meta: unavailableReason != null
-          ? Text(unavailableReason, maxLines: 2)
+          ? AppTooltip(
+              message: unavailableReason,
+              child: WordFitText(
+                Text(context.l10n.commonStatusUnavailable, maxLines: 2),
+              ),
+            )
           : Text(fileSizeLabel(file.size)),
     );
   }

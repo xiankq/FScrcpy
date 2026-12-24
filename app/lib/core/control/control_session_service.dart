@@ -1106,12 +1106,36 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
   ) async {
     try {
       onAudioEligibilityChanged?.call(slot.deviceId);
-      final retainedTask = plan.moveForegroundApp && plan.packageName != null
-          ? await SessionShell(
-              slot.connection,
-              policy.shellTimeout,
-            ).task(plan.packageName!, 0, slot.initial.stop)
+      final shell = SessionShell(slot.connection, policy.shellTimeout);
+      final package = slot.state.packageName;
+      final retainedTask = plan.moveForegroundApp && package != null
+          ? await shell.task(package, 0, slot.initial.stop)
           : null;
+      _check(slot, slot.initial);
+      var apiLevel = slot.connection.verifiedApiLevel;
+      if (apiLevel == null) {
+        final api = await shell.run(
+          'getprop ro.build.version.sdk',
+          cancellation: slot.initial.stop,
+          maxBytes: 128,
+          requireExitCode: false,
+        );
+        apiLevel = int.tryParse(api.stdout.trim());
+      }
+      if (apiLevel == null || apiLevel < (package == null ? 21 : 29)) {
+        _fail('unsupported', l10n.sysControlWindowAndroidUnsupported);
+      }
+      slot.state = slot.state.copyWith(apiLevel: apiLevel);
+      // 画质重建在切换旧画面之前已经核验编码器，创建捕获时无需再次部署查询程序。
+      if (package != null ||
+          quality.codec.name != 'h264' ||
+          quality.encoder != null) {
+        _check(slot, slot.initial);
+        _validateEncoder(
+          quality,
+          await _serverQueries().encoders(slot.connection, slot.initial.stop),
+        );
+      }
       final capture = await _spawn(
         slot,
         slot.initial,
@@ -1191,27 +1215,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
   }) async {
     _check(slot, work);
     final shell = SessionShell(slot.connection, policy.shellTimeout);
-    final api = await shell.run(
-      'getprop ro.build.version.sdk',
-      cancellation: work.stop,
-      maxBytes: 128,
-      requireExitCode: false,
-    );
-    final apiLevel = int.tryParse(api.stdout.trim());
     final package = slot.state.packageName;
-    if (apiLevel == null || apiLevel < (package == null ? 21 : 29)) {
-      _fail('unsupported', l10n.sysControlWindowAndroidUnsupported);
-    }
-    slot.state = slot.state.copyWith(apiLevel: apiLevel);
-    if (package != null ||
-        quality.codec.name != 'h264' ||
-        quality.encoder != null) {
-      _validateEncoder(
-        quality,
-        await _serverQueries().encoders(slot.connection, work.stop),
-      );
-      _check(slot, work);
-    }
     ScrcpyDisplayOptions? display;
     if (package == null && generation == 1) {
       final dimensions = size;

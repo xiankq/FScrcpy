@@ -218,9 +218,7 @@ static uint32_t MCCodec(id value) {
       CVPixelBufferRelease(target); return NULL;
     }
   } else {
-    int space = matrix == AVCOL_SPC_SMPTE170M || matrix == AVCOL_SPC_BT470BG ? SWS_CS_ITU601 :
-        matrix == AVCOL_SPC_SMPTE240M ? SWS_CS_SMPTE240M : matrix == AVCOL_SPC_FCC ? SWS_CS_FCC :
-        matrix == AVCOL_SPC_BT2020_NCL || matrix == AVCOL_SPC_BT2020_CL ? SWS_CS_BT2020 : SWS_CS_ITU709;
+    const int space = mc_sws_colorspace(matrix);
     const bool fullRange = frame->color_range == AVCOL_RANGE_JPEG;
     const auto format = std::make_tuple(frame->width, frame->height, frame->format, space, fullRange);
     if (!_scaler || _scalerFormat != format) {
@@ -432,7 +430,6 @@ static uint32_t MCCodec(id value) {
 @interface MediaCodecPlugin ()
 @property(nonatomic, strong) NSObject<FlutterTextureRegistry> *textures;
 @property(nonatomic, strong) NSMutableDictionary<NSNumber *, MCMediaOutput *> *outputs;
-@property(nonatomic, strong) dispatch_queue_t worker;
 @property(nonatomic) int64_t nextHandle;
 @end
 
@@ -447,18 +444,19 @@ static uint32_t MCCodec(id value) {
   FlutterMethodChannel *channel = [FlutterMethodChannel methodChannelWithName:@"media_codec" binaryMessenger:[registrar messenger]];
 #endif
   plugin.outputs = [NSMutableDictionary dictionary]; plugin.nextHandle = 1;
-  plugin.worker = dispatch_queue_create("com.fscrcpy.app.media-codec", DISPATCH_QUEUE_SERIAL);
   [registrar addMethodCallDelegate:plugin channel:channel];
 }
 - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
   NSDictionary *args = [call.arguments isKindOfClass:NSDictionary.class] ? call.arguments : @{};
   if ([call.method isEqualToString:@"createVideo"] || [call.method isEqualToString:@"createAudio"]) {
     BOOL audio = [call.method isEqualToString:@"createAudio"];
-    MCMediaOutput *output = [[MCMediaOutput alloc] initWithWorker:self.worker];
+    // 每路输出单独串行，慢速截图或销毁不会阻塞其他窗口的纹理转换。
+    dispatch_queue_t worker = dispatch_queue_create("com.fscrcpy.app.media-codec", DISPATCH_QUEUE_SERIAL);
+    MCMediaOutput *output = [[MCMediaOutput alloc] initWithWorker:worker];
     output.handle = self.nextHandle++; output.textures = self.textures;
     if (!audio) output.textureId = [self.textures registerTexture:output];
     self.outputs[@(output.handle)] = output;
-    dispatch_async(self.worker, ^{
+    dispatch_async(output->_worker, ^{
       BOOL ready = [output open:args audio:audio];
       void* anchor = mc_frb_anchor();
       const auto library_path = mc_native_library_path(anchor);
@@ -491,8 +489,7 @@ static uint32_t MCCodec(id value) {
     else result([FlutterError errorWithCode:@"media_codec_handle" message:@"Media output is no longer available" details:nil]);
     return;
   }
-  if ([call.method isEqualToString:@"dispose"]) [self.outputs removeObjectForKey:args[@"handle"]];
-  dispatch_async(self.worker, ^{
+  dispatch_async(output->_worker, ^{
     id response = nil;
     if ([call.method isEqualToString:@"snapshot"]) {
       mc_image image = {};
@@ -507,6 +504,8 @@ static uint32_t MCCodec(id value) {
       [output close];
     } else response = FlutterMethodNotImplemented;
     dispatch_async(dispatch_get_main_queue(), ^{
+      // 关闭完成前保留在注册表中，确保引擎分离时能排空每路工作队列。
+      if ([call.method isEqualToString:@"dispose"]) [self.outputs removeObjectForKey:args[@"handle"]];
       if ([call.method isEqualToString:@"dispose"] && output.textureId >= 0) {
         [self.textures unregisterTexture:output.textureId]; output.textureId = -1;
       }
@@ -518,7 +517,7 @@ static uint32_t MCCodec(id value) {
   NSArray<MCMediaOutput *> *outputs = self.outputs.allValues;
   [self.outputs removeAllObjects];
   // 引擎销毁注销纹理前，先排空原生和 Rust 生产者。
-  dispatch_sync(self.worker, ^{ for (MCMediaOutput *output in outputs) [output close]; });
+  for (MCMediaOutput *output in outputs) dispatch_sync(output->_worker, ^{ [output close]; });
   for (MCMediaOutput *output in outputs) {
     if (output.textureId >= 0) {
       [self.textures unregisterTexture:output.textureId]; output.textureId = -1;

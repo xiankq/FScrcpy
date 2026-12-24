@@ -94,8 +94,7 @@ class DiagnosticLog {
     try {
       await directory.create(recursive: true);
       await log._locked(() async {
-        log._recent.addAll((await log._read()).takeLast(recentLimit));
-        await log._repairTail();
+        log._recent.addAll(await log._read(recentOnly: true));
       });
     } on FileSystemException catch (error) {
       log.storageError = error.runtimeType.toString();
@@ -222,24 +221,21 @@ class DiagnosticLog {
     }
   }
 
-  Future<void> _repairTail() async {
-    final file = _file(0);
-    final length = await _length(file);
-    if (length == 0 || length > maxFileBytes) return;
-    final bytes = await file.readAsBytes();
-    if (bytes.last == 10) return;
+  Future<void> _repairTail(File file, int end) async {
+    historyIncomplete = true;
     final handle = await file.open(mode: FileMode.append);
     try {
-      await handle.truncate(bytes.lastIndexOf(10) + 1);
+      await handle.truncate(end);
       await handle.flush();
     } finally {
       await handle.close();
     }
   }
 
-  Future<List<DiagnosticRecord>> _read() async {
+  Future<List<DiagnosticRecord>> _read({bool recentOnly = false}) async {
     final records = <DiagnosticRecord>[];
-    for (var index = fileCount - 1; index >= 0; index--) {
+    // 从当前文件末尾向前找，启动只恢复界面能保留的记录。导出才遍历全部历史。
+    for (var index = 0; index < fileCount; index++) {
       final file = _file(index);
       final length = await _length(file);
       if (length == 0) continue;
@@ -247,10 +243,18 @@ class DiagnosticLog {
         historyIncomplete = true;
         continue;
       }
-      final lines = const LineSplitter().convert(
-        utf8.decode(await file.readAsBytes(), allowMalformed: true),
-      );
-      for (final line in lines) {
+      final bytes = await file.readAsBytes();
+      var end = bytes.length;
+      if (recentOnly && index == 0 && bytes.last != 10) {
+        end = bytes.lastIndexOf(10) + 1;
+        await _repairTail(file, end);
+      }
+      while (end > 0) {
+        if (bytes[end - 1] == 10) end--;
+        final start = bytes.lastIndexOf(10, end - 1) + 1;
+        final line = const Utf8Decoder(allowMalformed: true)
+            .convert(bytes, start, end);
+        end = start;
         final Object? value;
         try {
           value = jsonDecode(line);
@@ -285,13 +289,16 @@ class DiagnosticLog {
                 fields: Map.unmodifiable(_safeFields(fields)),
               ),
             );
+            if (recentOnly && records.length == recentLimit) {
+              return records.reversed.toList();
+            }
             continue;
           }
         }
         historyIncomplete = true;
       }
     }
-    return records;
+    return records.reversed.toList();
   }
 
   Future<Uint8List> export() async {
@@ -332,8 +339,4 @@ class DiagnosticLog {
     if (_pending.isNotEmpty) await flush();
     await _changes.close();
   }
-}
-
-extension<T> on List<T> {
-  Iterable<T> takeLast(int count) => skip(length > count ? length - count : 0);
 }

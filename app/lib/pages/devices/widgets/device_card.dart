@@ -142,13 +142,26 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
     Future<void> openMenu([Offset? position]) async {
       if (pending.value) return;
       final box = context.findRenderObject()! as RenderBox;
+      // 菜单外层左右各 12 点，行内图标、间距和左右内距占 68 点。长译文优先扩展菜单再缩小文字。
+      final style = AppTypography.of(context).body;
+      final scaler = MediaQuery.textScalerOf(context);
+      final width = actions.fold<double>(DesignTokens.componentMenuWidth, (
+        width,
+        action,
+      ) {
+        final needed = _textWidth(context, action.$1, style, scaler) + 92;
+        return needed > width ? needed : width;
+      });
+      final available =
+          MediaQuery.sizeOf(context).width -
+          2 * DesignTokens.componentPagePadding;
       VoidCallback? selectedAction;
       await liquid.showGlassContextMenu<void>(
         context: context,
         targetRect: position == null
             ? box.localToGlobal(Offset.zero) & box.size
             : position & Size.zero,
-        menuWidth: DesignTokens.componentMenuWidth,
+        menuWidth: width.clamp(0.0, available),
         quality: GlassMaterial.quality(context),
         barrierColor: colors.scrim,
         actions: [
@@ -157,7 +170,14 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
               isDestructive: label == removeLabel,
               icon: Icon(icon),
               onPressed: () => selectedAction = action,
-              child: Text(label),
+              child: SingleLineText(
+                label,
+                style: TextStyle(
+                  fontFamily: style.fontFamily,
+                  fontFamilyFallback: style.fontFamilyFallback,
+                  letterSpacing: style.letterSpacing,
+                ),
+              ),
             ),
         ],
       );
@@ -240,12 +260,15 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
               final longestWord = longestWordWidth(context, name, type.body);
               final stacked =
                   titleWidth < scaler.scale(_minTitleWidth) ||
-                  titleWidth < longestWord;
+                  titleWidth < longestWord ||
+                  titleWidth <
+                      longestWordWidth(context, status, type.subheadline);
               return AppListRow(
                 selected: selected,
                 leading: identity,
                 title: Text(name),
                 titleMaxLines: 2,
+                subtitleMaxLines: null,
                 subtitle: stacked
                     ? Column(
                         mainAxisSize: MainAxisSize.min,

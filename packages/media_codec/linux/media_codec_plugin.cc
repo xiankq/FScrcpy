@@ -85,19 +85,22 @@ static gboolean populate(FlTextureGL *texture, uint32_t *target, uint32_t *name,
   }
   if (!frame)
     return FALSE;
-  mc_image next{};
-  if (mc_copy_frame_rgba(frame, &next) != 0) {
-    mc_release_frame(frame);
+  const int result = mc_poll_texture(self->decoder, frame, &sequence,
+                                     self->rendered_frame, 0, &self->image);
+  if (result < 0) {
     mc_report_present(self->decoder, sequence, "cpu/gl",
                       "Frame conversion failed");
     return FALSE;
   }
-  const bool readback = frame->hw_frames_ctx != nullptr;
-  mc_release_frame(frame);
-  mc_image_free(&self->image);
-  self->image = next;
-  if (!self->name)
-    glGenTextures(1, &self->name);
+  if (result > 0) {
+    if (!self->width || !self->height)
+      return FALSE;
+    *target = GL_TEXTURE_2D;
+    *name = self->name;
+    *width = self->width;
+    *height = self->height;
+    return TRUE;
+  }
   GLint previous = 0;
   glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
   glBindTexture(GL_TEXTURE_2D, self->name);
@@ -134,7 +137,7 @@ static gboolean populate(FlTextureGL *texture, uint32_t *target, uint32_t *name,
   glPixelStorei(GL_UNPACK_SKIP_PIXELS, skip_pixels);
   glBindTexture(GL_TEXTURE_2D, previous);
   mc_report_present(self->decoder, sequence,
-                    readback ? "readback/gl" : "cpu/gl",
+                    self->image.readback ? "readback/gl" : "cpu/gl",
                     uploaded ? nullptr : "GL texture upload failed");
   if (!uploaded)
     return FALSE;

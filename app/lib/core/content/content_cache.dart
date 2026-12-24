@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:adb/adb.dart' show LocalFileException;
@@ -14,6 +15,7 @@ import 'package:fscrcpy/core/files/file_cache_leases.dart';
 import 'package:fscrcpy/core/files/models/file_cache_reservation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/utils/stored_json.dart';
 import 'package:fscrcpy/core/settings/app_text.dart';
 
 export 'package:fscrcpy/core/content/models/cache_configuration.dart'
@@ -117,7 +119,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
       if (await file.exists()) {
         try {
           final bytes = await _boundedRead(file);
-          final document = jsonDecode(utf8.decode(bytes));
+          final document = await decodeStoredJson(bytes);
           owner._configuration = CacheConfiguration.fromJson(document);
           owner._storedConfigurationBytes = bytes;
         } on FormatException {
@@ -290,7 +292,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
       // 读取已有内容只检查选中子树，不为了建立只读租约遍历和驱逐全部缓存。
       final selectedFiles =
           snapshot?.files ??
-          await _scan(records.map((record) => record.path).toList());
+          await _scanSelected(records.map((record) => record.path).toList());
       final baselines = _bytesUnderPaths(
         selectedFiles,
         records.map((record) => record.path),
@@ -425,7 +427,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
     for (final root in _roots) {
       await _plainPath(root);
     }
-    final files = await _scan(_roots);
+    final files = await _scanSelected(_roots);
     final protected = await _protections();
     final records = _leases.values.expand((records) => records).toList();
     final totals = _bytesUnderPaths(
@@ -612,7 +614,9 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
         free == null ? 0 : bytes + snapshot.reservedBytes - free,
       ),
     );
-    if (needed > 0) await _delete(snapshot, needed);
+    // 缓存独占准入期间只有驱逐会改变这次盘点。
+    if (needed == 0) return;
+    await _delete(snapshot, needed);
     final after = await _snapshot();
     final remainingFree = await _readFreeBytes();
     if (_freeBytes != null && remainingFree == null) {
@@ -686,6 +690,7 @@ final class ContentCache implements FileCacheLeases, ContentCacheControl {
       );
     }
     await _plainPath(_configurationFile.path);
+    if (_equalBytes(bytes, _storedConfigurationBytes)) return;
     final temporary = File(
       p.join(root.path, '.media-cache-$pid-${_random.nextInt(0x7fffffff)}.tmp'),
     );
@@ -783,6 +788,7 @@ Map<String, int> _bytesUnderPaths(
   Iterable<String> paths,
 ) {
   final totals = {for (final path in paths) path: 0};
+  if (totals.isEmpty) return totals;
   for (final file in files) {
     var ancestor = file.path;
     while (true) {
@@ -797,7 +803,11 @@ Map<String, int> _bytesUnderPaths(
   return totals;
 }
 
-Future<List<CacheFileUsage>> _scan(List<String> roots) async {
+Future<List<CacheFileUsage>> _scanSelected(List<String> roots) =>
+    Isolate.run(() => _scan(roots));
+
+// 盘点使用后台 isolate，避免为每个目录项往返文件系统事件队列。
+List<CacheFileUsage> _scan(List<String> roots) {
   final unique = roots.toSet();
   final pending = unique
       .where(
@@ -807,16 +817,18 @@ Future<List<CacheFileUsage>> _scan(List<String> roots) async {
       )
       .toList();
   final files = <CacheFileUsage>[];
-  while (pending.isNotEmpty) {
-    final path = pending.removeLast();
-    final type = await FileSystemEntity.type(path, followLinks: false);
-    if (type == FileSystemEntityType.directory) {
-      await for (final entry in Directory(path).list(followLinks: false)) {
-        pending.add(entry.path);
-      }
-    } else if (type == FileSystemEntityType.file) {
-      final stat = await File(path).stat();
-      files.add((path: path, bytes: stat.size, modified: stat.modified));
+  for (final path in pending) {
+    final type = FileSystemEntity.typeSync(path, followLinks: false);
+    final entries = type == FileSystemEntityType.directory
+        ? Directory(path)
+              .listSync(recursive: true, followLinks: false)
+              .whereType<File>()
+        : type == FileSystemEntityType.file
+        ? [File(path)]
+        : const <File>[];
+    for (final file in entries) {
+      final stat = file.statSync();
+      files.add((path: file.path, bytes: stat.size, modified: stat.modified));
     }
   }
   return files;

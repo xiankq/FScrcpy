@@ -147,7 +147,7 @@ class AppListRow extends StatelessWidget implements GroupedRow {
   /// 危险动作行：标题用 `error`。
   final bool destructive;
   final int? titleMaxLines;
-  final int subtitleMaxLines;
+  final int? subtitleMaxLines;
   final EdgeInsetsGeometry? contentPadding;
 
   /// 前导不是色块或设备块时，用于计算分隔线起点。
@@ -167,7 +167,7 @@ class AppListRow extends StatelessWidget implements GroupedRow {
 
   /// 行尾值最多占行宽的 [_valueMaxWidthFactor]，并且给标题留出它最长的一个词，
   /// 免得「Connection」这类单词被拆成两行；值本身可以在词间换到两行。
-  double _valueMaxWidth(
+  double? _valueMaxWidth(
     BuildContext context,
     double rowWidth,
     TextStyle titleStyle,
@@ -213,7 +213,28 @@ class AppListRow extends StatelessWidget implements GroupedRow {
     final valueText = title is WordSafeText && after + valueLine <= share
         ? math.max(wordText, valueLine)
         : wordText;
-    return math.min(share, math.max(room, after + valueText));
+    final width = math.min(share, math.max(room, after + valueText));
+    // 同行会拆词或截断时，让值使用标题下方的整行宽度。
+    final available = width - after;
+    if ((title is Text && room < width && valueLine > room - after) ||
+        valueWord > available) {
+      return null;
+    }
+    if (valueLine > available) {
+      final painter = TextPainter(
+        text: TextSpan(text: value, style: valueStyle),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 2,
+      );
+      try {
+        painter.layout(maxWidth: available);
+        if (painter.didExceedMaxLines) return null;
+      } finally {
+        painter.dispose();
+      }
+    }
+    return width;
   }
 
   @override
@@ -236,11 +257,11 @@ class AppListRow extends StatelessWidget implements GroupedRow {
             ),
           )
         : null;
-    Widget? end(double rowWidth) {
-      if (value case final label?) {
+    Widget? end(double? width) {
+      if (width != null) {
         return _TrailingValue(
-          label: label,
-          maxWidth: _valueMaxWidth(context, rowWidth, type.body, arrow),
+          label: value!,
+          maxWidth: width,
           style: type.subheadline.copyWith(
             color: enabled ? colors.textSecondary : colors.disabled,
           ),
@@ -260,55 +281,69 @@ class AppListRow extends StatelessWidget implements GroupedRow {
       return trailing ?? arrow;
     }
 
-    Widget tile(double rowWidth) => ListTile(
-      enabled: enabled,
-      selected: selected,
-      selectedColor: titleColor,
-      onTap: onTap,
-      onLongPress: onLongPress,
-      contentPadding:
-          contentPadding ??
-          const EdgeInsets.symmetric(
-            horizontal: DesignTokens.componentListRowPadding,
-          ),
-      minTileHeight: leading is DeviceIdentity || leading is DeviceBlock
-          ? DesignTokens.componentDeviceTileSize + 2 * _deviceRowVerticalPadding
-          : DesignTokens.componentListRowHeight,
-      minVerticalPadding: DesignTokens.componentListRowVerticalPadding,
-      minLeadingWidth: DesignTokens.componentIconTileSize,
-      horizontalTitleGap: DesignTokens.componentListRowGap,
-      splashColor: colors.page.withAlpha(0),
-      focusColor: colors.pressed,
-      hoverColor: colors.pressed,
-      leading: leading,
-      title: DefaultTextStyle.merge(
-        style: type.body.copyWith(color: titleColor),
-        maxLines: titleMaxLines,
-        overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
-        child: title is Text ? WordFitText(title as Text) : title,
-      ),
-      subtitle: subtitle == null
-          ? null
-          : Padding(
-              padding: const EdgeInsets.only(top: _subtitleGap),
-              child: DefaultTextStyle.merge(
-                style: type.subheadline.copyWith(
-                  color: enabled ? colors.textSecondary : colors.disabled,
-                ),
-                maxLines: subtitleMaxLines,
-                overflow: TextOverflow.ellipsis,
-                child: subtitle!,
-              ),
+    Widget tile(double? width) {
+      final stacked = value != null && width == null;
+      return ListTile(
+        enabled: enabled,
+        selected: selected,
+        selectedColor: titleColor,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        contentPadding:
+            contentPadding ??
+            const EdgeInsets.symmetric(
+              horizontal: DesignTokens.componentListRowPadding,
             ),
-      trailing: end(rowWidth),
-    );
+        minTileHeight: leading is DeviceIdentity || leading is DeviceBlock
+            ? DesignTokens.componentDeviceTileSize +
+                  2 * _deviceRowVerticalPadding
+            : DesignTokens.componentListRowHeight,
+        minVerticalPadding: DesignTokens.componentListRowVerticalPadding,
+        minLeadingWidth: DesignTokens.componentIconTileSize,
+        horizontalTitleGap: DesignTokens.componentListRowGap,
+        splashColor: colors.page.withAlpha(0),
+        focusColor: colors.pressed,
+        hoverColor: colors.pressed,
+        leading: leading,
+        title: DefaultTextStyle.merge(
+          style: type.body.copyWith(color: titleColor),
+          maxLines: titleMaxLines,
+          overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
+          child: title is Text ? WordFitText(title as Text) : title,
+        ),
+        subtitle: subtitle == null && !stacked
+            ? null
+            : Padding(
+                padding: const EdgeInsets.only(top: _subtitleGap),
+                child: DefaultTextStyle.merge(
+                  style: type.subheadline.copyWith(
+                    color: enabled ? colors.textSecondary : colors.disabled,
+                  ),
+                  maxLines: stacked ? null : subtitleMaxLines,
+                  overflow: stacked || subtitleMaxLines == null
+                      ? TextOverflow.clip
+                      : TextOverflow.ellipsis,
+                  child: stacked
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [WordFitText(Text(value!)), ?subtitle],
+                        )
+                      : subtitle!,
+                ),
+              ),
+        trailing: end(width),
+      );
+    }
 
     return ListRowPressReporter(
       enabled: interactive,
       child: value == null
-          ? tile(0)
+          ? tile(null)
           : LayoutBuilder(
-              builder: (context, constraints) => tile(constraints.maxWidth),
+              builder: (context, constraints) => tile(
+                _valueMaxWidth(context, constraints.maxWidth, type.body, arrow),
+              ),
             ),
     );
   }
