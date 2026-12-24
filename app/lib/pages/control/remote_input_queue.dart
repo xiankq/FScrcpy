@@ -46,6 +46,25 @@ final class RemoteInputQueue {
     RemoteBinding binding,
   ) {
     if (_closed) return Future<void>.value();
+    // 仅合并连续、同位置、同方向且仍能由一个 scrcpy 滚动包完整表达的增量。
+    if (action is ControlScroll && _pending.isNotEmpty) {
+      final tail = _pending.last;
+      final previous = tail.action;
+      if (previous is ControlScroll &&
+          tail.binding == binding &&
+          tail.target == target &&
+          previous.point == action.point &&
+          previous.buttons == action.buttons &&
+          previous.horizontal * action.horizontal >= 0 &&
+          previous.vertical * action.vertical >= 0) {
+        final x = previous.horizontal + action.horizontal;
+        final y = previous.vertical + action.vertical;
+        if (x >= -16 && x < 16 && y >= -16 && y < 16) {
+          tail.action = action.copyWith(horizontal: x, vertical: y);
+          return tail.waiter.future;
+        }
+      }
+    }
     final pointerKey = action is ControlTouch
         ? (binding, action.pointerId)
         : null;

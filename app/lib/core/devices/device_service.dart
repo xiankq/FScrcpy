@@ -1135,6 +1135,7 @@ final class DeviceService
             _fail('identity_changed', l10n.sysLinkConfigKeyMismatch);
           }
         }
+        connection.verifiedApiLevel = observed.apiLevel;
         verifiedFacts = facts;
         observedSerial = observed.serial;
         // 写入失败时 DeviceConnectionPool 仍持有候选，负责精确回收；尚未发布业务成功。
