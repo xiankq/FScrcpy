@@ -10,6 +10,7 @@ import 'package:fscrcpy/core/devices/models/device_records_import.dart';
 import 'package:fscrcpy/core/devices/models/device_records_snapshot.dart';
 import 'package:uuid/uuid.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/utils/stored_json.dart';
 
 export 'package:fscrcpy/core/devices/models/device_record.dart'
     show DeviceRecord, DeviceTransport, DeviceRecordsFailure;
@@ -408,7 +409,7 @@ final class DeviceRecordStorage {
           l10n.sysDeviceRecordsTooLarge,
         );
       }
-      final document = recordObject(jsonDecode(utf8.decode(bytes)));
+      final document = recordObject(await decodeStoredJson(bytes));
       final version = document['version'];
       if (version is int && version > 3) {
         throw DeviceRecordsFailure(

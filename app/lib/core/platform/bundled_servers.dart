@@ -2,6 +2,7 @@ import 'package:fscrcpy/core/platform/bundled_server_files.dart';
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -39,46 +40,39 @@ class BundledServers {
         'Bundled server directory is not a directory',
       );
     }
-    final replacements = <String, List<int>>{};
+    // 各产物独立核验。只有缓存缺失或内容不符时，才向引擎请求压缩包。
     final artifacts = <String, Uint8List>{};
-    for (final artifact in manifest) {
-      final file = File('${directory.path}/${artifact.id}');
-      final type = await FileSystemEntity.type(file.path, followLinks: false);
-      if (type == FileSystemEntityType.file) {
+    final replacements = <String, Uint8List>{};
+    await Future.wait(
+      manifest.map((artifact) async {
+        final id = artifact.id;
+        final file = File('${directory.path}/$id');
         final cached = await artifact.readVerified(file);
         if (cached != null) {
-          artifacts[artifact.id] = cached;
-          continue;
+          artifacts[id] = cached;
+          return;
         }
-      }
-      if (type != FileSystemEntityType.file &&
-          type != FileSystemEntityType.notFound) {
-        throw FormatException('Invalid cached bundled server: ${artifact.id}');
-      }
-      final data = await _bundle.load('$_prefix${artifact.id}.zlib');
-      final output = _BoundedBytes(artifact.size);
-      final decoder = ZLibDecoder().startChunkedConversion(output);
-      decoder.add(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      );
-      decoder.close();
-      final bytes = output.bytes.takeBytes();
-      if (!artifact.matches(bytes)) {
-        throw FormatException(
-          'Bundled server size or SHA-256 mismatch: ${artifact.id}',
-        );
-      }
-      replacements[artifact.id] = bytes;
-      artifacts[artifact.id] = bytes;
-    }
+        final data = await _bundle.load('$_prefix$id.zlib');
+        final bytes = await artifact.unpack(data);
+        replacements[id] = bytes;
+        artifacts[id] = bytes;
+      }),
+    );
     // 发布任何替换前先核验全部必需负载。
-    if (replacements.isNotEmpty) await directory.create(recursive: true);
-    for (final entry in replacements.entries) {
-      final staging = await directory.createTemp('.${entry.key}-');
+    if (replacements.isNotEmpty) {
+      await directory.create(recursive: true);
+      final staging = await directory.createTemp('.install-');
       try {
-        final file = File('${staging.path}/payload');
-        await file.writeAsBytes(entry.value, flush: true);
-        await file.rename('${directory.path}/${entry.key}');
+        final files = await Future.wait(
+          replacements.entries.map(
+            (entry) =>
+                File('${staging.path}/${entry.key}')
+                    .writeAsBytes(entry.value, flush: true),
+          ),
+        );
+        for (final file in files) {
+          await file.rename('${directory.path}/${file.uri.pathSegments.last}');
+        }
       } finally {
         await staging.delete(recursive: true);
       }
@@ -151,14 +145,33 @@ class _Artifact {
   bool matches(List<int> bytes) =>
       bytes.length == size && sha256.convert(bytes).toString() == hash;
 
-  Future<Uint8List?> readVerified(File file) async {
-    if (await file.length() != size) return null;
-    final bytes = BytesBuilder(copy: false);
-    await for (final chunk in file.openRead()) {
-      if (bytes.length + chunk.length > size) return null;
-      bytes.add(chunk);
+  Future<Uint8List> unpack(ByteData data) => Isolate.run(() {
+    final output = _BoundedBytes(size);
+    final decoder = ZLibDecoder().startChunkedConversion(output);
+    decoder.add(Uint8List.sublistView(data));
+    decoder.close();
+    final bytes = output.bytes.takeBytes();
+    if (!matches(bytes)) {
+      throw FormatException('Bundled server size or SHA-256 mismatch: $id');
     }
-    final contents = bytes.takeBytes();
-    return matches(contents) ? contents : null;
+    return bytes;
+  });
+
+  Future<Uint8List?> readVerified(File file) async {
+    final type = await FileSystemEntity.type(file.path, followLinks: false);
+    if (type == FileSystemEntityType.notFound) return null;
+    if (type != FileSystemEntityType.file) {
+      throw FormatException('Invalid cached bundled server: $id');
+    }
+    return Isolate.run(() async {
+      if (await file.length() != size) return null;
+      final bytes = BytesBuilder(copy: false);
+      await for (final chunk in file.openRead()) {
+        if (bytes.length + chunk.length > size) return null;
+        bytes.add(chunk);
+      }
+      final contents = bytes.takeBytes();
+      return matches(contents) ? contents : null;
+    });
   }
 }

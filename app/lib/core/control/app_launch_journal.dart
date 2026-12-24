@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:fscrcpy/core/control/app_launch_permit.dart';
 import 'package:fscrcpy/core/control/models/app_launch_record.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/settings/app_locale.dart';
+import 'package:fscrcpy/utils/stored_json.dart';
 
 /// 单次打开的准入；调用方在实际交给控制队列前认领，取消后不能再次认领。
 ///
@@ -102,19 +104,19 @@ final class AppLaunchJournal {
     if (type == FileSystemEntityType.notFound) return;
     if (type != FileSystemEntityType.file) _invalid();
     final input = await file.open();
-    final bytes = <int>[];
+    final bytes = BytesBuilder(copy: false);
     try {
       while (bytes.length <= _maximumBytes) {
         final chunk = await input.read(_maximumBytes + 1 - bytes.length);
         if (chunk.isEmpty) break;
-        bytes.addAll(chunk);
+        bytes.add(chunk);
       }
     } finally {
       await input.close();
     }
     if (bytes.length > _maximumBytes) _invalid();
     try {
-      final value = jsonDecode(utf8.decode(bytes));
+      final value = await decodeStoredJson(bytes.takeBytes());
       if (value is! Map ||
           value.length != 2 ||
           value['version'] is! int ||
