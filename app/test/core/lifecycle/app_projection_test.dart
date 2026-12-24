@@ -8,7 +8,6 @@ import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_reader.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
-import 'package:fscrcpy/core/diagnostics/diagnostic_log.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
 import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/incoming_shares.dart';
@@ -145,11 +144,15 @@ void main() {
   });
 }
 
-class _Session implements AppSession {
-  _Session(this.events, String label)
-    : initialState = AppState(
-        focusedDeviceId: label,
-        audioError: '$label audio',
+class _Session extends AppSession {
+  _Session(Stream<RuntimeEvent> events, String label)
+    : super(
+        events: events,
+        initialize: false,
+        initialState: AppState(
+          focusedDeviceId: label,
+          audioError: '$label audio',
+        ),
       );
 
   int closes = 0;
@@ -157,19 +160,9 @@ class _Session implements AppSession {
   final IncomingShares incomingShares = _Shares();
   final DeviceReader devices = _Devices();
   @override
-  final Stream<RuntimeEvent> events;
-  @override
-  final AppState initialState;
-  @override
-  bool get initialize => false;
-  @override
-  DiagnosticLog? get diagnostics => null;
-  @override
   Future<void> Function() get close => () async {
     closes++;
   };
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Settings implements SettingsManagement {

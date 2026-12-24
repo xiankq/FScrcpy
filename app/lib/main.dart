@@ -1,7 +1,6 @@
 import 'dart:io';
 
-import 'package:desktop_multi_window/desktop_multi_window.dart';
-import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/app_startup.dart';
@@ -16,7 +15,7 @@ import 'package:fscrcpy/core/platform/window_launch_route.dart';
 import 'package:fscrcpy/router/mobile_remote_app.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
 
-Future<void> main([List<String> args = const []]) async {
+void main([List<String> args = const []]) {
   enableDesktopRemoteWindows();
   final binding = WidgetsFlutterBinding.ensureInitialized();
   final initialRoute = binding.platformDispatcher.defaultRouteName;
@@ -26,8 +25,10 @@ Future<void> main([List<String> args = const []]) async {
     runApp(MobileRemoteApp(windowId: windowId));
     return;
   }
-  // A second engine cannot own the application's ADB admission scope.
-  if (await _isSeparateEngine()) {
+  // desktop_multi_window 在三端都以 multi_window、窗口 ID、参数启动子引擎。
+  // 子引擎不能接管主会话，主窗口也无需等一次平台通道往返才开始绘制。
+  if (args.firstOrNull == 'multi_window' ||
+      Uri.tryParse(initialRoute)?.path == independentWindowPath) {
     // This message has no application session or provider dependencies.
     // ignore: riverpod_lint/missing_provider_scope
     runApp(
@@ -62,9 +63,16 @@ Future<void> main([List<String> args = const []]) async {
 Future<AppBootstrap> _loadSession() async {
   DiagnosticLog? diagnostics;
   try {
-    diagnostics = await appDiagnostics();
+    final directory = await getApplicationSupportDirectory();
+    diagnostics = await appDiagnostics(directory);
     diagnostics.record(DiagnosticArea.app, 'bootstrap.started');
-    final session = await bootstrapApp(diagnostics: diagnostics);
+    final session = await bootstrapApp(
+      diagnostics: diagnostics,
+      createSession: () => AppBootstrap.initialize(
+        dataDirectory: directory.path,
+        diagnostics: diagnostics,
+      ),
+    );
     diagnostics.record(DiagnosticArea.app, 'bootstrap.ready');
     return session;
   } catch (error) {
@@ -76,31 +84,5 @@ Future<AppBootstrap> _loadSession() async {
     );
     await diagnostics?.flush();
     rethrow;
-  }
-}
-
-Future<bool> _isSeparateEngine() async {
-  final requestedRoute =
-      WidgetsBinding.instance.platformDispatcher.defaultRouteName;
-  if (Uri.tryParse(requestedRoute)?.path == '/__independent_remote') {
-    return true;
-  }
-  if (!Platform.isLinux && !Platform.isMacOS && !Platform.isWindows) {
-    return false;
-  }
-  try {
-    final controller = await WindowController.fromCurrentEngine();
-    return controller.arguments.isNotEmpty;
-  } on MissingPluginException {
-    return false;
-  } on Exception catch (error, stack) {
-    FlutterError.reportError(
-      FlutterErrorDetails(
-        exception: error,
-        stack: stack,
-        context: ErrorDescription('reading the desktop window launch'),
-      ),
-    );
-    return false;
   }
 }
