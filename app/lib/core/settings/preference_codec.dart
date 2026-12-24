@@ -25,6 +25,7 @@ abstract final class PreferenceCodec {
         backgroundKeepAlive: values['backgroundKeepAlive'] as bool?,
         notificationAlerts: values['notificationAlerts'] as bool?,
         callAlerts: values['callAlerts'] as bool?,
+        previewUpdates: values['previewUpdates'] as bool?,
         adbBurstMode: values['adbBurstMode'] as bool?,
         fileViewMode: values['fileViewMode'] == null
             ? null
@@ -109,6 +110,7 @@ abstract final class PreferenceCodec {
       backgroundKeepAlive: values.backgroundKeepAlive,
       notificationAlerts: values.notificationAlerts,
       callAlerts: values.callAlerts,
+      previewUpdates: values.previewUpdates,
       adbBurstMode: values.adbBurstMode,
       fileViewMode: values.fileViewMode,
       fileSortKey: values.fileSortKey,
@@ -127,6 +129,7 @@ abstract final class PreferenceCodec {
     'backgroundKeepAlive': ?values.backgroundKeepAlive,
     'notificationAlerts': ?values.notificationAlerts,
     'callAlerts': ?values.callAlerts,
+    'previewUpdates': ?values.previewUpdates,
     'adbBurstMode': ?values.adbBurstMode,
     if (values.fileViewMode case final value?) 'fileViewMode': value.name,
     if (values.fileSortKey case final value?) 'fileSortKey': value.name,

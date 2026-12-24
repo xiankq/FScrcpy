@@ -9,7 +9,10 @@ import 'package:fscrcpy/core/platform/app_update_provider.dart';
 import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
 import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/pages/settings/app_updates_page.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/form_controls.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -103,6 +106,28 @@ void main() {
     expect(find.text('前往发布渠道'), findsOneWidget);
   });
 
+  testWidgets('切换「接收预览版更新」后保存选择并清除上次结果', (tester) async {
+    final saved = <bool?>[];
+    await _showUpdates(
+      tester,
+      size: const Size(390, 844),
+      readReleases: () async => [],
+      saved: saved,
+    );
+    await tester.tap(find.text('检查'));
+    await tester.pumpAndSettle();
+    expect(find.text('已是最新版本'), findsOneWidget);
+
+    await tester.tap(find.byType(ConnectSwitch));
+    await tester.pumpAndSettle();
+    expect(saved, [true]);
+    expect(
+      tester.widget<ConnectSwitch>(find.byType(ConnectSwitch)).value,
+      isTrue,
+    );
+    expect(find.text('已是最新版本'), findsNothing);
+  });
+
   testWidgets('窄屏双倍字号下当前版本和构建号随行增高', (tester) async {
     await _showUpdates(
       tester,
@@ -125,6 +150,7 @@ Future<void> _showUpdates(
   double textScale = 1,
   Future<List<AppRelease>> Function()? readReleases,
   Future<AppInfo> Function()? readInfo,
+  List<bool?>? saved,
 }) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -144,6 +170,9 @@ Future<void> _showUpdates(
               ),
         ),
         recoveryStateProvider.overrideWith(FixedRecovery.new),
+        preferencesProvider.overrideWith(
+          () => _RecordingPreferences(saved ?? []),
+        ),
         appUpdateReaderProvider.overrideWithValue(readReleases),
       ],
       child: MaterialApp(
@@ -158,6 +187,17 @@ Future<void> _showUpdates(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+class _RecordingPreferences extends FixedPreferences {
+  _RecordingPreferences(this.saved);
+  final List<bool?> saved;
+
+  @override
+  Future<void> update(PreferenceChanges patch) async {
+    saved.add(patch.previewUpdates);
+    state = state.copyWith(values: state.values.apply(patch));
+  }
 }
 
 class _UnexpectedFailure implements Exception {

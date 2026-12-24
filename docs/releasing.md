@@ -20,13 +20,13 @@
 3. **Release** 工作流等待该提交的 **CI** 和全部打包作业成功。收到环境审核请求时核对标签和 Android 签名。工作流会生成构建来源证明，在草稿中核对上传后的文件和 SHA-256，再公开发布。
 4. 从公开的发布页下载本次包，核对文件校验值并按实际提供的平台试装。Android 从上一已发布版本覆盖并打开应用，Windows 试装安装器并启动便携包，Linux 试装对应包并启动 AppImage，macOS 从下载的 DMG 安装并打开。确认原设备记录和设置仍可读取。
 
-公开预览标记为 **Pre-release**。正式版标记为 **Latest**，附带更新清单。两者都附带 iOS 模拟器包和未签名的真机编译归档。iOS 真机公开分发需另行配置 Apple 签名及 TestFlight 或 App Store。
+公开预览标记为 **Pre-release**。正式版标记为 **Latest**。两者都附带更新清单、iOS 模拟器包和未签名的真机编译归档。iOS 真机公开分发需另行配置 Apple 签名及 TestFlight 或 App Store。
 
 上传中断时重跑失败的工作流。它会复用草稿里校验和一致的附件。已公开的版本有问题时，递增版本或构建号并发布修正版，保留旧发布供用户核对来源。
 
 ### 验证应用更新
 
-正式 Android、Windows、macOS、Linux 和 iOS 包从 GitHub 最新正式发布读取 `release-feed.json`。清单保留历次正式版本的记录和对应下载页。公开预览与 Actions 试打包使用各自的手动下载渠道。
+正式 Android、Windows、macOS、Linux 和 iOS 包从 GitHub 最新正式发布读取 `release-feed.json`。清单保留历次正式版本的记录和对应下载页。每个公开预览附带只含自己的同名清单，用户打开「接收预览版更新」后，应用从仓库的发布列表找到最近一份。Actions 试打包不配置更新源。
 
 清单由[发布脚本](../scripts/release.dart)生成，字段和校验以 [`AppRelease.fromJson`](../app/lib/core/platform/app_release.dart) 为准。改动格式时，核对已发布的客户端仍能读取清单。
 

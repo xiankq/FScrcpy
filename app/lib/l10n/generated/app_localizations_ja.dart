@@ -7672,6 +7672,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCheckAction => '確認';
 
   @override
+  String get settingsPreviewUpdatesTitle => 'プレビュー版の更新を受け取る';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'アップデートの確認にプレビュー版を含めます。新機能を早く試せますが、動作が不安定な場合があります。';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return '新しいバージョン $version が利用可能';
   }

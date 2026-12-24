@@ -2263,6 +2263,8 @@
   "settingsVersionWithBuild": "{version} (bản dựng {build})",
   "settingsCheckForUpdatesTitle": "Kiểm tra cập nhật",
   "settingsCheckAction": "Kiểm tra",
+  "settingsPreviewUpdatesTitle": "Nhận bản cập nhật xem trước",
+  "settingsPreviewUpdatesDescription": "Bao gồm bản xem trước khi kiểm tra cập nhật. Bản xem trước có tính năng mới sớm hơn nhưng có thể không ổn định.",
   "settingsNewVersionAvailable": "Đã có phiên bản mới {version}",
   "settingsAboutSection": "Giới thiệu",
   "settingsLicensesTitle": "Giấy phép nguồn mở",

@@ -49,6 +49,8 @@
   "settingsVersionWithBuild": "{version} (Build {build})",
   "settingsCheckForUpdatesTitle": "Updates suchen",
   "settingsCheckAction": "Prüfen",
+  "settingsPreviewUpdatesTitle": "Vorschauversionen erhalten",
+  "settingsPreviewUpdatesDescription": "Bezieht Vorschauversionen in die Updatesuche ein. Sie bieten neue Funktionen früher, können aber instabil sein.",
   "settingsNewVersionAvailable": "Neue Version {version} verfügbar",
   "settingsAboutSection": "Info",
   "settingsLicensesTitle": "Open-Source-Lizenzen",

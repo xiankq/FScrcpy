@@ -8543,6 +8543,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsCheckAction => 'Проверить';
 
   @override
+  String get settingsPreviewUpdatesTitle => 'Получать предварительные версии';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'Учитывать предварительные версии при проверке обновлений. В них раньше появляются новые функции, но они могут работать нестабильно.';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return 'Доступна новая версия $version';
   }

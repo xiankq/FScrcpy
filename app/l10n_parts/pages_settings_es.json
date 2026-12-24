@@ -49,6 +49,8 @@
   "settingsVersionWithBuild": "{version} (build {build})",
   "settingsCheckForUpdatesTitle": "Buscar nueva versión",
   "settingsCheckAction": "Buscar",
+  "settingsPreviewUpdatesTitle": "Recibir versiones preliminares",
+  "settingsPreviewUpdatesDescription": "Incluye las versiones preliminares al buscar actualizaciones. Ofrecen antes las novedades, pero pueden ser inestables.",
   "settingsNewVersionAvailable": "Nueva versión {version} disponible",
   "settingsAboutSection": "Información",
   "settingsLicensesTitle": "Licencias de código abierto",

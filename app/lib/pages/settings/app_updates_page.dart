@@ -6,10 +6,13 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/platform/app_info.dart';
 import 'package:fscrcpy/core/platform/app_release.dart';
 import 'package:fscrcpy/core/platform/app_update_provider.dart';
 import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/theme.dart';
@@ -17,6 +20,7 @@ import 'package:fscrcpy/widgets/action_row.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
@@ -27,6 +31,8 @@ import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
 import 'package:fscrcpy/widgets/status_tag.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import 'widgets/settings_row.dart';
 
 class AppUpdatesPage extends HookConsumerWidget {
   const AppUpdatesPage({super.key});
@@ -40,6 +46,8 @@ class AppUpdatesPage extends HookConsumerWidget {
     final info = useFuture(useMemoized(read, [read, infoAttempt.value]));
     final releases = useState<List<AppRelease>>([]);
     final checking = useState(false);
+    final preferences = ref.watch(preferencesProvider);
+    final savingPreviews = useState(false);
     // 检查结果按当前界面语言显示，切换语言后跟着换。
     final status = useState<String Function(AppLocalizations)?>(null);
     final installed = info.data;
@@ -182,9 +190,32 @@ class AppUpdatesPage extends HookConsumerWidget {
                 ? (l10n) => l10n.settingsUpdateCheckFailed
                 : (l10n) => l10n.settingsUpToDate)
           : current == null
-          ? (l10n) => l10n.settingsUpdateVersionUnknown(found.version)
-          : (l10n) => l10n.settingsFoundVersion(found.version);
+          ? (l10n) => l10n.settingsUpdateVersionUnknown(found.label)
+          : (l10n) => l10n.settingsFoundVersion(found.label);
       if (found != null && current != null) await present(found, current);
+    }
+
+    Future<void> setPreviewUpdates(bool enabled) async {
+      savingPreviews.value = true;
+      try {
+        await ref
+            .read(preferencesProvider.notifier)
+            .update(PreferenceChanges(previewUpdates: enabled));
+        // 上次的结果按原来的范围查到，重新检查前不再显示。
+        if (context.mounted) {
+          releases.value = [];
+          status.value = null;
+        }
+      } catch (error) {
+        if (context.mounted) {
+          feedback(
+            context,
+            failureMessage(error, fallback: context.l10n.settingsSaveFailed),
+          );
+        }
+      } finally {
+        if (context.mounted) savingPreviews.value = false;
+      }
     }
 
     // 读不到已安装的版本时，最新版本只能交给用户自己判断。
@@ -231,13 +262,25 @@ class AppUpdatesPage extends HookConsumerWidget {
                 ),
                 onTap: checking.value ? null : check,
               ),
+              SettingsRow(
+                icon: LucideIcons.flaskConical,
+                title: context.l10n.settingsPreviewUpdatesTitle,
+                subtitle: context.l10n.settingsPreviewUpdatesDescription,
+                trailing: ConnectSwitch(
+                  value: preferences.values.previewUpdates,
+                  onChanged:
+                      checking.value ||
+                          savingPreviews.value ||
+                          preferences.error != null
+                      ? null
+                      : setPreviewUpdates,
+                ),
+              ),
               if (newer != null && installed != null)
                 ActionRow(
                   icon: AppIcons.download,
                   color: FunctionTone.transfer,
-                  title: context.l10n.settingsNewVersionAvailable(
-                    newer.version,
-                  ),
+                  title: context.l10n.settingsNewVersionAvailable(newer.label),
                   onTap: () => present(newer, installed),
                 ),
               if (latestUnverified case final release?)
@@ -300,7 +343,7 @@ class _ReleaseCard extends StatelessWidget {
           Row(
             spacing: DesignTokens.spacingSm,
             children: [
-              Flexible(child: Text(release.version, style: type.title3)),
+              Flexible(child: Text(release.label, style: type.title3)),
               if (installed)
                 StatusTag(
                   context.l10n.settingsInstalledTag,
@@ -369,7 +412,7 @@ class _UpdatePrompt extends StatelessWidget {
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
     final title = Text(
-      context.l10n.settingsNewVersionAvailable(latest.version),
+      context.l10n.settingsNewVersionAvailable(latest.label),
       style: type.headline,
     );
     final detail = Text(
@@ -434,7 +477,7 @@ class _UpdatePrompt extends StatelessWidget {
     if (!wide) {
       return AppAlertDialog(
         glass: true,
-        title: Text(context.l10n.settingsNewVersionAvailable(latest.version)),
+        title: Text(context.l10n.settingsNewVersionAvailable(latest.label)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

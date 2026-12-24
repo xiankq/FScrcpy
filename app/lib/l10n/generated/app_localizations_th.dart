@@ -8312,6 +8312,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsCheckAction => 'ตรวจสอบ';
 
   @override
+  String get settingsPreviewUpdatesTitle => 'รับอัปเดตเวอร์ชันพรีวิว';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'รวมเวอร์ชันพรีวิวเมื่อตรวจหาอัปเดต ได้ใช้ฟีเจอร์ใหม่ก่อนใคร แต่อาจไม่เสถียร';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return 'มีเวอร์ชันใหม่ $version';
   }

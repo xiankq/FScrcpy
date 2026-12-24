@@ -8409,6 +8409,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsCheckAction => 'Kiểm tra';
 
   @override
+  String get settingsPreviewUpdatesTitle => 'Nhận bản cập nhật xem trước';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'Bao gồm bản xem trước khi kiểm tra cập nhật. Bản xem trước có tính năng mới sớm hơn nhưng có thể không ổn định.';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return 'Đã có phiên bản mới $version';
   }
