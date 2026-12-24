@@ -31,7 +31,11 @@ final fileChangesProvider = Provider<Stream<FileChange>>((ref) {
             : null;
         if (kind == null) return null;
         final deviceId = event.deviceId;
-        return FileChange(kind, deviceId: deviceId);
+        return FileChange(
+          kind,
+          deviceId: deviceId,
+          progressId: data is FileTransferProgress ? data.transferId : null,
+        );
       })
       .where((event) => event != null)
       .cast<FileChange>();

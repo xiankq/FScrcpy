@@ -15,12 +15,21 @@ part 'transfer_query_provider.g.dart';
 
 Duration? _noRetry(int retryCount, Object error) => null;
 
-CoalescedQuery<T> _observeChanges<T>(Ref ref, Future<T> Function() read) {
+CoalescedQuery<T> _observeChanges<T>(
+  Ref ref,
+  Future<T> Function() read, {
+  bool Function(String)? tracks,
+}) {
   final query = CoalescedQuery(
     read,
     invalidations: ref
         .watch(fileChangesProvider)
-        .where((event) => event.kind != FileChangeKind.directory),
+        .where(
+          (event) =>
+              event.kind != FileChangeKind.directory &&
+              (event.progressId == null ||
+                  (tracks?.call(event.progressId!) ?? false)),
+        ),
   );
   ref.onDispose(() => unawaited(query.close()));
   return query;
@@ -34,6 +43,7 @@ final _historyReadProvider = Provider.autoDispose((ref) {
 
 final _detailsReadProvider = Provider.autoDispose.family((ref, String id) {
   final transfers = ref.watch(fileTransfersProvider);
+  Set<String>? members;
   return _observeChanges(ref, () async {
     final result = await transfers.readTransfer(id);
     if (result.id != id) {
@@ -42,8 +52,9 @@ final _detailsReadProvider = Provider.autoDispose.family((ref, String id) {
         l10n.coreTransferReceiptWrongTask,
       );
     }
+    members = {id, for (final item in result.items) item.id};
     return result;
-  });
+  }, tracks: (task) => members?.contains(task) ?? true);
 });
 
 final _historyRevisionProvider = StreamProvider.autoDispose(

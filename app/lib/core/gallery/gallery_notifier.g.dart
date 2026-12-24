@@ -69,7 +69,7 @@ final class GalleryNotifierProvider
   }
 }
 
-String _$galleryNotifierHash() => r'4281d0e2103e05c64b2054bd3e32206d4a774df6';
+String _$galleryNotifierHash() => r'9d7ad7cf0571604e949320f64af911a1ca54db14';
 
 /// 一个相册页的照片和视频。首次读取边到边显示；已有内容时读完再整批替换，
 /// 浏览中不会被半份结果打乱。读取失败保留已显示的内容。

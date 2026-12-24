@@ -43,7 +43,7 @@ void main() {
   List<String?> paths() =>
       container.read(provider).items.map((file) => file.path).toList();
 
-  test('首次读取每到一批就显示，读完标记为完整结果', () async {
+  test('首次读取立即显示首批，读完立即交付后续内容并标记为完整结果', () async {
     final done = container.read(provider.notifier).load();
     library.reads.single.add([_file('/a.jpg')]);
     await flushProviders(container);

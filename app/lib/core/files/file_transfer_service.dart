@@ -607,15 +607,13 @@ class FileTransferService implements FileTransfers {
   Future<FileTransferSnapshot> readTransfer(String id) async {
     final task = _tasks[id];
     if (task == null) throw FileFailure('not_found', l10n.coreTransferNotFound);
+    final members = _tasks.values
+        .where((item) => item.record.batchId == task.record.batchId)
+        .toList();
     return _snapshot(task).copyWith(
-      items:
-          _tasks.values
-              .where((item) => item.record.batchId == task.record.batchId)
-              .map(_snapshot)
-              .toList()
-            ..sort((a, b) => a.itemIndex.compareTo(b.itemIndex)),
-      batch: summarizeTransferBatches(_tasks.values.map((task) => task.record))
-          .where((batch) => batch.batchId == task.record.batchId)
+      items: members.map(_snapshot).toList()
+        ..sort((a, b) => a.itemIndex.compareTo(b.itemIndex)),
+      batch: summarizeTransferBatches(members.map((item) => item.record))
           .firstOrNull,
     );
   }
@@ -1659,6 +1657,7 @@ class FileTransferService implements FileTransfers {
         expected: expected,
         cancellation: token,
         onProgress: (bytes) {
+          if (task.record.transferred == bytes) return;
           task.record = task.record.copyWith(transferred: bytes);
           if (!_events.isClosed) {
             _events.add(FileTransferProgress(task.record.id, bytes));

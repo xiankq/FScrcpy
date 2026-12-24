@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/core/files/file_transfers.dart';
+import 'package:fscrcpy/core/files/transfer_query_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
@@ -68,7 +69,15 @@ class TransferHistoryRow extends HookConsumerWidget {
         identical(ref.read(fileTransfersProvider), transfers);
     final active = transferHistoryActive(task);
     final total = task.totalBytes ?? task.total ?? 0;
-    final completed = task.completedBytes ?? task.transferred;
+    final latest = task.status == FileTransferStatus.running
+        ? ref.watch(transferDetailsProvider(task.id)).value
+        : null;
+    final completed =
+        (row.members.length > 1
+            ? latest?.batch?.transferred
+            : latest?.transferred) ??
+        task.completedBytes ??
+        task.transferred;
     final progress = transferProgressValue(completed, total);
     final devices = ref
         .watch(deviceListProvider)

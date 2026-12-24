@@ -22,6 +22,7 @@ part 'gallery_notifier.g.dart';
 class GalleryNotifier extends _$GalleryNotifier {
   StreamSubscription<List<FileCatalogEntry>>? _read;
   Completer<void>? _done;
+  Timer? _publish;
 
   @override
   GalleryState build(DeviceSnapshot device, {required Object scope}) {
@@ -42,12 +43,7 @@ class GalleryNotifier extends _$GalleryNotifier {
         );
       }
     });
-    ref.onDispose(() {
-      unawaited(_read?.cancel());
-      _read = null;
-      _done?.complete();
-      _done = null;
-    });
+    ref.onDispose(_stopRead);
     final previous = ref.read(galleryHistoryProvider.notifier).read(device);
     return GalleryState(
       items: previous?.items ?? const [],
@@ -57,6 +53,8 @@ class GalleryNotifier extends _$GalleryNotifier {
 
   /// 旧连接上的读取不再交付结果；等待它的调用随之结束。
   void _stopRead() {
+    _publish?.cancel();
+    _publish = null;
     unawaited(_read?.cancel());
     _read = null;
     final done = _done;
@@ -76,6 +74,8 @@ class GalleryNotifier extends _$GalleryNotifier {
     late final StreamSubscription<List<FileCatalogEntry>> read;
     bool current() => ref.mounted && identical(_read, read);
     void finish(GalleryState next) {
+      _publish?.cancel();
+      _publish = null;
       _read = null;
       _done = null;
       state = next;
@@ -88,8 +88,15 @@ class GalleryNotifier extends _$GalleryNotifier {
           (batch) {
             if (!current()) return;
             fresh.addAll(batch);
-            if (!replacing) {
+            if (replacing) return;
+            // 首批直接显示，后续分片合并发布。完成和失败时立即交付余下内容。
+            if (state.items.isEmpty) {
               state = state.copyWith(items: List.unmodifiable(fresh));
+            } else {
+              _publish ??= Timer(const Duration(milliseconds: 100), () {
+                _publish = null;
+                state = state.copyWith(items: List.unmodifiable(fresh));
+              });
             }
           },
           onError: (Object failure, StackTrace _) {
@@ -97,6 +104,7 @@ class GalleryNotifier extends _$GalleryNotifier {
             finish(
               state.copyWith(
                 loading: false,
+                items: replacing ? state.items : List.unmodifiable(fresh),
                 error: failureText(
                   failure,
                   fallback: AppText(

@@ -55,6 +55,24 @@ void main() {
       container.read(transferHistoryProvider).requireValue.transfers.single.id,
       'new',
     );
+    final details = transferDetailsProvider('new');
+    container.listen(details, (_, _) {});
+    await flushProviders(container);
+    const snapshot = FileTransferSnapshot(
+      id: 'new',
+      items: [FileTransferSnapshot(id: 'child')],
+    );
+    transfers.details.single.complete(snapshot);
+    await flushProviders(container);
+    changes.add(const FileChange(FileChangeKind.transfer, progressId: 'other'));
+    await flushProviders(container);
+    expect(transfers.details, hasLength(1));
+    changes.add(const FileChange(FileChangeKind.transfer, progressId: 'child'));
+    await flushProviders(container);
+    expect(transfers.history, hasLength(2));
+    expect(transfers.details, hasLength(2));
+    transfers.details.last.complete(snapshot);
+    await flushProviders(container);
     changes.add(const FileChange(FileChangeKind.recovery));
     expect(container.read(transferHistoryProvider).isLoading, isTrue);
     await flushProviders(container);

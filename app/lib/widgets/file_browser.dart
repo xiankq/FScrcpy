@@ -20,16 +20,51 @@ DirectoryListing buildDirectoryListing({
   required FileSortKey sortKey,
   required bool ascending,
 }) {
-  final folders = entries.where((entry) => entry.isDirectory).toList();
-  final files = entries
-      .where((entry) => !entry.isDirectory)
-      .where((entry) => fileMatchesType(entry, typeFilter))
-      .toList();
-  final folderSortKey = sortKey == FileSortKey.type
-      ? FileSortKey.name
-      : sortKey;
-  folders.sort((a, b) => compareFileEntries(a, b, folderSortKey, ascending));
-  files.sort((a, b) => compareFileEntries(a, b, sortKey, ascending));
+  // 分类和名称归一化只做一次，比较器按预先算好的键排序。
+  List<FileCatalogEntry> sorted(
+    Iterable<FileCatalogEntry> source,
+    FileSortKey key,
+  ) {
+    final rows = source.map((entry) {
+      final name = entry.name.toLowerCase();
+      final int? value = switch (key) {
+        .name => null,
+        .size => entry.size,
+        .modified => entry.modified,
+        .type => switch (fileKindOf(entry)) {
+          FileKind.other => null,
+          final kind => kind.index,
+        },
+      };
+      return (entry: entry, name: name, value: value);
+    }).toList();
+    rows.sort((a, b) {
+      final left = a.value, right = b.value;
+      // 无论升降序，缺失的元数据都排在有值的项目后面。
+      if (left == null && right != null) return 1;
+      if (left != null && right == null) return -1;
+      final order = key == FileSortKey.name
+          ? a.name.compareTo(b.name)
+          : left == null
+          ? 0
+          : left.compareTo(right!);
+      if (order != 0) return ascending ? order : -order;
+      final name = a.name.compareTo(b.name);
+      return name != 0
+          ? name
+          : (a.entry.path ?? '').compareTo(b.entry.path ?? '');
+    });
+    return [for (final row in rows) row.entry];
+  }
+
+  final folders = sorted(
+    entries.where((e) => e.isDirectory),
+    sortKey == FileSortKey.type ? FileSortKey.name : sortKey,
+  );
+  final files = sorted(
+    entries.where((e) => !e.isDirectory && fileMatchesType(e, typeFilter)),
+    sortKey,
+  );
   return DirectoryListing(folders: folders, files: files);
 }
 
@@ -44,44 +79,6 @@ bool fileMatchesType(FileCatalogEntry entry, FileTypeFilter filter) =>
 
 FileKind fileKindOf(FileCatalogEntry entry) =>
     FileKind.classify(name: entry.name, mime: entry.mime);
-
-int compareFileEntries(
-  FileCatalogEntry a,
-  FileCatalogEntry b,
-  FileSortKey sortKey,
-  bool ascending,
-) {
-  final aValue = _sortValue(a, sortKey);
-  final bValue = _sortValue(b, sortKey);
-  // 缺失元数据无法比较，无论升降序均排在有值项目后面。
-  if (aValue == null && bValue == null) return _stableNamePath(a, b);
-  if (aValue == null) return 1;
-  if (bValue == null) return -1;
-  final comparison = _comparePresentValues(aValue, bValue);
-  if (comparison != 0) return ascending ? comparison : -comparison;
-  return _stableNamePath(a, b);
-}
-
-Object? _sortValue(FileCatalogEntry entry, FileSortKey key) => switch (key) {
-  FileSortKey.name => entry.name.toLowerCase(),
-  FileSortKey.size => entry.size,
-  FileSortKey.modified => entry.modified,
-  FileSortKey.type =>
-    fileKindOf(entry) == FileKind.other ? null : fileKindOf(entry).index,
-};
-
-int _comparePresentValues(Object left, Object right) => switch ((left, right)) {
-  (final String a, final String b) => a.compareTo(b),
-  (final num a, final num b) => a.compareTo(b),
-  _ => 0,
-};
-
-int _stableNamePath(FileCatalogEntry a, FileCatalogEntry b) {
-  final nameComparison = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-  return nameComparison != 0
-      ? nameComparison
-      : (a.path ?? '').compareTo(b.path ?? '');
-}
 
 List<FileBreadcrumb> fileBreadcrumbs(String path) {
   final normalized = path == '/' ? path : path.replaceFirst(RegExp(r'/$'), '');

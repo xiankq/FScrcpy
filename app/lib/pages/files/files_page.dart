@@ -278,7 +278,7 @@ class FilesPage extends HookConsumerWidget {
 
     final all = data?.entries ?? const <FileCatalogEntry>[];
     useEffect(() {
-      if (!verified || data == null) return null;
+      if (!verified || data == null || selected.value.isEmpty) return null;
       final observed = {for (final entry in all) (entry.path ?? ''): entry};
       final complete = !data.hasMore && !data.truncated;
       final invalid = selected.value.keys.where((path) {
@@ -311,7 +311,10 @@ class FilesPage extends HookConsumerWidget {
     final unavailableFiles = listing.files.isEmpty && hasFilter;
 
     final chosen = selected.value.values.toList();
-    final visible = listing.entries.where(fileCanManage).toList();
+    final visible = useMemoized(
+      () => listing.entries.where(fileCanManage).toList(),
+      [listing],
+    );
     final allSelected =
         visible.isNotEmpty &&
         visible.every(
