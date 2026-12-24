@@ -71,7 +71,7 @@ void main() {
       ),
     );
     expect(option.enabled, isFalse);
-    expect((option.child as Text).data, contains('Try again later.'));
+    expect(find.textContaining('Try again later.'), findsOneWidget);
   });
 
   // 防回归：清晰度和帧率曾整块依赖读取手机，未连接时只显示「请先连接手机」。
@@ -86,10 +86,13 @@ void main() {
     await _open(tester, '帧率上限');
     expect(
       tester
-          .widgetList<liquid.GlassContextMenuAction>(
-            find.byType(liquid.GlassContextMenuAction),
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(liquid.GlassContextMenuAction),
+              matching: find.byType(Text),
+            ),
           )
-          .map((row) => (row.child as Text).data),
+          .map((text) => text.data),
       ['30 FPS', '60 FPS', '90 FPS', '120 FPS', '原画'],
     );
     await _choose(tester, '原画');

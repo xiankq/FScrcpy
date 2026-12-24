@@ -9,7 +9,6 @@ import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/widgets/glass/glass_action_bar.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 import 'package:fscrcpy/widgets/choice_row.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
@@ -146,29 +145,24 @@ class FileActionPopover extends HookWidget {
           MediaQuery.paddingOf(context).horizontal -
           2 * DesignTokens.componentPagePadding,
     );
-    return liquid.GlassPopover(
+    return GlassAnchoredPanel(
       controller: menu,
-      popoverWidth: width,
-      popoverBorderRadius: _panelRounded,
+      width: width,
+      radius: _panelRounded,
       alignment: liquid.GlassMenuAlignment.bottomCenter,
-      quality: opaqueGlass(context) ? liquid.GlassQuality.minimal : null,
       triggerBuilder: (context, toggle) => GlassActionBarButton(
         label: label,
         icon: icon,
         tooltip: tooltip,
         onPressed: toggle,
       ),
-      contentBuilder: (context, close) => EscapeToClose(
-        onClose: close,
-        autofocus: true,
-        child: Padding(
-          padding: const EdgeInsets.all(DesignTokens.componentMenuPadding),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: size.height * .65),
-            child: SingleChildScrollView(
-              primary: false,
-              child: content(context, close),
-            ),
+      contentBuilder: (context, close) => Padding(
+        padding: const EdgeInsets.all(DesignTokens.componentMenuPadding),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: size.height * .65),
+          child: SingleChildScrollView(
+            primary: false,
+            child: content(context, close),
           ),
         ),
       ),

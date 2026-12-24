@@ -574,11 +574,9 @@ class FilesPage extends HookConsumerWidget {
                                       },
                               ),
                             ])
-                              liquid.GlassMenuItem(
-                                title: action.label,
-                                icon: action.icon,
-                                enabled: action.onPressed != null,
-                                onTap: () {
+                              GlassMenuActionItem(
+                                action,
+                                onPressed: () {
                                   close();
                                   action.onPressed?.call();
                                 },

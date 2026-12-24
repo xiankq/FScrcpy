@@ -1,4 +1,3 @@
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
@@ -21,7 +20,7 @@ import 'package:fscrcpy/widgets/adaptive_window.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/dialogs.dart' show feedback;
-import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:fscrcpy/widgets/overlays.dart';
 
 Future<void> openPhoneApp(
@@ -157,37 +156,21 @@ Future<AppOpenMode?> _chooseMode(
   final anchor = source?.mounted == true ? source!.findRenderObject() : null;
   if (anchor is RenderBox && anchor.hasSize) {
     AppOpenMode? choice;
-    await liquid.showGlassContextMenu<void>(
+    await showGlassActionMenu(
       context: context,
       targetRect: anchor.localToGlobal(Offset.zero) & anchor.size,
-      menuWidth: DesignTokens.componentMenuWidth,
-      borderRadius: DesignTokens.componentMenuRounded,
-      rowBorderRadius: DesignTokens.componentMenuItemRounded,
-      quality: GlassMaterial.quality(context),
-      barrierColor: colors.scrim,
-      actions: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            DesignTokens.componentMenuItemPadding,
-            DesignTokens.spacingXxs,
-            DesignTokens.componentMenuItemPadding,
-            DesignTokens.spacingXs,
-          ),
-          child: Text(
-            appName,
-            style: type.footnote.copyWith(color: colors.textSecondary),
-          ),
+      title: appName,
+      actions: (context) => [
+        GlassMenuAction(
+          label: phoneLabel(context),
+          icon: const Icon(AppIcons.navigationDevices),
+          onPressed: () => choice = AppOpenMode.phone,
         ),
-        for (final (mode, label, icon) in [
-          (AppOpenMode.phone, phoneLabel(context), AppIcons.navigationDevices),
-          (AppOpenMode.window, windowLabel(context), LucideIcons.panelsTopLeft),
-        ])
-          liquid.GlassContextMenuAction(
-            icon: Icon(icon),
-            enabled: mode == AppOpenMode.phone || windowAvailable,
-            onPressed: () => choice = mode,
-            child: Text(label, style: type.subheadline),
-          ),
+        GlassMenuAction(
+          label: windowLabel(context),
+          icon: const Icon(LucideIcons.panelsTopLeft),
+          onPressed: windowAvailable ? () => choice = AppOpenMode.window : null,
+        ),
       ],
     );
     return choice;

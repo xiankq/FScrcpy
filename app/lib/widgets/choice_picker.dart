@@ -2,10 +2,9 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/choice_row.dart';
-import 'package:fscrcpy/widgets/glass/glass_material.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/widgets/overlays.dart';
@@ -23,37 +22,24 @@ Future<T?> showChoicePicker<T>({
   final choices = options.toList();
   final box = anchor?.findRenderObject();
   if (choices.length <= 5 && box is RenderBox) {
-    final colors = AppColors.of(context);
-    final type = AppTypography.of(context);
     T? selection;
-    await liquid.showGlassContextMenu<void>(
+    await showGlassActionMenu(
       context: context,
       targetRect: box.localToGlobal(Offset.zero) & box.size,
-      menuWidth: DesignTokens.componentMenuWidth,
-      borderRadius: DesignTokens.componentMenuRounded,
-      rowBorderRadius: DesignTokens.componentMenuItemRounded,
-      quality: GlassMaterial.quality(context),
-      barrierColor: colors.scrim,
-      actions: [
+      actions: (context) => [
         for (final option in choices)
-          Builder(
-            builder: (context) {
-              final strings = context.l10n;
-              final name = label(strings, option);
-              final reason = disabledReason?.call(strings, option);
-              return liquid.GlassContextMenuAction(
-                isSelected: isSelected(option),
-                enabled: reason == null,
-                onPressed: () => selection = option,
-                child: Text(
-                  reason == null ? name : '$name\n$reason',
-                  style: type.subheadline,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              );
-            },
-          ),
+          if (disabledReason?.call(context.l10n, option) case final reason?)
+            GlassMenuAction(
+              label: '${label(context.l10n, option)}\n$reason',
+              selected: isSelected(option),
+              onPressed: null,
+            )
+          else
+            GlassMenuAction(
+              label: label(context.l10n, option),
+              selected: isSelected(option),
+              onPressed: () => selection = option,
+            ),
       ],
     );
     return selection;

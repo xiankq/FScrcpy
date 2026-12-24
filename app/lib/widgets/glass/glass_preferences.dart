@@ -1,5 +1,8 @@
 import 'dart:ui' show ImageFilter;
 
+// 玻璃库读取的是 SDK 里的类型，cupertino_ui 的同名类型对它无效。
+// ignore: deprecated_member_use
+import 'package:flutter/cupertino.dart' show CupertinoTheme, CupertinoThemeData;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
@@ -64,7 +67,12 @@ class GlassPreferences extends StatelessWidget {
                 ? liquid.GlassQuality.minimal
                 : qualityFor(resolved),
           ),
-          child: child,
+          // 玻璃库的文字与图标从 Flutter SDK 的 CupertinoTheme 取色，material_ui 的主题
+          // 传不到那里。缺少这一层时，库控件跟随系统深浅而不是应用的外观设置。
+          child: CupertinoTheme(
+            data: CupertinoThemeData(brightness: Theme.of(context).brightness),
+            child: child,
+          ),
         ),
       ),
     );

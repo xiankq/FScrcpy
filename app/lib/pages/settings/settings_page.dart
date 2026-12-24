@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -21,7 +20,7 @@ import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
-import 'package:fscrcpy/widgets/glass/glass_menu.dart' show EscapeToClose;
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
@@ -197,7 +196,6 @@ class SettingsPage extends HookConsumerWidget {
     final effectiveGlass = settings.glassEffects == GlassEffects.automatic
         ? platformGlassEffects(Theme.of(context).platform)
         : settings.glassEffects;
-    final glassMenu = useMemoized(liquid.GlassMenuController.new);
     Future<void> chooseGlassEffects(GlassEffects selected) async {
       if (selected == effectiveGlass || !current()) return;
       await update(() => save(PreferenceChanges(glassEffects: selected)));
@@ -297,10 +295,8 @@ class SettingsPage extends HookConsumerWidget {
                 value: languageLabel(context.l10n, settings.language),
                 onTap: enabled ? chooseLanguage : null,
               ),
-              liquid.GlassMenu(
-                controller: glassMenu,
-                menuSemanticLabel: context.l10n.settingsGlassTitle,
-                autoAdjustToScreen: true,
+              GlassMenuButton.custom(
+                tooltip: context.l10n.settingsGlassTitle,
                 triggerBuilder: (context, toggle) => SettingsRow(
                   icon: LucideIcons.droplet,
                   color: FunctionTone.display,
@@ -308,23 +304,16 @@ class SettingsPage extends HookConsumerWidget {
                   value: _glassEffectsLabel(effectiveGlass),
                   onTap: enabled ? toggle : null,
                 ),
-                items: [
+                actions: [
                   for (final mode in [
                     GlassEffects.premium,
                     GlassEffects.standard,
                     GlassEffects.off,
                   ])
-                    EscapeToClose(
-                      autofocus: mode == GlassEffects.premium,
-                      onClose: glassMenu.close,
-                      child: liquid.GlassMenuItem(
-                        title: _glassEffectsLabel(mode),
-                        semanticsSelected: mode == effectiveGlass,
-                        trailing: mode == effectiveGlass
-                            ? const Icon(AppIcons.confirm)
-                            : null,
-                        onTap: () => chooseGlassEffects(mode),
-                      ),
+                    GlassMenuAction(
+                      label: _glassEffectsLabel(mode),
+                      selected: mode == effectiveGlass,
+                      onPressed: () => chooseGlassEffects(mode),
                     ),
                 ],
               ),
