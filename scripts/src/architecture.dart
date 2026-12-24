@@ -128,6 +128,14 @@ List<String> checkArchitecture(
         if (legacy.hasMatch(content)) {
           problems.add('${relative(file.path)}: 全局命令和全应用请求回调已移除，使用领域参数与命名能力');
         }
+        if (!p.isWithin(p.join('widgets', 'glass'), path) &&
+            RegExp(
+              r'\b(GlassMenu|GlassMenuItem|GlassPopover|GlassContextMenu|GlassContextMenuAction|showGlassContextMenu)(<[^>]*>)?(\.\w+)?\(',
+            ).hasMatch(content)) {
+          problems.add(
+            '${relative(file.path)}: 菜单和就地面板使用 widgets/glass/glass_menu.dart 的共用组件，不直接调用玻璃库',
+          );
+        }
         // 生命周期与状态组合层没有通用操作端口；真实平台/伴生协议适配在所属能力目录。
         final parts = p.split(path);
         if (parts.first == 'bootstrap') {

@@ -11,7 +11,6 @@ import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
-import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
@@ -221,16 +220,13 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
             top: dy,
             width: docked ? _hitWidth : _hitExtent,
             height: _hitHeight,
-            child: liquid.GlassPopover(
+            child: GlassAnchoredPanel(
               controller: popover,
-              popoverWidth: panelWidth,
-              popoverBorderRadius: DesignTokens.roundedXxl,
+              width: panelWidth,
+              radius: DesignTokens.roundedXxl,
               alignment: right
                   ? liquid.GlassMenuAlignment.centerRight
                   : liquid.GlassMenuAlignment.centerLeft,
-              quality: opaqueGlass(context)
-                  ? liquid.GlassQuality.minimal
-                  : null,
               triggerBuilder: (context, _) => Semantics(
                 label: context.l10n.controlExpandTools(
                   widget.deviceLabel,
@@ -270,110 +266,105 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                   child: handleVisual,
                 ),
               ),
-              contentBuilder: (context, close) => EscapeToClose(
-                onClose: close,
-                autofocus: true,
-                child: ConstrainedBox(
-                  key: const ValueKey('remote-tool-panel'),
-                  constraints: BoxConstraints(
-                    maxHeight: bottomEdge - dragBounds.top,
+              contentBuilder: (context, close) => ConstrainedBox(
+                key: const ValueKey('remote-tool-panel'),
+                constraints: BoxConstraints(
+                  maxHeight: bottomEdge - dragBounds.top,
+                ),
+                child: Semantics(
+                  container: true,
+                  label: context.l10n.controlToolsLabel(
+                    widget.independent
+                        ? context.l10n.controlModeAppWindow
+                        : context.l10n.controlModeFullScreen,
                   ),
-                  child: Semantics(
-                    container: true,
-                    label: context.l10n.controlToolsLabel(
-                      widget.independent
-                          ? context.l10n.controlModeAppWindow
-                          : context.l10n.controlModeFullScreen,
-                    ),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(DesignTokens.spacingMd),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: DesignTokens.spacingSm,
-                        children: [
-                          _PanelHeader(
-                            deviceLabel: widget.deviceLabel,
-                            connectionLabel:
-                                widget.connectionLabel ??
-                                context.l10n.controlConnectionUnverified,
-                            onCollapse: closePanel,
-                          ),
-                          LayoutBuilder(
-                            builder: (context, limits) {
-                              final tileWidth =
-                                  limits.maxWidth /
-                                  (limits.maxWidth < 192 ? 2 : 3);
-                              return Wrap(
-                                children: [
-                                  for (final action in [
-                                    widget.soundControl ??
-                                        RemoteToolAction(
-                                          icon: LucideIcons.volume2,
-                                          label: context.l10n.controlAudioLabel,
-                                        ),
-                                    RemoteToolAction(
-                                      icon: LucideIcons.moon,
-                                      label: context.l10n.controlSleep,
-                                      onPressed: closeThen(widget.onSleep),
-                                    ),
-                                    RemoteToolAction(
-                                      icon: LucideIcons.camera,
-                                      label: context.l10n.controlScreenshot,
-                                      onPressed: closeThen(widget.onScreenshot),
-                                    ),
-                                    if (!widget.independent)
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(DesignTokens.spacingMd),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: DesignTokens.spacingSm,
+                      children: [
+                        _PanelHeader(
+                          deviceLabel: widget.deviceLabel,
+                          connectionLabel:
+                              widget.connectionLabel ??
+                              context.l10n.controlConnectionUnverified,
+                          onCollapse: closePanel,
+                        ),
+                        LayoutBuilder(
+                          builder: (context, limits) {
+                            final tileWidth =
+                                limits.maxWidth /
+                                (limits.maxWidth < 192 ? 2 : 3);
+                            return Wrap(
+                              children: [
+                                for (final action in [
+                                  widget.soundControl ??
                                       RemoteToolAction(
-                                        icon: LucideIcons.appWindow,
-                                        label: context
-                                            .l10n
-                                            .controlConvertToAppWindow,
-                                        onPressed: closeThen(widget.onConvert),
+                                        icon: LucideIcons.volume2,
+                                        label: context.l10n.controlAudioLabel,
                                       ),
-                                    if (widget.independent)
-                                      RemoteToolAction(
-                                        icon: LucideIcons.smartphone,
-                                        label: context
-                                            .l10n
-                                            .controlMoveToPhoneScreen,
-                                        onPressed: closeThen(
-                                          widget.onMoveToPhone,
-                                        ),
-                                      ),
+                                  RemoteToolAction(
+                                    icon: LucideIcons.moon,
+                                    label: context.l10n.controlSleep,
+                                    onPressed: closeThen(widget.onSleep),
+                                  ),
+                                  RemoteToolAction(
+                                    icon: LucideIcons.camera,
+                                    label: context.l10n.controlScreenshot,
+                                    onPressed: closeThen(widget.onScreenshot),
+                                  ),
+                                  if (!widget.independent)
                                     RemoteToolAction(
-                                      icon: LucideIcons.keyboard,
-                                      label: context.l10n.controlKeyboard,
-                                      onPressed: closeThen(widget.onKeyboard),
+                                      icon: LucideIcons.appWindow,
+                                      label: context
+                                          .l10n
+                                          .controlConvertToAppWindow,
+                                      onPressed: closeThen(widget.onConvert),
                                     ),
+                                  if (widget.independent)
                                     RemoteToolAction(
-                                      icon: LucideIcons.rotateCw,
-                                      label: context.l10n.controlRotate,
-                                      onPressed: closeThen(widget.onRotate),
-                                    ),
-                                    if (widget.onSwitchWindow != null)
-                                      RemoteToolAction(
-                                        icon: LucideIcons.layoutGrid,
-                                        label: context.l10n.controlSwitchWindow,
-                                        onPressed: closeThen(
-                                          widget.onSwitchWindow,
-                                        ),
+                                      icon: LucideIcons.smartphone,
+                                      label:
+                                          context.l10n.controlMoveToPhoneScreen,
+                                      onPressed: closeThen(
+                                        widget.onMoveToPhone,
                                       ),
-                                  ])
-                                    SizedBox(width: tileWidth, child: action),
-                                ],
-                              );
-                            },
-                          ),
-                          // 「关闭画面」（Ardot 37:1174）。
-                          AppButton(
-                            role: AppButtonRole.destructiveOnGlass,
-                            expand: true,
-                            icon: LucideIcons.power,
-                            label: context.l10n.controlCloseScreen,
-                            onPressed: closeThen(widget.onExit),
-                          ),
-                        ],
-                      ),
+                                    ),
+                                  RemoteToolAction(
+                                    icon: LucideIcons.keyboard,
+                                    label: context.l10n.controlKeyboard,
+                                    onPressed: closeThen(widget.onKeyboard),
+                                  ),
+                                  RemoteToolAction(
+                                    icon: LucideIcons.rotateCw,
+                                    label: context.l10n.controlRotate,
+                                    onPressed: closeThen(widget.onRotate),
+                                  ),
+                                  if (widget.onSwitchWindow != null)
+                                    RemoteToolAction(
+                                      icon: LucideIcons.layoutGrid,
+                                      label: context.l10n.controlSwitchWindow,
+                                      onPressed: closeThen(
+                                        widget.onSwitchWindow,
+                                      ),
+                                    ),
+                                ])
+                                  SizedBox(width: tileWidth, child: action),
+                              ],
+                            );
+                          },
+                        ),
+                        // 「关闭画面」（Ardot 37:1174）。
+                        AppButton(
+                          role: AppButtonRole.destructiveOnGlass,
+                          expand: true,
+                          icon: LucideIcons.power,
+                          label: context.l10n.controlCloseScreen,
+                          onPressed: closeThen(widget.onExit),
+                        ),
+                      ],
                     ),
                   ),
                 ),
