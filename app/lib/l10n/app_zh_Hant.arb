@@ -2263,6 +2263,8 @@
   "settingsVersionWithBuild": "{version}（版本號碼 {build}）",
   "settingsCheckForUpdatesTitle": "檢查更新",
   "settingsCheckAction": "檢查",
+  "settingsPreviewUpdatesTitle": "接收預覽版更新",
+  "settingsPreviewUpdatesDescription": "檢查更新時包括預覽版。預覽版更早提供新功能，但可能不穩定。",
   "settingsNewVersionAvailable": "有新版本 {version} 可用",
   "settingsAboutSection": "關於",
   "settingsLicensesTitle": "開放原始碼授權",

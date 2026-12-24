@@ -8585,6 +8585,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsCheckAction => 'Buscar';
 
   @override
+  String get settingsPreviewUpdatesTitle => 'Recibir versiones preliminares';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'Incluye las versiones preliminares al buscar actualizaciones. Ofrecen antes las novedades, pero pueden ser inestables.';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return 'Nueva versión $version disponible';
   }

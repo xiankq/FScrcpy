@@ -8578,6 +8578,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsCheckAction => 'Verificar';
 
   @override
+  String get settingsPreviewUpdatesTitle =>
+      'Receber versões de pré-visualização';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'Inclui versões de pré-visualização ao procurar atualizações. Trazem novidades mais cedo, mas podem ser instáveis.';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return 'Nova versão $version disponível';
   }

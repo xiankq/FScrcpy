@@ -13701,6 +13701,18 @@ abstract class AppLocalizations {
   /// **'检查'**
   String get settingsCheckAction;
 
+  /// No description provided for @settingsPreviewUpdatesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'接收预览版更新'**
+  String get settingsPreviewUpdatesTitle;
+
+  /// No description provided for @settingsPreviewUpdatesDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查更新时包括预览版。预览版更早提供新功能，但可能不稳定。'**
+  String get settingsPreviewUpdatesDescription;
+
   /// No description provided for @settingsNewVersionAvailable.
   ///
   /// In zh, this message translates to:

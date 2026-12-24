@@ -8632,6 +8632,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsCheckAction => 'Rechercher';
 
   @override
+  String get settingsPreviewUpdatesTitle => 'Recevoir les préversions';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'Inclut les préversions dans la recherche de mises à jour. Elles offrent les nouveautés plus tôt, mais peuvent être instables.';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return 'Nouvelle version $version disponible';
   }

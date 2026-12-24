@@ -3424,6 +3424,8 @@
   },
   "settingsCheckForUpdatesTitle": "检查更新",
   "settingsCheckAction": "检查",
+  "settingsPreviewUpdatesTitle": "接收预览版更新",
+  "settingsPreviewUpdatesDescription": "检查更新时包括预览版。预览版更早提供新功能，但可能不稳定。",
   "settingsNewVersionAvailable": "发现新版本 {version}",
   "@settingsNewVersionAvailable": {
     "placeholders": {

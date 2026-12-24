@@ -49,6 +49,8 @@
   "settingsVersionWithBuild": "{version} (บิลด์ {build})",
   "settingsCheckForUpdatesTitle": "ตรวจหาอัปเดต",
   "settingsCheckAction": "ตรวจสอบ",
+  "settingsPreviewUpdatesTitle": "รับอัปเดตเวอร์ชันพรีวิว",
+  "settingsPreviewUpdatesDescription": "รวมเวอร์ชันพรีวิวเมื่อตรวจหาอัปเดต ได้ใช้ฟีเจอร์ใหม่ก่อนใคร แต่อาจไม่เสถียร",
   "settingsNewVersionAvailable": "มีเวอร์ชันใหม่ {version}",
   "settingsAboutSection": "เกี่ยวกับ",
   "settingsLicensesTitle": "ใบอนุญาตโอเพนซอร์ส",

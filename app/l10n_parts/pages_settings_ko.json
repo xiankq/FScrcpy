@@ -49,6 +49,8 @@
   "settingsVersionWithBuild": "{version}(빌드 {build})",
   "settingsCheckForUpdatesTitle": "업데이트 확인",
   "settingsCheckAction": "확인",
+  "settingsPreviewUpdatesTitle": "미리보기 버전 업데이트 받기",
+  "settingsPreviewUpdatesDescription": "업데이트를 확인할 때 미리보기 버전도 포함합니다. 새 기능을 먼저 쓸 수 있지만 불안정할 수 있습니다.",
   "settingsNewVersionAvailable": "새 버전 {version} 사용 가능",
   "settingsAboutSection": "정보",
   "settingsLicensesTitle": "오픈소스 라이선스",

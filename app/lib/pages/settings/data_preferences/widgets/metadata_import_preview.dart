@@ -98,6 +98,7 @@ String _preferenceName(String key) =>
       'backgroundKeepAlive': l10n.settingsKeepAliveTitle,
       'notificationAlerts': l10n.settingsNotificationAlertsTitle,
       'callAlerts': l10n.settingsCallAlertsTitle,
+      'previewUpdates': l10n.settingsPreviewUpdatesTitle,
       'adbBurstMode': l10n.settingsPrefAdbBurstMode,
       'fileViewMode': l10n.settingsPrefFileViewMode,
       'fileSortKey': l10n.settingsPrefFileSortKey,

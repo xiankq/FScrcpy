@@ -10,6 +10,7 @@ final class AppRelease {
     required this.publishedAt,
     required this.notes,
     required this.url,
+    this.preview,
     this.bytes,
   });
 
@@ -18,7 +19,12 @@ final class AppRelease {
   final DateTime publishedAt;
   final List<String> notes;
   final Uri url;
+
+  /// 公开预览版的序号，正式版为 null。
+  final int? preview;
   final int? bytes;
+
+  String get label => preview == null ? version : '$version Preview $preview';
 
   bool matches(AppInfo installed) =>
       installed.version == version &&
@@ -59,6 +65,7 @@ final class AppRelease {
     final date = data['publishedAt'];
     final notes = data['notes'];
     final url = data['url'];
+    final preview = data['preview'];
     final bytes = data['bytes'];
     if (version is! String ||
         !_stableVersion.hasMatch(version) ||
@@ -69,6 +76,7 @@ final class AppRelease {
         notes is! List ||
         !notes.every((note) => note is String) ||
         url is! String ||
+        preview != null && (preview is! int || preview <= 0) ||
         bytes != null && (bytes is! int || bytes <= 0)) {
       throw const FormatException('版本发布记录格式不正确。');
     }
@@ -78,6 +86,7 @@ final class AppRelease {
       publishedAt: DateTime.parse(date),
       notes: List.unmodifiable(notes.cast<String>()),
       url: _httpsUrl(Uri.parse(url)),
+      preview: preview as int?,
       bytes: bytes as int?,
     );
   }
@@ -90,7 +99,59 @@ Uri _httpsUrl(Uri uri) {
   return uri;
 }
 
-Future<List<AppRelease>> readAppReleases(Uri url) async {
+/// 读取正式版清单。[includePreviews] 时再查最近的公开预览版，仅在它比最新正式版更新时加入。
+Future<List<AppRelease>> readAppReleases(
+  Uri url, {
+  bool includePreviews = false,
+}) async {
+  final stable = await _readFeed(url);
+  final preview = includePreviews
+      ? await _readLatestPreview(url)
+      : const <AppRelease>[];
+  return [
+    ...stable,
+    for (final release in preview)
+      if (stable.every((other) => release.compareTo(other) > 0)) release,
+  ]..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
+}
+
+/// GitHub 的 latest 地址只指向正式版，预览版从同一仓库的发布列表查找。
+Future<List<AppRelease>> _readLatestPreview(Uri feed) async {
+  final [owner, repository, ...] = feed.pathSegments;
+  final records = await _readJsonList(
+    Uri.https('api.github.com', '/repos/$owner/$repository/releases', {
+      'per_page': '30',
+    }),
+  );
+  for (final record in records) {
+    if (record case {
+      'prerelease': true,
+      'draft': false,
+      'assets': final List<Object?> assets,
+    }) {
+      for (final asset in assets) {
+        // 早期预览版没有附带清单，跳过。
+        if (asset case {
+          'name': 'release-feed.json',
+          'browser_download_url': final String download,
+        }) {
+          return _readFeed(Uri.parse(download));
+        }
+      }
+    }
+  }
+  return const [];
+}
+
+Future<List<AppRelease>> _readFeed(Uri url) async => [
+  for (final record in await _readJsonList(url))
+    if (record is Map<String, Object?>)
+      AppRelease.fromJson(record)
+    else
+      throw const FormatException('更新记录格式不正确。'),
+];
+
+Future<List<Object?>> _readJsonList(Uri url) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
   try {
     // GitHub 下载入口会重定向到实际附件。每一跳仍必须是 HTTPS。
@@ -116,14 +177,7 @@ Future<List<AppRelease>> readAppReleases(Uri url) async {
     final body = await utf8.decoder.bind(response).join().timeout(timeout);
     final records = jsonDecode(body);
     if (records is! List) throw const FormatException('更新记录应为列表。');
-    final releases = <AppRelease>[];
-    for (final record in records) {
-      if (record is! Map<String, Object?>) {
-        throw const FormatException('更新记录格式不正确。');
-      }
-      releases.add(AppRelease.fromJson(record));
-    }
-    return releases..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
+    return records;
   } finally {
     client.close(force: true);
   }

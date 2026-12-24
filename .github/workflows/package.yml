@@ -47,7 +47,7 @@ on:
         type: boolean
         default: false
       preview:
-        description: Use the public Android signing key without enabling stable updates
+        description: Build a public preview with the public Android signing key
         type: boolean
         default: false
 
@@ -102,7 +102,7 @@ jobs:
       - name: Build verified desktop packages
         shell: bash
         env:
-          UPDATE_FEED: ${{ inputs.release && format('https://github.com/{0}/releases/latest/download/release-feed.json', github.repository) || '' }}
+          UPDATE_FEED: ${{ (inputs.release || inputs.preview) && format('https://github.com/{0}/releases/latest/download/release-feed.json', github.repository) || '' }}
           PACKAGE_PLATFORM: ${{ matrix.platform }}
           PACKAGE_ARCH: ${{ matrix.arch }}
           WINDOWS_TIMING: ${{ inputs.windows_timing && inputs.windows_timing != 'off' }}
@@ -193,7 +193,7 @@ jobs:
           PACKAGE_PLATFORM: ${{ matrix.platform }}
           PACKAGE_ARCH: ${{ matrix.arch }}
           PACKAGE_SIMULATOR: ${{ matrix.simulator && 'true' || 'false' }}
-          UPDATE_FEED: ${{ inputs.release && format('https://github.com/{0}/releases/latest/download/release-feed.json', github.repository) || '' }}
+          UPDATE_FEED: ${{ (inputs.release || inputs.preview) && format('https://github.com/{0}/releases/latest/download/release-feed.json', github.repository) || '' }}
         run: |
           flags=()
           if [[ "$PACKAGE_PLATFORM" == macos ]]; then flags=(--installers); fi
@@ -256,7 +256,7 @@ jobs:
           ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
           ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
           ANDROID_SIGNER_SHA256: ${{ vars.ANDROID_SIGNER_SHA256 }}
-          UPDATE_FEED: ${{ inputs.release && format('https://github.com/{0}/releases/latest/download/release-feed.json', github.repository) || '' }}
+          UPDATE_FEED: ${{ (inputs.release || inputs.preview) && format('https://github.com/{0}/releases/latest/download/release-feed.json', github.repository) || '' }}
           CARGO_TARGET_DIR: ${{ runner.temp }}/fscrcpy-cargo-target
         run: |
           set -o pipefail

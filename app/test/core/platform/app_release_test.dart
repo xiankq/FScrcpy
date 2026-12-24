@@ -35,6 +35,67 @@ void main() {
     expect(releases.single.notes, ['修复连接']);
   });
 
+  group('预览版', () {
+    final previews = Uri.parse(
+      'https://api.github.com/repos/project/app/releases?per_page=30',
+    );
+    final feed = Uri.parse('https://github.com/project/app/preview-feed');
+    String record(String version, int build, {int? preview}) =>
+        '[{"version":"$version","build":$build,"preview":$preview,'
+        '"publishedAt":"2026-11-2${build}T00:00:00Z","notes":[],'
+        '"url":"https://github.com/project/app/releases"}]';
+    String listing =
+        '''
+[
+  {"draft": false, "prerelease": false, "assets": [
+    {"name": "release-feed.json", "browser_download_url": "https://example.com/stable"}]},
+  {"draft": false, "prerelease": true, "assets": [
+    {"name": "release-feed.json", "browser_download_url": "$feed"}]},
+  {"draft": false, "prerelease": true, "assets": []}
+]''';
+    Future<List<AppRelease>> read(_FeedClient client, bool previews) =>
+        HttpOverrides.runZoned(
+          () => readAppReleases(entry, includePreviews: previews),
+          createHttpClient: (_) => client,
+        );
+
+    test('只在用户选择接收时查询，并标明预览序号', () async {
+      final client = _FeedClient({
+        entry: _FeedResponse.ok(record('1.0.0', 4)),
+        previews: _FeedResponse.ok(listing),
+        feed: _FeedResponse.ok(record('1.1.0', 5, preview: 2)),
+      });
+      final releases = await read(client, true);
+      expect(releases.map((release) => release.label), [
+        '1.1.0 Preview 2',
+        '1.0.0',
+      ]);
+
+      final stable = _FeedClient({entry: _FeedResponse.ok(record('1.0.0', 4))});
+      expect((await read(stable, false)).single.label, '1.0.0');
+      expect(stable.requests, [entry]);
+    });
+
+    test('已被正式版取代的预览版不再列出', () async {
+      final client = _FeedClient({
+        entry: _FeedResponse.ok(record('1.1.0', 6)),
+        previews: _FeedResponse.ok(listing),
+        feed: _FeedResponse.ok(record('1.1.0', 5, preview: 2)),
+      });
+      expect((await read(client, true)).single.label, '1.1.0');
+    });
+
+    test('没有附带清单的早期预览版不影响检查', () async {
+      final client = _FeedClient({
+        entry: _FeedResponse.ok(record('1.0.0', 4)),
+        previews: _FeedResponse.ok(
+          '[{"draft": false, "prerelease": true, "assets": []}]',
+        ),
+      });
+      expect((await read(client, true)).single.label, '1.0.0');
+    });
+  });
+
   test('拒绝降级到 HTTP 的跳转', () async {
     final client = _FeedClient({
       entry: _FeedResponse.redirect('http://release-assets.example/feed'),

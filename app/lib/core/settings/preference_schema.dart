@@ -11,6 +11,7 @@ final preferenceDefaults = Map<String, Object?>.unmodifiable({
   'backgroundKeepAlive': _defaultPreferences.backgroundKeepAlive,
   'notificationAlerts': _defaultPreferences.notificationAlerts,
   'callAlerts': _defaultPreferences.callAlerts,
+  'previewUpdates': _defaultPreferences.previewUpdates,
   'adbBurstMode': _defaultPreferences.adbBurstMode,
   'fileViewMode': _defaultPreferences.fileViewMode.name,
   'fileSortKey': _defaultPreferences.fileSortKey.name,
@@ -74,6 +75,7 @@ final class PreferenceSchema {
         'backgroundKeepAlive' ||
         'notificationAlerts' ||
         'callAlerts' ||
+        'previewUpdates' ||
         'adbBurstMode' ||
         'fileSortAscending' => value is bool,
         'fileViewMode' => const ['grid', 'list'].contains(value),

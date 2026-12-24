@@ -8235,6 +8235,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsCheckAction => '확⁠인';
 
   @override
+  String get settingsPreviewUpdatesTitle => '미⁠리⁠보⁠기 버⁠전 업⁠데⁠이⁠트 받⁠기';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      '업⁠데⁠이⁠트⁠를 확⁠인⁠할 때 미⁠리⁠보⁠기 버⁠전⁠도 포⁠함⁠합⁠니⁠다. 새 기⁠능⁠을 먼⁠저 쓸 수 있⁠지⁠만 불⁠안⁠정⁠할 수 있⁠습⁠니⁠다.';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return '새 버⁠전 $version 사⁠용 가⁠능';
   }

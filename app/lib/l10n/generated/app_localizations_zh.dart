@@ -7170,6 +7170,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCheckAction => '检查';
 
   @override
+  String get settingsPreviewUpdatesTitle => '接收预览版更新';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      '检查更新时包括预览版。预览版更早提供新功能，但可能不稳定。';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return '发现新版本 $version';
   }
@@ -15490,6 +15497,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsCheckAction => '檢查';
+
+  @override
+  String get settingsPreviewUpdatesTitle => '接收預覽版更新';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      '檢查更新時包括預覽版。預覽版更早提供新功能，但可能不穩定。';
 
   @override
   String settingsNewVersionAvailable(String version) {

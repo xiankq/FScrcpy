@@ -8563,6 +8563,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsCheckAction => 'Prüfen';
 
   @override
+  String get settingsPreviewUpdatesTitle => 'Vorschauversionen erhalten';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'Bezieht Vorschauversionen in die Updatesuche ein. Sie bieten neue Funktionen früher, können aber instabil sein.';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return 'Neue Version $version verfügbar';
   }

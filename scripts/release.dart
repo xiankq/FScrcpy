@@ -182,17 +182,16 @@ Future<void> main(List<String> arguments) async {
         '[重新构建说明](https://github.com/$repository/blob/$tag/docs/releasing.md#替换-ffmpeg-后重新构建)\n',
       );
     }
+    // 预览版只记录自己，正式版的历史记录里没有预览版。
     const feed = 'release-feed.json';
-    if (!preview) {
-      final content = utf8.encode(
-        '${const JsonEncoder.withIndent('  ').convert([
-          {'version': version[1]!, 'build': build, 'publishedAt': DateTime.now().toUtc().toIso8601String(), 'notes': summary, 'url': 'https://github.com/$repository/releases/tag/$tag'},
-          ...previous,
-        ])}\n',
-      );
-      File(p.join(output, feed)).writeAsBytesSync(content);
-      checksums.add('${sha256.convert(content)}  $feed');
-    }
+    final content = utf8.encode(
+      '${const JsonEncoder.withIndent('  ').convert([
+        {'version': version[1]!, 'build': build, if (preview) 'preview': int.parse(tag.split('.').last), 'publishedAt': DateTime.now().toUtc().toIso8601String(), 'notes': summary, 'url': 'https://github.com/$repository/releases/tag/$tag'},
+        ...previous,
+      ])}\n',
+    );
+    File(p.join(output, feed)).writeAsBytesSync(content);
+    checksums.add('${sha256.convert(content)}  $feed');
     File(p.join(output, 'SHA256SUMS'))
         .writeAsStringSync('${checksums.join('\n')}\n');
     log.done();

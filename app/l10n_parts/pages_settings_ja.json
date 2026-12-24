@@ -49,6 +49,8 @@
   "settingsVersionWithBuild": "{version}（ビルド {build}）",
   "settingsCheckForUpdatesTitle": "アップデートを確認",
   "settingsCheckAction": "確認",
+  "settingsPreviewUpdatesTitle": "プレビュー版の更新を受け取る",
+  "settingsPreviewUpdatesDescription": "アップデートの確認にプレビュー版を含めます。新機能を早く試せますが、動作が不安定な場合があります。",
   "settingsNewVersionAvailable": "新しいバージョン {version} が利用可能",
   "settingsAboutSection": "情報",
   "settingsLicensesTitle": "オープンソースライセンス",

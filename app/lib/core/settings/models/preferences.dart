@@ -138,6 +138,7 @@ class Preferences with _$Preferences {
     this.backgroundKeepAlive = true,
     this.notificationAlerts = false,
     this.callAlerts = false,
+    this.previewUpdates = false,
     this.adbBurstMode = true,
     this.fileViewMode = FileViewMode.grid,
     this.fileSortKey = FileSortKey.name,
@@ -160,6 +161,9 @@ class Preferences with _$Preferences {
   final bool backgroundKeepAlive;
   final bool notificationAlerts;
   final bool callAlerts;
+
+  /// 检查更新时是否包括公开预览版。
+  final bool previewUpdates;
   final bool adbBurstMode;
   final FileViewMode fileViewMode;
   final FileSortKey fileSortKey;
@@ -176,6 +180,7 @@ class Preferences with _$Preferences {
     backgroundKeepAlive: patch.backgroundKeepAlive ?? backgroundKeepAlive,
     notificationAlerts: patch.notificationAlerts ?? notificationAlerts,
     callAlerts: patch.callAlerts ?? callAlerts,
+    previewUpdates: patch.previewUpdates ?? previewUpdates,
     adbBurstMode: patch.adbBurstMode ?? adbBurstMode,
     fileViewMode: patch.fileViewMode ?? fileViewMode,
     fileSortKey: patch.fileSortKey ?? fileSortKey,
@@ -197,6 +202,7 @@ class PreferenceChanges with _$PreferenceChanges {
     this.backgroundKeepAlive,
     this.notificationAlerts,
     this.callAlerts,
+    this.previewUpdates,
     this.adbBurstMode,
     this.fileViewMode,
     this.fileSortKey,
@@ -224,6 +230,7 @@ class PreferenceChanges with _$PreferenceChanges {
   final bool? backgroundKeepAlive;
   final bool? notificationAlerts;
   final bool? callAlerts;
+  final bool? previewUpdates;
   final bool? adbBurstMode;
   final FileViewMode? fileViewMode;
   final FileSortKey? fileSortKey;

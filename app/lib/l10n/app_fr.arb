@@ -2263,6 +2263,8 @@
   "settingsVersionWithBuild": "{version} (build {build})",
   "settingsCheckForUpdatesTitle": "Mises à jour",
   "settingsCheckAction": "Rechercher",
+  "settingsPreviewUpdatesTitle": "Recevoir les préversions",
+  "settingsPreviewUpdatesDescription": "Inclut les préversions dans la recherche de mises à jour. Elles offrent les nouveautés plus tôt, mais peuvent être instables.",
   "settingsNewVersionAvailable": "Nouvelle version {version} disponible",
   "settingsAboutSection": "À propos",
   "settingsLicensesTitle": "Licences open source",

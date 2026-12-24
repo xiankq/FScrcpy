@@ -49,6 +49,8 @@
   "settingsVersionWithBuild": "{version} (compilação {build})",
   "settingsCheckForUpdatesTitle": "Procurar nova versão",
   "settingsCheckAction": "Verificar",
+  "settingsPreviewUpdatesTitle": "Receber versões de pré-visualização",
+  "settingsPreviewUpdatesDescription": "Inclui versões de pré-visualização ao procurar atualizações. Trazem novidades mais cedo, mas podem ser instáveis.",
   "settingsNewVersionAvailable": "Nova versão {version} disponível",
   "settingsAboutSection": "Sobre",
   "settingsLicensesTitle": "Licenças de código aberto",

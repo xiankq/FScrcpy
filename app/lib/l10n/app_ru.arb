@@ -2263,6 +2263,8 @@
   "settingsVersionWithBuild": "{version} (сборка {build})",
   "settingsCheckForUpdatesTitle": "Обновления",
   "settingsCheckAction": "Проверить",
+  "settingsPreviewUpdatesTitle": "Получать предварительные версии",
+  "settingsPreviewUpdatesDescription": "Учитывать предварительные версии при проверке обновлений. В них раньше появляются новые функции, но они могут работать нестабильно.",
   "settingsNewVersionAvailable": "Доступна новая версия {version}",
   "settingsAboutSection": "О приложении",
   "settingsLicensesTitle": "Лицензии открытого ПО",

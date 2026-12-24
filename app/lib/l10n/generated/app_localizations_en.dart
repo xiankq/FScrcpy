@@ -8439,6 +8439,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCheckAction => 'Check';
 
   @override
+  String get settingsPreviewUpdatesTitle => 'Receive preview updates';
+
+  @override
+  String get settingsPreviewUpdatesDescription =>
+      'Include preview versions when checking for updates. They get new features sooner but may be unstable.';
+
+  @override
   String settingsNewVersionAvailable(String version) {
     return 'New version $version available';
   }
