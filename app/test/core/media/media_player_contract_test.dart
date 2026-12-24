@@ -106,7 +106,20 @@ void main() {
 
   test('只有同代次同纹理的新帧和呈现事实可以更新输出', () async {
     final fixture = _Fixture();
-    await fixture.service.start(_capture);
+    final opening = fixture.player.opening = Completer<VideoTexture>();
+    final starting = fixture.service.start(_capture);
+    await _tick();
+    fixture.player.eventsController.add(
+      const VideoPlayerPresented(
+        generation: 1,
+        textureId: 7,
+        platformTexturePrepared: true,
+        presentedSequence: 1,
+      ),
+    );
+    opening.complete(const VideoTexture(7, 640, 480));
+    expect((await starting).decoder.presentedSequence, 1);
+    expect(fixture.events.whereType<VideoOutputFrame>(), isEmpty);
     fixture.player.eventsController.add(
       const VideoPlayerDimensions(
         generation: 1,

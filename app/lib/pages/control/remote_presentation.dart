@@ -573,6 +573,8 @@ class RemotePresentation {
         _error == null &&
         receipt.sameBinding(current.output ?? receipt) &&
         current.output != null &&
+        receipt.decoder.platformTexturePrepared ==
+            current.output!.decoder.platformTexturePrepared &&
         receipt.decodedWidth == current.output!.decodedWidth &&
         receipt.decodedHeight == current.output!.decodedHeight) {
       return false;
