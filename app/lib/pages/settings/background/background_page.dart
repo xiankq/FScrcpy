@@ -186,7 +186,6 @@ class BackgroundPage extends HookConsumerWidget {
                   title: data.title,
                   subtitle: data.reason,
                   // 平台说明要完整显示（桌面会写到托盘怎么退出）。
-                  subtitleMaxLines: 6,
                 )
               else
                 SettingsRow(
@@ -218,7 +217,6 @@ class BackgroundPage extends HookConsumerWidget {
                   subtitle: battery
                       ? context.l10n.settingsBatteryRestrictedHint
                       : null,
-                  subtitleMaxLines: 4,
                   value: battery
                       ? context.l10n.settingsRestricted
                       : context.l10n.settingsUnrestricted,
@@ -232,7 +230,6 @@ class BackgroundPage extends HookConsumerWidget {
                     color: FunctionTone.utility,
                     title: context.l10n.settingsAutostartTitle,
                     subtitle: context.l10n.settingsAutostartHint,
-                    subtitleMaxLines: 4,
                     onTap: () => openSettings(.autostart),
                   ),
               ],

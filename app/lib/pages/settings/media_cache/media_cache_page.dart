@@ -143,6 +143,7 @@ class MediaCachePage extends HookConsumerWidget {
                     AppListRow(
                       title: Text(label),
                       subtitle: detail == null ? null : Text(detail),
+                      subtitleMaxLines: null,
                       value: _size(amount),
                     ),
                 ],

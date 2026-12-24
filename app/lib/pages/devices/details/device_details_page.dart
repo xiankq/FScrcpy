@@ -13,7 +13,6 @@ import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/devices/device_status.dart';
 import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/loading_skeleton.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
@@ -22,9 +21,6 @@ import 'package:fscrcpy/widgets/state_note.dart';
 
 /// 读取中行尾值占位宽度（约为常见值的宽度）。
 const _valuePlaceholderWidth = 96.0;
-
-/// 读取值最多占行宽的比例；值完整换行显示，不截断。
-const _valueMaxWidthFactor = .5;
 
 class DeviceDetailsPage extends ConsumerWidget {
   const DeviceDetailsPage({super.key, required this.device});
@@ -316,37 +312,17 @@ class _DetailRow extends StatelessWidget implements GroupedRow {
   double get separatorIndent => listRowSeparatorIndent(null);
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => AppListRow(
-      // 值放在标题行内而不是行尾槽：行尾槽限高，长值需要完整换行。
-      title: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Expanded(child: Text(label)),
-          const SizedBox(width: DesignTokens.componentListRowGap),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: constraints.maxWidth * _valueMaxWidthFactor,
+  Widget build(BuildContext context) => AppListRow(
+    title: Text(label),
+    value: value,
+    trailing: value != null
+        ? null
+        : const SizedBox(
+            width: _valuePlaceholderWidth,
+            child: SkeletonLine(
+              fraction: .64,
+              alignment: AlignmentDirectional.centerEnd,
             ),
-            child: switch (value) {
-              final value? => Text(
-                value,
-                textAlign: TextAlign.end,
-                style: AppTypography.of(context).subheadline
-                    .copyWith(color: AppColors.of(context).textSecondary),
-              ),
-              null => const SizedBox(
-                width: _valuePlaceholderWidth,
-                child: SkeletonLine(
-                  fraction: .64,
-                  alignment: AlignmentDirectional.centerEnd,
-                ),
-              ),
-            },
           ),
-        ],
-      ),
-    ),
   );
 }

@@ -14,7 +14,8 @@ import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
-import 'package:fscrcpy/widgets/action_row.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/async_content.dart';
@@ -130,38 +131,48 @@ class ActivitiesPage extends HookConsumerWidget {
                 SettingsGroup(
                   children: [
                     for (final activity in activities)
-                      ActionRow(
+                      AppListRow(
                         key: ValueKey(activity.target),
-                        icon: LucideIcons.activity,
-                        color: FunctionTone.connection,
-                        title: context.text(activity.name),
-                        trailing: AppTooltip(
-                          message: statusText(activity.status),
-                          child: AppButton(
-                            size: AppButtonSize.section,
-                            onPressed: () async {
-                              if (await confirm(
-                                    context,
-                                    (AppLocalizations l10n) =>
-                                        l10n.pagesActivityStopTitle(
-                                          activity.name.of(l10n),
-                                        ),
-                                    activity.stopImpact.of,
-                                    action: (AppLocalizations l10n) =>
-                                        l10n.pagesActivityStopAction,
-                                  ) &&
-                                  context.mounted &&
-                                  ownsScope()) {
-                                await performAction(
-                                  context,
-                                  () =>
-                                      management.stopActivity(activity.target),
-                                );
-                                if (ownsScope()) refresh();
-                              }
-                            },
-                            label: context.l10n.pagesStop,
-                          ),
+                        leading: const ListIconBadge(
+                          icon: LucideIcons.activity,
+                          backgroundColor: FunctionTone.connection,
+                        ),
+                        title: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: DesignTokens.componentListRowGap,
+                          children: [
+                            WordFitText(Text(context.text(activity.name))),
+                            AppTooltip(
+                              message: statusText(activity.status),
+                              child: AppButton(
+                                size: AppButtonSize.section,
+                                onPressed: () async {
+                                  if (await confirm(
+                                        context,
+                                        (AppLocalizations l10n) =>
+                                            l10n.pagesActivityStopTitle(
+                                              activity.name.of(l10n),
+                                            ),
+                                        activity.stopImpact.of,
+                                        action: (AppLocalizations l10n) =>
+                                            l10n.pagesActivityStopAction,
+                                      ) &&
+                                      context.mounted &&
+                                      ownsScope()) {
+                                    await performAction(
+                                      context,
+                                      () => management.stopActivity(
+                                        activity.target,
+                                      ),
+                                    );
+                                    if (ownsScope()) refresh();
+                                  }
+                                },
+                                label: context.l10n.pagesStop,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                   ],

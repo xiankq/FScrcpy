@@ -83,6 +83,7 @@ class ConflictPanel extends HookWidget {
             onTap: () => choice.value = value,
             title: Text(title),
             subtitle: detail == null ? null : Text(detail),
+            subtitleMaxLines: null,
             trailing: SelectionMark(
               selected: choice.value == value,
               enabled: active,
@@ -97,6 +98,7 @@ class ConflictPanel extends HookWidget {
         if (!showTitle) const SizedBox(height: DesignTokens.spacingSm),
         AppBanner(
           tone: BannerTone.warning,
+          maxLines: null,
           message: context.l10n.transfersExistingFileBanner(
             destinationLabel,
             name,
