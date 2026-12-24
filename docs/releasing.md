@@ -20,13 +20,13 @@
 3. **Release** 工作流等待该提交的 **CI** 和全部打包作业成功。收到环境审核请求时核对标签和 Android 签名。工作流会生成构建来源证明，在草稿中核对上传后的文件和 SHA-256，再公开发布。
 4. 从公开的发布页下载本次包，核对文件校验值并按实际提供的平台试装。Android 从上一已发布版本覆盖并打开应用，Windows 试装安装器并启动便携包，Linux 试装对应包并启动 AppImage，macOS 从下载的 DMG 安装并打开。确认原设备记录和设置仍可读取。
 
-公开预览标记为 **Pre-release**，并附带 iOS 模拟器包和未签名的真机编译归档。正式版标记为 **Latest**，附带更新清单。iOS 真机公开分发需另行配置 Apple 签名及 TestFlight 或 App Store。
+公开预览标记为 **Pre-release**。正式版标记为 **Latest**，附带更新清单。两者都附带 iOS 模拟器包和未签名的真机编译归档。iOS 真机公开分发需另行配置 Apple 签名及 TestFlight 或 App Store。
 
 上传中断时重跑失败的工作流。它会复用草稿里校验和一致的附件。已公开的版本有问题时，递增版本或构建号并发布修正版，保留旧发布供用户核对来源。
 
 ### 验证应用更新
 
-正式 Android、Windows、macOS 和 Linux 包从 GitHub 最新正式发布读取 `release-feed.json`。清单保留历次正式版本的记录和对应下载页。公开预览与 Actions 试打包使用各自的手动下载渠道。
+正式 Android、Windows、macOS、Linux 和 iOS 包从 GitHub 最新正式发布读取 `release-feed.json`。清单保留历次正式版本的记录和对应下载页。公开预览与 Actions 试打包使用各自的手动下载渠道。
 
 清单由[发布脚本](../scripts/release.dart)生成，字段和校验以 [`AppRelease.fromJson`](../app/lib/core/platform/app_release.dart) 为准。改动格式时，核对已发布的客户端仍能读取清单。
 
@@ -42,7 +42,7 @@
 | macOS | Apple 芯片选 arm64，Intel 选 x64。打开 DMG，将 FScrcpy 拖进「应用程序」。应用使用临时签名，未经 Apple 公证。校验来源后若系统阻止打开，先尝试启动，再在「系统设置 › 隐私与安全性」选择「仍要打开」。 |
 | Linux | Debian、Ubuntu 可用 DEB，Fedora 可用 RPM。AppImage 需加执行权限，缺少 FUSE 时可设置 `APPIMAGE_EXTRACT_AND_RUN=1` 运行，也可解压 tar.gz 后运行 `bundle/fscrcpy`。 |
 | Android | 不确定手机架构时选通用 APK。覆盖安装需保持签名兼容，并使用较高构建号。 |
-| iOS / iPadOS | 在 Apple 芯片 Mac 上解压预览版模拟器包，把 `Runner.app` 拖进已启动的模拟器。真机归档需要自行签名。 |
+| iOS / iPadOS | 在 Apple 芯片 Mac 上解压模拟器包，把 `Runner.app` 拖进已启动的模拟器。真机归档需要自行签名。 |
 
 桌面包已内置 ADB。Linux 包以 Ubuntu 24.04 为构建基线。AppImage 和 tar.gz 仍需系统 GTK 3 与媒体相关库，ARM64 还需 libusb 1.0 和 zlib。在 Linux 上用 USB 时，系统需要允许当前用户访问被控手机。使用系统托盘需安装 libayatana-appindicator3。
 

@@ -16,7 +16,7 @@
 | macOS | Apple 芯片选 arm64，Intel 选 x64。打开 DMG，将 FScrcpy 拖入「应用程序」。 |
 | Linux | 按系统和架构选择 AppImage、DEB、RPM 或 tar.gz。 |
 | Android | 选择与手机架构对应的 APK，或下载以 `-android-universal.apk` 结尾的通用包。 |
-| iOS / iPadOS | GitHub 预览版提供 Apple 芯片 Mac 的模拟器包和未签名的真机编译归档。真机安装需要自行签名。 |
+| iOS / iPadOS | GitHub 发布页提供 Apple 芯片 Mac 的模拟器包和未签名的真机编译归档。真机安装需要自行签名。 |
 
 桌面包已内置 ADB。Windows 安装器未签名，macOS 应用未经 Apple 公证。下载后可按发布页的 `SHA256SUMS` 或 GitHub 构建来源证明校验文件。各格式的安装、首次打开和校验方法见[下载包说明](docs/releasing.md#怎么选下载包)。
 
