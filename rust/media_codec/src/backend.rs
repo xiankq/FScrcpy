@@ -240,6 +240,11 @@ impl Backend {
                     self.hardware_format = (*config).pix_fmt;
                     (*self.codec).hw_device_ctx = ff::av_buffer_ref(self.hardware);
                     (*self.codec).get_format = Some(choose_format);
+                    // D3D11VA 的画面池大小固定，为排队待显示的帧另留位置。
+                    #[cfg(target_os = "windows")]
+                    {
+                        (*self.codec).extra_hw_frames = 2;
+                    }
                     uses_hardware = true;
                     break;
                 }
@@ -315,6 +320,15 @@ impl Backend {
             }
             shared.status.frame_count += 1;
             shared.status.native_ready = 1;
+            if decoder.paused.load(Ordering::Acquire) {
+                shared.presentation.clear();
+            } else if shared.presentation.enabled() {
+                let queued = Frame(ff::av_frame_clone(frame));
+                if !queued.0.is_null() {
+                    let sequence = shared.status.frame_count;
+                    shared.presentation.push(sequence, queued);
+                }
+            }
             clear_error(&mut shared.status);
             let description = ff::av_pix_fmt_desc_get((*frame).format);
             let actual_hardware = (!description.is_null()

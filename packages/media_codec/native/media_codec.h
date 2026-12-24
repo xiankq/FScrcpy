@@ -122,6 +122,9 @@ struct AVFrame;
 MC_EXPORT struct AVFrame* mc_acquire_frame(mc_decoder*);
 /* 在同一把锁内取得帧及序号；平台不能将一次获取的帧与另一次获取的尺寸混用。 */
 MC_EXPORT struct AVFrame* mc_acquire_frame_snapshot(mc_decoder*, uint64_t* sequence);
+/* 按到达顺序取下一帧待显示的帧，最多排队两帧；没有排队时等同 mc_acquire_frame_snapshot。
+ * 首次调用后才开始排队。pending 为 1 时还有待显示的帧，平台须再请求一次重绘。 */
+MC_EXPORT struct AVFrame* mc_next_frame(mc_decoder*, uint64_t* sequence, int32_t* pending);
 /* 接管解码快照（包括等待和失败时），非阻塞交换后台转换结果。每路固定使用 RGBA 或 BGRA。
  * 返回 0 更新 sequence 和 image，1 表示仍在转换，负值表示失败。
  * 初始 image 必须清零，纹理销毁时用 mc_image_free 释放。 */
