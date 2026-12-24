@@ -24,7 +24,9 @@ await controller.dispose();
 
 - 状态查询、暂停和音量通过 FRB 调用 Rust 解码器；平台插件负责创建、销毁、纹理和系统音频输出。
 - 平台代码和媒体生产者（如 scrcpy 包）之间使用内部 C ABI。Dart 侧不另外维护一套媒体 FFI 绑定。
-- Apple 平台以动态 CocoaPods framework 方式集成（Podfile 使用 `use_frameworks!`）。
+- Apple 平台以动态 CocoaPods framework 方式集成（Podfile 使用 `use_frameworks!`）。每路输出在自己的串行队列中执行转换、截图和关闭。
+- Windows 和 Linux 优先直接导入 GPU 纹理。回退到 CPU 时，光栅线程把帧快照交给 `mc_poll_texture`，在转换完成前沿用上一张纹理。每路只保留最新的待转换解码帧，转换完成后主动通知引擎，即使画面静止也能取到最后一帧。
+- 恢复解码器时需要依次解码参考帧，只向窗口发布重放得到的最后一帧。Android 替换窗口时，等解码器解除对旧窗口的引用后即可释放旧窗口。
 
 ## 确认画面真的显示了
 

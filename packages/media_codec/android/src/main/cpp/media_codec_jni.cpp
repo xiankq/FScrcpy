@@ -25,6 +25,8 @@ struct Output {
   mc_decoder* decoder = nullptr;
   ANativeWindow* window = nullptr;
   std::mutex window_mutex;
+  int buffer_width = 0;
+  int buffer_height = 0;
   jobject listener = nullptr;
   jmethodID frame = nullptr;
   jmethodID pcm = nullptr;
@@ -107,9 +109,11 @@ void render_software(Output* output) {
   const AVPixFmtDescriptor* format = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(frame->format));
   if (format && (format->flags & AV_PIX_FMT_FLAG_HWACCEL)) { mc_release_frame(frame); return; }
   ANativeWindow* window = nullptr;
+  bool resize;
   {
     std::lock_guard<std::mutex> guard(output->window_mutex);
     window = output->window;
+    resize = output->buffer_width != frame->width || output->buffer_height != frame->height;
     if (window) ANativeWindow_acquire(window);
   }
   // dequeue 可能等待消费者释放缓冲；等待时不能持有替换互斥锁。
@@ -119,14 +123,12 @@ void render_software(Output* output) {
     output->scaler = sws_getCachedContext(output->scaler, frame->width, frame->height,
         static_cast<AVPixelFormat>(frame->format), frame->width, frame->height,
         AV_PIX_FMT_RGBA, SWS_BILINEAR, nullptr, nullptr, nullptr);
-    int space = frame->colorspace == AVCOL_SPC_SMPTE170M || frame->colorspace == AVCOL_SPC_BT470BG ? SWS_CS_ITU601 :
-        frame->colorspace == AVCOL_SPC_SMPTE240M ? SWS_CS_SMPTE240M : frame->colorspace == AVCOL_SPC_FCC ? SWS_CS_FCC :
-        frame->colorspace == AVCOL_SPC_BT2020_NCL || frame->colorspace == AVCOL_SPC_BT2020_CL ? SWS_CS_BT2020 : SWS_CS_ITU709;
+    const int space = mc_sws_colorspace(frame->colorspace);
     const int* coefficients = sws_getCoefficients(space);
     if (!output->scaler || sws_setColorspaceDetails(output->scaler, coefficients,
         frame->color_range == AVCOL_RANGE_JPEG, coefficients, 1, 0, 1 << 16, 1 << 16) < 0)
       error = "Software frame conversion setup failed";
-    else if (ANativeWindow_setBuffersGeometry(window, frame->width, frame->height, WINDOW_FORMAT_RGBA_8888) != 0)
+    else if (resize && ANativeWindow_setBuffersGeometry(window, frame->width, frame->height, WINDOW_FORMAT_RGBA_8888) != 0)
       error = "Native window geometry update failed";
     else {
       ANativeWindow_Buffer buffer{};
@@ -148,6 +150,10 @@ void render_software(Output* output) {
   {
     std::lock_guard<std::mutex> guard(output->window_mutex);
     current = output->window == window && !output->closing;
+    if (current && resize && !error && window) {
+      output->buffer_width = frame->width;
+      output->buffer_height = frame->height;
+    }
   }
   if (window) ANativeWindow_release(window);
   mc_release_frame(frame);
@@ -319,6 +325,7 @@ extern "C" JNIEXPORT void JNICALL JNI_METHOD(nativeSetSurface)(JNIEnv* env, jcla
     // renderer 持有独立原生引用；同步核心替换可能立即发布重放，因此先发布新目标。
     previous = value->window;
     value->window = next;
+    value->buffer_width = value->buffer_height = 0;
   }
   mc_set_native_window(value->decoder, next);
   if (previous) ANativeWindow_release(previous);

@@ -245,6 +245,7 @@ private:
 };
 class GpuTexture {
 public:
+  ~GpuTexture() { mc_image_free(&image_); }
   void set_adapter(IDXGIAdapter *adapter) { render_adapter_ = adapter; }
   std::string hardware_device() const {
     if (!render_adapter_)
@@ -276,32 +277,26 @@ public:
       if (!frame)
         return nullptr;
       bool converted = false;
-      const bool readback = frame->hw_frames_ctx != nullptr;
       if (frame->format == AV_PIX_FMT_D3D11)
         converted = hardware(frame);
-      if (!converted) {
-        mc_image image{};
-        if (mc_copy_frame_bgra(frame, &image) != 0) {
-          mc_release_frame(frame);
-          mc_report_present(decoder, sequence, "cpu/d3d11",
-                            "Frame conversion failed");
-          return nullptr;
-        }
-        bool uploaded = software(image);
-        mc_image_free(&image);
-        if (!uploaded) {
-          mc_release_frame(frame);
-          mc_report_present(decoder, sequence, "cpu/d3d11",
-                            "D3D11 texture upload failed");
-          return nullptr;
-        }
+      const int result = converted ? 0 : mc_poll_texture(
+          decoder, frame, &sequence, rendered_frame_, 1, &image_);
+      if (converted) mc_release_frame(frame);
+      if (result < 0 || (!converted && result == 0 && !software(image_))) {
+        mc_report_present(decoder, sequence, "cpu/d3d11",
+                          result < 0 ? "Frame conversion failed"
+                                     : "D3D11 texture upload failed");
+        return nullptr;
       }
-      mc_release_frame(frame);
-      rendered_frame_ = sequence;
-      mc_report_present(decoder, sequence,
-                        converted ? "d3d11va/dxgi"
-                                  : (readback ? "readback/dxgi" : "cpu/dxgi"),
-                        nullptr);
+      if (result == 0) {
+        rendered_frame_ = sequence;
+        mc_report_present(decoder, sequence,
+                          converted ? "d3d11va/dxgi"
+                                    : (image_.readback ? "readback/dxgi" : "cpu/dxgi"),
+                          nullptr);
+      } else if (!output_ || !rendered_frame_) {
+        return nullptr;
+      }
     }
     descriptor_.struct_size = sizeof(descriptor_);
     descriptor_.handle = shared_handle_;
@@ -501,6 +496,7 @@ private:
   ComPtr<ID3D11VideoProcessorEnumerator> enumerator_;
   ComPtr<ID3D11VideoProcessor> processor_;
   ComPtr<ID3D11VideoProcessorOutputView> output_view_;
+  mc_image image_{};
   uint64_t rendered_frame_ = 0;
   UINT width_ = 0, height_ = 0;
   FlutterDesktopGpuSurfaceDescriptor descriptor_{};

@@ -32,7 +32,7 @@ typedef struct mc_sink_v2 {
 typedef int32_t (*mc_attach_fn)(const uint8_t*, size_t, uint64_t, const mc_sink_v1*);
 typedef int32_t (*mc_detach_fn)(const uint8_t*, size_t, uint64_t);
 typedef struct mc_decoder mc_decoder;
-/* frame_ready 在解码线程执行，回调不能销毁解码器。
+/* frame_ready 在解码或纹理转换线程执行，回调不能销毁解码器。
  * pcm 是 48000 Hz 双声道有符号 PCM16 LE，仅在回调期间有效。
  * 返回系统音频输出实际接受的字节数，负值表示错误。 */
 typedef void (*mc_frame_ready_fn)(void*);
@@ -92,6 +92,7 @@ typedef struct mc_image {
   size_t stride;
   size_t size;
   uint8_t* rgba;
+  int32_t readback; /* 该图像是否由硬件帧回读。 */
 } mc_image;
 MC_EXPORT mc_decoder* mc_create(const mc_config* config);
 /* FRB 借用同一解码器的控制身份；平台保留唯一销毁权。 */
@@ -107,7 +108,9 @@ MC_EXPORT void mc_set_volume(mc_decoder*, double volume);
  * 调用方持有新窗口直到下次替换或销毁，本调用返回后才释放旧窗口。
  * 不能从 frame_ready/pcm 回调调用；空指针暂时移除呈现目标。 */
 MC_EXPORT void mc_set_native_window(mc_decoder*, void* native_window);
-/* 为 CPU 纹理回退或明确截图复制最新帧，使用 mc_image_free 释放。
+/* 统一将 AVColorSpace 转为 sws_getCoefficients 使用的矩阵编号。 */
+MC_EXPORT int32_t mc_sws_colorspace(int32_t space);
+/* 为明确截图复制最新帧，使用 mc_image_free 释放。
  * 转换按需执行；GPU adapter 使用 mc_acquire_frame。 */
 MC_EXPORT int32_t mc_copy_rgba(mc_decoder*, mc_image*);
 MC_EXPORT int32_t mc_copy_rgba_scaled(mc_decoder*, uint32_t max_width,
@@ -119,8 +122,11 @@ struct AVFrame;
 MC_EXPORT struct AVFrame* mc_acquire_frame(mc_decoder*);
 /* 在同一把锁内取得帧及序号；平台不能将一次获取的帧与另一次获取的尺寸混用。 */
 MC_EXPORT struct AVFrame* mc_acquire_frame_snapshot(mc_decoder*, uint64_t* sequence);
-MC_EXPORT int32_t mc_copy_frame_rgba(struct AVFrame*, mc_image*);
-MC_EXPORT int32_t mc_copy_frame_bgra(struct AVFrame*, mc_image*);
+/* 接管解码快照（包括等待和失败时），非阻塞交换后台转换结果。每路固定使用 RGBA 或 BGRA。
+ * 返回 0 更新 sequence 和 image，1 表示仍在转换，负值表示失败。
+ * 初始 image 必须清零，纹理销毁时用 mc_image_free 释放。 */
+MC_EXPORT int32_t mc_poll_texture(mc_decoder*, struct AVFrame*, uint64_t* sequence,
+                                  uint64_t rendered, int32_t bgra, mc_image* image);
 /* 平台纹理准备完成与解码完成分别取证，不证明后续引擎导入、合成或显示消费。 */
 MC_EXPORT void mc_report_present(mc_decoder*, uint64_t sequence,
                                  const char* path, const char* error);
