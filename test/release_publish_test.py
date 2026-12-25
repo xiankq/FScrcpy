@@ -9,6 +9,7 @@ import unittest
 
 PUBLISH = Path(__file__).resolve().parents[1] / "scripts/publish_release.sh"
 MAIN_CI = PUBLISH.with_name("wait_for_main_ci.sh")
+RERUN = PUBLISH.with_name("rerun_unassigned_jobs.sh")
 TAG = "v0.1.0-preview.2"
 
 
@@ -53,6 +54,60 @@ print(result + "\\thttps://example.com/actions/runs/1")
                 self.assertEqual((folder / "results").read_text(), "")
                 if accepted:
                     self.assertIn("Verified main CI", result.stdout)
+
+    def test_reruns_only_jobs_that_never_got_a_runner(self):
+        # 每次尝试列出未成功作业的「没分到机器」判断，空列表表示该次成功。
+        for first, attempts, reruns, code in (
+            (1, [["true"], ["true", "true"], []], 2, 0),
+            (1, [["true", "false"]], 0, 0),
+            (1, [["false"]], 0, 0),
+            (7, [["true"], ["true"]], 1, 1),
+        ):
+            with self.subTest(first=first, attempts=attempts), tempfile.TemporaryDirectory() as temp:
+                folder = Path(temp)
+                (folder / "attempts.json").write_text(json.dumps(attempts))
+                (folder / "state.json").write_text(json.dumps({"attempt": first, "first": first, "polls": 1}))
+                gh = folder / "gh"
+                gh.write_text("""#!/usr/bin/env python3
+import json
+from pathlib import Path
+import sys
+
+args = sys.argv[1:]
+attempts = json.loads(Path("attempts.json").read_text())
+store = Path("state.json")
+state = json.loads(store.read_text())
+run = "repos/test/fscrcpy/actions/runs/7"
+failed = attempts[state["attempt"] - state["first"]]
+if args[1] == run:
+    if state["polls"]:
+        state["polls"] -= 1
+        print(f"in_progress\\t-\\t{state['attempt']}")
+    else:
+        print(f"completed\\t{'cancelled' if failed else 'success'}\\t{state['attempt']}")
+elif args[1:4] == ["--method", "POST", run + "/rerun-failed-jobs"]:
+    state |= {"attempt": state["attempt"] + 1, "polls": 1}
+elif args[1:3] == ["--paginate", f"{run}/attempts/{state['attempt']}/jobs?per_page=100"]:
+    for index in range(len(failed)):
+        print(f"{index}\\tapple ({index})")
+else:
+    index = args[1].removeprefix("repos/test/fscrcpy/check-runs/").removesuffix("/annotations")
+    print(failed[int(index)])
+store.write_text(json.dumps(state))
+""")
+                sleep = folder / "sleep"
+                sleep.write_text("#!/bin/sh\nexit 0\n")
+                for command in (gh, sleep):
+                    command.chmod(0o755)
+                result = subprocess.run(
+                    ["bash", RERUN, "test/fscrcpy", "7"],
+                    cwd=folder,
+                    env={**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"},
+                    capture_output=True, text=True, timeout=20,
+                )
+                self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                state = json.loads((folder / "state.json").read_text())
+                self.assertEqual(state["attempt"] - first, reruns, result.stdout)
 
     def test_retry_reuses_matching_asset_and_checks_uploaded_digests(self):
         for corrupt in (False, True):

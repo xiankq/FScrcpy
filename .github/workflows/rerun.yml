@@ -1,0 +1,33 @@
+name: Rerun unassigned jobs
+
+on:
+  workflow_run:
+    workflows: [Packages, Release]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rerun-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    if: contains(fromJSON('["cancelled", "failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-24.04
+    # 脚本会一直等到重跑结束。
+    timeout-minutes: 350
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rerun jobs that never got a hosted runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: bash scripts/rerun_unassigned_jobs.sh "$GITHUB_REPOSITORY" "$RUN_ID"
