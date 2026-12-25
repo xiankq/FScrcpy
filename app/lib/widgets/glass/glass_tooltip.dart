@@ -84,7 +84,7 @@ class _GlassTooltipBubble extends StatelessWidget {
               shape: const liquid.LiquidRoundedSuperellipse(
                 borderRadius: DesignTokens.roundedLg,
               ),
-              settings: Glass.optics(brightness: Theme.of(context).brightness),
+              settings: GlassMaterial.overlaySettings(context),
               quality: GlassMaterial.quality(context),
               child: label,
             ),

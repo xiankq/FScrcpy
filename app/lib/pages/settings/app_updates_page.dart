@@ -21,7 +21,6 @@ import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/form_controls.dart';
-import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
@@ -499,90 +498,84 @@ class _UpdatePrompt extends StatelessWidget {
       );
     }
     // 宽版（Ardot W11 9:1785）：左栏图形与版本，右栏更新说明与动作，材质同确认框。
-    return Dialog(
-      backgroundColor: colors.card.withAlpha(0),
-      elevation: 0,
+    return AppDialogSurface(
       insetPadding: const EdgeInsets.symmetric(
         horizontal: DesignTokens.spacingLg,
         vertical: DesignTokens.spacingSm,
       ),
       constraints: const BoxConstraints.tightFor(width: _wideDialogWidth),
-      clipBehavior: Clip.none,
-      child: Glass(
-        radius: DesignTokens.componentAlertRounded,
-        padding: const EdgeInsets.all(DesignTokens.spacingXxl),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: DesignTokens.spacingXxl,
-          children: [
-            SizedBox(
-              width: _wideSummaryWidth,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ExcludeSemantics(
-                      child: SizedBox.square(
-                        dimension: _wideIconSize,
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            color: colors.primaryContainer,
-                            shape: const RoundedSuperellipseBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(DesignTokens.roundedMd),
-                              ),
+      padding: const EdgeInsets.all(DesignTokens.spacingXxl),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: DesignTokens.spacingXxl,
+        children: [
+          SizedBox(
+            width: _wideSummaryWidth,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: _wideIconSize,
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: colors.primaryContainer,
+                          shape: const RoundedSuperellipseBorder(
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(DesignTokens.roundedMd),
                             ),
                           ),
-                          child: Icon(
-                            AppIcons.download,
-                            size: _wideGlyphSize,
-                            color: colors.primary,
-                          ),
+                        ),
+                        child: Icon(
+                          AppIcons.download,
+                          size: _wideGlyphSize,
+                          color: colors.primary,
                         ),
                       ),
                     ),
-                    const SizedBox(height: DesignTokens.spacingLg),
-                    title,
-                    const SizedBox(height: DesignTokens.spacingXs),
-                    detail,
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Flexible(child: SingleChildScrollView(child: notes)),
-                  const SizedBox(height: DesignTokens.spacingMd),
-                  Row(
-                    spacing: DesignTokens.componentAlertActionsGap,
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          role: AppButtonRole.secondaryOnGlass,
-                          expand: true,
-                          onPressed: later,
-                          label: context.l10n.settingsLaterAction,
-                        ),
-                      ),
-                      Expanded(
-                        child: AppButton(
-                          role: AppButtonRole.primary,
-                          expand: true,
-                          onPressed: open,
-                          icon: LucideIcons.externalLink,
-                          label: context.l10n.settingsOpenReleaseChannelAction,
-                        ),
-                      ),
-                    ],
                   ),
+                  const SizedBox(height: DesignTokens.spacingLg),
+                  title,
+                  const SizedBox(height: DesignTokens.spacingXs),
+                  detail,
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: SingleChildScrollView(child: notes)),
+                const SizedBox(height: DesignTokens.spacingMd),
+                Row(
+                  spacing: DesignTokens.componentAlertActionsGap,
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        role: AppButtonRole.secondaryOnGlass,
+                        expand: true,
+                        onPressed: later,
+                        label: context.l10n.settingsLaterAction,
+                      ),
+                    ),
+                    Expanded(
+                      child: AppButton(
+                        role: AppButtonRole.primary,
+                        expand: true,
+                        onPressed: open,
+                        icon: LucideIcons.externalLink,
+                        label: context.l10n.settingsOpenReleaseChannelAction,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

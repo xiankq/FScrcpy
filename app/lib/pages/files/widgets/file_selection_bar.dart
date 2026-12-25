@@ -43,6 +43,7 @@ class FileSelectionBar extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: DesignTokens.spacingSm),
           child: Center(
             child: Glass(
+              variant: GlassVariant.overlay,
               radius: DesignTokens.roundedFull,
               padding: const EdgeInsets.symmetric(
                 horizontal: DesignTokens.spacingMd,

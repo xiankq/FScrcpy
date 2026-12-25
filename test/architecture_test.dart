@@ -66,7 +66,21 @@ void main() {
         throw StateError('Local type must shadow imported aliases: $problems');
       }
     }
-    stdout.writeln('PASS: 事件容器、跨文件别名、导出与前缀、泛型及局部类型遮蔽');
+    consumer.deleteSync();
+    final page = File('${root.path}/app/lib/pages/page.dart');
+    page.parent.createSync(recursive: true);
+    for (final (call, allowed) in [
+      ('AppAlertDialog()', true),
+      ('showAppDialog<void>()', true),
+      ('Dialog()', false),
+      ('liquid.GlassModalSheet()', false),
+      ('showDialog<void>()', false),
+    ]) {
+      page.writeAsStringSync('final overlay = $call;\n');
+      final problems = checkArchitecture(root);
+      if (problems.isEmpty != allowed) throw StateError('$call: $problems');
+    }
+    stdout.writeln('PASS: 事件容器、跨文件别名、导出与前缀、泛型及局部类型遮蔽；页面弹窗使用共用组件');
   } finally {
     root.deleteSync(recursive: true);
   }

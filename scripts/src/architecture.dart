@@ -136,6 +136,14 @@ List<String> checkArchitecture(
             '${relative(file.path)}: 菜单和就地面板使用 widgets/glass/glass_menu.dart 的共用组件，不直接调用玻璃库',
           );
         }
+        if (!p.isWithin('widgets', path) &&
+            RegExp(
+              r'\b(Dialog|AlertDialog|SimpleDialog|Glass(Dialog|Sheet|ModalSheet|ActionSheet)|show(Dialog|GeneralDialog|ModalBottomSheet|Cupertino\w+|Glass(Dialog|Sheet|ModalSheet|ActionSheet|ConfirmationDialog)))(<[^>]*>)?(\.\w+)?\(',
+            ).hasMatch(content)) {
+          problems.add(
+            '${relative(file.path)}: 弹窗和抽屉使用 widgets/overlays.dart 的共用组件，保持同一材质和圆角',
+          );
+        }
         // 生命周期与状态组合层没有通用操作端口；真实平台/伴生协议适配在所属能力目录。
         final parts = p.split(path);
         if (parts.first == 'bootstrap') {

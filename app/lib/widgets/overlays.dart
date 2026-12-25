@@ -51,6 +51,46 @@ class ContentSurface extends StatelessWidget {
   );
 }
 
+/// 居中弹窗的外壳：透明的 [Dialog] 加一块 `overlay` 玻璃。确认框、宽窗表单面板和
+/// 自定布局的弹窗都从这里取得材质、圆角和实体回退，页面不自己拼 [Dialog]。
+class AppDialogSurface extends StatelessWidget {
+  const AppDialogSurface({
+    super.key,
+    required this.constraints,
+    required this.insetPadding,
+    required this.child,
+    this.radius = DesignTokens.componentAlertRounded,
+    this.padding = EdgeInsets.zero,
+    this.glass = true,
+  });
+
+  final BoxConstraints constraints;
+  final EdgeInsets insetPadding;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+  final bool glass;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Dialog(
+    backgroundColor: AppColors.of(context).card.withAlpha(0),
+    elevation: 0,
+    insetPadding: insetPadding,
+    constraints: constraints,
+    shape: RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.all(Radius.circular(radius)),
+    ),
+    clipBehavior: Clip.none,
+    child: Glass(
+      solid: !glass,
+      variant: GlassVariant.overlay,
+      radius: radius,
+      padding: padding,
+      child: child,
+    ),
+  );
+}
+
 /// 确认框 `alert`：宽 348、圆角 34；标题 `headline`，正文 `subheadline` 次要色；
 /// 两个动作横排放得下时并排（主动作在右），放不下时纵排、取消在最下。
 ///
@@ -121,14 +161,8 @@ class AppAlertDialog extends StatelessWidget {
         ),
       ),
     );
-    const shape = RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.all(
-        Radius.circular(DesignTokens.componentAlertRounded),
-      ),
-    );
-    return Dialog(
-      backgroundColor: colors.card.withAlpha(0),
-      elevation: 0,
+    return AppDialogSurface(
+      glass: glass,
       insetPadding: const EdgeInsets.symmetric(
         horizontal: DesignTokens.spacingLg,
         vertical: DesignTokens.spacingXxl,
@@ -136,13 +170,7 @@ class AppAlertDialog extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(
         width: DesignTokens.componentAlertWidth,
       ),
-      shape: shape,
-      clipBehavior: Clip.none,
-      child: Glass(
-        solid: !glass,
-        radius: DesignTokens.componentAlertRounded,
-        child: body,
-      ),
+      child: body,
     );
   }
 }
@@ -345,7 +373,6 @@ Future<T?> showAppModalSheet<T>({
   bool enableDrag = true,
   RouteSettings? routeSettings,
 }) async {
-  final colors = AppColors.of(context);
   final window = MediaQuery.sizeOf(context);
   final environment = windowEnvironmentOf(context);
   final centered =
@@ -365,23 +392,14 @@ Future<T?> showAppModalSheet<T>({
       kind: _OverlayKind.panel,
       dismissible: isDismissible,
       settings: routeSettings,
-      builder: (context) => Dialog(
-        backgroundColor: colors.page.withAlpha(0),
-        elevation: 0,
+      builder: (context) => AppDialogSurface(
+        radius: DesignTokens.componentFormSheetRounded,
         insetPadding: const EdgeInsets.all(DesignTokens.spacingXxl),
-        constraints: const BoxConstraints(
+        constraints: BoxConstraints(
           maxWidth: DesignTokens.componentFormSheetWidth,
+          maxHeight: window.height * _sheetMaxHeightFactor,
         ),
-        clipBehavior: Clip.none,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: window.height * _sheetMaxHeightFactor,
-          ),
-          child: Glass(
-            radius: DesignTokens.componentFormSheetRounded,
-            child: content(context),
-          ),
-        ),
+        child: content(context),
       ),
     );
   }
@@ -439,6 +457,7 @@ Future<T?> showAppModalSheet<T>({
           dismissible: isDismissible && enableDrag,
           expandedColor: AppColors.light.page,
           expandedDarkColor: AppColors.dark.page,
+          settings: GlassMaterial.overlaySettings(context),
           quality: quality,
           onStateChanged: (state) {
             if (state == liquid.GlassSheetState.hidden) Navigator.pop(context);

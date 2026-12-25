@@ -168,6 +168,7 @@ Future<void> showGlassActionMenu({
     ),
     borderRadius: DesignTokens.componentMenuRounded,
     rowBorderRadius: DesignTokens.componentMenuItemRounded,
+    settings: GlassMaterial.overlaySettings(context),
     quality: GlassMaterial.quality(context),
     barrierColor: colors.scrim,
     actions: [
@@ -245,6 +246,7 @@ class GlassAnchoredPanel extends StatelessWidget {
     popoverWidth: width,
     popoverBorderRadius: radius,
     alignment: alignment,
+    settings: GlassMaterial.overlaySettings(context),
     quality: opaqueGlass(context) ? liquid.GlassQuality.minimal : null,
     triggerBuilder: triggerBuilder,
     contentBuilder: (context, close) => EscapeToClose(
@@ -255,7 +257,7 @@ class GlassAnchoredPanel extends StatelessWidget {
   );
 }
 
-/// 锚点菜单：库的 `GlassMenu`，从触发按钮以水滴形液态展开，材质与弹簧用库的默认值。
+/// 锚点菜单：库的 `GlassMenu`，从触发按钮以水滴形液态展开，弹簧用库的默认值。
 /// 危险项用 `error`。
 class GlassMenuButton extends StatefulWidget {
   const GlassMenuButton({
@@ -337,6 +339,7 @@ class _GlassMenuButtonState extends State<GlassMenuButton> {
       controller: controller,
       autoAdjustToScreen: true,
       menuWidth: DesignTokens.componentMenuWidth,
+      settings: GlassMaterial.overlaySettings(context),
       quality: opaque ? liquid.GlassQuality.minimal : null,
       // 设了实体底色，库就不画玻璃。实体菜单没有投影，用描边与同色卡片分开。
       opaqueColor: opaque ? glassSolidColor(context) : null,
