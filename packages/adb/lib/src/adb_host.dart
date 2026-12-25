@@ -133,6 +133,9 @@ class AdbHost {
         'ADB_MDNS_AUTO_CONNECT': '0',
         'ADB_LIBUSB': '1',
         'ADB_LOCAL_TRANSPORT_MAX_PORT': '0',
+        // 官方突发模式每条流最多积压 32 MiB，限速链路上传文件会让同一连接的画面
+        // 和触控延迟数秒；固定关闭，不受用户环境变量影响。
+        'ADB_BURST_MODE': '0',
       };
       final reservation = await ServerSocket.bind(
         InternetAddress.loopbackIPv4,
