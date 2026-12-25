@@ -8,9 +8,10 @@ import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/glass/glass_geometry.dart';
 import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 
-/// 两种玻璃：`regular` 是库的 iOS 27 默认材质；`clear` 用于照片、视频与通话舞台上的透明玻璃。
-/// 菜单、弹层、确认框和导航由库的组件各自决定材质，应用不再覆盖光学参数。
-enum GlassVariant { regular, clear }
+/// 三种玻璃：`regular` 是库的 iOS 27 默认材质，用于按钮和工具栏；`overlay` 是承载文字的
+/// 弹层（确认框、表单面板、抽屉、菜单、就地面板、提示气泡），磨砂更厚，背景文字不会透出来；
+/// `clear` 用于照片、视频与通话舞台上的透明玻璃。
+enum GlassVariant { regular, overlay, clear }
 
 /// 在启动错误处理范围内初始化生产 shader 后端。
 abstract final class GlassMaterial {
@@ -51,6 +52,7 @@ abstract final class GlassMaterial {
   }) {
     final settings = Glass.optics(
       brightness: Theme.of(context).brightness,
+      quality: quality(context),
       variant: variant,
     );
     return quality(context) == liquid.GlassQuality.minimal
@@ -63,6 +65,12 @@ abstract final class GlassMaterial {
           )
         : settings;
   }
+
+  /// 库的菜单、就地面板和抽屉使用的 `overlay` 材质。实体回退由这些组件自己处理，返回空。
+  static liquid.LiquidGlassSettings? overlaySettings(BuildContext context) =>
+      opaqueGlass(context)
+      ? null
+      : settings(context, variant: GlassVariant.overlay);
 
   /// 底部导航胶囊高 62；200% 文字时随图形、间距与标签增高。
   static double navigationHeight(BuildContext context) {
@@ -131,6 +139,11 @@ List<BoxShadow> glassShadows(BuildContext context) {
 
 const _contactShadowBlur = 3.0;
 
+/// 标准档 `overlay` 的模糊与深色机身，取自库的确认框底板。
+const _overlayBlur = 18.0;
+const _overlayDarkAmbient = 0.75;
+const _overlayDarkTintOpacity = 0x22 / 0xFF;
+
 /// 共享单次 SDF 与折射的光学平面。
 /// 同变体组加入外层平面，不同变体分离；作用域限于当前页面，不能跨 Navigator 或保留标签页。
 class GlassSurfaceGroup extends StatefulWidget {
@@ -165,10 +178,7 @@ class GlassSurfaceGroup extends StatefulWidget {
     return boundGlassSampling(
       liquid.GlassBackdropGroup(
         child: liquid.AdaptiveLiquidGlassLayer(
-          settings: Glass.optics(
-            brightness: Theme.of(context).brightness,
-            variant: variant,
-          ),
+          settings: GlassMaterial.settings(context, variant: variant),
           quality: GlassMaterial.quality(context),
           clipBehavior: Clip.none,
           clipExpansion: clipExpansion,
@@ -227,9 +237,12 @@ class Glass extends StatefulWidget {
   @override
   State<Glass> createState() => _GlassState();
 
-  /// 库的 iOS 27 明暗预设，原样使用。`clear` 只把机身换成 Apple `Glass.clear` 的直接透明合成。
+  /// 库的 iOS 27 明暗预设。`regular` 原样使用；`clear` 只把机身换成 Apple `Glass.clear` 的
+  /// 直接透明合成；`overlay` 用库给弹窗底板的磨砂。标准档的着色器不画磨砂层，库只给自带的
+  /// 确认框补了模糊，菜单、面板和抽屉仍会透出背景文字，所以这里统一补上同一组数值。
   static liquid.LiquidGlassSettings optics({
     required Brightness brightness,
+    required liquid.GlassQuality quality,
     GlassVariant variant = GlassVariant.regular,
   }) {
     final base = brightness == Brightness.dark
@@ -237,6 +250,18 @@ class Glass extends StatefulWidget {
         : liquid.LiquidGlassSettings.ios27Light;
     return switch (variant) {
       GlassVariant.regular => base,
+      GlassVariant.overlay when quality == liquid.GlassQuality.premium =>
+        base.copyWith(frostOpacity: 1),
+      GlassVariant.overlay when brightness == Brightness.dark => base.copyWith(
+        frostOpacity: 1,
+        blur: _overlayBlur,
+        ambientStrength: _overlayDarkAmbient,
+        glassColor: base.glassColor.withValues(alpha: _overlayDarkTintOpacity),
+      ),
+      GlassVariant.overlay => base.copyWith(
+        frostOpacity: 1,
+        blur: _overlayBlur,
+      ),
       GlassVariant.clear => base.copyWith(
         glassColor: DesignTokens.colorGlassClear,
         bodyMode: liquid.GlassBodyMode.clear,
@@ -295,10 +320,7 @@ class Glass extends StatefulWidget {
             )
           : liquid.AdaptiveGlass(
               shape: liquidShape,
-              settings: Glass.optics(
-                brightness: Theme.of(context).brightness,
-                variant: variant,
-              ),
+              settings: GlassMaterial.settings(context, variant: variant),
               quality: GlassMaterial.quality(context),
               allowElevation: false,
               clipExpansion: clipExpansion,

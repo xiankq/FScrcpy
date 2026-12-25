@@ -197,7 +197,7 @@ class PageSearchMorph extends StatelessWidget {
       return opaque
           ? stack
           : liquid.AdaptiveLiquidGlassLayer(
-              settings: Glass.optics(brightness: Theme.of(context).brightness),
+              settings: GlassMaterial.settings(context),
               quality: GlassMaterial.quality(context),
               blendAmount: _searchBlend * (1 - t) + _searchRestBlend * t,
               clipBehavior: Clip.none,
