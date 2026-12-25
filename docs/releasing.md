@@ -22,6 +22,8 @@
 
 公开预览标记为 **Pre-release**。正式版标记为 **Latest**。两者都附带更新清单、iOS 模拟器包和未签名的真机编译归档。iOS 真机公开分发需另行配置 Apple 签名及 TestFlight 或 App Store。
 
+GitHub 的 macOS 机器紧张时，排队约 15 分钟仍没分到机器的作业会显示为已取消，提示 `The job was not acquired by Runner`。这不是构建超时，调大 `timeout-minutes` 没有作用。[Rerun unassigned jobs](../.github/workflows/rerun.yml) 会自动重跑这类作业，最多到第 8 次，已完成的包会保留。同一次运行里还有其他失败时不会自动重跑，先处理那个失败。
+
 上传中断时重跑失败的工作流。它会复用草稿里校验和一致的附件。已公开的版本有问题时，递增版本或构建号并发布修正版，保留旧发布供用户核对来源。
 
 ### 验证应用更新
