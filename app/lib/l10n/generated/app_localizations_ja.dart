@@ -7314,10 +7314,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'リストで未完了の項目をそれぞれ開いて確認してから、もう一度お試しください。';
 
   @override
-  String get transfersSkippedSpecial =>
-      '一部のリンクや特殊なファイルはコピーできないため、スキップしました。各項目の結果を確認してください。';
-
-  @override
   String get transfersTransferring => '転送中';
 
   @override

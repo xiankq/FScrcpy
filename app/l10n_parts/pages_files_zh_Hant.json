@@ -297,7 +297,6 @@
   "transfersPhoneFolder": "手機資料夾",
   "transfersSource": "來源",
   "transfersCheckUnfinished": "請在清單中開啟每個未完成的項目並檢查，然後再試一次。",
-  "transfersSkippedSpecial": "部分連結或特殊檔案無法複製，已略過。請查看各項結果。",
   "transfersTransferring": "傳輸中",
   "transfersProgress": "傳輸進度",
   "transfersStopRemoveTitle": "要停止並移除這項傳輸嗎？",

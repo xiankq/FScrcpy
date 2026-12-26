@@ -2155,7 +2155,6 @@
   "transfersPhoneFolder": "โฟลเดอร์ในโทรศัพท์",
   "transfersSource": "ต้นทาง",
   "transfersCheckUnfinished": "เปิดแต่ละรายการที่ยังไม่เสร็จในรายการ ตรวจสอบ แล้วลองอีกครั้ง",
-  "transfersSkippedSpecial": "คัดลอกลิงก์หรือไฟล์พิเศษบางรายการไม่ได้และข้ามไปแล้ว โปรดตรวจสอบผลลัพธ์ของแต่ละรายการ",
   "transfersTransferring": "กำลังโอน",
   "transfersProgress": "ความคืบหน้าการโอน",
   "transfersStopRemoveTitle": "หยุดและนำการโอนนี้ออกไหม",

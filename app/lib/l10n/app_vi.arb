@@ -2155,7 +2155,6 @@
   "transfersPhoneFolder": "Thư mục trên điện thoại",
   "transfersSource": "Nguồn",
   "transfersCheckUnfinished": "Hãy mở từng mục chưa xong trong danh sách, kiểm tra rồi thử lại.",
-  "transfersSkippedSpecial": "Một số liên kết hoặc tệp đặc biệt không sao chép được và đã bị bỏ qua. Hãy kiểm tra kết quả của từng mục.",
   "transfersTransferring": "Đang truyền",
   "transfersProgress": "Tiến trình truyền",
   "transfersStopRemoveTitle": "Dừng và xóa lượt truyền này?",

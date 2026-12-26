@@ -2155,7 +2155,6 @@
   "transfersPhoneFolder": "Папка на телефоне",
   "transfersSource": "Источник",
   "transfersCheckUnfinished": "Откройте в списке каждый незавершённый элемент, проверьте его и повторите попытку.",
-  "transfersSkippedSpecial": "Некоторые ссылки или специальные файлы не удалось скопировать, они пропущены. Проверьте результат каждого элемента.",
   "transfersTransferring": "Передача",
   "transfersProgress": "Ход передачи",
   "transfersStopRemoveTitle": "Остановить и удалить эту передачу?",

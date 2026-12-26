@@ -297,7 +297,6 @@
   "transfersPhoneFolder": "Pasta do telefone",
   "transfersSource": "Origem",
   "transfersCheckUnfinished": "Abra cada item não concluído na lista, verifique-o e tente novamente.",
-  "transfersSkippedSpecial": "Não foi possível copiar alguns links ou ficheiros especiais, que foram ignorados. Verifique o resultado de cada item.",
   "transfersTransferring": "A transferir",
   "transfersProgress": "Progresso da transferência",
   "transfersStopRemoveTitle": "Parar e remover esta transferência?",

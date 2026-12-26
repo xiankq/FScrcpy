@@ -3,16 +3,57 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/file_transfers.dart';
 import 'package:fscrcpy/pages/transfers/widgets/transfer_history_row.dart';
+import 'package:fscrcpy/pages/transfers/details/transfer_details_page.dart';
+import 'package:fscrcpy/core/files/transfer_query_provider.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/file_transfer_labels.dart';
 
 import '../../support/fixed_state.dart';
 
 void main() {
+  testWidgets('手动跳过一项后，详情报告数量，不推断跳过原因', (tester) async {
+    const task = FileTransferSnapshot(
+      id: 'one',
+      batchId: 'batch',
+      itemCount: 2,
+      name: 'one.txt',
+      direction: .push,
+      batch: FileTransferBatch(
+        batchId: 'batch',
+        itemCount: 2,
+        status: .completedWithSkips,
+        skipped: 1,
+        completed: 1,
+      ),
+      items: [
+        FileTransferSnapshot(id: 'one', name: 'one.txt', status: .skipped),
+        FileTransferSnapshot(id: 'two', name: 'two.txt', status: .completed),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fileTransfersProvider.overrideWithValue(_Transfers()),
+          deviceListProvider.overrideWith(FixedDeviceList.new),
+          recoveryStateProvider.overrideWith(FixedRecovery.new),
+          transferDetailsProvider('one').overrideWith((ref) async => task),
+        ],
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: const TransferDetailsPage(task: task),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('跳过 1 项'), findsOneWidget);
+    expect(find.textContaining('特殊文件无法复制'), findsNothing);
+  });
+
   for (final batch in [false, true]) {
     testWidgets(batch ? '多文件冲突只进入详情，不自动处理后续文件' : '列表跳过仅处理当前文件', (tester) async {
       final transfers = _Transfers();

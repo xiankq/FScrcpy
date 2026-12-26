@@ -8172,10 +8172,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez chaque élément inachevé de la liste, vérifiez-le, puis réessayez.';
 
   @override
-  String get transfersSkippedSpecial =>
-      'Certains liens ou fichiers spéciaux n’ont pas pu être copiés et ont été ignorés. Vérifiez le résultat de chaque élément.';
-
-  @override
   String get transfersTransferring => 'Transfert';
 
   @override

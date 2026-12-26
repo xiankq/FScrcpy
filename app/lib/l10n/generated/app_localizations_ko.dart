@@ -7837,10 +7837,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '목⁠록⁠에⁠서 완⁠료⁠되⁠지 않⁠은 항⁠목⁠을 하⁠나⁠씩 열⁠어 확⁠인⁠한 후 다⁠시 시⁠도⁠하⁠세⁠요.';
 
   @override
-  String get transfersSkippedSpecial =>
-      '일⁠부 링⁠크⁠나 특⁠수 파⁠일⁠은 복⁠사⁠할 수 없⁠어 건⁠너⁠뛰⁠었⁠습⁠니⁠다. 항⁠목⁠별 결⁠과⁠를 확⁠인⁠하⁠세⁠요.';
-
-  @override
   String get transfersTransferring => '전⁠송 중';
 
   @override

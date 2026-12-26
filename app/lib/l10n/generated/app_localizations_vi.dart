@@ -8010,10 +8010,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hãy mở từng mục chưa xong trong danh sách, kiểm tra rồi thử lại.';
 
   @override
-  String get transfersSkippedSpecial =>
-      'Một số liên kết hoặc tệp đặc biệt không sao chép được và đã bị bỏ qua. Hãy kiểm tra kết quả của từng mục.';
-
-  @override
   String get transfersTransferring => 'Đang truyền';
 
   @override

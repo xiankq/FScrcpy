@@ -3263,7 +3263,6 @@
   "transfersPhoneFolder": "手机目录",
   "transfersSource": "来源",
   "transfersCheckUnfinished": "请在列表里打开还没传完的项目，逐项检查后再重试。",
-  "transfersSkippedSpecial": "有些链接或特殊文件无法复制，已跳过。请查看每项结果。",
   "transfersTransferring": "正在传输",
   "transfersProgress": "传输进度",
   "transfersStopRemoveTitle": "停止并移除这项传输？",

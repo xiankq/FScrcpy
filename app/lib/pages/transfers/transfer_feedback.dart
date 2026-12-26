@@ -192,6 +192,7 @@ final class _TransferFollower {
       }
     }
     if (!complete) {
+      final skipped = tasks.where((task) => task.status == .skipped).length;
       final unfinished = tasks
           .where(
             (task) =>
@@ -200,6 +201,8 @@ final class _TransferFollower {
           .length;
       if (tasks.any((task) => task.status == .cancelled)) {
         _clear();
+      } else if (skipped > 0 && done.length + skipped == tasks.length) {
+        _say(l10n.transfersSkippedCount(skipped), action: _view);
       } else {
         _say(
           l10n.filesTransferUnfinished(unfinished == 0 ? 1 : unfinished),

@@ -297,7 +297,6 @@
   "transfersPhoneFolder": "Phone folder",
   "transfersSource": "Source",
   "transfersCheckUnfinished": "Open each unfinished item in the list, check it, then try again.",
-  "transfersSkippedSpecial": "Some links or special files couldn't be copied and were skipped. Check each item's result.",
   "transfersTransferring": "Transferring",
   "transfersProgress": "Transfer progress",
   "transfersStopRemoveTitle": "Stop and remove this transfer?",

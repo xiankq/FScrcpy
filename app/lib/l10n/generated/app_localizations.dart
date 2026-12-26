@@ -13053,12 +13053,6 @@ abstract class AppLocalizations {
   /// **'请在列表里打开还没传完的项目，逐项检查后再重试。'**
   String get transfersCheckUnfinished;
 
-  /// No description provided for @transfersSkippedSpecial.
-  ///
-  /// In zh, this message translates to:
-  /// **'有些链接或特殊文件无法复制，已跳过。请查看每项结果。'**
-  String get transfersSkippedSpecial;
-
   /// No description provided for @transfersTransferring.
   ///
   /// In zh, this message translates to:

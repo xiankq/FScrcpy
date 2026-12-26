@@ -333,9 +333,12 @@ class TransferDetailsPage extends HookConsumerWidget {
                     context.l10n.transfersCheckUnfinished,
                     icon: LucideIcons.info,
                   ),
-                if (batch && status == .completedWithSkips)
+                if (batch &&
+                    status == .completedWithSkips &&
+                    summary != null &&
+                    summary.skipped > 0)
                   StateNote(
-                    context.l10n.transfersSkippedSpecial,
+                    context.l10n.transfersSkippedCount(summary.skipped),
                     icon: LucideIcons.info,
                   ),
                 const SizedBox(height: DesignTokens.spacingLg),

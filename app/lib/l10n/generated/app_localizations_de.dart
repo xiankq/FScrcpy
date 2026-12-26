@@ -8131,10 +8131,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jedes unfertige Element in der Liste öffnen, prüfen und dann erneut versuchen.';
 
   @override
-  String get transfersSkippedSpecial =>
-      'Einige Links oder Sonderdateien konnten nicht kopiert werden und wurden übersprungen. Ergebnis jedes Elements prüfen.';
-
-  @override
   String get transfersTransferring => 'Wird übertragen';
 
   @override

@@ -8149,10 +8149,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Abre cada elemento sin terminar de la lista, revísalo e inténtalo de nuevo.';
 
   @override
-  String get transfersSkippedSpecial =>
-      'No se pudieron copiar algunos enlaces o archivos especiales y se omitieron. Revisa el resultado de cada elemento.';
-
-  @override
   String get transfersTransferring => 'Transfiriendo';
 
   @override

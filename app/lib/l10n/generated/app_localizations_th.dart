@@ -7883,10 +7883,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'เปิดแต่ละรายการที่ยังไม่เสร็จในรายการ ตรวจสอบ แล้วลองอีกครั้ง';
 
   @override
-  String get transfersSkippedSpecial =>
-      'คัดลอกลิงก์หรือไฟล์พิเศษบางรายการไม่ได้และข้ามไปแล้ว โปรดตรวจสอบผลลัพธ์ของแต่ละรายการ';
-
-  @override
   String get transfersTransferring => 'กำลังโอน';
 
   @override

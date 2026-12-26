@@ -297,7 +297,6 @@
   "transfersPhoneFolder": "スマートフォンのフォルダ",
   "transfersSource": "送信元",
   "transfersCheckUnfinished": "リストで未完了の項目をそれぞれ開いて確認してから、もう一度お試しください。",
-  "transfersSkippedSpecial": "一部のリンクや特殊なファイルはコピーできないため、スキップしました。各項目の結果を確認してください。",
   "transfersTransferring": "転送中",
   "transfersProgress": "転送の進行状況",
   "transfersStopRemoveTitle": "この転送を停止して削除しますか？",

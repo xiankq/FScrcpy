@@ -6828,9 +6828,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfersCheckUnfinished => '请在列表里打开还没传完的项目，逐项检查后再重试。';
 
   @override
-  String get transfersSkippedSpecial => '有些链接或特殊文件无法复制，已跳过。请查看每项结果。';
-
-  @override
   String get transfersTransferring => '正在传输';
 
   @override
@@ -15311,9 +15308,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get transfersCheckUnfinished => '請在清單中開啟每個未完成的項目並檢查，然後再試一次。';
-
-  @override
-  String get transfersSkippedSpecial => '部分連結或特殊檔案無法複製，已略過。請查看各項結果。';
 
   @override
   String get transfersTransferring => '傳輸中';

@@ -8133,10 +8133,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Abra cada item não concluído na lista, verifique-o e tente novamente.';
 
   @override
-  String get transfersSkippedSpecial =>
-      'Não foi possível copiar alguns links ou ficheiros especiais, que foram ignorados. Verifique o resultado de cada item.';
-
-  @override
   String get transfersTransferring => 'A transferir';
 
   @override

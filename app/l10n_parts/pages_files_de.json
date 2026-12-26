@@ -297,7 +297,6 @@
   "transfersPhoneFolder": "Smartphone-Ordner",
   "transfersSource": "Quelle",
   "transfersCheckUnfinished": "Jedes unfertige Element in der Liste öffnen, prüfen und dann erneut versuchen.",
-  "transfersSkippedSpecial": "Einige Links oder Sonderdateien konnten nicht kopiert werden und wurden übersprungen. Ergebnis jedes Elements prüfen.",
   "transfersTransferring": "Wird übertragen",
   "transfersProgress": "Übertragungsfortschritt",
   "transfersStopRemoveTitle": "Übertragung stoppen und entfernen?",

@@ -8094,10 +8094,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Откройте в списке каждый незавершённый элемент, проверьте его и повторите попытку.';
 
   @override
-  String get transfersSkippedSpecial =>
-      'Некоторые ссылки или специальные файлы не удалось скопировать, они пропущены. Проверьте результат каждого элемента.';
-
-  @override
   String get transfersTransferring => 'Передача';
 
   @override

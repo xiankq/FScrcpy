@@ -8000,10 +8000,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open each unfinished item in the list, check it, then try again.';
 
   @override
-  String get transfersSkippedSpecial =>
-      'Some links or special files couldn\'t be copied and were skipped. Check each item\'s result.';
-
-  @override
   String get transfersTransferring => 'Transferring';
 
   @override
