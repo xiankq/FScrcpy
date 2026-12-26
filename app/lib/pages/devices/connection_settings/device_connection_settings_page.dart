@@ -9,7 +9,6 @@ import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/action_row.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 
 class DeviceConnectionSettingsPage extends HookConsumerWidget {
   const DeviceConnectionSettingsPage({super.key, required this.device});
@@ -37,7 +36,6 @@ class DeviceConnectionSettingsPage extends HookConsumerWidget {
                 children: [
                   ActionRow(
                     icon: AppIcons.connectionIp,
-                    color: FunctionTone.device,
                     title: context.l10n.devicesSwitchToIp,
                     onTap: () =>
                         DeviceIpRoute(deviceId: device.id).push<void>(context),

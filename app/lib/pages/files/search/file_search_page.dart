@@ -183,10 +183,7 @@ class FileSearchPage extends HookConsumerWidget {
                       0,
                     ),
                     sliver: SliverToBoxAdapter(
-                      child: SkeletonRows(
-                        height: DesignTokens.componentListRowHeight,
-                        trailing: true,
-                      ),
+                      child: SkeletonRows(trailing: true),
                     ),
                   )
                 else if (result == null && searchState.error == null)

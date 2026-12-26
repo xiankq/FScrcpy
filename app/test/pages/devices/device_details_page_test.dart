@@ -96,7 +96,7 @@ void main() {
     );
 
     expect(find.text('Pixel 8'), findsOneWidget);
-    expect(find.text('测试手机'), findsNothing);
+    expect(find.text('测试手机'), findsOneWidget);
     expect(find.text('设备序列号').hitTestable(), findsOneWidget);
     expect(find.text('当前电量').hitTestable(), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);

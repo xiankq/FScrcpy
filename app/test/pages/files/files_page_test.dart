@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/gestures.dart' show kSecondaryButton;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:go_router/go_router.dart';
 import 'package:fscrcpy/core/files/file_search.dart';
 import 'package:fscrcpy/pages/files/search/file_search_page.dart';
@@ -23,6 +27,7 @@ import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/pages/files/files_page.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/overlays.dart';
 
 import '../../support/fixed_state.dart';
 
@@ -194,7 +199,111 @@ void main() {
     expect(tester.getTopLeft(row).dy, greaterThan(originalPosition.dy));
     expect(directories.reads, ['/sdcard', '/sdcard/相机', '/sdcard']);
   });
+
+  testWidgets('右键条目直接列出能做的事，取回后留在原页并说明存到哪里', (tester) async {
+    final downloads = Directory.systemTemp.createTempSync('fscrcpy-downloads');
+    addTearDown(() => downloads.deleteSync(recursive: true));
+    final transfers = _Transfers();
+    final changes = StreamController<FileChange>.broadcast(sync: true);
+    addTearDown(changes.close);
+    await _showFiles(
+      tester,
+      _Directories({
+        '/sdcard': [_file('a.txt'), _file('b.txt')],
+      }),
+      transfers: transfers,
+      changes: changes.stream,
+      preferences: Preferences(
+        fileViewMode: .list,
+        saveDirectory: downloads.path,
+      ),
+    );
+    await tester.tap(find.text('a.txt'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    for (final label in ['打开', '取回', '取回到…', '重命名', '选择', '删除']) {
+      expect(
+        find.widgetWithText(liquid.GlassContextMenuAction, label),
+        findsOneWidget,
+      );
+    }
+    await tester.tap(find.widgetWithText(liquid.GlassContextMenuAction, '取回'));
+    // 目录检查走真实文件系统，要在测试时钟之外等它完成。
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    final plan = transfers.plans.single;
+    expect(plan.direction, FileTransferDirection.pull);
+    expect(plan.conflict, FileTransferConflict.keepBoth, reason: '同名时不打断');
+    expect(plan.items.single.destination, p.join(downloads.path, 'a.txt'));
+
+    transfers.task = FileTransferSnapshot(
+      id: 'task',
+      batchId: 'batch',
+      name: 'a.txt',
+      status: .completed,
+      destination: p.join(downloads.path, 'a.txt'),
+    );
+    changes.add(const FileChange(FileChangeKind.transfer));
+    await tester.pumpAndSettle();
+    expect(find.text('已保存到「${p.basename(downloads.path)}」'), findsOneWidget);
+    expect(find.text('b.txt'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('只用键盘就能连选、全选、退出选择和删除', (tester) async {
+    await _showFiles(
+      tester,
+      _Directories({
+        '/sdcard': [for (final name in 'abcd'.split('')) _file('$name.txt')],
+      }),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('已选择 3 项'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('已选择'), findsNothing);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('已选择 4 项'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppAlertDialog), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('长按后不抬手继续拖动，一路连选', (tester) async {
+    await _showFiles(
+      tester,
+      _Directories({
+        '/sdcard': [for (final name in 'abcd'.split('')) _file('$name.txt')],
+      }),
+    );
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('b.txt')),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await gesture.moveTo(tester.getCenter(find.text('d.txt')));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('已选择 3 项'), findsOneWidget);
+  });
 }
+
+FileCatalogEntry _file(String name) =>
+    FileCatalogEntry(name: name, path: '/sdcard/$name', mime: 'text/plain');
 
 FileCatalogEntry _folder(String path) => FileCatalogEntry(
   name: path.split('/').last,
@@ -208,6 +317,8 @@ Future<void> _showFiles(
   FileDirectories directories, {
   Stream<FileChange> changes = const Stream.empty(),
   GoRouter? router,
+  FileTransfers? transfers,
+  Preferences? preferences,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -222,14 +333,15 @@ Future<void> _showFiles(
           ),
         ),
         preferencesProvider.overrideWith(
-          () => FixedPreferences(Preferences(fileViewMode: .list)),
+          () =>
+              FixedPreferences(preferences ?? Preferences(fileViewMode: .list)),
         ),
         recoveryStateProvider.overrideWith(FixedRecovery.new),
         fileChangesProvider.overrideWithValue(changes),
         fileDirectoriesProvider.overrideWithValue(directories),
         fileSearchSourceProvider.overrideWithValue(_UnusedSearch()),
         fileMutationsProvider.overrideWithValue(_Mutations()),
-        fileTransfersProvider.overrideWithValue(_Transfers()),
+        fileTransfersProvider.overrideWithValue(transfers ?? _Transfers()),
       ],
       child: router == null
           ? MaterialApp(
@@ -279,6 +391,27 @@ class _Mutations implements FileMutations {
 }
 
 class _Transfers implements FileTransfers {
+  final plans = <FileTransferPlan>[];
+  FileTransferSnapshot? task;
+
+  @override
+  Future<FileTransferSubmission> startTransfer(
+    FileTransferPlan plan, {
+    String? shareId,
+  }) async {
+    plans.add(plan);
+    return const FileTransferSubmission(
+      batchId: 'batch',
+      transferId: 'task',
+      itemCount: 1,
+      status: .queued,
+    );
+  }
+
+  @override
+  Future<FileTransferCollection> readTransfers() async =>
+      FileTransferCollection(transfers: [?task]);
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

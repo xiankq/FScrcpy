@@ -297,8 +297,8 @@ class AppListRow extends StatelessWidget implements GroupedRow {
         minTileHeight: leading is DeviceIdentity || leading is DeviceBlock
             ? DesignTokens.componentDeviceTileSize +
                   2 * _deviceRowVerticalPadding
-            : DesignTokens.componentListRowHeight,
-        minVerticalPadding: DesignTokens.componentListRowVerticalPadding,
+            : listRowHeight,
+        minVerticalPadding: listRowVerticalPadding,
         minLeadingWidth: DesignTokens.componentIconTileSize,
         horizontalTitleGap: DesignTokens.componentListRowGap,
         splashColor: colors.page.withAlpha(0),

@@ -54,6 +54,34 @@ void main() {
     await sink.activationsController.close();
   });
 
+  test('隐藏提醒内容时只说哪台手机的哪个应用，不带标题和正文', () async {
+    final events = StreamController<RuntimeEvent>.broadcast(sync: true);
+    final sink = _Sink();
+    final notifications = SystemNotifications(
+      events: events.stream,
+      readSnapshot: () => SystemNotificationSnapshot(
+        devices: snapshot.devices,
+        settings: Preferences(notificationAlerts: true, hideAlertContent: true),
+        loading: false,
+        reconciliationPending: false,
+      ),
+      current: () => true,
+      sink: sink,
+    );
+    await notifications.initialize();
+    events.add(observing());
+    events.add(notificationsChanged('live'));
+    await notifications.drain();
+    final shown = sink.shown.single;
+    expect(shown.title, allOf(contains('Pixel 8'), contains('Chrome')));
+    expect('${shown.title}${shown.body}', isNot(contains('下载完成')));
+    expect(shown.body, isNot(contains('sensitive message')));
+    notifications.dispose();
+    await notifications.drain();
+    await events.close();
+    await sink.activationsController.close();
+  });
+
   test('旧伴生连接的停止不撤回当前提醒，当前连接停止后迟到内容不能复活', () async {
     final events = StreamController<RuntimeEvent>.broadcast(sync: true);
     final sink = _Sink();

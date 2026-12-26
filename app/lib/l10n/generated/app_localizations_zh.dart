@@ -149,7 +149,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonStatusWaitingReconnect => '等待重连';
 
   @override
-  String get commonStatusOffline => '离线';
+  String get commonStatusOffline => '已断开';
 
   @override
   String get commonStatusConnected => '已连接';
@@ -215,7 +215,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonStatusFinalizing => '正在校验并保存';
 
   @override
-  String get commonStatusInterrupted => '已中断，等待核对';
+  String get commonStatusInterrupted => '已中断';
 
   @override
   String get commonStatusSkipped => '已跳过';
@@ -278,7 +278,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonBatteryFull => '已充满';
 
   @override
-  String get commonControlledDevice => '被控设备';
+  String get commonControlledDevice => '手机';
 
   @override
   String get commonThisDevice => '本机';
@@ -400,10 +400,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonCacheCleanAction => '清理可回收暂存';
 
   @override
+  String commonQuitTransfersTitle(int count) {
+    return '还有 $count 项在传输，要退出吗？';
+  }
+
+  @override
+  String get commonQuitTransfersMessage => '退出后传输会停下，下次打开可以接着传。';
+
+  @override
+  String get commonQuitAnyway => '退出';
+
+  @override
+  String commonCacheRaiseLimit(String size) {
+    return '提高到 $size';
+  }
+
+  @override
+  String commonCacheLimitRaised(String size) {
+    return '暂存上限已改为 $size';
+  }
+
+  @override
+  String get commonCacheLimitFailed => '没能修改暂存上限。请再试一次。';
+
+  @override
   String get commonCacheReduceSelection => '返回减少选择';
 
   @override
-  String get commonCachePrepareFailedTitle => '暂时无法准备原件';
+  String get commonCachePrepareFailedTitle => '暂时打不开这个文件';
 
   @override
   String get commonCachePrepareFailed => '无法准备临时文件。请检查本机存储空间。';
@@ -412,7 +436,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonHandleOnPhone => '在手机上处理';
 
   @override
-  String get controlWakeStaleConnection => '点亮请求所属连接已变化，请核对当前画面。';
+  String get controlWakeStaleConnection => '手机刚重新连接过，请再点一次点亮。';
 
   @override
   String get controlWakeUnconfirmed => '暂时无法确认屏幕是否已点亮。请先查看手机。';
@@ -421,7 +445,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlScreenshotFailed => '无法截图。请等手机画面恢复后再试。';
 
   @override
-  String get controlAppWindowOpenFailed => '无法打开独立应用画面。请在手机屏幕继续操作。';
+  String get controlAppWindowOpenFailed => '应用没能在窗口里打开。可以改在手机屏幕上用。';
 
   @override
   String get controlRatioUnconfirmed => '暂时无法确认屏幕比例是否已更新。请先查看手机画面。';
@@ -430,8 +454,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlCloseLaunchTitle => '关闭本次打开记录？';
 
   @override
-  String get controlCloseLaunchMessage =>
-      '应用可能已在手机运行。仅关闭本次控制会话并保留真实任务；之后可明确选择重新打开，这可能迁移现有任务。';
+  String get controlCloseLaunchMessage => '应用会留在手机上。之后可以重新打开它的窗口。';
 
   @override
   String get controlCloseLaunchConfirm => '确认关闭';
@@ -440,13 +463,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlSleepUnconfirmed => '暂时无法确认手机是否已熄屏。请先查看手机。';
 
   @override
-  String get controlWindowCloseUnconfirmed => '暂时无法确认窗口是否已关闭。请先查看「当前活动」。';
+  String get controlWindowCloseUnconfirmed => '画面可能还开着。';
 
   @override
   String get controlWindowClosedCheckAutoSleep => '窗口已关闭。请在手机上检查自动熄屏是否已恢复。';
 
   @override
-  String get controlConnectionUnverified => '连接状态待核对';
+  String get controlConnectionUnverified => '正在确认连接';
 
   @override
   String get controlPhoneScreenClosed => '手机画面已停止。点「检查连接」重新打开。';
@@ -455,13 +478,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlPhoneScreenDisconnected => '手机画面已断开。手机重新连上后会自动恢复。';
 
   @override
-  String get controlSessionNotThisWindow => '现有会话不属于当前控制窗口。';
+  String get controlSessionNotThisWindow => '这个画面属于另一个窗口，请重新打开。';
 
   @override
   String get controlIntentNotThisWindow => '打开意图不属于当前控制窗口。';
 
   @override
-  String get controlReceiptNotThisWindow => '会话回执不属于当前控制窗口。';
+  String get controlReceiptNotThisWindow => '这个画面已经失效，请重新打开。';
 
   @override
   String get controlConnectionNotConfirmed => '尚未确认当前设备连接。';
@@ -491,10 +514,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlLaunchRecordClosed => '本次打开记录已关闭，手机上的应用任务已保留。可明确选择重新打开。';
 
   @override
-  String get controlRecheckingActivity => '正在重新核对活动状态，完成前暂停操作。';
+  String get controlRecheckingActivity => '正在重新连上手机，连好后就能继续操作。';
 
   @override
-  String get controlRestoreFailed => '无法恢复原来的画面。请先查看「当前活动」。';
+  String get controlRestoreFailed => '原来的画面打不开了，请重新打开。';
 
   @override
   String get controlDisplaySettingsFailed => '无法更改画面设置。请在「画面与控制」中重试。';
@@ -565,6 +588,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlSettingsTitle => '画面与控制';
 
   @override
+  String get controlPictureQuality => '画质';
+
+  @override
   String controlSettingsWindowFailed(String name) {
     return '设置已保存。$name的画面设置未能更新，请关闭该窗口后重新打开。';
   }
@@ -573,16 +599,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlClarity => '清晰度';
 
   @override
+  String get controlAdvancedQuality => '高级';
+
+  @override
   String get controlFrameRateLimit => '帧率上限';
 
   @override
   String get controlActiveScreens => '正在使用的画面';
 
   @override
-  String get controlScreenAndPhone => '画面与手机屏幕';
+  String get controlShowNavigationKeys => '显示导航键';
 
   @override
-  String get controlShowNavigationKeys => '显示导航键';
+  String get controlMouseShortcuts => '鼠标右键返回，中键回主屏幕';
 
   @override
   String get controlWakeOnStart => '新画面启动时点亮屏幕';
@@ -658,7 +687,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get controlScreenshotCached => '截图已取回本机暂存，尚未保存到系统位置。';
+  String get controlScreenshotCached => '截图已保存到本机。需要发给别人时可以直接分享。';
 
   @override
   String get controlScreenshotPausedNote => '这是暂停前最后接收到的画面，并非手机当前实时画面。';
@@ -670,16 +699,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlScreenshotSave => '保存到系统位置';
 
   @override
+  String get controlScreenshotSaved => '截图已保存';
+
+  @override
+  String get controlScreenshotSavedCopied => '截图已保存并复制';
+
+  @override
   String get controlPhone => '手机';
 
   @override
-  String get controlAppWindowOpenFailedTitle => '无法打开独立应用画面';
+  String get controlAppWindowOpenFailedTitle => '应用没能在窗口里打开';
 
   @override
   String get controlPhoneScreenOpenFailedTitle => '无法打开手机屏幕';
 
   @override
-  String get controlSessionEnded => '控制会话已结束';
+  String get controlSessionEnded => '画面已关闭';
 
   @override
   String get controlAdjustIncomplete => '画面调整未完成';
@@ -691,7 +726,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlScreenOpenFailedTitle => '无法打开画面';
 
   @override
-  String get controlRecheck => '重新核对';
+  String get controlRecheck => '重新检查';
 
   @override
   String get controlReadOnlyCheck => '只读检查';
@@ -703,10 +738,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlCheckConnection => '检查连接';
 
   @override
-  String get controlManageActivities => '管理当前活动';
+  String get controlManageActivities => '查看正在进行的';
 
   @override
-  String get controlMoveToPhoneScreen => '移回手机屏幕';
+  String get controlMoveToPhoneScreen => '放回手机';
 
   @override
   String get controlCloseLaunchRecord => '关闭本次打开记录';
@@ -720,22 +755,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get controlStepServiceStarted => '已启动画面服务';
+  String get controlStepServiceStarted => '手机已准备好画面';
 
   @override
-  String get controlStepServiceFailed => '未能启动画面服务';
+  String get controlStepServiceFailed => '手机没能准备好画面';
 
   @override
-  String get controlStepServiceStarting => '正在启动画面服务…';
+  String get controlStepServiceStarting => '手机正在准备画面…';
 
   @override
-  String get controlStepFirstFrame => '接收首帧画面';
+  String get controlStepFirstFrame => '显示画面';
 
   @override
-  String get controlStepFirstFrameFailed => '未收到首帧画面';
+  String get controlStepFirstFrameFailed => '没有收到画面';
 
   @override
-  String get controlStepFirstFrameReceiving => '正在接收首帧画面…';
+  String get controlStepFirstFrameReceiving => '正在等待画面…';
 
   @override
   String get controlNavHome => '主屏幕';
@@ -744,10 +779,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlNavRecents => '最近任务';
 
   @override
-  String get controlAudioRecheck => '重新核对设备声音';
+  String get controlAudioRecheck => '重新检查声音';
 
   @override
-  String get controlAudioRetryCleanup => '重试声音清理';
+  String get controlAudioRetryCleanup => '再关一次声音';
 
   @override
   String get controlAudioResume => '恢复设备声音';
@@ -759,7 +794,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlAudioMute => '静音设备声音';
 
   @override
-  String get controlAudioConnectionUnverified => '连接未确认，声音状态待核对';
+  String get controlAudioConnectionUnverified => '正在重新连接，声音已暂停';
 
   @override
   String get controlAudioRequiresAndroid11 => '设备声音需要 Android 11 或更新版本';
@@ -771,7 +806,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlAudioPreviousNotEnded => '上一次播放还没有完全结束。请先停止手机声音，再重新播放。';
 
   @override
-  String get controlAudioChecking => '正在核对声音状态';
+  String get controlAudioChecking => '正在检查声音';
 
   @override
   String get controlAudioMutedLocally => '本机已静音，手机采集状态不受影响';
@@ -806,7 +841,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlOpenFailedStage => '无法打开';
 
   @override
-  String get controlOpeningAppWindow => '正在打开独立应用画面';
+  String get controlOpeningAppWindow => '正在打开应用窗口';
 
   @override
   String get controlOpeningPhoneScreen => '正在打开手机屏幕';
@@ -833,19 +868,56 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get controlModeAppWindow => '独立应用';
+  String get controlModeAppWindow => '应用窗口';
 
   @override
   String get controlModeFullScreen => '整机画面';
 
   @override
-  String get controlSleep => '熄屏';
+  String get controlSleep => '锁定手机';
 
   @override
-  String get controlConvertToAppWindow => '转换为独立应用';
+  String get controlPhoneScreenOff => '关闭手机屏幕';
+
+  @override
+  String get controlPhoneScreenOn => '点亮手机屏幕';
+
+  @override
+  String get controlPhoneScreenOffNotice => '手机屏幕已关闭，这里照常操作。按手机电源键可以随时点亮。';
+
+  @override
+  String get controlBackGestureNotice => '返回手势会发给手机。要退出，点屏幕侧边的把手，再点「关闭画面」。';
+
+  @override
+  String get controlConvertToAppWindow => '弹出为窗口';
 
   @override
   String get controlKeyboard => '键盘';
+
+  @override
+  String get controlInputMethod => '用输入法打字';
+
+  @override
+  String get controlPinWindow => '窗口置顶';
+
+  @override
+  String get controlUnpinWindow => '取消置顶';
+
+  @override
+  String get controlClipboardOfferTitle => '自动同步剪贴板？';
+
+  @override
+  String get controlClipboardOfferMessage =>
+      '开启后，操作画面时在两边复制的文字会自动互通，包括密码。之后可以在设备管理里更改。';
+
+  @override
+  String get controlClipboardOfferAccept => '自动同步';
+
+  @override
+  String get controlClipboardOfferDecline => '不同步';
+
+  @override
+  String get controlReviewActivities => '查看';
 
   @override
   String get controlRotate => '旋转';
@@ -899,7 +971,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routerNothingToSave => '没有可保存的文件。请先在「传输」中查看结果。';
 
   @override
-  String get routerSessionGone => '原来的控制会话已不可用。';
+  String get routerSessionGone => '这个画面已经关闭，请重新打开。';
 
   @override
   String get routerWindowLostScreen => '这个控制窗口已失去原画面，请回工作台重新打开。';
@@ -917,7 +989,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routerTransferMissing => '传输记录已不存在，请在传输中心重新选择。';
 
   @override
-  String get routerSessionEnded => '这个控制会话已结束。请从设备工作台明确打开新的画面。';
+  String get routerSessionEnded => '这个画面已经关闭，请重新打开。';
 
   @override
   String get routerInvalidPath => '文件位置无效，请从文件目录重新打开。';
@@ -1154,6 +1226,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coreDeliveryNoLocalLocation => '系统没有返回本机保存位置。';
+
+  @override
+  String get coreSaveLocationUnavailable => '找不到系统的「下载」文件夹。请选一个保存位置。';
+
+  @override
+  String get coreRevealFailed => '没能打开文件所在的文件夹。';
 
   @override
   String get coreDeliveryLocationInsideOriginal => '保存位置不能位于本机原件内部。';
@@ -2006,7 +2084,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreMediaOwnerClosed => '媒体所有者已关闭。';
 
   @override
-  String get coreVideoSessionEndedUnexpectedly => '被控端的画面连接意外结束，请重新打开。';
+  String get coreVideoSessionEndedUnexpectedly => '画面意外断开了，请重新打开。';
 
   @override
   String get coreVideoOpenStopped => '已停止本次打开，不会重新启动画面。';
@@ -2577,17 +2655,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreActivitiesConnection => '设备连接';
 
   @override
-  String get coreActivitiesConnectionStopImpact =>
-      '断开这台设备，并停止它的控制会话和传输任务；其他设备不受影响。';
+  String get coreActivitiesConnectionStopImpact => '断开这台手机，关掉它的画面和传输。其他手机不受影响。';
 
   @override
-  String get coreActivitiesSessionStopImpact => '仅关闭这个控制会话，手机应用任务交回设备，不会强停应用。';
+  String get coreActivitiesSessionStopImpact => '只关掉这个画面，应用会留在手机上。';
 
   @override
-  String get coreActivitiesObservation => '通知与来电观察';
+  String get coreActivitiesObservation => '通知和来电';
 
   @override
-  String get coreActivitiesObservationStopImpact => '仅停止这台设备的通知与来电观察。';
+  String get coreActivitiesObservationStopImpact => '不再接收这台手机的通知和来电。';
 
   @override
   String get coreActivitiesAudio => '设备声音';
@@ -2648,7 +2725,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coreRecoveryClosed => '状态恢复所有者已关闭。';
 
   @override
-  String get coreRecoveryVerifying => '正在核对手机的连接状态，完成后会自动继续，请稍后再试。';
+  String get coreRecoveryVerifying => '正在重新连上手机，连好后会自动继续。';
 
   @override
   String get coreRecoveryEnded => '状态恢复已结束。';
@@ -2818,8 +2895,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysControlAppOpenHandled => '这次打开意图已经处理。';
 
   @override
-  String get sysControlAppOpenMayBeSubmitted =>
-      '应用打开请求可能已提交。请先核对手机并明确关闭本次记录，再选择重新打开。';
+  String get sysControlAppOpenMayBeSubmitted => '不确定应用有没有打开。请看一眼手机，没打开就再点一次。';
 
   @override
   String get sysControlAppOpenNotFound => '找不到这次应用打开记录。';
@@ -2828,7 +2904,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysControlAppOpenOwnerReplaced => '应用打开记录已被后继接管。';
 
   @override
-  String get sysControlAppOpenPending => '应用打开结果尚待核对，不会再次提交打开请求。';
+  String get sysControlAppOpenPending => '不确定应用有没有打开。请看一眼手机，没打开就再点一次。';
 
   @override
   String get sysControlAppOpenRevoked => '这次应用打开已撤销。';
@@ -3613,7 +3689,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysDeviceSpecifyNotification => '请指定当前通知。';
 
   @override
-  String get sysDeviceStateVerifying => '正在核对手机的连接状态，完成后会自动继续，请稍后再试。';
+  String get sysDeviceStateVerifying => '正在重新连上手机，连好后会自动继续。';
 
   @override
   String get sysDeviceStatusUnreadable => '暂时无法读取状态。请打开对应页面检查。';
@@ -3727,7 +3803,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '电脑上的 ADB 服务没有启动成功。FScrcpy 会在下次连接时自动重试；如果一直失败，请检查安全软件是否拦截了 adb，或重启电脑后再试。';
 
   @override
-  String get sysErrorAtomicSaveUnavailable => '当前位置无法完成原件的安全保存。请检查本机暂存位置后重试。';
+  String get sysErrorAtomicSaveUnavailable => '这个位置存不进文件。请换一个文件夹再试。';
 
   @override
   String get sysErrorAudioFocusDenied => '声音目前无法播放。请先暂停本机正在播放的媒体。';
@@ -4690,7 +4766,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicesWelcomeTitle => '添加第一台设备';
 
   @override
-  String get devicesWelcomeMessage => '用配对码、扫码、USB 或 IP 连接手机。';
+  String get devicesWelcomeCan => '看手机屏幕并直接操作，收通知和来电提醒，传照片和文件';
+
+  @override
+  String get devicesWelcomeNoInstall => '手机上不用装应用，支持 Android 手机';
+
+  @override
+  String get devicesWelcomeSteps => '第一次要打开手机的「无线调试」，再扫一个二维码';
+
+  @override
+  String get devicesAlertsOfferTitle => '手机来通知时，在这台设备上提醒你？';
+
+  @override
+  String get devicesAlertsOfferMessage => '来电也会提醒。以后可以在「设置」里改。';
+
+  @override
+  String get devicesAlertsOfferAccept => '开启提醒';
+
+  @override
+  String get devicesAlertsOfferDecline => '不用';
 
   @override
   String get devicesSwitchToIp => '转为 IP 连接';
@@ -5020,7 +5114,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicesCheckNetworkUncheckedMessage => '核对地址和连接端口后重新检查。';
 
   @override
-  String get devicesCheckIdentityReady => '本机授权身份已就绪';
+  String get devicesCheckIdentityReady => '本机密钥正常';
 
   @override
   String get devicesCheckIdentityUnreadable => '暂时无法读取本机的调试授权';
@@ -5218,22 +5312,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupAddDevice => '添加设备';
 
   @override
-  String get setupQrGenerateHint => '点击重新生成以获取配对二维码。';
-
-  @override
-  String get setupQrScanHint => '在手机的无线调试中选择「使用二维码配对设备」，扫描此二维码。';
-
-  @override
   String get setupEditConnectionInfo => '修改连接信息';
-
-  @override
-  String get setupUsePairingCode => '使用配对码';
 
   @override
   String get setupRegenerate => '重新生成';
 
   @override
-  String get setupMissingDevice => '请先核对需要配置的设备。';
+  String get setupMissingDevice => '请先选择要设置的手机。';
 
   @override
   String get setupConfigurationUnverified => '尚未核验原设备的连接配置，请重新检查。';
@@ -5251,8 +5336,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupApplyConfigTitle => '应用连接配置？';
 
   @override
-  String get setupApplyConfigMessage =>
-      '将沿用此设备的授权身份并核验目标。当前连接及活动可能中断；验证成功后才更新原设备记录。';
+  String get setupApplyConfigMessage => '会用新方式重新连接这台手机，打开中的画面和传输可能中断。';
 
   @override
   String get setupApplyAndConnect => '应用并连接';
@@ -5273,50 +5357,134 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupNearbyDevices => '附近设备';
 
   @override
-  String get setupPairingHelp => '配对码帮助';
+  String get setupNearbyScanning => '正在查找附近的手机…';
 
   @override
-  String get setupQrHelp => '扫码帮助';
+  String get setupNearbyEmpty => '还没找到。让手机和这台设备连同一个 Wi-Fi，打开「无线调试」，手机就会出现在这里。';
 
   @override
-  String get setupUsbHelp => 'USB 连接帮助';
+  String setupNearbyNewPhone(String tail) {
+    return '新手机 · $tail';
+  }
+
+  @override
+  String get setupNearbyNewPhoneUnnamed => '新手机';
+
+  @override
+  String get setupNearbyTapConnect => '已添加过，点一下连接';
+
+  @override
+  String get setupNearbyTapEnterCode => '手机正在显示配对码，点一下输入';
+
+  @override
+  String get setupNearbyTapApprove => '点一下，再到手机上点「允许」';
+
+  @override
+  String get setupNearbyNeedsPairing => '扫上面的二维码，或点这里输入配对码';
+
+  @override
+  String get setupOtherWays => '其他方式';
+
+  @override
+  String get setupWayQrTitle => '扫二维码';
+
+  @override
+  String get setupWayQrHint => '最省事，手机扫一下就连上';
+
+  @override
+  String get setupWayUsbTitle => '数据线';
+
+  @override
+  String get setupWayUsbHint => '插上就能连，画面最稳';
+
+  @override
+  String get setupWayCodeTitle => '六位配对码';
+
+  @override
+  String get setupWayCodeHint => '手机不方便扫码时用';
+
+  @override
+  String get setupWayIpTitle => 'IP 地址';
+
+  @override
+  String get setupWayIpHint => '手机在虚拟网络里，或已经开过 IP 连接';
+
+  @override
+  String get setupUsbPageTitle => '用数据线连接';
+
+  @override
+  String get setupCodePageTitle => '用配对码连接';
+
+  @override
+  String get setupIpPageTitle => '用 IP 地址连接';
+
+  @override
+  String get setupUsbWaitingTitle => '插上手机的数据线';
+
+  @override
+  String get setupUsbWaitingMessage => '插好后会自动连接。手机要先打开「USB 调试」。';
+
+  @override
+  String get setupQrStepOpen => '手机打开「设置 › 开发者选项 › 无线调试」';
+
+  @override
+  String get setupQrStepScan => '点「使用二维码配对设备」，扫这个二维码';
+
+  @override
+  String get setupGenerateQr => '生成二维码';
+
+  @override
+  String get setupHelpEntry => '手机上找不到「无线调试」？';
+
+  @override
+  String get setupHelpTitle => '打开手机的调试开关';
+
+  @override
+  String get setupHelpStepDeveloper => '打开手机「设置」，搜「版本号」，找到后连点 7 次，「开发者选项」就打开了。';
+
+  @override
+  String get setupHelpStepWireless => '再搜「无线调试」并打开。用数据线的话，打开的是「USB 调试」。';
+
+  @override
+  String get setupHelpStepPair => '点进「无线调试」，选「使用二维码配对设备」扫码，或选「使用配对码配对设备」抄下六位码。';
+
+  @override
+  String get setupHelpBrands => '各品牌不一样的地方';
+
+  @override
+  String get setupHelpXiaomi => '小米、红米';
+
+  @override
+  String get setupHelpXiaomiNote =>
+      '连点的是「OS 版本」或「MIUI 版本」。还要打开「USB 调试（安全设置）」，否则只能看画面，不能操作。';
+
+  @override
+  String get setupHelpOppo => 'OPPO、一加、真我';
+
+  @override
+  String get setupHelpOppoNote => '「版本号」在「关于本机 › 版本信息」里。如果能看画面却点不动，打开「禁止权限监控」。';
+
+  @override
+  String get setupHelpVivo => 'vivo、iQOO';
+
+  @override
+  String get setupHelpVivoNote =>
+      '连点的是「软件版本号」。如果能看画面却点不动，看看开发者选项里有没有「USB 模拟点击」，有就打开。';
+
+  @override
+  String get setupHelpSamsung => '三星';
+
+  @override
+  String get setupHelpSamsungNote => '连点的是「编译编号」，在「关于手机 › 软件信息」里。';
+
+  @override
+  String get setupHelpHuawei => '华为、荣耀';
+
+  @override
+  String get setupHelpHuaweiNote => '调试开关在「系统和更新 › 开发人员选项」里。没有「无线调试」的机型用数据线。';
 
   @override
   String get setupIpHelp => 'IP 连接帮助';
-
-  @override
-  String get setupPairingHelpTitle => '配对码连接帮助';
-
-  @override
-  String get setupPairingHelpStep1 => '在手机上开启开发者选项和无线调试。';
-
-  @override
-  String get setupPairingHelpStep2 =>
-      '选择「使用配对码配对设备」。在 FScrcpy 填写配对窗口中的地址、端口和六位配对码。';
-
-  @override
-  String get setupPairingHelpStep3 => '保持两台设备在同一可达网络，直到连接完成。';
-
-  @override
-  String get setupQrHelpTitle => '扫码连接帮助';
-
-  @override
-  String get setupQrHelpStep1 => '在手机上打开开发者选项里的无线调试。';
-
-  @override
-  String get setupQrHelpStep2 => '选择「使用二维码配对设备」，扫描 FScrcpy 显示的二维码。';
-
-  @override
-  String get setupQrHelpStep3 => '保持无线调试页面打开，直到设备出现在工作台。';
-
-  @override
-  String get setupUsbHelpStep1 => '请使用支持数据传输的 USB 数据线连接两台设备。';
-
-  @override
-  String get setupUsbHelpStep2 => '打开被控手机的开发者选项和 USB 调试。';
-
-  @override
-  String get setupUsbHelpStep3 => '允许本机访问 USB 设备，并在被控手机上确认调试授权。';
 
   @override
   String get setupIpHelpStep1Legacy => '先用 USB 完成调试授权，并在设备设置中开启 IP 连接。';
@@ -5356,15 +5524,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupWirelessHint => '使用手机无线调试主页面的连接地址和端口。';
-
-  @override
-  String get setupModePairingCode => '配对码';
-
-  @override
-  String get setupModeQr => '扫码';
-
-  @override
-  String get setupModeIp => 'IP 连接';
 
   @override
   String get setupAuthRejectedLegacy => '手机上没有允许本机调试。点「重试连接」，再在手机弹窗里点「允许」。';
@@ -5410,10 +5569,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '手机正在显示调试授权提示。点「允许」后继续连接；点了拒绝或没看到提示时，点「重新检查」。';
 
   @override
-  String get setupEndingAttempt => '正在结束本次连接尝试';
+  String get setupEndingAttempt => '正在停止连接';
 
   @override
-  String get setupVerifyingConnection => '正在核对手机的连接状态';
+  String get setupVerifyingConnection => '正在确认手机是否连上';
 
   @override
   String get setupPairingAndLocating => '正在配对并查找手机的连接地址';
@@ -5422,7 +5581,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupEstablishing => '正在与手机建立连接';
 
   @override
-  String get setupIdentityMismatch => '设备身份不一致';
+  String get setupIdentityMismatch => '这不是原来那台手机';
 
   @override
   String get setupConnectedUnconfirmed => '暂时无法确认手机是否已连接。';
@@ -5543,37 +5702,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupUsbCancelFailed => '暂时无法取消 USB 检查。请点「重试取消」。';
 
   @override
-  String get setupDiscoverTitle => '发现设备';
-
-  @override
-  String get setupRefresh => '刷新';
-
-  @override
-  String get setupDiscoverUnavailable => '暂时无法发现设备';
-
-  @override
   String get setupDiscoverFailure => '请让手机和本机连着同一 Wi-Fi，并打开手机的无线调试。';
 
   @override
-  String get setupDiscoverEmptyTitle => '未发现设备';
-
-  @override
-  String get setupDiscoverEmptyMessage => '检查手机无线调试与网络后重新查找。';
-
-  @override
   String get setupSearchAgain => '重新查找';
-
-  @override
-  String get setupNearbyAndroidDevice => '附近 Android 设备';
-
-  @override
-  String get setupAwaitingPairing => '等待配对';
-
-  @override
-  String get setupTrusted => '已有配对信任';
-
-  @override
-  String get setupNeedsAuthorization => '需确认授权';
 
   @override
   String get setupEndpointUnavailable => '端点未获取';
@@ -5757,6 +5889,67 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesSelect => '选择';
 
   @override
+  String get filesOpen => '打开';
+
+  @override
+  String get filesRetrieveTo => '取回到…';
+
+  @override
+  String filesRetrieving(int count) {
+    return '正在取回 $count 项';
+  }
+
+  @override
+  String filesSavedTo(String folder) {
+    return '已保存到「$folder」';
+  }
+
+  @override
+  String filesSendingTo(int count, String folder) {
+    return '正在发送 $count 项到「$folder」';
+  }
+
+  @override
+  String filesSentTo(String folder) {
+    return '已发送到手机的「$folder」';
+  }
+
+  @override
+  String get filesViewTransfer => '查看';
+
+  @override
+  String get filesHandle => '处理';
+
+  @override
+  String get filesTransferNeedsChoice => '已有同名文件，等你选择怎么处理。';
+
+  @override
+  String filesTransferUnfinished(int count) {
+    return '有 $count 项没有传完';
+  }
+
+  @override
+  String get filesRevealMac => '在访达中显示';
+
+  @override
+  String get filesRevealWindows => '在文件夹中显示';
+
+  @override
+  String get filesRevealFolder => '打开文件夹';
+
+  @override
+  String get filesOpenFailed => '没有能打开这个文件的应用。';
+
+  @override
+  String get filesStagedNeedsSave => '未能保存全部内容。可在传输记录中为未保存的项目另选位置。';
+
+  @override
+  String get filesDownloads => '下载';
+
+  @override
+  String get filesFilesApp => '文件 App';
+
+  @override
   String get filesNewFolder => '新建文件夹';
 
   @override
@@ -5832,6 +6025,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesSendFiles => '发送文件';
 
   @override
+  String get filesSendFolder => '发送文件夹';
+
+  @override
+  String get filesSendDisconnected => '手机没有连接，连上后再发送。';
+
+  @override
+  String get filesSendFailed => '没能开始发送。请检查手机连接后重试。';
+
+  @override
+  String filesDropToSend(String folder) {
+    return '松开后发送到「$folder」';
+  }
+
+  @override
+  String filesDropToSendDevice(String name) {
+    return '松开后发送到 $name';
+  }
+
+  @override
   String filesNoFilesOfType(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'documents': '文档',
@@ -5868,21 +6080,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesChooseSaveLocation => '选择保存位置';
 
   @override
-  String get filesRetrievingForShare => '正在取回原文件，完成后请从传输详情分享';
-
-  @override
-  String get filesRetrievingToCache => '正在取回本机暂存，完成后可保存到系统位置';
-
-  @override
-  String get filesTransferStarted => '已建立传输任务，请在传输中心查看实际结果';
-
-  @override
   String get filesSomeCantOpen => '部分选中的文件无法打开。请换个文件再试。';
-
-  @override
-  String filesSaveOriginalsTitle(int count) {
-    return '保存 $count 项原文件';
-  }
 
   @override
   String get filesRetrieveStartFailed => '无法开始取回文件。请检查手机连接后重试。';
@@ -5953,7 +6151,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesDetailsTitle => '文件详情';
 
   @override
-  String get filesRetrieveOriginal => '取回原文件';
+  String get filesRetrieveOriginal => '取回';
 
   @override
   String get filesShare => '分享';
@@ -6257,44 +6455,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesChooseFolderToSend => '选择发送的文件夹';
 
   @override
-  String get filesFolderNeedsName => '请选择一个有名称的文件夹。';
-
-  @override
   String get filesSelectedUnreadable => '无法读取所选文件。请在系统文件选择器中重新选择。';
-
-  @override
-  String get filesSomeSelectedUnreadable => '部分所选文件无法读取，确认页仅显示可发送的文件。';
-
-  @override
-  String get filesConfirmSendTitle => '确认发送';
-
-  @override
-  String filesSendFileCount(int count) {
-    return '发送 $count 个文件';
-  }
-
-  @override
-  String get filesChooseFiles => '选择文件';
-
-  @override
-  String get filesTargetDevice => '目标设备';
-
-  @override
-  String get filesTargetFolder => '目标目录';
-
-  @override
-  String get filesLocalContent => '本机内容';
-
-  @override
-  String filesFileCount(int count) {
-    return '$count 个文件';
-  }
-
-  @override
-  String get filesCantConfirmTarget => '无法确认目标目录。请刷新或选择其他目录。';
-
-  @override
-  String get filesRefreshTargetFolder => '刷新目标目录';
 
   @override
   String get filesSystemCopy => '系统副本';
@@ -6312,7 +6473,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesDeliveryComplete => '已完成';
 
   @override
-  String get filesDeliveryAttention => '需要核对';
+  String get filesDeliveryAttention => '需要确认';
 
   @override
   String filesDeliverySemantics(
@@ -6328,7 +6489,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filesLocalStaging => '本机暂存';
 
   @override
-  String get filesSourcePhone => '被控设备';
+  String get filesSourcePhone => '手机';
 
   @override
   String filesShareRoute(String source) {
@@ -6430,9 +6591,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfersClearFailed => '无法清空传输记录。请刷新列表后再试。';
 
   @override
-  String get transfersRefresh => '刷新任务';
-
-  @override
   String get transfersActive => '传输中';
 
   @override
@@ -6528,7 +6686,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfersContinue => '继续';
 
   @override
-  String get transfersStagedNotSaved => '已取回本机暂存，尚未保存到系统位置。系统可能清理暂存内容。';
+  String get transfersTemporaryCopy => '本机有一份暂存副本，系统可能会清理它。';
 
   @override
   String transfersSavedTo(String path) {
@@ -6594,16 +6752,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfersDetailsTitle => '传输详情';
 
   @override
-  String get transfersRecheck => '重新检查结果';
-
-  @override
   String get transfersResultReadFailed => '暂时无法读取传输结果';
 
   @override
   String get transfersDeviceFallback => '设备';
 
   @override
-  String get transfersRetrievingOriginal => '正在取回原件';
+  String get transfersRetrievingOriginal => '正在取回';
 
   @override
   String get transfersSending => '正在发送';
@@ -6696,10 +6851,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfersResultUnknown => '结果待确认';
 
   @override
-  String get transfersPending => '待处理';
-
-  @override
-  String get transfersConflictOnPhone => '手机中已有同名文件';
+  String get transfersConflictOnPhone => '手机上已有同名文件';
 
   @override
   String get transfersConflictLocal => '本机已有同名文件';
@@ -6732,13 +6884,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfersShareUnconfirmed => '暂时无法确认分享是否完成。请先查看接收文件的应用。';
 
   @override
-  String get transfersOwnershipTitle => '原文件归属需要核对';
+  String get transfersOwnershipTitle => '不确定这个文件来自哪台手机';
 
   @override
   String get transfersOwnershipMessage => '当前记录不是这次取回的本机暂存。请返回原设备重新选择。';
 
   @override
-  String get transfersSourcePhone => '被控设备';
+  String get transfersSourcePhone => '手机';
 
   @override
   String get transfersOpenWithThisDevice => '使用本机应用打开';
@@ -6787,7 +6939,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transfersFolderShareUnsupported =>
-      '当前主控尚不支持将暂存文件夹保存到系统位置，请在手机上处理或从文件页选择其他传输方式。';
+      '这台设备还不能把文件夹保存到系统位置。请在手机上处理，或从文件页换一种方式取回。';
 
   @override
   String get transfersViewThisTransferDetails => '查看本次传输详情';
@@ -6841,7 +6993,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfersSavePending => '上次系统保存尚未结束';
 
   @override
-  String get transfersSaveNoReceipt => '还没有保存回执';
+  String get transfersSaveNoReceipt => '还没保存完';
 
   @override
   String get transfersCloudSyncNote => '如保存到了云盘，云端同步结果请在对应应用核对。';
@@ -6908,7 +7060,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get galleryExitSelection => '退出选择';
 
   @override
-  String get galleryRetrieveOriginal => '取回原件';
+  String get galleryRetrieveOriginal => '取回';
 
   @override
   String get galleryRefresh => '刷新';
@@ -6953,9 +7105,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get galleryPreviewAgain => '重新预览';
 
   @override
-  String get galleryRetrieveFile => '取回文件';
-
-  @override
   String get galleryViewOnPhone => '在手机上查看';
 
   @override
@@ -6977,16 +7126,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get galleryActualSize => '原尺寸';
 
   @override
-  String get galleryVideoTitle => '保存视频后打开';
-
-  @override
-  String get galleryVideoMessage => '此处不提供本地视频播放，可保存原文件后使用其他应用打开。';
-
-  @override
-  String get gallerySaveOriginal => '保存原文件';
-
-  @override
   String get galleryDateUnknown => '日期未知';
+
+  @override
+  String get gallerySelectDay => '全选这一天';
+
+  @override
+  String get galleryDeselectDay => '取消这一天';
+
+  @override
+  String get galleryPrevious => '上一张';
+
+  @override
+  String get galleryNext => '下一张';
+
+  @override
+  String get galleryPlayLocally => '用本机播放器打开';
 
   @override
   String get galleryVideo => '视频';
@@ -7051,6 +7206,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsPreferencesSection => '使用偏好';
 
   @override
+  String get settingsHideAlertContentTitle => '隐藏提醒内容';
+
+  @override
+  String get settingsHideAlertContentHint => '只显示哪台手机的哪个应用有新通知';
+
+  @override
+  String get settingsRunningSection => '后台与保存';
+
+  @override
+  String get settingsSaveLocationTitle => '保存位置';
+
+  @override
+  String get settingsSaveLocationChoose => '选择文件夹…';
+
+  @override
+  String get settingsSaveLocationReset => '恢复为「下载」';
+
+  @override
+  String get settingsAdvancedSection => '高级与排错';
+
+  @override
+  String get settingsBackgroundOff => '已关闭';
+
+  @override
+  String get settingsBackgroundRunning => '正常';
+
+  @override
+  String get settingsBackgroundStopped => '已停止';
+
+  @override
+  String get settingsCacheLimitTitle => '暂存上限';
+
+  @override
+  String get settingsCacheLimitHint => '看照片、视频和传文件时，会先在本机放一份临时文件';
+
+  @override
   String get settingsAppearanceTitle => '外观';
 
   @override
@@ -7060,9 +7251,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsKeepAliveAlways => '始终保持';
 
   @override
-  String get settingsUnsupported => '不支持';
-
-  @override
   String get settingsNotificationAlertsTitle => '通知提醒';
 
   @override
@@ -7070,9 +7258,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsBackgroundRunTitle => '后台运行';
-
-  @override
-  String get settingsLocalDataSection => '本机数据';
 
   @override
   String get settingsMediaCacheTitle => '媒体暂存';
@@ -7307,10 +7492,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsIdentityImportAction => '导入并更换';
 
   @override
-  String get settingsIdentityResetTitle => '重置身份？';
+  String get settingsIdentityResetTitle => '重置密钥？';
 
   @override
-  String get settingsIdentityResetAction => '重置身份';
+  String get settingsIdentityResetAction => '重置密钥';
 
   @override
   String get settingsFingerprintTitle => '本机指纹';
@@ -7325,7 +7510,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDoneAction => '完成';
 
   @override
-  String get settingsIdentityImportRowTitle => '导入身份';
+  String get settingsIdentityImportRowTitle => '导入密钥';
 
   @override
   String get settingsIdentityImportRowSubtitle => '替换为已有的 RSA 私钥';
@@ -7581,7 +7766,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRecordsExportTitle => '导出记录';
 
   @override
-  String get settingsRecordsExportSubtitle => '保存为文件，可在其他主控导入';
+  String get settingsRecordsExportSubtitle => '保存为文件，可以在其他电脑或手机上导入';
 
   @override
   String get settingsRecordsImportTitle => '导入记录';
@@ -7652,7 +7837,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCacheSpaceUnverified => '暂时无法读取本机剩余空间。请检查存储空间后重试。';
 
   @override
-  String get settingsCacheProtectedSection => '受保护原件';
+  String get settingsCacheProtectedSection => '还没保存到本机的文件';
 
   @override
   String get settingsCacheViewTransfer => '查看传输';
@@ -7787,34 +7972,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsValueClear => '清晰';
 
   @override
-  String get pagesNotificationsAlertsEnabled => '系统通知提醒已开启';
-
-  @override
-  String get pagesAlertsNotAllowedTitle => '系统没有允许提醒';
-
-  @override
-  String get pagesAlertsNotAllowedMessage =>
-      '在系统设置里允许 FScrcpy 发送通知。回到 FScrcpy 后会自动重新检查。';
-
-  @override
-  String get pagesOpenSettingsAction => '去设置';
-
-  @override
-  String get pagesOpenNotificationSettingsFailed => '无法打开系统通知设置';
-
-  @override
-  String get pagesAlertsNotGranted => '系统提醒尚未获准';
-
-  @override
-  String get pagesNotificationsEnableAlertsFailed => '无法开启通知提醒。请在系统设置中检查通知权限。';
-
-  @override
-  String get pagesCheckingNotificationPermission => '正在检查通知权限…';
-
-  @override
-  String get pagesEnableSystemAlerts => '开启系统提醒';
-
-  @override
   String get pagesNotificationsRefreshFirst => '请先刷新通知列表，再清除通知。';
 
   @override
@@ -7872,7 +8029,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesNotificationsNeedsSetup => '通知访问需要设置';
 
   @override
-  String get pagesNotificationsStopped => '通知观察已停止';
+  String get pagesNotificationsStopped => '已停止接收通知';
 
   @override
   String get pagesNotificationsUnreadable => '暂时无法读取手机通知';
@@ -7889,9 +8046,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pagesEnableNotificationsAndCalls => '开启通知与来电';
-
-  @override
-  String get pagesRefreshNotifications => '刷新通知';
 
   @override
   String get pagesNotificationsEmptyTitle => '没有当前通知';
@@ -7965,10 +8119,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesCallsOpenCallUiFailed => '无法打开来电界面。请直接在手机上处理。';
 
   @override
-  String get pagesCallsObservationStopped => '来电观察已停止';
+  String get pagesCallsObservationStopped => '已停止接收来电';
 
   @override
   String get pagesCallsNoCall => '当前没有通话';
+
+  @override
+  String get pagesCallsIdleMessage => '来电时，这里会显示是谁打来的。';
 
   @override
   String get pagesOpening => '正在打开…';
@@ -7986,7 +8143,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesCallsReadInterrupted => '暂时无法读取来电状态。请直接在手机上查看。';
 
   @override
-  String get pagesCallsEnableObservation => '启用来电观察';
+  String get pagesCallsEnableObservation => '重新接收';
 
   @override
   String get pagesCallsCheckStatus => '检查通话状态';
@@ -7999,6 +8156,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => '搜索应用';
+
+  @override
+  String get pagesAppsSearchResults => '搜索结果';
 
   @override
   String get pagesAppsUnreadable => '暂时无法读取应用';
@@ -8022,25 +8182,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesClearSearch => '清除搜索';
 
   @override
-  String get pagesAppsFooter => '点按应用，选择在手机屏幕中打开或打开独立应用画面。';
+  String get pagesAppsFooter => '点一下按上次的方式打开。长按或右键可以换成手机屏幕或独立窗口，也可以固定到常用。';
 
   @override
   String get pagesAppOpenUnconfirmed => '暂时无法确认应用是否已打开。请先查看手机屏幕。';
 
   @override
-  String get pagesAppMoveToPhone => '移回手机屏幕';
+  String get pagesAppMoveToPhone => '放回手机';
 
   @override
   String get pagesAppOpenOnPhone => '在手机屏幕中打开';
 
   @override
-  String get pagesAppSwitchToWindow => '切回独立应用';
+  String get pagesAppSwitchToWindow => '切到已打开的窗口';
 
   @override
-  String get pagesAppOpenWindow => '打开独立应用画面';
+  String get pagesAppOpenWindow => '在独立窗口中打开';
 
   @override
-  String get pagesAppWindowUnsupported => '此设备当前不支持独立应用画面';
+  String get pagesAppPin => '固定到常用';
+
+  @override
+  String get pagesAppUnpin => '从常用移除';
 
   @override
   String get pagesCancel => '取消';
@@ -8064,7 +8227,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesThisDevice => '此设备';
 
   @override
-  String get pagesActivitiesPendingSection => '待核对';
+  String get pagesActivitiesPendingSection => '需要确认';
 
   @override
   String get pagesActivitiesOngoingSection => '正在进行';
@@ -8084,10 +8247,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesWindowCloseUnconfirmed => '暂时无法确认窗口是否已关闭。请先查看窗口状态。';
 
   @override
-  String get pagesLaunchStillPending => '本次打开仍待核对，请在手机检查。未重新发送打开请求。';
+  String get pagesLaunchStillPending => '不确定应用有没有打开。请看一眼手机，没打开就再点一次。';
 
   @override
-  String get pagesRecheckAction => '重新核对';
+  String get pagesRecheckAction => '重新检查';
 
   @override
   String get pagesLaunchCloseTitle => '关闭本次打开记录？';
@@ -8130,7 +8293,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesShareEmptySelection => '请选择要发送的内容。';
 
   @override
-  String get pagesShareConnectionChanged => '设备连接已变化，请重新核对目标。';
+  String get pagesShareConnectionChanged => '手机刚才断开过。请再选一次要发到哪里。';
 
   @override
   String get pagesShareDirectoryUnverified => '目标设备或目录无法核验，请重新选择。';
@@ -8359,7 +8522,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commonStatusWaitingReconnect => '等待重新連線';
 
   @override
-  String get commonStatusOffline => '離線';
+  String get commonStatusOffline => '已中斷連線';
 
   @override
   String get commonStatusConnected => '已連線';
@@ -8425,7 +8588,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commonStatusFinalizing => '正在驗證並儲存';
 
   @override
-  String get commonStatusInterrupted => '已中斷，待核對';
+  String get commonStatusInterrupted => '已中斷';
 
   @override
   String get commonStatusSkipped => '已略過';
@@ -8488,7 +8651,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commonBatteryFull => '已充滿';
 
   @override
-  String get commonControlledDevice => '受控裝置';
+  String get commonControlledDevice => '手機';
 
   @override
   String get commonThisDevice => '本機';
@@ -8610,10 +8773,34 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commonCacheCleanAction => '清理暫存檔案';
 
   @override
+  String commonQuitTransfersTitle(int count) {
+    return '還有 $count 項正在傳送，要結束嗎？';
+  }
+
+  @override
+  String get commonQuitTransfersMessage => '結束後傳送會停止，下次開啟可以繼續。';
+
+  @override
+  String get commonQuitAnyway => '結束';
+
+  @override
+  String commonCacheRaiseLimit(String size) {
+    return '提高到 $size';
+  }
+
+  @override
+  String commonCacheLimitRaised(String size) {
+    return '暫存上限已改為 $size';
+  }
+
+  @override
+  String get commonCacheLimitFailed => '無法變更暫存上限，請再試一次。';
+
+  @override
   String get commonCacheReduceSelection => '返回並減少選取';
 
   @override
-  String get commonCachePrepareFailedTitle => '目前無法準備原始檔案';
+  String get commonCachePrepareFailedTitle => '暫時無法開啟這個檔案';
 
   @override
   String get commonCachePrepareFailed => '無法準備暫存檔案，請檢查本機儲存空間。';
@@ -8622,7 +8809,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commonHandleOnPhone => '在手機上處理';
 
   @override
-  String get controlWakeStaleConnection => '這次開啟螢幕要求所屬的連線已變更，請核對目前畫面。';
+  String get controlWakeStaleConnection => '手機剛重新連線過，請再點一次點亮。';
 
   @override
   String get controlWakeUnconfirmed => '目前無法確認螢幕是否已開啟，請先查看手機。';
@@ -8631,7 +8818,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlScreenshotFailed => '無法擷取螢幕畫面。請等手機畫面恢復後再試。';
 
   @override
-  String get controlAppWindowOpenFailed => '無法開啟獨立 App 畫面，請在手機螢幕上繼續操作。';
+  String get controlAppWindowOpenFailed => 'App 無法在視窗中開啟。可以改在手機螢幕上使用。';
 
   @override
   String get controlRatioUnconfirmed => '目前無法確認畫面比例是否已更新，請先查看手機畫面。';
@@ -8640,8 +8827,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlCloseLaunchTitle => '要關閉這次的開啟記錄嗎？';
 
   @override
-  String get controlCloseLaunchMessage =>
-      '應用程式可能已在手機上執行。這只會關閉本次控制工作階段，並保留實際的任務。之後可以選擇重新開啟，但這可能會移動現有的任務。';
+  String get controlCloseLaunchMessage => 'App 會留在手機上，之後可以重新開啟它的視窗。';
 
   @override
   String get controlCloseLaunchConfirm => '關閉';
@@ -8650,13 +8836,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlSleepUnconfirmed => '目前無法確認手機螢幕是否已關閉，請先查看手機。';
 
   @override
-  String get controlWindowCloseUnconfirmed => '目前無法確認視窗是否已關閉，請先查看「目前活動」。';
+  String get controlWindowCloseUnconfirmed => '畫面可能還開著。';
 
   @override
   String get controlWindowClosedCheckAutoSleep => '視窗已關閉。請在手機上確認自動關閉螢幕是否已恢復。';
 
   @override
-  String get controlConnectionUnverified => '連線狀態待核對';
+  String get controlConnectionUnverified => '正在確認連線';
 
   @override
   String get controlPhoneScreenClosed => '手機畫面已停止。點「檢查連線」重新開啟。';
@@ -8665,13 +8851,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlPhoneScreenDisconnected => '手機畫面已中斷。手機重新連上後會自動恢復。';
 
   @override
-  String get controlSessionNotThisWindow => '現有的工作階段不屬於這個控制視窗。';
+  String get controlSessionNotThisWindow => '這個畫面屬於另一個視窗，請重新開啟。';
 
   @override
   String get controlIntentNotThisWindow => '這個開啟要求不屬於這個控制視窗。';
 
   @override
-  String get controlReceiptNotThisWindow => '這個工作階段回條不屬於這個控制視窗。';
+  String get controlReceiptNotThisWindow => '這個畫面已失效，請重新開啟。';
 
   @override
   String get controlConnectionNotConfirmed => '尚未確認目前的裝置連線。';
@@ -8701,10 +8887,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlLaunchRecordClosed => '這次的開啟記錄已關閉，手機上的應用程式任務已保留。你可以選擇重新開啟。';
 
   @override
-  String get controlRecheckingActivity => '正在重新核對活動狀態，完成前會暫停操作。';
+  String get controlRecheckingActivity => '正在重新連上手機，連好後就能繼續操作。';
 
   @override
-  String get controlRestoreFailed => '無法恢復原本的畫面，請先查看「目前活動」。';
+  String get controlRestoreFailed => '原來的畫面打不開了，請重新開啟。';
 
   @override
   String get controlDisplaySettingsFailed => '無法變更畫面設定，請在「畫面與控制」中重試。';
@@ -8780,6 +8966,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlSettingsTitle => '畫面與控制';
 
   @override
+  String get controlPictureQuality => '畫質';
+
+  @override
   String controlSettingsWindowFailed(String name) {
     return '「$name」的畫面設定未能更新，請關閉該視窗後重新開啟。';
   }
@@ -8788,16 +8977,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlClarity => '解析度';
 
   @override
+  String get controlAdvancedQuality => '進階';
+
+  @override
   String get controlFrameRateLimit => '幀率上限';
 
   @override
   String get controlActiveScreens => '使用中的畫面';
 
   @override
-  String get controlScreenAndPhone => '畫面與手機螢幕';
+  String get controlShowNavigationKeys => '顯示導覽按鈕';
 
   @override
-  String get controlShowNavigationKeys => '顯示導覽按鈕';
+  String get controlMouseShortcuts => '滑鼠右鍵返回，中鍵回主螢幕';
 
   @override
   String get controlWakeOnStart => '開啟新畫面時開啟螢幕';
@@ -8873,7 +9065,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get controlScreenshotCached => '螢幕截圖已存放在本機暫存，尚未儲存。';
+  String get controlScreenshotCached => '截圖已儲存到本機，需要傳給別人時可以直接分享。';
 
   @override
   String get controlScreenshotPausedNote => '這是暫停前最後收到的畫面，並非手機目前的即時畫面。';
@@ -8885,16 +9077,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlScreenshotSave => '儲存到檔案';
 
   @override
+  String get controlScreenshotSaved => '截圖已儲存';
+
+  @override
+  String get controlScreenshotSavedCopied => '截圖已儲存並複製';
+
+  @override
   String get controlPhone => '手機';
 
   @override
-  String get controlAppWindowOpenFailedTitle => '無法開啟獨立 App 畫面';
+  String get controlAppWindowOpenFailedTitle => 'App 無法在視窗中開啟';
 
   @override
   String get controlPhoneScreenOpenFailedTitle => '無法開啟手機螢幕';
 
   @override
-  String get controlSessionEnded => '控制工作階段已結束';
+  String get controlSessionEnded => '畫面已關閉';
 
   @override
   String get controlAdjustIncomplete => '畫面調整未完成';
@@ -8906,7 +9104,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlScreenOpenFailedTitle => '無法開啟畫面';
 
   @override
-  String get controlRecheck => '重新核對';
+  String get controlRecheck => '重新檢查';
 
   @override
   String get controlReadOnlyCheck => '僅檢查';
@@ -8918,10 +9116,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlCheckConnection => '檢查連線';
 
   @override
-  String get controlManageActivities => '管理目前活動';
+  String get controlManageActivities => '查看進行中的項目';
 
   @override
-  String get controlMoveToPhoneScreen => '移回手機螢幕';
+  String get controlMoveToPhoneScreen => '放回手機';
 
   @override
   String get controlCloseLaunchRecord => '關閉開啟記錄';
@@ -8935,22 +9133,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get controlStepServiceStarted => '已啟動畫面服務';
+  String get controlStepServiceStarted => '手機已準備好畫面';
 
   @override
-  String get controlStepServiceFailed => '無法啟動畫面服務';
+  String get controlStepServiceFailed => '手機未能準備好畫面';
 
   @override
-  String get controlStepServiceStarting => '正在啟動畫面服務…';
+  String get controlStepServiceStarting => '手機正在準備畫面…';
 
   @override
-  String get controlStepFirstFrame => '接收第一幀';
+  String get controlStepFirstFrame => '顯示畫面';
 
   @override
-  String get controlStepFirstFrameFailed => '未收到第一幀';
+  String get controlStepFirstFrameFailed => '沒有收到畫面';
 
   @override
-  String get controlStepFirstFrameReceiving => '正在接收第一幀…';
+  String get controlStepFirstFrameReceiving => '正在等待畫面…';
 
   @override
   String get controlNavHome => '主畫面';
@@ -8959,10 +9157,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlNavRecents => '總覽';
 
   @override
-  String get controlAudioRecheck => '重新核對手機聲音';
+  String get controlAudioRecheck => '重新檢查聲音';
 
   @override
-  String get controlAudioRetryCleanup => '重試聲音清理';
+  String get controlAudioRetryCleanup => '再關閉一次聲音';
 
   @override
   String get controlAudioResume => '恢復手機聲音';
@@ -8974,7 +9172,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlAudioMute => '將手機聲音靜音';
 
   @override
-  String get controlAudioConnectionUnverified => '連線未確認，聲音狀態待核對';
+  String get controlAudioConnectionUnverified => '正在重新連線，聲音已暫停';
 
   @override
   String get controlAudioRequiresAndroid11 => '手機聲音需要 Android 11 以上版本';
@@ -8986,7 +9184,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlAudioPreviousNotEnded => '上一次播放尚未完全結束。請先停止手機聲音，再重新播放。';
 
   @override
-  String get controlAudioChecking => '正在核對聲音狀態';
+  String get controlAudioChecking => '正在檢查聲音';
 
   @override
   String get controlAudioMutedLocally => '本機已靜音，不影響手機上的擷取';
@@ -9021,7 +9219,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlOpenFailedStage => '無法開啟';
 
   @override
-  String get controlOpeningAppWindow => '正在開啟獨立 App 畫面';
+  String get controlOpeningAppWindow => '正在開啟 App 視窗';
 
   @override
   String get controlOpeningPhoneScreen => '正在開啟手機螢幕';
@@ -9048,19 +9246,56 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get controlModeAppWindow => '獨立 App';
+  String get controlModeAppWindow => 'App 視窗';
 
   @override
   String get controlModeFullScreen => '整機畫面';
 
   @override
-  String get controlSleep => '關閉螢幕';
+  String get controlSleep => '鎖定手機';
 
   @override
-  String get controlConvertToAppWindow => '轉為獨立 App';
+  String get controlPhoneScreenOff => '關閉手機螢幕';
+
+  @override
+  String get controlPhoneScreenOn => '點亮手機螢幕';
+
+  @override
+  String get controlPhoneScreenOffNotice => '手機螢幕已關閉，這裡照常操作。按手機電源鍵可隨時點亮。';
+
+  @override
+  String get controlBackGestureNotice => '返回手勢會傳給手機。要離開，點螢幕側邊的把手，再點「關閉畫面」。';
+
+  @override
+  String get controlConvertToAppWindow => '彈出為視窗';
 
   @override
   String get controlKeyboard => '鍵盤';
+
+  @override
+  String get controlInputMethod => '用輸入法打字';
+
+  @override
+  String get controlPinWindow => '視窗置頂';
+
+  @override
+  String get controlUnpinWindow => '取消置頂';
+
+  @override
+  String get controlClipboardOfferTitle => '自動同步剪貼簿？';
+
+  @override
+  String get controlClipboardOfferMessage =>
+      '開啟後，操作畫面時在兩邊複製的文字會自動互通，包括密碼。之後可以在裝置管理裡更改。';
+
+  @override
+  String get controlClipboardOfferAccept => '自動同步';
+
+  @override
+  String get controlClipboardOfferDecline => '不同步';
+
+  @override
+  String get controlReviewActivities => '查看';
 
   @override
   String get controlRotate => '旋轉';
@@ -9114,7 +9349,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get routerNothingToSave => '沒有可儲存的檔案，請先在「傳輸」中查看結果。';
 
   @override
-  String get routerSessionGone => '原本的控制工作階段已無法使用。';
+  String get routerSessionGone => '這個畫面已經關閉，請重新開啟。';
 
   @override
   String get routerWindowLostScreen => '這個控制視窗已失去原本的畫面，請返回工作台重新開啟。';
@@ -9132,7 +9367,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get routerTransferMissing => '這筆傳輸記錄已不存在，請在「傳輸」中重新選擇。';
 
   @override
-  String get routerSessionEnded => '這個控制工作階段已結束，請從裝置工作台開啟新的畫面。';
+  String get routerSessionEnded => '這個畫面已經關閉，請重新開啟。';
 
   @override
   String get routerInvalidPath => '檔案位置無效，請從檔案清單重新開啟。';
@@ -9369,6 +9604,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get coreDeliveryNoLocalLocation => '系統未傳回本機的儲存位置。';
+
+  @override
+  String get coreSaveLocationUnavailable => '找不到系統的「下載」資料夾，請選擇儲存位置。';
+
+  @override
+  String get coreRevealFailed => '無法開啟檔案所在的資料夾。';
 
   @override
   String get coreDeliveryLocationInsideOriginal => '儲存位置不能位於原始檔案內。';
@@ -10224,7 +10465,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get coreMediaOwnerClosed => '媒體擁有者已關閉。';
 
   @override
-  String get coreVideoSessionEndedUnexpectedly => '手機的畫面連線意外結束，請重新開啟。';
+  String get coreVideoSessionEndedUnexpectedly => '畫面意外中斷，請重新開啟。';
 
   @override
   String get coreVideoOpenStopped => '已停止開啟，畫面不會重新啟動。';
@@ -10797,17 +11038,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get coreActivitiesConnectionStopImpact =>
-      '中斷這部手機的連線，並停止其控制工作階段和傳輸。不影響其他手機。';
+      '中斷這部手機的連線，並關閉它的畫面和傳送。其他手機不受影響。';
 
   @override
-  String get coreActivitiesSessionStopImpact =>
-      '只關閉這個控制工作階段。應用程式會繼續在手機上執行，不會被強制停止。';
+  String get coreActivitiesSessionStopImpact => '只關閉這個畫面，App 會留在手機上。';
 
   @override
-  String get coreActivitiesObservation => '通知與來電監看';
+  String get coreActivitiesObservation => '通知和來電';
 
   @override
-  String get coreActivitiesObservationStopImpact => '只停止這部手機的通知與來電監看。';
+  String get coreActivitiesObservationStopImpact => '不再接收這部手機的通知和來電。';
 
   @override
   String get coreActivitiesAudio => '手機聲音';
@@ -10868,7 +11108,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get coreRecoveryClosed => '狀態復原已關閉。';
 
   @override
-  String get coreRecoveryVerifying => '正在核對手機的連線狀態，完成後會自動繼續，請稍後再試。';
+  String get coreRecoveryVerifying => '正在重新連上手機，連好後會自動繼續。';
 
   @override
   String get coreRecoveryEnded => '狀態復原已結束。';
@@ -11040,7 +11280,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sysControlAppOpenMayBeSubmitted =>
-      '應用程式可能已在開啟中。請先檢查手機並關閉這筆記錄，再重新開啟。';
+      '不確定 App 是否已開啟。請看一下手機，沒開啟就再點一次。';
 
   @override
   String get sysControlAppOpenNotFound => '找不到這筆應用程式開啟記錄。';
@@ -11049,7 +11289,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sysControlAppOpenOwnerReplaced => '這筆應用程式開啟記錄已被較新的要求接管。';
 
   @override
-  String get sysControlAppOpenPending => '應用程式開啟結果需要核對，不會再次傳送要求。';
+  String get sysControlAppOpenPending => '不確定 App 是否已開啟。請看一下手機，沒開啟就再點一次。';
 
   @override
   String get sysControlAppOpenRevoked => '已取消這次應用程式開啟。';
@@ -11837,7 +12077,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sysDeviceSpecifyNotification => '請指定目前的通知。';
 
   @override
-  String get sysDeviceStateVerifying => '正在核對手機的連線狀態，完成後會自動繼續，請稍後再試。';
+  String get sysDeviceStateVerifying => '正在重新連上手機，連好後會自動繼續。';
 
   @override
   String get sysDeviceStatusUnreadable => '目前無法讀取狀態，請開啟相關頁面檢查。';
@@ -11952,7 +12192,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '電腦上的 ADB 服務沒有啟動成功。FScrcpy 會在下次連線時自動重試；如果一直失敗，請檢查防毒軟體是否攔截了 adb，或重新開機後再試。';
 
   @override
-  String get sysErrorAtomicSaveUnavailable => '無法將原始檔案安全地儲存到這個位置。請檢查本機暫存位置後再試。';
+  String get sysErrorAtomicSaveUnavailable => '這個位置無法儲存檔案。請換一個檔案夾再試。';
 
   @override
   String get sysErrorAudioFocusDenied => '目前無法播放聲音。請先暫停本機正在播放的媒體。';
@@ -12915,7 +13155,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get devicesWelcomeTitle => '新增第一部手機';
 
   @override
-  String get devicesWelcomeMessage => '使用配對碼、QR 碼、USB 或 IP 地址連線手機。';
+  String get devicesWelcomeCan => '查看並直接操作手機螢幕，接收通知和來電提醒，傳送照片和檔案';
+
+  @override
+  String get devicesWelcomeNoInstall => '手機上不用安裝 App，支援 Android 手機';
+
+  @override
+  String get devicesWelcomeSteps => '第一次要開啟手機的「無線偵錯」，再掃描一個 QR 碼';
+
+  @override
+  String get devicesAlertsOfferTitle => '手機收到通知時，在這部裝置上提醒你？';
+
+  @override
+  String get devicesAlertsOfferMessage => '來電也會提醒。之後可以在「設定」中變更。';
+
+  @override
+  String get devicesAlertsOfferAccept => '開啟提醒';
+
+  @override
+  String get devicesAlertsOfferDecline => '不用';
 
   @override
   String get devicesSwitchToIp => '切換為 IP 連線';
@@ -13245,7 +13503,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get devicesCheckNetworkUncheckedMessage => '請核對地址和連接埠，然後重新檢查。';
 
   @override
-  String get devicesCheckIdentityReady => '授權身分已就緒';
+  String get devicesCheckIdentityReady => '本機金鑰正常';
 
   @override
   String get devicesCheckIdentityUnreadable => '無法讀取本機的偵錯授權';
@@ -13443,22 +13701,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupAddDevice => '新增裝置';
 
   @override
-  String get setupQrGenerateHint => '點按「重新產生」以取得配對 QR 碼。';
-
-  @override
-  String get setupQrScanHint => '在手機上開啟「無線偵錯」，選擇「使用 QR 碼配對裝置」，然後掃描這個 QR 碼。';
-
-  @override
   String get setupEditConnectionInfo => '編輯連線資訊';
-
-  @override
-  String get setupUsePairingCode => '使用配對碼';
 
   @override
   String get setupRegenerate => '重新產生';
 
   @override
-  String get setupMissingDevice => '請先確認要設定哪部手機。';
+  String get setupMissingDevice => '請先選擇要設定的手機。';
 
   @override
   String get setupConfigurationUnverified => '尚未驗證原本手機的連線設定，請重新檢查。';
@@ -13476,8 +13725,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupApplyConfigTitle => '要套用連線設定嗎？';
 
   @override
-  String get setupApplyConfigMessage =>
-      '將沿用這部手機的授權身分並驗證目標。目前的連線和活動可能會中斷。驗證成功後才會更新裝置記錄。';
+  String get setupApplyConfigMessage => '會以新方式重新連線這部手機，開啟中的畫面和傳送可能中斷。';
 
   @override
   String get setupApplyAndConnect => '套用並連線';
@@ -13498,50 +13746,138 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupNearbyDevices => '附近的裝置';
 
   @override
-  String get setupPairingHelp => '配對碼說明';
+  String get setupNearbyScanning => '正在尋找附近的手機…';
 
   @override
-  String get setupQrHelp => 'QR 碼說明';
+  String get setupNearbyEmpty =>
+      '還沒找到。讓手機和這部裝置連上同一個 Wi-Fi，並開啟「無線偵錯」，手機就會出現在這裡。';
 
   @override
-  String get setupUsbHelp => 'USB 連線說明';
+  String setupNearbyNewPhone(String tail) {
+    return '新手機 · $tail';
+  }
+
+  @override
+  String get setupNearbyNewPhoneUnnamed => '新手機';
+
+  @override
+  String get setupNearbyTapConnect => '已新增過，點一下連線';
+
+  @override
+  String get setupNearbyTapEnterCode => '手機正在顯示配對碼，點一下輸入';
+
+  @override
+  String get setupNearbyTapApprove => '點一下，再到手機上點「允許」';
+
+  @override
+  String get setupNearbyNeedsPairing => '掃描上方的 QR 碼，或點這裡輸入配對碼';
+
+  @override
+  String get setupOtherWays => '其他方式';
+
+  @override
+  String get setupWayQrTitle => '掃描 QR 碼';
+
+  @override
+  String get setupWayQrHint => '最省事，手機掃一下就連上';
+
+  @override
+  String get setupWayUsbTitle => '傳輸線';
+
+  @override
+  String get setupWayUsbHint => '插上就能連線，畫面最穩定';
+
+  @override
+  String get setupWayCodeTitle => '六位數配對碼';
+
+  @override
+  String get setupWayCodeHint => '手機不方便掃描時使用';
+
+  @override
+  String get setupWayIpTitle => 'IP 位址';
+
+  @override
+  String get setupWayIpHint => '手機在虛擬網路中，或已經開啟過 IP 連線';
+
+  @override
+  String get setupUsbPageTitle => '用傳輸線連線';
+
+  @override
+  String get setupCodePageTitle => '用配對碼連線';
+
+  @override
+  String get setupIpPageTitle => '用 IP 位址連線';
+
+  @override
+  String get setupUsbWaitingTitle => '插上手機的傳輸線';
+
+  @override
+  String get setupUsbWaitingMessage => '插好後會自動連線。手機要先開啟「USB 偵錯」。';
+
+  @override
+  String get setupQrStepOpen => '手機開啟「設定 › 開發人員選項 › 無線偵錯」';
+
+  @override
+  String get setupQrStepScan => '點「使用 QR 碼配對裝置」，掃描這個 QR 碼';
+
+  @override
+  String get setupGenerateQr => '產生 QR 碼';
+
+  @override
+  String get setupHelpEntry => '手機上找不到「無線偵錯」？';
+
+  @override
+  String get setupHelpTitle => '開啟手機的偵錯開關';
+
+  @override
+  String get setupHelpStepDeveloper =>
+      '開啟手機「設定」，搜尋「版本號碼」，找到後連點 7 次，「開發人員選項」就開啟了。';
+
+  @override
+  String get setupHelpStepWireless => '再搜尋「無線偵錯」並開啟。如果用傳輸線，要開啟的是「USB 偵錯」。';
+
+  @override
+  String get setupHelpStepPair =>
+      '點進「無線偵錯」，選「使用 QR 碼配對裝置」來掃描，或選「使用配對碼配對裝置」查看六位數配對碼。';
+
+  @override
+  String get setupHelpBrands => '各品牌不一樣的地方';
+
+  @override
+  String get setupHelpXiaomi => '小米、紅米';
+
+  @override
+  String get setupHelpXiaomiNote =>
+      '連點的是「OS 版本」或「MIUI 版本」。還要開啟「USB 偵錯（安全性設定）」，否則只能看畫面，不能操作。';
+
+  @override
+  String get setupHelpOppo => 'OPPO、一加、realme';
+
+  @override
+  String get setupHelpOppoNote =>
+      '「版本號碼」在「關於本機 › 版本資訊」中。如果看得到畫面卻無法操作，請開啟「停用權限監控」。';
+
+  @override
+  String get setupHelpVivo => 'vivo、iQOO';
+
+  @override
+  String get setupHelpVivoNote =>
+      '連點的是「軟體版本號」。如果看得到畫面卻無法操作，看看開發人員選項中有沒有「USB 模擬點擊」，有就開啟。';
+
+  @override
+  String get setupHelpSamsung => '三星';
+
+  @override
+  String get setupHelpSamsungNote => '「版本號碼」在「關於手機 › 軟體資訊」中。';
+
+  @override
+  String get setupHelpHuawei => '華為、榮耀';
+
+  @override
+  String get setupHelpHuaweiNote => '偵錯開關在「系統和更新 › 開發人員選項」中。沒有「無線偵錯」的機型請用傳輸線。';
 
   @override
   String get setupIpHelp => 'IP 連線說明';
-
-  @override
-  String get setupPairingHelpTitle => '配對碼說明';
-
-  @override
-  String get setupPairingHelpStep1 => '在手機上開啟「開發人員選項」和「無線偵錯」。';
-
-  @override
-  String get setupPairingHelpStep2 =>
-      '選擇「使用配對碼配對裝置」，然後在 FScrcpy 中輸入配對視窗顯示的地址、連接埠和 6 位數配對碼。';
-
-  @override
-  String get setupPairingHelpStep3 => '在連線完成前，請讓兩部裝置保持在同一個可互通的網路中。';
-
-  @override
-  String get setupQrHelpTitle => 'QR 碼說明';
-
-  @override
-  String get setupQrHelpStep1 => '在手機上開啟「開發人員選項」中的「無線偵錯」。';
-
-  @override
-  String get setupQrHelpStep2 => '選擇「使用 QR 碼配對裝置」，然後掃描 FScrcpy 顯示的 QR 碼。';
-
-  @override
-  String get setupQrHelpStep3 => '請保持「無線偵錯」頁面開啟，直到手機出現在工作台中。';
-
-  @override
-  String get setupUsbHelpStep1 => '使用支援資料傳輸的 USB 線連接兩部裝置。';
-
-  @override
-  String get setupUsbHelpStep2 => '在手機上開啟「開發人員選項」和「USB 偵錯」。';
-
-  @override
-  String get setupUsbHelpStep3 => '允許本機存取 USB 裝置，並在手機上確認偵錯授權。';
 
   @override
   String get setupIpHelpStep1Legacy => '先透過 USB 授權偵錯，然後在裝置設定中開啟 IP 連線。';
@@ -13581,15 +13917,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get setupWirelessHint => '請使用手機「無線偵錯」主頁面上的地址和連接埠。';
-
-  @override
-  String get setupModePairingCode => '配對碼';
-
-  @override
-  String get setupModeQr => 'QR 碼';
-
-  @override
-  String get setupModeIp => 'IP';
 
   @override
   String get setupAuthRejectedLegacy => '手機未允許偵錯。請點按「重試」，然後在手機的提示中點按「允許」。';
@@ -13635,10 +13962,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '手機正在顯示偵錯授權提示，點按「允許」即可繼續。如果你點按了「拒絕」或沒看到提示，請點按「重新檢查」。';
 
   @override
-  String get setupEndingAttempt => '正在結束這次連線嘗試';
+  String get setupEndingAttempt => '正在停止連線';
 
   @override
-  String get setupVerifyingConnection => '正在檢查手機的連線狀態';
+  String get setupVerifyingConnection => '正在確認手機是否已連線';
 
   @override
   String get setupPairingAndLocating => '正在配對並尋找手機的地址';
@@ -13647,7 +13974,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupEstablishing => '正在連線到手機';
 
   @override
-  String get setupIdentityMismatch => '裝置身分不符';
+  String get setupIdentityMismatch => '這不是原來那部手機';
 
   @override
   String get setupConnectedUnconfirmed => '無法確認手機是否已連線。';
@@ -13768,37 +14095,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupUsbCancelFailed => '無法取消 USB 檢查，請點按「重試取消」。';
 
   @override
-  String get setupDiscoverTitle => '尋找裝置';
-
-  @override
-  String get setupRefresh => '重新整理';
-
-  @override
-  String get setupDiscoverUnavailable => '無法搜尋裝置';
-
-  @override
   String get setupDiscoverFailure => '請將手機和本機連上同一個 Wi-Fi，並在手機上開啟「無線偵錯」。';
 
   @override
-  String get setupDiscoverEmptyTitle => '找不到裝置';
-
-  @override
-  String get setupDiscoverEmptyMessage => '請檢查手機上的「無線偵錯」和網路，然後重新搜尋。';
-
-  @override
   String get setupSearchAgain => '重新搜尋';
-
-  @override
-  String get setupNearbyAndroidDevice => '附近的 Android 裝置';
-
-  @override
-  String get setupAwaitingPairing => '可配對';
-
-  @override
-  String get setupTrusted => '已配對';
-
-  @override
-  String get setupNeedsAuthorization => '需要授權';
 
   @override
   String get setupEndpointUnavailable => '無法取得地址';
@@ -13987,6 +14287,67 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get filesSelect => '選取';
 
   @override
+  String get filesOpen => '開啟';
+
+  @override
+  String get filesRetrieveTo => '取回到…';
+
+  @override
+  String filesRetrieving(int count) {
+    return '正在取回 $count 個項目';
+  }
+
+  @override
+  String filesSavedTo(String folder) {
+    return '已儲存到「$folder」';
+  }
+
+  @override
+  String filesSendingTo(int count, String folder) {
+    return '正在傳送 $count 個項目到「$folder」';
+  }
+
+  @override
+  String filesSentTo(String folder) {
+    return '已傳送到手機的「$folder」';
+  }
+
+  @override
+  String get filesViewTransfer => '查看';
+
+  @override
+  String get filesHandle => '處理';
+
+  @override
+  String get filesTransferNeedsChoice => '已有同名檔案，等你選擇怎麼處理。';
+
+  @override
+  String filesTransferUnfinished(int count) {
+    return '有 $count 個項目沒有傳完';
+  }
+
+  @override
+  String get filesRevealMac => '在 Finder 中顯示';
+
+  @override
+  String get filesRevealWindows => '在資料夾中顯示';
+
+  @override
+  String get filesRevealFolder => '開啟資料夾';
+
+  @override
+  String get filesOpenFailed => '沒有可以開啟這個檔案的 App。';
+
+  @override
+  String get filesStagedNeedsSave => '未能儲存全部內容。可在傳輸記錄中為未儲存的項目另選位置。';
+
+  @override
+  String get filesDownloads => '下載';
+
+  @override
+  String get filesFilesApp => '檔案 App';
+
+  @override
   String get filesNewFolder => '新增資料夾';
 
   @override
@@ -14069,6 +14430,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get filesSendFiles => '傳送檔案';
 
   @override
+  String get filesSendFolder => '傳送資料夾';
+
+  @override
+  String get filesSendDisconnected => '手機沒有連線，連上後再傳送。';
+
+  @override
+  String get filesSendFailed => '無法開始傳送。請檢查手機連線後重試。';
+
+  @override
+  String filesDropToSend(String folder) {
+    return '放開後傳送到「$folder」';
+  }
+
+  @override
+  String filesDropToSendDevice(String name) {
+    return '放開後傳送到 $name';
+  }
+
+  @override
   String filesNoFilesOfType(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'documents': '文件',
@@ -14105,26 +14485,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get filesChooseSaveLocation => '選擇儲存位置';
 
   @override
-  String get filesRetrievingForShare => '正在取回原始檔案，完成後請從傳輸詳細資料中分享';
-
-  @override
-  String get filesRetrievingToCache => '正在取回至暫存空間，完成後可儲存到系統位置';
-
-  @override
-  String get filesTransferStarted => '已開始傳輸，請在「傳輸」中查看結果';
-
-  @override
   String get filesSomeCantOpen => '部分所選檔案無法開啟，請改用其他檔案。';
-
-  @override
-  String filesSaveOriginalsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '儲存 $count 個原始檔案',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get filesRetrieveStartFailed => '無法開始取回檔案，請檢查手機連線後再試。';
@@ -14195,7 +14556,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get filesDetailsTitle => '檔案詳細資料';
 
   @override
-  String get filesRetrieveOriginal => '取回原始檔案';
+  String get filesRetrieveOriginal => '取回';
 
   @override
   String get filesShare => '分享';
@@ -14554,54 +14915,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get filesChooseFolderToSend => '選擇要傳送的資料夾';
 
   @override
-  String get filesFolderNeedsName => '請選擇有名稱的資料夾。';
-
-  @override
   String get filesSelectedUnreadable => '無法讀取所選檔案，請在系統檔案選擇器中重新選擇。';
-
-  @override
-  String get filesSomeSelectedUnreadable => '部分所選檔案無法讀取，只會顯示可傳送的檔案。';
-
-  @override
-  String get filesConfirmSendTitle => '檢查並傳送';
-
-  @override
-  String filesSendFileCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '傳送 $count 個檔案',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get filesChooseFiles => '選擇檔案';
-
-  @override
-  String get filesTargetDevice => '目的地手機';
-
-  @override
-  String get filesTargetFolder => '目的地資料夾';
-
-  @override
-  String get filesLocalContent => '本機內容';
-
-  @override
-  String filesFileCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個檔案',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get filesCantConfirmTarget => '無法確認目的地資料夾，請重新整理或選擇其他資料夾。';
-
-  @override
-  String get filesRefreshTargetFolder => '重新整理目的地資料夾';
 
   @override
   String get filesSystemCopy => '系統副本';
@@ -14619,7 +14933,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get filesDeliveryComplete => '已完成';
 
   @override
-  String get filesDeliveryAttention => '需要檢查';
+  String get filesDeliveryAttention => '需要確認';
 
   @override
   String filesDeliverySemantics(
@@ -14737,9 +15051,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get transfersClearFailed => '無法清除傳輸記錄，請重新整理清單後再試。';
 
   @override
-  String get transfersRefresh => '重新整理傳輸';
-
-  @override
   String get transfersActive => '進行中';
 
   @override
@@ -14835,7 +15146,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get transfersContinue => '繼續';
 
   @override
-  String get transfersStagedNotSaved => '已取回至暫存空間，但尚未儲存到系統位置。系統可能會清除暫存檔案。';
+  String get transfersTemporaryCopy => '本機有一份暫存副本，系統可能會清除它。';
 
   @override
   String transfersSavedTo(String path) {
@@ -14902,16 +15213,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get transfersDetailsTitle => '傳輸詳細資料';
 
   @override
-  String get transfersRecheck => '重新檢查結果';
-
-  @override
   String get transfersResultReadFailed => '目前無法載入傳輸結果';
 
   @override
   String get transfersDeviceFallback => '手機';
 
   @override
-  String get transfersRetrievingOriginal => '正在取回原始檔案';
+  String get transfersRetrievingOriginal => '正在取回';
 
   @override
   String get transfersSending => '傳送中';
@@ -15004,9 +15312,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get transfersResultUnknown => '結果未確認';
 
   @override
-  String get transfersPending => '需要處理';
-
-  @override
   String get transfersConflictOnPhone => '手機上已有同名檔案';
 
   @override
@@ -15040,7 +15345,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get transfersShareUnconfirmed => '無法確認分享是否已完成，請先檢查接收的應用程式。';
 
   @override
-  String get transfersOwnershipTitle => '請確認這個原始檔案的來源';
+  String get transfersOwnershipTitle => '不確定這個檔案來自哪部手機';
 
   @override
   String get transfersOwnershipMessage => '這筆記錄不是這次取回的暫存副本。請返回原本的手機重新選擇。';
@@ -15096,7 +15401,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get transfersFolderShareUnsupported =>
-      '本機目前無法將暫存資料夾儲存到系統位置。請在手機上處理，或從「檔案」選擇其他傳輸方式。';
+      '這部裝置還不能將檔案夾儲存到系統位置。請在手機上處理，或從檔案頁改用其他方式取回。';
 
   @override
   String get transfersViewThisTransferDetails => '查看傳輸詳細資料';
@@ -15150,7 +15455,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get transfersSavePending => '上次儲存尚未完成';
 
   @override
-  String get transfersSaveNoReceipt => '尚未收到儲存確認';
+  String get transfersSaveNoReceipt => '尚未儲存完成';
 
   @override
   String get transfersCloudSyncNote => '如果儲存到雲端儲存空間，請在該應用程式中查看同步狀態。';
@@ -15227,7 +15532,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get galleryExitSelection => '結束選取';
 
   @override
-  String get galleryRetrieveOriginal => '取回原始檔案';
+  String get galleryRetrieveOriginal => '取回';
 
   @override
   String get galleryRefresh => '重新整理';
@@ -15282,9 +15587,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get galleryPreviewAgain => '重新預覽';
 
   @override
-  String get galleryRetrieveFile => '取回檔案';
-
-  @override
   String get galleryViewOnPhone => '在手機上查看';
 
   @override
@@ -15306,16 +15608,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get galleryActualSize => '實際大小';
 
   @override
-  String get galleryVideoTitle => '儲存影片後即可開啟';
-
-  @override
-  String get galleryVideoMessage => '無法在這裡播放影片。請儲存原始檔案，並使用其他應用程式開啟。';
-
-  @override
-  String get gallerySaveOriginal => '儲存原始檔案';
-
-  @override
   String get galleryDateUnknown => '日期不明';
+
+  @override
+  String get gallerySelectDay => '全選這一天';
+
+  @override
+  String get galleryDeselectDay => '取消這一天';
+
+  @override
+  String get galleryPrevious => '上一張';
+
+  @override
+  String get galleryNext => '下一張';
+
+  @override
+  String get galleryPlayLocally => '用本機播放器開啟';
 
   @override
   String get galleryVideo => '影片';
@@ -15380,6 +15688,42 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsPreferencesSection => '偏好設定';
 
   @override
+  String get settingsHideAlertContentTitle => '隱藏提醒內容';
+
+  @override
+  String get settingsHideAlertContentHint => '只顯示哪部手機的哪個 App 有新通知';
+
+  @override
+  String get settingsRunningSection => '背景與儲存';
+
+  @override
+  String get settingsSaveLocationTitle => '儲存位置';
+
+  @override
+  String get settingsSaveLocationChoose => '選擇檔案夾…';
+
+  @override
+  String get settingsSaveLocationReset => '恢復為「下載項目」';
+
+  @override
+  String get settingsAdvancedSection => '進階與疑難排解';
+
+  @override
+  String get settingsBackgroundOff => '已關閉';
+
+  @override
+  String get settingsBackgroundRunning => '正常';
+
+  @override
+  String get settingsBackgroundStopped => '已停止';
+
+  @override
+  String get settingsCacheLimitTitle => '暫存上限';
+
+  @override
+  String get settingsCacheLimitHint => '查看照片、影片和傳送檔案時，會先在本機存放一份暫存檔';
+
+  @override
   String get settingsAppearanceTitle => '外觀';
 
   @override
@@ -15389,9 +15733,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsKeepAliveAlways => '一律開啟';
 
   @override
-  String get settingsUnsupported => '不支援';
-
-  @override
   String get settingsNotificationAlertsTitle => '通知提醒';
 
   @override
@@ -15399,9 +15740,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsBackgroundRunTitle => '背景活動';
-
-  @override
-  String get settingsLocalDataSection => '本機資料';
 
   @override
   String get settingsMediaCacheTitle => '媒體快取';
@@ -15637,10 +15975,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsIdentityImportAction => '匯入並取代';
 
   @override
-  String get settingsIdentityResetTitle => '要重設身分嗎？';
+  String get settingsIdentityResetTitle => '重設金鑰？';
 
   @override
-  String get settingsIdentityResetAction => '重設身分';
+  String get settingsIdentityResetAction => '重設金鑰';
 
   @override
   String get settingsFingerprintTitle => '本機指紋';
@@ -15655,7 +15993,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsDoneAction => '完成';
 
   @override
-  String get settingsIdentityImportRowTitle => '匯入身分';
+  String get settingsIdentityImportRowTitle => '匯入金鑰';
 
   @override
   String get settingsIdentityImportRowSubtitle => '以現有的 RSA 私鑰取代';
@@ -15912,7 +16250,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsRecordsExportTitle => '匯出記錄';
 
   @override
-  String get settingsRecordsExportSubtitle => '儲存為檔案，以便在其他裝置上匯入';
+  String get settingsRecordsExportSubtitle => '儲存為檔案，可在其他電腦或手機匯入';
 
   @override
   String get settingsRecordsImportTitle => '匯入記錄';
@@ -15983,7 +16321,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCacheSpaceUnverified => '無法讀取本機的可用空間，請檢查儲存空間後再試。';
 
   @override
-  String get settingsCacheProtectedSection => '受保護的原始檔案';
+  String get settingsCacheProtectedSection => '尚未儲存到本機的檔案';
 
   @override
   String get settingsCacheViewTransfer => '查看傳輸';
@@ -16134,34 +16472,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsValueClear => '清晰';
 
   @override
-  String get pagesNotificationsAlertsEnabled => '系統通知提醒已開啟';
-
-  @override
-  String get pagesAlertsNotAllowedTitle => '未允許通知';
-
-  @override
-  String get pagesAlertsNotAllowedMessage =>
-      '請在系統設定中允許 FScrcpy 傳送通知。返回 FScrcpy 後會重新檢查。';
-
-  @override
-  String get pagesOpenSettingsAction => '開啟設定';
-
-  @override
-  String get pagesOpenNotificationSettingsFailed => '無法開啟系統通知設定';
-
-  @override
-  String get pagesAlertsNotGranted => '尚未允許系統通知';
-
-  @override
-  String get pagesNotificationsEnableAlertsFailed => '無法開啟通知提醒，請在系統設定中檢查通知權限。';
-
-  @override
-  String get pagesCheckingNotificationPermission => '正在檢查通知權限…';
-
-  @override
-  String get pagesEnableSystemAlerts => '開啟系統通知';
-
-  @override
   String get pagesNotificationsRefreshFirst => '清除通知前，請先重新整理通知清單。';
 
   @override
@@ -16224,7 +16534,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pagesNotificationsNeedsSetup => '需要設定通知存取權';
 
   @override
-  String get pagesNotificationsStopped => '通知同步已停止';
+  String get pagesNotificationsStopped => '已停止接收通知';
 
   @override
   String get pagesNotificationsUnreadable => '目前無法讀取手機通知';
@@ -16241,9 +16551,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pagesEnableNotificationsAndCalls => '開啟通知與來電';
-
-  @override
-  String get pagesRefreshNotifications => '重新整理通知';
 
   @override
   String get pagesNotificationsEmptyTitle => '目前沒有通知';
@@ -16317,10 +16624,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pagesCallsOpenCallUiFailed => '無法開啟通話畫面，請直接在手機上處理。';
 
   @override
-  String get pagesCallsObservationStopped => '來電監看已停止';
+  String get pagesCallsObservationStopped => '已停止接收來電';
 
   @override
   String get pagesCallsNoCall => '目前沒有通話';
+
+  @override
+  String get pagesCallsIdleMessage => '來電時，這裡會顯示是誰打來的。';
 
   @override
   String get pagesOpening => '正在開啟…';
@@ -16338,7 +16648,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pagesCallsReadInterrupted => '目前無法讀取通話狀態，請直接在手機上查看。';
 
   @override
-  String get pagesCallsEnableObservation => '開啟來電監看';
+  String get pagesCallsEnableObservation => '重新接收';
 
   @override
   String get pagesCallsCheckStatus => '檢查通話狀態';
@@ -16351,6 +16661,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pagesAppsSearchHint => '搜尋應用程式';
+
+  @override
+  String get pagesAppsSearchResults => '搜尋結果';
 
   @override
   String get pagesAppsUnreadable => '目前無法讀取應用程式';
@@ -16374,25 +16687,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pagesClearSearch => '清除搜尋';
 
   @override
-  String get pagesAppsFooter => '點按應用程式，即可在手機螢幕或獨立 App 畫面中開啟。';
+  String get pagesAppsFooter => '點一下按上次的方式開啟。長按或按右鍵可以換成手機螢幕或獨立視窗，也可以釘選到常用。';
 
   @override
   String get pagesAppOpenUnconfirmed => '無法確認應用程式是否已開啟，請先查看手機螢幕。';
 
   @override
-  String get pagesAppMoveToPhone => '移回手機螢幕';
+  String get pagesAppMoveToPhone => '放回手機';
 
   @override
   String get pagesAppOpenOnPhone => '在手機螢幕中開啟';
 
   @override
-  String get pagesAppSwitchToWindow => '切換到獨立 App 畫面';
+  String get pagesAppSwitchToWindow => '切到已開啟的視窗';
 
   @override
-  String get pagesAppOpenWindow => '在獨立 App 畫面中開啟';
+  String get pagesAppOpenWindow => '在獨立視窗中開啟';
 
   @override
-  String get pagesAppWindowUnsupported => '這部手機目前不支援獨立 App 畫面';
+  String get pagesAppPin => '釘選到常用';
+
+  @override
+  String get pagesAppUnpin => '從常用移除';
 
   @override
   String get pagesCancel => '取消';
@@ -16416,7 +16732,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pagesThisDevice => '這部手機';
 
   @override
-  String get pagesActivitiesPendingSection => '需要檢查';
+  String get pagesActivitiesPendingSection => '需要確認';
 
   @override
   String get pagesActivitiesOngoingSection => '進行中';
@@ -16436,7 +16752,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pagesWindowCloseUnconfirmed => '無法確認視窗是否已關閉，請先查看視窗。';
 
   @override
-  String get pagesLaunchStillPending => '這次開啟仍需檢查，請在手機上查看。未重新傳送開啟要求。';
+  String get pagesLaunchStillPending => '不確定 App 是否已開啟。請看一下手機，沒開啟就再點一次。';
 
   @override
   String get pagesRecheckAction => '重新檢查';
@@ -16482,7 +16798,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pagesShareEmptySelection => '請選擇要傳送的內容。';
 
   @override
-  String get pagesShareConnectionChanged => '手機連線已變更，請重新檢查目的地。';
+  String get pagesShareConnectionChanged => '手機剛才斷線過。請再選一次要傳送到哪裡。';
 
   @override
   String get pagesShareDirectoryUnverified => '無法驗證手機或資料夾，請重新選擇。';

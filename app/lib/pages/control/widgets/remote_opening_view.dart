@@ -67,7 +67,7 @@ List<RemoteOpeningStep> remoteOpeningSteps(
 
 /// 首帧等待面：`page` 底，手机示意内为整页加载形状，下方为标题、设备与阶段卡片。
 ///
-/// 形状等待超过 400 毫秒才出现；[animating] 为假时形状停在原相位并降到 38%，再次开始时
+/// 形状等待超过 400 毫秒才出现，阶段卡片等到 5 秒后；[animating] 为假时形状停在原相位并降到 38%，再次开始时
 /// 从原相位继续。[failure] 不为空时原位换成失败内容，加载相位仍保留。
 class RemoteOpeningView extends HookWidget {
   const RemoteOpeningView({
@@ -90,9 +90,17 @@ class RemoteOpeningView extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final revealed = useState(false);
+    final slow = useState(false);
     useEffect(() {
-      final timer = Timer(pageLoaderDelay, () => revealed.value = true);
-      return timer.cancel;
+      final timers = [
+        Timer(pageLoaderDelay, () => revealed.value = true),
+        Timer(_stepsDelay, () => slow.value = true),
+      ];
+      return () {
+        for (final timer in timers) {
+          timer.cancel();
+        }
+      };
     }, const []);
     final lifecycle = useAppLifecycleState();
     final reduceMotion = reduceMotionOf(context);
@@ -144,7 +152,7 @@ class RemoteOpeningView extends HookWidget {
                   textAlign: TextAlign.center,
                   style: type.subheadline.copyWith(color: colors.textSecondary),
                 ),
-                steps: steps,
+                steps: slow.value ? steps : const [],
               ),
             ),
           ),
@@ -152,6 +160,9 @@ class RemoteOpeningView extends HookWidget {
     );
   }
 }
+
+/// 正常几秒内就能打开，这段时间只说「正在打开」；久了才展开卡在哪一步。
+const _stepsDelay = Duration(seconds: 5);
 
 /// 手机示意中的加载形状按 160×96 等比缩到示意屏内。
 const _loaderSize = Size(140, 84);
@@ -286,8 +297,10 @@ class RemoteOpeningLayout extends StatelessWidget {
       Text(title, textAlign: TextAlign.center, style: type.title3),
       const SizedBox(height: DesignTokens.spacingXs),
       detail,
-      const SizedBox(height: DesignTokens.spacingXl),
-      RemoteOpeningSteps(steps: steps),
+      if (steps.isNotEmpty) ...[
+        const SizedBox(height: DesignTokens.spacingXl),
+        RemoteOpeningSteps(steps: steps),
+      ],
     ];
     // 底部动作固定在安全区上方，内容在其上滚动，窄窗大字时重试仍可直接点按。
     final dock = footer == null

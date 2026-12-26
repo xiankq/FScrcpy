@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -52,7 +53,12 @@ class RemoteNavigationBar extends StatelessWidget {
                 Expanded(
                   child: IconButton(
                     tooltip: tooltip,
-                    onPressed: enabled ? callback : null,
+                    onPressed: enabled
+                        ? () {
+                            HapticFeedback.lightImpact();
+                            callback();
+                          }
+                        : null,
                     iconSize: DesignTokens.componentBarGlyphSize,
                     constraints: const BoxConstraints.expand(),
                     padding: EdgeInsets.zero,

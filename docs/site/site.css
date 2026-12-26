@@ -7,12 +7,12 @@
 :root {
   color-scheme: light dark;
 
-  --primary: #4C88FF;
+  --primary: #2560DA;
   --on-primary: #FFFFFF;
   --primary-container: #D9E2FF;
   --on-primary-container: #19438F;
-  --page: #F0EDF0;
-  --card: #FCF8F9;
+  --page: #EDEAEF;
+  --card: #FFFFFF;
   --block: #F0EDF0;
   --inset: #E4E2E5;
   --text: #191B23;
@@ -27,15 +27,15 @@
   --glass-on-glass: #00000021;
   --shadow: #0000001E;
 
-  --accent-blue: var(--primary);
-  --accent-green: #20C451;
+  --accent-blue: #4C88FF;
+  --accent-green: #16A34A;
   --accent-indigo: #596FF1;
-  --accent-teal: #00ADC1;
-  --accent-orange: #F57529;
+  --accent-teal: #0097AB;
+  --accent-orange: #EA5F12;
   --accent-red: #F3483F;
-  --accent-amber: #F7B418;
+  --accent-amber: #CC8400;
   --accent-purple: #9266E5;
-  --accent-gray: #8799AC;
+  --accent-gray: #74879B;
   --device-screen: #171F27;
   --viewport: #000000;
   --on-media: #FFFFFF;

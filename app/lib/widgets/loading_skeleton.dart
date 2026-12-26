@@ -109,7 +109,7 @@ class _SkeletonPaint extends CustomPainter {
 class SkeletonRows extends StatelessWidget {
   const SkeletonRows({
     super.key,
-    this.height = DesignTokens.componentListRowHeight,
+    this.height,
     this.leadingSize = DesignTokens.componentIconTileSize,
     this.leadingHeight,
     this.lines = 2,
@@ -119,13 +119,16 @@ class SkeletonRows extends StatelessWidget {
     this.gap = 0,
   });
 
-  final double height, leadingSize, gap;
+  /// 省略时为当前平台的列表行高。
+  final double? height;
+  final double leadingSize, gap;
   final double? leadingHeight, cardRadius;
   final int lines;
   final bool trailing, progress;
 
   @override
   Widget build(BuildContext context) {
+    final height = this.height ?? listRowHeight;
     final rowCount = (MediaQuery.sizeOf(context).height / (height + gap))
         .ceil()
         .clamp(1, 12);

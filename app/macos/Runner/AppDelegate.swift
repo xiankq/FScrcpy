@@ -2,7 +2,8 @@ import Cocoa
 import FlutterMacOS
 
 @main
-class AppDelegate: FlutterAppDelegate {
+class AppDelegate: FlutterAppDelegate, NSMenuDelegate {
+  let tray = DesktopTray()
   private var statusItem: NSStatusItem?
 
   // FlutterAppDelegate 只在有插件登记时才声明响应生命周期回调，AppKit 因此不会调用本类实现的重新打开回调。
@@ -36,6 +37,12 @@ class AppDelegate: FlutterAppDelegate {
     return true
   }
 
+  override func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+    let menu = NSMenu()
+    menu.items = tray.menuItems()
+    return menu
+  }
+
   @objc private func showMainWindow() {
     guard let window = mainFlutterWindow else { return }
     if window.isMiniaturized { window.deminiaturize(nil) }
@@ -54,6 +61,13 @@ class AppDelegate: FlutterAppDelegate {
     item.button?.toolTip = NSLocalizedString(
       "status_item.tooltip", value: "FScrcpy", comment: "Menu bar icon tooltip: app name")
     let menu = NSMenu()
+    menu.delegate = self
+    item.menu = menu
+    statusItem = item
+  }
+
+  // 菜单栏菜单每次打开前调用。
+  func menuNeedsUpdate(_ menu: NSMenu) {
     let show = NSMenuItem(
       title: NSLocalizedString(
         "status_item.show", value: "Show FScrcpy", comment: "Menu bar item: bring back the main window"),
@@ -64,9 +78,9 @@ class AppDelegate: FlutterAppDelegate {
         "status_item.quit", value: "Quit FScrcpy", comment: "Menu bar item: quit the app"),
       action: #selector(quit), keyEquivalent: "q")
     quit.target = self
-    menu.items = [show, .separator(), quit]
-    item.menu = menu
-    statusItem = item
+    let devices = tray.menuItems()
+    menu.items =
+      [show, .separator()] + devices + (devices.isEmpty ? [] : [.separator()]) + [quit]
   }
 
   /// 菜单栏用的单色模板图：与应用图标同一套实心形状（designs/assets/app-icon.svg），

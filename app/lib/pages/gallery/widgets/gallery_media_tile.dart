@@ -1,11 +1,16 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart';
+import 'package:fscrcpy/pages/files/widgets/file_drag_source.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/content/media_thumbnail.dart';
+import 'package:fscrcpy/widgets/drag_select.dart';
 import 'package:fscrcpy/widgets/file_browser.dart';
 import 'package:fscrcpy/widgets/form_controls.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
 /// 视频标签距缩略格边 6，内距左右 6、上下 2（Ardot 相册缩略格 37:2162「时长」）。
@@ -24,6 +29,7 @@ class GalleryMediaTile extends StatelessWidget {
     required this.device,
     required this.selected,
     required this.onTap,
+    this.onContextMenu,
     this.selectionActive = false,
   });
 
@@ -31,6 +37,9 @@ class GalleryMediaTile extends StatelessWidget {
   final DeviceSnapshot device;
   final bool selected;
   final VoidCallback onTap;
+
+  /// 鼠标右键的菜单，在 [Offset] 处展开。
+  final ValueChanged<Offset>? onContextMenu;
 
   /// 选择态下所有可用缩略格都显示选择标记。
   final bool selectionActive;
@@ -40,28 +49,29 @@ class GalleryMediaTile extends StatelessWidget {
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
     final available = file.canOpen && file.path?.isNotEmpty == true;
-    return Semantics(
+    final tile = Semantics(
       label: file.name,
       selected: selected,
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: available ? onTap : null,
+        onSecondaryTapUp: !available || onContextMenu == null
+            ? null
+            : (details) => onContextMenu!(details.globalPosition),
         child: ColoredBox(
           color: colors.block,
           child: Stack(
             fit: StackFit.expand,
             children: [
               if (!available)
-                Padding(
-                  padding: const EdgeInsets.all(DesignTokens.spacingSm),
+                // 一屏可能有很多格打不开，格内只放图形，原因在悬停和读屏里说。
+                AppTooltip(
+                  message: fileUnavailableReason(file),
                   child: Center(
-                    child: Text(
-                      fileUnavailableReason(file),
-                      textAlign: TextAlign.center,
-                      style: type.footnote.copyWith(
-                        color: colors.textSecondary,
-                      ),
+                    child: Icon(
+                      LucideIcons.imageOff,
+                      color: colors.textSecondary,
                     ),
                   ),
                 )
@@ -83,7 +93,10 @@ class GalleryMediaTile extends StatelessWidget {
                     child: Padding(
                       padding: _tagPadding,
                       child: Text(
-                        context.l10n.galleryVideo,
+                        switch (file.durationMs) {
+                          final duration? => mediaDuration(duration),
+                          null => context.l10n.galleryVideo,
+                        },
                         style: type.caption.copyWith(
                           color: DesignTokens.colorOnMedia,
                         ),
@@ -98,5 +111,12 @@ class GalleryMediaTile extends StatelessWidget {
         ),
       ),
     );
+    return available
+        ? FileDragSource(
+            deviceId: device.id,
+            file: file,
+            child: DragSelectItem(id: file.path!, child: tile),
+          )
+        : tile;
   }
 }

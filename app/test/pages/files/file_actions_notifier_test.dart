@@ -7,7 +7,6 @@ import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/file_directories.dart';
 import 'package:fscrcpy/core/files/file_directory_notifier.dart';
 import 'package:fscrcpy/core/files/file_mutations.dart';
-import 'package:fscrcpy/core/files/file_transfers.dart';
 import 'package:fscrcpy/pages/files/file_actions_notifier.dart';
 
 const _target = (deviceId: 'device', path: '/sdcard/Download');
@@ -15,9 +14,7 @@ const _target = (deviceId: 'device', path: '/sdcard/Download');
 void main() {
   late ProviderContainer container;
   late _Mutations mutations;
-  late _Transfers transfers;
   late FileActionsNotifier actions;
-  late void Function() leave;
   final scope = Object();
   final provider = fileActionsProvider(_target, scope: scope);
   final parent = fileDirectoryProvider((deviceId: 'device', path: '/sdcard'));
@@ -31,12 +28,10 @@ void main() {
 
   setUp(() {
     mutations = _Mutations();
-    transfers = _Transfers();
     readiness = const DeviceReadiness(connectionId: 'one', status: .connected);
     container = ProviderContainer(
       overrides: [
         fileMutationsProvider.overrideWith((ref) => ref.watch(mutationsSource)),
-        fileTransfersProvider.overrideWithValue(transfers),
         fileDirectoriesProvider.overrideWithValue(directories),
         fileDirectoryProvider(_target).overrideWith(_Directory.new),
         parent.overrideWith(_Directory.new),
@@ -44,7 +39,7 @@ void main() {
             .overrideWith((ref) => ref.watch(readinessSource)),
       ],
     );
-    leave = container.listen(provider, (_, _) {}).close;
+    container.listen(provider, (_, _) {});
     actions = container.read(provider.notifier);
   });
   tearDown(() => container.dispose());
@@ -85,58 +80,6 @@ void main() {
     mutations.pending.single.complete();
     expect(await pending, isTrue);
     expect((container.read(parent.notifier) as _Directory)._refreshes, 1);
-  });
-
-  test('发送回执只表示已登记，不在传输仍写入时刷新目录', () async {
-    final sent = actions.send([
-      const FileTransferSelection(
-        source: '/local/file',
-        destination: '/sdcard/Download/file',
-      ),
-    ]);
-    transfers.pending.complete(
-      const FileTransferSubmission(
-        batchId: 'batch',
-        transferId: 'task',
-        itemCount: 1,
-        status: .queued,
-      ),
-    );
-    expect(await sent, isTrue);
-    expect(container.read(provider).busy, isFalse);
-    expect(
-      (container.read(
-        fileDirectoryProvider(_target).notifier,
-      ) as _Directory)._refreshes,
-      0,
-    );
-  });
-
-  test('发送登记期间连接换代：仍算已发送，不能再提交一次造成重复传输', () async {
-    const items = [
-      FileTransferSelection(
-        source: '/local/file',
-        destination: '/sdcard/Download/file',
-      ),
-    ];
-    final sent = actions.send(items);
-    readiness = const DeviceReadiness(connectionId: 'two', status: .connected);
-    container.invalidate(readinessSource);
-    await container.pump();
-    expect(container.read(provider).busy, isTrue);
-    expect(await container.read(provider.notifier).send(items), isFalse);
-    expect(transfers.plans, hasLength(1));
-
-    transfers.pending.complete(
-      const FileTransferSubmission(
-        batchId: 'batch',
-        transferId: 'task',
-        itemCount: 1,
-        status: .queued,
-      ),
-    );
-    expect(await sent, isTrue);
-    expect(container.read(provider).busy, isFalse);
   });
 
   test('未核验目录或离线设备拒绝新操作，不调用核心执行能力', () async {
@@ -186,29 +129,6 @@ void main() {
     expect(original.paths, ['/sdcard/Download/old']);
     expect(mutations.paths, ['/sdcard/Download/next']);
   });
-
-  test('离页只撤销完成反馈，已登记传输仍由原核心能力结算', () async {
-    final sent = actions.send([
-      const FileTransferSelection(
-        source: '/local/file',
-        destination: '/sdcard/Download/file',
-      ),
-    ]);
-    expect(transfers.plans.single.deviceId, 'device');
-    leave();
-    await container.pump();
-    // 结束旧页面后仍由同一传输执行对象交付，不取消或重发。
-    transfers.pending.complete(
-      const FileTransferSubmission(
-        batchId: 'batch',
-        transferId: 'task',
-        itemCount: 1,
-        status: .submitted,
-      ),
-    );
-    expect(await sent, isFalse);
-    expect(transfers.plans, hasLength(1));
-  });
 }
 
 class _Directory extends FileDirectoryNotifier {
@@ -239,23 +159,6 @@ class _Mutations implements FileMutations {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('unexpected mutation');
-}
-
-class _Transfers implements FileTransfers {
-  final plans = <FileTransferPlan>[];
-  final pending = Completer<FileTransferSubmission>();
-  @override
-  Future<FileTransferSubmission> startTransfer(
-    FileTransferPlan plan, {
-    String? shareId,
-  }) {
-    plans.add(plan);
-    return pending.future;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw StateError('unexpected transfer');
 }
 
 class _Directories implements FileDirectories {

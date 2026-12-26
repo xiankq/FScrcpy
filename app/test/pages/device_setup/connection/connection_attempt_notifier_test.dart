@@ -9,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_connection_control.dart';
+import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/device_management.dart';
 import 'package:fscrcpy/core/devices/device_reader.dart';
 import 'package:fscrcpy/core/devices/device_setup.dart';
@@ -24,7 +25,6 @@ import 'package:fscrcpy/pages/device_setup/connection/connection_form_page.dart'
 import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_address_fields.dart';
 import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_attempt_status.dart';
 import 'package:fscrcpy/styles/theme.dart';
-import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/widgets/input_field.dart';
 
 const _endpoint = DeviceEndpoint(address: 'phone.local', port: 5555);
@@ -441,63 +441,106 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('添加设备切换方式时显示对应主操作，快速来回切换保留已填地址', (tester) async {
+  testWidgets('首屏扫码，其他方式各自进入，返回时回到首屏且已填地址还在', (tester) async {
     tester.view
-      ..physicalSize = const Size(1280, 720)
+      ..physicalSize = const Size(1280, 900)
       ..devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
           theme: ConnectTokens.theme(Brightness.light),
-          darkTheme: ConnectTokens.theme(Brightness.dark),
-          builder: (context, child) => MediaQuery.withClampedTextScaling(
-            minScaleFactor: MediaQuery.sizeOf(context).width < 400 ? 2 : 1,
-            child: child!,
-          ),
-          home: const ConnectionFormPage(initialMode: AddDeviceMode.usb),
+          home: const ConnectionFormPage(initialMode: AddDeviceMode.qr),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('附近设备'), findsOneWidget);
+    expect(find.text('扫二维码'), findsNothing);
+
+    Future<void> open(String way) async {
+      await tester.ensureVisible(find.text(way));
+      await tester.tap(find.text(way));
+      await tester.pumpAndSettle();
+    }
+
+    await open('IP 地址');
+    expect(find.widgetWithText(FilledButton, '连接设备'), findsOneWidget);
+    expect(find.text('附近设备'), findsNothing);
+    await tester.enterText(find.byType(EditableText).first, 'phone.local');
+    await open('六位配对码');
+    expect(find.widgetWithText(FilledButton, '配对并连接'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('附近设备'), findsOneWidget);
+    await open('IP 地址');
+    expect(
+      tester
+          .widget<EditableText>(find.byType(EditableText).first)
+          .controller
+          .text,
+      'phone.local',
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('点附近已添加的手机直接连接，点等配对码的手机只需填码', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1280, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    setup.nearby = const [
+      DiscoveredDevice(
+        kind: .tls,
+        instance: 'adb-SAVED001-abc',
+        endpoint: (address: '192.168.1.20', port: 41000),
+        deviceId: 'saved',
+      ),
+      DiscoveredDevice(
+        kind: .pairing,
+        instance: 'adb-FRESH8F2A-xyz',
+        endpoint: (address: '192.168.1.21', port: 42000),
+      ),
+    ];
+    management.devices = const [
+      DeviceSnapshot(id: 'saved', name: '我的手机', status: .offline),
+    ];
+    await container.read(deviceListProvider.notifier).refresh();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: const ConnectionFormPage(initialMode: AddDeviceMode.qr),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    final check = find.widgetWithText(FilledButton, '检查连接');
-    expect(find.text('连接手机'), findsOneWidget);
-    expect(check, findsOneWidget);
-    for (final (label, action) in [('配对码', '配对并连接'), ('IP 连接', '连接设备')]) {
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(FilledButton, action), findsOneWidget);
-    }
-
-    final inputs = find.byType(EditableText);
-    await tester.enterText(inputs.first, 'phone.local');
-    await tester.enterText(inputs.at(1), '45678');
-    for (final label in ['配对码', '扫码', 'IP 连接']) {
-      await tester.tap(find.text(label));
-      await tester.pump();
-      await tester.pump(shortTransitionDuration ~/ 4);
-    }
+    await tester.tap(find.text('新手机 · 8F2A'));
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<EditableText>(inputs.first).controller.text,
-      'phone.local',
+    final fields = tester.widget<ConnectionAddressFields>(
+      find.byType(ConnectionAddressFields),
     );
-    expect(tester.widget<EditableText>(inputs.at(1)).controller.text, '45678');
+    expect(fields.pairing, isTrue);
+    expect(fields.address.text, '192.168.1.21');
+    expect(fields.port.text, '42000');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('USB'));
-    tester.view.physicalSize = const Size(320, 520);
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.tap(find.text('我的手机'));
+    await tester.pump();
+    await tester.pump();
+    expect(management.saves.single.id, 'saved');
+    expect(management.saves.single.endpoint.address, '192.168.1.20');
+    expect(management.saves.single.endpoint.port, 41000);
+    management.saves.single.result.completeError(
+      const RequestFailure('connect_failed', 'unreachable'),
+    );
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -380));
-    await tester.pumpAndSettle();
-    final help = find.widgetWithText(TextButton, 'USB 连接帮助');
-    expect(help.hitTestable(), findsOneWidget);
-    expect(check.hitTestable(), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('连接表单将键盘移到第一处错误，且不发起连接', (tester) async {
@@ -621,7 +664,8 @@ void main() {
     expect(fields.address.text, 'phone.local');
     expect(fields.port.text, '45678');
     expect(fields.pairingCode.text, isEmpty);
-    await tester.tap(find.text('IP 连接'));
+    await tester.ensureVisible(find.text('IP 地址'));
+    await tester.tap(find.text('IP 地址'));
     await tester.pumpAndSettle();
     final completed = tester.widget<ConnectionAddressFields>(
       find.byType(ConnectionAddressFields),
@@ -670,6 +714,13 @@ PairingReceipt _paired({SetupIssue? issue}) => PairingReceipt(
 
 final class _Setup implements DeviceSetup {
   final calls = <({String id, Completer<PairingReceipt> result})>[];
+  List<DiscoveredDevice> nearby = const [];
+  @override
+  Future<List<DiscoveredDevice>> discoverDevices({
+    String? attemptId,
+    AdbCancellation? cancellation,
+  }) async => nearby;
+
   @override
   Future<PairingReceipt> pairDevice(
     String address,

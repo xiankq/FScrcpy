@@ -17,21 +17,19 @@ bool hasDeviceConnectionIntent(DeviceSnapshot device) =>
     deviceConnectionInProgress(device) ||
     (device.transport != DeviceTransport.usb && device.autoReconnect == true);
 
+/// 设备状态只有几种说法：正在连接、已连接、已断开、等待重连、连接失败，以及要在手机上做的事。
+/// 内部阶段（检查、核对、配对完成）对用户没有区别，不单独说。
 String deviceStatusText(DeviceSnapshot device) => switch (device.status) {
   .offline when device.transport != .usb && device.autoReconnect =>
     l10n.commonStatusWaitingReconnect,
-  .offline => l10n.commonStatusOffline,
+  .offline || .paired || .unknown => l10n.commonStatusOffline,
   .connected => l10n.commonStatusConnected,
-  .checking => l10n.commonStatusChecking,
-  .connecting => l10n.commonStatusConnecting,
-  .reconnecting => l10n.commonStatusReconnecting,
-  .paired => l10n.commonStatusPaired,
+  .checking || .connecting || .reconnecting => l10n.commonStatusConnecting,
   .unauthorized
       when device.transport == .tls || device.transport == .wireless =>
     l10n.commonStatusNeedsRepair,
   .unauthorized => l10n.commonStatusNeedsAllowOnPhone,
-  .unknown => l10n.commonStatusUnchecked,
-  .failed => l10n.commonStatusFailed,
+  .failed => l10n.setupConnectionFailed,
   .authorizing => l10n.commonStatusAuthorizing,
 };
 

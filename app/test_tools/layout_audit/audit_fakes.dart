@@ -198,7 +198,7 @@ List<Override> auditOverrides({
         buildNumber: '7',
       ),
     ),
-    // 系统提醒可用但尚未允许：通知页显示「开启系统提醒」，设置里的提醒开关可点。
+    // 系统提醒可用但尚未允许：工作台显示首次询问，设置里的提醒开关可点。
     systemNotificationSinkProvider.overrideWithValue(const _AlertsNotAllowed()),
     systemSettingsProvider.overrideWithValue(
       SystemSettings(

@@ -17,7 +17,6 @@ List<RouteBase> get $appRoutes => [
   $addDeviceRoute,
   $wirelessGuideRoute,
   $connectionFormRoute,
-  $discoveryRoute,
   $usbGuideRoute,
   $qrPairRoute,
   $workspaceRoute,
@@ -45,7 +44,6 @@ List<RouteBase> get $appRoutes => [
   $screenshotRoute,
   $documentExportRoute,
   $receiveContentRoute,
-  $fileSendRoute,
   $documentImportRoute,
   $incomingShareRoute,
   $shareDirectoryRoute,
@@ -443,49 +441,6 @@ bool _$boolConverter(String value) {
 extension<T extends Enum> on Map<T, String> {
   T? _$fromName(String? value) =>
       entries.where((element) => element.value == value).firstOrNull?.key;
-}
-
-RouteBase get $discoveryRoute => GoRouteData.$route(
-  path: '/connection/discovery',
-  name: 'discovery',
-  hasOverriddenOnExit: false,
-  parentNavigatorKey: DiscoveryRoute.$parentNavigatorKey,
-  factory: $DiscoveryRoute._fromState,
-);
-
-mixin $DiscoveryRoute on GoRouteData {
-  static DiscoveryRoute _fromState(GoRouterState state) => DiscoveryRoute(
-    selection:
-        _$convertMapValue(
-          'selection',
-          state.uri.queryParameters,
-          _$boolConverter,
-        ) ??
-        false,
-  );
-
-  DiscoveryRoute get _self => this as DiscoveryRoute;
-
-  @override
-  String get location => GoRouteData.$location(
-    '/connection/discovery',
-    queryParams: {
-      if (_self.selection != false) 'selection': _self.selection.toString(),
-    },
-  );
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
 }
 
 RouteBase get $usbGuideRoute => GoRouteData.$route(
@@ -970,6 +925,7 @@ mixin $MediaPreviewRoute on GoRouteData {
   static MediaPreviewRoute _fromState(GoRouterState state) => MediaPreviewRoute(
     deviceId: state.pathParameters['deviceId']!,
     path: state.uri.queryParameters['path'] ?? '',
+    $extra: state.extra as List<FileCatalogEntry>?,
   );
 
   MediaPreviewRoute get _self => this as MediaPreviewRoute;
@@ -981,17 +937,19 @@ mixin $MediaPreviewRoute on GoRouteData {
   );
 
   @override
-  void go(BuildContext context) => context.go(location);
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
 
   @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
 
   @override
   void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
+      context.pushReplacement(location, extra: _self.$extra);
 
   @override
-  void replace(BuildContext context) => context.replace(location);
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
 }
 
 RouteBase get $notificationsRoute => GoRouteData.$route(
@@ -1464,42 +1422,6 @@ mixin $ReceiveContentRoute on GoRouteData {
   @override
   void replace(BuildContext context) =>
       context.replace(location, extra: _self.$extra);
-}
-
-RouteBase get $fileSendRoute => GoRouteData.$route(
-  path: '/devices/:deviceId/files/send',
-  name: 'file-send',
-  hasOverriddenOnExit: false,
-  parentNavigatorKey: FileSendRoute.$parentNavigatorKey,
-  factory: $FileSendRoute._fromState,
-);
-
-mixin $FileSendRoute on GoRouteData {
-  static FileSendRoute _fromState(GoRouterState state) => FileSendRoute(
-    deviceId: state.pathParameters['deviceId']!,
-    path: state.uri.queryParameters['path'] ?? '/sdcard',
-  );
-
-  FileSendRoute get _self => this as FileSendRoute;
-
-  @override
-  String get location => GoRouteData.$location(
-    '/devices/${Uri.encodeComponent(_self.deviceId)}/files/send',
-    queryParams: {if (_self.path != '/sdcard') 'path': _self.path},
-  );
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
 }
 
 RouteBase get $documentImportRoute => GoRouteData.$route(

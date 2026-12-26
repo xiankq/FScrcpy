@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/content/cache_status_provider.dart';
+import 'package:fscrcpy/core/content/content_cache.dart';
 import 'package:fscrcpy/core/content/content_cache_failure.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
@@ -27,6 +28,22 @@ bool isMediaCacheAdmissionFailure(Object? error) {
   }.contains(code);
 }
 
+const _gib = 1024 * 1024 * 1024;
+
+/// 可选的暂存上限：固定几档，加上当前值；不超过本机还能放下的量。
+List<int> mediaCacheLimits(CacheStatus status) {
+  final free = status.freeBytes;
+  final room = free == null ? null : free + status.usedBytes;
+  return {
+    status.budgetBytes,
+    for (final limit in [
+      defaultMediaCacheBudget,
+      for (final size in [2, 5, 10, 20, 50]) size * _gib,
+    ])
+      if (room == null || limit <= room) limit,
+  }.toList()..sort();
+}
+
 /// 阻断处重新读取真实可回收量；清理仍由缓存所有者核验保护，页面不选择删除路径。
 class MediaCacheBlocker extends HookConsumerWidget {
   const MediaCacheBlocker({super.key, this.onReduceSelection});
@@ -45,6 +62,13 @@ class MediaCacheBlocker extends HookConsumerWidget {
     useValueListenable(outcome);
     final status = ref.watch(cacheStatusProvider);
     final reclaimable = status.value?.reclaimableBytes ?? 0;
+    // 直接给出下一档，不用先离开去设置里找。
+    final raised = switch (status.value) {
+      final value? => mediaCacheLimits(
+        value,
+      ).where((limit) => limit > value.budgetBytes).firstOrNull,
+      null => null,
+    };
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,6 +116,31 @@ class MediaCacheBlocker extends HookConsumerWidget {
                   ? context.l10n.commonCacheCleaning
                   : context.l10n.commonCacheCleanAction,
             ),
+          ),
+        if (raised != null)
+          TextButton(
+            onPressed: busy.value
+                ? null
+                : () async {
+                    busy.value = true;
+                    try {
+                      await cache.configure(budgetBytes: raised);
+                      if (!ownsScope()) return;
+                      outcome.value = (l10n) =>
+                          l10n.commonCacheLimitRaised(bytes(raised));
+                      ref.invalidate(cacheStatusProvider);
+                    } catch (error) {
+                      if (ownsScope()) {
+                        outcome.value = (l10n) => failureMessage(
+                          error,
+                          fallback: l10n.commonCacheLimitFailed,
+                        );
+                      }
+                    } finally {
+                      if (ownsScope()) busy.value = false;
+                    }
+                  },
+            child: Text(context.l10n.commonCacheRaiseLimit(bytes(raised))),
           ),
         if (outcome.value case final text?) StateNote(text(context.l10n)),
         if (onReduceSelection != null)

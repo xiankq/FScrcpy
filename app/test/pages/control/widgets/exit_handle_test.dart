@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/pages/control/widgets/exit_handle.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_tools.dart';
 import 'package:fscrcpy/styles/theme.dart';
 
 void main() {
@@ -9,7 +10,9 @@ void main() {
     MaterialApp(
       theme: ConnectTokens.theme(Brightness.light),
       home: Scaffold(
-        body: ExitHandle(deviceLabel: '测试设备', onExit: () {}),
+        body: ExitHandle(
+          tools: RemoteTools(deviceLabel: '测试设备', onExit: () {}),
+        ),
       ),
     ),
   );
@@ -43,7 +46,7 @@ void main() {
           .any((opacity) => opacity.opacity == 0),
       isTrue,
     );
-    for (final action in ['设备声音', '熄屏', '键盘']) {
+    for (final action in ['设备声音', '关闭手机屏幕', '键盘']) {
       expect(find.text(action), findsOneWidget);
     }
 

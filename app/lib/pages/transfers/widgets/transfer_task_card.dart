@@ -1,4 +1,4 @@
-import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/widgets/middle_ellipsis_text.dart';
 import 'package:fscrcpy/core/settings/locale_format.dart';
 
 import 'dart:io';
@@ -80,8 +80,8 @@ class TransferThumbnail extends StatelessWidget {
 
 /// 传输任务卡（Ardot 传输任务卡 37:1268）：`card` 底、圆角 24、内距 16、缩略与内容间距 12。
 ///
-/// 标题行为文件名（`headline`）与右上百分比或状态标签；其下为方向与来源 → 目标（`footnote`），
-/// 有进度时显示进度条，最后一行为已传／总量或阶段说明及结束时间。
+/// 第一行只放文件名（`headline`）；第二行为方向与来源 → 目标（`footnote`）；有进度时显示进度条；
+/// 最后一行为已传／总量或阶段说明及结束时间，行尾是百分比或状态标签。
 class TransferTaskCard extends StatelessWidget {
   const TransferTaskCard({
     super.key,
@@ -97,12 +97,13 @@ class TransferTaskCard extends StatelessWidget {
     this.selected = false,
     this.onTap,
     this.trailing,
+    this.actions = const [],
   });
   final Widget thumbnail;
   final String title;
   final String direction;
 
-  /// 右上角百分比文字或 [StatusTag]。
+  /// 最后一行行尾的百分比文字或 [StatusTag]。
   final Widget? status;
   final bool showProgress;
   final double? progress;
@@ -117,6 +118,9 @@ class TransferTaskCard extends StatelessWidget {
   /// 卡片尾部的附加操作（如任务菜单）。
   final Widget? trailing;
 
+  /// 等用户决定时直接放在卡片上的选择，例如同名文件的处理方式。
+  final List<Widget> actions;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -130,7 +134,7 @@ class TransferTaskCard extends StatelessWidget {
           ? BorderSide(color: colors.primary, width: _selectedStrokeWidth)
           : BorderSide.none,
     );
-    final footer = detail.isNotEmpty || time != null;
+    final note = [if (detail.isNotEmpty) detail, ?time].join(' · ');
     return Semantics(
       selected: selected,
       child: Material(
@@ -161,47 +165,56 @@ class TransferTaskCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            // 文件名只在词间换行，长词改为单行省略。
-                            child: WordSafeText(title, style: type.headline),
-                          ),
-                          if (status != null) ...[
-                            const SizedBox(width: DesignTokens.spacingSm),
-                            Flexible(child: status!),
-                          ],
-                        ],
-                      ),
+                      // 文件名独占一行，状态和百分比不再挤掉它。
+                      MiddleEllipsisText(title, style: type.headline),
                       const SizedBox(height: DesignTokens.spacingXs),
                       Text(direction, style: secondary),
                       if (showProgress) ...[
                         const SizedBox(height: _progressTop),
                         TransferProgress(value: progress),
                       ],
-                      if (footer) ...[
+                      if (note.isNotEmpty || status != null) ...[
                         SizedBox(
-                          height: showProgress
+                          height: showProgress || status != null
                               ? DesignTokens.spacingSm
                               : DesignTokens.spacingXs,
                         ),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                detail,
-                                style: detailIssue
-                                    ? secondary.copyWith(color: colors.error)
-                                    : secondary,
-                              ),
-                            ),
-                            if (time case final time?) ...[
-                              const SizedBox(width: DesignTokens.spacingSm),
-                              Text(time, style: secondary),
+                        LayoutBuilder(
+                          builder: (context, constraints) => Row(
+                            children: [
+                              if (note.isNotEmpty) ...[
+                                Expanded(
+                                  child: Text(
+                                    note,
+                                    style: detailIssue
+                                        ? secondary.copyWith(
+                                            color: colors.error,
+                                          )
+                                        : secondary,
+                                  ),
+                                ),
+                                const SizedBox(width: DesignTokens.spacingSm),
+                              ],
+                              // 状态按自己的宽度靠行尾，其余都留给说明；长标签最多占一半。
+                              if (status case final status?)
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: note.isEmpty
+                                        ? constraints.maxWidth
+                                        : constraints.maxWidth / 2,
+                                  ),
+                                  child: status,
+                                ),
                             ],
-                          ],
+                          ),
+                        ),
+                      ],
+                      if (actions.isNotEmpty) ...[
+                        const SizedBox(height: DesignTokens.spacingSm),
+                        Wrap(
+                          spacing: DesignTokens.spacingSm,
+                          runSpacing: DesignTokens.spacingSm,
+                          children: actions,
                         ),
                       ],
                     ],
@@ -220,7 +233,7 @@ class TransferTaskCard extends StatelessWidget {
   }
 }
 
-/// 右上角的百分比（Ardot 37:1252：15/20 半粗）。
+/// 行尾的百分比（Ardot 37:1252：15/20 半粗）。
 class TransferPercent extends StatelessWidget {
   const TransferPercent(this.value, {super.key});
   final double value;

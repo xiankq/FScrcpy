@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
@@ -11,24 +13,34 @@ import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/media/video_sessions.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/router/remote_windows.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
-import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/adaptive_window.dart';
-import 'package:fscrcpy/widgets/buttons.dart';
-import 'package:fscrcpy/widgets/device_labels.dart';
-import 'package:fscrcpy/widgets/dialogs.dart' show feedback;
+import 'package:fscrcpy/widgets/dialogs.dart' show feedback, performAction;
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
-import 'package:fscrcpy/widgets/overlays.dart';
 
+/// 常用应用一栏最多补到这么多，更早的不再留。
+const recentAppLimit = 8;
+
+/// 第一次打开一个应用时用的方式：大屏上开独立窗口，不占手机屏幕；手机上开手机屏幕。
+AppOpenMode defaultAppOpenMode(BuildContext context) =>
+    windowEnvironmentOf(context).isDesktopWindow ||
+        MediaQuery.sizeOf(context).shortestSide >= 600
+    ? AppOpenMode.window
+    : AppOpenMode.phone;
+
+/// 打开手机应用：直接用这个应用上次的方式。
+///
+/// 传入 [chooseAt]（右键或长按的控件）时在它旁边列出两种方式，选过之后就记住。
 Future<void> openPhoneApp(
   BuildContext context,
   WidgetRef ref,
   DeviceSnapshot device,
   DeviceApp app, {
-  BuildContext? source,
+  BuildContext? chooseAt,
 }) async {
   final deviceId = device.id;
   final package = app.packageName;
@@ -82,15 +94,48 @@ Future<void> openPhoneApp(
             .firstOrNull
             ?.apiLevel ??
         device.apiLevel;
-    final mode = await _chooseMode(
-      context,
-      app.name,
-      deviceName(device),
-      source: source,
-      hasIndependentWindow: active != null,
-      windowAvailable: active != null || api == null || api >= 29,
-    );
+    final windowAvailable = active != null || api == null || api >= 29;
+    final preferences = ref.read(preferencesProvider.notifier);
+    final AppOpenMode? mode;
+    if (chooseAt != null) {
+      final pinned = _pinned(ref, deviceId, app);
+      mode = await _chooseMode(
+        context,
+        app.name,
+        source: chooseAt,
+        hasIndependentWindow: active != null,
+        windowAvailable: windowAvailable,
+        pinned: pinned,
+        onPinned: () => _pin(context, ref, deviceId, app, !pinned),
+      );
+      if (mode != null && context.mounted && ownsScope()) {
+        unawaited(
+          performAction<void>(
+            context,
+            () => preferences.rememberAppOpenMode(deviceId, package, mode!),
+            failure: context.l10n.settingsSaveFailed,
+          ),
+        );
+      }
+    } else {
+      final remembered =
+          preferences.appOpenMode(deviceId, package) ??
+          defaultAppOpenMode(context);
+      // 已经开着独立窗口时回到那个窗口；手机不支持独立窗口时只能开手机屏幕。
+      mode = active != null
+          ? AppOpenMode.window
+          : windowAvailable
+          ? remembered
+          : AppOpenMode.phone;
+    }
     if (mode == null || !context.mounted || !ownsScope()) return;
+    unawaited(
+      performAction<void>(
+        context,
+        () => _remember(ref, deviceId, app),
+        failure: context.l10n.settingsSaveFailed,
+      ),
+    );
     final latest = await sessions();
     if (!context.mounted || !ownsScope()) return;
     final unverified = pending(latest);
@@ -136,133 +181,101 @@ Future<void> openPhoneApp(
   }
 }
 
+bool _same(FavoriteDeviceApp saved, DeviceApp app) =>
+    saved.packageName == app.packageName && saved.userId == app.userId;
+
+FavoriteDeviceApp _entry(DeviceApp app) =>
+    (packageName: app.packageName, name: app.name, userId: app.userId);
+
+DevicePreferences? _settings(WidgetRef ref, String deviceId) =>
+    ref.read(preferencesProvider).values.deviceSettings[deviceId];
+
+bool _pinned(WidgetRef ref, String deviceId, DeviceApp app) =>
+    _settings(ref, deviceId)?.favoriteApps?.any((item) => _same(item, app)) ??
+    false;
+
+Future<void> _pin(
+  BuildContext context,
+  WidgetRef ref,
+  String deviceId,
+  DeviceApp app,
+  bool pin,
+) => performAction(
+  context,
+  () => ref
+      .read(preferencesProvider.notifier)
+      .updateDevice(
+        deviceId,
+        DevicePreferences(
+          favoriteApps: [
+            for (final item
+                in _settings(ref, deviceId)?.favoriteApps ??
+                    const <FavoriteDeviceApp>[])
+              if (!_same(item, app)) item,
+            if (pin) _entry(app),
+          ],
+        ),
+      ),
+);
+
+/// 记住最近打开的应用，最新的排在前面。
+Future<void> _remember(WidgetRef ref, String deviceId, DeviceApp app) {
+  final recent = _settings(ref, deviceId)?.recentApps ?? const [];
+  if (recent.firstOrNull case final latest? when _same(latest, app)) {
+    return Future.value();
+  }
+  return ref
+      .read(preferencesProvider.notifier)
+      .updateDevice(
+        deviceId,
+        DevicePreferences(
+          recentApps: [
+            _entry(app),
+            ...recent
+                .where((item) => !_same(item, app))
+                .take(recentAppLimit - 1),
+          ],
+        ),
+      );
+}
+
 Future<AppOpenMode?> _chooseMode(
   BuildContext context,
-  String appName,
-  String device, {
+  String appName, {
+  required BuildContext source,
   required bool hasIndependentWindow,
   required bool windowAvailable,
-  BuildContext? source,
+  required bool pinned,
+  required VoidCallback onPinned,
 }) async {
-  final colors = AppColors.of(context);
-  final type = AppTypography.of(context);
-  // 按传入控件的界面语言取文字；弹窗和抽屉用自己的 context，打开期间切换语言会跟着换。
-  String phoneLabel(BuildContext context) => hasIndependentWindow
-      ? context.l10n.pagesAppMoveToPhone
-      : context.l10n.pagesAppOpenOnPhone;
-  String windowLabel(BuildContext context) => hasIndependentWindow
-      ? context.l10n.pagesAppSwitchToWindow
-      : context.l10n.pagesAppOpenWindow;
-  final anchor = source?.mounted == true ? source!.findRenderObject() : null;
-  if (anchor is RenderBox && anchor.hasSize) {
-    AppOpenMode? choice;
-    await showGlassActionMenu(
-      context: context,
-      targetRect: anchor.localToGlobal(Offset.zero) & anchor.size,
-      title: appName,
-      actions: (context) => [
-        GlassMenuAction(
-          label: phoneLabel(context),
-          icon: const Icon(AppIcons.navigationDevices),
-          onPressed: () => choice = AppOpenMode.phone,
-        ),
-        GlassMenuAction(
-          label: windowLabel(context),
-          icon: const Icon(LucideIcons.panelsTopLeft),
-          onPressed: windowAvailable ? () => choice = AppOpenMode.window : null,
-        ),
-      ],
-    );
-    return choice;
-  }
-
-  // 抽屉的关闭由标题栏 ✕ 承担；居中弹窗保留文字「取消」。
-  Widget actions(BuildContext context, {bool cancel = true}) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: DesignTokens.spacingSm,
-    children: [
-      AppButton(
-        role: AppButtonRole.primary,
-        expand: true,
-        onPressed: () => Navigator.pop(context, AppOpenMode.phone),
-        icon: AppIcons.navigationDevices,
-        label: phoneLabel(context),
+  if (!source.mounted) return null;
+  final anchor = source.findRenderObject()! as RenderBox;
+  AppOpenMode? choice;
+  await showGlassActionMenu(
+    context: context,
+    targetRect: anchor.localToGlobal(Offset.zero) & anchor.size,
+    title: appName,
+    actions: (context) => [
+      GlassMenuAction(
+        label: hasIndependentWindow
+            ? context.l10n.pagesAppMoveToPhone
+            : context.l10n.pagesAppOpenOnPhone,
+        icon: const Icon(AppIcons.navigationDevices),
+        onPressed: () => choice = AppOpenMode.phone,
       ),
-      AppButton(
-        expand: true,
-        onPressed: windowAvailable
-            ? () => Navigator.pop(context, AppOpenMode.window)
-            : null,
-        icon: LucideIcons.panelsTopLeft,
-        label: windowLabel(context),
+      GlassMenuAction(
+        label: hasIndependentWindow
+            ? context.l10n.pagesAppSwitchToWindow
+            : context.l10n.pagesAppOpenWindow,
+        icon: const Icon(LucideIcons.panelsTopLeft),
+        onPressed: windowAvailable ? () => choice = AppOpenMode.window : null,
       ),
-      if (!windowAvailable)
-        Text(
-          context.l10n.pagesAppWindowUnsupported,
-          style: type.footnote.copyWith(color: colors.textSecondary),
-        ),
-      if (cancel)
-        AppButton(
-          role: AppButtonRole.text,
-          expand: true,
-          onPressed: () => Navigator.pop(context),
-          label: context.l10n.pagesCancel,
-        ),
+      GlassMenuAction(
+        label: pinned ? context.l10n.pagesAppUnpin : context.l10n.pagesAppPin,
+        icon: Icon(pinned ? LucideIcons.pinOff : LucideIcons.pin),
+        onPressed: onPinned,
+      ),
     ],
   );
-  final environment = windowEnvironmentOf(context);
-  final width =
-      environment.width - environment.insets.left - environment.insets.right;
-  final centered =
-      environment.isDesktopWindow ||
-      WindowEnvironment.sizeClassFor(width) != WindowSizeClass.compact;
-  return centered
-      ? showAppDialog<AppOpenMode>(
-          context: context,
-          builder: (context) => AppAlertDialog(
-            glass: true,
-            title: Text(appName),
-            content: Text(device),
-            actions: [actions(context)],
-          ),
-        )
-      : showAppModalSheet<AppOpenMode>(
-          context: context,
-          builder: (context) => SafeArea(
-            top: false,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SheetHeader(title: appName),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      DesignTokens.componentSheetPadding,
-                      0,
-                      DesignTokens.componentSheetPadding,
-                      DesignTokens.componentSheetPadding,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          device,
-                          textAlign: TextAlign.center,
-                          style: type.subheadline.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: DesignTokens.spacingLg),
-                        actions(context, cancel: false),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
+  return choice;
 }

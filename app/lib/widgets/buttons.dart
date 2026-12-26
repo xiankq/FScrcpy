@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/styles/density.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/styles/theme.dart';
@@ -137,7 +138,10 @@ class AppButton extends StatelessWidget {
         ? media.withValues(alpha: media.a * _mediaDisabledOpacity)
         : colors.disabled;
     final height = switch (size) {
-      AppButtonSize.dock => DesignTokens.componentButtonFilledHeight,
+      AppButtonSize.dock =>
+        pointerDensity
+            ? DesignTokens.componentButtonFilledDesktopHeight
+            : DesignTokens.componentButtonFilledHeight,
       AppButtonSize.section => DesignTokens.componentSectionButtonSize,
     };
     final padding = textRole
@@ -261,12 +265,29 @@ class AppButton extends StatelessWidget {
         child: child,
       ),
     };
-    if (expand) button = SizedBox(width: double.infinity, child: button);
+    if (expand) {
+      button = SizedBox(width: double.infinity, child: button);
+      // 桌面窗口很宽，通栏按钮拉成一条反而难认；限宽后居中。
+      if (pointerDensity) {
+        button = Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: DesignTokens.componentButtonFilledDesktopMaxWidth,
+            ),
+            child: button,
+          ),
+        );
+      }
+    }
     if (role == AppButtonRole.glass) {
       // 媒体上的透明玻璃胶囊：库的 GlassButton，按压形变与辉光用库的默认值。
       final opaque = opaqueGlass(context);
       final height = switch (size) {
-        AppButtonSize.dock => DesignTokens.componentButtonFilledHeight,
+        AppButtonSize.dock =>
+          pointerDensity
+              ? DesignTokens.componentButtonFilledDesktopHeight
+              : DesignTokens.componentButtonFilledHeight,
         AppButtonSize.section => DesignTokens.componentSectionButtonSize,
       };
       button = liquid.GlassButton.custom(

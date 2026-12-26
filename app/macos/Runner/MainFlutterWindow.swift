@@ -9,6 +9,8 @@ class MainFlutterWindow: NSWindow {
   private var environmentEvents: WindowEnvironmentEvents?
   private var platformMethods: FlutterMethodChannel?
   private var windowChrome: DesktopWindowChrome?
+  private var desktopDrop: DesktopDrop?
+  private var desktopDragOut: DesktopDragOut?
   private let fileShare = WindowFileShare()
 
   override func awakeFromNib() {
@@ -27,6 +29,12 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
     windowChrome = DesktopWindowChrome(
       window: self, messenger: flutterViewController.engine.binaryMessenger)
+    desktopDrop = DesktopDrop(
+      mainWindow: self, messenger: flutterViewController.engine.binaryMessenger)
+    desktopDragOut = DesktopDragOut(
+      mainWindow: self, messenger: flutterViewController.engine.binaryMessenger)
+    (NSApp.delegate as? AppDelegate)?.tray.connect(
+      messenger: flutterViewController.engine.binaryMessenger)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     FlutterMultiWindowPlugin.setOnWindowCreatedCallback { controller in
@@ -229,6 +237,8 @@ private final class DesktopWindowChrome {
       case "activate":
         if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
+        // 从菜单栏或程序坞菜单选中时，前台可能还是别的应用。
+        NSApp.activate(ignoringOtherApps: true)
       case "move":
         if let self, self.dragOffset != nil, !window.styleMask.contains(.fullScreen) {
           self.dragging = true

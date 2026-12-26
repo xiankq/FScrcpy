@@ -18,6 +18,7 @@ import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/async_content.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/call_stage_background.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
@@ -110,6 +111,77 @@ class CallsPage extends HookConsumerWidget {
     Future<void> openPhoneApp() => requestUi(currentSystemCall: false);
     Future<void> openCurrentCallUi() => requestUi(currentSystemCall: true);
 
+    final snapshot = result.asData?.value;
+    Future<void> verify() async {
+      if (starting.value) return;
+      starting.value = true;
+      try {
+        await observation.startObservation(device.id);
+        if (observationCurrent()) refresh();
+      } catch (error) {
+        if (context.mounted && observationCurrent()) {
+          feedback(
+            context,
+            failureMessage(
+              error,
+              fallback: context.l10n.pagesCallsOpenCallUiFailed,
+            ),
+          );
+        }
+      } finally {
+        if (observationCurrent()) starting.value = false;
+      }
+    }
+
+    // 深色通话画面只在有通话时出现；平时和其他页面一样，说一句现状、给一个动作。
+    if (snapshot == null || !snapshot.verified || snapshot.calls.isEmpty) {
+      final opening = operation.value.opening;
+      final waiting = operation.value.unconfirmed;
+      return PageFrame(
+        title: context.l10n.pagesCallsTitle,
+        subtitle: deviceName(device),
+        child: AsyncContent(
+          loading: result.isLoading,
+          data: snapshot,
+          error: result.error,
+          onRefresh: refresh,
+          emptyTitle: context.l10n.pagesCallsStatusUnreadable,
+          failure: context.l10n.pagesCallsCheckConnection,
+          builder: (context, data) {
+            final stopped = data.status == .stopped;
+            return PageChromeBody(
+              child: EmptyContent(
+                icon: AppIcons.calls,
+                title: stopped
+                    ? context.l10n.pagesCallsObservationStopped
+                    : data.verified
+                    ? context.l10n.pagesCallsNoCall
+                    : context.l10n.pagesCallsStatusUnreadable,
+                message: waiting != null && waiting.key == callKey(data)
+                    ? context.l10n.sysDevicePhoneAppUnconfirmed
+                    : data.verified
+                    ? context.l10n.pagesCallsIdleMessage
+                    : null,
+                action: AppButton(
+                  role: AppButtonRole.primary,
+                  label: data.verified
+                      ? opening
+                            ? context.l10n.pagesOpening
+                            : context.l10n.pagesCallsOpenPhone
+                      : stopped
+                      ? context.l10n.pagesCallsEnableObservation
+                      : context.l10n.pagesCallsCheckStatus,
+                  onPressed: data.verified
+                      ? (opening ? null : openPhoneApp)
+                      : (starting.value ? null : verify),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    }
+
     final appText = Theme.of(context).textTheme.bodyMedium;
     final backLabel = MaterialLocalizations.of(context).backButtonTooltip;
     return Theme(
@@ -146,211 +218,87 @@ class CallsPage extends HookConsumerWidget {
                     child: child,
                   );
               final name = deviceName(device);
-              final snapshot = result.asData?.value;
-              final headerCall = snapshot?.verified == true
-                  ? snapshot!.calls.firstOrNull
-                  : null;
+              final current = snapshot.calls.first;
               return frame(
-                source: headerCall == null
-                    ? name
-                    : headerCall.state == .ringing
+                source: current.state == .ringing
                     ? context.l10n.pagesCallsRingingOnPhone(name)
                     : context.l10n.pagesCallsAudioOnPhone(name),
-                child: AsyncContent(
-                  loading: result.isLoading,
-                  data: snapshot,
-                  error: result.error,
-                  onRefresh: refresh,
-                  emptyTitle: context.l10n.pagesCallsStatusUnreadable,
-                  failure: context.l10n.pagesCallsCheckConnection,
-                  alternative: TextButton(
-                    onPressed: operation.value.opening ? null : openPhoneApp,
-                    child: Text(context.l10n.pagesCallsOpenPhoneUi),
-                  ),
-                  builder: (context, data) {
-                    final state = data.status;
-                    final verified = data.verified;
-                    final calls = verified ? data.calls : const <DeviceCall>[];
-                    Future<void> verify() async {
-                      if (starting.value) return;
-                      starting.value = true;
-                      try {
-                        await observation.startObservation(device.id);
-                        if (observationCurrent()) refresh();
-                      } catch (error) {
-                        if (context.mounted && observationCurrent()) {
-                          feedback(
-                            context,
-                            failureMessage(
-                              error,
-                              fallback: context.l10n.pagesCallsOpenCallUiFailed,
-                            ),
-                          );
-                        }
-                      } finally {
-                        if (observationCurrent()) starting.value = false;
-                      }
-                    }
-
-                    final current = calls.firstOrNull;
-                    final caller = current?.aggregate == false
-                        ? current?.name ?? current?.number
-                        : null;
-                    final ringing = current?.state == .ringing;
-                    final phase = current != null
-                        ? statusText(current.state.name)
-                        : state == .stopped
-                        ? context.l10n.pagesCallsObservationStopped
-                        : verified
-                        ? context.l10n.pagesCallsNoCall
-                        : context.l10n.pagesCallsStatusUnreadable;
-                    final action = current == null
-                        ? openPhoneApp
-                        : openCurrentCallUi;
+                child: Builder(
+                  builder: (context) {
+                    final caller = current.aggregate
+                        ? null
+                        : current.name ?? current.number;
+                    final ringing = current.state == .ringing;
                     final canOpen =
-                        current == null ||
-                        data.canOpenSystemCallUi ||
-                        data.canRetrySystemCallUi;
+                        snapshot.canOpenSystemCallUi ||
+                        snapshot.canRetrySystemCallUi;
                     final unconfirmed = operation.value.unconfirmed;
                     final failure =
-                        unconfirmed == null || unconfirmed.key != callKey(data)
+                        unconfirmed == null ||
+                            unconfirmed.key != callKey(snapshot)
                         ? null
                         : unconfirmed.callScreen
                         ? context.l10n.sysDeviceCallScreenUnconfirmed
                         : context.l10n.sysDevicePhoneAppUnconfirmed;
                     final actionLabel = operation.value.opening
                         ? context.l10n.pagesOpening
-                        : current == null
-                        ? context.l10n.pagesCallsOpenPhone
                         : ringing
                         ? context.l10n.pagesCallsAnswerOnScreen
                         : context.l10n.pagesCallsOpenCallScreen;
                     final onAction = operation.value.opening || !canOpen
                         ? null
-                        : action;
+                        : openCurrentCallUi;
                     final text = AppTypography.of(context);
-                    final note = text.subheadline.copyWith(
-                      color: DesignTokens.colorCallTextSecondary,
-                    );
-                    // 有通话时动作区是 glass-clear 胶囊（C4 37:1778）；没有通话或画面待核对时
-                    // 打开手机电话是本屏唯一主动作（C7 37:2055）。
-                    final openAction = current != null && failure == null
-                        ? AppButton(
+                    final actions = Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: DesignTokens.spacingXxl,
+                      children: [
+                        if (failure != null) ...[
+                          Text(
+                            failure,
+                            textAlign: TextAlign.center,
+                            style: text.subheadline.copyWith(
+                              color: DesignTokens.colorCallTextSecondary,
+                            ),
+                          ),
+                          // 画面待确认时，打开手机通话界面是本屏唯一主动作（C7 37:2055）。
+                          _StagePrimaryButton(
+                            label: actionLabel,
+                            icon: LucideIcons.smartphone,
+                            onPressed: onAction,
+                          ),
+                        ] else
+                          AppButton(
                             role: AppButtonRole.glass,
                             expand: true,
                             label: actionLabel,
                             icon: LucideIcons.smartphone,
                             onPressed: onAction,
-                          )
-                        : _StagePrimaryButton(
-                            label: actionLabel,
-                            icon: LucideIcons.smartphone,
-                            onPressed: onAction,
-                          );
-                    final actions = verified
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: DesignTokens.spacingXxl,
-                            children: [
-                              if (failure != null)
-                                Text(
-                                  failure,
-                                  textAlign: TextAlign.center,
-                                  style: note,
-                                ),
-                              openAction,
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: DesignTokens.spacingMd,
-                            children: [
-                              AppButton(
-                                role: AppButtonRole.glass,
-                                expand: true,
-                                label: actionLabel,
-                                icon: LucideIcons.smartphone,
-                                onPressed: onAction,
-                              ),
-                              // 读取中断时的动作托盘（C6 37:2049）：说明 + 唯一主动作。
-                              Glass(
-                                variant: GlassVariant.clear,
-                                radius: DesignTokens.roundedAlert,
-                                showShadow: false,
-                                padding: const EdgeInsets.fromLTRB(
-                                  DesignTokens.spacingLg,
-                                  DesignTokens.spacingXl,
-                                  DesignTokens.spacingLg,
-                                  DesignTokens.spacingLg,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  spacing: DesignTokens.spacingLg,
-                                  children: [
-                                    Text(
-                                      context.l10n.pagesCallsReadInterrupted,
-                                      textAlign: TextAlign.center,
-                                      style: text.subheadline.copyWith(
-                                        color: DesignTokens.colorOnMedia,
-                                      ),
-                                    ),
-                                    if (failure != null)
-                                      Text(
-                                        failure,
-                                        textAlign: TextAlign.center,
-                                        style: note,
-                                      ),
-                                    _StagePrimaryButton(
-                                      label: state == .stopped
-                                          ? context
-                                                .l10n
-                                                .pagesCallsEnableObservation
-                                          : context.l10n.pagesCallsCheckStatus,
-                                      icon: AppIcons.refresh,
-                                      onPressed: starting.value ? null : verify,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          );
-                    final look = !verified
-                        ? _CallerLook.interrupted
-                        : failure != null
-                        ? _CallerLook.unconfirmed
-                        : ringing
-                        ? _CallerLook.ringing
-                        : current != null
-                        ? _CallerLook.inCall
-                        : _CallerLook.idle;
+                          ),
+                      ],
+                    );
                     final headline = [
                       Semantics(
                         liveRegion: true,
                         child: Text(
-                          caller ??
-                              (current == null
-                                  ? phase
-                                  : context.l10n.pagesCallsUnknownCaller),
+                          caller ?? context.l10n.pagesCallsUnknownCaller,
                           textAlign: TextAlign.center,
                           style: text.largeTitle.copyWith(
                             color: DesignTokens.colorOnMedia,
                           ),
                         ),
                       ),
-                      if (current != null) ...[
-                        const SizedBox(height: DesignTokens.spacingXs),
-                        Text(
-                          phase,
-                          textAlign: TextAlign.center,
-                          style: text.body.copyWith(
-                            color: DesignTokens.colorOnMedia.withValues(
-                              alpha: _stageLineOpacity,
-                            ),
+                      const SizedBox(height: DesignTokens.spacingXs),
+                      Text(
+                        statusText(current.state.name),
+                        textAlign: TextAlign.center,
+                        style: text.body.copyWith(
+                          color: DesignTokens.colorOnMedia.withValues(
+                            alpha: _stageLineOpacity,
                           ),
                         ),
-                      ],
-                      if (current?.state == .active) ...[
+                      ),
+                      if (current.state == .active) ...[
                         const SizedBox(height: DesignTokens.spacingSm),
                         const _Waveform(),
                       ],
@@ -362,16 +310,13 @@ class CallsPage extends HookConsumerWidget {
                               constraints.maxHeight < _compactHeight;
                           final visual = _CallerVisual(
                             compact: compact,
-                            look: look,
+                            look: failure != null
+                                ? _CallerLook.unconfirmed
+                                : ringing
+                                ? _CallerLook.ringing
+                                : _CallerLook.inCall,
                             avatar: _Avatar(
-                              size: current == null
-                                  ? _idleAvatarSize
-                                  : _avatarSize,
                               initial: caller?.characters.firstOrNull,
-                              icon: current == null
-                                  ? AppIcons.calls
-                                  : LucideIcons.user,
-                              contact: current != null,
                             ),
                           );
                           const padding = EdgeInsets.fromLTRB(
@@ -508,10 +453,10 @@ class _SourceCapsule extends StatelessWidget {
   }
 }
 
-enum _CallerLook { ringing, inCall, interrupted, unconfirmed, idle }
+enum _CallerLook { ringing, inCall, unconfirmed }
 
 /// 头像位：响铃为 256/208/160 三道同心环（C4 37:1766），通话中为身后主色光晕（C5 44:22），
-/// 读取中断为变暗头像与琥珀徽标（C6 44:37），画面待核对为 160 虚线环（C7 44:91）。
+/// 画面待确认为 160 虚线环（C7 44:91）。
 class _CallerVisual extends HookWidget {
   const _CallerVisual({
     required this.look,
@@ -531,10 +476,6 @@ class _CallerVisual extends HookWidget {
   static const _glowBlur = 48.0;
   static const _glowSize = 160.0;
   static const _glowOpacity = .7;
-  static const _badgeSize = 36.0;
-  static const _badgeGlyph = 20.0;
-  static const _badgeBorder = 2.0;
-  static const _dimmed = .6;
 
   @override
   Widget build(BuildContext context) {
@@ -605,32 +546,7 @@ class _CallerVisual extends HookWidget {
                 dimension: _glowSize,
                 child: CustomPaint(painter: _DashedRingPainter()),
               ),
-            if (look == _CallerLook.interrupted)
-              Opacity(opacity: _dimmed, child: avatar)
-            else
-              avatar,
-            if (look == _CallerLook.interrupted)
-              Positioned(
-                left: _slot / 2 + _avatarSize / 2 - _badgeSize + _badgeBorder,
-                top: _slot / 2 + _avatarSize / 2 - _badgeSize + _badgeBorder,
-                child: Container(
-                  width: _badgeSize,
-                  height: _badgeSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: DesignTokens.colorAccentAmber,
-                    border: Border.all(
-                      color: DesignTokens.colorCallStage,
-                      width: _badgeBorder,
-                    ),
-                  ),
-                  child: const Icon(
-                    LucideIcons.unplug,
-                    size: _badgeGlyph,
-                    color: DesignTokens.colorOnMedia,
-                  ),
-                ),
-              ),
+            avatar,
           ],
         ),
       ),
@@ -638,44 +554,31 @@ class _CallerVisual extends HookWidget {
   }
 }
 
-/// 头像：联系人为 `primary-container` 底与首字或人形；没有通话时为 `call-key` 底与电话图形。
-/// 描边白色 2（C4 37:1769）。
+/// 来电头像：`primary-container` 底与首字或人形，描边白色 2（C4 37:1769）。
 class _Avatar extends StatelessWidget {
-  const _Avatar({
-    required this.size,
-    required this.initial,
-    required this.icon,
-    required this.contact,
-  });
+  const _Avatar({required this.initial});
 
-  final double size;
   final String? initial;
-  final IconData icon;
-  final bool contact;
 
-  /// 首字 48/56 Bold（C4 37:1770），图形 40（C7 37:2052）。
+  /// 首字 48/56 Bold（C4 37:1770），图形 40。
   static const _initialSize = 48.0;
   static const _glyph = 40.0;
   static const _ring = 2.0;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = contact
-        ? DesignTokens.colorOnPrimaryContainer
-        : DesignTokens.colorOnMedia;
+    const foreground = DesignTokens.colorOnPrimaryContainer;
     return Container(
-      width: size,
-      height: size,
+      width: _avatarSize,
+      height: _avatarSize,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: contact
-            ? DesignTokens.colorPrimaryContainer
-            : DesignTokens.colorCallKey,
+        color: DesignTokens.colorPrimaryContainer,
         border: Border.all(color: DesignTokens.colorOnMedia, width: _ring),
       ),
       child: initial == null
-          ? Icon(icon, size: _glyph, color: foreground)
+          ? const Icon(LucideIcons.user, size: _glyph, color: foreground)
           : FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
@@ -688,7 +591,7 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-/// 画面待核对的 160 虚线环（C7 44:91），白色 32%。
+/// 画面待确认的 160 虚线环（C7 44:91），白色 32%。
 class _DashedRingPainter extends CustomPainter {
   const _DashedRingPainter();
 
@@ -817,9 +720,8 @@ class _StagePrimaryButton extends StatelessWidget {
   );
 }
 
-/// 来电头像 120（C4 37:1769），没有通话时的电话图形头像 112（C7 37:1970）。
+/// 来电头像 120（C4 37:1769）。
 const _avatarSize = 120.0;
-const _idleAvatarSize = 112.0;
 
 /// 阶段文字为白色 72%（C4 37:1772）。
 const _stageLineOpacity = .72;

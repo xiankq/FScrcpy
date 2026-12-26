@@ -20,42 +20,36 @@ import 'package:fscrcpy/styles/theme.dart';
 import '../../support/fixed_state.dart';
 
 void main() {
-  // 防回归：Windows、Linux 没有系统提醒，「开启系统提醒」一直显示，点了只提示不支持，
-  // 还把「通知提醒」偏好悄悄改成开启。
-  testWidgets('主控不支持系统提醒时不显示「开启系统提醒」', (tester) async {
-    await _showNotifications(tester, alerts: const SystemNotificationStatus());
+  testWidgets('通知页只列通知，不要求开启系统提醒', (tester) async {
+    await _showNotifications(tester, observing: true);
 
-    expect(find.text('开启系统提醒'), findsNothing);
+    expect(find.text('没有当前通知'), findsOneWidget);
+    expect(find.textContaining('系统提醒'), findsNothing);
   });
 
-  testWidgets('系统提醒可用但尚未允许时显示「开启系统提醒」', (tester) async {
-    await _showNotifications(
-      tester,
-      alerts: const SystemNotificationStatus(
-        supported: true,
-        permissionGranted: false,
-        canRequest: true,
-        canOpenSettings: true,
-      ),
-    );
+  testWidgets('同步停用后只给恢复这一个动作', (tester) async {
+    await _showNotifications(tester, observing: false);
 
-    expect(find.text('开启系统提醒'), findsOneWidget);
+    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.text('在手机上查看'), findsNothing);
   });
 }
 
 Future<void> _showNotifications(
   WidgetTester tester, {
-  required SystemNotificationStatus alerts,
+  required bool observing,
 }) async {
   const device = DeviceSnapshot(id: 'device', status: .connected);
-  final source = _Notifications();
+  final source = _Notifications(observing);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         runtimeEventsProvider.overrideWithValue(const Stream.empty()),
         recoveryStateProvider.overrideWith(FixedRecovery.new),
         appSnapshotProvider.overrideWithValue(AppState(loading: false)),
-        systemNotificationSinkProvider.overrideWithValue(_Sink(alerts)),
+        systemNotificationSinkProvider.overrideWithValue(
+          const NoopSystemNotificationSink(),
+        ),
         preferencesProvider.overrideWith(() => FixedPreferences(Preferences())),
         deviceNotificationsProvider.overrideWithValue(source),
         deviceObservationProvider.overrideWithValue(source),
@@ -70,23 +64,20 @@ Future<void> _showNotifications(
 }
 
 class _Notifications implements DeviceNotifications, DeviceObservation {
+  _Notifications(this.observing);
+  final bool observing;
+
   @override
   Future<DeviceNotificationsSnapshot> readNotifications(
     String deviceId, {
     AdbCancellation? cancellation,
   }) async => DeviceNotificationsSnapshot(
     deviceId: deviceId,
-    status: .available,
-    live: true,
+    status: observing ? .available : .stopped,
+    live: observing,
+    observationEnabled: observing,
   );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _Sink extends NoopSystemNotificationSink {
-  const _Sink(this.current);
-  final SystemNotificationStatus current;
-  @override
-  Future<SystemNotificationStatus> status() async => current;
 }

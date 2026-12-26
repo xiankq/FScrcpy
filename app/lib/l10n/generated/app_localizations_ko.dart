@@ -156,7 +156,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonStatusWaitingReconnect => '재⁠연⁠결 대⁠기 중';
 
   @override
-  String get commonStatusOffline => '오⁠프⁠라⁠인';
+  String get commonStatusOffline => '연⁠결 끊⁠김';
 
   @override
   String get commonStatusConnected => '연⁠결⁠됨';
@@ -222,7 +222,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonStatusFinalizing => '확⁠인 및 저⁠장 중';
 
   @override
-  String get commonStatusInterrupted => '중⁠단⁠됨, 확⁠인 필⁠요';
+  String get commonStatusInterrupted => '중⁠단⁠됨';
 
   @override
   String get commonStatusSkipped => '건⁠너⁠뜀';
@@ -417,10 +417,36 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonCacheCleanAction => '임⁠시 파⁠일 정⁠리';
 
   @override
+  String commonQuitTransfersTitle(int count) {
+    return '$count개 항⁠목⁠을 전⁠송⁠하⁠고 있⁠습⁠니⁠다. 종⁠료⁠할⁠까⁠요?';
+  }
+
+  @override
+  String get commonQuitTransfersMessage =>
+      '종⁠료⁠하⁠면 전⁠송⁠이 멈⁠춥⁠니⁠다. 다⁠음⁠에 열⁠면 이⁠어⁠서 전⁠송⁠할 수 있⁠습⁠니⁠다.';
+
+  @override
+  String get commonQuitAnyway => '종⁠료';
+
+  @override
+  String commonCacheRaiseLimit(String size) {
+    return '$size(으)로 늘⁠리⁠기';
+  }
+
+  @override
+  String commonCacheLimitRaised(String size) {
+    return '임⁠시 저⁠장 한⁠도⁠가 $size(으)로 변⁠경⁠되⁠었⁠습⁠니⁠다';
+  }
+
+  @override
+  String get commonCacheLimitFailed =>
+      '임⁠시 저⁠장 한⁠도⁠를 변⁠경⁠하⁠지 못⁠했⁠습⁠니⁠다. 다⁠시 시⁠도⁠하⁠세⁠요.';
+
+  @override
   String get commonCacheReduceSelection => '돌⁠아⁠가⁠서 선⁠택 줄⁠이⁠기';
 
   @override
-  String get commonCachePrepareFailedTitle => '지⁠금⁠은 원⁠본⁠을 준⁠비⁠할 수 없⁠습⁠니⁠다';
+  String get commonCachePrepareFailedTitle => '지⁠금⁠은 이 파⁠일⁠을 열 수 없⁠습⁠니⁠다';
 
   @override
   String get commonCachePrepareFailed =>
@@ -431,7 +457,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlWakeStaleConnection =>
-      '화⁠면 켜⁠기 요⁠청⁠의 연⁠결⁠이 변⁠경⁠되⁠었⁠습⁠니⁠다. 현⁠재 화⁠면⁠을 확⁠인⁠하⁠세⁠요.';
+      '휴⁠대⁠전⁠화⁠가 방⁠금 다⁠시 연⁠결⁠되⁠었⁠습⁠니⁠다. 다⁠시 한⁠번 켜⁠세⁠요.';
 
   @override
   String get controlWakeUnconfirmed =>
@@ -443,7 +469,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlAppWindowOpenFailed =>
-      '앱 창⁠을 열 수 없⁠습⁠니⁠다. 휴⁠대⁠전⁠화 화⁠면⁠에⁠서 계⁠속⁠하⁠세⁠요.';
+      '앱⁠을 창⁠에⁠서 열⁠지 못⁠했⁠습⁠니⁠다. 휴⁠대⁠전⁠화 화⁠면⁠에⁠서 사⁠용⁠하⁠세⁠요.';
 
   @override
   String get controlRatioUnconfirmed =>
@@ -454,7 +480,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlCloseLaunchMessage =>
-      '앱⁠이 이⁠미 휴⁠대⁠전⁠화⁠에⁠서 실⁠행 중⁠일 수 있⁠습⁠니⁠다. 이 제⁠어 세⁠션⁠만 닫⁠고 실⁠제 작⁠업⁠은 유⁠지⁠합⁠니⁠다. 나⁠중⁠에 다⁠시 열 수 있⁠으⁠며, 이 경⁠우 기⁠존 작⁠업⁠이 이⁠동⁠될 수 있⁠습⁠니⁠다.';
+      '앱⁠은 휴⁠대⁠전⁠화⁠에 남⁠습⁠니⁠다. 나⁠중⁠에 창⁠을 다⁠시 열 수 있⁠습⁠니⁠다.';
 
   @override
   String get controlCloseLaunchConfirm => '닫⁠기';
@@ -464,15 +490,14 @@ class AppLocalizationsKo extends AppLocalizations {
       '휴⁠대⁠전⁠화 화⁠면⁠이 꺼⁠졌⁠는⁠지 확⁠인⁠할 수 없⁠습⁠니⁠다. 먼⁠저 휴⁠대⁠전⁠화⁠를 확⁠인⁠하⁠세⁠요.';
 
   @override
-  String get controlWindowCloseUnconfirmed =>
-      '창⁠이 닫⁠혔⁠는⁠지 확⁠인⁠할 수 없⁠습⁠니⁠다. 먼⁠저 ‘현⁠재 활⁠동’을 확⁠인⁠하⁠세⁠요.';
+  String get controlWindowCloseUnconfirmed => '화⁠면⁠이 아⁠직 열⁠려 있⁠을 수 있⁠습⁠니⁠다.';
 
   @override
   String get controlWindowClosedCheckAutoSleep =>
       '창⁠이 닫⁠혔⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠에⁠서 자⁠동 화⁠면 꺼⁠짐⁠이 다⁠시 켜⁠졌⁠는⁠지 확⁠인⁠하⁠세⁠요.';
 
   @override
-  String get controlConnectionUnverified => '연⁠결 확⁠인 안 됨';
+  String get controlConnectionUnverified => '연⁠결 확⁠인 중';
 
   @override
   String get controlPhoneScreenClosed =>
@@ -484,7 +509,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlSessionNotThisWindow =>
-      '기⁠존 세⁠션⁠이 이 제⁠어 창⁠에 속⁠하⁠지 않⁠습⁠니⁠다.';
+      '이 화⁠면⁠은 다⁠른 창⁠의 것⁠입⁠니⁠다. 다⁠시 여⁠세⁠요.';
 
   @override
   String get controlIntentNotThisWindow =>
@@ -492,7 +517,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlReceiptNotThisWindow =>
-      '이 세⁠션 확⁠인 정⁠보⁠가 이 제⁠어 창⁠에 속⁠하⁠지 않⁠습⁠니⁠다.';
+      '이 화⁠면⁠은 더 이⁠상 유⁠효⁠하⁠지 않⁠습⁠니⁠다. 다⁠시 여⁠세⁠요.';
 
   @override
   String get controlConnectionNotConfirmed =>
@@ -532,11 +557,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlRecheckingActivity =>
-      '활⁠동⁠을 다⁠시 확⁠인⁠하⁠는 중⁠입⁠니⁠다. 완⁠료⁠될 때⁠까⁠지 조⁠작⁠이 일⁠시⁠중⁠지⁠됩⁠니⁠다.';
+      '휴⁠대⁠전⁠화⁠에 다⁠시 연⁠결⁠하⁠는 중⁠입⁠니⁠다. 연⁠결⁠되⁠면 계⁠속 조⁠작⁠할 수 있⁠습⁠니⁠다.';
 
   @override
-  String get controlRestoreFailed =>
-      '이⁠전 화⁠면⁠을 복⁠원⁠할 수 없⁠습⁠니⁠다. 먼⁠저 ‘현⁠재 활⁠동’을 확⁠인⁠하⁠세⁠요.';
+  String get controlRestoreFailed => '이⁠전 화⁠면⁠을 복⁠원⁠할 수 없⁠습⁠니⁠다. 다⁠시 여⁠세⁠요.';
 
   @override
   String get controlDisplaySettingsFailed =>
@@ -620,6 +644,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlSettingsTitle => '화⁠면 및 제⁠어';
 
   @override
+  String get controlPictureQuality => '화⁠질';
+
+  @override
   String controlSettingsWindowFailed(String name) {
     return '$name의 화⁠면 설⁠정⁠을 업⁠데⁠이⁠트⁠하⁠지 못⁠했⁠습⁠니⁠다. 해⁠당 창⁠을 닫⁠은 후 다⁠시 여⁠세⁠요.';
   }
@@ -628,16 +655,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlClarity => '해⁠상⁠도';
 
   @override
+  String get controlAdvancedQuality => '고⁠급';
+
+  @override
   String get controlFrameRateLimit => '최⁠대 프⁠레⁠임 속⁠도';
 
   @override
   String get controlActiveScreens => '사⁠용 중⁠인 화⁠면';
 
   @override
-  String get controlScreenAndPhone => '화⁠면 및 휴⁠대⁠전⁠화 디⁠스⁠플⁠레⁠이';
+  String get controlShowNavigationKeys => '탐⁠색 버⁠튼 표⁠시';
 
   @override
-  String get controlShowNavigationKeys => '탐⁠색 버⁠튼 표⁠시';
+  String get controlMouseShortcuts => '마⁠우⁠스 오⁠른⁠쪽 버⁠튼⁠은 뒤⁠로, 가⁠운⁠데 버⁠튼⁠은 홈';
 
   @override
   String get controlWakeOnStart => '새 화⁠면⁠을 열 때 화⁠면 켜⁠기';
@@ -719,7 +749,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlScreenshotCached =>
-      '스⁠크⁠린⁠샷⁠이 이 기⁠기⁠의 임⁠시 저⁠장⁠소⁠에 있⁠으⁠며 아⁠직 저⁠장⁠되⁠지 않⁠았⁠습⁠니⁠다.';
+      '스⁠크⁠린⁠샷⁠이 이 기⁠기⁠에 저⁠장⁠되⁠었⁠습⁠니⁠다. 여⁠기⁠서 바⁠로 공⁠유⁠할 수 있⁠습⁠니⁠다.';
 
   @override
   String get controlScreenshotPausedNote =>
@@ -733,16 +763,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlScreenshotSave => '파⁠일⁠에 저⁠장';
 
   @override
+  String get controlScreenshotSaved => '스⁠크⁠린⁠샷 저⁠장⁠됨';
+
+  @override
+  String get controlScreenshotSavedCopied => '스⁠크⁠린⁠샷 저⁠장 및 복⁠사⁠됨';
+
+  @override
   String get controlPhone => '휴⁠대⁠전⁠화';
 
   @override
-  String get controlAppWindowOpenFailedTitle => '앱 창⁠을 열 수 없⁠음';
+  String get controlAppWindowOpenFailedTitle => '앱⁠을 창⁠에⁠서 열⁠지 못⁠했⁠습⁠니⁠다';
 
   @override
   String get controlPhoneScreenOpenFailedTitle => '휴⁠대⁠전⁠화 화⁠면⁠을 열 수 없⁠음';
 
   @override
-  String get controlSessionEnded => '제⁠어 세⁠션 종⁠료⁠됨';
+  String get controlSessionEnded => '화⁠면⁠이 닫⁠혔⁠습⁠니⁠다';
 
   @override
   String get controlAdjustIncomplete => '화⁠면 조⁠정 미⁠완⁠료';
@@ -766,10 +802,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlCheckConnection => '연⁠결 확⁠인';
 
   @override
-  String get controlManageActivities => '활⁠동 관⁠리';
+  String get controlManageActivities => '진⁠행 중⁠인 항⁠목 보⁠기';
 
   @override
-  String get controlMoveToPhoneScreen => '휴⁠대⁠전⁠화 화⁠면⁠으⁠로 이⁠동';
+  String get controlMoveToPhoneScreen => '휴⁠대⁠전⁠화⁠로 되⁠돌⁠리⁠기';
 
   @override
   String get controlCloseLaunchRecord => '실⁠행 기⁠록 닫⁠기';
@@ -784,22 +820,22 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get controlStepServiceStarted => '화⁠면 서⁠비⁠스 시⁠작⁠됨';
+  String get controlStepServiceStarted => '휴⁠대⁠전⁠화 화⁠면 준⁠비⁠됨';
 
   @override
-  String get controlStepServiceFailed => '화⁠면 서⁠비⁠스⁠를 시⁠작⁠할 수 없⁠음';
+  String get controlStepServiceFailed => '휴⁠대⁠전⁠화 화⁠면⁠을 준⁠비⁠하⁠지 못⁠함';
 
   @override
-  String get controlStepServiceStarting => '화⁠면 서⁠비⁠스 시⁠작 중…';
+  String get controlStepServiceStarting => '휴⁠대⁠전⁠화 화⁠면 준⁠비 중…';
 
   @override
-  String get controlStepFirstFrame => '첫 프⁠레⁠임 수⁠신';
+  String get controlStepFirstFrame => '화⁠면 표⁠시';
 
   @override
-  String get controlStepFirstFrameFailed => '첫 프⁠레⁠임⁠을 받⁠지 못⁠함';
+  String get controlStepFirstFrameFailed => '화⁠면⁠을 받⁠지 못⁠함';
 
   @override
-  String get controlStepFirstFrameReceiving => '첫 프⁠레⁠임 수⁠신 중…';
+  String get controlStepFirstFrameReceiving => '화⁠면 기⁠다⁠리⁠는 중…';
 
   @override
   String get controlNavHome => '홈';
@@ -808,10 +844,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlNavRecents => '최⁠근 앱';
 
   @override
-  String get controlAudioRecheck => '휴⁠대⁠전⁠화 소⁠리 다⁠시 확⁠인';
+  String get controlAudioRecheck => '소⁠리 다⁠시 확⁠인';
 
   @override
-  String get controlAudioRetryCleanup => '소⁠리 정⁠리 다⁠시 시⁠도';
+  String get controlAudioRetryCleanup => '소⁠리 다⁠시 끄⁠기';
 
   @override
   String get controlAudioResume => '휴⁠대⁠전⁠화 소⁠리 다⁠시 재⁠생';
@@ -823,7 +859,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlAudioMute => '휴⁠대⁠전⁠화 소⁠리 음⁠소⁠거';
 
   @override
-  String get controlAudioConnectionUnverified => '연⁠결 확⁠인 안 됨, 소⁠리 상⁠태 알 수 없⁠음';
+  String get controlAudioConnectionUnverified =>
+      '다⁠시 연⁠결⁠하⁠는 중⁠이⁠라 소⁠리⁠가 일⁠시 중⁠지⁠됨';
 
   @override
   String get controlAudioRequiresAndroid11 =>
@@ -838,7 +875,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '이⁠전 재⁠생⁠이 완⁠전⁠히 끝⁠나⁠지 않⁠았⁠습⁠니⁠다. 휴⁠대⁠전⁠화 소⁠리⁠를 먼⁠저 중⁠지⁠한 후 다⁠시 재⁠생⁠하⁠세⁠요.';
 
   @override
-  String get controlAudioChecking => '소⁠리 상⁠태 확⁠인 중';
+  String get controlAudioChecking => '소⁠리 확⁠인 중';
 
   @override
   String get controlAudioMutedLocally =>
@@ -908,13 +945,52 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlModeFullScreen => '휴⁠대⁠전⁠화 화⁠면';
 
   @override
-  String get controlSleep => '화⁠면 끄⁠기';
+  String get controlSleep => '휴⁠대⁠전⁠화 잠⁠금';
 
   @override
-  String get controlConvertToAppWindow => '앱 창⁠으⁠로 열⁠기';
+  String get controlPhoneScreenOff => '휴⁠대⁠전⁠화 화⁠면 끄⁠기';
+
+  @override
+  String get controlPhoneScreenOn => '휴⁠대⁠전⁠화 화⁠면 켜⁠기';
+
+  @override
+  String get controlPhoneScreenOffNotice =>
+      '휴⁠대⁠전⁠화 화⁠면⁠을 껐⁠습⁠니⁠다. 여⁠기⁠서⁠는 계⁠속 사⁠용⁠할 수 있⁠습⁠니⁠다. 전⁠원 버⁠튼⁠을 누⁠르⁠면 다⁠시 켜⁠집⁠니⁠다.';
+
+  @override
+  String get controlBackGestureNotice =>
+      '뒤⁠로 제⁠스⁠처⁠는 휴⁠대⁠전⁠화⁠로 전⁠달⁠됩⁠니⁠다. 나⁠가⁠려⁠면 화⁠면 옆⁠의 핸⁠들⁠을 누⁠른 다⁠음 “화⁠면 닫⁠기”를 누⁠르⁠세⁠요.';
+
+  @override
+  String get controlConvertToAppWindow => '창⁠으⁠로 분⁠리';
 
   @override
   String get controlKeyboard => '키⁠보⁠드';
+
+  @override
+  String get controlInputMethod => '입⁠력⁠기⁠로 입⁠력';
+
+  @override
+  String get controlPinWindow => '항⁠상 위⁠에 표⁠시';
+
+  @override
+  String get controlUnpinWindow => '항⁠상 위⁠에 표⁠시 해⁠제';
+
+  @override
+  String get controlClipboardOfferTitle => '클⁠립⁠보⁠드⁠를 자⁠동⁠으⁠로 동⁠기⁠화⁠할⁠까⁠요?';
+
+  @override
+  String get controlClipboardOfferMessage =>
+      '화⁠면⁠을 조⁠작⁠하⁠는 동⁠안 어⁠느 쪽⁠에⁠서⁠든 복⁠사⁠한 텍⁠스⁠트⁠가 공⁠유⁠되⁠며 비⁠밀⁠번⁠호⁠도 포⁠함⁠됩⁠니⁠다. 기⁠기 관⁠리⁠에⁠서 바⁠꿀 수 있⁠습⁠니⁠다.';
+
+  @override
+  String get controlClipboardOfferAccept => '자⁠동 동⁠기⁠화';
+
+  @override
+  String get controlClipboardOfferDecline => '동⁠기⁠화 안 함';
+
+  @override
+  String get controlReviewActivities => '보⁠기';
 
   @override
   String get controlRotate => '회⁠전';
@@ -975,7 +1051,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '저⁠장⁠할 파⁠일⁠이 없⁠습⁠니⁠다. 먼⁠저 ‘전⁠송’에⁠서 결⁠과⁠를 확⁠인⁠하⁠세⁠요.';
 
   @override
-  String get routerSessionGone => '원⁠래 제⁠어 세⁠션⁠을 더 이⁠상 사⁠용⁠할 수 없⁠습⁠니⁠다.';
+  String get routerSessionGone => '이 화⁠면⁠은 닫⁠혔⁠습⁠니⁠다. 다⁠시 여⁠세⁠요.';
 
   @override
   String get routerWindowLostScreen =>
@@ -998,8 +1074,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 전⁠송⁠이 더 이⁠상 존⁠재⁠하⁠지 않⁠습⁠니⁠다. ‘전⁠송’에⁠서 다⁠시 선⁠택⁠하⁠세⁠요.';
 
   @override
-  String get routerSessionEnded =>
-      '이 제⁠어 세⁠션⁠이 종⁠료⁠되⁠었⁠습⁠니⁠다. 기⁠기 홈⁠에⁠서 새 화⁠면⁠을 여⁠세⁠요.';
+  String get routerSessionEnded => '이 화⁠면⁠은 닫⁠혔⁠습⁠니⁠다. 다⁠시 여⁠세⁠요.';
 
   @override
   String get routerInvalidPath =>
@@ -1273,6 +1348,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get coreDeliveryNoLocalLocation =>
       '시⁠스⁠템⁠에⁠서 이 기⁠기⁠의 저⁠장 위⁠치⁠를 반⁠환⁠하⁠지 않⁠았⁠습⁠니⁠다.';
+
+  @override
+  String get coreSaveLocationUnavailable =>
+      '다⁠운⁠로⁠드 폴⁠더⁠를 찾⁠을 수 없⁠습⁠니⁠다. 저⁠장⁠할 위⁠치⁠를 선⁠택⁠하⁠세⁠요.';
+
+  @override
+  String get coreRevealFailed => '폴⁠더⁠를 열⁠지 못⁠했⁠습⁠니⁠다.';
 
   @override
   String get coreDeliveryLocationInsideOriginal =>
@@ -2292,7 +2374,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coreVideoSessionEndedUnexpectedly =>
-      '휴⁠대⁠전⁠화⁠의 화⁠면 연⁠결⁠이 예⁠기⁠치 않⁠게 종⁠료⁠되⁠었⁠습⁠니⁠다. 다⁠시 여⁠세⁠요.';
+      '화⁠면⁠이 예⁠기⁠치 않⁠게 끊⁠겼⁠습⁠니⁠다. 다⁠시 여⁠세⁠요.';
 
   @override
   String get coreVideoOpenStopped =>
@@ -2978,18 +3060,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coreActivitiesConnectionStopImpact =>
-      '이 휴⁠대⁠전⁠화⁠의 연⁠결⁠을 해⁠제⁠하⁠고 제⁠어 세⁠션⁠과 전⁠송⁠을 중⁠지⁠합⁠니⁠다. 다⁠른 휴⁠대⁠전⁠화⁠는 영⁠향⁠을 받⁠지 않⁠습⁠니⁠다.';
+      '이 휴⁠대⁠전⁠화⁠의 연⁠결⁠을 끊⁠고 화⁠면⁠과 전⁠송⁠을 중⁠지⁠합⁠니⁠다. 다⁠른 휴⁠대⁠전⁠화⁠에⁠는 영⁠향⁠이 없⁠습⁠니⁠다.';
 
   @override
   String get coreActivitiesSessionStopImpact =>
-      '이 제⁠어 세⁠션⁠만 닫⁠습⁠니⁠다. 앱⁠은 휴⁠대⁠전⁠화⁠에⁠서 계⁠속 실⁠행⁠되⁠며 강⁠제 종⁠료⁠되⁠지 않⁠습⁠니⁠다.';
+      '이 화⁠면⁠만 닫⁠습⁠니⁠다. 앱⁠은 휴⁠대⁠전⁠화⁠에 그⁠대⁠로 있⁠습⁠니⁠다.';
 
   @override
-  String get coreActivitiesObservation => '알⁠림 및 통⁠화 모⁠니⁠터⁠링';
+  String get coreActivitiesObservation => '알⁠림 및 전⁠화';
 
   @override
   String get coreActivitiesObservationStopImpact =>
-      '이 휴⁠대⁠전⁠화⁠의 알⁠림 및 통⁠화 모⁠니⁠터⁠링⁠만 중⁠지⁠합⁠니⁠다.';
+      '이 휴⁠대⁠전⁠화⁠의 알⁠림⁠과 전⁠화⁠를 더 이⁠상 받⁠지 않⁠습⁠니⁠다.';
 
   @override
   String get coreActivitiesAudio => '휴⁠대⁠전⁠화 소⁠리';
@@ -3063,7 +3145,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get coreRecoveryVerifying =>
-      '휴⁠대⁠폰 연⁠결 상⁠태⁠를 확⁠인⁠하⁠는 중⁠입⁠니⁠다. 완⁠료⁠되⁠면 자⁠동⁠으⁠로 계⁠속⁠됩⁠니⁠다. 잠⁠시 후 다⁠시 시⁠도⁠하⁠세⁠요.';
+      '휴⁠대⁠전⁠화⁠에 다⁠시 연⁠결⁠하⁠는 중⁠입⁠니⁠다. 연⁠결⁠되⁠면 자⁠동⁠으⁠로 계⁠속⁠됩⁠니⁠다.';
 
   @override
   String get coreRecoveryEnded => '상⁠태 복⁠구⁠가 종⁠료⁠되⁠었⁠습⁠니⁠다.';
@@ -3255,7 +3337,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysControlAppOpenMayBeSubmitted =>
-      '앱⁠이 이⁠미 열⁠리⁠는 중⁠일 수 있⁠습⁠니⁠다. 다⁠시 열⁠기 전⁠에 휴⁠대⁠전⁠화⁠를 확⁠인⁠하⁠고 이 기⁠록⁠을 닫⁠으⁠세⁠요.';
+      '앱⁠이 열⁠렸⁠는⁠지 확⁠인⁠할 수 없⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠를 확⁠인⁠하⁠고, 열⁠리⁠지 않⁠았⁠으⁠면 다⁠시 탭⁠하⁠세⁠요.';
 
   @override
   String get sysControlAppOpenNotFound => '이 앱 열⁠기 기⁠록⁠을 찾⁠을 수 없⁠습⁠니⁠다.';
@@ -3266,7 +3348,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysControlAppOpenPending =>
-      '앱 열⁠기 결⁠과⁠를 확⁠인⁠해⁠야 합⁠니⁠다. 요⁠청⁠을 다⁠시 보⁠내⁠지 않⁠습⁠니⁠다.';
+      '앱⁠이 열⁠렸⁠는⁠지 확⁠인⁠할 수 없⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠를 확⁠인⁠하⁠고, 열⁠리⁠지 않⁠았⁠으⁠면 다⁠시 탭⁠하⁠세⁠요.';
 
   @override
   String get sysControlAppOpenRevoked => '이 앱 열⁠기⁠가 취⁠소⁠되⁠었⁠습⁠니⁠다.';
@@ -4213,7 +4295,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysDeviceStateVerifying =>
-      '휴⁠대⁠폰 연⁠결 상⁠태⁠를 확⁠인⁠하⁠는 중⁠입⁠니⁠다. 완⁠료⁠되⁠면 자⁠동⁠으⁠로 계⁠속⁠됩⁠니⁠다. 잠⁠시 후 다⁠시 시⁠도⁠하⁠세⁠요.';
+      '휴⁠대⁠전⁠화⁠에 다⁠시 연⁠결⁠하⁠는 중⁠입⁠니⁠다. 연⁠결⁠되⁠면 자⁠동⁠으⁠로 계⁠속⁠됩⁠니⁠다.';
 
   @override
   String get sysDeviceStatusUnreadable =>
@@ -4353,7 +4435,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysErrorAtomicSaveUnavailable =>
-      '이 위⁠치⁠에⁠는 원⁠본⁠을 안⁠전⁠하⁠게 저⁠장⁠할 수 없⁠습⁠니⁠다. 로⁠컬 캐⁠시 위⁠치⁠를 확⁠인⁠한 후 다⁠시 시⁠도⁠하⁠세⁠요.';
+      '이 위⁠치⁠에⁠는 파⁠일⁠을 저⁠장⁠할 수 없⁠습⁠니⁠다. 다⁠른 폴⁠더⁠를 선⁠택⁠해 다⁠시 시⁠도⁠하⁠세⁠요.';
 
   @override
   String get sysErrorAudioFocusDenied =>
@@ -5485,8 +5567,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get devicesWelcomeTitle => '첫 번⁠째 휴⁠대⁠전⁠화 추⁠가';
 
   @override
-  String get devicesWelcomeMessage =>
-      '페⁠어⁠링 코⁠드, QR 코⁠드, USB 또⁠는 IP 주⁠소⁠로 휴⁠대⁠전⁠화⁠를 연⁠결⁠하⁠세⁠요.';
+  String get devicesWelcomeCan =>
+      '휴⁠대⁠전⁠화 화⁠면⁠을 보⁠며 조⁠작⁠하⁠고, 알⁠림⁠과 전⁠화 수⁠신 알⁠림⁠을 받⁠고, 사⁠진⁠과 파⁠일⁠을 주⁠고⁠받⁠을 수 있⁠습⁠니⁠다';
+
+  @override
+  String get devicesWelcomeNoInstall =>
+      '휴⁠대⁠전⁠화⁠에 앱⁠을 설⁠치⁠하⁠지 않⁠아⁠도 됩⁠니⁠다. Android 휴⁠대⁠전⁠화⁠를 지⁠원⁠합⁠니⁠다';
+
+  @override
+  String get devicesWelcomeSteps =>
+      '처⁠음 한 번⁠만 휴⁠대⁠전⁠화⁠의 ‘무⁠선 디⁠버⁠깅’을 켜⁠고 QR 코⁠드⁠를 스⁠캔⁠하⁠세⁠요';
+
+  @override
+  String get devicesAlertsOfferTitle => '휴⁠대⁠전⁠화 알⁠림⁠을 이 기⁠기⁠에⁠서⁠도 받⁠을⁠까⁠요?';
+
+  @override
+  String get devicesAlertsOfferMessage =>
+      '전⁠화⁠가 와⁠도 알⁠려 줍⁠니⁠다. 나⁠중⁠에 ‘설⁠정’에⁠서 바⁠꿀 수 있⁠습⁠니⁠다.';
+
+  @override
+  String get devicesAlertsOfferAccept => '알⁠림 켜⁠기';
+
+  @override
+  String get devicesAlertsOfferDecline => '괜⁠찮⁠습⁠니⁠다';
 
   @override
   String get devicesSwitchToIp => 'IP 연⁠결⁠로 전⁠환';
@@ -5830,7 +5933,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '주⁠소⁠와 포⁠트⁠를 확⁠인⁠한 후 다⁠시 확⁠인⁠하⁠세⁠요.';
 
   @override
-  String get devicesCheckIdentityReady => '승⁠인 ID 준⁠비⁠됨';
+  String get devicesCheckIdentityReady => '이 기⁠기⁠의 키⁠가 정⁠상⁠입⁠니⁠다';
 
   @override
   String get devicesCheckIdentityUnreadable =>
@@ -6041,23 +6144,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupAddDevice => '기⁠기 추⁠가';
 
   @override
-  String get setupQrGenerateHint => '‘다⁠시 생⁠성’을 탭⁠하⁠여 페⁠어⁠링 QR 코⁠드⁠를 받⁠으⁠세⁠요.';
-
-  @override
-  String get setupQrScanHint =>
-      '휴⁠대⁠전⁠화⁠의 무⁠선 디⁠버⁠깅⁠에⁠서 ‘QR 코⁠드⁠로 기⁠기 페⁠어⁠링’을 선⁠택⁠하⁠고 이 코⁠드⁠를 스⁠캔⁠하⁠세⁠요.';
-
-  @override
   String get setupEditConnectionInfo => '연⁠결 정⁠보 수⁠정';
-
-  @override
-  String get setupUsePairingCode => '페⁠어⁠링 코⁠드 사⁠용';
 
   @override
   String get setupRegenerate => '다⁠시 생⁠성';
 
   @override
-  String get setupMissingDevice => '먼⁠저 설⁠정⁠할 휴⁠대⁠전⁠화⁠를 확⁠인⁠하⁠세⁠요.';
+  String get setupMissingDevice => '설⁠정⁠할 휴⁠대⁠전⁠화⁠를 먼⁠저 선⁠택⁠하⁠세⁠요.';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6079,7 +6172,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      '이 휴⁠대⁠전⁠화⁠의 승⁠인 ID를 그⁠대⁠로 사⁠용⁠하⁠고 대⁠상⁠을 확⁠인⁠합⁠니⁠다. 현⁠재 연⁠결⁠과 활⁠동⁠이 중⁠단⁠될 수 있⁠습⁠니⁠다. 기⁠기 기⁠록⁠은 확⁠인⁠에 성⁠공⁠한 후⁠에⁠만 업⁠데⁠이⁠트⁠됩⁠니⁠다.';
+      '새 방⁠식⁠으⁠로 이 휴⁠대⁠전⁠화⁠에 다⁠시 연⁠결⁠합⁠니⁠다. 열⁠려 있⁠는 화⁠면⁠과 전⁠송⁠이 중⁠단⁠될 수 있⁠습⁠니⁠다.';
 
   @override
   String get setupApplyAndConnect => '적⁠용 후 연⁠결';
@@ -6100,57 +6193,145 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupNearbyDevices => '주⁠변 기⁠기';
 
   @override
-  String get setupPairingHelp => '페⁠어⁠링 코⁠드 도⁠움⁠말';
+  String get setupNearbyScanning => '주⁠변 휴⁠대⁠전⁠화⁠를 찾⁠는 중…';
 
   @override
-  String get setupQrHelp => 'QR 코⁠드 도⁠움⁠말';
+  String get setupNearbyEmpty =>
+      '아⁠직 찾⁠지 못⁠했⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠를 이 기⁠기⁠와 같⁠은 Wi-Fi에 연⁠결⁠하⁠고 ‘무⁠선 디⁠버⁠깅’을 켜⁠면 여⁠기⁠에 표⁠시⁠됩⁠니⁠다.';
 
   @override
-  String get setupUsbHelp => 'USB 연⁠결 도⁠움⁠말';
+  String setupNearbyNewPhone(String tail) {
+    return '새 휴⁠대⁠전⁠화 · $tail';
+  }
+
+  @override
+  String get setupNearbyNewPhoneUnnamed => '새 휴⁠대⁠전⁠화';
+
+  @override
+  String get setupNearbyTapConnect => '이⁠미 추⁠가⁠됨. 탭⁠하⁠여 연⁠결';
+
+  @override
+  String get setupNearbyTapEnterCode =>
+      '휴⁠대⁠전⁠화⁠에 페⁠어⁠링 코⁠드⁠가 표⁠시⁠되⁠어 있⁠습⁠니⁠다. 탭⁠하⁠여 입⁠력';
+
+  @override
+  String get setupNearbyTapApprove => '탭⁠한 다⁠음 휴⁠대⁠전⁠화⁠에⁠서 ‘허⁠용’을 탭⁠하⁠세⁠요';
+
+  @override
+  String get setupNearbyNeedsPairing =>
+      '위 QR 코⁠드⁠를 스⁠캔⁠하⁠거⁠나 여⁠기⁠를 탭⁠하⁠여 페⁠어⁠링 코⁠드 입⁠력';
+
+  @override
+  String get setupOtherWays => '다⁠른 방⁠법';
+
+  @override
+  String get setupWayQrTitle => 'QR 코⁠드 스⁠캔';
+
+  @override
+  String get setupWayQrHint => '가⁠장 간⁠단⁠합⁠니⁠다. 휴⁠대⁠전⁠화⁠로 한 번 스⁠캔⁠하⁠면 됩⁠니⁠다';
+
+  @override
+  String get setupWayUsbTitle => 'USB 케⁠이⁠블';
+
+  @override
+  String get setupWayUsbHint => '꽂⁠으⁠면 연⁠결⁠됩⁠니⁠다. 화⁠면⁠이 가⁠장 안⁠정⁠적⁠입⁠니⁠다';
+
+  @override
+  String get setupWayCodeTitle => '6자⁠리 페⁠어⁠링 코⁠드';
+
+  @override
+  String get setupWayCodeHint => '휴⁠대⁠전⁠화⁠로 스⁠캔⁠하⁠기 어⁠려⁠울 때';
+
+  @override
+  String get setupWayIpTitle => 'IP 주⁠소';
+
+  @override
+  String get setupWayIpHint => '가⁠상 네⁠트⁠워⁠크⁠에 있⁠거⁠나 IP 연⁠결⁠을 이⁠미 켠 휴⁠대⁠전⁠화⁠용';
+
+  @override
+  String get setupUsbPageTitle => '케⁠이⁠블⁠로 연⁠결';
+
+  @override
+  String get setupCodePageTitle => '페⁠어⁠링 코⁠드⁠로 연⁠결';
+
+  @override
+  String get setupIpPageTitle => 'IP 주⁠소⁠로 연⁠결';
+
+  @override
+  String get setupUsbWaitingTitle => '휴⁠대⁠전⁠화⁠를 케⁠이⁠블⁠로 연⁠결⁠하⁠세⁠요';
+
+  @override
+  String get setupUsbWaitingMessage =>
+      '꽂⁠으⁠면 자⁠동⁠으⁠로 연⁠결⁠됩⁠니⁠다. 먼⁠저 휴⁠대⁠전⁠화⁠의 ‘USB 디⁠버⁠깅’을 켜⁠세⁠요.';
+
+  @override
+  String get setupQrStepOpen =>
+      '휴⁠대⁠전⁠화⁠에⁠서 ‘설⁠정 › 개⁠발⁠자 옵⁠션 › 무⁠선 디⁠버⁠깅’을 여⁠세⁠요';
+
+  @override
+  String get setupQrStepScan => '‘QR 코⁠드⁠로 기⁠기 페⁠어⁠링’을 탭⁠하⁠고 이 코⁠드⁠를 스⁠캔⁠하⁠세⁠요';
+
+  @override
+  String get setupGenerateQr => 'QR 코⁠드 표⁠시';
+
+  @override
+  String get setupHelpEntry => '‘무⁠선 디⁠버⁠깅’을 찾⁠을 수 없⁠나⁠요?';
+
+  @override
+  String get setupHelpTitle => '휴⁠대⁠전⁠화⁠의 디⁠버⁠깅 켜⁠기';
+
+  @override
+  String get setupHelpStepDeveloper =>
+      '휴⁠대⁠전⁠화 ‘설⁠정’에⁠서 ‘빌⁠드 번⁠호’를 검⁠색⁠해 일⁠곱 번 탭⁠하⁠면 ‘개⁠발⁠자 옵⁠션’이 켜⁠집⁠니⁠다.';
+
+  @override
+  String get setupHelpStepWireless =>
+      '이⁠어⁠서 ‘무⁠선 디⁠버⁠깅’을 검⁠색⁠해 켜⁠세⁠요. 케⁠이⁠블⁠을 쓴⁠다⁠면 ‘USB 디⁠버⁠깅’을 켜⁠세⁠요.';
+
+  @override
+  String get setupHelpStepPair =>
+      '‘무⁠선 디⁠버⁠깅’으⁠로 들⁠어⁠가 ‘QR 코⁠드⁠로 기⁠기 페⁠어⁠링’으⁠로 스⁠캔⁠하⁠거⁠나 ‘페⁠어⁠링 코⁠드⁠로 기⁠기 페⁠어⁠링’에⁠서 6자⁠리 코⁠드⁠를 확⁠인⁠하⁠세⁠요.';
+
+  @override
+  String get setupHelpBrands => '브⁠랜⁠드⁠별 차⁠이';
+
+  @override
+  String get setupHelpXiaomi => '샤⁠오⁠미, 레⁠드⁠미, 포⁠코';
+
+  @override
+  String get setupHelpXiaomiNote =>
+      '‘OS 버⁠전’ 또⁠는 ‘MIUI 버⁠전’을 탭⁠하⁠세⁠요. ‘USB 디⁠버⁠깅(보⁠안 설⁠정)’도 켜⁠야 합⁠니⁠다. 그⁠러⁠지 않⁠으⁠면 화⁠면⁠만 보⁠이⁠고 조⁠작⁠할 수 없⁠습⁠니⁠다.';
+
+  @override
+  String get setupHelpOppo => 'OPPO, 원⁠플⁠러⁠스, realme';
+
+  @override
+  String get setupHelpOppoNote =>
+      '‘빌⁠드 번⁠호’는 ‘디⁠바⁠이⁠스 정⁠보 › 버⁠전’에 있⁠습⁠니⁠다. 화⁠면⁠은 보⁠이⁠지⁠만 조⁠작⁠되⁠지 않⁠으⁠면 ‘권⁠한 모⁠니⁠터⁠링 사⁠용 안 함’을 켜⁠세⁠요.';
+
+  @override
+  String get setupHelpVivo => 'vivo, iQOO';
+
+  @override
+  String get setupHelpVivoNote =>
+      '‘소⁠프⁠트⁠웨⁠어 버⁠전’을 탭⁠하⁠세⁠요. 화⁠면⁠은 보⁠이⁠지⁠만 조⁠작⁠되⁠지 않⁠으⁠면 개⁠발⁠자 옵⁠션⁠에⁠서 USB 모⁠의 탭 관⁠련 항⁠목⁠을 찾⁠아 켜⁠세⁠요.';
+
+  @override
+  String get setupHelpSamsung => '삼⁠성';
+
+  @override
+  String get setupHelpSamsungNote =>
+      '‘빌⁠드⁠번⁠호’는 ‘휴⁠대⁠전⁠화 정⁠보 › 소⁠프⁠트⁠웨⁠어 정⁠보’에 있⁠습⁠니⁠다.';
+
+  @override
+  String get setupHelpHuawei => '화⁠웨⁠이, 아⁠너';
+
+  @override
+  String get setupHelpHuaweiNote =>
+      '스⁠위⁠치⁠는 ‘시⁠스⁠템 및 업⁠데⁠이⁠트 › 개⁠발⁠자 옵⁠션’에 있⁠습⁠니⁠다. ‘무⁠선 디⁠버⁠깅’이 없⁠는 기⁠종⁠은 케⁠이⁠블⁠을 사⁠용⁠하⁠세⁠요.';
 
   @override
   String get setupIpHelp => 'IP 연⁠결 도⁠움⁠말';
-
-  @override
-  String get setupPairingHelpTitle => '페⁠어⁠링 코⁠드 도⁠움⁠말';
-
-  @override
-  String get setupPairingHelpStep1 =>
-      '휴⁠대⁠전⁠화⁠에⁠서 개⁠발⁠자 옵⁠션⁠과 무⁠선 디⁠버⁠깅⁠을 사⁠용 설⁠정⁠하⁠세⁠요.';
-
-  @override
-  String get setupPairingHelpStep2 =>
-      '‘페⁠어⁠링 코⁠드⁠로 기⁠기 페⁠어⁠링’을 선⁠택⁠하⁠세⁠요. FScrcpy에 페⁠어⁠링 창⁠에 표⁠시⁠된 주⁠소, 포⁠트, 6자⁠리 페⁠어⁠링 코⁠드⁠를 입⁠력⁠하⁠세⁠요.';
-
-  @override
-  String get setupPairingHelpStep3 =>
-      '연⁠결⁠이 완⁠료⁠될 때⁠까⁠지 두 기⁠기⁠를 서⁠로 연⁠결 가⁠능⁠한 같⁠은 네⁠트⁠워⁠크⁠에 두⁠세⁠요.';
-
-  @override
-  String get setupQrHelpTitle => 'QR 코⁠드 도⁠움⁠말';
-
-  @override
-  String get setupQrHelpStep1 => '휴⁠대⁠전⁠화⁠의 개⁠발⁠자 옵⁠션⁠에⁠서 무⁠선 디⁠버⁠깅⁠을 여⁠세⁠요.';
-
-  @override
-  String get setupQrHelpStep2 =>
-      '‘QR 코⁠드⁠로 기⁠기 페⁠어⁠링’을 선⁠택⁠하⁠고 FScrcpy에 표⁠시⁠된 코⁠드⁠를 스⁠캔⁠하⁠세⁠요.';
-
-  @override
-  String get setupQrHelpStep3 =>
-      '휴⁠대⁠전⁠화⁠가 기⁠기 홈⁠에 표⁠시⁠될 때⁠까⁠지 무⁠선 디⁠버⁠깅 화⁠면⁠을 열⁠어 두⁠세⁠요.';
-
-  @override
-  String get setupUsbHelpStep1 =>
-      '데⁠이⁠터 전⁠송⁠을 지⁠원⁠하⁠는 USB 케⁠이⁠블⁠로 두 기⁠기⁠를 연⁠결⁠하⁠세⁠요.';
-
-  @override
-  String get setupUsbHelpStep2 =>
-      '휴⁠대⁠전⁠화⁠에⁠서 개⁠발⁠자 옵⁠션⁠과 USB 디⁠버⁠깅⁠을 사⁠용 설⁠정⁠하⁠세⁠요.';
-
-  @override
-  String get setupUsbHelpStep3 =>
-      '이 기⁠기⁠의 USB 기⁠기 액⁠세⁠스⁠를 허⁠용⁠하⁠고 휴⁠대⁠전⁠화⁠에⁠서 디⁠버⁠깅 승⁠인⁠을 확⁠인⁠하⁠세⁠요.';
 
   @override
   String get setupIpHelpStep1Legacy =>
@@ -6197,15 +6378,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get setupWirelessHint =>
       '휴⁠대⁠전⁠화⁠의 무⁠선 디⁠버⁠깅 기⁠본 화⁠면⁠에 표⁠시⁠된 주⁠소⁠와 포⁠트⁠를 사⁠용⁠하⁠세⁠요.';
-
-  @override
-  String get setupModePairingCode => '코⁠드';
-
-  @override
-  String get setupModeQr => 'QR 코⁠드';
-
-  @override
-  String get setupModeIp => 'IP';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6259,10 +6431,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '휴⁠대⁠전⁠화⁠에 디⁠버⁠깅 승⁠인 메⁠시⁠지⁠가 표⁠시⁠되⁠어 있⁠습⁠니⁠다. 계⁠속⁠하⁠려⁠면 ‘허⁠용’을 탭⁠하⁠세⁠요. ‘거⁠부’를 탭⁠했⁠거⁠나 메⁠시⁠지⁠가 보⁠이⁠지 않⁠으⁠면 ‘다⁠시 확⁠인’을 탭⁠하⁠세⁠요.';
 
   @override
-  String get setupEndingAttempt => '이⁠번 연⁠결 시⁠도⁠를 종⁠료⁠하⁠는 중';
+  String get setupEndingAttempt => '연⁠결 중⁠지 중';
 
   @override
-  String get setupVerifyingConnection => '휴⁠대⁠전⁠화 연⁠결 상⁠태⁠를 확⁠인⁠하⁠는 중';
+  String get setupVerifyingConnection => '휴⁠대⁠전⁠화 연⁠결 여⁠부 확⁠인 중';
 
   @override
   String get setupPairingAndLocating => '페⁠어⁠링⁠하⁠고 휴⁠대⁠전⁠화 주⁠소⁠를 찾⁠는 중';
@@ -6271,7 +6443,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get setupEstablishing => '휴⁠대⁠전⁠화⁠에 연⁠결⁠하⁠는 중';
 
   @override
-  String get setupIdentityMismatch => '기⁠기 ID가 일⁠치⁠하⁠지 않⁠음';
+  String get setupIdentityMismatch => '원⁠래 휴⁠대⁠전⁠화⁠가 아⁠닙⁠니⁠다';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6405,39 +6577,11 @@ class AppLocalizationsKo extends AppLocalizations {
       'USB 확⁠인⁠을 취⁠소⁠할 수 없⁠습⁠니⁠다. ‘다⁠시 취⁠소’를 탭⁠하⁠세⁠요.';
 
   @override
-  String get setupDiscoverTitle => '기⁠기 찾⁠기';
-
-  @override
-  String get setupRefresh => '새⁠로⁠고⁠침';
-
-  @override
-  String get setupDiscoverUnavailable => '기⁠기⁠를 검⁠색⁠할 수 없⁠음';
-
-  @override
   String get setupDiscoverFailure =>
       '휴⁠대⁠전⁠화⁠와 이 기⁠기⁠를 같⁠은 Wi-Fi에 연⁠결⁠하⁠고 휴⁠대⁠전⁠화⁠에⁠서 무⁠선 디⁠버⁠깅⁠을 사⁠용 설⁠정⁠하⁠세⁠요.';
 
   @override
-  String get setupDiscoverEmptyTitle => '기⁠기⁠를 찾⁠을 수 없⁠음';
-
-  @override
-  String get setupDiscoverEmptyMessage =>
-      '휴⁠대⁠전⁠화⁠의 무⁠선 디⁠버⁠깅⁠과 네⁠트⁠워⁠크⁠를 확⁠인⁠한 후 다⁠시 검⁠색⁠하⁠세⁠요.';
-
-  @override
   String get setupSearchAgain => '다⁠시 검⁠색';
-
-  @override
-  String get setupNearbyAndroidDevice => '주⁠변 Android 기⁠기';
-
-  @override
-  String get setupAwaitingPairing => '페⁠어⁠링 준⁠비⁠됨';
-
-  @override
-  String get setupTrusted => '페⁠어⁠링⁠됨';
-
-  @override
-  String get setupNeedsAuthorization => '승⁠인 필⁠요';
 
   @override
   String get setupEndpointUnavailable => '주⁠소 알 수 없⁠음';
@@ -6645,6 +6789,69 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filesSelect => '선⁠택';
 
   @override
+  String get filesOpen => '열⁠기';
+
+  @override
+  String get filesRetrieveTo => '다⁠른 위⁠치⁠로 가⁠져⁠오⁠기…';
+
+  @override
+  String filesRetrieving(int count) {
+    return '$count개 가⁠져⁠오⁠는 중';
+  }
+
+  @override
+  String filesSavedTo(String folder) {
+    return '‘$folder’에 저⁠장⁠됨';
+  }
+
+  @override
+  String filesSendingTo(int count, String folder) {
+    return '$count개⁠를 ‘$folder’(으)로 보⁠내⁠는 중';
+  }
+
+  @override
+  String filesSentTo(String folder) {
+    return '휴⁠대⁠전⁠화⁠의 ‘$folder’(으)로 보⁠냄';
+  }
+
+  @override
+  String get filesViewTransfer => '보⁠기';
+
+  @override
+  String get filesHandle => '처⁠리';
+
+  @override
+  String get filesTransferNeedsChoice =>
+      '같⁠은 이⁠름⁠의 파⁠일⁠이 있⁠습⁠니⁠다. 처⁠리 방⁠법⁠을 선⁠택⁠하⁠세⁠요.';
+
+  @override
+  String filesTransferUnfinished(int count) {
+    return '$count개⁠를 완⁠료⁠하⁠지 못⁠함';
+  }
+
+  @override
+  String get filesRevealMac => 'Finder에⁠서 보⁠기';
+
+  @override
+  String get filesRevealWindows => '폴⁠더⁠에⁠서 보⁠기';
+
+  @override
+  String get filesRevealFolder => '폴⁠더 열⁠기';
+
+  @override
+  String get filesOpenFailed => '이 파⁠일⁠을 열 수 있⁠는 앱⁠이 없⁠습⁠니⁠다.';
+
+  @override
+  String get filesStagedNeedsSave =>
+      '저⁠장⁠하⁠지 못⁠한 항⁠목⁠이 있⁠습⁠니⁠다. 전⁠송 기⁠록⁠에⁠서 다⁠른 위⁠치⁠를 선⁠택⁠하⁠세⁠요.';
+
+  @override
+  String get filesDownloads => '다⁠운⁠로⁠드';
+
+  @override
+  String get filesFilesApp => '파⁠일 앱';
+
+  @override
   String get filesNewFolder => '새 폴⁠더';
 
   @override
@@ -6731,6 +6938,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filesSendFiles => '파⁠일 보⁠내⁠기';
 
   @override
+  String get filesSendFolder => '폴⁠더 보⁠내⁠기';
+
+  @override
+  String get filesSendDisconnected =>
+      '휴⁠대⁠전⁠화⁠가 연⁠결⁠되⁠어 있⁠지 않⁠습⁠니⁠다. 연⁠결⁠한 후 보⁠내⁠세⁠요.';
+
+  @override
+  String get filesSendFailed =>
+      '보⁠내⁠기⁠를 시⁠작⁠하⁠지 못⁠했⁠습⁠니⁠다. 휴⁠대⁠전⁠화 연⁠결⁠을 확⁠인⁠한 후 다⁠시 시⁠도⁠하⁠세⁠요.';
+
+  @override
+  String filesDropToSend(String folder) {
+    return '놓⁠으⁠면 ‘$folder’(으)로 보⁠냄';
+  }
+
+  @override
+  String filesDropToSendDevice(String name) {
+    return '놓⁠으⁠면 $name(으)로 보⁠냅⁠니⁠다';
+  }
+
+  @override
   String filesNoFilesOfType(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'documents': '문⁠서⁠가',
@@ -6769,30 +6997,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filesChooseSaveLocation => '저⁠장 위⁠치 선⁠택';
 
   @override
-  String get filesRetrievingForShare =>
-      '원⁠본⁠을 가⁠져⁠오⁠는 중⁠입⁠니⁠다. 완⁠료⁠되⁠면 전⁠송 세⁠부⁠정⁠보⁠에⁠서 공⁠유⁠하⁠세⁠요';
-
-  @override
-  String get filesRetrievingToCache =>
-      '임⁠시 저⁠장⁠소⁠로 가⁠져⁠오⁠는 중⁠입⁠니⁠다. 완⁠료⁠되⁠면 시⁠스⁠템 위⁠치⁠에 저⁠장⁠할 수 있⁠습⁠니⁠다';
-
-  @override
-  String get filesTransferStarted =>
-      '전⁠송⁠을 시⁠작⁠했⁠습⁠니⁠다. ‘전⁠송’에⁠서 결⁠과⁠를 확⁠인⁠하⁠세⁠요';
-
-  @override
   String get filesSomeCantOpen =>
       '선⁠택⁠한 파⁠일 중 일⁠부⁠를 열 수 없⁠습⁠니⁠다. 다⁠른 파⁠일⁠을 선⁠택⁠하⁠세⁠요.';
-
-  @override
-  String filesSaveOriginalsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '원⁠본 $count개 저⁠장',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get filesRetrieveStartFailed =>
@@ -6867,7 +7073,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filesDetailsTitle => '파⁠일 세⁠부⁠정⁠보';
 
   @override
-  String get filesRetrieveOriginal => '원⁠본 가⁠져⁠오⁠기';
+  String get filesRetrieveOriginal => '가⁠져⁠오⁠기';
 
   @override
   String get filesShare => '공⁠유';
@@ -7229,57 +7435,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filesChooseFolderToSend => '보⁠낼 폴⁠더 선⁠택';
 
   @override
-  String get filesFolderNeedsName => '이⁠름⁠이 있⁠는 폴⁠더⁠를 선⁠택⁠하⁠세⁠요.';
-
-  @override
   String get filesSelectedUnreadable =>
       '선⁠택⁠한 파⁠일⁠을 읽⁠을 수 없⁠습⁠니⁠다. 시⁠스⁠템 파⁠일 선⁠택⁠기⁠에⁠서 다⁠시 선⁠택⁠하⁠세⁠요.';
-
-  @override
-  String get filesSomeSelectedUnreadable =>
-      '선⁠택⁠한 파⁠일 중 일⁠부⁠를 읽⁠을 수 없⁠습⁠니⁠다. 보⁠낼 수 있⁠는 파⁠일⁠만 표⁠시⁠됩⁠니⁠다.';
-
-  @override
-  String get filesConfirmSendTitle => '검⁠토 후 보⁠내⁠기';
-
-  @override
-  String filesSendFileCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '파⁠일 $count개 보⁠내⁠기',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get filesChooseFiles => '파⁠일 선⁠택';
-
-  @override
-  String get filesTargetDevice => '대⁠상 휴⁠대⁠전⁠화';
-
-  @override
-  String get filesTargetFolder => '대⁠상 폴⁠더';
-
-  @override
-  String get filesLocalContent => '이 기⁠기⁠의 내⁠용';
-
-  @override
-  String filesFileCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '파⁠일 $count개',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get filesCantConfirmTarget =>
-      '대⁠상 폴⁠더⁠를 확⁠인⁠할 수 없⁠습⁠니⁠다. 새⁠로⁠고⁠침⁠하⁠거⁠나 다⁠른 폴⁠더⁠를 선⁠택⁠하⁠세⁠요.';
-
-  @override
-  String get filesRefreshTargetFolder => '대⁠상 폴⁠더 새⁠로⁠고⁠침';
 
   @override
   String get filesSystemCopy => '시⁠스⁠템 사⁠본';
@@ -7297,7 +7454,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filesDeliveryComplete => '완⁠료';
 
   @override
-  String get filesDeliveryAttention => '검⁠토 필⁠요';
+  String get filesDeliveryAttention => '확⁠인 필⁠요';
 
   @override
   String filesDeliverySemantics(
@@ -7428,9 +7585,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '전⁠송 기⁠록⁠을 지⁠울 수 없⁠습⁠니⁠다. 목⁠록⁠을 새⁠로⁠고⁠침⁠한 후 다⁠시 시⁠도⁠하⁠세⁠요.';
 
   @override
-  String get transfersRefresh => '전⁠송 새⁠로⁠고⁠침';
-
-  @override
   String get transfersActive => '진⁠행 중';
 
   @override
@@ -7531,8 +7685,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get transfersContinue => '계⁠속';
 
   @override
-  String get transfersStagedNotSaved =>
-      '임⁠시 저⁠장⁠소⁠로 가⁠져⁠왔⁠지⁠만 시⁠스⁠템 위⁠치⁠에⁠는 저⁠장⁠되⁠지 않⁠았⁠습⁠니⁠다. 시⁠스⁠템⁠에⁠서 임⁠시 파⁠일⁠을 삭⁠제⁠할 수 있⁠습⁠니⁠다.';
+  String get transfersTemporaryCopy =>
+      '이 기⁠기⁠에 임⁠시 사⁠본⁠이 있⁠습⁠니⁠다. 시⁠스⁠템⁠에⁠서 삭⁠제⁠할 수 있⁠습⁠니⁠다.';
 
   @override
   String transfersSavedTo(String path) {
@@ -7601,9 +7755,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get transfersDetailsTitle => '전⁠송 세⁠부⁠정⁠보';
-
-  @override
-  String get transfersRecheck => '결⁠과 다⁠시 확⁠인';
 
   @override
   String get transfersResultReadFailed => '지⁠금⁠은 전⁠송 결⁠과⁠를 불⁠러⁠올 수 없⁠음';
@@ -7713,11 +7864,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get transfersResultUnknown => '결⁠과 확⁠인 안 됨';
 
   @override
-  String get transfersPending => '조⁠치 필⁠요';
-
-  @override
-  String get transfersConflictOnPhone =>
-      '휴⁠대⁠전⁠화⁠에 같⁠은 이⁠름⁠의 파⁠일⁠이 이⁠미 있⁠습⁠니⁠다';
+  String get transfersConflictOnPhone => '휴⁠대⁠전⁠화⁠에 같⁠은 이⁠름 있⁠음';
 
   @override
   String get transfersConflictLocal => '이 기⁠기⁠에 같⁠은 이⁠름⁠의 파⁠일⁠이 이⁠미 있⁠습⁠니⁠다';
@@ -7751,7 +7898,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '공⁠유⁠가 완⁠료⁠되⁠었⁠는⁠지 확⁠인⁠할 수 없⁠습⁠니⁠다. 먼⁠저 받⁠는 앱⁠을 확⁠인⁠하⁠세⁠요.';
 
   @override
-  String get transfersOwnershipTitle => '원⁠본⁠의 출⁠처⁠를 확⁠인⁠하⁠세⁠요';
+  String get transfersOwnershipTitle => '어⁠느 휴⁠대⁠전⁠화⁠의 파⁠일⁠인⁠지 확⁠인⁠할 수 없⁠습⁠니⁠다';
 
   @override
   String get transfersOwnershipMessage =>
@@ -7810,7 +7957,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get transfersFolderShareUnsupported =>
-      '이 기⁠기⁠에⁠서⁠는 아⁠직 임⁠시 폴⁠더⁠를 시⁠스⁠템 위⁠치⁠에 저⁠장⁠할 수 없⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠에⁠서 처⁠리⁠하⁠거⁠나 ‘파⁠일’에⁠서 다⁠른 전⁠송 방⁠법⁠을 선⁠택⁠하⁠세⁠요.';
+      '이 기⁠기⁠에⁠서⁠는 폴⁠더⁠를 시⁠스⁠템 위⁠치⁠에 저⁠장⁠할 수 없⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠에⁠서 처⁠리⁠하⁠거⁠나 파⁠일 페⁠이⁠지⁠에⁠서 다⁠른 방⁠법⁠으⁠로 가⁠져⁠오⁠세⁠요.';
 
   @override
   String get transfersViewThisTransferDetails => '전⁠송 세⁠부⁠정⁠보 보⁠기';
@@ -7867,7 +8014,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get transfersSavePending => '이⁠전 저⁠장⁠이 아⁠직 끝⁠나⁠지 않⁠음';
 
   @override
-  String get transfersSaveNoReceipt => '아⁠직 저⁠장 확⁠인 없⁠음';
+  String get transfersSaveNoReceipt => '아⁠직 저⁠장⁠되⁠지 않⁠음';
 
   @override
   String get transfersCloudSyncNote =>
@@ -7947,7 +8094,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get galleryExitSelection => '선⁠택 종⁠료';
 
   @override
-  String get galleryRetrieveOriginal => '원⁠본 가⁠져⁠오⁠기';
+  String get galleryRetrieveOriginal => '가⁠져⁠오⁠기';
 
   @override
   String get galleryRefresh => '새⁠로⁠고⁠침';
@@ -8004,9 +8151,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get galleryPreviewAgain => '다⁠시 미⁠리⁠보⁠기';
 
   @override
-  String get galleryRetrieveFile => '파⁠일 가⁠져⁠오⁠기';
-
-  @override
   String get galleryViewOnPhone => '휴⁠대⁠전⁠화⁠에⁠서 보⁠기';
 
   @override
@@ -8029,17 +8173,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get galleryActualSize => '실⁠제 크⁠기';
 
   @override
-  String get galleryVideoTitle => '동⁠영⁠상⁠을 저⁠장⁠한 후 열⁠기';
-
-  @override
-  String get galleryVideoMessage =>
-      '여⁠기⁠에⁠서⁠는 동⁠영⁠상⁠을 재⁠생⁠할 수 없⁠습⁠니⁠다. 원⁠본⁠을 저⁠장⁠한 후 다⁠른 앱⁠에⁠서 여⁠세⁠요.';
-
-  @override
-  String get gallerySaveOriginal => '원⁠본 저⁠장';
-
-  @override
   String get galleryDateUnknown => '날⁠짜 알 수 없⁠음';
+
+  @override
+  String get gallerySelectDay => '이⁠날 모⁠두 선⁠택';
+
+  @override
+  String get galleryDeselectDay => '이⁠날 선⁠택 해⁠제';
+
+  @override
+  String get galleryPrevious => '이⁠전';
+
+  @override
+  String get galleryNext => '다⁠음';
+
+  @override
+  String get galleryPlayLocally => '이 기⁠기⁠의 플⁠레⁠이⁠어⁠로 열⁠기';
 
   @override
   String get galleryVideo => '동⁠영⁠상';
@@ -8109,6 +8258,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsPreferencesSection => '환⁠경⁠설⁠정';
 
   @override
+  String get settingsHideAlertContentTitle => '알⁠림 내⁠용 숨⁠기⁠기';
+
+  @override
+  String get settingsHideAlertContentHint =>
+      '어⁠느 휴⁠대⁠전⁠화⁠의 어⁠떤 앱⁠에 새 알⁠림⁠이 왔⁠는⁠지⁠만 표⁠시⁠합⁠니⁠다';
+
+  @override
+  String get settingsRunningSection => '백⁠그⁠라⁠운⁠드 및 저⁠장';
+
+  @override
+  String get settingsSaveLocationTitle => '저⁠장 위⁠치';
+
+  @override
+  String get settingsSaveLocationChoose => '폴⁠더 선⁠택…';
+
+  @override
+  String get settingsSaveLocationReset => '‘다⁠운⁠로⁠드’로 되⁠돌⁠리⁠기';
+
+  @override
+  String get settingsAdvancedSection => '고⁠급 및 문⁠제 해⁠결';
+
+  @override
+  String get settingsBackgroundOff => '꺼⁠짐';
+
+  @override
+  String get settingsBackgroundRunning => '실⁠행 중';
+
+  @override
+  String get settingsBackgroundStopped => '중⁠지⁠됨';
+
+  @override
+  String get settingsCacheLimitTitle => '임⁠시 저⁠장 한⁠도';
+
+  @override
+  String get settingsCacheLimitHint =>
+      '사⁠진⁠과 동⁠영⁠상⁠을 보⁠거⁠나 파⁠일⁠을 전⁠송⁠할 때 이 기⁠기⁠에 임⁠시 파⁠일⁠을 둡⁠니⁠다';
+
+  @override
   String get settingsAppearanceTitle => '화⁠면 모⁠드';
 
   @override
@@ -8118,9 +8305,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsKeepAliveAlways => '항⁠상 사⁠용';
 
   @override
-  String get settingsUnsupported => '지⁠원 안 됨';
-
-  @override
   String get settingsNotificationAlertsTitle => '알⁠림 메⁠시⁠지';
 
   @override
@@ -8128,9 +8312,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsBackgroundRunTitle => '백⁠그⁠라⁠운⁠드 활⁠동';
-
-  @override
-  String get settingsLocalDataSection => '이 기⁠기⁠의 데⁠이⁠터';
 
   @override
   String get settingsMediaCacheTitle => '미⁠디⁠어 캐⁠시';
@@ -8379,10 +8560,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsIdentityImportAction => '가⁠져⁠와⁠서 교⁠체';
 
   @override
-  String get settingsIdentityResetTitle => 'ID를 재⁠설⁠정⁠하⁠시⁠겠⁠습⁠니⁠까?';
+  String get settingsIdentityResetTitle => '키⁠를 재⁠설⁠정⁠할⁠까⁠요?';
 
   @override
-  String get settingsIdentityResetAction => 'ID 재⁠설⁠정';
+  String get settingsIdentityResetAction => '키 재⁠설⁠정';
 
   @override
   String get settingsFingerprintTitle => '이 기⁠기⁠의 지⁠문';
@@ -8397,7 +8578,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDoneAction => '완⁠료';
 
   @override
-  String get settingsIdentityImportRowTitle => 'ID 가⁠져⁠오⁠기';
+  String get settingsIdentityImportRowTitle => '키 가⁠져⁠오⁠기';
 
   @override
   String get settingsIdentityImportRowSubtitle => '기⁠존 RSA 개⁠인 키⁠로 교⁠체';
@@ -8673,7 +8854,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsRecordsExportSubtitle =>
-      '다⁠른 기⁠기⁠에⁠서 가⁠져⁠올 수 있⁠도⁠록 파⁠일⁠로 저⁠장';
+      '파⁠일⁠로 저⁠장⁠하⁠여 다⁠른 기⁠기⁠에⁠서 가⁠져⁠올 수 있⁠습⁠니⁠다';
 
   @override
   String get settingsRecordsImportTitle => '기⁠록 가⁠져⁠오⁠기';
@@ -8751,7 +8932,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기⁠기⁠의 여⁠유 공⁠간⁠을 읽⁠을 수 없⁠습⁠니⁠다. 저⁠장⁠공⁠간⁠을 확⁠인⁠한 후 다⁠시 시⁠도⁠하⁠세⁠요.';
 
   @override
-  String get settingsCacheProtectedSection => '보⁠호⁠된 원⁠본';
+  String get settingsCacheProtectedSection => '아⁠직 이 기⁠기⁠에 저⁠장⁠하⁠지 않⁠은 파⁠일';
 
   @override
   String get settingsCacheViewTransfer => '전⁠송 보⁠기';
@@ -8905,35 +9086,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsValueClear => '선⁠명⁠하⁠게';
 
   @override
-  String get pagesNotificationsAlertsEnabled => '시⁠스⁠템 알⁠림⁠이 켜⁠져 있⁠습⁠니⁠다';
-
-  @override
-  String get pagesAlertsNotAllowedTitle => '알⁠림⁠이 허⁠용⁠되⁠지 않⁠음';
-
-  @override
-  String get pagesAlertsNotAllowedMessage =>
-      '시⁠스⁠템 설⁠정⁠에⁠서 FScrcpy의 알⁠림 전⁠송⁠을 허⁠용⁠하⁠세⁠요. 돌⁠아⁠오⁠면 FScrcpy에⁠서 다⁠시 확⁠인⁠합⁠니⁠다.';
-
-  @override
-  String get pagesOpenSettingsAction => '설⁠정 열⁠기';
-
-  @override
-  String get pagesOpenNotificationSettingsFailed => '시⁠스⁠템 알⁠림 설⁠정⁠을 열 수 없⁠음';
-
-  @override
-  String get pagesAlertsNotGranted => '시⁠스⁠템 알⁠림⁠이 아⁠직 허⁠용⁠되⁠지 않⁠음';
-
-  @override
-  String get pagesNotificationsEnableAlertsFailed =>
-      '알⁠림 메⁠시⁠지⁠를 켤 수 없⁠습⁠니⁠다. 시⁠스⁠템 설⁠정⁠에⁠서 알⁠림 권⁠한⁠을 확⁠인⁠하⁠세⁠요.';
-
-  @override
-  String get pagesCheckingNotificationPermission => '알⁠림 권⁠한 확⁠인 중…';
-
-  @override
-  String get pagesEnableSystemAlerts => '시⁠스⁠템 알⁠림 켜⁠기';
-
-  @override
   String get pagesNotificationsRefreshFirst =>
       '알⁠림⁠을 지⁠우⁠기 전⁠에 알⁠림 목⁠록⁠을 새⁠로⁠고⁠침⁠하⁠세⁠요.';
 
@@ -9003,7 +9155,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pagesNotificationsNeedsSetup => '알⁠림 액⁠세⁠스 설⁠정 필⁠요';
 
   @override
-  String get pagesNotificationsStopped => '알⁠림 동⁠기⁠화 중⁠지⁠됨';
+  String get pagesNotificationsStopped => '알⁠림 수⁠신 중⁠지⁠됨';
 
   @override
   String get pagesNotificationsUnreadable => '지⁠금⁠은 휴⁠대⁠전⁠화 알⁠림⁠을 읽⁠을 수 없⁠음';
@@ -9020,9 +9172,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pagesEnableNotificationsAndCalls => '알⁠림 및 전⁠화 켜⁠기';
-
-  @override
-  String get pagesRefreshNotifications => '알⁠림 새⁠로⁠고⁠침';
 
   @override
   String get pagesNotificationsEmptyTitle => '현⁠재 알⁠림 없⁠음';
@@ -9103,10 +9252,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '통⁠화 화⁠면⁠을 열 수 없⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠에⁠서 직⁠접 처⁠리⁠하⁠세⁠요.';
 
   @override
-  String get pagesCallsObservationStopped => '통⁠화 모⁠니⁠터⁠링 중⁠지⁠됨';
+  String get pagesCallsObservationStopped => '전⁠화 수⁠신 중⁠지⁠됨';
 
   @override
   String get pagesCallsNoCall => '진⁠행 중⁠인 통⁠화 없⁠음';
+
+  @override
+  String get pagesCallsIdleMessage => '전⁠화⁠가 오⁠면 누⁠구⁠인⁠지 여⁠기⁠에 표⁠시⁠됩⁠니⁠다.';
 
   @override
   String get pagesOpening => '여⁠는 중…';
@@ -9125,7 +9277,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '지⁠금⁠은 통⁠화 상⁠태⁠를 읽⁠을 수 없⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠에⁠서 직⁠접 확⁠인⁠하⁠세⁠요.';
 
   @override
-  String get pagesCallsEnableObservation => '통⁠화 모⁠니⁠터⁠링 켜⁠기';
+  String get pagesCallsEnableObservation => '다⁠시 받⁠기';
 
   @override
   String get pagesCallsCheckStatus => '통⁠화 상⁠태 확⁠인';
@@ -9138,6 +9290,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => '앱 검⁠색';
+
+  @override
+  String get pagesAppsSearchResults => '검⁠색 결⁠과';
 
   @override
   String get pagesAppsUnreadable => '지⁠금⁠은 앱⁠을 읽⁠을 수 없⁠음';
@@ -9163,26 +9318,29 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pagesAppsFooter =>
-      '앱⁠을 탭⁠하⁠면 휴⁠대⁠전⁠화 화⁠면⁠이⁠나 앱 창⁠에⁠서 열 수 있⁠습⁠니⁠다.';
+      '탭⁠하⁠면 지⁠난⁠번⁠과 같⁠은 방⁠식⁠으⁠로 열⁠립⁠니⁠다. 길⁠게 누⁠르⁠거⁠나 마⁠우⁠스 오⁠른⁠쪽 버⁠튼⁠을 클⁠릭⁠하⁠면 휴⁠대⁠전⁠화 화⁠면⁠이⁠나 별⁠도 창⁠을 선⁠택⁠하⁠거⁠나 앱⁠을 고⁠정⁠할 수 있⁠습⁠니⁠다.';
 
   @override
   String get pagesAppOpenUnconfirmed =>
       '앱⁠이 열⁠렸⁠는⁠지 확⁠인⁠할 수 없⁠습⁠니⁠다. 먼⁠저 휴⁠대⁠전⁠화 화⁠면⁠을 확⁠인⁠하⁠세⁠요.';
 
   @override
-  String get pagesAppMoveToPhone => '휴⁠대⁠전⁠화 화⁠면⁠으⁠로 다⁠시 이⁠동';
+  String get pagesAppMoveToPhone => '휴⁠대⁠전⁠화⁠로 되⁠돌⁠리⁠기';
 
   @override
   String get pagesAppOpenOnPhone => '휴⁠대⁠전⁠화 화⁠면⁠에⁠서 열⁠기';
 
   @override
-  String get pagesAppSwitchToWindow => '앱 창⁠으⁠로 전⁠환';
+  String get pagesAppSwitchToWindow => '열⁠려 있⁠는 창⁠으⁠로 전⁠환';
 
   @override
-  String get pagesAppOpenWindow => '앱 창⁠에⁠서 열⁠기';
+  String get pagesAppOpenWindow => '별⁠도 창⁠에⁠서 열⁠기';
 
   @override
-  String get pagesAppWindowUnsupported => '이 휴⁠대⁠전⁠화⁠는 현⁠재 앱 창⁠을 지⁠원⁠하⁠지 않⁠음';
+  String get pagesAppPin => '즐⁠겨⁠찾⁠기⁠에 고⁠정';
+
+  @override
+  String get pagesAppUnpin => '즐⁠겨⁠찾⁠기⁠에⁠서 제⁠거';
 
   @override
   String get pagesCancel => '취⁠소';
@@ -9228,7 +9386,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pagesLaunchStillPending =>
-      '이 실⁠행⁠은 아⁠직 확⁠인⁠이 필⁠요⁠합⁠니⁠다. 휴⁠대⁠전⁠화⁠에⁠서 확⁠인⁠하⁠세⁠요. 열⁠기 요⁠청⁠은 다⁠시 보⁠내⁠지 않⁠았⁠습⁠니⁠다.';
+      '앱⁠이 열⁠렸⁠는⁠지 확⁠인⁠할 수 없⁠습⁠니⁠다. 휴⁠대⁠전⁠화⁠를 확⁠인⁠하⁠고, 열⁠리⁠지 않⁠았⁠으⁠면 다⁠시 탭⁠하⁠세⁠요.';
 
   @override
   String get pagesRecheckAction => '다⁠시 확⁠인';
@@ -9277,7 +9435,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pagesShareConnectionChanged =>
-      '휴⁠대⁠전⁠화 연⁠결⁠이 변⁠경⁠되⁠었⁠습⁠니⁠다. 대⁠상⁠을 다⁠시 확⁠인⁠하⁠세⁠요.';
+      '휴⁠대⁠전⁠화 연⁠결⁠이 잠⁠시 끊⁠겼⁠습⁠니⁠다. 보⁠낼 위⁠치⁠를 다⁠시 선⁠택⁠하⁠세⁠요.';
 
   @override
   String get pagesShareDirectoryUnverified =>

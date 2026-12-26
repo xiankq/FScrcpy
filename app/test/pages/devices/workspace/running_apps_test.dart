@@ -30,8 +30,8 @@ void main() {
           localizationsDelegates: appLocalizationsDelegates,
           theme: ConnectTokens.theme(Brightness.light),
           home: const Scaffold(
-            body: CustomScrollView(
-              slivers: [
+            body: Column(
+              children: [
                 RunningApps(
                   device: DeviceSnapshot(
                     id: 'pixel',

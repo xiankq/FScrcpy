@@ -55,6 +55,7 @@ class ActivitiesPage extends HookConsumerWidget {
         .then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return PageFrame(
       title: context.l10n.pagesActivitiesTitle,
+      subtitle: deviceName(device),
       child: AsyncContent<ActivityCollection>(
         loadingPlaceholder: GroupedListView(
           padding: _contentPadding,

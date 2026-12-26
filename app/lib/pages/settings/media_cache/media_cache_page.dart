@@ -13,7 +13,9 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/media_cache_blocker.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/documents/system_file_share_form.dart';
@@ -149,6 +151,36 @@ class MediaCachePage extends HookConsumerWidget {
                 ],
               ),
               SectionFooter(context.l10n.settingsCacheFooter),
+              SettingsGroup(
+                children: [
+                  Builder(
+                    builder: (anchor) => AppListRow(
+                      title: Text(context.l10n.settingsCacheLimitTitle),
+                      value: _size(data.budgetBytes),
+                      chevron: true,
+                      onTap: () async {
+                        final next = await showChoicePicker<int>(
+                          context: context,
+                          anchor: anchor,
+                          title: (l10n) => l10n.settingsCacheLimitTitle,
+                          options: mediaCacheLimits(data),
+                          label: (_, value) => _size(value),
+                          isSelected: (value) => value == data.budgetBytes,
+                        );
+                        if (next == null || !context.mounted || !ownsScope()) {
+                          return;
+                        }
+                        await performAction(
+                          context,
+                          () => cache.configure(budgetBytes: next),
+                        );
+                        ref.invalidate(cacheStatusProvider);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              SectionFooter(context.l10n.settingsCacheLimitHint),
               if (!data.spaceVerified)
                 StateNote(context.l10n.settingsCacheSpaceUnverified),
               if (protectedItems.isNotEmpty)

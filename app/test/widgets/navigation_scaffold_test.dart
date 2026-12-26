@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
+import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
+import 'package:fscrcpy/core/control/video_quality.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_connection_control.dart';
@@ -17,9 +19,12 @@ import 'package:fscrcpy/core/lifecycle/state_subscription.dart';
 import 'package:fscrcpy/core/lifecycle/state_subscription_provider.dart';
 import 'package:fscrcpy/core/media/audio_error_notifier.dart';
 import 'package:fscrcpy/pages/devices/widgets/device_card.dart';
+import 'package:fscrcpy/pages/devices/workspace/device_management_page.dart';
 import 'package:fscrcpy/pages/devices/workspace/device_workspace_page.dart';
 import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/settings_management.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart' show AppIcons;
 import 'package:fscrcpy/router/route_resource_resolver_provider.dart';
@@ -41,17 +46,20 @@ void main() {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: ConnectTokens.theme(Brightness.dark),
-        home: DesktopWindowInsets(
-          left: 72,
-          right: 0,
-          top: 28,
-          child: AppNavigationShell(
-            uri: Uri(path: '/devices'),
-            child: ListView(
-              controller: scroll,
-              children: const [SizedBox(height: 1200)],
+      ProviderScope(
+        overrides: [recoveryStateProvider.overrideWith(FixedRecovery.new)],
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.dark),
+          home: DesktopWindowInsets(
+            left: 72,
+            right: 0,
+            top: 28,
+            child: AppNavigationShell(
+              uri: Uri(path: '/devices'),
+              child: ListView(
+                controller: scroll,
+                children: const [SizedBox(height: 1200)],
+              ),
             ),
           ),
         ),
@@ -64,7 +72,7 @@ void main() {
     expect(tester.getSize(sidebar).width, 72);
     scroll.jumpTo(190);
 
-    tester.view.physicalSize = const Size(900, 660);
+    tester.view.physicalSize = const Size(1100, 660);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.getSize(sidebar).width, inExclusiveRange(72, 220));
@@ -100,6 +108,7 @@ void main() {
         ProviderScope(
           overrides: [
             stateSubscriptionProvider.overrideWithValue(subscription),
+            preferencesProvider.overrideWith(FixedPreferences.new),
             deviceListProvider.overrideWith(
               () => FixedDeviceList(
                 devices: [
@@ -122,7 +131,8 @@ void main() {
               ),
             ),
             recoveryStateProvider.overrideWith(FixedRecovery.new),
-            preferencesProvider.overrideWith(FixedPreferences.new),
+            settingsManagementProvider.overrideWithValue(_Settings()),
+            videoQualityControlProvider.overrideWithValue(_Quality()),
             deviceConnectionsProvider.overrideWithValue(_ConnectionControl()),
             audioErrorProvider.overrideWith(_AudioError.new),
             routeResourceResolverProvider.overrideWithValue(
@@ -167,13 +177,15 @@ void main() {
       expect(tester.getSize(find.byKey(sidebar)).width, 72);
       await resize(839);
       expect(tester.getSize(find.byKey(sidebar)).width, 72);
-      await resize(840);
-      expect(tester.getSize(find.byKey(sidebar)).width, 220);
-      await resize(1079);
       expect(find.byType(DeviceWorkspacePage), findsNothing);
+      await resize(840);
+      expect(tester.getSize(find.byKey(sidebar)).width, 72);
+      expect(find.byType(DeviceWorkspacePage), findsOneWidget);
+      await resize(1079);
+      expect(tester.getSize(find.byKey(sidebar)).width, 72);
 
       await resize(1080);
-      expect(find.byType(DeviceWorkspacePage), findsOneWidget);
+      expect(tester.getSize(find.byKey(sidebar)).width, 220);
       expect(find.byType(DeviceCard), findsNWidgets(2));
       expect(
         tester.getTopRight(find.byType(DeviceCard).first).dx,
@@ -181,6 +193,20 @@ void main() {
       );
       await resize(1180, 780);
 
+      // 未显式点选时，任务页也属于双栏默认展示的第一台设备。
+      await tester.tap(find.byIcon(AppIcons.deviceManagement));
+      await tester.pumpAndSettle();
+      await resize(839);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<DeviceWorkspacePage>(find.byType(DeviceWorkspacePage))
+            .device
+            .id,
+        connected,
+      );
+      await resize(1180, 780);
       await tester.tap(find.text('Pixel 9'));
       await tester.pumpAndSettle();
       expect(
@@ -190,6 +216,25 @@ void main() {
             .id,
         offline,
       );
+
+      // 任务页在右侧打开，设备列表留着；窗口变窄时接到整个窗口，不丢掉当前页面。
+      await tester.tap(find.byIcon(AppIcons.deviceManagement));
+      await tester.pumpAndSettle();
+      expect(find.byType(DeviceManagementPage), findsOneWidget);
+      expect(find.byType(DeviceCard), findsNWidgets(2));
+      await resize(839);
+      expect(find.byType(DeviceManagementPage), findsOneWidget);
+      expect(find.byType(DeviceCard), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await resize(1180, 780);
+      await tester.tap(find.byIcon(AppIcons.deviceManagement));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(DeviceManagementPage), findsNothing);
+      expect(find.byType(DeviceCard), findsNWidgets(2));
+
       await resize(839);
       expect(find.byType(DeviceCard), findsNothing);
       expect(
@@ -386,6 +431,16 @@ class _WorkspaceSession implements AppSession {
   Stream<RuntimeEvent> get events => const Stream.empty();
   @override
   Future<void> Function()? get close => null;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Settings implements SettingsManagement {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Quality implements VideoQualityControl {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

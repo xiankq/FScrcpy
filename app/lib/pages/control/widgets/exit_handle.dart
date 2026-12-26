@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_tools.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
@@ -15,28 +18,9 @@ import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
 class ExitHandle extends StatefulWidget {
-  const ExitHandle({
-    super.key,
-    required this.onExit,
-    required this.deviceLabel,
-    this.connectionLabel,
-    this.soundControl,
-    this.onSleep,
-    this.onScreenshot,
-    this.onConvert,
-    this.onMoveToPhone,
-    this.onKeyboard,
-    this.onRotate,
-    this.onSwitchWindow,
-    this.independent = false,
-  });
-  final VoidCallback onExit;
-  final String deviceLabel;
-  final String? connectionLabel;
+  const ExitHandle({super.key, required this.tools, this.soundControl});
+  final RemoteTools tools;
   final Widget? soundControl;
-  final VoidCallback? onSleep, onScreenshot, onConvert, onKeyboard, onRotate;
-  final VoidCallback? onSwitchWindow, onMoveToPhone;
-  final bool independent;
   static const initialTopFraction = 0.44;
 
   /// 初始叠加区域也在恢复内容中预留位置。远控稿将快捷按钮放在右侧，
@@ -106,6 +90,7 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
   bool get docked => !dragging && !animation.isAnimating;
 
   void settle([double velocity = 0]) {
+    HapticFeedback.selectionClick();
     final midpoint = (dragBounds.left + dragBounds.right) / 2;
     final target = offset.dx >= midpoint ? dragBounds.right : dragBounds.left;
     setState(() {
@@ -137,6 +122,17 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
   }
 
   void closePanel() => popover.close();
+
+  RemoteTools get tools => widget.tools;
+  final _handle = GlobalKey();
+
+  /// 面板收起后，清晰度选项从把手展开。
+  VoidCallback? get openQuality {
+    final choose = tools.onQuality;
+    return choose == null
+        ? null
+        : () => unawaited(choose(_handle.currentContext!));
+  }
 
   VoidCallback? closeThen(VoidCallback? callback) => callback == null
       ? null
@@ -228,9 +224,10 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                   ? liquid.GlassMenuAlignment.centerRight
                   : liquid.GlassMenuAlignment.centerLeft,
               triggerBuilder: (context, _) => Semantics(
+                key: _handle,
                 label: context.l10n.controlExpandTools(
-                  widget.deviceLabel,
-                  widget.connectionLabel ??
+                  tools.deviceLabel,
+                  tools.connectionLabel ??
                       context.l10n.controlConnectionUnverified,
                 ),
                 button: true,
@@ -274,7 +271,7 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                 child: Semantics(
                   container: true,
                   label: context.l10n.controlToolsLabel(
-                    widget.independent
+                    tools.independent
                         ? context.l10n.controlModeAppWindow
                         : context.l10n.controlModeFullScreen,
                   ),
@@ -286,9 +283,9 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                       spacing: DesignTokens.spacingSm,
                       children: [
                         _PanelHeader(
-                          deviceLabel: widget.deviceLabel,
+                          deviceLabel: tools.deviceLabel,
                           connectionLabel:
-                              widget.connectionLabel ??
+                              tools.connectionLabel ??
                               context.l10n.controlConnectionUnverified,
                           onCollapse: closePanel,
                         ),
@@ -305,50 +302,28 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                                         icon: LucideIcons.volume2,
                                         label: context.l10n.controlAudioLabel,
                                       ),
-                                  RemoteToolAction(
-                                    icon: LucideIcons.moon,
-                                    label: context.l10n.controlSleep,
-                                    onPressed: closeThen(widget.onSleep),
-                                  ),
-                                  RemoteToolAction(
-                                    icon: LucideIcons.camera,
-                                    label: context.l10n.controlScreenshot,
-                                    onPressed: closeThen(widget.onScreenshot),
-                                  ),
-                                  if (!widget.independent)
-                                    RemoteToolAction(
-                                      icon: LucideIcons.appWindow,
-                                      label: context
-                                          .l10n
-                                          .controlConvertToAppWindow,
-                                      onPressed: closeThen(widget.onConvert),
+                                  for (final tool in [
+                                    tools.screenshotTool(context.l10n),
+                                    tools.screenOffTool(context.l10n),
+                                    RemoteToolItem(
+                                      icon: LucideIcons.keyboard,
+                                      label: context.l10n.controlKeyboard,
+                                      onPressed: tools.onKeyboard,
                                     ),
-                                  if (widget.independent)
-                                    RemoteToolAction(
-                                      icon: LucideIcons.smartphone,
-                                      label:
-                                          context.l10n.controlMoveToPhoneScreen,
-                                      onPressed: closeThen(
-                                        widget.onMoveToPhone,
-                                      ),
+                                    tools.rotateTool(context.l10n),
+                                    RemoteToolItem(
+                                      icon: LucideIcons.gauge,
+                                      label: context.l10n.controlClarity,
+                                      onPressed: openQuality,
                                     ),
-                                  RemoteToolAction(
-                                    icon: LucideIcons.keyboard,
-                                    label: context.l10n.controlKeyboard,
-                                    onPressed: closeThen(widget.onKeyboard),
-                                  ),
-                                  RemoteToolAction(
-                                    icon: LucideIcons.rotateCw,
-                                    label: context.l10n.controlRotate,
-                                    onPressed: closeThen(widget.onRotate),
-                                  ),
-                                  if (widget.onSwitchWindow != null)
+                                    tools.windowTool(context.l10n),
+                                    ?tools.switchTool(context.l10n),
+                                    tools.lockTool(context.l10n),
+                                  ])
                                     RemoteToolAction(
-                                      icon: LucideIcons.layoutGrid,
-                                      label: context.l10n.controlSwitchWindow,
-                                      onPressed: closeThen(
-                                        widget.onSwitchWindow,
-                                      ),
+                                      icon: tool.icon,
+                                      label: tool.label,
+                                      onPressed: closeThen(tool.onPressed),
                                     ),
                                 ])
                                   SizedBox(width: tileWidth, child: action),
@@ -362,7 +337,7 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                           expand: true,
                           icon: LucideIcons.power,
                           label: context.l10n.controlCloseScreen,
-                          onPressed: closeThen(widget.onExit),
+                          onPressed: closeThen(tools.onExit),
                         ),
                       ],
                     ),

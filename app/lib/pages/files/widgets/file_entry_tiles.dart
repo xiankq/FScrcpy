@@ -39,14 +39,12 @@ class FolderListTile extends StatelessWidget {
     required this.selected,
     required this.selectionActive,
     required this.onTap,
-    required this.onLongPress,
   });
 
   final FileCatalogEntry folder;
   final bool selected;
   final bool selectionActive;
   final VoidCallback onTap;
-  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +66,6 @@ class FolderListTile extends StatelessWidget {
           : null,
       chevron: !selectionActive,
       onTap: fileCanOpen(folder) || selectionActive ? onTap : null,
-      onLongPress: onLongPress,
     );
   }
 }
@@ -80,14 +77,12 @@ class FileListTile extends StatelessWidget {
     required this.selected,
     required this.selectionActive,
     required this.onTap,
-    required this.onLongPress,
   });
 
   final FileCatalogEntry file;
   final bool selected;
   final bool selectionActive;
   final VoidCallback onTap;
-  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +118,6 @@ class FileListTile extends StatelessWidget {
           : null,
       chevron: !selectionActive,
       onTap: openable || selectionActive ? onTap : null,
-      onLongPress: onLongPress,
     );
   }
 }
@@ -180,14 +174,12 @@ class FolderGridTile extends StatelessWidget {
     required this.selected,
     required this.selectionActive,
     required this.onTap,
-    required this.onLongPress,
   });
 
   final FileCatalogEntry folder;
   final bool selected;
   final bool selectionActive;
   final VoidCallback onTap;
-  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +191,6 @@ class FolderGridTile extends StatelessWidget {
       button: openable || manageable,
       selected: selected,
       onTap: openable || selectionActive ? onTap : null,
-      onLongPress: onLongPress,
       thumbnail: const _GridGlyph(icon: folderKindIcon, color: folderKindColor),
       mark: selectionActive && manageable
           ? SelectionMark(selected: selected, overlay: true)
@@ -219,7 +210,6 @@ class FileGridTile extends StatelessWidget {
     required this.selected,
     required this.selectionActive,
     required this.onTap,
-    required this.onLongPress,
   });
 
   final DeviceSnapshot device;
@@ -227,7 +217,6 @@ class FileGridTile extends StatelessWidget {
   final bool selected;
   final bool selectionActive;
   final VoidCallback onTap;
-  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +232,6 @@ class FileGridTile extends StatelessWidget {
       button: openable || manageable,
       selected: selected,
       onTap: openable || selectionActive ? onTap : null,
-      onLongPress: onLongPress,
       thumbnail: Stack(
         fit: StackFit.expand,
         children: [
@@ -317,7 +305,6 @@ class _GridTile extends StatelessWidget {
     required this.button,
     required this.selected,
     required this.onTap,
-    required this.onLongPress,
     required this.thumbnail,
     required this.mark,
     required this.name,
@@ -327,7 +314,7 @@ class _GridTile extends StatelessWidget {
 
   final String semanticsLabel;
   final bool button, selected;
-  final VoidCallback? onTap, onLongPress;
+  final VoidCallback? onTap;
   final Widget thumbnail;
   final Widget? mark;
   final String name, tooltip;
@@ -360,7 +347,6 @@ class _GridTile extends StatelessWidget {
                 : colors.page.withAlpha(0),
           ),
           onTap: onTap,
-          onLongPress: onLongPress,
           child: Padding(
             padding: _gridTilePadding,
             child: Column(

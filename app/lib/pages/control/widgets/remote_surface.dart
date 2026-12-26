@@ -41,6 +41,12 @@ class RemoteSurface extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onPointerHover: (event) => inputs.hover(event, viewport, sourceSize),
         onPointerSignal: (event) => inputs.scroll(event, viewport, sourceSize),
+        onPointerPanZoomStart: (event) =>
+            inputs.trackpad(event, viewport, sourceSize),
+        onPointerPanZoomUpdate: (event) =>
+            inputs.trackpad(event, viewport, sourceSize),
+        onPointerPanZoomEnd: (event) =>
+            inputs.trackpad(event, viewport, sourceSize),
         onPointerDown: (event) =>
             inputs.pointer(event, .down, viewport, sourceSize),
         onPointerMove: (event) =>
@@ -193,18 +199,20 @@ class RemoteStage extends StatelessWidget {
                 presentation.appLaunchUnknown ||
                 presentation.sessionEnded) &&
             !needsWake &&
-            presentation.errorCode != 'device_asleep')
-          recovery
-        else if (!loading && presentation.paused && !screenOff)
+            presentation.errorCode != 'device_asleep') ...[
+          const _StalePicture(),
+          recovery,
+        ] else if (!loading &&
+            presentation.paused &&
+            // 上面开着菜单或弹窗时画面也会停一下，那是用户自己打开的，不用提示。
+            !presentation.covered &&
+            !screenOff) ...[
+          const _StalePicture(),
           Align(
-            alignment: Alignment.topCenter,
             child: SafeArea(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  DesignTokens.spacingLg,
-                  DesignTokens.spacingSm,
-                  DesignTokens.spacingLg,
-                  0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DesignTokens.spacingLg,
                 ),
                 child: AppBanner(
                   message: context.l10n.controlPaused,
@@ -213,6 +221,7 @@ class RemoteStage extends StatelessWidget {
               ),
             ),
           ),
+        ],
         if (ime)
           Positioned(
             left: 0,
@@ -227,6 +236,9 @@ class RemoteStage extends StatelessWidget {
               enableSuggestions: !sensitive,
               autocorrect: !sensitive,
               enableInteractiveSelection: !sensitive,
+              // 点手机画面或按回车后仍留在输入法里，不用再点一次「键盘」。
+              onTapOutside: (_) {},
+              onEditingComplete: () {},
               onSubmitted: (_) {
                 if (!inputs.canSendInput) return;
                 for (final action in [
@@ -285,4 +297,20 @@ class RemoteStage extends StatelessWidget {
       ],
     );
   }
+}
+
+/// 画面停在旧内容上时压暗：一眼看出不是实时的，提示放在中间，不挡应用的标题和搜索栏。
+class _StalePicture extends StatelessWidget {
+  const _StalePicture();
+
+  static const _opacity = .55;
+
+  @override
+  Widget build(BuildContext context) => Positioned.fill(
+    child: IgnorePointer(
+      child: ColoredBox(
+        color: DesignTokens.colorViewport.withValues(alpha: _opacity),
+      ),
+    ),
+  );
 }

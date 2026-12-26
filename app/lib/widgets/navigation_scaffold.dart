@@ -9,6 +9,7 @@ import 'package:foldable/foldable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
+import 'package:fscrcpy/core/files/transfer_query_provider.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/styles/theme.dart';
@@ -66,7 +67,10 @@ class NavigationScaffold extends HookConsumerWidget {
         key: const ValueKey('app-bottom-navigation'),
         tabs: [
           for (final destination in destinations)
-            liquid.GlassTab(icon: Icon(destination.$1), label: destination.$2),
+            liquid.GlassTab(
+              icon: _DestinationIcon(destination),
+              label: destination.$2,
+            ),
         ],
         selectedIndex: tab,
         onTabSelected: selectTab,
@@ -186,9 +190,33 @@ List<(IconData, String, String)> appDestinations(AppLocalizations l10n) => [
   (AppIcons.navigationSettings, l10n.commonNavSettings, '/settings'),
 ];
 
+/// 导航图形；「传输」带正在进行的批次数，有同名文件等用户决定时换成警示色。
+class _DestinationIcon extends ConsumerWidget {
+  const _DestinationIcon(this.destination, {this.size, this.color});
+
+  final (IconData, String, String) destination;
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final icon = Icon(destination.$1, size: size, color: color);
+    if (destination.$3 != '/transfers') return icon;
+    final activity = ref.watch(transferActivityProvider);
+    if (activity.active == 0) return icon;
+    final colors = AppColors.of(context);
+    return Badge.count(
+      count: activity.active,
+      backgroundColor: activity.needsChoice ? colors.error : colors.primary,
+      textColor: colors.onPrimary,
+      child: icon,
+    );
+  }
+}
+
 /// 普通路由共用的导航外壳；沉浸页面位于根 Navigator。
 ///
-/// 600 ≤ W < 840 或 H < 480 时为 72 点导航轨道，W ≥ 840 时为 220 点文字侧栏，
+/// 600 ≤ W < 1080 或 H < 480 时为 72 点导航轨道，W ≥ 1080 时为 220 点文字侧栏，
 /// 见 designs/design.md「自适应窗口与形态」。
 class AppNavigationShell extends StatelessWidget {
   const AppNavigationShell({super.key, required this.child, required this.uri});
@@ -215,9 +243,9 @@ class AppNavigationShell extends StatelessWidget {
       child: FoldAwareBuilder(
         builder: (context, constraints, fold) {
           final window = windowEnvironmentOf(context);
-          final sizeClass = WindowEnvironment.sizeClassFor(
-            constraints.maxWidth - window.insets.left - window.insets.right,
-          );
+          final usableWidth =
+              constraints.maxWidth - window.insets.left - window.insets.right;
+          final sizeClass = WindowEnvironment.sizeClassFor(usableWidth);
           final short =
               constraints.maxWidth > constraints.maxHeight &&
               constraints.maxHeight < AdaptiveWindowMetrics.shortHeight;
@@ -257,7 +285,8 @@ class AppNavigationShell extends StatelessWidget {
               verticalBar == null &&
               !duoInnerPortrait &&
               (sizeClass != WindowSizeClass.compact || divider != null);
-          final rail = sizeClass == WindowSizeClass.medium || short;
+          final rail =
+              usableWidth < AdaptiveWindowMetrics.sidebarWidth || short;
           final requestedWidth = rail
               ? DesignTokens.componentNavigationRailWidth
               : DesignTokens.componentSidebarWidth;
@@ -506,7 +535,7 @@ class _NavigationDestination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, label, path) = destination;
+    final (_, label, path) = destination;
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
     const glyph = DesignTokens.componentBarGlyphSize;
@@ -580,7 +609,11 @@ class _NavigationDestination extends StatelessWidget {
                     PositionedDirectional(
                       start: iconStart,
                       top: iconTop,
-                      child: Icon(icon, size: glyph, color: iconColor),
+                      child: _DestinationIcon(
+                        destination,
+                        size: glyph,
+                        color: iconColor,
+                      ),
                     ),
                     // 轨道标签在图形下方，随展开淡出。
                     if (expansion < 1)

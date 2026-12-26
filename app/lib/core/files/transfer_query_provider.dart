@@ -72,6 +72,20 @@ Future<FileTransferCollection> transferHistory(Ref ref) {
   return query.read();
 }
 
+/// 导航上的提醒：还有几批在传，其中有没有等用户决定的。
+@riverpod
+({int active, bool needsChoice}) transferActivity(Ref ref) {
+  final history = ref.watch(transferHistoryProvider).value;
+  final active = [
+    for (final batch in history?.batches ?? const <FileTransferBatch>[])
+      if (batch.status.isActive) batch,
+  ];
+  return (
+    active: active.length,
+    needsChoice: active.any((batch) => batch.status == .conflict),
+  );
+}
+
 @Riverpod(retry: _noRetry)
 Future<FileTransferSnapshot> transferDetails(Ref ref, String id) {
   final query = ref.watch(_detailsReadProvider(id));

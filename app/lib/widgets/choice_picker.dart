@@ -67,7 +67,7 @@ Future<T?> showChoicePicker<T>({
     fittedHeight:
         SheetHeader.height +
         DesignTokens.spacingSm +
-        rows.length * DesignTokens.componentListRowHeight +
+        rows.length * listRowHeight +
         DesignTokens.spacingXxl,
     builder: (context) => SafeArea(
       top: false,

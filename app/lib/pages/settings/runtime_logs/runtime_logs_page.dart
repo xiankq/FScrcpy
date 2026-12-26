@@ -17,7 +17,6 @@ import 'package:fscrcpy/widgets/chips.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/overlays.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
@@ -162,7 +161,6 @@ class RuntimeLogsPage extends HookConsumerWidget {
                   children: [
                     SettingsRow(
                       icon: AppIcons.send,
-                      color: FunctionTone.transfer,
                       title: context.l10n.settingsLogsExportAction,
                       onTap: logger == null || busy.value ? null : exportLogs,
                     ),

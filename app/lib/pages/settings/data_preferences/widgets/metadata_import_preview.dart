@@ -6,7 +6,6 @@ import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
@@ -42,7 +41,6 @@ class MetadataImportPreview extends HookWidget {
             children: [
               SettingsRow(
                 icon: LucideIcons.smartphone,
-                color: FunctionTone.archive,
                 title: duplicate
                     ? context.l10n.settingsImportAlreadyDone
                     : context.l10n.settingsImportWillAdd(preview.newRecords),

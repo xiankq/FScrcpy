@@ -148,8 +148,7 @@ class RemoteRecoveryPanel extends StatelessWidget {
     }
 
     // 画面上的恢复提示是横幅：圆角 24、内距 18/12、`label` 标题（design.md「菜单、确认框与抽屉」）。
-    return Align(
-      alignment: Alignment.topCenter,
+    return Center(
       child: SafeArea(
         minimum: const EdgeInsets.fromLTRB(
           DesignTokens.spacingLg,

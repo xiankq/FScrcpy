@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:fscrcpy/core/notifications/models/system_notice.dart';
+import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
@@ -72,4 +75,52 @@ class SystemNotificationsScope extends InheritedWidget {
   @override
   bool updateShouldNotify(SystemNotificationsScope oldWidget) =>
       notifications != oldWidget.notifications;
+}
+
+/// 工作台和设置页共用授权流程。离开应用去设置时，返回后需再次核对渠道。
+Future<bool> requestAlertPermission(
+  BuildContext context,
+  SystemNotifications alerts,
+  SystemNotificationKind kind, {
+  bool includeCalls = false,
+  required VoidCallback onSettingsOpened,
+}) async {
+  final permission = await alerts.ensurePermission(
+    kind,
+    includeCalls: includeCalls,
+  );
+  if (!context.mounted) return false;
+  switch (permission) {
+    case .granted:
+      return true;
+    case .needsSettings:
+      if (await confirm(
+            context,
+            (l10n) => l10n.settingsAlertsNotAllowedTitle,
+            (l10n) => l10n.settingsAlertsNotAllowedMessage,
+            action: (l10n) => l10n.settingsOpenSettingsAction,
+          ) &&
+          context.mounted) {
+        final opened = await alerts.openSettings();
+        if (!context.mounted) return false;
+        if (opened) {
+          onSettingsOpened();
+        } else {
+          feedback(
+            context,
+            context.l10n.settingsOpenNotificationSettingsFailed,
+          );
+        }
+      }
+      return false;
+    case .unavailable:
+      final reason = alerts.status.reason;
+      feedback(
+        context,
+        reason == null
+            ? context.l10n.settingsAlertsNotAllowedYet
+            : context.text(reason),
+      );
+      return false;
+  }
 }

@@ -28,6 +28,7 @@ class AppSearchField extends HookWidget {
     this.textInputAction = TextInputAction.search,
     this.readOnly = false,
     this.onTap,
+    this.scrollPadding = const EdgeInsets.all(DesignTokens.spacingXl),
   }) : assert(controller != null || readOnly);
 
   /// 可编辑时必填；只读入口不需要。
@@ -45,6 +46,9 @@ class AppSearchField extends HookWidget {
   final bool readOnly;
   final VoidCallback? onTap;
 
+  /// 获得焦点时滚动到四周至少留出这么多，不被软键盘挡住。
+  final EdgeInsets scrollPadding;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -59,6 +63,9 @@ class AppSearchField extends HookWidget {
     OutlineInputBorder border([BorderSide side = BorderSide.none]) =>
         OutlineInputBorder(borderRadius: radius, borderSide: side);
     final field = TextField(
+      scrollPadding: scrollPadding,
+      // 手机上点别处默认不收键盘：进入下一页再返回时焦点回到搜索框，键盘又弹出来。
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       controller: controller,
       focusNode: focusNode,
       autofocus: autofocus,

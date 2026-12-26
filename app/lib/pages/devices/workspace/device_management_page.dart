@@ -20,7 +20,6 @@ import 'package:fscrcpy/widgets/devices/device_access.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/devices/device_status.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 
 class DeviceManagementPage extends ConsumerWidget {
@@ -79,6 +78,7 @@ class DeviceManagementPage extends ConsumerWidget {
 
     return PageFrame(
       title: context.l10n.devicesManagement,
+      subtitle: deviceName(current),
       child: GroupedListView(
         padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
         children: [
@@ -86,7 +86,6 @@ class DeviceManagementPage extends ConsumerWidget {
             children: [
               ActionRow(
                 icon: LucideIcons.pencil,
-                color: FunctionTone.device,
                 title: context.l10n.devicesName,
                 value: deviceName(current),
                 onTap: () async {
@@ -129,13 +128,31 @@ class DeviceManagementPage extends ConsumerWidget {
               ),
               ActionRow(
                 icon: LucideIcons.link,
-                color: FunctionTone.connection,
                 title: context.l10n.devicesConnectionSettings,
                 value: current.transport == null
                     ? null
                     : deviceTransportLabel(current),
                 onTap: () =>
                     DeviceConnectionRoute(deviceId: id).push<void>(context),
+              ),
+              ActionRow(
+                icon: LucideIcons.info,
+                title: context.l10n.devicesDetailsTitle,
+                onTap: () =>
+                    DeviceDetailsRoute(deviceId: id).push<void>(context),
+              ),
+              ActionRow(
+                icon: AppIcons.calls,
+                title: context.l10n.devicesFeatureCalls,
+                onTap: online
+                    ? () => CallsRoute(deviceId: id).push<void>(context)
+                    : () => offerDeviceConnection(context, ref, current),
+              ),
+              ActionRow(
+                icon: LucideIcons.activity,
+                title: context.l10n.pagesActivitiesTitle,
+                onTap: () =>
+                    DeviceActivitiesRoute(deviceId: id).push<void>(context),
               ),
               ActionRow(
                 icon: LucideIcons.gauge,
@@ -150,13 +167,11 @@ class DeviceManagementPage extends ConsumerWidget {
               ConnectSwitchRow(
                 title: Text(context.l10n.devicesClipboardSync),
                 icon: LucideIcons.clipboard,
-                iconColor: FunctionTone.transfer,
                 value: preferences.clipboardSync ?? false,
                 onChanged: saveClipboard,
               ),
             ],
           ),
-          const SizedBox(height: DesignTokens.componentListSectionGap),
           ControlSettingsSection(device: current),
           const SizedBox(height: DesignTokens.componentListSectionGap),
           // 危险动作：页面上的通栏胶囊，图形在前、文字居中（design.md「按钮」）。

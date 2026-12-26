@@ -1,7 +1,9 @@
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
+import 'package:fscrcpy/core/devices/device_query_provider.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
@@ -17,9 +19,9 @@ const _minColumnWidth = _tileSize + 2 * DesignTokens.spacingMd;
 /// 未连接时整项降到 38%（design.md「快捷入口」）。
 const _unavailableOpacity = .38;
 
-/// 工作台快捷入口（Ardot 37:1761）：一张 `card`，圆角 24、内距 16，四个 52 点功能色块
+/// 工作台快捷入口（Ardot 37:1761）：一张 `card`，圆角 24、内距 16，三个 52 点功能色块
 /// 加下方 `footnote` 标签等宽排列。未连接时降到 38%，点按给出无法打开的原因。
-class ContentShortcuts extends StatelessWidget {
+class ContentShortcuts extends ConsumerWidget {
   const ContentShortcuts({
     super.key,
     required this.deviceId,
@@ -31,7 +33,20 @@ class ContentShortcuts extends StatelessWidget {
   final VoidCallback onUnavailable;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notices = enabled
+        ? ref.watch(
+            deviceNotificationsSnapshotProvider(deviceId).select(
+              (result) => switch (result.value) {
+                final snapshot? when snapshot.live =>
+                  snapshot.notifications
+                      .where((item) => !item.groupSummary)
+                      .length,
+                _ => 0,
+              },
+            ),
+          )
+        : 0;
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
     final items = [
@@ -54,12 +69,6 @@ class ContentShortcuts extends StatelessWidget {
         FunctionTone.notification,
         () => NotificationsRoute(deviceId: deviceId).push<void>(context),
       ),
-      (
-        context.l10n.devicesFeatureCalls,
-        AppIcons.calls,
-        FunctionTone.connection,
-        () => CallsRoute(deviceId: deviceId).push<void>(context),
-      ),
     ];
     return Material(
       color: colors.card,
@@ -78,7 +87,8 @@ class ContentShortcuts extends StatelessWidget {
                 (constraints.maxWidth / (_minColumnWidth * scale.clamp(1, 2)))
                     .floor()
                     .clamp(1, items.length);
-            final balancedColumns = columns == 3 ? 2 : columns;
+            // 三项排不下一行时改成每行一项，不留一个落单。
+            final balancedColumns = columns == 2 ? 1 : columns;
             return Wrap(
               runSpacing: DesignTokens.spacingMd,
               children: [
@@ -88,6 +98,9 @@ class ContentShortcuts extends StatelessWidget {
                     child: Semantics(
                       button: true,
                       label: label,
+                      value: notices > 0 && icon == AppIcons.notifications
+                          ? '$notices'
+                          : null,
                       child: AppTooltip(
                         excludeFromSemantics: true,
                         message: label,
@@ -106,10 +119,16 @@ class ContentShortcuts extends StatelessWidget {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  FeatureIcon(
-                                    icon,
-                                    color: tone,
-                                    size: _tileSize,
+                                  Badge.count(
+                                    count: notices,
+                                    isLabelVisible:
+                                        notices > 0 &&
+                                        icon == AppIcons.notifications,
+                                    child: FeatureIcon(
+                                      icon,
+                                      color: tone,
+                                      size: _tileSize,
+                                    ),
                                   ),
                                   const SizedBox(
                                     height: DesignTokens.spacingSm,

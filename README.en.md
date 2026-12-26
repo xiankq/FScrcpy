@@ -26,15 +26,15 @@ A stable build with an update channel can check for updates under **Settings ›
 
 1. Enable **Developer options** on the Android phone you want to control.
 2. For USB, turn on **USB debugging** and use a data cable. For Wi‑Fi, connect both devices to the same network and turn on **Wireless debugging** on the phone.
-3. Choose **Add device** in FScrcpy. Follow the prompts to check USB, scan a QR code or enter a pairing code. When the phone asks for authorization, confirm which device is requesting access before approving.
+3. Choose **Add device** in FScrcpy. Scan the QR code on screen with the phone, or pick the phone under **Nearby devices**. With a cable, choose **USB cable** and it connects once plugged in. When the phone asks for authorization, confirm which device is requesting access before approving.
 4. Once connected, open the device workspace and choose **Open screen**, **Files** or **Gallery**.
 
 Use wireless pairing on an iPhone or iPad. See [platforms and capabilities](designs/prod/compatibility.md) for feature requirements and the [user guide](docs/interaction-flow-manual.md) for more workflows (in Chinese).
 
 ## Product preview
 
-- Control the phone with your keyboard, mouse or touch. Open individual Android apps in separate windows on supported devices.
-- Browse files and photos, send or fetch files, and track progress and results in **Transfers**.
+- Control the phone with your keyboard, mouse, trackpad or touch. Open individual Android apps in separate windows on supported devices.
+- Browse files and photos, send files both ways, and track progress and results in **Transfers**. On a computer, drop files onto the phone's screen to send them.
 - The interface follows your system language by default. Change it under **Settings › Language**.
 
 ![Phone screen and a separate Android app window on the desktop](docs/assets/readme/screen-en.jpg)
@@ -44,7 +44,7 @@ Use wireless pairing on an iPhone or iPad. See [platforms and capabilities](desi
 
 ![Files, photos and transfer progress](docs/assets/readme/files-en.jpg)
 
-![Nearby devices, QR pairing and the device list](docs/assets/readme/connect-en.jpg)
+![QR pairing and nearby phones, six-digit pairing, and the device list](docs/assets/readme/connect-en.jpg)
 
 </details>
 

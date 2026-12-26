@@ -40,24 +40,22 @@ abstract final class AppIcons {
 }
 
 abstract final class DesignTokens {
-  static const colorAccentAmber = Color(0xfff7b418);
-  static const colorAccentBlue = Color(0xff4c88ff);
-  static const colorAccentGray = Color(0xff8799ac);
-  static const colorAccentGreen = Color(0xff20c451);
+  static const colorAccentAmber = Color(0xffcc8400);
+  static const colorAccentGray = Color(0xff74879b);
+  static const colorAccentGreen = Color(0xff16a34a);
   static const colorAccentIndigo = Color(0xff596ff1);
-  static const colorAccentOrange = Color(0xfff57529);
   static const colorAccentPurple = Color(0xff9266e5);
   static const colorAccentRed = Color(0xfff3483f);
-  static const colorAccentTeal = Color(0xff00adc1);
+  static const colorAccentTeal = Color(0xff0097ab);
   static const colorBlock = Color(0xfff0edf0);
   static const colorBlockDark = Color(0xff323235);
   static const colorCallKey = Color(0xff2b3a57);
   static const colorCallStage = Color(0xff141d32);
   static const colorCallTextSecondary = Color(0xffb8c6e2);
-  static const colorCard = Color(0xfffcf8f9);
+  static const colorCard = Color(0xffffffff);
   static const colorCardDark = Color(0xff252628);
-  static const colorDestructive = Color(0xffff383c);
-  static const colorDestructiveDark = Color(0xffff4245);
+  static const colorDestructive = Color(0xffdb3027);
+  static const colorDestructiveDark = Color(0xffdb3027);
   static const colorDeviceScreen = Color(0xff171f27);
   static const colorDisabled = Color(0x61191b23);
   static const colorDisabledContainer = Color(0x1f191b23);
@@ -65,7 +63,7 @@ abstract final class DesignTokens {
   static const colorDisabledDark = Color(0x61f6f6ff);
   static const colorDockPlatter = Color(0xd9d9e2ff);
   static const colorDockPlatterDark = Color(0xd9000d2a);
-  static const colorError = Color(0xffe0301e);
+  static const colorError = Color(0xffc7281a);
   static const colorErrorContainer = Color(0xffffe3df);
   static const colorErrorContainerDark = Color(0xff93000a);
   static const colorErrorDark = Color(0xffff6b5f);
@@ -95,11 +93,11 @@ abstract final class DesignTokens {
   static const colorOnWarningContainerDark = Color(0xffffdcbe);
   static const colorOutline = Color(0xff737785);
   static const colorOutlineDark = Color(0xff8c909f);
-  static const colorPage = Color(0xfff0edf0);
+  static const colorPage = Color(0xffedeaef);
   static const colorPageDark = Color(0xff131315);
   static const colorPressed = Color(0x66bcbcbc);
   static const colorPressedDark = Color(0x40cccccc);
-  static const colorPrimary = Color(0xff4c88ff);
+  static const colorPrimary = Color(0xff2560da);
   static const colorPrimaryContainer = Color(0xffd9e2ff);
   static const colorPrimaryContainerDark = Color(0xff19438f);
   static const colorPrimaryDark = Color(0xff5c91ff);
@@ -127,12 +125,12 @@ abstract final class DesignTokens {
   static const componentAlertActionsGap = 8.0;
   static const componentAlertActionsHeight = 48.0;
   static const componentAlertActionsPadding = 16.0;
-  static const componentAlertBackgroundColor = Color(0xfffcf8f9);
+  static const componentAlertBackgroundColor = Color(0xffffffff);
   static const componentAlertPadding = 30.0;
   static const componentAlertRounded = 34.0;
   static const componentAlertTextColor = Color(0xff191b23);
   static const componentAlertWidth = 348.0;
-  static const componentBannerBackgroundColor = Color(0xfffcf8f9);
+  static const componentBannerBackgroundColor = Color(0xffffffff);
   static const componentBannerHeight = 52.0;
   static const componentBannerPadding = 18.0;
   static const componentBannerRounded = 24.0;
@@ -148,7 +146,7 @@ abstract final class DesignTokens {
   static const componentBarButtonSize = 44.0;
   static const componentBarGlyphSize = 24.0;
   static const componentButtonDestructiveBackgroundColor = Color(0xfff0edf0);
-  static const componentButtonDestructiveTextColor = Color(0xffe0301e);
+  static const componentButtonDestructiveTextColor = Color(0xffc7281a);
   static const componentButtonDestructiveTypography = TextStyle(
     fontSize: 14.0,
     fontWeight: FontWeight.w600,
@@ -156,7 +154,9 @@ abstract final class DesignTokens {
     letterSpacing: null,
   );
   static const componentButtonDisabledBackgroundColor = Color(0x1f191b23);
-  static const componentButtonFilledBackgroundColor = Color(0xff4c88ff);
+  static const componentButtonFilledBackgroundColor = Color(0xff2560da);
+  static const componentButtonFilledDesktopHeight = 40.0;
+  static const componentButtonFilledDesktopMaxWidth = 320.0;
   static const componentButtonFilledGap = 8.0;
   static const componentButtonFilledHeight = 48.0;
   static const componentButtonFilledPadding = 24.0;
@@ -170,7 +170,7 @@ abstract final class DesignTokens {
   );
   static const componentButtonTextHeight = 40.0;
   static const componentButtonTextPadding = 12.0;
-  static const componentButtonTextTextColor = Color(0xff4c88ff);
+  static const componentButtonTextTextColor = Color(0xff2560da);
   static const componentButtonTextTypography = TextStyle(
     fontSize: 14.0,
     fontWeight: FontWeight.w600,
@@ -201,18 +201,18 @@ abstract final class DesignTokens {
     height: 1.3846153846153846,
     letterSpacing: null,
   );
-  static const componentCardBackgroundColor = Color(0xfffcf8f9);
+  static const componentCardBackgroundColor = Color(0xffffffff);
   static const componentCardPadding = 16.0;
   static const componentCardRounded = 16.0;
   static const componentCardTextColor = Color(0xff191b23);
   static const componentChevronSize = 18.0;
   static const componentChevronTextColor = Color(0xff737785);
-  static const componentChipBackgroundColor = Color(0xfffcf8f9);
+  static const componentChipBackgroundColor = Color(0xffffffff);
   static const componentChipGap = 6.0;
   static const componentChipHeight = 36.0;
   static const componentChipPadding = 16.0;
   static const componentChipRounded = 999.0;
-  static const componentChipSelectedBackgroundColor = Color(0xff4c88ff);
+  static const componentChipSelectedBackgroundColor = Color(0xff2560da);
   static const componentChipSelectedTextColor = Color(0xffffffff);
   static const componentChipTextColor = Color(0xff191b23);
   static const componentChipTypography = TextStyle(
@@ -222,11 +222,11 @@ abstract final class DesignTokens {
     letterSpacing: null,
   );
   static const componentCompactButtonSize = 32.0;
-  static const componentControlFocusBorderColor = Color(0xff4c88ff);
+  static const componentControlFocusBorderColor = Color(0xff2560da);
   static const componentControlFocusSize = 2.0;
   static const componentDesktopHeight = 960.0;
   static const componentDesktopWidth = 1440.0;
-  static const componentDestructiveFilledBackgroundColor = Color(0xffff383c);
+  static const componentDestructiveFilledBackgroundColor = Color(0xffdb3027);
   static const componentDeviceScreenBackgroundColor = Color(0xff171f27);
   static const componentDeviceTileBackgroundColor = Color(0xffd9e2ff);
   static const componentDeviceTileRounded = 16.0;
@@ -251,6 +251,12 @@ abstract final class DesignTokens {
   static const componentEmptyStatePadding = 32.0;
   static const componentEmptyStateSize = 160.0;
   static const componentEmptyStateWidth = 320.0;
+  static const componentFileKindAudioBackgroundColor = Color(0xff0097ab);
+  static const componentFileKindDocumentBackgroundColor = Color(0xff596ff1);
+  static const componentFileKindFolderBackgroundColor = Color(0xffcc8400);
+  static const componentFileKindImageBackgroundColor = Color(0xff9266e5);
+  static const componentFileKindOtherBackgroundColor = Color(0xff74879b);
+  static const componentFileKindPdfBackgroundColor = Color(0xfff3483f);
   static const componentFloatingShadowBackgroundColor = Color(0x1e000000);
   static const componentFloatingShadowShadowBlur = 29.0;
   static const componentFloatingShadowShadowOffset = 8.0;
@@ -308,25 +314,20 @@ abstract final class DesignTokens {
   static const componentGlassRegularSaturation = 2.08;
   static const componentGlassRegularSpecularIntensity = 0.28;
   static const componentGlassRegularSpecularThickness = 1.2;
-  static const componentHeroCardBackgroundColor = Color(0xfffcf8f9);
+  static const componentHeroCardBackgroundColor = Color(0xffffffff);
   static const componentHeroCardPadding = 20.0;
   static const componentHeroCardRounded = 28.0;
   static const componentHeroCardTextColor = Color(0xff191b23);
-  static const componentIconTileArchiveBackgroundColor = Color(0xff9266e5);
-  static const componentIconTileConnectionBackgroundColor = Color(0xff20c451);
-  static const componentIconTileDeviceBackgroundColor = Color(0xff4c88ff);
-  static const componentIconTileDisplayBackgroundColor = Color(0xfff7b418);
+  static const componentIconTileConnectionBackgroundColor = Color(0xff16a34a);
   static const componentIconTileFileBackgroundColor = Color(0xff596ff1);
   static const componentIconTileGlyphSize = 18.0;
-  static const componentIconTileMediaBackgroundColor = Color(0xff00adc1);
+  static const componentIconTileMediaBackgroundColor = Color(0xff0097ab);
   static const componentIconTileNotificationBackgroundColor = Color(0xfff3483f);
   static const componentIconTileRounded = 8.0;
   static const componentIconTileSize = 30.0;
   static const componentIconTileTextColor = Color(0xffffffff);
-  static const componentIconTileTransferBackgroundColor = Color(0xfff57529);
-  static const componentIconTileUtilityBackgroundColor = Color(0xff8799ac);
   static const componentInputBackgroundColor = Color(0xffe4e2e5);
-  static const componentInputErrorTextColor = Color(0xffe0301e);
+  static const componentInputErrorTextColor = Color(0xffc7281a);
   static const componentInputErrorTypography = TextStyle(
     fontSize: 13.0,
     fontWeight: FontWeight.w400,
@@ -350,7 +351,7 @@ abstract final class DesignTokens {
     height: 1.3846153846153846,
     letterSpacing: null,
   );
-  static const componentListGroupBackgroundColor = Color(0xfffcf8f9);
+  static const componentListGroupBackgroundColor = Color(0xffffffff);
   static const componentListGroupRounded = 24.0;
   static const componentListGroupTextColor = Color(0xff191b23);
   static const componentListHeaderHeight = 36.0;
@@ -362,6 +363,8 @@ abstract final class DesignTokens {
     height: 1.3333333333333333,
     letterSpacing: null,
   );
+  static const componentListRowDesktopHeight = 44.0;
+  static const componentListRowDesktopVerticalPadding = 6.0;
   static const componentListRowGap = 16.0;
   static const componentListRowHeight = 56.0;
   static const componentListRowPadding = 16.0;
@@ -383,7 +386,7 @@ abstract final class DesignTokens {
   static const componentListSectionGap = 24.0;
   static const componentMediaProtectionBackgroundColor = Color(0x99000000);
   static const componentMediaProtectionHeight = 64.0;
-  static const componentMenuBackgroundColor = Color(0xfffcf8f9);
+  static const componentMenuBackgroundColor = Color(0xffffffff);
   static const componentMenuItemHeight = 44.0;
   static const componentMenuItemPadding = 12.0;
   static const componentMenuItemRounded = 16.0;
@@ -405,7 +408,7 @@ abstract final class DesignTokens {
   static const componentNavigationDockRounded = 999.0;
   static const componentNavigationDockWidth = 274.0;
   static const componentNavigationRailWidth = 72.0;
-  static const componentPageBackgroundColor = Color(0xfff0edf0);
+  static const componentPageBackgroundColor = Color(0xffedeaef);
   static const componentPageBarGap = 4.0;
   static const componentPageBarHeight = 72.0;
   static const componentPageBarPadding = 4.0;
@@ -426,7 +429,7 @@ abstract final class DesignTokens {
   static const componentPageTextColor = Color(0xff191b23);
   static const componentPhoneHeight = 874.0;
   static const componentPhoneWidth = 402.0;
-  static const componentProgressBackgroundColor = Color(0xff4c88ff);
+  static const componentProgressBackgroundColor = Color(0xff2560da);
   static const componentProgressHeight = 3.0;
   static const componentProgressRounded = 999.0;
   static const componentRemoteHandleHeight = 52.0;
@@ -456,7 +459,7 @@ abstract final class DesignTokens {
   static const componentSegmentedPadding = 4.0;
   static const componentSegmentedRounded = 999.0;
   static const componentSegmentedTextColor = Color(0xff424654);
-  static const componentSegmentedThumbBackgroundColor = Color(0xff4c88ff);
+  static const componentSegmentedThumbBackgroundColor = Color(0xff2560da);
   static const componentSegmentedThumbTextColor = Color(0xffffffff);
   static const componentSegmentedThumbTypography = TextStyle(
     fontSize: 14.0,
@@ -470,20 +473,20 @@ abstract final class DesignTokens {
     height: 1.2857142857142858,
     letterSpacing: null,
   );
-  static const componentSelectionMarkBackgroundColor = Color(0xff4c88ff);
+  static const componentSelectionMarkBackgroundColor = Color(0xff2560da);
   static const componentSelectionMarkRounded = 999.0;
   static const componentSelectionMarkSize = 22.0;
   static const componentSelectionMarkTextColor = Color(0xffffffff);
   static const componentSeparatorBackgroundColor = Color(0x24191b23);
   static const componentSeparatorHeight = 1.0;
-  static const componentSheetBackgroundColor = Color(0xfff0edf0);
+  static const componentSheetBackgroundColor = Color(0xffedeaef);
   static const componentSheetHandleBackgroundColor = Color(0xff424654);
   static const componentSheetHandleHeight = 4.0;
   static const componentSheetHandleWidth = 28.0;
   static const componentSheetPadding = 16.0;
   static const componentSheetRounded = 28.0;
   static const componentSheetTextColor = Color(0xff191b23);
-  static const componentSidebarBackgroundColor = Color(0xfffcf8f9);
+  static const componentSidebarBackgroundColor = Color(0xffffffff);
   static const componentSidebarHeight = 40.0;
   static const componentSidebarRounded = 10.0;
   static const componentSidebarWidth = 220.0;
@@ -491,7 +494,7 @@ abstract final class DesignTokens {
   static const componentSkeletonRounded = 999.0;
   static const componentStatusDotBackgroundColor = Color(0xff006e1c);
   static const componentStatusDotSize = 12.0;
-  static const componentSwitchBackgroundColor = Color(0xff4c88ff);
+  static const componentSwitchBackgroundColor = Color(0xff2560da);
   static const componentSwitchHeight = 32.0;
   static const componentSwitchOffBackgroundColor = Color(0xffe4e2e5);
   static const componentSwitchRounded = 999.0;
@@ -540,6 +543,11 @@ abstract final class DesignTokens {
   static const spacingXxl = 24.0;
   static const spacingXxs = 2.0;
   static const spacingXxxl = 32.0;
+  static const typographyBodyDesktopFontFamily = "MiSans";
+  static const typographyBodyDesktopFontSize = 15.0;
+  static const typographyBodyDesktopFontWeight = FontWeight.w400;
+  static const double? typographyBodyDesktopLetterSpacing = null;
+  static const typographyBodyDesktopLineHeight = 1.3333333333333333;
   static const typographyBodyFontFamily = "MiSans";
   static const typographyBodyFontSize = 17.0;
   static const typographyBodyFontWeight = FontWeight.w400;
@@ -560,41 +568,81 @@ abstract final class DesignTokens {
   static const typographyCaptionFontWeight = FontWeight.w400;
   static const double? typographyCaptionLetterSpacing = null;
   static const typographyCaptionLineHeight = 1.3333333333333333;
+  static const typographyControlDesktopFontFamily = "MiSans";
+  static const typographyControlDesktopFontSize = 13.0;
+  static const typographyControlDesktopFontWeight = FontWeight.w400;
+  static const double? typographyControlDesktopLetterSpacing = null;
+  static const typographyControlDesktopLineHeight = 1.3846153846153846;
   static const typographyControlFontFamily = "MiSans";
   static const typographyControlFontSize = 14.0;
   static const typographyControlFontWeight = FontWeight.w400;
   static const double? typographyControlLetterSpacing = null;
   static const typographyControlLineHeight = 1.2857142857142858;
+  static const typographyFootnoteDesktopFontFamily = "MiSans";
+  static const typographyFootnoteDesktopFontSize = 12.0;
+  static const typographyFootnoteDesktopFontWeight = FontWeight.w400;
+  static const double? typographyFootnoteDesktopLetterSpacing = null;
+  static const typographyFootnoteDesktopLineHeight = 1.3333333333333333;
   static const typographyFootnoteFontFamily = "MiSans";
   static const typographyFootnoteFontSize = 13.0;
   static const typographyFootnoteFontWeight = FontWeight.w400;
   static const double? typographyFootnoteLetterSpacing = null;
   static const typographyFootnoteLineHeight = 1.3846153846153846;
+  static const typographyHeadlineDesktopFontFamily = "MiSans";
+  static const typographyHeadlineDesktopFontSize = 15.0;
+  static const typographyHeadlineDesktopFontWeight = FontWeight.w600;
+  static const double? typographyHeadlineDesktopLetterSpacing = null;
+  static const typographyHeadlineDesktopLineHeight = 1.3333333333333333;
   static const typographyHeadlineFontFamily = "MiSans";
   static const typographyHeadlineFontSize = 17.0;
   static const typographyHeadlineFontWeight = FontWeight.w600;
   static const double? typographyHeadlineLetterSpacing = null;
   static const typographyHeadlineLineHeight = 1.2941176470588236;
+  static const typographyLabelDesktopFontFamily = "MiSans";
+  static const typographyLabelDesktopFontSize = 13.0;
+  static const typographyLabelDesktopFontWeight = FontWeight.w600;
+  static const double? typographyLabelDesktopLetterSpacing = null;
+  static const typographyLabelDesktopLineHeight = 1.3846153846153846;
   static const typographyLabelFontFamily = "MiSans";
   static const typographyLabelFontSize = 14.0;
   static const typographyLabelFontWeight = FontWeight.w600;
   static const double? typographyLabelLetterSpacing = null;
   static const typographyLabelLineHeight = 1.2857142857142858;
+  static const typographyLargeTitleDesktopFontFamily = "MiSans";
+  static const typographyLargeTitleDesktopFontSize = 28.0;
+  static const typographyLargeTitleDesktopFontWeight = FontWeight.w700;
+  static const double? typographyLargeTitleDesktopLetterSpacing = null;
+  static const typographyLargeTitleDesktopLineHeight = 1.2142857142857142;
   static const typographyLargeTitleFontFamily = "MiSans";
   static const typographyLargeTitleFontSize = 34.0;
   static const typographyLargeTitleFontWeight = FontWeight.w700;
   static const double? typographyLargeTitleLetterSpacing = null;
   static const typographyLargeTitleLineHeight = 1.2058823529411764;
+  static const typographyPageTitleDesktopFontFamily = "MiSans";
+  static const typographyPageTitleDesktopFontSize = 20.0;
+  static const typographyPageTitleDesktopFontWeight = FontWeight.w600;
+  static const double? typographyPageTitleDesktopLetterSpacing = null;
+  static const typographyPageTitleDesktopLineHeight = 1.3;
   static const typographyPageTitleFontFamily = "MiSans";
   static const typographyPageTitleFontSize = 24.0;
   static const typographyPageTitleFontWeight = FontWeight.w600;
   static const double? typographyPageTitleLetterSpacing = null;
   static const typographyPageTitleLineHeight = 1.25;
+  static const typographySectionTitleDesktopFontFamily = "MiSans";
+  static const typographySectionTitleDesktopFontSize = 13.0;
+  static const typographySectionTitleDesktopFontWeight = FontWeight.w600;
+  static const double? typographySectionTitleDesktopLetterSpacing = null;
+  static const typographySectionTitleDesktopLineHeight = 1.3846153846153846;
   static const typographySectionTitleFontFamily = "MiSans";
   static const typographySectionTitleFontSize = 15.0;
   static const typographySectionTitleFontWeight = FontWeight.w600;
   static const double? typographySectionTitleLetterSpacing = null;
   static const typographySectionTitleLineHeight = 1.3333333333333333;
+  static const typographySubheadlineDesktopFontFamily = "MiSans";
+  static const typographySubheadlineDesktopFontSize = 13.0;
+  static const typographySubheadlineDesktopFontWeight = FontWeight.w400;
+  static const double? typographySubheadlineDesktopLetterSpacing = null;
+  static const typographySubheadlineDesktopLineHeight = 1.3846153846153846;
   static const typographySubheadlineFontFamily = "MiSans";
   static const typographySubheadlineFontSize = 15.0;
   static const typographySubheadlineFontWeight = FontWeight.w400;
@@ -605,11 +653,21 @@ abstract final class DesignTokens {
   static const typographyTabLabelFontWeight = FontWeight.w500;
   static const double? typographyTabLabelLetterSpacing = null;
   static const typographyTabLabelLineHeight = 1.2727272727272727;
+  static const typographyTitle1DesktopFontFamily = "MiSans";
+  static const typographyTitle1DesktopFontSize = 22.0;
+  static const typographyTitle1DesktopFontWeight = FontWeight.w700;
+  static const double? typographyTitle1DesktopLetterSpacing = null;
+  static const typographyTitle1DesktopLineHeight = 1.2727272727272727;
   static const typographyTitle1FontFamily = "MiSans";
   static const typographyTitle1FontSize = 28.0;
   static const typographyTitle1FontWeight = FontWeight.w700;
   static const double? typographyTitle1LetterSpacing = null;
   static const typographyTitle1LineHeight = 1.2142857142857142;
+  static const typographyTitle3DesktopFontFamily = "MiSans";
+  static const typographyTitle3DesktopFontSize = 17.0;
+  static const typographyTitle3DesktopFontWeight = FontWeight.w600;
+  static const double? typographyTitle3DesktopLetterSpacing = null;
+  static const typographyTitle3DesktopLineHeight = 1.2941176470588236;
   static const typographyTitle3FontFamily = "MiSans";
   static const typographyTitle3FontSize = 20.0;
   static const typographyTitle3FontWeight = FontWeight.w600;

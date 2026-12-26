@@ -132,7 +132,7 @@ class FeatureIcon extends StatelessWidget {
   const FeatureIcon(
     this.icon, {
     super.key,
-    this.color = DesignTokens.componentIconTileDeviceBackgroundColor,
+    required this.color,
     this.size = DesignTokens.componentIconTileSize,
   });
   final IconData icon;

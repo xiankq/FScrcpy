@@ -90,19 +90,20 @@ class FileDetailsPage extends ConsumerWidget {
           );
     return PageFrame(
       title: context.l10n.filesDetailsTitle,
-      bottom: GlassActionBar(
+      toolbar: GlassActionBar(
         actions: [
+          GlassActionBarButton(
+            label: context.l10n.filesOpen,
+            icon: const Icon(LucideIcons.externalLink),
+            onPressed: fileCanOpen(file)
+                ? () => openRemoteFile(context, ref, device, file)
+                : null,
+          ),
           GlassActionBarButton(
             label: context.l10n.filesRetrieveOriginal,
             icon: const Icon(AppIcons.download),
             onPressed: fileCanOpen(file)
-                ? () => retrieveFile(
-                    context,
-                    ref,
-                    device,
-                    file,
-                    openAfterTransfer: true,
-                  )
+                ? () => retrieveFiles(context, ref, device, [retrievable(file)])
                 : null,
           ),
           if (supportsSystemFileShare)
@@ -110,7 +111,8 @@ class FileDetailsPage extends ConsumerWidget {
               label: context.l10n.filesShare,
               icon: const Icon(AppIcons.share),
               onPressed: fileCanOpen(file)
-                  ? () => retrieveFile(context, ref, device, file, share: true)
+                  ? () =>
+                        openRemoteFile(context, ref, device, file, share: true)
                   : null,
             ),
         ],

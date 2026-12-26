@@ -3,9 +3,11 @@ import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:fscrcpy/core/devices/device_apps.dart';
 import 'package:fscrcpy/core/devices/device_query_provider.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/pages/apps/phone_app_launcher.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/pages/apps/widgets/phone_app_icon.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -45,7 +47,19 @@ class DeviceAppsPage extends HookConsumerWidget {
     final result = ref.watch(provider);
     void refresh() => ref.invalidate(provider);
     return PageFrame(
+      wide: true,
       title: context.l10n.pagesAppsTitle,
+      subtitle: deviceName(device),
+      onSearchSubmitted: (_) {
+        // 回车直接打开第一个结果，不用再把手移到鼠标上。
+        final first = matchingApps(
+          result.value ?? const [],
+          query.text,
+        ).firstOrNull;
+        if (query.text.isNotEmpty && first != null) {
+          openPhoneApp(context, ref, device, first);
+        }
+      },
       search: (controller: query, hint: context.l10n.pagesAppsSearchHint),
       actions: [
         GlassActionIcon(
@@ -81,14 +95,7 @@ class DeviceAppsPage extends HookConsumerWidget {
           label: context.l10n.pagesContinueOnPhone,
         ),
         builder: (context, data) {
-          final search = query.text.toLowerCase();
-          final apps = data
-              .where(
-                (app) => '${app.name} ${app.packageName}'
-                    .toLowerCase()
-                    .contains(search),
-              )
-              .toList();
+          final apps = matchingApps(data, query.text);
           final positions = {
             for (final (index, app) in apps.indexed) app.packageName: index,
           };
@@ -132,12 +139,13 @@ class DeviceAppsPage extends HookConsumerWidget {
                         deviceId: device.id,
                         name: app.name,
                         packageName: app.packageName,
-                        onTap: (source) => openPhoneApp(
+                        onTap: () => openPhoneApp(context, ref, device, app),
+                        onMenu: (source) => openPhoneApp(
                           context,
                           ref,
                           device,
                           app,
-                          source: source,
+                          chooseAt: source,
                         ),
                       );
                     },
@@ -295,11 +303,13 @@ class _AppCell extends StatelessWidget {
     required this.name,
     required this.packageName,
     required this.onTap,
+    required this.onMenu,
   });
   final String deviceId;
   final String name;
   final String packageName;
-  final ValueChanged<BuildContext> onTap;
+  final VoidCallback onTap;
+  final ValueChanged<BuildContext> onMenu;
 
   @override
   Widget build(BuildContext context) => AppTooltip(
@@ -311,7 +321,9 @@ class _AppCell extends StatelessWidget {
       ),
       splashFactory: NoSplash.splashFactory,
       highlightColor: AppColors.of(context).pressed,
-      onTap: () => onTap(context),
+      onTap: onTap,
+      onLongPress: () => onMenu(context),
+      onSecondaryTap: () => onMenu(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: _cellPadding),
         child: Column(

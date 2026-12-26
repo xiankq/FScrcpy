@@ -7,6 +7,7 @@
 // See test/README.md (「布局检查」) for options.
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -200,6 +201,8 @@ Future<(List<Finding>, String?, List<String>)> _audit(
   addTearDown(dispatcher.clearAllTestValues);
   useAppLocale(locale);
 
+  // 桌面尺寸按桌面平台的字号和行高检查。
+  if (size.desktop) debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
   inspector.seenTexts.clear();
   final collector = ErrorCollector()..start();
   final findings = <Finding>[];
@@ -272,6 +275,7 @@ Future<(List<Finding>, String?, List<String>)> _audit(
   }
   // Unmount inside the test so timers and providers are released.
   await tester.pumpWidget(const SizedBox.shrink());
+  debugDefaultTargetPlatformOverride = null;
   final pending = tester.takeException();
   final errors = [?error, ...collector.errors, if (pending != null) '$pending'];
   findings.addAll(collector.findings);

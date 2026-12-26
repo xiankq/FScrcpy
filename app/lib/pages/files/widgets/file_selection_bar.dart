@@ -15,6 +15,7 @@ class FileSelectionBar extends StatelessWidget {
     required this.menuController,
     required this.directory,
     required this.onRetrieve,
+    this.onRetrieveTo,
     required this.retrieveReason,
     required this.onDelete,
     required this.deleteReason,
@@ -26,6 +27,9 @@ class FileSelectionBar extends StatelessWidget {
   final liquid.GlassMenuController menuController;
   final String directory;
   final VoidCallback? onRetrieve, onDelete, onRename;
+
+  /// 这一次换个位置保存；不能自选位置的平台不提供。
+  final VoidCallback? onRetrieveTo;
   final String retrieveReason, deleteReason;
   final FileViewMode viewMode;
   final VoidCallback onToggleView;
@@ -79,6 +83,12 @@ class FileSelectionBar extends StatelessWidget {
               tooltip: context.l10n.filesMore,
               icon: const Icon(AppIcons.more),
               actions: [
+                if (onRetrieveTo case final retrieve?)
+                  GlassMenuAction(
+                    label: context.l10n.filesRetrieveTo,
+                    icon: const Icon(LucideIcons.folderDown),
+                    onPressed: retrieve,
+                  ),
                 GlassMenuAction(
                   label: context.l10n.filesRename,
                   icon: const Icon(LucideIcons.squarePen),

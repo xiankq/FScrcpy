@@ -163,16 +163,15 @@ class SystemNotifications {
 
   /// 需要时申请权限。系统拒绝后不再弹框（Android 第二次拒绝后、Apple 首次拒绝后），
   /// 此时返回 [AlertPermission.needsSettings]，由页面提供「去设置」。
-  Future<AlertPermission> ensurePermission(SystemNotificationKind kind) async {
+  Future<AlertPermission> ensurePermission(
+    SystemNotificationKind kind, {
+    bool includeCalls = false,
+  }) async {
     var next = await refreshStatus();
     if (next.permissionGranted != true && next.canRequest) {
       next = await requestPermission();
     }
-    final channel = switch (kind) {
-      .notification => next.notificationChannelEnabled,
-      .call => next.callChannelEnabled,
-    };
-    if (next.supported && next.permissionGranted == true && channel != false) {
+    if (next.allows(kind) && (!includeCalls || next.allows(.call))) {
       return .granted;
     }
     return next.canOpenSettings ? .needsSettings : .unavailable;
@@ -584,12 +583,14 @@ class SystemNotifications {
               ? item.appName
               : item.packageName;
           final source = appName.isEmpty ? deviceName : '$deviceName·$appName';
+          // 开会或投屏时，提醒只说哪台手机的哪个应用有新通知。
+          final hidden = _readSnapshot().settings.hideAlertContent;
           await sink.show(
             SystemNotice(
               id: delivery.id,
               kind: SystemNotificationKind.notification,
-              title: '[$source]${item.title}',
-              body: item.body,
+              title: hidden ? source : '[$source]${item.title}',
+              body: hidden ? l10n.sysNotifyOpenToView : item.body,
               payload: payload,
             ),
           );

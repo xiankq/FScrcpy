@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
-import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 
-/// 带功能色块的动作或导航行（Ardot 列表行「前导=色块」）。
+/// 带图标块的动作或导航行（Ardot 列表行「前导=色块」）。
 ///
 /// 有 [onTap] 且没有 [trailing] 时行尾显示箭头；危险动作标题用 `error`、色块用通知色。
 class ActionRow extends StatelessWidget implements GroupedRow {
@@ -31,7 +30,7 @@ class ActionRow extends StatelessWidget implements GroupedRow {
   final bool enabled;
   final bool destructive;
 
-  /// 功能色，取 [FunctionTone]；默认通用色，危险动作为通知色。
+  /// 功能色，取 [FunctionTone]；默认单色，危险动作为通知色。
   final Color? color;
   final Widget? trailing;
   final EdgeInsetsGeometry contentPadding;
@@ -47,10 +46,9 @@ class ActionRow extends StatelessWidget implements GroupedRow {
     contentPadding: contentPadding,
     leading: ListIconBadge(
       icon: icon,
-      backgroundColor: enabled
-          ? color ??
-                (destructive ? FunctionTone.notification : FunctionTone.utility)
-          : AppColors.of(context).disabled,
+      backgroundColor:
+          color ?? (destructive ? FunctionTone.notification : null),
+      enabled: enabled,
     ),
     title: Text(title),
     subtitle: subtitle == null ? null : Text(subtitle!),

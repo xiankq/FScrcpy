@@ -52,6 +52,60 @@ final class TransferHistoryProvider
 
 String _$transferHistoryHash() => r'6e886ced04a65fa197c46ca42b450186dabcd203';
 
+/// 导航上的提醒：还有几批在传，其中有没有等用户决定的。
+
+@ProviderFor(transferActivity)
+final transferActivityProvider = TransferActivityProvider._();
+
+/// 导航上的提醒：还有几批在传，其中有没有等用户决定的。
+
+final class TransferActivityProvider
+    extends
+        $FunctionalProvider<
+          ({int active, bool needsChoice}),
+          ({int active, bool needsChoice}),
+          ({int active, bool needsChoice})
+        >
+    with $Provider<({int active, bool needsChoice})> {
+  /// 导航上的提醒：还有几批在传，其中有没有等用户决定的。
+  TransferActivityProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'transferActivityProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$transferActivityHash();
+
+  @$internal
+  @override
+  $ProviderElement<({int active, bool needsChoice})> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ({int active, bool needsChoice}) create(Ref ref) {
+    return transferActivity(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(({int active, bool needsChoice}) value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<({int active, bool needsChoice})>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$transferActivityHash() => r'032735383f608429838cf92882ab53db8c8c09d0';
+
 @ProviderFor(transferDetails)
 final transferDetailsProvider = TransferDetailsFamily._();
 

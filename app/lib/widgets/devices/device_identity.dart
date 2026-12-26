@@ -202,10 +202,11 @@ class _Showcase extends StatelessWidget {
         size: _showcaseGlyphSize,
         color: colors.primary,
       ),
+      // 连着时可以点开屏幕，用播放图形表示。
       DeviceBlockState.connected => const Icon(
-        LucideIcons.check,
+        LucideIcons.play,
         size: _showcaseGlyphSize,
-        color: DesignTokens.colorAccentGreen,
+        color: DesignTokens.colorOnMedia,
       ),
       DeviceBlockState.failed => Icon(
         LucideIcons.circleX,

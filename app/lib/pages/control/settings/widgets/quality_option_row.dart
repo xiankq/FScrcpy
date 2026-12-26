@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/action_row.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 
 /// 画面选项行：`media` 功能色块，行尾显示当前值和箭头，点按打开单选弹层
@@ -25,7 +24,6 @@ class QualityOptionRow extends StatelessWidget implements GroupedRow {
   @override
   Widget build(BuildContext context) => ActionRow(
     icon: icon,
-    color: FunctionTone.media,
     title: title,
     value: currentValue,
     enabled: onTap != null,

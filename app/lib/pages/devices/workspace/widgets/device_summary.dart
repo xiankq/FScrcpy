@@ -9,6 +9,7 @@ import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/devices/device_identity.dart';
 import 'package:fscrcpy/widgets/devices/device_status.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
 
 /// 工作台概览的上半部（Ardot 37:1510「概览」）：左侧 `title1` 设备名、系统版本、
@@ -20,11 +21,17 @@ class DeviceSummary extends StatelessWidget {
     this.battery,
     this.connecting = false,
     this.pane = false,
+    this.onOpen,
   });
   final DeviceSnapshot device;
   final DeviceBattery? battery;
   final bool connecting;
+
+  /// 双栏时设备名已在这一栏的页头和左侧列表里，这里改说连接状态。
   final bool pane;
+
+  /// 点手机轮廓打开屏幕；没有连接时为空。
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +100,7 @@ class DeviceSummary extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  name,
+                  pane ? deviceStatusText(displayedDevice) : name,
                   style: type.title1,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -137,15 +144,50 @@ class DeviceSummary extends StatelessWidget {
           ),
         ),
         const SizedBox(width: DesignTokens.spacingLg),
-        Semantics(
-          label: deviceStatusText(displayedDevice),
-          child: DeviceIdentity(
-            device: displayedDevice,
-            showcase: true,
-            pane: pane,
-          ),
+        _PhoneOutline(
+          device: displayedDevice,
+          pane: pane,
+          onOpen: connecting ? null : onOpen,
         ),
       ],
+    );
+  }
+}
+
+class _PhoneOutline extends StatelessWidget {
+  const _PhoneOutline({
+    required this.device,
+    required this.pane,
+    required this.onOpen,
+  });
+
+  final DeviceSnapshot device;
+  final bool pane;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final outline = DeviceIdentity(device: device, showcase: true, pane: pane);
+    if (onOpen == null) {
+      return Semantics(label: deviceStatusText(device), child: outline);
+    }
+    final label = context.l10n.devicesOpenPhoneScreen;
+    return AppTooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          customBorder: const RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.all(
+              Radius.circular(DesignTokens.roundedMd),
+            ),
+          ),
+          onTap: onOpen,
+          child: outline,
+        ),
+      ),
     );
   }
 }

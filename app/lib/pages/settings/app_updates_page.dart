@@ -230,10 +230,7 @@ class AppUpdatesPage extends HookConsumerWidget {
           SettingsGroup(
             children: [
               AppListRow(
-                leading: const ListIconBadge(
-                  icon: LucideIcons.info,
-                  backgroundColor: FunctionTone.utility,
-                ),
+                leading: const ListIconBadge(icon: LucideIcons.info),
                 title: Text(context.l10n.settingsCurrentVersionTitle),
                 value: installed == null
                     ? (info.hasError
@@ -245,10 +242,7 @@ class AppUpdatesPage extends HookConsumerWidget {
                       ),
               ),
               AppListRow(
-                leading: const ListIconBadge(
-                  icon: AppIcons.refresh,
-                  backgroundColor: FunctionTone.utility,
-                ),
+                leading: const ListIconBadge(icon: AppIcons.refresh),
                 title: Text(context.l10n.settingsCheckForUpdatesTitle),
                 subtitle: status.value == null
                     ? null
@@ -278,22 +272,17 @@ class AppUpdatesPage extends HookConsumerWidget {
               if (newer != null && installed != null)
                 ActionRow(
                   icon: AppIcons.download,
-                  color: FunctionTone.transfer,
                   title: context.l10n.settingsNewVersionAvailable(newer.label),
                   onTap: () => present(newer, installed),
                 ),
               if (latestUnverified case final release?)
                 ActionRow(
                   icon: LucideIcons.externalLink,
-                  color: FunctionTone.transfer,
                   title: context.l10n.settingsOpenReleaseChannelAction,
                   onTap: () => openChannel(release),
                 ),
               AppListRow(
-                leading: const ListIconBadge(
-                  icon: LucideIcons.history,
-                  backgroundColor: FunctionTone.archive,
-                ),
+                leading: const ListIconBadge(icon: LucideIcons.history),
                 title: Text(context.l10n.settingsUpdateHistoryTitle),
                 chevron: true,
                 onTap: showHistory,

@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fscrcpy/widgets/content_arrival.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -18,6 +20,7 @@ import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/file_directory_notifier.dart';
 import 'package:fscrcpy/core/files/file_mutations.dart';
 import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/files/saved_copies.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/pages/files/file_actions.dart';
@@ -32,11 +35,14 @@ import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/documents/system_file_share_form.dart';
+import 'package:fscrcpy/widgets/drag_select.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/devices/device_source_row.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/file_drop.dart';
 import 'package:fscrcpy/widgets/glass/glass_action_bar.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
@@ -69,6 +75,15 @@ class FilesPage extends HookConsumerWidget {
     final selected = useState<Map<String, FileCatalogEntry>>({});
     final selecting = useState(false);
     final selectionMenu = useMemoized(liquid.GlassMenuController.new);
+    // 连选的起点和键盘焦点所在的条目。
+    final anchor = useRef<String?>(null);
+    final focused = useRef<String?>(null);
+    final pageFocus = useFocusNode(debugLabel: 'files');
+    final entriesFocus = useFocusNode(
+      debugLabel: 'file-entries',
+      canRequestFocus: false,
+      skipTraversal: true,
+    );
     final sourceId = device.id;
     final directorySource = ref.watch(fileDirectoriesProvider);
     final ancestors = useMemoized(() => <String>[], [
@@ -218,21 +233,22 @@ class FilesPage extends HookConsumerWidget {
       }
     }
 
-    Future<void> openSend() async {
+    Future<void> openSend({bool folder = false}) async {
       if (!canSubmit()) return;
-      final sent = await FileSendRoute(
-        deviceId: device.id,
-        path: path.value,
-      ).push<bool>(context);
-      if (context.mounted && sent == true) {
-        const TransferCenterRoute().push<void>(context);
-      }
+      await pickAndSend(
+        context,
+        ref,
+        device,
+        destination: path.value,
+        folder: folder,
+      );
     }
 
     void toggleEntry(FileCatalogEntry entry) {
       if (!fileCanManage(entry)) return;
       final entryPath = (entry.path ?? '');
       selecting.value = true;
+      anchor.value = entryPath;
       final next = Map.of(selected.value);
       if (next.containsKey(entryPath)) {
         next.remove(entryPath);
@@ -320,21 +336,245 @@ class FilesPage extends HookConsumerWidget {
         visible.every(
           (entry) => selected.value.containsKey((entry.path ?? '')),
         );
-    final retrievable =
+    final canRetrieve =
         verified &&
         selectionVerified() &&
         !busy &&
         chosen.isNotEmpty &&
         chosen.every(fileCanOpen);
     final parentPath = fileParentPath(path.value);
+
+    void selectRange(FileCatalogEntry entry) {
+      final paths = [for (final item in visible) item.path!];
+      final end = paths.indexOf(entry.path ?? '');
+      if (end < 0) return;
+      final start = paths.indexOf(anchor.value ?? '');
+      final from = start < 0 ? end : start;
+      selecting.value = true;
+      anchor.value = paths[from];
+      selected.value = {
+        for (final item in visible.sublist(
+          math.min(from, end),
+          math.max(from, end) + 1,
+        ))
+          item.path!: item,
+      };
+    }
+
+    void selectAll() {
+      if (visible.isEmpty) return;
+      selecting.value = true;
+      selected.value = {for (final entry in visible) entry.path!: entry};
+    }
+
+    bool actionable(List<FileCatalogEntry> entries) =>
+        verified && !busy && entries.isNotEmpty;
+
+    Future<void> retrieve(
+      List<FileCatalogEntry> entries, {
+      bool chooseLocation = false,
+    }) async {
+      final submitted = await retrieveFiles(
+        context,
+        ref,
+        device,
+        [for (final entry in entries) retrievable(entry)],
+        chooseLocation: chooseLocation,
+        canSubmit: canSubmit,
+        canReduceSelection: entries.length > 1,
+      );
+      // 已经提交的不必再留着勾选；没提交成功时保留，方便重试。
+      if (submitted && ownsView() && selecting.value) exitSelection();
+    }
+
+    Future<void> delete(List<FileCatalogEntry> entries) async {
+      if (!await confirm(
+            context,
+            (l10n) => l10n.filesDeleteTitle(entries.length),
+            (l10n) => l10n.filesDeleteMessage(deviceName(device), path.value),
+            action: (l10n) => l10n.filesDeleteConfirm,
+            danger: true,
+          ) ||
+          !context.mounted) {
+        return;
+      }
+      final sources = <FileMutationSelection>[
+        for (final entry in entries)
+          if (entry case FileCatalogEntry(
+            path: final path?,
+            sourceStamp: final expected?,
+          ))
+            (path: path, expected: expected),
+      ];
+      if (sources.length != entries.length) {
+        if (ownsView()) {
+          feedback(context, context.l10n.filesSelectionMissing);
+        }
+        return;
+      }
+      await mutate(() => actions.delete(sources));
+    }
+
+    void openEntry(FileCatalogEntry entry) {
+      final path = entry.path ?? '';
+      if (entry.isDirectory) {
+        openDirectory(path);
+      } else if (fileKindOf(entry) == FileKind.images) {
+        MediaPreviewRoute(
+          deviceId: device.id,
+          path: path,
+          $extra: [
+            for (final file in listing.files)
+              if (fileKindOf(file) == FileKind.images && fileCanOpen(file))
+                file,
+          ],
+        ).push<void>(context);
+      } else {
+        unawaited(openRemoteFile(context, ref, device, entry));
+      }
+    }
+
+    void showEntryMenu(FileCatalogEntry entry, Offset position) {
+      // 右键点在已选的条目上时，对整个选择生效，和系统文件管理器一致。
+      final many = chosen.length > 1 && selected.value.containsKey(entry.path);
+      final targets = many ? chosen : [entry];
+      final ready = actionable(targets);
+      final openable = ready && targets.every(fileCanOpen);
+      final manageable = ready && targets.every(fileCanManage);
+      unawaited(
+        showGlassActionMenu(
+          context: context,
+          targetRect: position & const Size.square(1),
+          actions: (menu) => [
+            if (!many)
+              GlassMenuAction(
+                label: menu.l10n.filesOpen,
+                icon: const Icon(LucideIcons.externalLink),
+                onPressed: openable ? () => openEntry(entry) : null,
+              ),
+            GlassMenuAction(
+              label: menu.l10n.filesRetrieveOriginal,
+              icon: const Icon(AppIcons.download),
+              onPressed: openable ? () => unawaited(retrieve(targets)) : null,
+            ),
+            if (SavedCopies.direct)
+              GlassMenuAction(
+                label: menu.l10n.filesRetrieveTo,
+                icon: const Icon(LucideIcons.folderDown),
+                onPressed: openable
+                    ? () => unawaited(retrieve(targets, chooseLocation: true))
+                    : null,
+              ),
+            if (!many && !entry.isDirectory && supportsSystemFileShare)
+              GlassMenuAction(
+                label: menu.l10n.filesShare,
+                icon: const Icon(AppIcons.share),
+                onPressed: openable
+                    ? () => unawaited(
+                        openRemoteFile(
+                          context,
+                          ref,
+                          device,
+                          entry,
+                          share: true,
+                        ),
+                      )
+                    : null,
+              ),
+            if (!many)
+              GlassMenuAction(
+                label: menu.l10n.filesRename,
+                icon: const Icon(LucideIcons.squarePen),
+                onPressed: manageable
+                    ? () => unawaited(renameEntry(entry))
+                    : null,
+              ),
+            if (!selecting.value)
+              GlassMenuAction(
+                label: menu.l10n.filesSelect,
+                icon: const Icon(AppIcons.selectMode),
+                onPressed: manageable ? () => toggleEntry(entry) : null,
+              ),
+            GlassMenuAction(
+              label: menu.l10n.filesDelete,
+              icon: const Icon(AppIcons.delete),
+              destructive: true,
+              onPressed: manageable ? () => unawaited(delete(targets)) : null,
+            ),
+          ],
+        ),
+      );
+    }
+
+    FileCatalogEntry? focusedEntry() =>
+        visible.where((entry) => entry.path == focused.value).firstOrNull;
+
+    void deleteByKeyboard() {
+      final targets = chosen.isNotEmpty ? chosen : [?focusedEntry()];
+      if (actionable(targets) && targets.every(fileCanManage)) {
+        unawaited(delete(targets));
+      }
+    }
+
+    /// Shift 加方向键：焦点照常移动，经过的条目连着选上。
+    void extendSelection(TraversalDirection direction) {
+      if (focusedEntry() case final current? when !selecting.value) {
+        anchor.value = current.path;
+      }
+      FocusManager.instance.primaryFocus?.focusInDirection(direction);
+      // 焦点在本轮微任务里才真正移过去。
+      scheduleMicrotask(() {
+        if (!ownsView()) return;
+        if (focusedEntry() case final entry?) selectRange(entry);
+      });
+    }
+
+    final apple =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () {
           if (selecting.value) exitSelection();
         },
+        SingleActivator(LogicalKeyboardKey.keyA, meta: apple, control: !apple):
+            selectAll,
+        const SingleActivator(LogicalKeyboardKey.delete): deleteByKeyboard,
+        if (apple)
+          const SingleActivator(LogicalKeyboardKey.backspace, meta: true):
+              deleteByKeyboard,
+        for (final (key, direction) in const [
+          (LogicalKeyboardKey.arrowUp, TraversalDirection.up),
+          (LogicalKeyboardKey.arrowDown, TraversalDirection.down),
+          (LogicalKeyboardKey.arrowLeft, TraversalDirection.left),
+          (LogicalKeyboardKey.arrowRight, TraversalDirection.right),
+        ])
+          SingleActivator(key, shift: true): () => extendSelection(direction),
       },
       child: Focus(
+        focusNode: pageFocus,
         autofocus: true,
+        onKeyEvent: (node, event) {
+          // 还没有条目拿到焦点时，方向键先落到第一项，之后由系统按方向移动。
+          if (event is KeyDownEvent &&
+              node.hasPrimaryFocus &&
+              (event.logicalKey == LogicalKeyboardKey.arrowDown ||
+                  event.logicalKey == LogicalKeyboardKey.arrowRight)) {
+            final entries = [
+              for (final item in entriesFocus.descendants)
+                if (item.canRequestFocus && !item.skipTraversal) item,
+            ];
+            if (entries.isEmpty) return KeyEventResult.ignored;
+            entries.reduce((a, b) {
+              final order = a.rect.top.compareTo(b.rect.top);
+              return (order == 0 ? a.rect.left <= b.rect.left : order < 0)
+                  ? a
+                  : b;
+            }).requestFocus();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
         child: PopScope(
           canPop: !selecting.value && parentPath == null,
           onPopInvokedWithResult: (popped, _) {
@@ -346,6 +586,8 @@ class FilesPage extends HookConsumerWidget {
             }
           },
           child: PageFrame(
+            wide: true,
+            subtitle: selecting.value ? null : deviceName(device),
             title: selecting.value
                 ? context.l10n.filesSelectedCount(selected.value.length)
                 : atStorageRoot
@@ -404,27 +646,16 @@ class FilesPage extends HookConsumerWidget {
                       icon: const Icon(AppIcons.search),
                     ),
                   ],
-            bottom: selecting.value
+            toolbar: selecting.value
                 ? FileSelectionBar(
                     menuController: selectionMenu,
                     directory: fileDirectoryLabel(path.value),
-                    onRetrieve: retrievable
-                        ? () => retrieveSelection(
-                            context,
-                            ref,
-                            device,
-                            chosen
-                                .map(
-                                  (file) => (
-                                    path: file.path,
-                                    name: file.name,
-                                    canOpen: fileCanOpen(file),
-                                  ),
-                                )
-                                .toList(),
-                            canSubmit: canSubmit,
-                            canReduceSelection: true,
-                          )
+                    onRetrieve: canRetrieve
+                        ? () => unawaited(retrieve(chosen))
+                        : null,
+                    onRetrieveTo: SavedCopies.direct && canRetrieve
+                        ? () =>
+                              unawaited(retrieve(chosen, chooseLocation: true))
                         : null,
                     retrieveReason: !connected
                         ? context.l10n.filesRetrieveNeedsReconnect
@@ -441,41 +672,7 @@ class FilesPage extends HookConsumerWidget {
                             busy ||
                             chosen.isEmpty
                         ? null
-                        : () async {
-                            if (await confirm(
-                                  context,
-                                  (AppLocalizations l10n) =>
-                                      l10n.filesDeleteTitle(chosen.length),
-                                  (AppLocalizations l10n) =>
-                                      l10n.filesDeleteMessage(
-                                        deviceName(device),
-                                        path.value,
-                                      ),
-                                  action: (AppLocalizations l10n) =>
-                                      l10n.filesDeleteConfirm,
-                                  danger: true,
-                                ) &&
-                                context.mounted) {
-                              final sources = <FileMutationSelection>[
-                                for (final entry in chosen)
-                                  if (entry case FileCatalogEntry(
-                                    path: final path?,
-                                    sourceStamp: final expected?,
-                                  ))
-                                    (path: path, expected: expected),
-                              ];
-                              if (sources.length != chosen.length) {
-                                if (ownsView()) {
-                                  feedback(
-                                    context,
-                                    context.l10n.filesSelectionMissing,
-                                  );
-                                }
-                                return;
-                              }
-                              await mutate(() => actions.delete(sources));
-                            }
-                          },
+                        : () => unawaited(delete(chosen)),
                     deleteReason: !connected
                         ? context.l10n.filesDeleteNeedsReconnect
                         : !selectionVerified()
@@ -501,12 +698,52 @@ class FilesPage extends HookConsumerWidget {
                   )
                 : GlassActionBar(
                     actions: [
-                      GlassActionBarButton(
-                        label: context.l10n.filesSend,
-                        tooltip: context.l10n.filesSendToPhone,
-                        icon: const Icon(AppIcons.send),
-                        onPressed: !busy && verified ? openSend : null,
-                      ),
+                      if (supportsFolderSend)
+                        FileActionPopover(
+                          label: context.l10n.filesSend,
+                          tooltip: context.l10n.filesSendToPhone,
+                          icon: const Icon(AppIcons.send),
+                          content: (_, close) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final (label, icon, folder) in [
+                                (
+                                  context.l10n.filesSendFiles,
+                                  LucideIcons.file,
+                                  false,
+                                ),
+                                (
+                                  context.l10n.filesSendFolder,
+                                  LucideIcons.folder,
+                                  true,
+                                ),
+                              ])
+                                GlassMenuActionItem(
+                                  GlassMenuAction(
+                                    label: label,
+                                    icon: Icon(icon),
+                                    onPressed: !busy && verified ? () {} : null,
+                                  ),
+                                  onPressed: !busy && verified
+                                      ? () {
+                                          close();
+                                          unawaited(openSend(folder: folder));
+                                        }
+                                      : null,
+                                ),
+                            ],
+                          ),
+                        )
+                      else
+                        GlassActionBarButton(
+                          label: context.l10n.filesSend,
+                          tooltip: context.l10n.filesSendToPhone,
+                          icon: const Icon(AppIcons.send),
+                          onPressed: !busy && verified
+                              ? () => unawaited(openSend())
+                              : null,
+                        ),
                       FileViewMenuButton(
                         viewMode: viewMode,
                         sortKey: sortKey,
@@ -604,217 +841,281 @@ class FilesPage extends HookConsumerWidget {
                       ),
                     ),
                   )
-                : RefreshIndicator(
-                    onRefresh: () async {
-                      if (!selecting.value) await refresh();
-                    },
-                    child: CustomScrollView(
-                      key: PageStorageKey((sourceId, path.value)),
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        const PageChromeSliver(),
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              DesignTokens.componentPagePadding,
-                              0,
-                              DesignTokens.componentPagePadding,
-                              _headerGap,
+                : FileDropRegion(
+                    label: context.l10n.filesDropToSend(
+                      fileDirectoryLabel(path.value),
+                    ),
+                    onDrop: connected
+                        ? (paths) => unawaited(
+                            sendPaths(
+                              context,
+                              ref,
+                              device,
+                              paths,
+                              destination: path.value,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (!connected)
-                                  DeviceSourceRow(
-                                    device: currentDevice ?? device,
-                                    padding: const EdgeInsets.only(
-                                      bottom: DesignTokens.spacingSm,
-                                    ),
-                                  ),
-                                if (data != null &&
-                                    (!connected || query.error != null))
-                                  StateNote(
-                                    !connected
-                                        ? context
-                                              .l10n
-                                              .filesDisconnectedKeptState
-                                        : context.l10n.filesRefreshFailedStale,
-                                  ),
-                                if (verified && !selectionVerified())
-                                  StateNote(
-                                    context.l10n.filesSelectionPartlyMissing,
-                                  ),
-                                if (!selecting.value && !atStorageRoot)
-                                  FileBreadcrumbs(
-                                    path: path.value,
-                                    onSelected: openDirectory,
-                                  ),
-                                if (atStorageRoot) ...[
-                                  FileTypeFilterGrid(
-                                    selected: typeFilter,
-                                    onSelected: selecting.value
-                                        ? null
-                                        : (next) => rootFilter.value = next,
-                                  ),
-                                  SectionTitle(
-                                    context.l10n.filesPhoneStorage,
-                                    action: capacityLabel == null
-                                        ? null
-                                        : Text(
-                                            capacityLabel,
-                                            textAlign: TextAlign.end,
-                                            style: AppTypography.of(context)
-                                                .footnote
-                                                .copyWith(
-                                                  color: AppColors.of(context)
-                                                      .textSecondary,
-                                                ),
-                                          ),
-                                  ),
-                                ],
-                                if (data != null &&
-                                    (data.hasMore || data.truncated))
-                                  StateNote(switch (data.total) {
-                                    final total? =>
-                                      context.l10n.filesLoadedScopeWithTotal(
-                                        all.length,
-                                        total,
-                                      ),
-                                    null => context.l10n.filesLoadedScope(
-                                      all.length,
-                                    ),
-                                  }),
-                                if (busy) ...[
-                                  const SizedBox(
-                                    height: DesignTokens.spacingSm,
-                                  ),
-                                  const ContentLoadingIndicator(),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                        ContentArrival(
-                          sliver: true,
-                          state: data != null,
-                          waiting: data == null,
-                          child: SliverMainAxisGroup(
-                            slivers: [
-                              if (data == null)
-                                SliverPadding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal:
-                                        DesignTokens.componentPagePadding,
-                                  ),
-                                  sliver: SliverToBoxAdapter(
-                                    child: viewMode == FileViewMode.list
-                                        ? SkeletonRows(
-                                            key: ValueKey(path.value),
-                                            trailing: true,
-                                          )
-                                        : LoadingSkeleton(
-                                            key: ValueKey(path.value),
-                                            child: _FileGridSkeleton(
-                                              columns: fileGridColumnCount(
-                                                context,
-                                              ),
-                                            ),
-                                          ),
-                                  ),
-                                )
-                              else if (listing.isEmpty)
-                                SliverFillRemaining(
-                                  hasScrollBody: false,
-                                  child: EmptyContent(
-                                    icon: hasFilter
-                                        ? LucideIcons.searchX
-                                        : LucideIcons.folderOpen,
-                                    title: hasFilter
-                                        ? context.l10n.filesNoMatchesInFolder
-                                        : all.isEmpty
-                                        ? context.l10n.filesFolderEmpty
-                                        : context.l10n.filesNothingToShow,
-                                    message: hasFilter
-                                        ? context.l10n.filesTypeFilterHint
-                                        : context.l10n.filesEmptySendHint(
-                                            path.value,
-                                          ),
-                                    action: AppButton(
-                                      label: hasFilter
-                                          ? context.l10n.filesClearFilter
-                                          : context.l10n.filesSendFiles,
-                                      role: AppButtonRole.primary,
-                                      onPressed: selecting.value || !verified
-                                          ? null
-                                          : hasFilter
-                                          ? () => rootFilter.value =
-                                                FileTypeFilter.all
-                                          : openSend,
-                                    ),
-                                  ),
-                                )
-                              else ...[
-                                SliverPadding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal:
-                                        DesignTokens.componentPagePadding,
-                                  ),
-                                  sliver: FileEntrySliver(
-                                    entries: listing.entries,
-                                    viewMode: viewMode,
-                                    builder: (entry, grid) => FileBrowserEntry(
-                                      key: entry.path == null
-                                          ? null
-                                          : ValueKey(entry.path!),
-                                      device: device,
-                                      entry: entry,
-                                      grid: grid,
-                                      selected: selected.value.containsKey(
-                                        (entry.path ?? ''),
-                                      ),
-                                      selectionActive: selecting.value,
-                                      enabled: verified,
-                                      onBeginSelect: (entry) {
-                                        selecting.value = true;
-                                        final entryPath = (entry.path ?? '');
-                                        selected.value = {
-                                          ...selected.value,
-                                          entryPath:
-                                              selected.value[entryPath] ??
-                                              entry,
-                                        };
-                                      },
-                                      onSelect: toggleEntry,
-                                      onOpenDirectory: openDirectory,
-                                    ),
-                                  ),
+                          )
+                        : null,
+                    child: RefreshIndicator(
+                      onRefresh: () async {
+                        if (!selecting.value) await refresh();
+                      },
+                      child: DragSelectRegion(
+                        order: [for (final entry in visible) entry.path!],
+                        selected: selected.value.keys.toSet(),
+                        onChanged: (paths) {
+                          final entries = {
+                            for (final entry in visible) entry.path!: entry,
+                          };
+                          selecting.value = true;
+                          anchor.value = paths.lastOrNull;
+                          selected.value = {
+                            for (final path in paths)
+                              path: ?(selected.value[path] ?? entries[path]),
+                          };
+                        },
+                        child: CustomScrollView(
+                          key: PageStorageKey((sourceId, path.value)),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          slivers: [
+                            const PageChromeSliver(),
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  DesignTokens.componentPagePadding,
+                                  0,
+                                  DesignTokens.componentPagePadding,
+                                  _headerGap,
                                 ),
-                                if (unavailableFiles)
-                                  SliverToBoxAdapter(
-                                    child: Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        DesignTokens.componentPagePadding,
-                                        DesignTokens.spacingSm,
-                                        DesignTokens.componentPagePadding,
-                                        DesignTokens.spacingMd,
-                                      ),
-                                      child: StateNote(
-                                        context.l10n.filesNoFilesOfType(
-                                          typeFilter.name,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (!connected)
+                                      DeviceSourceRow(
+                                        device: currentDevice ?? device,
+                                        padding: const EdgeInsets.only(
+                                          bottom: DesignTokens.spacingSm,
                                         ),
-                                        icon: LucideIcons.info,
+                                      ),
+                                    if (data != null &&
+                                        (!connected || query.error != null))
+                                      StateNote(
+                                        !connected
+                                            ? context
+                                                  .l10n
+                                                  .filesDisconnectedKeptState
+                                            : context
+                                                  .l10n
+                                                  .filesRefreshFailedStale,
+                                      ),
+                                    if (verified && !selectionVerified())
+                                      StateNote(
+                                        context
+                                            .l10n
+                                            .filesSelectionPartlyMissing,
+                                      ),
+                                    if (!selecting.value && !atStorageRoot)
+                                      FileBreadcrumbs(
+                                        path: path.value,
+                                        onSelected: openDirectory,
+                                      ),
+                                    if (atStorageRoot) ...[
+                                      FileTypeFilterGrid(
+                                        selected: typeFilter,
+                                        onSelected: selecting.value
+                                            ? null
+                                            : (next) => rootFilter.value = next,
+                                      ),
+                                      SectionTitle(
+                                        context.l10n.filesPhoneStorage,
+                                        action: capacityLabel == null
+                                            ? null
+                                            : Text(
+                                                capacityLabel,
+                                                textAlign: TextAlign.end,
+                                                style: AppTypography.of(context)
+                                                    .footnote
+                                                    .copyWith(
+                                                      color: AppColors.of(
+                                                        context,
+                                                      ).textSecondary,
+                                                    ),
+                                              ),
+                                      ),
+                                    ],
+                                    if (data != null &&
+                                        (data.hasMore || data.truncated))
+                                      StateNote(switch (data.total) {
+                                        final total? =>
+                                          context.l10n
+                                              .filesLoadedScopeWithTotal(
+                                                all.length,
+                                                total,
+                                              ),
+                                        null => context.l10n.filesLoadedScope(
+                                          all.length,
+                                        ),
+                                      }),
+                                    if (busy) ...[
+                                      const SizedBox(
+                                        height: DesignTokens.spacingSm,
+                                      ),
+                                      const ContentLoadingIndicator(),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                            ContentArrival(
+                              sliver: true,
+                              state: data != null,
+                              waiting: data == null,
+                              child: SliverMainAxisGroup(
+                                slivers: [
+                                  if (data == null)
+                                    SliverPadding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal:
+                                            DesignTokens.componentPagePadding,
+                                      ),
+                                      sliver: SliverToBoxAdapter(
+                                        child: viewMode == FileViewMode.list
+                                            ? SkeletonRows(
+                                                key: ValueKey(path.value),
+                                                trailing: true,
+                                              )
+                                            : LoadingSkeleton(
+                                                key: ValueKey(path.value),
+                                                child: LayoutBuilder(
+                                                  builder: (context, box) =>
+                                                      _FileGridSkeleton(
+                                                        columns:
+                                                            fileGridColumnCount(
+                                                              box.maxWidth +
+                                                                  DesignTokens
+                                                                          .componentPagePadding *
+                                                                      2,
+                                                            ),
+                                                      ),
+                                                ),
+                                              ),
+                                      ),
+                                    )
+                                  else if (listing.isEmpty)
+                                    SliverFillRemaining(
+                                      hasScrollBody: false,
+                                      child: EmptyContent(
+                                        icon: hasFilter
+                                            ? LucideIcons.searchX
+                                            : LucideIcons.folderOpen,
+                                        title: hasFilter
+                                            ? context
+                                                  .l10n
+                                                  .filesNoMatchesInFolder
+                                            : all.isEmpty
+                                            ? context.l10n.filesFolderEmpty
+                                            : context.l10n.filesNothingToShow,
+                                        message: hasFilter
+                                            ? context.l10n.filesTypeFilterHint
+                                            : context.l10n.filesEmptySendHint(
+                                                path.value,
+                                              ),
+                                        action: AppButton(
+                                          label: hasFilter
+                                              ? context.l10n.filesClearFilter
+                                              : context.l10n.filesSendFiles,
+                                          role: AppButtonRole.primary,
+                                          onPressed:
+                                              selecting.value || !verified
+                                              ? null
+                                              : hasFilter
+                                              ? () => rootFilter.value =
+                                                    FileTypeFilter.all
+                                              : () => unawaited(openSend()),
+                                        ),
+                                      ),
+                                    )
+                                  else ...[
+                                    SliverPadding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal:
+                                            DesignTokens.componentPagePadding,
+                                      ),
+                                      sliver: Focus(
+                                        focusNode: entriesFocus,
+                                        includeSemantics: false,
+                                        child: FileEntrySliver(
+                                          entries: listing.entries,
+                                          viewMode: viewMode,
+                                          builder: (entry, grid) =>
+                                              FileBrowserEntry(
+                                                key: entry.path == null
+                                                    ? null
+                                                    : ValueKey(entry.path!),
+                                                device: device,
+                                                entry: entry,
+                                                grid: grid,
+                                                selected: selected.value
+                                                    .containsKey(
+                                                      (entry.path ?? ''),
+                                                    ),
+                                                selectionActive:
+                                                    selecting.value,
+                                                enabled: verified,
+                                                onBeginSelect: (entry) {
+                                                  selecting.value = true;
+                                                  final entryPath =
+                                                      (entry.path ?? '');
+                                                  anchor.value = entryPath;
+                                                  selected.value = {
+                                                    ...selected.value,
+                                                    entryPath:
+                                                        selected
+                                                            .value[entryPath] ??
+                                                        entry,
+                                                  };
+                                                },
+                                                onSelect: toggleEntry,
+                                                onSelectRange: selectRange,
+                                                onContextMenu: showEntryMenu,
+                                                onFocused: (entry) =>
+                                                    focused.value = entry.path,
+                                                onOpenDirectory: openDirectory,
+                                              ),
+                                        ),
                                       ),
                                     ),
+                                    if (unavailableFiles)
+                                      SliverToBoxAdapter(
+                                        child: Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            DesignTokens.componentPagePadding,
+                                            DesignTokens.spacingSm,
+                                            DesignTokens.componentPagePadding,
+                                            DesignTokens.spacingMd,
+                                          ),
+                                          child: StateNote(
+                                            context.l10n.filesNoFilesOfType(
+                                              typeFilter.name,
+                                            ),
+                                            icon: LucideIcons.info,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(
+                                      height: DesignTokens.spacingLg,
+                                    ),
                                   ),
-                              ],
-                              const SliverToBoxAdapter(
-                                child: SizedBox(height: DesignTokens.spacingLg),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                            const PageChromeBottomSliver(),
+                          ],
                         ),
-                        const PageChromeBottomSliver(),
-                      ],
+                      ),
                     ),
                   ),
           ),

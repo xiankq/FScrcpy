@@ -223,20 +223,20 @@ $DevicePreferencesCopyWith<DevicePreferences> get copyWith => _$DevicePreference
 @override
 bool operator ==(Object other) {
   final _this = this as DevicePreferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DevicePreferences&&(identical(other.clipboardSync, _this.clipboardSync) || other.clipboardSync == _this.clipboardSync)&&(identical(other.showNavigationBar, _this.showNavigationBar) || other.showNavigationBar == _this.showNavigationBar)&&(identical(other.wakeOnConnect, _this.wakeOnConnect) || other.wakeOnConnect == _this.wakeOnConnect)&&(identical(other.lockOnClose, _this.lockOnClose) || other.lockOnClose == _this.lockOnClose)&&(identical(other.stayAwake, _this.stayAwake) || other.stayAwake == _this.stayAwake)&&(identical(other.remoteAspectRatio, _this.remoteAspectRatio) || other.remoteAspectRatio == _this.remoteAspectRatio)&&(identical(other.remoteCustomRatio, _this.remoteCustomRatio) || other.remoteCustomRatio == _this.remoteCustomRatio)&&const DeepCollectionEquality().equals(other.favoriteApps, _this.favoriteApps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DevicePreferences&&(identical(other.clipboardSync, _this.clipboardSync) || other.clipboardSync == _this.clipboardSync)&&(identical(other.showNavigationBar, _this.showNavigationBar) || other.showNavigationBar == _this.showNavigationBar)&&(identical(other.wakeOnConnect, _this.wakeOnConnect) || other.wakeOnConnect == _this.wakeOnConnect)&&(identical(other.lockOnClose, _this.lockOnClose) || other.lockOnClose == _this.lockOnClose)&&(identical(other.stayAwake, _this.stayAwake) || other.stayAwake == _this.stayAwake)&&(identical(other.audioOnOpen, _this.audioOnOpen) || other.audioOnOpen == _this.audioOnOpen)&&(identical(other.mouseShortcuts, _this.mouseShortcuts) || other.mouseShortcuts == _this.mouseShortcuts)&&(identical(other.windowExtent, _this.windowExtent) || other.windowExtent == _this.windowExtent)&&(identical(other.remoteAspectRatio, _this.remoteAspectRatio) || other.remoteAspectRatio == _this.remoteAspectRatio)&&(identical(other.remoteCustomRatio, _this.remoteCustomRatio) || other.remoteCustomRatio == _this.remoteCustomRatio)&&const DeepCollectionEquality().equals(other.favoriteApps, _this.favoriteApps)&&const DeepCollectionEquality().equals(other.recentApps, _this.recentApps));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DevicePreferences;
-  return Object.hash(runtimeType,_this.clipboardSync,_this.showNavigationBar,_this.wakeOnConnect,_this.lockOnClose,_this.stayAwake,_this.remoteAspectRatio,_this.remoteCustomRatio,const DeepCollectionEquality().hash(_this.favoriteApps));
+  return Object.hash(runtimeType,_this.clipboardSync,_this.showNavigationBar,_this.wakeOnConnect,_this.lockOnClose,_this.stayAwake,_this.audioOnOpen,_this.mouseShortcuts,_this.windowExtent,_this.remoteAspectRatio,_this.remoteCustomRatio,const DeepCollectionEquality().hash(_this.favoriteApps),const DeepCollectionEquality().hash(_this.recentApps));
 }
 
 @override
 String toString() {
   final _this = this as DevicePreferences;
-  return 'DevicePreferences(clipboardSync: ${_this.clipboardSync}, showNavigationBar: ${_this.showNavigationBar}, wakeOnConnect: ${_this.wakeOnConnect}, lockOnClose: ${_this.lockOnClose}, stayAwake: ${_this.stayAwake}, remoteAspectRatio: ${_this.remoteAspectRatio}, remoteCustomRatio: ${_this.remoteCustomRatio}, favoriteApps: ${_this.favoriteApps})';
+  return 'DevicePreferences(clipboardSync: ${_this.clipboardSync}, showNavigationBar: ${_this.showNavigationBar}, wakeOnConnect: ${_this.wakeOnConnect}, lockOnClose: ${_this.lockOnClose}, stayAwake: ${_this.stayAwake}, audioOnOpen: ${_this.audioOnOpen}, mouseShortcuts: ${_this.mouseShortcuts}, windowExtent: ${_this.windowExtent}, remoteAspectRatio: ${_this.remoteAspectRatio}, remoteCustomRatio: ${_this.remoteCustomRatio}, favoriteApps: ${_this.favoriteApps}, recentApps: ${_this.recentApps})';
 }
 
 
@@ -247,7 +247,7 @@ abstract mixin class $DevicePreferencesCopyWith<$Res>  {
   factory $DevicePreferencesCopyWith(DevicePreferences value, $Res Function(DevicePreferences) _then) = _$DevicePreferencesCopyWithImpl;
 @useResult
 $Res call({
- bool? clipboardSync, bool? showNavigationBar, bool? wakeOnConnect, bool? lockOnClose, bool? stayAwake, ScreenAspectRatio? remoteAspectRatio, String? remoteCustomRatio, List<FavoriteDeviceApp>? favoriteApps
+ bool? clipboardSync, bool? showNavigationBar, bool? wakeOnConnect, bool? lockOnClose, bool? stayAwake, bool? audioOnOpen, bool? mouseShortcuts, int? windowExtent, ScreenAspectRatio? remoteAspectRatio, String? remoteCustomRatio, List<FavoriteDeviceApp>? favoriteApps, List<FavoriteDeviceApp>? recentApps
 });
 
 
@@ -264,16 +264,20 @@ class _$DevicePreferencesCopyWithImpl<$Res>
 
 /// Create a copy of DevicePreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clipboardSync = freezed,Object? showNavigationBar = freezed,Object? wakeOnConnect = freezed,Object? lockOnClose = freezed,Object? stayAwake = freezed,Object? remoteAspectRatio = freezed,Object? remoteCustomRatio = freezed,Object? favoriteApps = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clipboardSync = freezed,Object? showNavigationBar = freezed,Object? wakeOnConnect = freezed,Object? lockOnClose = freezed,Object? stayAwake = freezed,Object? audioOnOpen = freezed,Object? mouseShortcuts = freezed,Object? windowExtent = freezed,Object? remoteAspectRatio = freezed,Object? remoteCustomRatio = freezed,Object? favoriteApps = freezed,Object? recentApps = freezed,}) {
   return _then(DevicePreferences(
 clipboardSync: freezed == clipboardSync ? _self.clipboardSync : clipboardSync // ignore: cast_nullable_to_non_nullable
 as bool?,showNavigationBar: freezed == showNavigationBar ? _self.showNavigationBar : showNavigationBar // ignore: cast_nullable_to_non_nullable
 as bool?,wakeOnConnect: freezed == wakeOnConnect ? _self.wakeOnConnect : wakeOnConnect // ignore: cast_nullable_to_non_nullable
 as bool?,lockOnClose: freezed == lockOnClose ? _self.lockOnClose : lockOnClose // ignore: cast_nullable_to_non_nullable
 as bool?,stayAwake: freezed == stayAwake ? _self.stayAwake : stayAwake // ignore: cast_nullable_to_non_nullable
-as bool?,remoteAspectRatio: freezed == remoteAspectRatio ? _self.remoteAspectRatio : remoteAspectRatio // ignore: cast_nullable_to_non_nullable
+as bool?,audioOnOpen: freezed == audioOnOpen ? _self.audioOnOpen : audioOnOpen // ignore: cast_nullable_to_non_nullable
+as bool?,mouseShortcuts: freezed == mouseShortcuts ? _self.mouseShortcuts : mouseShortcuts // ignore: cast_nullable_to_non_nullable
+as bool?,windowExtent: freezed == windowExtent ? _self.windowExtent : windowExtent // ignore: cast_nullable_to_non_nullable
+as int?,remoteAspectRatio: freezed == remoteAspectRatio ? _self.remoteAspectRatio : remoteAspectRatio // ignore: cast_nullable_to_non_nullable
 as ScreenAspectRatio?,remoteCustomRatio: freezed == remoteCustomRatio ? _self.remoteCustomRatio : remoteCustomRatio // ignore: cast_nullable_to_non_nullable
 as String?,favoriteApps: freezed == favoriteApps ? _self.favoriteApps : favoriteApps // ignore: cast_nullable_to_non_nullable
+as List<FavoriteDeviceApp>?,recentApps: freezed == recentApps ? _self.recentApps : recentApps // ignore: cast_nullable_to_non_nullable
 as List<FavoriteDeviceApp>?,
   ));
 }
@@ -420,20 +424,20 @@ $PreferencesCopyWith<Preferences> get copyWith => _$PreferencesCopyWithImpl<Pref
 @override
 bool operator ==(Object other) {
   final _this = this as Preferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Preferences&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.glassEffects, _this.glassEffects) || other.glassEffects == _this.glassEffects)&&(identical(other.backgroundKeepAlive, _this.backgroundKeepAlive) || other.backgroundKeepAlive == _this.backgroundKeepAlive)&&(identical(other.notificationAlerts, _this.notificationAlerts) || other.notificationAlerts == _this.notificationAlerts)&&(identical(other.callAlerts, _this.callAlerts) || other.callAlerts == _this.callAlerts)&&(identical(other.previewUpdates, _this.previewUpdates) || other.previewUpdates == _this.previewUpdates)&&(identical(other.adbBurstMode, _this.adbBurstMode) || other.adbBurstMode == _this.adbBurstMode)&&(identical(other.fileViewMode, _this.fileViewMode) || other.fileViewMode == _this.fileViewMode)&&(identical(other.fileSortKey, _this.fileSortKey) || other.fileSortKey == _this.fileSortKey)&&(identical(other.fileSortAscending, _this.fileSortAscending) || other.fileSortAscending == _this.fileSortAscending)&&(identical(other.quality, _this.quality) || other.quality == _this.quality)&&const DeepCollectionEquality().equals(other.deviceSettings, _this.deviceSettings)&&const DeepCollectionEquality().equals(other.appOpenModes, _this.appOpenModes)&&const DeepCollectionEquality().equals(other.deviceQuality, _this.deviceQuality));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Preferences&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.glassEffects, _this.glassEffects) || other.glassEffects == _this.glassEffects)&&(identical(other.backgroundKeepAlive, _this.backgroundKeepAlive) || other.backgroundKeepAlive == _this.backgroundKeepAlive)&&(identical(other.notificationAlerts, _this.notificationAlerts) || other.notificationAlerts == _this.notificationAlerts)&&(identical(other.callAlerts, _this.callAlerts) || other.callAlerts == _this.callAlerts)&&(identical(other.hideAlertContent, _this.hideAlertContent) || other.hideAlertContent == _this.hideAlertContent)&&(identical(other.alertsOffered, _this.alertsOffered) || other.alertsOffered == _this.alertsOffered)&&(identical(other.backGestureExplained, _this.backGestureExplained) || other.backGestureExplained == _this.backGestureExplained)&&(identical(other.previewUpdates, _this.previewUpdates) || other.previewUpdates == _this.previewUpdates)&&(identical(other.adbBurstMode, _this.adbBurstMode) || other.adbBurstMode == _this.adbBurstMode)&&(identical(other.fileViewMode, _this.fileViewMode) || other.fileViewMode == _this.fileViewMode)&&(identical(other.fileSortKey, _this.fileSortKey) || other.fileSortKey == _this.fileSortKey)&&(identical(other.fileSortAscending, _this.fileSortAscending) || other.fileSortAscending == _this.fileSortAscending)&&(identical(other.saveDirectory, _this.saveDirectory) || other.saveDirectory == _this.saveDirectory)&&(identical(other.quality, _this.quality) || other.quality == _this.quality)&&const DeepCollectionEquality().equals(other.deviceSettings, _this.deviceSettings)&&const DeepCollectionEquality().equals(other.appOpenModes, _this.appOpenModes)&&const DeepCollectionEquality().equals(other.deviceQuality, _this.deviceQuality));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Preferences;
-  return Object.hash(runtimeType,_this.appearance,_this.language,_this.glassEffects,_this.backgroundKeepAlive,_this.notificationAlerts,_this.callAlerts,_this.previewUpdates,_this.adbBurstMode,_this.fileViewMode,_this.fileSortKey,_this.fileSortAscending,_this.quality,const DeepCollectionEquality().hash(_this.deviceSettings),const DeepCollectionEquality().hash(_this.appOpenModes),const DeepCollectionEquality().hash(_this.deviceQuality));
+  return Object.hashAll([runtimeType,_this.appearance,_this.language,_this.glassEffects,_this.backgroundKeepAlive,_this.notificationAlerts,_this.callAlerts,_this.hideAlertContent,_this.alertsOffered,_this.backGestureExplained,_this.previewUpdates,_this.adbBurstMode,_this.fileViewMode,_this.fileSortKey,_this.fileSortAscending,_this.saveDirectory,_this.quality,const DeepCollectionEquality().hash(_this.deviceSettings),const DeepCollectionEquality().hash(_this.appOpenModes),const DeepCollectionEquality().hash(_this.deviceQuality)]);
 }
 
 @override
 String toString() {
   final _this = this as Preferences;
-  return 'Preferences(appearance: ${_this.appearance}, language: ${_this.language}, glassEffects: ${_this.glassEffects}, backgroundKeepAlive: ${_this.backgroundKeepAlive}, notificationAlerts: ${_this.notificationAlerts}, callAlerts: ${_this.callAlerts}, previewUpdates: ${_this.previewUpdates}, adbBurstMode: ${_this.adbBurstMode}, fileViewMode: ${_this.fileViewMode}, fileSortKey: ${_this.fileSortKey}, fileSortAscending: ${_this.fileSortAscending}, quality: ${_this.quality}, deviceSettings: ${_this.deviceSettings}, appOpenModes: ${_this.appOpenModes}, deviceQuality: ${_this.deviceQuality})';
+  return 'Preferences(appearance: ${_this.appearance}, language: ${_this.language}, glassEffects: ${_this.glassEffects}, backgroundKeepAlive: ${_this.backgroundKeepAlive}, notificationAlerts: ${_this.notificationAlerts}, callAlerts: ${_this.callAlerts}, hideAlertContent: ${_this.hideAlertContent}, alertsOffered: ${_this.alertsOffered}, backGestureExplained: ${_this.backGestureExplained}, previewUpdates: ${_this.previewUpdates}, adbBurstMode: ${_this.adbBurstMode}, fileViewMode: ${_this.fileViewMode}, fileSortKey: ${_this.fileSortKey}, fileSortAscending: ${_this.fileSortAscending}, saveDirectory: ${_this.saveDirectory}, quality: ${_this.quality}, deviceSettings: ${_this.deviceSettings}, appOpenModes: ${_this.appOpenModes}, deviceQuality: ${_this.deviceQuality})';
 }
 
 
@@ -444,7 +448,7 @@ abstract mixin class $PreferencesCopyWith<$Res>  {
   factory $PreferencesCopyWith(Preferences value, $Res Function(Preferences) _then) = _$PreferencesCopyWithImpl;
 @useResult
 $Res call({
- Appearance appearance, AppLanguage language, GlassEffects glassEffects, bool backgroundKeepAlive, bool notificationAlerts, bool callAlerts, bool previewUpdates, bool adbBurstMode, FileViewMode fileViewMode, FileSortKey fileSortKey, bool fileSortAscending, VideoQualityPreferences? quality, Map<String, DevicePreferences> deviceSettings, Map<String, Map<String, AppOpenMode>> appOpenModes, Map<String, VideoQualityPreferences> deviceQuality
+ Appearance appearance, AppLanguage language, GlassEffects glassEffects, bool backgroundKeepAlive, bool notificationAlerts, bool callAlerts, bool hideAlertContent, bool alertsOffered, bool backGestureExplained, bool previewUpdates, bool adbBurstMode, FileViewMode fileViewMode, FileSortKey fileSortKey, bool fileSortAscending, String? saveDirectory, VideoQualityPreferences? quality, Map<String, DevicePreferences> deviceSettings, Map<String, Map<String, AppOpenMode>> appOpenModes, Map<String, VideoQualityPreferences> deviceQuality
 });
 
 
@@ -461,7 +465,7 @@ class _$PreferencesCopyWithImpl<$Res>
 
 /// Create a copy of Preferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? appearance = null,Object? language = null,Object? glassEffects = null,Object? backgroundKeepAlive = null,Object? notificationAlerts = null,Object? callAlerts = null,Object? previewUpdates = null,Object? adbBurstMode = null,Object? fileViewMode = null,Object? fileSortKey = null,Object? fileSortAscending = null,Object? quality = freezed,Object? deviceSettings = null,Object? appOpenModes = null,Object? deviceQuality = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? appearance = null,Object? language = null,Object? glassEffects = null,Object? backgroundKeepAlive = null,Object? notificationAlerts = null,Object? callAlerts = null,Object? hideAlertContent = null,Object? alertsOffered = null,Object? backGestureExplained = null,Object? previewUpdates = null,Object? adbBurstMode = null,Object? fileViewMode = null,Object? fileSortKey = null,Object? fileSortAscending = null,Object? saveDirectory = freezed,Object? quality = freezed,Object? deviceSettings = null,Object? appOpenModes = null,Object? deviceQuality = null,}) {
   return _then(Preferences(
 appearance: null == appearance ? _self.appearance : appearance // ignore: cast_nullable_to_non_nullable
 as Appearance,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
@@ -469,12 +473,16 @@ as AppLanguage,glassEffects: null == glassEffects ? _self.glassEffects : glassEf
 as GlassEffects,backgroundKeepAlive: null == backgroundKeepAlive ? _self.backgroundKeepAlive : backgroundKeepAlive // ignore: cast_nullable_to_non_nullable
 as bool,notificationAlerts: null == notificationAlerts ? _self.notificationAlerts : notificationAlerts // ignore: cast_nullable_to_non_nullable
 as bool,callAlerts: null == callAlerts ? _self.callAlerts : callAlerts // ignore: cast_nullable_to_non_nullable
+as bool,hideAlertContent: null == hideAlertContent ? _self.hideAlertContent : hideAlertContent // ignore: cast_nullable_to_non_nullable
+as bool,alertsOffered: null == alertsOffered ? _self.alertsOffered : alertsOffered // ignore: cast_nullable_to_non_nullable
+as bool,backGestureExplained: null == backGestureExplained ? _self.backGestureExplained : backGestureExplained // ignore: cast_nullable_to_non_nullable
 as bool,previewUpdates: null == previewUpdates ? _self.previewUpdates : previewUpdates // ignore: cast_nullable_to_non_nullable
 as bool,adbBurstMode: null == adbBurstMode ? _self.adbBurstMode : adbBurstMode // ignore: cast_nullable_to_non_nullable
 as bool,fileViewMode: null == fileViewMode ? _self.fileViewMode : fileViewMode // ignore: cast_nullable_to_non_nullable
 as FileViewMode,fileSortKey: null == fileSortKey ? _self.fileSortKey : fileSortKey // ignore: cast_nullable_to_non_nullable
 as FileSortKey,fileSortAscending: null == fileSortAscending ? _self.fileSortAscending : fileSortAscending // ignore: cast_nullable_to_non_nullable
-as bool,quality: freezed == quality ? _self.quality! : quality // ignore: cast_nullable_to_non_nullable
+as bool,saveDirectory: freezed == saveDirectory ? _self.saveDirectory : saveDirectory // ignore: cast_nullable_to_non_nullable
+as String?,quality: freezed == quality ? _self.quality! : quality // ignore: cast_nullable_to_non_nullable
 as VideoQualityPreferences?,deviceSettings: null == deviceSettings ? _self.deviceSettings : deviceSettings // ignore: cast_nullable_to_non_nullable
 as Map<String, DevicePreferences>,appOpenModes: null == appOpenModes ? _self.appOpenModes : appOpenModes // ignore: cast_nullable_to_non_nullable
 as Map<String, Map<String, AppOpenMode>>,deviceQuality: null == deviceQuality ? _self.deviceQuality : deviceQuality // ignore: cast_nullable_to_non_nullable
@@ -636,20 +644,20 @@ $PreferenceChangesCopyWith<PreferenceChanges> get copyWith => _$PreferenceChange
 @override
 bool operator ==(Object other) {
   final _this = this as PreferenceChanges;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PreferenceChanges&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.glassEffects, _this.glassEffects) || other.glassEffects == _this.glassEffects)&&(identical(other.backgroundKeepAlive, _this.backgroundKeepAlive) || other.backgroundKeepAlive == _this.backgroundKeepAlive)&&(identical(other.notificationAlerts, _this.notificationAlerts) || other.notificationAlerts == _this.notificationAlerts)&&(identical(other.callAlerts, _this.callAlerts) || other.callAlerts == _this.callAlerts)&&(identical(other.previewUpdates, _this.previewUpdates) || other.previewUpdates == _this.previewUpdates)&&(identical(other.adbBurstMode, _this.adbBurstMode) || other.adbBurstMode == _this.adbBurstMode)&&(identical(other.fileViewMode, _this.fileViewMode) || other.fileViewMode == _this.fileViewMode)&&(identical(other.fileSortKey, _this.fileSortKey) || other.fileSortKey == _this.fileSortKey)&&(identical(other.fileSortAscending, _this.fileSortAscending) || other.fileSortAscending == _this.fileSortAscending)&&(identical(other.quality, _this.quality) || other.quality == _this.quality)&&const DeepCollectionEquality().equals(other.deviceSettings, _this.deviceSettings)&&const DeepCollectionEquality().equals(other.appOpenModes, _this.appOpenModes)&&const DeepCollectionEquality().equals(other.deviceQuality, _this.deviceQuality));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PreferenceChanges&&(identical(other.appearance, _this.appearance) || other.appearance == _this.appearance)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.glassEffects, _this.glassEffects) || other.glassEffects == _this.glassEffects)&&(identical(other.backgroundKeepAlive, _this.backgroundKeepAlive) || other.backgroundKeepAlive == _this.backgroundKeepAlive)&&(identical(other.notificationAlerts, _this.notificationAlerts) || other.notificationAlerts == _this.notificationAlerts)&&(identical(other.callAlerts, _this.callAlerts) || other.callAlerts == _this.callAlerts)&&(identical(other.hideAlertContent, _this.hideAlertContent) || other.hideAlertContent == _this.hideAlertContent)&&(identical(other.alertsOffered, _this.alertsOffered) || other.alertsOffered == _this.alertsOffered)&&(identical(other.backGestureExplained, _this.backGestureExplained) || other.backGestureExplained == _this.backGestureExplained)&&(identical(other.previewUpdates, _this.previewUpdates) || other.previewUpdates == _this.previewUpdates)&&(identical(other.adbBurstMode, _this.adbBurstMode) || other.adbBurstMode == _this.adbBurstMode)&&(identical(other.fileViewMode, _this.fileViewMode) || other.fileViewMode == _this.fileViewMode)&&(identical(other.fileSortKey, _this.fileSortKey) || other.fileSortKey == _this.fileSortKey)&&(identical(other.fileSortAscending, _this.fileSortAscending) || other.fileSortAscending == _this.fileSortAscending)&&(identical(other.saveDirectory, _this.saveDirectory) || other.saveDirectory == _this.saveDirectory)&&(identical(other.quality, _this.quality) || other.quality == _this.quality)&&const DeepCollectionEquality().equals(other.deviceSettings, _this.deviceSettings)&&const DeepCollectionEquality().equals(other.appOpenModes, _this.appOpenModes)&&const DeepCollectionEquality().equals(other.deviceQuality, _this.deviceQuality));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PreferenceChanges;
-  return Object.hash(runtimeType,_this.appearance,_this.language,_this.glassEffects,_this.backgroundKeepAlive,_this.notificationAlerts,_this.callAlerts,_this.previewUpdates,_this.adbBurstMode,_this.fileViewMode,_this.fileSortKey,_this.fileSortAscending,_this.quality,const DeepCollectionEquality().hash(_this.deviceSettings),const DeepCollectionEquality().hash(_this.appOpenModes),const DeepCollectionEquality().hash(_this.deviceQuality));
+  return Object.hashAll([runtimeType,_this.appearance,_this.language,_this.glassEffects,_this.backgroundKeepAlive,_this.notificationAlerts,_this.callAlerts,_this.hideAlertContent,_this.alertsOffered,_this.backGestureExplained,_this.previewUpdates,_this.adbBurstMode,_this.fileViewMode,_this.fileSortKey,_this.fileSortAscending,_this.saveDirectory,_this.quality,const DeepCollectionEquality().hash(_this.deviceSettings),const DeepCollectionEquality().hash(_this.appOpenModes),const DeepCollectionEquality().hash(_this.deviceQuality)]);
 }
 
 @override
 String toString() {
   final _this = this as PreferenceChanges;
-  return 'PreferenceChanges(appearance: ${_this.appearance}, language: ${_this.language}, glassEffects: ${_this.glassEffects}, backgroundKeepAlive: ${_this.backgroundKeepAlive}, notificationAlerts: ${_this.notificationAlerts}, callAlerts: ${_this.callAlerts}, previewUpdates: ${_this.previewUpdates}, adbBurstMode: ${_this.adbBurstMode}, fileViewMode: ${_this.fileViewMode}, fileSortKey: ${_this.fileSortKey}, fileSortAscending: ${_this.fileSortAscending}, quality: ${_this.quality}, deviceSettings: ${_this.deviceSettings}, appOpenModes: ${_this.appOpenModes}, deviceQuality: ${_this.deviceQuality})';
+  return 'PreferenceChanges(appearance: ${_this.appearance}, language: ${_this.language}, glassEffects: ${_this.glassEffects}, backgroundKeepAlive: ${_this.backgroundKeepAlive}, notificationAlerts: ${_this.notificationAlerts}, callAlerts: ${_this.callAlerts}, hideAlertContent: ${_this.hideAlertContent}, alertsOffered: ${_this.alertsOffered}, backGestureExplained: ${_this.backGestureExplained}, previewUpdates: ${_this.previewUpdates}, adbBurstMode: ${_this.adbBurstMode}, fileViewMode: ${_this.fileViewMode}, fileSortKey: ${_this.fileSortKey}, fileSortAscending: ${_this.fileSortAscending}, saveDirectory: ${_this.saveDirectory}, quality: ${_this.quality}, deviceSettings: ${_this.deviceSettings}, appOpenModes: ${_this.appOpenModes}, deviceQuality: ${_this.deviceQuality})';
 }
 
 
@@ -660,7 +668,7 @@ abstract mixin class $PreferenceChangesCopyWith<$Res>  {
   factory $PreferenceChangesCopyWith(PreferenceChanges value, $Res Function(PreferenceChanges) _then) = _$PreferenceChangesCopyWithImpl;
 @useResult
 $Res call({
- Appearance? appearance, AppLanguage? language, GlassEffects? glassEffects, bool? backgroundKeepAlive, bool? notificationAlerts, bool? callAlerts, bool? previewUpdates, bool? adbBurstMode, FileViewMode? fileViewMode, FileSortKey? fileSortKey, bool? fileSortAscending, VideoQualityPreferences quality, Map<String, DevicePreferences>? deviceSettings, Map<String, Map<String, AppOpenMode>>? appOpenModes, Map<String, VideoQualityPreferences>? deviceQuality
+ Appearance? appearance, AppLanguage? language, GlassEffects? glassEffects, bool? backgroundKeepAlive, bool? notificationAlerts, bool? callAlerts, bool? hideAlertContent, bool? alertsOffered, bool? backGestureExplained, bool? previewUpdates, bool? adbBurstMode, FileViewMode? fileViewMode, FileSortKey? fileSortKey, bool? fileSortAscending, String? saveDirectory, VideoQualityPreferences quality, Map<String, DevicePreferences>? deviceSettings, Map<String, Map<String, AppOpenMode>>? appOpenModes, Map<String, VideoQualityPreferences>? deviceQuality
 });
 
 
@@ -677,7 +685,7 @@ class _$PreferenceChangesCopyWithImpl<$Res>
 
 /// Create a copy of PreferenceChanges
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? appearance = freezed,Object? language = freezed,Object? glassEffects = freezed,Object? backgroundKeepAlive = freezed,Object? notificationAlerts = freezed,Object? callAlerts = freezed,Object? previewUpdates = freezed,Object? adbBurstMode = freezed,Object? fileViewMode = freezed,Object? fileSortKey = freezed,Object? fileSortAscending = freezed,Object? quality = null,Object? deviceSettings = freezed,Object? appOpenModes = freezed,Object? deviceQuality = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? appearance = freezed,Object? language = freezed,Object? glassEffects = freezed,Object? backgroundKeepAlive = freezed,Object? notificationAlerts = freezed,Object? callAlerts = freezed,Object? hideAlertContent = freezed,Object? alertsOffered = freezed,Object? backGestureExplained = freezed,Object? previewUpdates = freezed,Object? adbBurstMode = freezed,Object? fileViewMode = freezed,Object? fileSortKey = freezed,Object? fileSortAscending = freezed,Object? saveDirectory = freezed,Object? quality = null,Object? deviceSettings = freezed,Object? appOpenModes = freezed,Object? deviceQuality = freezed,}) {
   return _then(PreferenceChanges(
 appearance: freezed == appearance ? _self.appearance : appearance // ignore: cast_nullable_to_non_nullable
 as Appearance?,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
@@ -685,12 +693,16 @@ as AppLanguage?,glassEffects: freezed == glassEffects ? _self.glassEffects : gla
 as GlassEffects?,backgroundKeepAlive: freezed == backgroundKeepAlive ? _self.backgroundKeepAlive : backgroundKeepAlive // ignore: cast_nullable_to_non_nullable
 as bool?,notificationAlerts: freezed == notificationAlerts ? _self.notificationAlerts : notificationAlerts // ignore: cast_nullable_to_non_nullable
 as bool?,callAlerts: freezed == callAlerts ? _self.callAlerts : callAlerts // ignore: cast_nullable_to_non_nullable
+as bool?,hideAlertContent: freezed == hideAlertContent ? _self.hideAlertContent : hideAlertContent // ignore: cast_nullable_to_non_nullable
+as bool?,alertsOffered: freezed == alertsOffered ? _self.alertsOffered : alertsOffered // ignore: cast_nullable_to_non_nullable
+as bool?,backGestureExplained: freezed == backGestureExplained ? _self.backGestureExplained : backGestureExplained // ignore: cast_nullable_to_non_nullable
 as bool?,previewUpdates: freezed == previewUpdates ? _self.previewUpdates : previewUpdates // ignore: cast_nullable_to_non_nullable
 as bool?,adbBurstMode: freezed == adbBurstMode ? _self.adbBurstMode : adbBurstMode // ignore: cast_nullable_to_non_nullable
 as bool?,fileViewMode: freezed == fileViewMode ? _self.fileViewMode : fileViewMode // ignore: cast_nullable_to_non_nullable
 as FileViewMode?,fileSortKey: freezed == fileSortKey ? _self.fileSortKey : fileSortKey // ignore: cast_nullable_to_non_nullable
 as FileSortKey?,fileSortAscending: freezed == fileSortAscending ? _self.fileSortAscending : fileSortAscending // ignore: cast_nullable_to_non_nullable
-as bool?,quality: null == quality ? _self.quality : quality // ignore: cast_nullable_to_non_nullable
+as bool?,saveDirectory: freezed == saveDirectory ? _self.saveDirectory : saveDirectory // ignore: cast_nullable_to_non_nullable
+as String?,quality: null == quality ? _self.quality : quality // ignore: cast_nullable_to_non_nullable
 as VideoQualityPreferences,deviceSettings: freezed == deviceSettings ? _self.deviceSettings : deviceSettings // ignore: cast_nullable_to_non_nullable
 as Map<String, DevicePreferences>?,appOpenModes: freezed == appOpenModes ? _self.appOpenModes : appOpenModes // ignore: cast_nullable_to_non_nullable
 as Map<String, Map<String, AppOpenMode>>?,deviceQuality: freezed == deviceQuality ? _self.deviceQuality : deviceQuality // ignore: cast_nullable_to_non_nullable

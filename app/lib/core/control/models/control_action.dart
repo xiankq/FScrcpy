@@ -31,6 +31,9 @@ sealed class ControlAction with _$ControlAction {
     @Default(0) int metaState,
   }) = ControlKey;
   const factory ControlAction.text(String text) = ControlText;
+
+  /// 把 [text] 写进手机剪贴板并在当前输入框粘贴。
+  const factory ControlAction.paste(String text) = ControlPaste;
   const factory ControlAction.touch(
     ControlPoint point, {
     required ControlTouchAction action,
@@ -53,7 +56,11 @@ sealed class ControlAction with _$ControlAction {
       ControlLaunchApplication;
 
   bool get isInput => switch (this) {
-    ControlKey() || ControlText() || ControlTouch() || ControlScroll() => true,
+    ControlKey() ||
+    ControlText() ||
+    ControlPaste() ||
+    ControlTouch() ||
+    ControlScroll() => true,
     ControlRotate() ||
     ControlScreenPower() ||
     ControlLaunchApplication() => false,

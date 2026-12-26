@@ -134,7 +134,7 @@ void main() {
     expect(tile('new.jpg'), findsOneWidget);
   });
 
-  testWidgets('设备断开时点「取回原件」说明需要重连，不会毫无反应', (tester) async {
+  testWidgets('设备断开时点「取回」说明需要重连，不会毫无反应', (tester) async {
     final library = _Library();
     final transfers = _Transfers();
     final navigator = await pumpApp(
@@ -165,7 +165,7 @@ void main() {
     await tester.pump();
     await tester.tap(tile('first.jpg'));
     await tester.pump();
-    await tester.tap(find.text('取回原件'));
+    await tester.tap(find.text('取回'));
     await tester.pump();
 
     expect(find.text('设备已断开，请重连后再取回原文件。'), findsWidgets);

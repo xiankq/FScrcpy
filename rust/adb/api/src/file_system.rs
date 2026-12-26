@@ -761,7 +761,8 @@ async fn mutate(
                         target_os = "linux",
                         target_os = "android",
                         target_os = "macos",
-                        target_os = "ios"
+                        target_os = "ios",
+                        windows
                     ))]
                     {
                         if replace {
@@ -778,7 +779,8 @@ async fn mutate(
                         target_os = "linux",
                         target_os = "android",
                         target_os = "macos",
-                        target_os = "ios"
+                        target_os = "ios",
+                        windows
                     )))]
                     {
                         let _ = (path, destination, replace);

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -8,6 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
@@ -159,6 +162,55 @@ class TransferHistoryRow extends HookConsumerWidget {
       }
     }
 
+    final conflicts = [
+      for (final member in row.members)
+        if (member.status == .conflict) member,
+    ];
+
+    Future<void> resolve(FileTransferConflict policy) async {
+      if (busy.value || conflicts.isEmpty) return;
+      final conflict = conflicts.first;
+      if (policy == .replace &&
+          (!await confirm(
+                context,
+                (l10n) => l10n.transfersReplaceQuestion(
+                  conflict.direction == .push
+                      ? l10n.transfersReplaceOnPhone
+                      : l10n.transfersReplaceLocal,
+                ),
+                (l10n) => l10n.transfersReplaceMessage(
+                  conflict.destinationLabel ??
+                      l10n.transfersDestinationFallback,
+                  conflict.name,
+                ),
+                action: (l10n) => l10n.transfersReplace,
+                danger: true,
+              ) ||
+              !context.mounted ||
+              !ownsScope())) {
+        return;
+      }
+      busy.value = true;
+      try {
+        // 卡片代表整批，选一次就用于这一批剩下的同名文件；要逐个决定时进详情。
+        await transfers.resolveConflict(
+          conflict.id,
+          policy,
+          applyToAll: row.members.length > 1,
+        );
+        if (ownsScope()) refresh();
+      } catch (error) {
+        if (context.mounted && ownsScope()) {
+          feedback(
+            context,
+            failureMessage(error, fallback: context.l10n.transfersUpdateFailed),
+          );
+        }
+      } finally {
+        if (ownsScope()) busy.value = false;
+      }
+    }
+
     final group = task.kind == .directory || row.members.length > 1;
     final progressVisible =
         task.status == .running || task.status == .finalizing;
@@ -169,7 +221,9 @@ class TransferHistoryRow extends HookConsumerWidget {
         : task.errorCode == 'result_unknown' || task.cleanupPending
         ? context.l10n.transfersResultUnknown
         : task.status == .conflict
-        ? context.l10n.transfersPending
+        ? (task.direction == .push
+              ? context.l10n.transfersConflictOnPhone
+              : context.l10n.transfersConflictLocal)
         : statusText(task.status.name);
     final tone = issue
         ? StatusTagTone.error
@@ -205,14 +259,27 @@ class TransferHistoryRow extends HookConsumerWidget {
       showProgress: progressVisible,
       progress: progress,
       detail: task.status == .conflict
-          ? (task.direction == .push
-                ? context.l10n.transfersConflictOnPhone
-                : context.l10n.transfersConflictLocal)
+          ? ''
           : issue
           ? transferStatusDescription(task)
           : amount,
       detailIssue: issue,
       time: ended == null ? null : formatMonthDayTime(ended),
+      actions: conflicts.isEmpty || busy.value
+          ? const []
+          : [
+              for (final (policy, label) in [
+                (FileTransferConflict.keepBoth, context.l10n.transfersKeepBoth),
+                (FileTransferConflict.replace, context.l10n.transfersReplace),
+                (FileTransferConflict.skip, context.l10n.transfersSkipItem),
+              ])
+                AppButton(
+                  role: AppButtonRole.secondary,
+                  size: AppButtonSize.section,
+                  label: label,
+                  onPressed: () => unawaited(resolve(policy)),
+                ),
+            ],
       trailing: busy.value
           ? const SizedBox.square(
               dimension: DesignTokens.componentBarButtonSize,

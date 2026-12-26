@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -8,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/widgets/content_arrival.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/core/files/saved_copies.dart';
 import 'package:fscrcpy/core/gallery/gallery_history_notifier.dart';
 import 'package:fscrcpy/core/gallery/gallery_library_provider.dart';
 import 'package:fscrcpy/core/gallery/gallery_notifier.dart';
@@ -18,6 +21,8 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/drag_select.dart';
 import 'package:fscrcpy/widgets/glass/glass_action_bar.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
@@ -41,6 +46,13 @@ class GalleryPage extends HookConsumerWidget {
     ]);
     useEffect(() => selected.dispose, [selected]);
     useListenable(selected);
+    final selectMode = useState(false);
+    // 按住 Shift 连选的起点。
+    final anchor = useRef<String?>(null);
+    useEffect(() {
+      selectMode.value = false;
+      return null;
+    }, [selected]);
     final previous = useMemoized(() => history.read(device), [
       source,
       identity,
@@ -98,17 +110,120 @@ class GalleryPage extends HookConsumerWidget {
       mainAxisSpacing: _thumbnailGap,
     );
     Future<void> reload() async {
-      if (selected.value.isNotEmpty) return;
+      if (selectMode.value) return;
       await actions.load();
     }
 
-    final selecting = selected.value.isNotEmpty;
-    final chosen = media.where((file) => selected.value.contains(file.path));
-    void closeSelection() => selected.value = {};
+    final selecting = selectMode.value;
+    final chosen = [
+      for (final file in media)
+        if (selected.value.contains(file.path)) file,
+    ];
+    final order = useMemoized(
+      () => [
+        for (final file in media)
+          if (file.canOpen && file.path?.isNotEmpty == true) file.path!,
+      ],
+      [media],
+    );
+    final allSelected =
+        order.isNotEmpty && order.every(selected.value.contains);
+    void closeSelection() {
+      selected.value = {};
+      selectMode.value = false;
+    }
+
+    void select(Set<String> next) {
+      selectMode.value = true;
+      selected.value = next;
+    }
+
+    void toggle(String path) {
+      anchor.value = path;
+      select(
+        selected.value.contains(path)
+            ? ({...selected.value}..remove(path))
+            : {...selected.value, path},
+      );
+    }
+
+    void open(FileCatalogEntry file) {
+      final path = file.path!;
+      final keyboard = HardwareKeyboard.instance;
+      if (keyboard.isShiftPressed) {
+        final end = order.indexOf(path);
+        final start = order.indexOf(anchor.value ?? path);
+        if (end < 0 || start < 0) return;
+        select({
+          ...selected.value,
+          ...order.getRange(math.min(start, end), math.max(start, end) + 1),
+        });
+      } else if (selecting ||
+          (_apple ? keyboard.isMetaPressed : keyboard.isControlPressed)) {
+        toggle(path);
+      } else {
+        MediaPreviewRoute(
+          deviceId: device.id,
+          path: path,
+          $extra: media,
+        ).push<void>(context);
+      }
+    }
+
+    Future<void> retrieve(
+      List<FileCatalogEntry> files, {
+      bool chooseLocation = false,
+    }) async {
+      final submitted = await retrieveFiles(context, ref, device, [
+        for (final file in files) retrievable(file),
+      ], chooseLocation: chooseLocation);
+      if (submitted && context.mounted && selectMode.value) closeSelection();
+    }
+
+    void showMenu(FileCatalogEntry file, Offset position) {
+      final many = chosen.length > 1 && selected.value.contains(file.path);
+      final targets = many ? chosen : [file];
+      unawaited(
+        showGlassActionMenu(
+          context: context,
+          targetRect: position & const Size.square(1),
+          actions: (menu) => [
+            if (!many)
+              GlassMenuAction(
+                label: menu.l10n.filesOpen,
+                icon: const Icon(LucideIcons.externalLink),
+                onPressed: () =>
+                    unawaited(openRemoteFile(context, ref, device, file)),
+              ),
+            GlassMenuAction(
+              label: menu.l10n.galleryRetrieveOriginal,
+              icon: const Icon(AppIcons.download),
+              onPressed: () => unawaited(retrieve(targets)),
+            ),
+            if (SavedCopies.direct)
+              GlassMenuAction(
+                label: menu.l10n.filesRetrieveTo,
+                icon: const Icon(LucideIcons.folderDown),
+                onPressed: () =>
+                    unawaited(retrieve(targets, chooseLocation: true)),
+              ),
+            if (!many)
+              GlassMenuAction(
+                label: menu.l10n.gallerySelect,
+                icon: const Icon(AppIcons.selectMode),
+                onPressed: () => toggle(file.path!),
+              ),
+          ],
+        ),
+      );
+    }
+
     final page = PageFrame(
+      wide: true,
       title: selecting
           ? context.l10n.gallerySelectedCount(chosen.length)
           : context.l10n.galleryTitle,
+      subtitle: selecting ? null : deviceName(device),
       leading: selecting
           ? GlassToolbarIconButton(
               semanticLabel: context.l10n.galleryExitSelection,
@@ -116,7 +231,20 @@ class GalleryPage extends HookConsumerWidget {
               onPressed: closeSelection,
             )
           : null,
-      bottom: GlassActionBar(
+      actions: selecting
+          ? [
+              GlassActionIcon(
+                tooltip: allSelected
+                    ? context.l10n.filesDeselectAll
+                    : context.l10n.filesSelectAll,
+                onPressed: () => select(allSelected ? {} : order.toSet()),
+                icon: Icon(
+                  allSelected ? AppIcons.deselectAll : AppIcons.selectAll,
+                ),
+              ),
+            ]
+          : null,
+      toolbar: GlassActionBar(
         actions: [
           if (selecting)
             GlassActionBarButton(
@@ -124,20 +252,7 @@ class GalleryPage extends HookConsumerWidget {
               icon: const Icon(AppIcons.download),
               onPressed: chosen.isEmpty
                   ? null
-                  : () => retrieveSelection(
-                      context,
-                      ref,
-                      device,
-                      chosen
-                          .map(
-                            (file) => (
-                              path: file.path,
-                              name: file.name,
-                              canOpen: file.canOpen,
-                            ),
-                          )
-                          .toList(),
-                    ),
+                  : () => unawaited(retrieve(chosen)),
             )
           else ...[
             GlassActionBarButton(
@@ -148,134 +263,132 @@ class GalleryPage extends HookConsumerWidget {
             GlassActionBarButton(
               label: context.l10n.gallerySelect,
               icon: const Icon(AppIcons.selectMode),
-              onPressed: media.isEmpty
-                  ? null
-                  : () => selected.value = {'__select__'},
+              onPressed: media.isEmpty ? null : () => select({}),
             ),
           ],
         ],
       ),
       child: RefreshIndicator(
         onRefresh: reload,
-        child: CustomScrollView(
-          key: ValueKey((source, device.id)),
-          controller: scroll,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            const PageChromeSliver(),
-            if (gallery.error case final error? when media.isNotEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DesignTokens.componentPagePadding,
-                    0,
-                    DesignTokens.componentPagePadding,
-                    DesignTokens.spacingSm,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      StateNote(
-                        context.text(error),
-                        icon: LucideIcons.circleAlert,
-                      ),
-                      const SizedBox(height: DesignTokens.spacingMd),
-                      AppButton(
-                        icon: AppIcons.refresh,
-                        label: context.l10n.galleryRetry,
-                        role: AppButtonRole.secondaryOnPage,
-                        size: AppButtonSize.section,
-                        expand: true,
-                        onPressed: reload,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ContentArrival(
-              sliver: true,
-              state: firstLoad,
-              waiting: firstLoad,
-              child: SliverMainAxisGroup(
-                slivers: [
-                  if (!firstLoad && media.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: switch (gallery.error) {
-                        final error? => EmptyContent(
-                          icon: LucideIcons.imageOff,
-                          scene: EmptyScene.alert,
-                          title: context.l10n.galleryReadFailed,
-                          message: context.text(error),
-                          action: AppButton(
-                            label: context.l10n.galleryRetry,
-                            role: AppButtonRole.primary,
-                            onPressed: reload,
-                          ),
-                        ),
-                        null => EmptyContent(
-                          icon: LucideIcons.images,
-                          title: context.l10n.galleryEmptyTitle,
-                          message: context.l10n.galleryEmptyMessage,
-                        ),
-                      },
-                    )
-                  else
-                    GalleryDateGrid(
-                      device: device,
-                      entries: media,
-                      delegate: gridDelegate,
-                      selected: selected.value,
-                      selectionActive: selecting,
-                      loading: firstLoad,
-                      onTap: (file) {
-                        final path = file.path!;
-                        if (selecting) {
-                          final next = {...selected.value};
-                          next.contains(path)
-                              ? next.remove(path)
-                              : next.add(path);
-                          selected.value = next;
-                        } else if (file.mime.startsWith('video/')) {
-                          FileDetailsRoute(
-                            deviceId: device.id,
-                            path: path,
-                          ).push<void>(context);
-                        } else {
-                          MediaPreviewRoute(
-                            deviceId: device.id,
-                            path: path,
-                          ).push<void>(context);
-                        }
-                      },
+        child: DragSelectRegion(
+          order: order,
+          selected: selected.value,
+          onChanged: (next) {
+            anchor.value = next.lastOrNull;
+            select(next);
+          },
+          child: CustomScrollView(
+            key: ValueKey((source, device.id)),
+            controller: scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              const PageChromeSliver(),
+              if (gallery.error case final error? when media.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      DesignTokens.componentPagePadding,
+                      0,
+                      DesignTokens.componentPagePadding,
+                      DesignTokens.spacingSm,
                     ),
-                ],
-              ),
-            ),
-            if (gallery.loading && media.isNotEmpty && !gallery.loaded)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.only(top: DesignTokens.spacingLg),
-                  child: Center(child: ContentLoadingIndicator()),
-                ),
-              )
-            else if (gallery.loaded && media.isNotEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: DesignTokens.spacingLg),
-                  child: Text(
-                    _mediaCount(media),
-                    textAlign: TextAlign.center,
-                    style: AppTypography.of(context).footnote
-                        .copyWith(color: AppColors.of(context).textSecondary),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        StateNote(
+                          context.text(error),
+                          icon: LucideIcons.circleAlert,
+                        ),
+                        const SizedBox(height: DesignTokens.spacingMd),
+                        AppButton(
+                          icon: AppIcons.refresh,
+                          label: context.l10n.galleryRetry,
+                          role: AppButtonRole.secondaryOnPage,
+                          size: AppButtonSize.section,
+                          expand: true,
+                          onPressed: reload,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
+              ContentArrival(
+                sliver: true,
+                state: firstLoad,
+                waiting: firstLoad,
+                child: SliverMainAxisGroup(
+                  slivers: [
+                    if (!firstLoad && media.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: switch (gallery.error) {
+                          final error? => EmptyContent(
+                            icon: LucideIcons.imageOff,
+                            scene: EmptyScene.alert,
+                            title: context.l10n.galleryReadFailed,
+                            message: context.text(error),
+                            action: AppButton(
+                              label: context.l10n.galleryRetry,
+                              role: AppButtonRole.primary,
+                              onPressed: reload,
+                            ),
+                          ),
+                          null => EmptyContent(
+                            icon: LucideIcons.images,
+                            title: context.l10n.galleryEmptyTitle,
+                            message: context.l10n.galleryEmptyMessage,
+                          ),
+                        },
+                      )
+                    else
+                      GalleryDateGrid(
+                        device: device,
+                        entries: media,
+                        delegate: gridDelegate,
+                        selected: selected.value,
+                        selectionActive: selecting,
+                        loading: firstLoad,
+                        onTap: open,
+                        onContextMenu: showMenu,
+                        onSelectDay: (day, add) => select(
+                          add
+                              ? {
+                                  ...selected.value,
+                                  for (final file in day) file.path!,
+                                }
+                              : ({...selected.value}..removeAll([
+                                  for (final file in day) file.path,
+                                ])),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            const SliverToBoxAdapter(
-              child: SizedBox(height: DesignTokens.spacingLg),
-            ),
-            const PageChromeBottomSliver(),
-          ],
+              if (gallery.loading && media.isNotEmpty && !gallery.loaded)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: DesignTokens.spacingLg),
+                    child: Center(child: ContentLoadingIndicator()),
+                  ),
+                )
+              else if (gallery.loaded && media.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: DesignTokens.spacingLg),
+                    child: Text(
+                      _mediaCount(media),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.of(context).footnote
+                          .copyWith(color: AppColors.of(context).textSecondary),
+                    ),
+                  ),
+                ),
+              const SliverToBoxAdapter(
+                child: SizedBox(height: DesignTokens.spacingLg),
+              ),
+              const PageChromeBottomSliver(),
+            ],
+          ),
         ),
       ),
     );
@@ -283,6 +396,13 @@ class GalleryPage extends HookConsumerWidget {
       bindings: {
         if (selecting)
           const SingleActivator(LogicalKeyboardKey.escape): closeSelection,
+        SingleActivator(
+          LogicalKeyboardKey.keyA,
+          meta: _apple,
+          control: !_apple,
+        ): () {
+          if (order.isNotEmpty) select(order.toSet());
+        },
       },
       child: Focus(
         autofocus: true,
@@ -297,6 +417,10 @@ class GalleryPage extends HookConsumerWidget {
     );
   }
 }
+
+bool get _apple =>
+    defaultTargetPlatform == TargetPlatform.macOS ||
+    defaultTargetPlatform == TargetPlatform.iOS;
 
 /// 相册缩略格（Ardot 相册缩略格 37:2162）：手机三列、间距 2；宽窗口按最大边长增加列数。
 const _maxThumbnailExtent = 160.0;

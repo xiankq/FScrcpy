@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$FileCatalogEntry {
 
- String get name; String? get path; String get kind; bool get isDirectory; bool get isSymlink; bool get nameIsUtf8; bool get canOpen; bool get canManage; int? get size; int? get modified; int get modifiedSeconds; String get mime; int get mode; String? get sourceIdentity;@JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) FileStamp? get sourceStamp; bool get selectable;@JsonKey(includeIfNull: false) String? get errorCode;@JsonKey(includeIfNull: false) String? get reason;
+ String get name; String? get path; String get kind; bool get isDirectory; bool get isSymlink; bool get nameIsUtf8; bool get canOpen; bool get canManage; int? get size; int? get modified; int get modifiedSeconds; String get mime; int get mode;/// 视频时长；只有系统媒体库给得出，浏览目录时为空。
+@JsonKey(includeIfNull: false) int? get durationMs; String? get sourceIdentity;@JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) FileStamp? get sourceStamp; bool get selectable;@JsonKey(includeIfNull: false) String? get errorCode;@JsonKey(includeIfNull: false) String? get reason;
 /// Create a copy of FileCatalogEntry
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $FileCatalogEntryCopyWith<FileCatalogEntry> get copyWith => _$FileCatalogEntryCo
 @override
 bool operator ==(Object other) {
   final _this = this as FileCatalogEntry;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FileCatalogEntry&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.isDirectory, _this.isDirectory) || other.isDirectory == _this.isDirectory)&&(identical(other.isSymlink, _this.isSymlink) || other.isSymlink == _this.isSymlink)&&(identical(other.nameIsUtf8, _this.nameIsUtf8) || other.nameIsUtf8 == _this.nameIsUtf8)&&(identical(other.canOpen, _this.canOpen) || other.canOpen == _this.canOpen)&&(identical(other.canManage, _this.canManage) || other.canManage == _this.canManage)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.modified, _this.modified) || other.modified == _this.modified)&&(identical(other.modifiedSeconds, _this.modifiedSeconds) || other.modifiedSeconds == _this.modifiedSeconds)&&(identical(other.mime, _this.mime) || other.mime == _this.mime)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.sourceIdentity, _this.sourceIdentity) || other.sourceIdentity == _this.sourceIdentity)&&(identical(other.sourceStamp, _this.sourceStamp) || other.sourceStamp == _this.sourceStamp)&&(identical(other.selectable, _this.selectable) || other.selectable == _this.selectable)&&(identical(other.errorCode, _this.errorCode) || other.errorCode == _this.errorCode)&&(identical(other.reason, _this.reason) || other.reason == _this.reason));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FileCatalogEntry&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.isDirectory, _this.isDirectory) || other.isDirectory == _this.isDirectory)&&(identical(other.isSymlink, _this.isSymlink) || other.isSymlink == _this.isSymlink)&&(identical(other.nameIsUtf8, _this.nameIsUtf8) || other.nameIsUtf8 == _this.nameIsUtf8)&&(identical(other.canOpen, _this.canOpen) || other.canOpen == _this.canOpen)&&(identical(other.canManage, _this.canManage) || other.canManage == _this.canManage)&&(identical(other.size, _this.size) || other.size == _this.size)&&(identical(other.modified, _this.modified) || other.modified == _this.modified)&&(identical(other.modifiedSeconds, _this.modifiedSeconds) || other.modifiedSeconds == _this.modifiedSeconds)&&(identical(other.mime, _this.mime) || other.mime == _this.mime)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.durationMs, _this.durationMs) || other.durationMs == _this.durationMs)&&(identical(other.sourceIdentity, _this.sourceIdentity) || other.sourceIdentity == _this.sourceIdentity)&&(identical(other.sourceStamp, _this.sourceStamp) || other.sourceStamp == _this.sourceStamp)&&(identical(other.selectable, _this.selectable) || other.selectable == _this.selectable)&&(identical(other.errorCode, _this.errorCode) || other.errorCode == _this.errorCode)&&(identical(other.reason, _this.reason) || other.reason == _this.reason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as FileCatalogEntry;
-  return Object.hash(runtimeType,_this.name,_this.path,_this.kind,_this.isDirectory,_this.isSymlink,_this.nameIsUtf8,_this.canOpen,_this.canManage,_this.size,_this.modified,_this.modifiedSeconds,_this.mime,_this.mode,_this.sourceIdentity,_this.sourceStamp,_this.selectable,_this.errorCode,_this.reason);
+  return Object.hashAll([runtimeType,_this.name,_this.path,_this.kind,_this.isDirectory,_this.isSymlink,_this.nameIsUtf8,_this.canOpen,_this.canManage,_this.size,_this.modified,_this.modifiedSeconds,_this.mime,_this.mode,_this.durationMs,_this.sourceIdentity,_this.sourceStamp,_this.selectable,_this.errorCode,_this.reason]);
 }
 
 @override
 String toString() {
   final _this = this as FileCatalogEntry;
-  return 'FileCatalogEntry(name: ${_this.name}, path: ${_this.path}, kind: ${_this.kind}, isDirectory: ${_this.isDirectory}, isSymlink: ${_this.isSymlink}, nameIsUtf8: ${_this.nameIsUtf8}, canOpen: ${_this.canOpen}, canManage: ${_this.canManage}, size: ${_this.size}, modified: ${_this.modified}, modifiedSeconds: ${_this.modifiedSeconds}, mime: ${_this.mime}, mode: ${_this.mode}, sourceIdentity: ${_this.sourceIdentity}, sourceStamp: ${_this.sourceStamp}, selectable: ${_this.selectable}, errorCode: ${_this.errorCode}, reason: ${_this.reason})';
+  return 'FileCatalogEntry(name: ${_this.name}, path: ${_this.path}, kind: ${_this.kind}, isDirectory: ${_this.isDirectory}, isSymlink: ${_this.isSymlink}, nameIsUtf8: ${_this.nameIsUtf8}, canOpen: ${_this.canOpen}, canManage: ${_this.canManage}, size: ${_this.size}, modified: ${_this.modified}, modifiedSeconds: ${_this.modifiedSeconds}, mime: ${_this.mime}, mode: ${_this.mode}, durationMs: ${_this.durationMs}, sourceIdentity: ${_this.sourceIdentity}, sourceStamp: ${_this.sourceStamp}, selectable: ${_this.selectable}, errorCode: ${_this.errorCode}, reason: ${_this.reason})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $FileCatalogEntryCopyWith<$Res>  {
   factory $FileCatalogEntryCopyWith(FileCatalogEntry value, $Res Function(FileCatalogEntry) _then) = _$FileCatalogEntryCopyWithImpl;
 @useResult
 $Res call({
- String name, String? path, String kind, bool isDirectory, bool isSymlink, bool nameIsUtf8, bool canOpen, bool canManage, int? size, int? modified, int modifiedSeconds, String mime, int mode, String? sourceIdentity,@JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) FileStamp? sourceStamp, bool selectable,@JsonKey(includeIfNull: false) String? errorCode,@JsonKey(includeIfNull: false) String? reason
+ String name, String? path, String kind, bool isDirectory, bool isSymlink, bool nameIsUtf8, bool canOpen, bool canManage, int? size, int? modified, int modifiedSeconds, String mime, int mode,@JsonKey(includeIfNull: false) int? durationMs, String? sourceIdentity,@JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) FileStamp? sourceStamp, bool selectable,@JsonKey(includeIfNull: false) String? errorCode,@JsonKey(includeIfNull: false) String? reason
 });
 
 
@@ -71,7 +72,7 @@ class _$FileCatalogEntryCopyWithImpl<$Res>
 
 /// Create a copy of FileCatalogEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? path = freezed,Object? kind = null,Object? isDirectory = null,Object? isSymlink = null,Object? nameIsUtf8 = null,Object? canOpen = null,Object? canManage = null,Object? size = freezed,Object? modified = freezed,Object? modifiedSeconds = null,Object? mime = null,Object? mode = null,Object? sourceIdentity = freezed,Object? sourceStamp = freezed,Object? selectable = null,Object? errorCode = freezed,Object? reason = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? path = freezed,Object? kind = null,Object? isDirectory = null,Object? isSymlink = null,Object? nameIsUtf8 = null,Object? canOpen = null,Object? canManage = null,Object? size = freezed,Object? modified = freezed,Object? modifiedSeconds = null,Object? mime = null,Object? mode = null,Object? durationMs = freezed,Object? sourceIdentity = freezed,Object? sourceStamp = freezed,Object? selectable = null,Object? errorCode = freezed,Object? reason = freezed,}) {
   return _then(FileCatalogEntry(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,path: freezed == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
@@ -86,7 +87,8 @@ as int?,modified: freezed == modified ? _self.modified : modified // ignore: cas
 as int?,modifiedSeconds: null == modifiedSeconds ? _self.modifiedSeconds : modifiedSeconds // ignore: cast_nullable_to_non_nullable
 as int,mime: null == mime ? _self.mime : mime // ignore: cast_nullable_to_non_nullable
 as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as int,sourceIdentity: freezed == sourceIdentity ? _self.sourceIdentity : sourceIdentity // ignore: cast_nullable_to_non_nullable
+as int,durationMs: freezed == durationMs ? _self.durationMs : durationMs // ignore: cast_nullable_to_non_nullable
+as int?,sourceIdentity: freezed == sourceIdentity ? _self.sourceIdentity : sourceIdentity // ignore: cast_nullable_to_non_nullable
 as String?,sourceStamp: freezed == sourceStamp ? _self.sourceStamp : sourceStamp // ignore: cast_nullable_to_non_nullable
 as FileStamp?,selectable: null == selectable ? _self.selectable : selectable // ignore: cast_nullable_to_non_nullable
 as bool,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
@@ -176,10 +178,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String? path,  String kind,  bool isDirectory,  bool isSymlink,  bool nameIsUtf8,  bool canOpen,  bool canManage,  int? size,  int? modified,  int modifiedSeconds,  String mime,  int mode,  String? sourceIdentity, @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false)  FileStamp? sourceStamp,  bool selectable, @JsonKey(includeIfNull: false)  String? errorCode, @JsonKey(includeIfNull: false)  String? reason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String? path,  String kind,  bool isDirectory,  bool isSymlink,  bool nameIsUtf8,  bool canOpen,  bool canManage,  int? size,  int? modified,  int modifiedSeconds,  String mime,  int mode, @JsonKey(includeIfNull: false)  int? durationMs,  String? sourceIdentity, @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false)  FileStamp? sourceStamp,  bool selectable, @JsonKey(includeIfNull: false)  String? errorCode, @JsonKey(includeIfNull: false)  String? reason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FileCatalogEntry() when $default != null:
-return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymlink,_that.nameIsUtf8,_that.canOpen,_that.canManage,_that.size,_that.modified,_that.modifiedSeconds,_that.mime,_that.mode,_that.sourceIdentity,_that.sourceStamp,_that.selectable,_that.errorCode,_that.reason);case _:
+return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymlink,_that.nameIsUtf8,_that.canOpen,_that.canManage,_that.size,_that.modified,_that.modifiedSeconds,_that.mime,_that.mode,_that.durationMs,_that.sourceIdentity,_that.sourceStamp,_that.selectable,_that.errorCode,_that.reason);case _:
   return orElse();
 
 }
@@ -197,10 +199,10 @@ return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymli
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String? path,  String kind,  bool isDirectory,  bool isSymlink,  bool nameIsUtf8,  bool canOpen,  bool canManage,  int? size,  int? modified,  int modifiedSeconds,  String mime,  int mode,  String? sourceIdentity, @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false)  FileStamp? sourceStamp,  bool selectable, @JsonKey(includeIfNull: false)  String? errorCode, @JsonKey(includeIfNull: false)  String? reason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String? path,  String kind,  bool isDirectory,  bool isSymlink,  bool nameIsUtf8,  bool canOpen,  bool canManage,  int? size,  int? modified,  int modifiedSeconds,  String mime,  int mode, @JsonKey(includeIfNull: false)  int? durationMs,  String? sourceIdentity, @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false)  FileStamp? sourceStamp,  bool selectable, @JsonKey(includeIfNull: false)  String? errorCode, @JsonKey(includeIfNull: false)  String? reason)  $default,) {final _that = this;
 switch (_that) {
 case _FileCatalogEntry():
-return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymlink,_that.nameIsUtf8,_that.canOpen,_that.canManage,_that.size,_that.modified,_that.modifiedSeconds,_that.mime,_that.mode,_that.sourceIdentity,_that.sourceStamp,_that.selectable,_that.errorCode,_that.reason);case _:
+return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymlink,_that.nameIsUtf8,_that.canOpen,_that.canManage,_that.size,_that.modified,_that.modifiedSeconds,_that.mime,_that.mode,_that.durationMs,_that.sourceIdentity,_that.sourceStamp,_that.selectable,_that.errorCode,_that.reason);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,10 +219,10 @@ return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymli
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String? path,  String kind,  bool isDirectory,  bool isSymlink,  bool nameIsUtf8,  bool canOpen,  bool canManage,  int? size,  int? modified,  int modifiedSeconds,  String mime,  int mode,  String? sourceIdentity, @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false)  FileStamp? sourceStamp,  bool selectable, @JsonKey(includeIfNull: false)  String? errorCode, @JsonKey(includeIfNull: false)  String? reason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String? path,  String kind,  bool isDirectory,  bool isSymlink,  bool nameIsUtf8,  bool canOpen,  bool canManage,  int? size,  int? modified,  int modifiedSeconds,  String mime,  int mode, @JsonKey(includeIfNull: false)  int? durationMs,  String? sourceIdentity, @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false)  FileStamp? sourceStamp,  bool selectable, @JsonKey(includeIfNull: false)  String? errorCode, @JsonKey(includeIfNull: false)  String? reason)?  $default,) {final _that = this;
 switch (_that) {
 case _FileCatalogEntry() when $default != null:
-return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymlink,_that.nameIsUtf8,_that.canOpen,_that.canManage,_that.size,_that.modified,_that.modifiedSeconds,_that.mime,_that.mode,_that.sourceIdentity,_that.sourceStamp,_that.selectable,_that.errorCode,_that.reason);case _:
+return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymlink,_that.nameIsUtf8,_that.canOpen,_that.canManage,_that.size,_that.modified,_that.modifiedSeconds,_that.mime,_that.mode,_that.durationMs,_that.sourceIdentity,_that.sourceStamp,_that.selectable,_that.errorCode,_that.reason);case _:
   return null;
 
 }
@@ -232,7 +234,7 @@ return $default(_that.name,_that.path,_that.kind,_that.isDirectory,_that.isSymli
 @JsonSerializable()
 
 class _FileCatalogEntry implements FileCatalogEntry {
-  const _FileCatalogEntry({this.name = '', this.path, this.kind = 'file', this.isDirectory = false, this.isSymlink = false, this.nameIsUtf8 = true, this.canOpen = true, this.canManage = true, this.size, this.modified, this.modifiedSeconds = 0, this.mime = 'application/octet-stream', this.mode = 0, this.sourceIdentity, @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) this.sourceStamp, this.selectable = false, @JsonKey(includeIfNull: false) this.errorCode, @JsonKey(includeIfNull: false) this.reason});
+  const _FileCatalogEntry({this.name = '', this.path, this.kind = 'file', this.isDirectory = false, this.isSymlink = false, this.nameIsUtf8 = true, this.canOpen = true, this.canManage = true, this.size, this.modified, this.modifiedSeconds = 0, this.mime = 'application/octet-stream', this.mode = 0, @JsonKey(includeIfNull: false) this.durationMs, this.sourceIdentity, @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) this.sourceStamp, this.selectable = false, @JsonKey(includeIfNull: false) this.errorCode, @JsonKey(includeIfNull: false) this.reason});
   factory _FileCatalogEntry.fromJson(Map<String, dynamic> json) => _$FileCatalogEntryFromJson(json);
 
 @override@JsonKey() final  String name;
@@ -248,6 +250,8 @@ class _FileCatalogEntry implements FileCatalogEntry {
 @override@JsonKey() final  int modifiedSeconds;
 @override@JsonKey() final  String mime;
 @override@JsonKey() final  int mode;
+/// 视频时长；只有系统媒体库给得出，浏览目录时为空。
+@override@JsonKey(includeIfNull: false) final  int? durationMs;
 @override final  String? sourceIdentity;
 @override@JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) final  FileStamp? sourceStamp;
 @override@JsonKey() final  bool selectable;
@@ -267,18 +271,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FileCatalogEntry&&(identical(other.name, name) || other.name == name)&&(identical(other.path, path) || other.path == path)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.isDirectory, isDirectory) || other.isDirectory == isDirectory)&&(identical(other.isSymlink, isSymlink) || other.isSymlink == isSymlink)&&(identical(other.nameIsUtf8, nameIsUtf8) || other.nameIsUtf8 == nameIsUtf8)&&(identical(other.canOpen, canOpen) || other.canOpen == canOpen)&&(identical(other.canManage, canManage) || other.canManage == canManage)&&(identical(other.size, size) || other.size == size)&&(identical(other.modified, modified) || other.modified == modified)&&(identical(other.modifiedSeconds, modifiedSeconds) || other.modifiedSeconds == modifiedSeconds)&&(identical(other.mime, mime) || other.mime == mime)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.sourceIdentity, sourceIdentity) || other.sourceIdentity == sourceIdentity)&&(identical(other.sourceStamp, sourceStamp) || other.sourceStamp == sourceStamp)&&(identical(other.selectable, selectable) || other.selectable == selectable)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FileCatalogEntry&&(identical(other.name, name) || other.name == name)&&(identical(other.path, path) || other.path == path)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.isDirectory, isDirectory) || other.isDirectory == isDirectory)&&(identical(other.isSymlink, isSymlink) || other.isSymlink == isSymlink)&&(identical(other.nameIsUtf8, nameIsUtf8) || other.nameIsUtf8 == nameIsUtf8)&&(identical(other.canOpen, canOpen) || other.canOpen == canOpen)&&(identical(other.canManage, canManage) || other.canManage == canManage)&&(identical(other.size, size) || other.size == size)&&(identical(other.modified, modified) || other.modified == modified)&&(identical(other.modifiedSeconds, modifiedSeconds) || other.modifiedSeconds == modifiedSeconds)&&(identical(other.mime, mime) || other.mime == mime)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.sourceIdentity, sourceIdentity) || other.sourceIdentity == sourceIdentity)&&(identical(other.sourceStamp, sourceStamp) || other.sourceStamp == sourceStamp)&&(identical(other.selectable, selectable) || other.selectable == selectable)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,path,kind,isDirectory,isSymlink,nameIsUtf8,canOpen,canManage,size,modified,modifiedSeconds,mime,mode,sourceIdentity,sourceStamp,selectable,errorCode,reason);
+    return Object.hashAll([runtimeType,name,path,kind,isDirectory,isSymlink,nameIsUtf8,canOpen,canManage,size,modified,modifiedSeconds,mime,mode,durationMs,sourceIdentity,sourceStamp,selectable,errorCode,reason]);
 }
 
 @override
 String toString() {
-    return 'FileCatalogEntry(name: $name, path: $path, kind: $kind, isDirectory: $isDirectory, isSymlink: $isSymlink, nameIsUtf8: $nameIsUtf8, canOpen: $canOpen, canManage: $canManage, size: $size, modified: $modified, modifiedSeconds: $modifiedSeconds, mime: $mime, mode: $mode, sourceIdentity: $sourceIdentity, sourceStamp: $sourceStamp, selectable: $selectable, errorCode: $errorCode, reason: $reason)';
+    return 'FileCatalogEntry(name: $name, path: $path, kind: $kind, isDirectory: $isDirectory, isSymlink: $isSymlink, nameIsUtf8: $nameIsUtf8, canOpen: $canOpen, canManage: $canManage, size: $size, modified: $modified, modifiedSeconds: $modifiedSeconds, mime: $mime, mode: $mode, durationMs: $durationMs, sourceIdentity: $sourceIdentity, sourceStamp: $sourceStamp, selectable: $selectable, errorCode: $errorCode, reason: $reason)';
 }
 
 
@@ -289,7 +293,7 @@ abstract mixin class _$FileCatalogEntryCopyWith<$Res> implements $FileCatalogEnt
   factory _$FileCatalogEntryCopyWith(_FileCatalogEntry value, $Res Function(_FileCatalogEntry) _then) = __$FileCatalogEntryCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String? path, String kind, bool isDirectory, bool isSymlink, bool nameIsUtf8, bool canOpen, bool canManage, int? size, int? modified, int modifiedSeconds, String mime, int mode, String? sourceIdentity,@JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) FileStamp? sourceStamp, bool selectable,@JsonKey(includeIfNull: false) String? errorCode,@JsonKey(includeIfNull: false) String? reason
+ String name, String? path, String kind, bool isDirectory, bool isSymlink, bool nameIsUtf8, bool canOpen, bool canManage, int? size, int? modified, int modifiedSeconds, String mime, int mode,@JsonKey(includeIfNull: false) int? durationMs, String? sourceIdentity,@JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false) FileStamp? sourceStamp, bool selectable,@JsonKey(includeIfNull: false) String? errorCode,@JsonKey(includeIfNull: false) String? reason
 });
 
 
@@ -306,7 +310,7 @@ class __$FileCatalogEntryCopyWithImpl<$Res>
 
 /// Create a copy of FileCatalogEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? path = freezed,Object? kind = null,Object? isDirectory = null,Object? isSymlink = null,Object? nameIsUtf8 = null,Object? canOpen = null,Object? canManage = null,Object? size = freezed,Object? modified = freezed,Object? modifiedSeconds = null,Object? mime = null,Object? mode = null,Object? sourceIdentity = freezed,Object? sourceStamp = freezed,Object? selectable = null,Object? errorCode = freezed,Object? reason = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? path = freezed,Object? kind = null,Object? isDirectory = null,Object? isSymlink = null,Object? nameIsUtf8 = null,Object? canOpen = null,Object? canManage = null,Object? size = freezed,Object? modified = freezed,Object? modifiedSeconds = null,Object? mime = null,Object? mode = null,Object? durationMs = freezed,Object? sourceIdentity = freezed,Object? sourceStamp = freezed,Object? selectable = null,Object? errorCode = freezed,Object? reason = freezed,}) {
   return _then(_FileCatalogEntry(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,path: freezed == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
@@ -321,7 +325,8 @@ as int?,modified: freezed == modified ? _self.modified : modified // ignore: cas
 as int?,modifiedSeconds: null == modifiedSeconds ? _self.modifiedSeconds : modifiedSeconds // ignore: cast_nullable_to_non_nullable
 as int,mime: null == mime ? _self.mime : mime // ignore: cast_nullable_to_non_nullable
 as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as int,sourceIdentity: freezed == sourceIdentity ? _self.sourceIdentity : sourceIdentity // ignore: cast_nullable_to_non_nullable
+as int,durationMs: freezed == durationMs ? _self.durationMs : durationMs // ignore: cast_nullable_to_non_nullable
+as int?,sourceIdentity: freezed == sourceIdentity ? _self.sourceIdentity : sourceIdentity // ignore: cast_nullable_to_non_nullable
 as String?,sourceStamp: freezed == sourceStamp ? _self.sourceStamp : sourceStamp // ignore: cast_nullable_to_non_nullable
 as FileStamp?,selectable: null == selectable ? _self.selectable : selectable // ignore: cast_nullable_to_non_nullable
 as bool,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable

@@ -1,28 +1,40 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:fscrcpy/core/control/models/app_launch_record.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/control/models/video_session.dart';
 import 'package:fscrcpy/core/control/remote_control.dart';
 import 'package:fscrcpy/core/control/remote_display_settings.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
+import 'package:fscrcpy/core/files/saved_copies.dart';
+import 'package:fscrcpy/core/media/video_screenshots.dart';
+import 'package:fscrcpy/core/platform/clipboard_image.dart';
+import 'package:fscrcpy/widgets/documents/open_prepared_file.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:fscrcpy/core/clipboard/clipboard_focus_notifier.dart';
 import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/current_device_notifier.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
+import 'package:fscrcpy/core/media/audio_sources_provider.dart';
 import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 import 'package:fscrcpy/core/media/video_sessions.dart';
 import 'package:fscrcpy/core/recovery/recovery_actions_provider.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/pages/files/file_actions.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/file_drop.dart';
 import 'package:fscrcpy/pages/control/remote_session_lifecycle.dart';
 import 'package:fscrcpy/pages/control/remote_display_sizing.dart';
 import 'package:fscrcpy/pages/control/remote_input_owner.dart';
@@ -33,8 +45,11 @@ import 'package:fscrcpy/pages/control/widgets/exit_handle.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_audio_control.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_navigation_bar.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_notices.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_quality_menu.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_recovery_panel.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_surface.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_tools.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_window_toolbar.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
@@ -165,10 +180,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
           !identical(screenshots, ref.read(videoScreenshotsProvider))) {
         return;
       }
-      await ScreenshotRoute(
-        deviceId: widget.device.id,
-        $extra: result,
-      ).push<void>(context);
+      await keepScreenshot(result);
     } catch (failure) {
       if (mounted) {
         notices.show(
@@ -176,6 +188,63 @@ class _ControlPageState extends ConsumerState<ControlPage>
         );
       }
     }
+  }
+
+  /// 截图立即存好，不打断操作：桌面放进保存目录并复制，手机和平板放进系统相册能看到的位置。
+  Future<void> keepScreenshot(VideoScreenshot capture) async {
+    final name =
+        '${l10n.controlScreenshotFileName(DateFormat('yyyyMMdd-HHmmss').format(DateTime.now()))}.png';
+    void review() => unawaited(
+      ScreenshotRoute(
+        deviceId: widget.device.id,
+        $extra: capture,
+      ).push<void>(context),
+    );
+    String? saved;
+    var copied = false;
+    try {
+      if (SavedCopies.direct) {
+        saved = await SavedCopies.copyInto(
+          capture.localPath,
+          await SavedCopies.directory(
+            ref.read(preferencesProvider).values.saveDirectory,
+          ),
+          name,
+        );
+        copied = await copyImageToClipboard(capture.localPath)
+            .onError((_, _) => false);
+      } else {
+        await SavedCopies.publish(capture.localPath, name, image: true);
+      }
+    } catch (_) {
+      // 存不进系统位置时仍可以在预览页里分享或另选位置。
+      if (mounted) review();
+      return;
+    }
+    if (!mounted) return;
+    final file = saved;
+    notices.show(
+      copied ? l10n.controlScreenshotSavedCopied : l10n.controlScreenshotSaved,
+      leading: ClipRSuperellipse(
+        borderRadius: BorderRadius.circular(DesignTokens.roundedSm),
+        child: Image.file(
+          File(capture.localPath),
+          width: DesignTokens.componentBarButtonSize,
+          height: DesignTokens.componentBarButtonSize,
+          cacheWidth: DesignTokens.componentBarButtonSize.toInt() * 3,
+          fit: BoxFit.cover,
+        ),
+      ),
+      action: (
+        label: l10n.controlReviewActivities,
+        onPressed: file == null
+            ? review
+            : () => openLocalFile(
+                ref.read(contentCacheControlProvider),
+                file,
+              ).ignore(),
+      ),
+    );
   }
 
   Future<void> convertToIndependent() async {
@@ -206,8 +275,129 @@ class _ControlPageState extends ConsumerState<ControlPage>
   void showKeyboard() {
     if (!canSendInput) return;
     _keyboardRequested = false;
+    // 输入框已有焦点时系统不会再次弹出软键盘，需要明确要求。
+    final focused = ime && inputFocus.hasFocus;
     setState(() => ime = true);
     requestImeFocus();
+    if (focused) {
+      unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.show'));
+    }
+  }
+
+  /// 键盘已经出来时再点一次就收起，回到直接按键。
+  void toggleKeyboard() {
+    final shown =
+        _pane?.desktop != null || MediaQuery.viewInsetsOf(context).bottom > 0;
+    if (!ime || !shown) {
+      showKeyboard();
+      return;
+    }
+    setState(() => ime = false);
+    keyboardFocus.requestFocus();
+  }
+
+  bool phoneScreenOff = false;
+
+  /// 只关手机自己的屏幕：画面继续播放，仍可操作。锁定手机见 [lockPhone]。
+  Future<void> togglePhoneScreen() async {
+    if (!canSendInput) return;
+    final off = !phoneScreenOff;
+    final binding = presentation.binding;
+    await send(ControlAction.screenPower(on: !off), binding: binding);
+    if (!mounted || presentation.binding != binding || !canSendInput) return;
+    setState(() => phoneScreenOff = off);
+    if (off) notices.show(l10n.controlPhoneScreenOffNotice);
+  }
+
+  void lockPhone() => pressNavigationKey(223);
+
+  Future<void> chooseQuality(BuildContext anchor) async {
+    final patch = await showClarityMenu(
+      anchor,
+      preferences: ref.read(preferencesProvider).values,
+      deviceId: widget.device.id,
+    );
+    if (patch == null || !_sourcesCurrent) return;
+    try {
+      await ref
+          .read(videoQualityControlProvider)
+          .changeVideoQuality(widget.device.id, patch);
+    } catch (failure) {
+      if (mounted && !presentation.exiting) {
+        notices.show(
+          remoteFailure(failure, fallback: l10n.controlSettingsSaveFailed),
+        );
+      }
+    }
+  }
+
+  bool _clipboardAsking = false;
+
+  /// 第一次在画面里复制或粘贴时问一次是否自动同步；选过之后不再问。
+  Future<void> offerClipboardSync() async {
+    final device = widget.device.id;
+    DevicePreferences? settings() =>
+        ref.read(preferencesProvider).values.deviceSettings[device];
+    if (_clipboardAsking || settings()?.clipboardSync != null) return;
+    _clipboardAsking = true;
+    try {
+      final enabled = await confirm(
+        context,
+        (l10n) => l10n.controlClipboardOfferTitle,
+        (l10n) => l10n.controlClipboardOfferMessage,
+        action: (l10n) => l10n.controlClipboardOfferAccept,
+        dismiss: (l10n) => l10n.controlClipboardOfferDecline,
+      );
+      if (!mounted) return;
+      await ref
+          .read(preferencesProvider.notifier)
+          .updateDevice(device, DevicePreferences(clipboardSync: enabled));
+    } catch (failure) {
+      if (mounted) {
+        notices.show(
+          remoteFailure(failure, fallback: l10n.controlSettingsSaveFailed),
+        );
+      }
+    } finally {
+      _clipboardAsking = false;
+    }
+  }
+
+  /// 上次在这台设备上开着声音时，打开画面后接着播放；已有声音时不重复开启。
+  Future<void> resumeSoundPreference() async {
+    final device = widget.device.id;
+    if (ref
+            .read(preferencesProvider)
+            .values
+            .deviceSettings[device]
+            ?.audioOnOpen !=
+        true) {
+      return;
+    }
+    final provider = audioSourcesProvider(deviceId: device);
+    final views = RemoteViewsScope.of(context);
+    try {
+      final sources = await ref.read(provider.future);
+      if (!_sourcesCurrent ||
+          presentation.exiting ||
+          sources.any(
+            (source) => <DeviceAudioStatus>[
+              .starting,
+              .playing,
+              .paused,
+            ].contains(source.status),
+          )) {
+        return;
+      }
+      await views.startAudio(device);
+      if (mounted) ref.invalidate(provider);
+    } catch (failure) {
+      if (mounted && !presentation.exiting) {
+        notices.show(
+          remoteFailure(failure, fallback: l10n.commonAudioPlayFailed),
+        );
+      }
+    }
   }
 
   bool get acceptsInput =>
@@ -312,6 +502,15 @@ class _ControlPageState extends ConsumerState<ControlPage>
         if (mounted) setState(() {});
       },
       onUnknownLaunch: detachForUnknownAppLaunch,
+      mouseShortcuts: () =>
+          ref
+              .read(preferencesProvider)
+              .values
+              .deviceSettings[widget.device.id]
+              ?.mouseShortcuts !=
+          false,
+      onClipboardShortcut: () => unawaited(offerClipboardSync()),
+      onZoom: (direction) => _pane?.desktop?.zoom(direction),
     );
     displaySizing = RemoteDisplaySizing(
       window: window,
@@ -409,7 +608,10 @@ class _ControlPageState extends ConsumerState<ControlPage>
       if (sessionId.isEmpty || opened.view.textureId == null) return;
       notices.consume(opened.view.wake);
       unawaited(screenState.refresh());
-      if (!opened.retained) focusVisibleDevice();
+      if (!opened.retained) {
+        focusVisibleDevice();
+        unawaited(resumeSoundPreference());
+      }
       if (opened.retained) {
         await resumeView();
         if (!_sourcesCurrent || !presentation.acceptsStart(opened.ticket)) {
@@ -709,7 +911,9 @@ class _ControlPageState extends ConsumerState<ControlPage>
       updateClipboardFocus(sessionId, false);
       return;
     }
-    if (!keyboardFocus.hasFocus) keyboardFocus.requestFocus();
+    if (!keyboardFocus.hasFocus) {
+      (ime ? inputFocus : keyboardFocus).requestFocus();
+    }
     updateClipboardFocus(
       sessionId,
       keyboardFocus.hasFocus && canSendInput,
@@ -831,7 +1035,22 @@ class _ControlPageState extends ConsumerState<ControlPage>
   }
 
   KeyEventResult key(FocusNode node, KeyEvent event) =>
-      inputs.key(event, ime: ime);
+      inputs.key(event, ime: ime && inputFocus.hasFocus);
+
+  /// 手机和平板的返回手势发给对方的手机，不会退出画面。第一次用到时说明怎么退出。
+  void explainBackGesture() {
+    if (_pane?.desktop != null ||
+        ref.read(preferencesProvider).values.backGestureExplained) {
+      return;
+    }
+    notices.show(l10n.controlBackGestureNotice);
+    unawaited(
+      ref
+          .read(preferencesProvider.notifier)
+          .update(PreferenceChanges(backGestureExplained: true)),
+    );
+  }
+
   void pressNavigationKey(int code) {
     if (!canSendInput) return;
     unawaited(send(ControlAction.key(code, action: .down)));
@@ -845,10 +1064,22 @@ class _ControlPageState extends ConsumerState<ControlPage>
     ScaffoldMessengerState? feedback, {
     required String sessionId,
     Future<void>? left,
+    GoRouter? workbench,
   }) {
-    void show(String message) {
+    // 关闭结果没确认时直接带用户去看，不让人自己找「当前活动」。
+    final review = workbench == null
+        ? null
+        : (
+            label: l10n.controlReviewActivities,
+            onPressed: () => unawaited(
+              workbench.push<void>(
+                DeviceActivitiesRoute(deviceId: widget.device.id).location,
+              ),
+            ),
+          );
+    void show(String message, {bool unconfirmed = false}) {
       if (feedback?.mounted != true) return;
-      showFeedback(feedback!, message);
+      showFeedback(feedback!, message, action: unconfirmed ? review : null);
     }
 
     unawaited(
@@ -871,6 +1102,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
                     failure,
                     fallback: l10n.controlWindowCloseUnconfirmed,
                   ),
+                  unconfirmed: true,
                 );
               }
               final receipt = result.receipt;
@@ -884,7 +1116,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
             // 关闭结果自带失败，这里只会是超时：断线后停止会话可能一直没有回执。
             onError: (Object _) async {
               await left;
-              show(l10n.controlWindowCloseUnconfirmed);
+              show(l10n.controlWindowCloseUnconfirmed, unconfirmed: true);
             },
           ),
     );
@@ -907,7 +1139,15 @@ class _ControlPageState extends ConsumerState<ControlPage>
     final left = Completer<void>();
     final cleanup = window.close(releaseInputs, movingToPhone: movingToPhone);
     setState(() {});
-    reportClose(cleanup, feedback, sessionId: sessionId, left: left.future);
+    final workbench =
+        windows?.workbenchContext ?? (pane == null ? context : null);
+    reportClose(
+      cleanup,
+      feedback,
+      sessionId: sessionId,
+      left: left.future,
+      workbench: workbench == null ? null : GoRouter.maybeOf(workbench),
+    );
     await WidgetsBinding.instance.endOfFrame;
     if (movingToPhone) await settleClose(cleanup);
     if (_mobileWindow case final mobile?) {
@@ -1068,6 +1308,33 @@ class _ControlPageState extends ConsumerState<ControlPage>
         });
       }
     }
+    final tools = RemoteTools(
+      onExit: leave,
+      deviceLabel: deviceName(currentDevice ?? widget.device),
+      connectionLabel: unverified || currentDevice == null
+          ? context.l10n.controlConnectionUnverified
+          : deviceStatusText(currentDevice),
+      independent: widget.packageName != null,
+      phoneScreenOff: phoneScreenOff,
+      keyboardActive: ime,
+      onSwitchWindow: switchWindows,
+      onMoveToPhone: widget.packageName != null && canSendInput
+          ? continueOnPhoneScreen
+          : null,
+      onScreenOff: canSendInput ? () => unawaited(togglePhoneScreen()) : null,
+      onLock: canSendInput ? lockPhone : null,
+      onConvert:
+          canSendInput &&
+              !converting &&
+              (int.tryParse(widget.device.apiLevel?.toString() ?? '') ?? 29) >=
+                  29
+          ? convertToIndependent
+          : null,
+      onScreenshot: valid && view?.isCurrent == true ? screenshot : null,
+      onKeyboard: canSendInput ? toggleKeyboard : null,
+      onRotate: canSendInput ? () => unawaited(rotate()) : null,
+      onQuality: valid ? chooseQuality : null,
+    );
     // 画面在 `viewport` 上时系统栏用亮色图形（媒体上的白色状态栏与 Home 指示条）；
     // 首帧等待回到 `page` 底，沿用主题的系统栏样式。
     final systemOverlay = loadingBackdrop
@@ -1083,7 +1350,10 @@ class _ControlPageState extends ConsumerState<ControlPage>
       child: PopScope(
         canPop: presentation.exiting,
         onPopInvokedWithResult: (popped, _) {
-          if (!popped) pressNavigationKey(4);
+          if (!popped) {
+            pressNavigationKey(4);
+            explainBackGesture();
+          }
         },
         child: Focus(
           autofocus: true,
@@ -1109,59 +1379,56 @@ class _ControlPageState extends ConsumerState<ControlPage>
                   )
                 : null,
             // 视频占满可绘制视口，叠加控件自行扣除安全区与系统手势边距。
-            body: DesktopStage(
-              child: RemoteStage(
-                presentation: presentation,
-                inputs: inputs,
-                onViewport: displaySizing.observeViewport,
-                deviceLabel: deviceName(widget.device),
-                independent: widget.packageName != null,
-                recovery: recovery,
-                ime: ime,
-                sensitive: false,
-                inputFocus: inputFocus,
-                needsWake:
-                    screenState.screenOn == false ||
-                    screenState.screenLocked == true ||
-                    (screenState.screenOn == null &&
-                        screenState.screenLocked == null &&
-                        presentation.errorCode == 'device_asleep'),
-                screenOff:
-                    screenState.screenOn == false ||
-                    screenState.screenOn == null &&
-                        presentation.errorCode == 'device_asleep',
-                onWake: waking ? null : wakeScreen,
-                onClose: presentation.exiting ? null : leave,
-                onSwitchWindow: switchWindows,
-                controls: ExitHandle(
-                  key: const ValueKey('remote-exit-handle'),
-                  onExit: leave,
-                  onSwitchWindow: switchWindows,
-                  onMoveToPhone: widget.packageName != null && canSendInput
-                      ? continueOnPhoneScreen
-                      : null,
+            body: FileDropRegion(
+              label: context.l10n.filesDropToSend(
+                fileDirectoryLabel(phoneDownloads),
+              ),
+              onDrop: valid && currentDevice != null
+                  ? (paths) =>
+                        unawaited(sendPaths(context, ref, currentDevice, paths))
+                  : null,
+              child: DesktopStage(
+                child: RemoteStage(
+                  presentation: presentation,
+                  inputs: inputs,
+                  onViewport: displaySizing.observeViewport,
+                  deviceLabel: deviceName(widget.device),
                   independent: widget.packageName != null,
-                  onSleep: canSendInput ? () => pressNavigationKey(223) : null,
-                  onConvert:
-                      canSendInput &&
-                          !converting &&
-                          (int.tryParse(
-                                    (widget.device.apiLevel?.toString() ?? ''),
-                                  ) ??
-                                  29) >=
-                              29
-                      ? convertToIndependent
-                      : null,
-                  onScreenshot: valid && view?.isCurrent == true
-                      ? screenshot
-                      : null,
-                  onKeyboard: canSendInput ? showKeyboard : null,
-                  onRotate: canSendInput ? () => unawaited(rotate()) : null,
-                  deviceLabel: deviceName(currentDevice ?? widget.device),
-                  connectionLabel: unverified || currentDevice == null
-                      ? context.l10n.controlConnectionUnverified
-                      : deviceStatusText(currentDevice),
-                  soundControl: RemoteAudioControl(deviceId: widget.device.id),
+                  recovery: recovery,
+                  ime: ime,
+                  sensitive: false,
+                  inputFocus: inputFocus,
+                  needsWake:
+                      screenState.screenOn == false ||
+                      screenState.screenLocked == true ||
+                      (screenState.screenOn == null &&
+                          screenState.screenLocked == null &&
+                          presentation.errorCode == 'device_asleep'),
+                  screenOff:
+                      screenState.screenOn == false ||
+                      screenState.screenOn == null &&
+                          presentation.errorCode == 'device_asleep',
+                  onWake: waking ? null : wakeScreen,
+                  onClose: presentation.exiting ? null : leave,
+                  onSwitchWindow: switchWindows,
+                  controls: desktop == null
+                      ? ExitHandle(
+                          key: const ValueKey('remote-exit-handle'),
+                          tools: tools,
+                          soundControl: RemoteAudioControl(
+                            deviceId: widget.device.id,
+                          ),
+                        )
+                      : RemoteWindowToolbar(
+                          tools: tools,
+                          onTop: desktop.onTop,
+                          onToggleOnTop: () =>
+                              desktop.setOnTop(!desktop.onTop.value),
+                          soundControl: RemoteAudioControl(
+                            deviceId: widget.device.id,
+                            compact: true,
+                          ),
+                        ),
                 ),
               ),
             ),

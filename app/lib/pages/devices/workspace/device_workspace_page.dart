@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -6,10 +8,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/media/audio_error_notifier.dart';
+import 'package:fscrcpy/pages/devices/workspace/widgets/alerts_offer.dart';
+import 'package:fscrcpy/pages/files/file_actions.dart';
+import 'package:fscrcpy/widgets/file_browser.dart';
+import 'package:fscrcpy/widgets/file_drop.dart';
 import 'package:fscrcpy/pages/devices/workspace/widgets/content_shortcuts.dart';
 import 'package:fscrcpy/pages/devices/workspace/widgets/device_hero.dart';
-import 'package:fscrcpy/pages/devices/workspace/widgets/favorite_apps.dart';
-import 'package:fscrcpy/pages/devices/workspace/widgets/running_apps.dart';
+import 'package:fscrcpy/pages/devices/workspace/widgets/workspace_apps.dart';
 import 'package:fscrcpy/pages/devices/workspace/widgets/workspace_call_card.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
@@ -54,46 +59,46 @@ class DeviceWorkspacePage extends ConsumerWidget {
           const RemoteWindowsButton(),
         ?manageButton,
       ],
-      child: CustomScrollView(
-        slivers: [
-          const PageChromeSliver(),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DesignTokens.componentPagePadding,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  DeviceHero(device: current, pane: pane),
-                  WorkspaceCallCard(device: current),
-                  if (audioError != null)
-                    StateNote(audioError, icon: LucideIcons.volumeX),
-                  const SizedBox(height: _cardGap),
-                  ContentShortcuts(
-                    deviceId: id,
-                    enabled: online,
-                    onUnavailable: () => feedback(
-                      context,
-                      deviceConnectionInProgress(current)
-                          ? context.l10n.devicesOpenUnavailableConnecting
-                          : context.l10n.devicesOpenUnavailableOffline,
+      child: FileDropRegion(
+        label: context.l10n.filesDropToSend(fileDirectoryLabel(phoneDownloads)),
+        onDrop: online
+            ? (paths) => unawaited(sendPaths(context, ref, current, paths))
+            : null,
+        child: CustomScrollView(
+          slivers: [
+            const PageChromeSliver(),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DesignTokens.componentPagePadding,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    DeviceHero(device: current, pane: pane),
+                    WorkspaceCallCard(device: current),
+                    AlertsOffer(device: current),
+                    if (audioError != null)
+                      StateNote(audioError, icon: LucideIcons.volumeX),
+                    const SizedBox(height: _cardGap),
+                    ContentShortcuts(
+                      deviceId: id,
+                      enabled: online,
+                      onUnavailable: () => feedback(
+                        context,
+                        deviceConnectionInProgress(current)
+                            ? context.l10n.devicesOpenUnavailableConnecting
+                            : context.l10n.devicesOpenUnavailableOffline,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: _cardGap),
-                  FavoriteApps(key: ValueKey(id), device: current),
-                  const SizedBox(height: _cardGap),
-                ],
+                    const SizedBox(height: _cardGap),
+                    WorkspaceApps(key: ValueKey(id), device: current),
+                  ],
+                ),
               ),
             ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DesignTokens.componentPagePadding,
-            ),
-            sliver: RunningApps(key: ValueKey('$id:$online'), device: current),
-          ),
-          const PageChromeBottomSliver(),
-        ],
+            const PageChromeBottomSliver(),
+          ],
+        ),
       ),
     );
   }

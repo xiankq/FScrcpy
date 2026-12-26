@@ -6,6 +6,7 @@
 #include <windowsx.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <memory>
 
 namespace {
@@ -163,8 +164,11 @@ void RegisterDesktopWindowChrome(flutter::FlutterViewController* controller,
     const auto& method = call.method_name();
     if (method == "layout") {
       result->Success(Layout(*state));
+    } else if (method == "clipboardOwner") {
+      result->Success(Value(reinterpret_cast<std::int64_t>(state->window)));
     } else if (method == "activate") {
-      if (IsIconic(state->window)) ShowWindow(state->window, SW_RESTORE);
+      // 主窗口可能已隐藏到通知区域。
+      ShowWindow(state->window, IsIconic(state->window) ? SW_RESTORE : SW_SHOW);
       SetForegroundWindow(state->window);
       result->Success();
     } else if (method == "minimize") {

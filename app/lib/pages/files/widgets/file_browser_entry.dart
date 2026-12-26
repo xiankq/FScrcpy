@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
+import 'package:fscrcpy/pages/files/widgets/file_drag_source.dart';
 import 'package:fscrcpy/pages/files/widgets/file_entry_tiles.dart';
 import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/widgets/drag_select.dart';
 import 'package:fscrcpy/widgets/file_browser.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
@@ -18,7 +22,10 @@ class FileBrowserEntry extends StatelessWidget {
     required this.selectionActive,
     required this.onSelect,
     required this.onBeginSelect,
+    required this.onSelectRange,
     required this.onOpenDirectory,
+    required this.onContextMenu,
+    this.onFocused,
     this.enabled = true,
   });
 
@@ -27,6 +34,15 @@ class FileBrowserEntry extends StatelessWidget {
   final bool grid, selected, selectionActive;
   final bool enabled;
   final ValueChanged<FileCatalogEntry> onSelect, onBeginSelect;
+
+  /// 按住 Shift 点按：从上一个选中的条目连选到这里。
+  final ValueChanged<FileCatalogEntry> onSelectRange;
+
+  /// 鼠标右键的菜单，在 [Offset] 处展开。
+  final void Function(FileCatalogEntry entry, Offset position) onContextMenu;
+
+  /// 键盘焦点进入这个条目，供方向键连选和删除键使用。
+  final ValueChanged<FileCatalogEntry>? onFocused;
   final ValueChanged<String> onOpenDirectory;
 
   @override
@@ -40,7 +56,16 @@ class FileBrowserEntry extends StatelessWidget {
     }
 
     void open() {
-      if (selectionActive) {
+      final keyboard = HardwareKeyboard.instance;
+      final apple =
+          defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.iOS;
+      if (manageable && keyboard.isShiftPressed) {
+        onSelectRange(entry);
+      } else if (manageable &&
+          (apple ? keyboard.isMetaPressed : keyboard.isControlPressed)) {
+        select();
+      } else if (selectionActive) {
         select();
       } else if (enabled && openable) {
         if (folder) {
@@ -51,7 +76,6 @@ class FileBrowserEntry extends StatelessWidget {
       }
     }
 
-    final onLongPress = manageable ? () => onBeginSelect(entry) : null;
     final Widget tile;
     if (folder) {
       tile = grid
@@ -60,14 +84,12 @@ class FileBrowserEntry extends StatelessWidget {
               selected: selected,
               selectionActive: selectionActive,
               onTap: open,
-              onLongPress: onLongPress,
             )
           : FolderListTile(
               folder: entry,
               selected: selected,
               selectionActive: selectionActive,
               onTap: open,
-              onLongPress: onLongPress,
             );
     } else {
       tile = grid
@@ -77,14 +99,12 @@ class FileBrowserEntry extends StatelessWidget {
               selected: selected,
               selectionActive: selectionActive,
               onTap: open,
-              onLongPress: onLongPress,
             )
           : FileListTile(
               file: entry,
               selected: selected,
               selectionActive: selectionActive,
               onTap: open,
-              onLongPress: onLongPress,
             );
     }
     return Semantics(
@@ -95,7 +115,22 @@ class FileBrowserEntry extends StatelessWidget {
                   onBeginSelect(entry),
             }
           : null,
-      child: GestureDetector(onSecondaryTap: onLongPress, child: tile),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (focused) {
+          if (focused) onFocused?.call(entry);
+        },
+        child: GestureDetector(
+          onSecondaryTapUp: (details) =>
+              onContextMenu(entry, details.globalPosition),
+          child: FileDragSource(
+            deviceId: device.id,
+            file: entry,
+            child: manageable ? DragSelectItem(id: path, child: tile) : tile,
+          ),
+        ),
+      ),
     );
   }
 }

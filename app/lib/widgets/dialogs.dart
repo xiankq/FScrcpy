@@ -3,6 +3,7 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/banner.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/widgets/overlays.dart';
@@ -10,15 +11,22 @@ import 'package:fscrcpy/styles/locale.dart';
 
 export 'package:fscrcpy/widgets/banner.dart' show BannerTone;
 
+/// 提示里的下一步，例如「查看」。
+typedef FeedbackAction = ({String label, VoidCallback onPressed});
+
 void feedback(
   BuildContext context,
   String message, {
   BannerTone tone = BannerTone.info,
+  FeedbackAction? action,
+  FeedbackAction? secondary,
 }) {
   showFeedback(
     ScaffoldMessenger.of(context),
     message,
     tone: tone,
+    action: action,
+    secondary: secondary,
     animationStyle: reduceMotionOf(context) ? AnimationStyle.noAnimation : null,
   );
 }
@@ -30,13 +38,31 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showFeedback(
   ScaffoldMessengerState messenger,
   String message, {
   BannerTone tone = BannerTone.info,
+  FeedbackAction? action,
+  FeedbackAction? secondary,
+  Widget? leading,
   AnimationStyle? animationStyle,
 }) {
   final queued = _queuedFeedback[messenger] ??= {};
   final key = (message, tone);
   if (queued.contains(key)) return null;
+  FeedbackAction? dismissing(FeedbackAction? action) => action == null
+      ? null
+      : (
+          label: action.label,
+          onPressed: () {
+            messenger.hideCurrentSnackBar();
+            action.onPressed();
+          },
+        );
   final notice = messenger.showSnackBar(
-    appSnackBar(message, tone: tone),
+    appSnackBar(
+      message,
+      tone: tone,
+      action: dismissing(action),
+      secondary: dismissing(secondary),
+      leading: leading,
+    ),
     snackBarAnimationStyle: animationStyle ?? bannerAnimationStyle,
   );
   queued.add(key);
@@ -47,11 +73,37 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showFeedback(
 }
 
 /// 文字反馈以横幅呈现；停留时长随语气（信息、成功 3 秒，警告 5 秒，错误 6 秒）。
-SnackBar appSnackBar(String message, {BannerTone tone = BannerTone.info}) =>
-    BannerSnackBar(
-      duration: tone.duration,
-      content: AppBanner(message: message, tone: tone),
-    );
+/// 带下一步时至少停留 6 秒，来得及点。
+SnackBar appSnackBar(
+  String message, {
+  BannerTone tone = BannerTone.info,
+  FeedbackAction? action,
+  FeedbackAction? secondary,
+  Widget? leading,
+}) {
+  Widget button(FeedbackAction action) => AppButton(
+    role: AppButtonRole.text,
+    size: AppButtonSize.section,
+    label: action.label,
+    onPressed: action.onPressed,
+  );
+  return BannerSnackBar(
+    duration: action == null ? tone.duration : BannerTone.error.duration,
+    content: AppBanner(
+      message: message,
+      tone: tone,
+      leading: leading,
+      action: switch ((secondary, action)) {
+        (_, null) => null,
+        (null, final action?) => button(action),
+        (final secondary?, final action?) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [button(secondary), button(action)],
+        ),
+      },
+    ),
+  );
+}
 
 Future<T?> performAction<T>(
   BuildContext context,
@@ -170,6 +222,7 @@ Future<bool> confirm(
   Localized title,
   Localized message, {
   Localized? action,
+  Localized? dismiss,
   bool danger = false,
 }) async =>
     await showAppDialog<bool>(
@@ -181,7 +234,11 @@ Future<bool> confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: SingleLineText(context.l10n.commonCancel),
+            child: SingleLineText(
+              dismiss == null
+                  ? context.l10n.commonCancel
+                  : dismiss(context.l10n),
+            ),
           ),
           FilledButton(
             style: danger ? destructiveFilledStyle(context) : null,

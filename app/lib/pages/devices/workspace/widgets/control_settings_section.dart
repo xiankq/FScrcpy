@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -19,19 +20,11 @@ import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/banner.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_quality_menu.dart';
 import 'package:fscrcpy/widgets/state_note.dart';
 import 'package:fscrcpy/styles/locale.dart';
-
-Map<int, String> _clarity(AppLocalizations l10n) => {
-  320: l10n.controlClarity320,
-  720: l10n.controlClarity720,
-  1080: l10n.controlClarity1080,
-  1920: l10n.controlClarity1920,
-  0: l10n.controlOriginalQuality,
-};
 
 Map<int, String> _frameRates(AppLocalizations l10n) => {
   30: '30 FPS',
@@ -57,6 +50,12 @@ String _codecLabel(VideoCodec codec) => switch (codec) {
   .av1 => 'AV1',
   .vp8 => 'VP8',
   .vp9 => 'VP9',
+};
+
+/// 电脑和平板才可能接鼠标，手机上不列这一项。
+bool _hasMouse(BuildContext context) => switch (defaultTargetPlatform) {
+  .macOS || .windows || .linux => true,
+  _ => MediaQuery.sizeOf(context).shortestSide >= 600,
 };
 
 class ControlSettingsSection extends HookConsumerWidget {
@@ -99,6 +98,10 @@ class ControlSettingsSection extends HookConsumerWidget {
     };
     final failures = applicationFailures.value;
     final failedNames = {for (final failure in failures) failure.name};
+    // 日常只需要选清晰度；编码细节收起来，摘要里仍看得到当前值。
+    final advanced = useState(false);
+    final frameRate =
+        _frameRates(context.l10n)[current.maxFps] ?? '${current.maxFps} FPS';
     Future<void> apply(VideoQualityPatch patch) async {
       if (!ownsQuality() || applying.value) return;
       applying.value = true;
@@ -145,13 +148,11 @@ class ControlSettingsSection extends HookConsumerWidget {
     Widget toggle(
       String title,
       IconData icon,
-      Color color,
       bool enabled,
       DevicePreferences Function(bool) change,
     ) => ConnectSwitchRow(
       title: Text(title),
       icon: icon,
-      iconColor: color,
       value: enabled,
       onChanged: (next) async {
         try {
@@ -175,7 +176,7 @@ class ControlSettingsSection extends HookConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionTitle(context.l10n.controlSettingsTitle),
+        SectionTitle(context.l10n.controlPictureQuality),
         if (applying.value) const ContentLoadingIndicator(),
         if (failures.isNotEmpty)
           Padding(
@@ -193,116 +194,132 @@ class ControlSettingsSection extends HookConsumerWidget {
               title: context.l10n.controlClarity,
               icon: LucideIcons.image,
               currentValue:
-                  _clarity(context.l10n)[current.maxSize] ??
+                  clarityLabels(context.l10n)[current.maxSize] ??
                   '${current.maxSize}P',
               onTap: applying.value
                   ? null
                   : (anchor) => choose(
                       anchor,
                       (l10n) => l10n.controlClarity,
-                      _clarity,
+                      clarityLabels,
                       current.maxSize,
                       (size) => '${size}P',
                       (size) => VideoQualityPatch(maxSize: size),
                     ),
             ),
-            QualityOptionRow(
-              title: context.l10n.controlFrameRateLimit,
-              icon: LucideIcons.gauge,
-              currentValue:
-                  _frameRates(context.l10n)[current.maxFps] ??
-                  '${current.maxFps} FPS',
-              onTap: applying.value
+            ActionRow(
+              icon: AppIcons.viewOptions,
+              title: context.l10n.controlAdvancedQuality,
+              value: advanced.value
                   ? null
-                  : (anchor) => choose(
-                      anchor,
-                      (l10n) => l10n.controlFrameRateLimit,
-                      _frameRates,
-                      current.maxFps,
-                      (fps) => '$fps FPS',
-                      (fps) => VideoQualityPatch(maxFps: fps),
-                    ),
+                  : '$frameRate · ${_codecLabel(current.codec)}',
+              trailing: Icon(
+                advanced.value
+                    ? LucideIcons.chevronUp
+                    : LucideIcons.chevronDown,
+                size: DesignTokens.componentChevronSize,
+              ),
+              onTap: () => advanced.value = !advanced.value,
             ),
-            QualityOptionRow(
-              title: context.l10n.controlVideoFormat,
-              icon: LucideIcons.film,
-              currentValue: _codecLabel(current.codec),
-              onTap: applying.value
-                  ? null
-                  : (anchor) async {
-                      final next = await showChoicePicker<VideoCodec>(
-                        context: context,
-                        anchor: anchor,
-                        title: (l10n) => l10n.controlVideoFormat,
-                        options: {
-                          VideoCodec.h264,
-                          VideoCodec.h265,
-                          VideoCodec.av1,
-                          current.codec,
-                        },
-                        label: (_, value) => _codecLabel(value),
-                        isSelected: (value) => value == current.codec,
-                        disabledReason: (l10n, value) {
-                          final option = codecs[value];
-                          return option == null
-                              ? null
-                              : _codecReason(l10n, option);
-                        },
-                      );
-                      if (next != null && next != current.codec) {
-                        await apply(VideoQualityPatch(codec: next));
-                      }
-                    },
-            ),
-            QualityOptionRow(
-              title: context.l10n.controlVideoEncoder,
-              icon: LucideIcons.cpu,
-              currentValue: current.encoder ?? auto,
-              onTap: applying.value || encoders.isEmpty
-                  ? null
-                  : (anchor) async {
-                      final next = await showChoicePicker<({String? name})>(
-                        context: context,
-                        anchor: anchor,
-                        title: (l10n) => l10n.controlVideoEncoder,
-                        options: [
-                          (name: null),
-                          for (final name in encoders) (name: name),
-                        ],
-                        label: (l10n, value) =>
-                            value.name ?? l10n.settingsValueAuto,
-                        isSelected: (value) => value.name == current.encoder,
-                      );
-                      if (next != null && next.name != current.encoder) {
-                        await apply(VideoQualityPatch(encoder: next));
-                      }
-                    },
-            ),
-            QualityOptionRow(
-              title: context.l10n.controlVideoDecoder,
-              icon: LucideIcons.monitor,
-              currentValue: current.softwareDecoding
-                  ? context.l10n.controlSoftwareDecoder
-                  : context.l10n.controlAutomaticDecoder,
-              onTap: applying.value
-                  ? null
-                  : (anchor) async {
-                      final next = await showChoicePicker<bool>(
-                        context: context,
-                        anchor: anchor,
-                        title: (l10n) => l10n.controlVideoDecoder,
-                        options: const [false, true],
-                        label: (l10n, value) => value
-                            ? l10n.controlSoftwareDecoder
-                            : l10n.controlAutomaticDecoder,
-                        isSelected: (value) =>
-                            value == current.softwareDecoding,
-                      );
-                      if (next != null && next != current.softwareDecoding) {
-                        await apply(VideoQualityPatch(softwareDecoding: next));
-                      }
-                    },
-            ),
+            if (advanced.value) ...[
+              QualityOptionRow(
+                title: context.l10n.controlFrameRateLimit,
+                icon: LucideIcons.gauge,
+                currentValue: frameRate,
+                onTap: applying.value
+                    ? null
+                    : (anchor) => choose(
+                        anchor,
+                        (l10n) => l10n.controlFrameRateLimit,
+                        _frameRates,
+                        current.maxFps,
+                        (fps) => '$fps FPS',
+                        (fps) => VideoQualityPatch(maxFps: fps),
+                      ),
+              ),
+              QualityOptionRow(
+                title: context.l10n.controlVideoFormat,
+                icon: LucideIcons.film,
+                currentValue: _codecLabel(current.codec),
+                onTap: applying.value
+                    ? null
+                    : (anchor) async {
+                        final next = await showChoicePicker<VideoCodec>(
+                          context: context,
+                          anchor: anchor,
+                          title: (l10n) => l10n.controlVideoFormat,
+                          options: {
+                            VideoCodec.h264,
+                            VideoCodec.h265,
+                            VideoCodec.av1,
+                            current.codec,
+                          },
+                          label: (_, value) => _codecLabel(value),
+                          isSelected: (value) => value == current.codec,
+                          disabledReason: (l10n, value) {
+                            final option = codecs[value];
+                            return option == null
+                                ? null
+                                : _codecReason(l10n, option);
+                          },
+                        );
+                        if (next != null && next != current.codec) {
+                          await apply(VideoQualityPatch(codec: next));
+                        }
+                      },
+              ),
+              QualityOptionRow(
+                title: context.l10n.controlVideoEncoder,
+                icon: LucideIcons.cpu,
+                currentValue: current.encoder ?? auto,
+                onTap: applying.value || encoders.isEmpty
+                    ? null
+                    : (anchor) async {
+                        final next = await showChoicePicker<({String? name})>(
+                          context: context,
+                          anchor: anchor,
+                          title: (l10n) => l10n.controlVideoEncoder,
+                          options: [
+                            (name: null),
+                            for (final name in encoders) (name: name),
+                          ],
+                          label: (l10n, value) =>
+                              value.name ?? l10n.settingsValueAuto,
+                          isSelected: (value) => value.name == current.encoder,
+                        );
+                        if (next != null && next.name != current.encoder) {
+                          await apply(VideoQualityPatch(encoder: next));
+                        }
+                      },
+              ),
+              QualityOptionRow(
+                title: context.l10n.controlVideoDecoder,
+                icon: LucideIcons.monitor,
+                currentValue: current.softwareDecoding
+                    ? context.l10n.controlSoftwareDecoder
+                    : context.l10n.controlAutomaticDecoder,
+                onTap: applying.value
+                    ? null
+                    : (anchor) async {
+                        final next = await showChoicePicker<bool>(
+                          context: context,
+                          anchor: anchor,
+                          title: (l10n) => l10n.controlVideoDecoder,
+                          options: const [false, true],
+                          label: (l10n, value) => value
+                              ? l10n.controlSoftwareDecoder
+                              : l10n.controlAutomaticDecoder,
+                          isSelected: (value) =>
+                              value == current.softwareDecoding,
+                        );
+                        if (next != null && next != current.softwareDecoding) {
+                          await apply(
+                            VideoQualityPatch(softwareDecoding: next),
+                          );
+                        }
+                      },
+              ),
+            ],
           ],
         ),
         if (deviceOptions != null)
@@ -314,42 +331,41 @@ class ControlSettingsSection extends HookConsumerWidget {
           SettingsGroup(
             children: [
               for (final stream in sessions)
-                ActionRow(
-                  icon: LucideIcons.monitor,
-                  color: FunctionTone.device,
-                  title: stream.name,
-                ),
+                ActionRow(icon: LucideIcons.monitor, title: stream.name),
             ],
           ),
         ],
-        SectionTitle(context.l10n.controlScreenAndPhone),
+        SectionTitle(context.l10n.controlSettingsTitle),
         SettingsGroup(
           children: [
             toggle(
               context.l10n.controlShowNavigationKeys,
               LucideIcons.panelBottom,
-              FunctionTone.device,
               preferences.showNavigationBar ?? true,
               (next) => DevicePreferences(showNavigationBar: next),
             ),
+            if (_hasMouse(context))
+              toggle(
+                context.l10n.controlMouseShortcuts,
+                LucideIcons.mouse,
+                preferences.mouseShortcuts ?? true,
+                (next) => DevicePreferences(mouseShortcuts: next),
+              ),
             toggle(
               context.l10n.controlWakeOnStart,
               LucideIcons.sun,
-              FunctionTone.display,
               preferences.wakeOnConnect ?? true,
               (next) => DevicePreferences(wakeOnConnect: next),
             ),
             toggle(
               context.l10n.controlSleepOnLastClose,
               LucideIcons.moon,
-              FunctionTone.display,
               preferences.lockOnClose ?? false,
               (next) => DevicePreferences(lockOnClose: next),
             ),
             toggle(
               context.l10n.controlStayAwake,
               LucideIcons.coffee,
-              FunctionTone.utility,
               preferences.stayAwake ?? false,
               (next) => DevicePreferences(stayAwake: next),
             ),
@@ -360,7 +376,6 @@ class ControlSettingsSection extends HookConsumerWidget {
           children: [
             ActionRow(
               icon: LucideIcons.rectangleHorizontal,
-              color: FunctionTone.device,
               title: context.l10n.controlAspectRatio,
               value: RemoteDisplaySettings(preferences).label,
               onTap: () =>

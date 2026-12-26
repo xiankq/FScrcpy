@@ -128,6 +128,8 @@ final class WorkspacePanes extends StatelessWidget {
                 ),
               ),
             Positioned(
+              // 分隔线消失时，淡出的右栏仍由原来的路由所有者持有。
+              key: const ValueKey('workspace-detail'),
               top: 0,
               bottom: 0,
               right: split ? right : 0,

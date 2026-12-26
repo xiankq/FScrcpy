@@ -186,6 +186,8 @@ class RemoteWindowsState extends State<RemoteWindows>
     bool keyboard = false,
     Size? screenSize,
     double navigationHeight = 0,
+    int? windowExtent,
+    void Function(int extent)? onWindowExtent,
     String? mobileLocation,
     RemoteLaunchIntent? mobileExtra,
     Future<void> Function(BuildContext, MobileRemoteOpen)? openMobileTarget,
@@ -210,6 +212,8 @@ class RemoteWindowsState extends State<RemoteWindows>
             navigationHeight,
             title: created.title,
             screenSize: screenSize,
+            extent: windowExtent,
+            extentChanged: onWindowExtent,
             close: () => unawaited(_close(created)),
             // 系统直接销毁窗口时走与关闭键相同的关闭流程；页面已卸载时只移除窗口。
             destroyed: () {

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +10,7 @@ import 'package:fscrcpy/core/control/remote_control.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/pages/control/remote_input_queue.dart';
 import 'package:fscrcpy/pages/control/remote_presentation.dart';
+import 'package:fscrcpy/pages/control/remote_trackpad_gesture.dart';
 import 'package:fscrcpy/pages/control/remote_window.dart';
 import 'package:fscrcpy/utils/source_coordinates.dart';
 import 'package:fscrcpy/widgets/remote_failure.dart';
@@ -27,6 +30,9 @@ class RemoteInputOwner {
     required this._enabled,
     required this._onChanged,
     required this._onUnknownLaunch,
+    this._mouseShortcuts,
+    this.onClipboardShortcut,
+    this.onZoom,
   }) : _control = window.control {
     // 输入法可能只结束组合而不改文字，因此不能仅依赖控件的 onChanged。
     text.addListener(_textChanged);
@@ -38,6 +44,15 @@ class RemoteInputOwner {
   final bool Function() _enabled;
   final void Function() _onChanged;
   final void Function(AppLaunchRecord) _onUnknownLaunch;
+
+  /// 鼠标右键返回、中键回主屏幕；关闭时屏蔽右键和中键。
+  final bool Function()? _mouseShortcuts;
+
+  /// 用户按了复制、剪切或粘贴快捷键。
+  final VoidCallback? onClipboardShortcut;
+
+  /// 放大（1）、缩小（-1）或恢复默认大小（0）当前窗口；没有桌面窗口时为空。
+  final void Function(int direction)? onZoom;
   bool _disposed = false;
   static const inputSentinel = '\u200B';
   final text = TextEditingController(text: inputSentinel);
@@ -45,6 +60,8 @@ class RemoteInputOwner {
   final _pointerPositions = <int, ControlTouch>{};
   final _heldKeys = <int, _HeldKey>{};
   final _keyRepeats = <int, int>{};
+  final _trackpads = <int, RemoteTrackpadGesture>{};
+  final _mirrored = <int>{};
   final _bindingCaptures = <RemoteBinding, int>{};
   String _previousText = inputSentinel;
   bool _resettingText = false;
@@ -81,6 +98,8 @@ class RemoteInputOwner {
     final releases = _pointerPositions.values.toList();
     _activePointers.clear();
     _pointerPositions.clear();
+    _trackpads.clear();
+    _mirrored.clear();
     if (!presentation.controlAvailable && binding == null) {
       return presentation.reconcileOnly ? idle : Future<void>.value();
     }
@@ -192,18 +211,37 @@ class RemoteInputOwner {
     if (!canSendInput) {
       return;
     }
-    final point = sourcePoint(event.localPosition, viewport, source);
     if (action == .down) {
-      if (point == null) return;
+      // 只有落在画面里的按下才开始手势。
+      if (sourcePoint(event.localPosition, viewport, source) == null) return;
+      if (_mouseNavigation(event)) return;
       _activePointers.add(event.pointer);
+      if (event.kind == PointerDeviceKind.mouse &&
+          event.buttons == kPrimaryButton &&
+          HardwareKeyboard.instance.isControlPressed) {
+        _mirrored.add(event.pointer);
+      }
     }
     if (!_activePointers.contains(event.pointer)) return;
-    if (point == null) {
-      // 在最后有效坐标结束远端手势，忽略该物理指针直到抬起；移回画面不能创建新拖动。
-      final previous = _pointerPositions.remove(event.pointer);
-      _activePointers.remove(event.pointer);
-      if (previous != null) {
-        unawaited(send(previous.copyWith(action: .cancel, pressure: 0)));
+    // 中途移出画面时贴着边缘继续：快速滑动常在窗外松手，取消会让手机上的翻页弹回去。
+    final point = sourcePoint(
+      event.localPosition,
+      viewport,
+      source,
+      clamp: true,
+    );
+    if (point == null) return;
+    if (_mirrored.contains(event.pointer)) {
+      _touch(event.pointer, action, point, source);
+      _touch(
+        event.pointer + _mirrorPointer,
+        action,
+        Offset(source.width - 1 - point.dx, source.height - 1 - point.dy),
+        source,
+      );
+      if (action == .up || action == .cancel) {
+        _activePointers.remove(event.pointer);
+        _mirrored.remove(event.pointer);
       }
       return;
     }
@@ -244,6 +282,86 @@ class RemoteInputOwner {
     if (action == .up || action == .cancel) {
       _activePointers.remove(event.pointer);
       _pointerPositions.remove(event.pointer);
+    }
+  }
+
+  /// 第二根手指的触点编号偏移：Ctrl＋拖动和触控板捏合共用。
+  static const _mirrorPointer = 1 << 40;
+
+  bool _mouseNavigation(PointerEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) return false;
+    if (_mouseShortcuts?.call() == false) {
+      return event.buttons == kSecondaryButton ||
+          event.buttons == kMiddleMouseButton;
+    }
+    final code = switch (event.buttons) {
+      kSecondaryButton || kBackMouseButton => 4,
+      kMiddleMouseButton => 3,
+      _ => null,
+    };
+    if (code == null) return false;
+    _press(code);
+    return true;
+  }
+
+  void _touch(
+    int pointerId,
+    ControlTouchAction action,
+    Offset point,
+    Size source,
+  ) {
+    final params = ControlTouch(
+      (
+        x: point.dx.round().clamp(0, source.width.round() - 1),
+        y: point.dy.round().clamp(0, source.height.round() - 1),
+        width: source.width.round(),
+        height: source.height.round(),
+      ),
+      action: action,
+      pointerId: pointerId,
+      pressure: action == .up || action == .cancel ? 0 : 1,
+    );
+    if (action == .up || action == .cancel) {
+      _pointerPositions.remove(pointerId);
+    } else {
+      _pointerPositions[pointerId] = params;
+    }
+    unawaited(send(params));
+  }
+
+  /// 触控板双指手势。系统把它和滚轮分开上报，滚轮见 [scroll]。
+  void trackpad(PointerEvent event, Size viewport, Size source) {
+    switch (event) {
+      case PointerPanZoomStartEvent():
+        final origin = sourcePoint(event.localPosition, viewport, source);
+        if (!canSendInput || origin == null) return;
+        _trackpads[event.pointer] = RemoteTrackpadGesture(
+          origin: origin,
+          source: source,
+          perPixel: math.max(
+            source.width / viewport.width,
+            source.height / viewport.height,
+          ),
+        );
+      case PointerPanZoomUpdateEvent(:final localPan, :final scale):
+        final gesture = _trackpads[event.pointer];
+        if (gesture == null || !canSendInput) return;
+        _fingers(event.pointer, gesture, gesture.update(localPan, scale));
+      case PointerPanZoomEndEvent():
+        final gesture = _trackpads.remove(event.pointer);
+        if (gesture == null || !canSendInput) return;
+        _fingers(event.pointer, gesture, gesture.end());
+      default:
+    }
+  }
+
+  void _fingers(
+    int pointer,
+    RemoteTrackpadGesture gesture,
+    List<RemoteFinger> fingers,
+  ) {
+    for (final (:finger, :action, :point) in fingers) {
+      _touch(pointer + finger * _mirrorPointer, action, point, gesture.source);
     }
   }
 
@@ -407,7 +525,7 @@ class RemoteInputOwner {
         (keyboard.isShiftPressed ? 0x1 : 0) |
         (keyboard.isAltPressed ? 0x2 : 0) |
         (keyboard.isControlPressed ? 0x1000 : 0) |
-        (keyboard.isMetaPressed ? 0x10000 : 0) |
+        (keyboard.isMetaPressed && !_apple ? 0x10000 : 0) |
         (keyboard.lockModesEnabled.contains(KeyboardLockMode.capsLock)
             ? 0x100000
             : 0) |
@@ -427,7 +545,20 @@ class RemoteInputOwner {
       }
       return KeyEventResult.handled;
     }
-    if (!canSendInput || (ime && code != 4)) return KeyEventResult.ignored;
+    if (!canSendInput) return KeyEventResult.ignored;
+    final composing =
+        ime &&
+        text.value.composing.isValid &&
+        !text.value.composing.isCollapsed;
+    // 正在选字：方向键、回车、退格和 Esc 都归本机输入法。
+    if (composing) return KeyEventResult.ignored;
+    if (_shortcut(event, code, metaState) case final result?) return result;
+    // 用本机输入法时，文字、回车和退格由输入框交给手机，其余按键照常发送。
+    if (ime &&
+        !_imePassThrough.contains(code) &&
+        (code == null || !keyboard.isControlPressed || keyboard.isAltPressed)) {
+      return KeyEventResult.ignored;
+    }
     if (event is KeyDownEvent &&
         event.character?.isNotEmpty == true &&
         event.character!.runes.any((rune) => rune > 127) &&
@@ -461,6 +592,105 @@ class RemoteInputOwner {
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
+  }
+
+  static bool get _apple =>
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
+  static const _imePassThrough = {
+    4, // 返回
+    19, 20, 21, 22, // 方向键
+    61, // Tab
+    92, 93, 122, 123, // 翻页、行首、行尾
+    112, // 向后删除
+  };
+
+  /// 主控的快捷键：Mac 和 iPad 用 ⌘，其他平台用 Ctrl 和 Alt，结果相同。
+  /// 返回空表示不是快捷键，按普通按键处理。
+  KeyEventResult? _shortcut(KeyEvent event, int? code, int metaState) {
+    final keyboard = HardwareKeyboard.instance;
+    final key = event.logicalKey;
+    if (_apple) {
+      // ⌘ 本身不发给手机：安卓把单独按下它当作打开搜索或应用列表。
+      if (key == LogicalKeyboardKey.metaLeft ||
+          key == LogicalKeyboardKey.metaRight) {
+        return KeyEventResult.ignored;
+      }
+      if (!keyboard.isMetaPressed) return null;
+      // 留给系统和应用菜单。
+      if (_systemKeys.contains(key)) return KeyEventResult.ignored;
+    }
+    final navigate = _apple ? keyboard.isMetaPressed : keyboard.isAltPressed;
+    if (navigate) {
+      final target = switch (key) {
+        LogicalKeyboardKey.digit1 => 3,
+        LogicalKeyboardKey.digit2 => 187,
+        _ => null,
+      };
+      if (target != null) {
+        if (event is KeyDownEvent) _press(target);
+        return KeyEventResult.handled;
+      }
+      final zoom = switch (key) {
+        LogicalKeyboardKey.equal ||
+        LogicalKeyboardKey.add ||
+        LogicalKeyboardKey.numpadAdd => 1,
+        LogicalKeyboardKey.minus || LogicalKeyboardKey.numpadSubtract => -1,
+        LogicalKeyboardKey.digit0 => 0,
+        _ => null,
+      };
+      if (zoom != null && onZoom != null) {
+        onZoom!(zoom);
+        return KeyEventResult.handled;
+      }
+    }
+    final edit = _apple
+        ? keyboard.isMetaPressed
+        : keyboard.isControlPressed && !keyboard.isAltPressed;
+    if (!edit) return null;
+    if (key == LogicalKeyboardKey.keyV && !keyboard.isShiftPressed) {
+      if (event is KeyDownEvent) unawaited(paste());
+      return KeyEventResult.handled;
+    }
+    if (event is KeyDownEvent &&
+        (key == LogicalKeyboardKey.keyC || key == LogicalKeyboardKey.keyX)) {
+      onClipboardShortcut?.call();
+    }
+    if (!_apple || code == null) return null;
+    // macOS 按住 ⌘ 时不上报字母键抬起，按下和抬起一起发。
+    _press(code, metaState: metaState | 0x1000);
+    return KeyEventResult.handled;
+  }
+
+  static final _systemKeys = {
+    LogicalKeyboardKey.keyQ,
+    LogicalKeyboardKey.keyW,
+    LogicalKeyboardKey.keyH,
+    LogicalKeyboardKey.keyM,
+    LogicalKeyboardKey.comma,
+    LogicalKeyboardKey.backquote,
+    LogicalKeyboardKey.tab,
+  };
+
+  void _press(int code, {int metaState = 0}) {
+    unawaited(
+      send(ControlAction.key(code, action: .down, metaState: metaState)),
+    );
+    unawaited(send(ControlAction.key(code, action: .up, metaState: metaState)));
+  }
+
+  /// 把本机剪贴板的文字粘贴到手机当前的输入框；本机没有文字时让手机粘贴它自己的内容。
+  Future<void> paste() async {
+    final binding = presentation.binding;
+    final local = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+    if (!canSendInput || binding != presentation.binding) return;
+    if (local == null || local.isEmpty) {
+      _press(50, metaState: 0x1000);
+      return;
+    }
+    unawaited(send(ControlAction.paste(local), binding: binding));
+    onClipboardShortcut?.call();
   }
 
   Future<void> tapKey(int code) async {

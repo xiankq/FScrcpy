@@ -31,6 +31,9 @@ abstract class FileCatalogEntry with _$FileCatalogEntry {
     @Default(0) int modifiedSeconds,
     @Default('application/octet-stream') String mime,
     @Default(0) int mode,
+
+    /// 视频时长；只有系统媒体库给得出，浏览目录时为空。
+    @JsonKey(includeIfNull: false) int? durationMs,
     String? sourceIdentity,
     @JsonKey(fromJson: _readStamp, toJson: _writeStamp, includeIfNull: false)
     FileStamp? sourceStamp,

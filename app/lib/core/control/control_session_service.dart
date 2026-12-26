@@ -265,6 +265,12 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
               );
             }
             return receipt;
+          case ControlPaste(:final text):
+            _text(text);
+            if ((slot.state.apiLevel!) < 24) {
+              _fail('unsupported', l10n.sysControlUnicodePasteUnsupported);
+            }
+            return send(ScrcpyClipboard(text, paste: true));
           case ControlTouch(
             point: final originalPoint,
             action: final touchAction,

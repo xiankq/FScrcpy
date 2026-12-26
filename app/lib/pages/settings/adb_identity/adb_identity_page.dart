@@ -19,7 +19,6 @@ import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/connection_content.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
 import 'package:fscrcpy/widgets/input_field.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
 import 'package:fscrcpy/widgets/state_note.dart';
@@ -120,7 +119,6 @@ class AdbIdentityPage extends HookConsumerWidget {
             children: [
               SettingsRow(
                 icon: LucideIcons.shieldCheck,
-                color: FunctionTone.connection,
                 title: context.l10n.settingsFingerprintTitle,
                 value: fingerprint == null
                     ? (result.connectionState == ConnectionState.done
@@ -149,7 +147,6 @@ class AdbIdentityPage extends HookConsumerWidget {
               ),
               SettingsRow(
                 icon: LucideIcons.keyRound,
-                color: FunctionTone.connection,
                 title: context.l10n.settingsIdentityImportRowTitle,
                 subtitle: context.l10n.settingsIdentityImportRowSubtitle,
                 onTap: busy.value ? null : importIdentity,
@@ -288,7 +285,6 @@ class _PrivateKeyInput extends HookWidget {
               children: [
                 SettingsRow(
                   icon: LucideIcons.folderOpen,
-                  color: FunctionTone.file,
                   title: loading.value
                       ? context.l10n.settingsReadingProgress
                       : context.l10n.settingsChooseFileAction,

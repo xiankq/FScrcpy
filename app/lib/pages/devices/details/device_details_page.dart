@@ -279,6 +279,7 @@ class DeviceDetailsPage extends ConsumerWidget {
 
     return PageFrame(
       title: context.l10n.devicesDetailsTitle,
+      subtitle: deviceName(device),
       actions: [
         GlassActionIcon(
           tooltip: context.l10n.devicesRefresh,

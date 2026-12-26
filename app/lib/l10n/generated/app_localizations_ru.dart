@@ -157,7 +157,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonStatusWaitingReconnect => 'Ожидание переподключения';
 
   @override
-  String get commonStatusOffline => 'Не в сети';
+  String get commonStatusOffline => 'Не подключён';
 
   @override
   String get commonStatusConnected => 'Подключено';
@@ -223,7 +223,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonStatusFinalizing => 'Проверка и сохранение';
 
   @override
-  String get commonStatusInterrupted => 'Прервано, нужна проверка';
+  String get commonStatusInterrupted => 'Прервано';
 
   @override
   String get commonStatusSkipped => 'Пропущено';
@@ -422,11 +422,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonCacheCleanAction => 'Очистить временные файлы';
 
   @override
+  String commonQuitTransfersTitle(int count) {
+    return 'Передач в процессе: $count. Выйти?';
+  }
+
+  @override
+  String get commonQuitTransfersMessage =>
+      'При выходе передачи остановятся. Их можно продолжить при следующем запуске.';
+
+  @override
+  String get commonQuitAnyway => 'Выйти';
+
+  @override
+  String commonCacheRaiseLimit(String size) {
+    return 'Увеличить до $size';
+  }
+
+  @override
+  String commonCacheLimitRaised(String size) {
+    return 'Лимит теперь $size';
+  }
+
+  @override
+  String get commonCacheLimitFailed =>
+      'Не удалось изменить лимит. Повторите попытку.';
+
+  @override
   String get commonCacheReduceSelection => 'Вернуться и выбрать меньше';
 
   @override
   String get commonCachePrepareFailedTitle =>
-      'Сейчас не удаётся подготовить оригиналы';
+      'Сейчас не удаётся открыть этот файл';
 
   @override
   String get commonCachePrepareFailed =>
@@ -437,7 +463,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlWakeStaleConnection =>
-      'Подключение для этого запроса на включение экрана изменилось. Проверьте текущий экран.';
+      'Телефон только что переподключился. Включите экран ещё раз.';
 
   @override
   String get controlWakeUnconfirmed =>
@@ -449,7 +475,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlAppWindowOpenFailed =>
-      'Не удалось открыть окно приложения. Продолжите на экране телефона.';
+      'Не удалось открыть приложение в окне. Используйте экран телефона.';
 
   @override
   String get controlRatioUnconfirmed =>
@@ -460,7 +486,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlCloseLaunchMessage =>
-      'Приложение, возможно, уже запущено на телефоне. Будет закрыт только этот сеанс управления, сама задача сохранится. Позже её можно открыть снова, но существующая задача может быть перемещена.';
+      'Приложение останется на телефоне. Его окно можно открыть позже.';
 
   @override
   String get controlCloseLaunchConfirm => 'Закрыть';
@@ -470,15 +496,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось подтвердить, что экран телефона выключился. Сначала проверьте телефон.';
 
   @override
-  String get controlWindowCloseUnconfirmed =>
-      'Не удалось подтвердить, что окно закрыто. Сначала проверьте раздел «Текущие действия».';
+  String get controlWindowCloseUnconfirmed => 'Возможно, экран ещё открыт.';
 
   @override
   String get controlWindowClosedCheckAutoSleep =>
       'Окно закрыто. Проверьте на телефоне, что автоотключение экрана снова включено.';
 
   @override
-  String get controlConnectionUnverified => 'Подключение не проверено';
+  String get controlConnectionUnverified => 'Проверка подключения';
 
   @override
   String get controlPhoneScreenClosed =>
@@ -490,7 +515,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlSessionNotThisWindow =>
-      'Существующий сеанс не относится к этому окну управления.';
+      'Этот экран относится к другому окну. Откройте его снова.';
 
   @override
   String get controlIntentNotThisWindow =>
@@ -498,7 +523,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlReceiptNotThisWindow =>
-      'Это подтверждение сеанса не относится к этому окну управления.';
+      'Этот экран больше не действует. Откройте его снова.';
 
   @override
   String get controlConnectionNotConfirmed =>
@@ -538,11 +563,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlRecheckingActivity =>
-      'Повторная проверка действий. До её завершения управление приостановлено.';
+      'Подключаемся к телефону. Затем можно продолжить.';
 
   @override
   String get controlRestoreFailed =>
-      'Не удалось восстановить прежний экран. Сначала проверьте раздел «Текущие действия».';
+      'Не удалось восстановить прежний экран. Откройте его снова.';
 
   @override
   String get controlDisplaySettingsFailed =>
@@ -631,6 +656,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlSettingsTitle => 'Экран и управление';
 
   @override
+  String get controlPictureQuality => 'Качество изображения';
+
+  @override
   String controlSettingsWindowFailed(String name) {
     return 'Не удалось обновить настройки экрана для окна «$name». Закройте это окно и откройте его снова.';
   }
@@ -639,16 +667,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlClarity => 'Разрешение';
 
   @override
+  String get controlAdvancedQuality => 'Дополнительно';
+
+  @override
   String get controlFrameRateLimit => 'Макс. FPS';
 
   @override
   String get controlActiveScreens => 'Используемые экраны';
 
   @override
-  String get controlScreenAndPhone => 'Экран и дисплей телефона';
+  String get controlShowNavigationKeys => 'Кнопки навигации';
 
   @override
-  String get controlShowNavigationKeys => 'Кнопки навигации';
+  String get controlMouseShortcuts =>
+      'Правый клик — назад, средний — главный экран';
 
   @override
   String get controlWakeOnStart => 'Будить при открытии';
@@ -733,7 +765,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlScreenshotCached =>
-      'Скриншот находится во временном хранилище этого устройства и ещё не сохранён.';
+      'Снимок сохранён на этом устройстве. Отсюда им можно поделиться.';
 
   @override
   String get controlScreenshotPausedNote =>
@@ -747,18 +779,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlScreenshotSave => 'Сохранить в файлы';
 
   @override
+  String get controlScreenshotSaved => 'Снимок сохранён';
+
+  @override
+  String get controlScreenshotSavedCopied => 'Снимок сохранён и скопирован';
+
+  @override
   String get controlPhone => 'Телефон';
 
   @override
   String get controlAppWindowOpenFailedTitle =>
-      'Не удалось открыть окно приложения';
+      'Не удалось открыть приложение в окне';
 
   @override
   String get controlPhoneScreenOpenFailedTitle =>
       'Не удалось открыть экран телефона';
 
   @override
-  String get controlSessionEnded => 'Сеанс управления завершён';
+  String get controlSessionEnded => 'Экран закрыт';
 
   @override
   String get controlAdjustIncomplete => 'Настройка экрана не завершена';
@@ -782,10 +820,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlCheckConnection => 'Проверить подключение';
 
   @override
-  String get controlManageActivities => 'Управление действиями';
+  String get controlManageActivities => 'Что сейчас выполняется';
 
   @override
-  String get controlMoveToPhoneScreen => 'Вернуть на экран телефона';
+  String get controlMoveToPhoneScreen => 'Вернуть на телефон';
 
   @override
   String get controlCloseLaunchRecord => 'Закрыть запись запуска';
@@ -800,22 +838,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get controlStepServiceStarted => 'Служба экрана запущена';
+  String get controlStepServiceStarted => 'Экран телефона готов';
 
   @override
-  String get controlStepServiceFailed => 'Не удалось запустить службу экрана';
+  String get controlStepServiceFailed => 'Телефон не смог подготовить экран';
 
   @override
-  String get controlStepServiceStarting => 'Запуск службы экрана…';
+  String get controlStepServiceStarting => 'Телефон готовит экран…';
 
   @override
-  String get controlStepFirstFrame => 'Получение первого кадра';
+  String get controlStepFirstFrame => 'Показать экран';
 
   @override
-  String get controlStepFirstFrameFailed => 'Первый кадр не получен';
+  String get controlStepFirstFrameFailed => 'Изображение не получено';
 
   @override
-  String get controlStepFirstFrameReceiving => 'Получение первого кадра…';
+  String get controlStepFirstFrameReceiving => 'Ожидание изображения…';
 
   @override
   String get controlNavHome => 'Главный экран';
@@ -824,10 +862,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlNavRecents => 'Недавние';
 
   @override
-  String get controlAudioRecheck => 'Перепроверить звук телефона';
+  String get controlAudioRecheck => 'Проверить звук снова';
 
   @override
-  String get controlAudioRetryCleanup => 'Повторить очистку звука';
+  String get controlAudioRetryCleanup => 'Ещё раз выключить звук';
 
   @override
   String get controlAudioResume => 'Возобновить звук телефона';
@@ -840,7 +878,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlAudioConnectionUnverified =>
-      'Подключение не подтверждено, состояние звука неизвестно';
+      'Переподключение. Звук приостановлен.';
 
   @override
   String get controlAudioRequiresAndroid11 =>
@@ -855,7 +893,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Предыдущее воспроизведение ещё не завершилось. Остановите звук телефона и включите его снова.';
 
   @override
-  String get controlAudioChecking => 'Проверка состояния звука';
+  String get controlAudioChecking => 'Проверка звука';
 
   @override
   String get controlAudioMutedLocally =>
@@ -892,7 +930,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlOpenFailedStage => 'Не удалось открыть';
 
   @override
-  String get controlOpeningAppWindow => 'Открытие окна приложения';
+  String get controlOpeningAppWindow => 'Открывается окно приложения';
 
   @override
   String get controlOpeningPhoneScreen => 'Открытие экрана телефона';
@@ -925,13 +963,53 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlModeFullScreen => 'Экран телефона';
 
   @override
-  String get controlSleep => 'Выкл. экран';
+  String get controlSleep => 'Заблокировать телефон';
 
   @override
-  String get controlConvertToAppWindow => 'Открыть в окне приложения';
+  String get controlPhoneScreenOff => 'Погасить экран телефона';
+
+  @override
+  String get controlPhoneScreenOn => 'Включить экран телефона';
+
+  @override
+  String get controlPhoneScreenOffNotice =>
+      'Экран телефона погашен. Здесь можно продолжать работу. Кнопка питания телефона включит его снова.';
+
+  @override
+  String get controlBackGestureNotice =>
+      'Жест «Назад» передаётся телефону. Чтобы выйти, нажмите ручку сбоку экрана, затем «Закрыть экран».';
+
+  @override
+  String get controlConvertToAppWindow => 'В отдельном окне';
 
   @override
   String get controlKeyboard => 'Клавиатура';
+
+  @override
+  String get controlInputMethod => 'Ввод через раскладку';
+
+  @override
+  String get controlPinWindow => 'Поверх всех окон';
+
+  @override
+  String get controlUnpinWindow => 'Не держать поверх окон';
+
+  @override
+  String get controlClipboardOfferTitle =>
+      'Синхронизировать буфер обмена автоматически?';
+
+  @override
+  String get controlClipboardOfferMessage =>
+      'Пока вы работаете с экраном телефона, скопированный текст передаётся в обе стороны, включая пароли. Это можно изменить в управлении устройством.';
+
+  @override
+  String get controlClipboardOfferAccept => 'Синхронизировать';
+
+  @override
+  String get controlClipboardOfferDecline => 'Не синхронизировать';
+
+  @override
+  String get controlReviewActivities => 'Открыть';
 
   @override
   String get controlRotate => 'Повернуть';
@@ -992,8 +1070,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нет файла для сохранения. Сначала проверьте результаты в разделе «Передачи».';
 
   @override
-  String get routerSessionGone =>
-      'Исходный сеанс управления больше недоступен.';
+  String get routerSessionGone => 'Этот экран закрыт. Откройте его снова.';
 
   @override
   String get routerWindowLostScreen =>
@@ -1016,8 +1093,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Этой передачи больше нет. Выберите снова в разделе «Передачи».';
 
   @override
-  String get routerSessionEnded =>
-      'Этот сеанс управления завершён. Откройте новый экран с панели устройства.';
+  String get routerSessionEnded => 'Этот экран закрыт. Откройте его снова.';
 
   @override
   String get routerInvalidPath =>
@@ -1314,6 +1390,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get coreDeliveryNoLocalLocation =>
       'Система не вернула место сохранения на этом устройстве.';
+
+  @override
+  String get coreSaveLocationUnavailable =>
+      'Папка «Загрузки» не найдена. Выберите место сохранения.';
+
+  @override
+  String get coreRevealFailed => 'Не удалось открыть папку.';
 
   @override
   String get coreDeliveryLocationInsideOriginal =>
@@ -2370,7 +2453,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get coreVideoSessionEndedUnexpectedly =>
-      'Подключение к экрану телефона неожиданно завершилось. Откройте его снова.';
+      'Экран неожиданно отключился. Откройте его снова.';
 
   @override
   String get coreVideoOpenStopped =>
@@ -3082,18 +3165,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get coreActivitiesConnectionStopImpact =>
-      'Телефон будет отключён, его сеансы управления и передачи остановятся. Другие телефоны это не затронет.';
+      'Отключает этот телефон, его экраны и передачи. Другие телефоны не затрагиваются.';
 
   @override
   String get coreActivitiesSessionStopImpact =>
-      'Закрывается только этот сеанс управления. Приложение продолжит работать на телефоне и не будет принудительно остановлено.';
+      'Закрывает только этот экран. Приложение остаётся открытым на телефоне.';
 
   @override
   String get coreActivitiesObservation => 'Уведомления и звонки';
 
   @override
   String get coreActivitiesObservationStopImpact =>
-      'Отслеживание уведомлений и звонков останавливается только для этого телефона.';
+      'Уведомления и звонки этого телефона больше не будут приходить.';
 
   @override
   String get coreActivitiesAudio => 'Звук телефона';
@@ -3168,7 +3251,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get coreRecoveryVerifying =>
-      'Проверяем подключение телефона. Работа продолжится автоматически — повторите через несколько секунд.';
+      'Подключаемся к телефону. Затем всё продолжится автоматически.';
 
   @override
   String get coreRecoveryEnded => 'Восстановление состояния завершено.';
@@ -3363,7 +3446,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sysControlAppOpenMayBeSubmitted =>
-      'Возможно, приложение уже открывается. Проверьте телефон и закройте эту запись, прежде чем открывать снова.';
+      'Неизвестно, открылось ли приложение. Посмотрите на телефон и нажмите ещё раз, если нет.';
 
   @override
   String get sysControlAppOpenNotFound =>
@@ -3375,7 +3458,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sysControlAppOpenPending =>
-      'Результат открытия приложения требует проверки. Запрос не будет отправлен повторно.';
+      'Неизвестно, открылось ли приложение. Посмотрите на телефон и нажмите ещё раз, если нет.';
 
   @override
   String get sysControlAppOpenRevoked => 'Открытие приложения отменено.';
@@ -4352,7 +4435,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sysDeviceStateVerifying =>
-      'Проверяем подключение телефона. Работа продолжится автоматически — повторите через несколько секунд.';
+      'Подключаемся к телефону. Затем всё продолжится автоматически.';
 
   @override
   String get sysDeviceStatusUnreadable =>
@@ -4496,7 +4579,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sysErrorAtomicSaveUnavailable =>
-      'В этом месте нельзя безопасно сохранить оригинал. Проверьте расположение локального кеша и повторите попытку.';
+      'Сюда нельзя сохранить файлы. Выберите другую папку и повторите попытку.';
 
   @override
   String get sysErrorAudioFocusDenied =>
@@ -5672,8 +5755,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get devicesWelcomeTitle => 'Добавьте первый телефон';
 
   @override
-  String get devicesWelcomeMessage =>
-      'Подключите телефон с помощью кода подключения, QR-кода, USB или IP-адреса.';
+  String get devicesWelcomeCan =>
+      'Экран телефона с управлением, уведомления и оповещения о звонках, передача фото и файлов';
+
+  @override
+  String get devicesWelcomeNoInstall =>
+      'На телефон ничего устанавливать не нужно. Подходит для Android';
+
+  @override
+  String get devicesWelcomeSteps =>
+      'В первый раз включите на телефоне «Отладка по Wi-Fi» и отсканируйте QR-код';
+
+  @override
+  String get devicesAlertsOfferTitle =>
+      'Показывать уведомления телефона на этом устройстве?';
+
+  @override
+  String get devicesAlertsOfferMessage =>
+      'О звонках тоже сообщим. Это можно изменить в настройках.';
+
+  @override
+  String get devicesAlertsOfferAccept => 'Включить';
+
+  @override
+  String get devicesAlertsOfferDecline => 'Не нужно';
 
   @override
   String get devicesSwitchToIp => 'Подключаться по IP';
@@ -6020,7 +6125,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Проверьте адрес и порт, затем повторите проверку.';
 
   @override
-  String get devicesCheckIdentityReady => 'Ключ разрешения готов';
+  String get devicesCheckIdentityReady => 'Ключ этого устройства в порядке';
 
   @override
   String get devicesCheckIdentityUnreadable =>
@@ -6234,25 +6339,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get setupAddDevice => 'Добавить устройство';
 
   @override
-  String get setupQrGenerateHint =>
-      'Нажмите «Создать заново», чтобы получить QR-код для сопряжения.';
-
-  @override
-  String get setupQrScanHint =>
-      'На телефоне откройте «Отладка по Wi-Fi», выберите «Подключить устройство с помощью QR-кода» и отсканируйте этот код.';
-
-  @override
   String get setupEditConnectionInfo => 'Изменить данные подключения';
-
-  @override
-  String get setupUsePairingCode => 'По коду подключения';
 
   @override
   String get setupRegenerate => 'Создать заново';
 
   @override
-  String get setupMissingDevice =>
-      'Сначала уточните, какой телефон нужно настроить.';
+  String get setupMissingDevice => 'Сначала выберите телефон для настройки.';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6274,7 +6367,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'Будет использован прежний ключ разрешения этого телефона, а новое подключение будет проверено. Текущее подключение и действия могут прерваться. Запись об устройстве обновится только после успешной проверки.';
+      'Телефон подключится заново новым способом. Открытые экраны и передачи могут прерваться.';
 
   @override
   String get setupApplyAndConnect => 'Применить и подключить';
@@ -6295,58 +6388,149 @@ class AppLocalizationsRu extends AppLocalizations {
   String get setupNearbyDevices => 'Устройства поблизости';
 
   @override
-  String get setupPairingHelp => 'Справка по коду подключения';
+  String get setupNearbyScanning => 'Поиск телефонов поблизости…';
 
   @override
-  String get setupQrHelp => 'Справка по QR-коду';
+  String get setupNearbyEmpty =>
+      'Пока ничего. Подключите телефон к той же сети Wi-Fi, что и это устройство, и включите «Отладка по Wi-Fi». Он появится здесь.';
 
   @override
-  String get setupUsbHelp => 'Справка по USB-подключению';
+  String setupNearbyNewPhone(String tail) {
+    return 'Новый телефон · $tail';
+  }
+
+  @override
+  String get setupNearbyNewPhoneUnnamed => 'Новый телефон';
+
+  @override
+  String get setupNearbyTapConnect => 'Уже добавлен. Нажмите, чтобы подключить';
+
+  @override
+  String get setupNearbyTapEnterCode =>
+      'На телефоне показан код подключения. Нажмите, чтобы ввести его';
+
+  @override
+  String get setupNearbyTapApprove =>
+      'Нажмите здесь, затем «Разрешить» на телефоне';
+
+  @override
+  String get setupNearbyNeedsPairing =>
+      'Отсканируйте код выше или нажмите, чтобы ввести код подключения';
+
+  @override
+  String get setupOtherWays => 'Другие способы';
+
+  @override
+  String get setupWayQrTitle => 'Сканировать QR-код';
+
+  @override
+  String get setupWayQrHint => 'Быстрее всего: один раз отсканируйте телефоном';
+
+  @override
+  String get setupWayUsbTitle => 'USB-кабель';
+
+  @override
+  String get setupWayUsbHint =>
+      'Подключается сразу. Самое стабильное изображение';
+
+  @override
+  String get setupWayCodeTitle => 'Код из шести цифр';
+
+  @override
+  String get setupWayCodeHint => 'Если телефон не может сканировать';
+
+  @override
+  String get setupWayIpTitle => 'IP-адрес';
+
+  @override
+  String get setupWayIpHint =>
+      'Для телефона в виртуальной сети или с уже включённым подключением по IP';
+
+  @override
+  String get setupUsbPageTitle => 'Подключение по кабелю';
+
+  @override
+  String get setupCodePageTitle => 'Подключение по коду';
+
+  @override
+  String get setupIpPageTitle => 'Подключение по IP-адресу';
+
+  @override
+  String get setupUsbWaitingTitle => 'Подключите телефон кабелем';
+
+  @override
+  String get setupUsbWaitingMessage =>
+      'Подключение произойдёт автоматически. На телефоне должна быть включена «Отладка по USB».';
+
+  @override
+  String get setupQrStepOpen =>
+      'На телефоне откройте «Настройки › Параметры разработчика › Отладка по Wi-Fi»';
+
+  @override
+  String get setupQrStepScan =>
+      'Нажмите «Подключить устройство с помощью QR-кода» и отсканируйте этот код';
+
+  @override
+  String get setupGenerateQr => 'Показать QR-код';
+
+  @override
+  String get setupHelpEntry => 'Не можете найти «Отладка по Wi-Fi»?';
+
+  @override
+  String get setupHelpTitle => 'Как включить отладку';
+
+  @override
+  String get setupHelpStepDeveloper =>
+      'Откройте настройки телефона, найдите «Номер сборки» и нажмите 7 раз. «Параметры разработчика» включатся.';
+
+  @override
+  String get setupHelpStepWireless =>
+      'Затем найдите «Отладка по Wi-Fi» и включите её. Для кабеля включите «Отладка по USB».';
+
+  @override
+  String get setupHelpStepPair =>
+      'Откройте «Отладка по Wi-Fi». Выберите «Подключить устройство с помощью QR-кода», чтобы сканировать, или «Подключить устройство с помощью кода подключения», чтобы увидеть шесть цифр.';
+
+  @override
+  String get setupHelpBrands => 'Отличия по маркам';
+
+  @override
+  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
+
+  @override
+  String get setupHelpXiaomiNote =>
+      'Нажимайте «Версия OS» или «Версия MIUI». Включите также «Отладка по USB (Настройки безопасности)», иначе экран будет виден, но без управления.';
+
+  @override
+  String get setupHelpOppo => 'OPPO, OnePlus, realme';
+
+  @override
+  String get setupHelpOppoNote =>
+      '«Номер сборки» находится в разделе «Об устройстве › Версия». Если экран виден, но не управляется, включите «Отключить мониторинг разрешений».';
+
+  @override
+  String get setupHelpVivo => 'vivo, iQOO';
+
+  @override
+  String get setupHelpVivoNote =>
+      'Нажимайте «Версия ПО». Если экран виден, но не управляется, найдите в параметрах разработчика пункт об имитации нажатий по USB и включите его.';
+
+  @override
+  String get setupHelpSamsung => 'Samsung';
+
+  @override
+  String get setupHelpSamsungNote =>
+      '«Номер сборки» находится в разделе «Сведения о телефоне › Сведения о ПО».';
+
+  @override
+  String get setupHelpHuawei => 'Huawei, HONOR';
+
+  @override
+  String get setupHelpHuaweiNote =>
+      'Переключатели находятся в разделе «Система и обновления › Для разработчиков». Если «Отладки по Wi-Fi» нет, используйте кабель.';
 
   @override
   String get setupIpHelp => 'Справка по подключению по IP';
-
-  @override
-  String get setupPairingHelpTitle => 'Справка по коду подключения';
-
-  @override
-  String get setupPairingHelpStep1 =>
-      'На телефоне включите «Параметры разработчика» и «Отладка по Wi-Fi».';
-
-  @override
-  String get setupPairingHelpStep2 =>
-      'Выберите «Подключить устройство с помощью кода подключения». В FScrcpy введите адрес, порт и шестизначный код подключения из окна сопряжения.';
-
-  @override
-  String get setupPairingHelpStep3 =>
-      'Оставьте оба устройства в одной доступной сети, пока подключение не завершится.';
-
-  @override
-  String get setupQrHelpTitle => 'Справка по QR-коду';
-
-  @override
-  String get setupQrHelpStep1 =>
-      'На телефоне откройте «Отладка по Wi-Fi» в разделе «Параметры разработчика».';
-
-  @override
-  String get setupQrHelpStep2 =>
-      'Выберите «Подключить устройство с помощью QR-кода» и отсканируйте код, показанный в FScrcpy.';
-
-  @override
-  String get setupQrHelpStep3 =>
-      'Не закрывайте страницу «Отладка по Wi-Fi», пока телефон не появится на панели.';
-
-  @override
-  String get setupUsbHelpStep1 =>
-      'Соедините устройства USB-кабелем с поддержкой передачи данных.';
-
-  @override
-  String get setupUsbHelpStep2 =>
-      'На телефоне включите «Параметры разработчика» и «Отладка по USB».';
-
-  @override
-  String get setupUsbHelpStep3 =>
-      'Разрешите этому устройству доступ к USB-устройствам и подтвердите разрешение на отладку на телефоне.';
 
   @override
   String get setupIpHelpStep1Legacy =>
@@ -6393,15 +6577,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get setupWirelessHint =>
       'Используйте адрес и порт с главной страницы «Отладка по Wi-Fi» на телефоне.';
-
-  @override
-  String get setupModePairingCode => 'Код';
-
-  @override
-  String get setupModeQr => 'QR-код';
-
-  @override
-  String get setupModeIp => 'IP';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6455,11 +6630,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'На телефоне показан запрос на отладку. Нажмите «Разрешить», чтобы продолжить. Если вы нажали «Отклонить» или запроса нет, нажмите «Проверить снова».';
 
   @override
-  String get setupEndingAttempt => 'Завершение попытки подключения';
+  String get setupEndingAttempt => 'Остановка подключения';
 
   @override
-  String get setupVerifyingConnection =>
-      'Проверка состояния подключения телефона';
+  String get setupVerifyingConnection => 'Проверяем, подключён ли телефон';
 
   @override
   String get setupPairingAndLocating => 'Сопряжение и поиск адреса телефона';
@@ -6468,7 +6642,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get setupEstablishing => 'Подключение к телефону';
 
   @override
-  String get setupIdentityMismatch => 'Устройство не совпадает';
+  String get setupIdentityMismatch => 'Это другой телефон';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6604,39 +6778,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось отменить проверку USB. Нажмите «Повторить отмену».';
 
   @override
-  String get setupDiscoverTitle => 'Поиск устройств';
-
-  @override
-  String get setupRefresh => 'Обновить';
-
-  @override
-  String get setupDiscoverUnavailable => 'Не удалось выполнить поиск устройств';
-
-  @override
   String get setupDiscoverFailure =>
       'Подключите телефон и это устройство к одной сети Wi-Fi и включите на телефоне отладку по Wi-Fi.';
 
   @override
-  String get setupDiscoverEmptyTitle => 'Устройства не найдены';
-
-  @override
-  String get setupDiscoverEmptyMessage =>
-      'Проверьте отладку по Wi-Fi и сеть на телефоне, затем повторите поиск.';
-
-  @override
   String get setupSearchAgain => 'Искать снова';
-
-  @override
-  String get setupNearbyAndroidDevice => 'Android-устройство поблизости';
-
-  @override
-  String get setupAwaitingPairing => 'Готово к сопряжению';
-
-  @override
-  String get setupTrusted => 'Сопряжено';
-
-  @override
-  String get setupNeedsAuthorization => 'Нужно разрешение';
 
   @override
   String get setupEndpointUnavailable => 'Адрес недоступен';
@@ -6848,6 +6994,69 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filesSelect => 'Выбрать';
 
   @override
+  String get filesOpen => 'Открыть';
+
+  @override
+  String get filesRetrieveTo => 'Забрать в…';
+
+  @override
+  String filesRetrieving(int count) {
+    return 'Получение: $count';
+  }
+
+  @override
+  String filesSavedTo(String folder) {
+    return 'Сохранено в «$folder»';
+  }
+
+  @override
+  String filesSendingTo(int count, String folder) {
+    return 'Отправка в «$folder»: $count';
+  }
+
+  @override
+  String filesSentTo(String folder) {
+    return 'Отправлено в «$folder» на телефоне';
+  }
+
+  @override
+  String get filesViewTransfer => 'Открыть';
+
+  @override
+  String get filesHandle => 'Выбрать';
+
+  @override
+  String get filesTransferNeedsChoice =>
+      'Файл с таким именем уже есть. Выберите, что сделать.';
+
+  @override
+  String filesTransferUnfinished(int count) {
+    return 'Не завершено: $count';
+  }
+
+  @override
+  String get filesRevealMac => 'Показать в Finder';
+
+  @override
+  String get filesRevealWindows => 'Показать в папке';
+
+  @override
+  String get filesRevealFolder => 'Открыть папку';
+
+  @override
+  String get filesOpenFailed => 'Нет приложения для этого файла.';
+
+  @override
+  String get filesStagedNeedsSave =>
+      'Не все объекты удалось сохранить. Выберите для них другое место в журнале передач.';
+
+  @override
+  String get filesDownloads => 'Загрузки';
+
+  @override
+  String get filesFilesApp => 'приложение «Файлы»';
+
+  @override
   String get filesNewFolder => 'Новая папка';
 
   @override
@@ -6937,6 +7146,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filesSendFiles => 'Отправить файлы';
 
   @override
+  String get filesSendFolder => 'Отправить папку';
+
+  @override
+  String get filesSendDisconnected =>
+      'Телефон не подключён. Подключите его и отправьте снова.';
+
+  @override
+  String get filesSendFailed =>
+      'Не удалось начать отправку. Проверьте подключение и повторите.';
+
+  @override
+  String filesDropToSend(String folder) {
+    return 'Отпустите, чтобы отправить в «$folder»';
+  }
+
+  @override
+  String filesDropToSendDevice(String name) {
+    return 'Отпустите, чтобы отправить на $name';
+  }
+
+  @override
   String filesNoFilesOfType(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'documents': 'документов',
@@ -6975,33 +7205,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filesChooseSaveLocation => 'Выберите место сохранения';
 
   @override
-  String get filesRetrievingForShare =>
-      'Получение оригиналов. Когда всё будет готово, поделитесь ими из сведений о передаче';
-
-  @override
-  String get filesRetrievingToCache =>
-      'Получение во временное хранилище. Затем файлы можно сохранить в системное расположение';
-
-  @override
-  String get filesTransferStarted =>
-      'Передача начата. Результат смотрите в разделе «Передачи»';
-
-  @override
   String get filesSomeCantOpen =>
       'Некоторые выбранные файлы не удаётся открыть. Попробуйте другой файл.';
-
-  @override
-  String filesSaveOriginalsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Сохранить $count оригинала',
-      many: 'Сохранить $count оригиналов',
-      few: 'Сохранить $count оригинала',
-      one: 'Сохранить $count оригинал',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get filesRetrieveStartFailed =>
@@ -7076,7 +7281,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filesDetailsTitle => 'Сведения о файле';
 
   @override
-  String get filesRetrieveOriginal => 'Получить оригинал';
+  String get filesRetrieveOriginal => 'Забрать сюда';
 
   @override
   String get filesShare => 'Поделиться';
@@ -7483,63 +7688,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filesChooseFolderToSend => 'Выберите папку для отправки';
 
   @override
-  String get filesFolderNeedsName => 'Выберите папку с названием.';
-
-  @override
   String get filesSelectedUnreadable =>
       'Не удаётся прочитать выбранные файлы. Выберите их снова в системном окне выбора файлов.';
-
-  @override
-  String get filesSomeSelectedUnreadable =>
-      'Некоторые выбранные файлы не удаётся прочитать. Показаны только файлы, которые можно отправить.';
-
-  @override
-  String get filesConfirmSendTitle => 'Проверка и отправка';
-
-  @override
-  String filesSendFileCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Отправить $count файла',
-      many: 'Отправить $count файлов',
-      few: 'Отправить $count файла',
-      one: 'Отправить $count файл',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get filesChooseFiles => 'Выбрать файлы';
-
-  @override
-  String get filesTargetDevice => 'Телефон назначения';
-
-  @override
-  String get filesTargetFolder => 'Папка назначения';
-
-  @override
-  String get filesLocalContent => 'Содержимое на этом устройстве';
-
-  @override
-  String filesFileCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count файла',
-      many: '$count файлов',
-      few: '$count файла',
-      one: '$count файл',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get filesCantConfirmTarget =>
-      'Не удаётся подтвердить папку назначения. Обновите её или выберите другую.';
-
-  @override
-  String get filesRefreshTargetFolder => 'Обновить папку назначения';
 
   @override
   String get filesSystemCopy => 'Системная копия';
@@ -7557,7 +7707,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filesDeliveryComplete => 'готово';
 
   @override
-  String get filesDeliveryAttention => 'нужна проверка';
+  String get filesDeliveryAttention => 'требует внимания';
 
   @override
   String filesDeliverySemantics(
@@ -7691,9 +7841,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удаётся очистить историю передач. Обновите список и повторите попытку.';
 
   @override
-  String get transfersRefresh => 'Обновить передачи';
-
-  @override
   String get transfersActive => 'Текущие';
 
   @override
@@ -7794,8 +7941,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transfersContinue => 'Продолжить';
 
   @override
-  String get transfersStagedNotSaved =>
-      'Получено во временное хранилище, но не сохранено в системное расположение. Система может удалить временные файлы.';
+  String get transfersTemporaryCopy =>
+      'На этом устройстве есть временная копия. Система может удалить её.';
 
   @override
   String transfersSavedTo(String path) {
@@ -7866,9 +8013,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transfersDetailsTitle => 'Детали передачи';
 
   @override
-  String get transfersRecheck => 'Проверить результат снова';
-
-  @override
   String get transfersResultReadFailed =>
       'Сейчас не удаётся загрузить результат передачи';
 
@@ -7876,7 +8020,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transfersDeviceFallback => 'Телефон';
 
   @override
-  String get transfersRetrievingOriginal => 'Загрузка';
+  String get transfersRetrievingOriginal => 'Загружается сюда';
 
   @override
   String get transfersSending => 'Отправка';
@@ -7977,11 +8121,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transfersResultUnknown => 'Результат не подтверждён';
 
   @override
-  String get transfersPending => 'Ожидает';
-
-  @override
-  String get transfersConflictOnPhone =>
-      'На телефоне уже есть файл с таким именем';
+  String get transfersConflictOnPhone => 'Такое имя уже есть';
 
   @override
   String get transfersConflictLocal =>
@@ -8018,7 +8158,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удаётся подтвердить, что файл передан. Сначала проверьте приложение-получатель.';
 
   @override
-  String get transfersOwnershipTitle => 'Проверьте, откуда этот оригинал';
+  String get transfersOwnershipTitle =>
+      'Неизвестно, с какого телефона этот файл';
 
   @override
   String get transfersOwnershipMessage =>
@@ -8078,7 +8219,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transfersFolderShareUnsupported =>
-      'Это устройство пока не может сохранять временные папки в системное расположение. Выполните действие на телефоне или выберите другой способ передачи в разделе «Файлы».';
+      'Это устройство не может сохранить папку в системное расположение. Сделайте это на телефоне или другим способом из «Файлов».';
 
   @override
   String get transfersViewThisTransferDetails => 'Детали передачи';
@@ -8135,7 +8276,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get transfersSavePending => 'Предыдущее сохранение ещё не завершено';
 
   @override
-  String get transfersSaveNoReceipt => 'Сохранение ещё не подтверждено';
+  String get transfersSaveNoReceipt => 'Ещё не сохранено';
 
   @override
   String get transfersCloudSyncNote =>
@@ -8222,7 +8363,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get galleryExitSelection => 'Отменить выбор';
 
   @override
-  String get galleryRetrieveOriginal => 'Получить оригинал';
+  String get galleryRetrieveOriginal => 'Забрать сюда';
 
   @override
   String get galleryRefresh => 'Обновить';
@@ -8279,9 +8420,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get galleryPreviewAgain => 'Показать снова';
 
   @override
-  String get galleryRetrieveFile => 'Получить файл';
-
-  @override
   String get galleryViewOnPhone => 'Открыть на телефоне';
 
   @override
@@ -8305,17 +8443,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get galleryActualSize => 'Реальный размер';
 
   @override
-  String get galleryVideoTitle => 'Сохраните видео, чтобы открыть его';
-
-  @override
-  String get galleryVideoMessage =>
-      'Видео здесь не воспроизводится. Сохраните оригинал и откройте его в другом приложении.';
-
-  @override
-  String get gallerySaveOriginal => 'Сохранить оригинал';
-
-  @override
   String get galleryDateUnknown => 'Дата неизвестна';
+
+  @override
+  String get gallerySelectDay => 'Выбрать весь день';
+
+  @override
+  String get galleryDeselectDay => 'Снять выбор дня';
+
+  @override
+  String get galleryPrevious => 'Предыдущее';
+
+  @override
+  String get galleryNext => 'Следующее';
+
+  @override
+  String get galleryPlayLocally => 'Открыть в плеере';
 
   @override
   String get galleryVideo => 'Видео';
@@ -8416,6 +8559,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsPreferencesSection => 'Предпочтения';
 
   @override
+  String get settingsHideAlertContentTitle => 'Скрывать текст уведомлений';
+
+  @override
+  String get settingsHideAlertContentHint =>
+      'Показывать только телефон и приложение, от которого пришло уведомление';
+
+  @override
+  String get settingsRunningSection => 'Фон и сохранение';
+
+  @override
+  String get settingsSaveLocationTitle => 'Папка для сохранения';
+
+  @override
+  String get settingsSaveLocationChoose => 'Выбрать папку…';
+
+  @override
+  String get settingsSaveLocationReset => 'Вернуть «Загрузки»';
+
+  @override
+  String get settingsAdvancedSection => 'Дополнительно и диагностика';
+
+  @override
+  String get settingsBackgroundOff => 'Выключено';
+
+  @override
+  String get settingsBackgroundRunning => 'Работает';
+
+  @override
+  String get settingsBackgroundStopped => 'Остановлено';
+
+  @override
+  String get settingsCacheLimitTitle => 'Лимит временного хранения';
+
+  @override
+  String get settingsCacheLimitHint =>
+      'Для просмотра фото и видео и передачи файлов здесь хранится временная копия';
+
+  @override
   String get settingsAppearanceTitle => 'Тема';
 
   @override
@@ -8425,9 +8606,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsKeepAliveAlways => 'Всегда';
 
   @override
-  String get settingsUnsupported => 'Не поддерживается';
-
-  @override
   String get settingsNotificationAlertsTitle => 'Оповещать об уведомлениях';
 
   @override
@@ -8435,9 +8613,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsBackgroundRunTitle => 'Работа в фоне';
-
-  @override
-  String get settingsLocalDataSection => 'Данные на этом устройстве';
 
   @override
   String get settingsMediaCacheTitle => 'Кеш медиафайлов';
@@ -8708,7 +8883,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDoneAction => 'Готово';
 
   @override
-  String get settingsIdentityImportRowTitle => 'Импорт ключа';
+  String get settingsIdentityImportRowTitle => 'Импортировать ключ';
 
   @override
   String get settingsIdentityImportRowSubtitle =>
@@ -8987,7 +9162,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsRecordsExportSubtitle =>
-      'Сохранить в файл для импорта на другом устройстве';
+      'Сохраните в файл, чтобы импортировать на другом устройстве';
 
   @override
   String get settingsRecordsImportTitle => 'Импорт записей';
@@ -9068,7 +9243,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удаётся узнать свободное место на этом устройстве. Проверьте память и повторите попытку.';
 
   @override
-  String get settingsCacheProtectedSection => 'Защищённые оригиналы';
+  String get settingsCacheProtectedSection => 'Файлы, ещё не сохранённые здесь';
 
   @override
   String get settingsCacheViewTransfer => 'Открыть передачу';
@@ -9232,38 +9407,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsValueClear => 'Чётко';
 
   @override
-  String get pagesNotificationsAlertsEnabled =>
-      'Системные оповещения об уведомлениях включены';
-
-  @override
-  String get pagesAlertsNotAllowedTitle => 'Уведомления не разрешены';
-
-  @override
-  String get pagesAlertsNotAllowedMessage =>
-      'Разрешите FScrcpy отправлять уведомления в системных настройках. FScrcpy проверит это снова, когда вы вернётесь.';
-
-  @override
-  String get pagesOpenSettingsAction => 'Открыть настройки';
-
-  @override
-  String get pagesOpenNotificationSettingsFailed =>
-      'Не удалось открыть системные настройки уведомлений';
-
-  @override
-  String get pagesAlertsNotGranted => 'Системные оповещения пока не разрешены';
-
-  @override
-  String get pagesNotificationsEnableAlertsFailed =>
-      'Не удалось включить оповещения об уведомлениях. Проверьте разрешение на уведомления в системных настройках.';
-
-  @override
-  String get pagesCheckingNotificationPermission =>
-      'Проверка разрешения на уведомления…';
-
-  @override
-  String get pagesEnableSystemAlerts => 'Включить оповещения';
-
-  @override
   String get pagesNotificationsRefreshFirst =>
       'Обновите список уведомлений, прежде чем очищать их.';
 
@@ -9338,8 +9481,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Нужно настроить доступ к уведомлениям';
 
   @override
-  String get pagesNotificationsStopped =>
-      'Синхронизация уведомлений остановлена';
+  String get pagesNotificationsStopped => 'Уведомления не приходят';
 
   @override
   String get pagesNotificationsUnreadable =>
@@ -9359,9 +9501,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get pagesEnableNotificationsAndCalls =>
       'Включить уведомления и звонки';
-
-  @override
-  String get pagesRefreshNotifications => 'Обновить уведомления';
 
   @override
   String get pagesNotificationsEmptyTitle => 'Нет текущих уведомлений';
@@ -9443,10 +9582,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось открыть экран вызова. Ответьте прямо на телефоне.';
 
   @override
-  String get pagesCallsObservationStopped => 'Отслеживание звонков остановлено';
+  String get pagesCallsObservationStopped => 'Звонки не отслеживаются';
 
   @override
   String get pagesCallsNoCall => 'Нет активного вызова';
+
+  @override
+  String get pagesCallsIdleMessage =>
+      'Когда позвонят, здесь будет видно, кто это.';
 
   @override
   String get pagesOpening => 'Открытие…';
@@ -9465,7 +9608,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сейчас не удаётся получить состояние вызова. Посмотрите прямо на телефоне.';
 
   @override
-  String get pagesCallsEnableObservation => 'Включить отслеживание звонков';
+  String get pagesCallsEnableObservation => 'Возобновить';
 
   @override
   String get pagesCallsCheckStatus => 'Проверить состояние вызова';
@@ -9478,6 +9621,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'Поиск приложений';
+
+  @override
+  String get pagesAppsSearchResults => 'Результаты';
 
   @override
   String get pagesAppsUnreadable => 'Сейчас не удаётся получить приложения';
@@ -9504,27 +9650,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pagesAppsFooter =>
-      'Нажмите на приложение, чтобы открыть его на экране телефона или в окне приложения.';
+      'Нажмите, чтобы открыть так же, как в прошлый раз. Долгое нажатие или правый клик: выбрать экран телефона или отдельное окно либо закрепить приложение.';
 
   @override
   String get pagesAppOpenUnconfirmed =>
       'Не удалось подтвердить, что приложение открылось. Сначала проверьте экран телефона.';
 
   @override
-  String get pagesAppMoveToPhone => 'Вернуть на экран телефона';
+  String get pagesAppMoveToPhone => 'Вернуть на телефон';
 
   @override
   String get pagesAppOpenOnPhone => 'Открыть на экране телефона';
 
   @override
-  String get pagesAppSwitchToWindow => 'Перейти к окну приложения';
+  String get pagesAppSwitchToWindow => 'Перейти к открытому окну';
 
   @override
-  String get pagesAppOpenWindow => 'Открыть в окне приложения';
+  String get pagesAppOpenWindow => 'Открыть в отдельном окне';
 
   @override
-  String get pagesAppWindowUnsupported =>
-      'Этот телефон сейчас не поддерживает окна приложений';
+  String get pagesAppPin => 'Закрепить в избранном';
+
+  @override
+  String get pagesAppUnpin => 'Убрать из избранного';
 
   @override
   String get pagesCancel => 'Отмена';
@@ -9549,7 +9697,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pagesThisDevice => 'Этот телефон';
 
   @override
-  String get pagesActivitiesPendingSection => 'Нужна проверка';
+  String get pagesActivitiesPendingSection => 'Требует внимания';
 
   @override
   String get pagesActivitiesOngoingSection => 'Выполняются';
@@ -9571,7 +9719,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pagesLaunchStillPending =>
-      'Этот запуск ещё нужно проверить. Посмотрите на телефоне. Запрос на открытие повторно не отправлялся.';
+      'Неизвестно, открылось ли приложение. Посмотрите на телефон и нажмите ещё раз, если нет.';
 
   @override
   String get pagesRecheckAction => 'Проверить снова';
@@ -9620,7 +9768,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pagesShareConnectionChanged =>
-      'Подключение телефона изменилось. Проверьте назначение снова.';
+      'Телефон ненадолго отключался. Выберите ещё раз, куда отправить.';
 
   @override
   String get pagesShareDirectoryUnverified =>

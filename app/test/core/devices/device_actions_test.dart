@@ -174,6 +174,7 @@ final class _Devices
 
   @override
   Future<QrPairingSession> beginQrPairing({
+    QrPairingSession? resume,
     String? deviceId,
     String? attemptId,
     SetupIdentity? identity,

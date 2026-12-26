@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -9,6 +12,7 @@ import 'package:fscrcpy/pages/devices/widgets/device_card.dart';
 import 'package:fscrcpy/pages/devices/widgets/first_device_illustration.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/device_pane.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/router/remote_windows.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
@@ -96,9 +100,16 @@ class DevicesPage extends HookConsumerWidget {
                               .contains(needle),
                         )
                         .toList();
+                    // 正在用的各占一张卡片；没连接的合成一张，排在最后。
+                    final groups = [
+                      for (final device in devices)
+                        if (!deviceAtRest(device)) [device],
+                      if (devices.any(deviceAtRest))
+                        devices.where(deviceAtRest).toList(),
+                    ];
                     final positions = {
-                      for (final (index, device) in devices.indexed)
-                        device.id: index,
+                      for (final (index, group) in groups.indexed)
+                        group.first.id: index,
                     };
                     return SliverMainAxisGroup(
                       slivers: [
@@ -155,29 +166,32 @@ class DevicesPage extends HookConsumerWidget {
                               ),
                             )
                           else if (devices.isNotEmpty)
-                            // 每台设备一张独立圆角卡片，卡片间距 12。
+                            // 卡片间距 12。
                             SliverPadding(
                               padding: contentPadding,
                               sliver: SliverList.separated(
-                                itemCount: devices.length,
+                                itemCount: groups.length,
                                 findItemIndexCallback: (key) =>
                                     positions[(key as ValueKey<String>).value],
                                 separatorBuilder: (_, _) => const SizedBox(
                                   height: DesignTokens.spacingMd,
                                 ),
                                 itemBuilder: (context, index) {
-                                  final device = devices[index];
+                                  final group = groups[index];
                                   return SettingsGroup(
-                                    key: ValueKey(device.id),
+                                    key: ValueKey(group.first.id),
                                     children: [
-                                      DeviceCard(
-                                        device: device,
-                                        selected:
-                                            split && device.id == currentId,
-                                        onOpen: split
-                                            ? () => selection.value = device.id
-                                            : null,
-                                      ),
+                                      for (final device in group)
+                                        DeviceCard(
+                                          key: ValueKey(device.id),
+                                          device: device,
+                                          selected:
+                                              split && device.id == currentId,
+                                          onOpen: split
+                                              ? () =>
+                                                    selection.value = device.id
+                                              : null,
+                                        ),
                                     ],
                                   );
                                 },
@@ -202,6 +216,33 @@ class DevicesPage extends HookConsumerWidget {
     final selected =
         appDevices.where((d) => d.id == selection.value).firstOrNull ??
         initialDevice;
+    final pane = useRef<({String deviceId, GoRouter router})?>(null);
+    GoRouter paneRouter(String deviceId) {
+      if (pane.value case final current? when current.deviceId == deviceId) {
+        return current.router;
+      }
+      final router = createDevicePaneRouter(deviceId);
+      pane.value = (deviceId: deviceId, router: router);
+      return router;
+    }
+
+    /// 窗口变窄放不下两栏时，把右侧正开着的页面接到整个窗口。
+    void leavePane() {
+      final current = pane.value;
+      if (current == null) return;
+      if (current.router.canPop()) {
+        final location = current.router.state.uri.toString();
+        final outer = GoRouter.of(context);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!context.mounted) return;
+          // 双栏默认展示的首台设备也要留在返回栈中。
+          selection.value = current.deviceId;
+          unawaited(outer.push<void>(location));
+        });
+      }
+      pane.value = null;
+    }
+
     void closeDetail() {
       if (initialDevice != null) {
         closePage<void>(context);
@@ -215,25 +256,26 @@ class DevicesPage extends HookConsumerWidget {
       hasContent: appDevices.isNotEmpty || selected != null,
       builder: (context, split, useSideToolbar) {
         final detail = selected ?? (split ? appDevices.firstOrNull : null);
+        if (!split) leavePane();
+        final router = split && detail != null ? paneRouter(detail.id) : null;
         final manageButton = detail == null
             ? null
-            : GlassActionIcon(
-                tooltip: context.l10n.devicesManagement,
-                icon: const Icon(AppIcons.deviceManagement),
-                onPressed: () =>
-                    DeviceManagementRoute(deviceId: detail.id)
-                        .push<void>(context),
-              );
+            : _ManageButton(deviceId: detail.id, router: router);
         return (
           list: buildList(context, split, detail?.id, useSideToolbar),
           detail: detail == null
               ? const SizedBox.shrink()
+              : router != null
+              ? DevicePane(
+                  key: ValueKey(detail.id),
+                  router: router,
+                  showManagement: !useSideToolbar,
+                )
               : DeviceWorkspacePage(
                   key: ValueKey(detail.id),
                   device: detail,
-                  pane: split,
-                  onBack: split ? null : closeDetail,
-                  manageButton: useSideToolbar ? null : manageButton,
+                  onBack: closeDetail,
+                  manageButton: manageButton,
                 ),
           sideActions: [
             if (useSideToolbar) ...[
@@ -249,8 +291,46 @@ class DevicesPage extends HookConsumerWidget {
   }
 }
 
+/// 双栏右侧的起始页：所选设备的工作台。
+class DevicePaneHome extends StatelessWidget {
+  const DevicePaneHome({super.key, required this.device});
+  final DeviceSnapshot device;
+
+  @override
+  Widget build(BuildContext context) => DeviceWorkspacePage(
+    device: device,
+    pane: true,
+    manageButton: DevicePane.maybeOf(context)!.showManagement
+        ? _ManageButton(deviceId: device.id)
+        : null,
+  );
+}
+
+class _ManageButton extends StatelessWidget {
+  const _ManageButton({required this.deviceId, this.router});
+  final String deviceId;
+
+  /// 按钮在右侧窗格之外（系统竖栏）时，指明在哪个窗格里打开。
+  final GoRouter? router;
+
+  @override
+  Widget build(BuildContext context) => GlassActionIcon(
+    tooltip: context.l10n.devicesManagement,
+    icon: const Icon(AppIcons.deviceManagement),
+    onPressed: () {
+      final route = DeviceManagementRoute(deviceId: deviceId);
+      if (router case final router?) {
+        unawaited(router.push<void>(route.location));
+      } else {
+        unawaited(route.push<void>(context));
+      }
+    },
+  );
+}
+
 /// 首次添加（Ardot「首次添加」37:2797）：纵向 40% 处，最宽 320、左右 24；
 /// 160 插图下 16 为 `headline` 标题，8 为 `subheadline` 说明，24 为主按钮。
+/// 第一次打开时说清三件事：能做什么、手机要准备什么、第一次要做哪一步。
 class _FirstDevice extends StatelessWidget {
   const _FirstDevice();
 
@@ -280,13 +360,37 @@ class _FirstDevice extends StatelessWidget {
                 style: type.headline,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: DesignTokens.spacingSm),
-              Text(
-                context.l10n.devicesWelcomeMessage,
-                style: type.subheadline.copyWith(color: colors.textSecondary),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: DesignTokens.spacingXxl),
+              const SizedBox(height: DesignTokens.spacingLg),
+              for (final (icon, text) in [
+                (LucideIcons.monitorSmartphone, context.l10n.devicesWelcomeCan),
+                (LucideIcons.circleCheck, context.l10n.devicesWelcomeNoInstall),
+                (AppIcons.connectionScan, context.l10n.devicesWelcomeSteps),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: DesignTokens.spacingMd,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: DesignTokens.spacingMd,
+                    children: [
+                      Icon(
+                        icon,
+                        size: DesignTokens.componentChevronSize,
+                        color: colors.primary,
+                      ),
+                      Expanded(
+                        child: Text(
+                          text,
+                          style: type.subheadline.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: DesignTokens.spacingMd),
               AppButton(
                 label: context.l10n.devicesAddDevice,
                 icon: AppIcons.add,

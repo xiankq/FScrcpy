@@ -13,10 +13,11 @@ void main() {
     final adb = _Shell([
       _out(
         'Row: 0 _id=12, date_modified=1794639570, mime_type=image/jpeg, '
-        'media_type=1, _size=1329834, '
+        'media_type=1, _size=1329834, duration=NULL, '
         '_data=/storage/emulated/0/DCIM/Camera/IMG_1.jpg\n'
         'Row: 1 _id=9, date_modified=1794600000, mime_type=video/mp4, '
-        'media_type=3, _size=NULL, _data=/storage/1234-ABCD/Movies/clip.mp4\n',
+        'media_type=3, _size=NULL, duration=12500, '
+        '_data=/storage/1234-ABCD/Movies/clip.mp4\n',
       ),
       _exit(0),
     ]);
@@ -31,15 +32,17 @@ void main() {
     ]);
     expect(items.first.name, 'IMG_1.jpg');
     expect(items.first.modified, 1794639570);
+    expect(items.first.durationMs, isNull);
+    expect(items.last.durationMs, 12500);
   });
 
   test('路径里的逗号、等号、换行和跨数据块的中文都按原样保留', () async {
     const text =
         'Row: 0 _id=1, date_modified=1, mime_type=image/png, media_type=1, '
-        '_size=8, _data=/storage/emulated/0/Pictures/a, _size=2 b=c\n'
+        '_size=8, duration=NULL, _data=/storage/emulated/0/Pictures/a, _size=2 b=c\n'
         'line two 照片.png\n'
         'Row: 1 _id=2, date_modified=NULL, mime_type=NULL, media_type=3, '
-        '_size=4, _data=/storage/emulated/0/DCIM/old.3gp\n';
+        '_size=4, duration=NULL, _data=/storage/emulated/0/DCIM/old.3gp\n';
     final row = utf8.encode(text);
     // 在「照」字的 UTF-8 字节中间切开。
     final split = utf8.encode(text.substring(0, text.indexOf('照'))).length + 1;
@@ -93,9 +96,9 @@ void main() {
     final adb = _Shell([
       _out(
         'Row: 0 _id=1, date_modified=1, mime_type=image/png, media_type=1, '
-        '_size=8, _data=/sdcard/a.png\n'
+        '_size=8, duration=NULL, _data=/sdcard/a.png\n'
         'Row: 1 _id=2, date_modified=1, mime_type=image/png, media_type=1, '
-        '_size=8, _data=/sdcard/b.png\n',
+        '_size=8, duration=NULL, _data=/sdcard/b.png\n',
       ),
       _out('Row: 2 _id=3'),
     ]);

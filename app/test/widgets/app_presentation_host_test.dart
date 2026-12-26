@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adb/adb.dart' show AdbCancellation;
 import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -8,9 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/clipboard/clipboard_capabilities_provider.dart';
 import 'package:fscrcpy/core/clipboard/remote_clipboard.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
+import 'package:fscrcpy/core/devices/device_notifications.dart';
 import 'package:fscrcpy/core/devices/device_reader.dart';
 import 'package:fscrcpy/core/devices/models/device_call.dart';
-import 'package:fscrcpy/core/devices/models/device_notification.dart';
 import 'package:fscrcpy/core/devices/models/device_observation_snapshot.dart';
 import 'package:fscrcpy/core/devices/models/observed_device_snapshot.dart';
 import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
@@ -83,7 +84,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
-  testWidgets('系统提醒点击经核心变更流通知宿主，后台等待，前台只打开当前目标一次', (tester) async {
+  testWidgets('点系统提醒在后台等待，回到前台后在手机上打开那条通知，且只打开一次', (tester) async {
     final events = StreamController<RuntimeEvent>.broadcast(sync: true);
     final sink = _NotificationSink();
     addTearDown(() async {
@@ -99,6 +100,7 @@ void main() {
       sink: sink,
     );
     await tester.pumpAndSettle();
+    final notifications = _Notifications.current!;
     const baseline = DeviceNotificationsSnapshot(
       deviceId: 'device',
       live: true,
@@ -141,14 +143,16 @@ void main() {
     await tester.pump();
     sink.clicks.add(sink.shown.single.payload);
     await tester.pump();
-    expect(find.text('通知目标：device'), findsNothing);
+    expect(notifications.opened, isEmpty);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    expect(find.text('通知目标：device'), findsOneWidget);
+    expect(notifications.opened, ['notice']);
+    expect(find.text('手机屏幕：device'), findsOneWidget);
     router.pop();
     await tester.pumpAndSettle();
     sink.clicks.add(sink.shown.single.payload);
     await tester.pumpAndSettle();
+    expect(notifications.opened, ['notice']);
     expect(find.text('首页'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -209,6 +213,11 @@ Future<GoRouter> _pumpHost(
         builder: (_, state) =>
             Scaffold(body: Text('$label：${state.pathParameters['deviceId']}')),
       ),
+      GoRoute(
+        path: '/devices/:deviceId/remote',
+        builder: (_, state) =>
+            Scaffold(body: Text('手机屏幕：${state.pathParameters['deviceId']}')),
+      ),
     ],
   );
   final container = ProviderContainer(
@@ -229,6 +238,9 @@ Future<GoRouter> _pumpHost(
       incomingSharesProvider.overrideWithValue(_Shares()),
       remoteClipboardProvider.overrideWithValue(_Clipboard()),
       systemNotificationSinkProvider.overrideWithValue(sink),
+      deviceNotificationsProvider.overrideWithValue(
+        _Notifications.current = _Notifications(),
+      ),
     ],
   );
   addTearDown(() {
@@ -260,6 +272,24 @@ Future<GoRouter> _pumpHost(
 }
 
 final class _Devices implements DeviceReader {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _Notifications implements DeviceNotifications {
+  static _Notifications? current;
+  final opened = <String>[];
+
+  @override
+  Future<DeviceNotificationOpening> openNotification(
+    String deviceId,
+    String notificationId, {
+    AdbCancellation? cancellation,
+  }) async {
+    opened.add(notificationId);
+    return (located: true, message: null);
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

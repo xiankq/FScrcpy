@@ -58,6 +58,61 @@
   "filesMore": "更多",
   "filesMoreActions": "更多文件操作",
   "filesSelect": "选择",
+  "filesOpen": "打开",
+  "filesRetrieveTo": "取回到…",
+  "filesRetrieving": "正在取回 {count} 项",
+  "@filesRetrieving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSavedTo": "已保存到「{folder}」",
+  "@filesSavedTo": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "filesSendingTo": "正在发送 {count} 项到「{folder}」",
+  "@filesSendingTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "filesSentTo": "已发送到手机的「{folder}」",
+  "@filesSentTo": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "filesViewTransfer": "查看",
+  "filesHandle": "处理",
+  "filesTransferNeedsChoice": "已有同名文件，等你选择怎么处理。",
+  "filesTransferUnfinished": "有 {count} 项没有传完",
+  "@filesTransferUnfinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesRevealMac": "在访达中显示",
+  "filesRevealWindows": "在文件夹中显示",
+  "filesRevealFolder": "打开文件夹",
+  "filesOpenFailed": "没有能打开这个文件的应用。",
+  "filesStagedNeedsSave": "未能保存全部内容。可在传输记录中为未保存的项目另选位置。",
+  "filesDownloads": "下载",
+  "filesFilesApp": "文件 App",
   "filesNewFolder": "新建文件夹",
   "filesFolderName": "文件夹名称",
   "filesCreate": "创建",
@@ -105,6 +160,25 @@
   },
   "filesClearFilter": "清除筛选",
   "filesSendFiles": "发送文件",
+  "filesSendFolder": "发送文件夹",
+  "filesSendDisconnected": "手机没有连接，连上后再发送。",
+  "filesSendFailed": "没能开始发送。请检查手机连接后重试。",
+  "filesDropToSend": "松开后发送到「{folder}」",
+  "@filesDropToSend": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "filesDropToSendDevice": "松开后发送到 {name}",
+  "@filesDropToSendDevice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "filesNoFilesOfType": "当前目录没有{kind, select, documents{文档} images{图片} videos{视频} audio{音频} other{全部}}文件。文件夹不受文件类型筛选影响。",
   "@filesNoFilesOfType": {
     "placeholders": {
@@ -121,18 +195,7 @@
   "filesShareUnsupported": "本机无法直接分享。你可以先取回并保存原文件。",
   "filesRetrieveDisconnected": "设备已断开，请重连后再取回原文件。",
   "filesChooseSaveLocation": "选择保存位置",
-  "filesRetrievingForShare": "正在取回原文件，完成后请从传输详情分享",
-  "filesRetrievingToCache": "正在取回本机暂存，完成后可保存到系统位置",
-  "filesTransferStarted": "已建立传输任务，请在传输中心查看实际结果",
   "filesSomeCantOpen": "部分选中的文件无法打开。请换个文件再试。",
-  "filesSaveOriginalsTitle": "保存 {count} 项原文件",
-  "@filesSaveOriginalsTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "filesRetrieveStartFailed": "无法开始取回文件。请检查手机连接后重试。",
   "filesActionUnconfirmed": "暂时无法确认文件操作是否完成。请刷新列表后查看结果。",
   "filesChooseTargetFolder": "选择目标目录",
@@ -184,7 +247,7 @@
     }
   },
   "filesDetailsTitle": "文件详情",
-  "filesRetrieveOriginal": "取回原文件",
+  "filesRetrieveOriginal": "取回",
   "filesShare": "分享",
   "filesSize": "大小",
   "filesModified": "修改时间",
@@ -417,38 +480,13 @@
   "filesConfirmSend": "确认发送",
   "filesItemUnreadable": "系统无法读取此项。请重新选择文件。",
   "filesChooseFolderToSend": "选择发送的文件夹",
-  "filesFolderNeedsName": "请选择一个有名称的文件夹。",
   "filesSelectedUnreadable": "无法读取所选文件。请在系统文件选择器中重新选择。",
-  "filesSomeSelectedUnreadable": "部分所选文件无法读取，确认页仅显示可发送的文件。",
-  "filesConfirmSendTitle": "确认发送",
-  "filesSendFileCount": "发送 {count} 个文件",
-  "@filesSendFileCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "filesChooseFiles": "选择文件",
-  "filesTargetDevice": "目标设备",
-  "filesTargetFolder": "目标目录",
-  "filesLocalContent": "本机内容",
-  "filesFileCount": "{count} 个文件",
-  "@filesFileCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "filesCantConfirmTarget": "无法确认目标目录。请刷新或选择其他目录。",
-  "filesRefreshTargetFolder": "刷新目标目录",
   "filesSystemCopy": "系统副本",
   "filesDeliveryStaged": "已取回本机暂存",
   "filesDeliveryStaging": "正在取回本机暂存",
   "filesDeliveryPending": "尚未开始",
   "filesDeliveryComplete": "已完成",
-  "filesDeliveryAttention": "需要核对",
+  "filesDeliveryAttention": "需要确认",
   "filesDeliverySemantics": "{source}，{stage}，{system}{state}",
   "@filesDeliverySemantics": {
     "placeholders": {
@@ -467,7 +505,7 @@
     }
   },
   "filesLocalStaging": "本机暂存",
-  "filesSourcePhone": "被控设备",
+  "filesSourcePhone": "手机",
   "filesShareRoute": "{source} → 本机暂存 → 接收应用",
   "@filesShareRoute": {
     "placeholders": {
@@ -532,7 +570,6 @@
   "transfersClearMessage": "手机原件、本机已保存文件和已取回的暂存文件都会保留。",
   "transfersClear": "清空记录",
   "transfersClearFailed": "无法清空传输记录。请刷新列表后再试。",
-  "transfersRefresh": "刷新任务",
   "transfersActive": "传输中",
   "transfersFinished": "已结束",
   "transfersNoFinished": "暂无已结束的传输",
@@ -596,7 +633,7 @@
   "transfersReplaceNeedsConfirm": "需要再次确认，原文件无法恢复",
   "transfersApplyToRest": "应用到本任务的后续冲突",
   "transfersContinue": "继续",
-  "transfersStagedNotSaved": "已取回本机暂存，尚未保存到系统位置。系统可能清理暂存内容。",
+  "transfersTemporaryCopy": "本机有一份暂存副本，系统可能会清理它。",
   "transfersSavedTo": "已保存至 {path}",
   "@transfersSavedTo": {
     "placeholders": {
@@ -624,10 +661,9 @@
   "transfersRetryTitle": "从头重新传输？",
   "transfersRetryMessage": "本次将从 0 开始，并重新检查来源与目标。来源已经变化时，需要重新确认，已有内容不会作为续传进度。",
   "transfersDetailsTitle": "传输详情",
-  "transfersRecheck": "重新检查结果",
   "transfersResultReadFailed": "暂时无法读取传输结果",
   "transfersDeviceFallback": "设备",
-  "transfersRetrievingOriginal": "正在取回原件",
+  "transfersRetrievingOriginal": "正在取回",
   "transfersSending": "正在发送",
   "transfersDirectionSend": "发送 · {direction}",
   "@transfersDirectionSend": {
@@ -676,8 +712,7 @@
   "transfersUpdateFailed": "无法更新这条传输。请先查看它的当前状态。",
   "transfersStopping": "正在停止…",
   "transfersResultUnknown": "结果待确认",
-  "transfersPending": "待处理",
-  "transfersConflictOnPhone": "手机中已有同名文件",
+  "transfersConflictOnPhone": "手机上已有同名文件",
   "transfersConflictLocal": "本机已有同名文件",
   "transfersActions": "传输操作",
   "transfersViewDetails": "查看详情",
@@ -688,9 +723,9 @@
   "transfersOriginalReadFailed": "暂时无法读取原文件",
   "transfersCheckRecord": "请检查传输记录，确认文件是否已取回。",
   "transfersShareUnconfirmed": "暂时无法确认分享是否完成。请先查看接收文件的应用。",
-  "transfersOwnershipTitle": "原文件归属需要核对",
+  "transfersOwnershipTitle": "不确定这个文件来自哪台手机",
   "transfersOwnershipMessage": "当前记录不是这次取回的本机暂存。请返回原设备重新选择。",
-  "transfersSourcePhone": "被控设备",
+  "transfersSourcePhone": "手机",
   "transfersOpenWithThisDevice": "使用本机应用打开",
   "transfersShareWithSystem": "交给系统分享",
   "transfersReopenShare": "重新打开系统分享",
@@ -706,7 +741,7 @@
   "transfersTempFileUnavailable": "临时文件已不可用。请从手机重新取回。",
   "transfersShareAgainConfirm": "我已在接收应用核对，仍需再次分享",
   "transfersFolderShareAndroid": "文件夹请先保存到系统位置，再从文件应用中选择需要分享的内容。",
-  "transfersFolderShareUnsupported": "当前主控尚不支持将暂存文件夹保存到系统位置，请在手机上处理或从文件页选择其他传输方式。",
+  "transfersFolderShareUnsupported": "这台设备还不能把文件夹保存到系统位置。请在手机上处理，或从文件页换一种方式取回。",
   "transfersViewThisTransferDetails": "查看本次传输详情",
   "transfersRefreshFileStatus": "刷新文件状态",
   "transfersShareOriginalTitle": "系统分享原文件",
@@ -724,7 +759,7 @@
   "transfersSaveCancelled": "已取消选择位置",
   "transfersSaveNotStarted": "本次保存未开始",
   "transfersSavePending": "上次系统保存尚未结束",
-  "transfersSaveNoReceipt": "还没有保存回执",
+  "transfersSaveNoReceipt": "还没保存完",
   "transfersCloudSyncNote": "如保存到了云盘，云端同步结果请在对应应用核对。",
   "transfersSystemName": "系统名称：{name}",
   "@transfersSystemName": {
@@ -777,7 +812,7 @@
   },
   "galleryTitle": "相册",
   "galleryExitSelection": "退出选择",
-  "galleryRetrieveOriginal": "取回原件",
+  "galleryRetrieveOriginal": "取回",
   "galleryRefresh": "刷新",
   "gallerySelect": "选择",
   "galleryRetry": "重试",
@@ -814,7 +849,6 @@
   "galleryPreviewFailed": "无法预览此内容",
   "galleryPreviewOpenFailed": "无法打开预览。请检查手机连接，也可以尝试保存原文件。",
   "galleryPreviewAgain": "重新预览",
-  "galleryRetrieveFile": "取回文件",
   "galleryViewOnPhone": "在手机上查看",
   "galleryFormatUnsupported": "无法预览此格式",
   "galleryFormatUnsupportedMessage": "无法预览这种内容。可以保存原文件，或在手机上查看。",
@@ -822,10 +856,12 @@
   "galleryShare": "分享",
   "galleryFitScreen": "适合屏幕",
   "galleryActualSize": "原尺寸",
-  "galleryVideoTitle": "保存视频后打开",
-  "galleryVideoMessage": "此处不提供本地视频播放，可保存原文件后使用其他应用打开。",
-  "gallerySaveOriginal": "保存原文件",
   "galleryDateUnknown": "日期未知",
+  "gallerySelectDay": "全选这一天",
+  "galleryDeselectDay": "取消这一天",
+  "galleryPrevious": "上一张",
+  "galleryNext": "下一张",
+  "galleryPlayLocally": "用本机播放器打开",
   "galleryVideo": "视频",
   "contentRetryThumbnail": "重试缩略图",
   "contentThumbnailUnavailable": "无法显示缩略图。可以打开文件查看。",

@@ -6,6 +6,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/core/files/saved_copies.dart';
+import 'package:path/path.dart' as p;
 import 'package:fscrcpy/core/notifications/models/system_notice.dart';
 import 'package:fscrcpy/core/platform/background_status_provider.dart';
 import 'package:fscrcpy/core/platform/models/background_status.dart';
@@ -18,11 +20,11 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/documents/document_picker.dart';
 import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
@@ -84,44 +86,13 @@ class SettingsPage extends HookConsumerWidget {
               ? SystemNotificationKind.call
               : SystemNotificationKind.notification;
           if (enabled) {
-            final permission = await alerts.ensurePermission(kind);
-            if (!context.mounted || !current()) return;
-            switch (permission) {
-              case .granted:
-                break;
-              case .needsSettings:
-                if (!await confirm(
-                      context,
-                      (AppLocalizations l10n) =>
-                          l10n.settingsAlertsNotAllowedTitle,
-                      (AppLocalizations l10n) =>
-                          l10n.settingsAlertsNotAllowedMessage,
-                      action: (AppLocalizations l10n) =>
-                          l10n.settingsOpenSettingsAction,
-                    ) ||
-                    !context.mounted ||
-                    !current()) {
-                  return;
-                }
-                if (await alerts.openSettings()) {
-                  pendingAlert.value = kind;
-                } else if (context.mounted && current()) {
-                  feedback(
-                    context,
-                    context.l10n.settingsOpenNotificationSettingsFailed,
-                  );
-                }
-                return;
-              case .unavailable:
-                final reason = alerts.status.reason;
-                feedback(
-                  context,
-                  reason == null
-                      ? context.l10n.settingsAlertsNotAllowedYet
-                      : context.text(reason),
-                );
-                return;
-            }
+            final allowed = await requestAlertPermission(
+              context,
+              alerts,
+              kind,
+              onSettingsOpened: () => pendingAlert.value = kind,
+            );
+            if (!allowed || !context.mounted || !current()) return;
           }
           await save(
             isCall
@@ -129,20 +100,6 @@ class SettingsPage extends HookConsumerWidget {
                 : PreferenceChanges(notificationAlerts: enabled),
           );
         });
-
-    Future<void> setBackground(bool enabled) => update(() async {
-      final result = await controller.requestBackground(
-        enabled: enabled,
-        askNotificationPermission: enabled,
-      );
-      if (!context.mounted || !current()) return;
-      ref.invalidate(backgroundStatusProvider);
-      if (enabled && (result.requested == false || result.stopped)) {
-        feedback(context, context.l10n.settingsBackgroundUnavailable);
-        return;
-      }
-      await save(PreferenceChanges(backgroundKeepAlive: enabled));
-    });
 
     useEffect(() {
       final listener = AppLifecycleListener(
@@ -155,10 +112,7 @@ class SettingsPage extends HookConsumerWidget {
             return;
           }
           final status = await alerts.refreshStatus();
-          final channel = kind == .call
-              ? status.callChannelEnabled
-              : status.notificationChannelEnabled;
-          if (status.permissionGranted == true && channel != false) {
+          if (context.mounted && current() && status.allows(kind)) {
             await setAlert(true, isCall: kind == .call);
           }
         },
@@ -217,7 +171,6 @@ class SettingsPage extends HookConsumerWidget {
       await update(() => save(PreferenceChanges(language: selected)));
     }
 
-    void openBackground() => const BackgroundRoute().push<void>(context);
     return PageFrame(
       root: embedded,
       title: context.l10n.settingsTitle,
@@ -257,7 +210,7 @@ class SettingsPage extends HookConsumerWidget {
                   final segmentWidth = math.min(
                     math.max(
                       segments.natural,
-                      options.length * DesignTokens.componentListRowHeight +
+                      options.length * listRowHeight +
                           2 * DesignTokens.componentSegmentedPadding,
                     ),
                     available - titleWidth * singleLineComfortScale,
@@ -265,7 +218,6 @@ class SettingsPage extends HookConsumerWidget {
                   final fitsInline = segmentWidth >= segments.minimum;
                   return SettingsRow(
                     icon: LucideIcons.sun,
-                    color: FunctionTone.display,
                     title: title,
                     singleLineTitle: true,
                     value: fitsInline
@@ -290,7 +242,6 @@ class SettingsPage extends HookConsumerWidget {
               ),
               SettingsRow(
                 icon: LucideIcons.languages,
-                color: FunctionTone.display,
                 title: context.l10n.languageTitle,
                 value: languageLabel(context.l10n, settings.language),
                 onTap: enabled ? chooseLanguage : null,
@@ -299,7 +250,6 @@ class SettingsPage extends HookConsumerWidget {
                 tooltip: context.l10n.settingsGlassTitle,
                 triggerBuilder: (context, toggle) => SettingsRow(
                   icon: LucideIcons.droplet,
-                  color: FunctionTone.display,
                   title: context.l10n.settingsGlassTitle,
                   value: _glassEffectsLabel(effectiveGlass),
                   onTap: enabled ? toggle : null,
@@ -317,32 +267,13 @@ class SettingsPage extends HookConsumerWidget {
                     ),
                 ],
               ),
-              SettingsRow(
-                icon: LucideIcons.coffee,
-                title: context.l10n.settingsKeepAliveTitle,
-                enabled: status?.supported != false || _runsInTray(status),
-                // 桌面没有开关：关闭主窗口后进程留在托盘或菜单栏，一直保持。
-                value: status?.supported == false
-                    ? _runsInTray(status)
-                          ? context.l10n.settingsKeepAliveAlways
-                          : context.l10n.settingsUnsupported
-                    : null,
-                trailing: status?.supported == false
-                    ? null
-                    : ConnectSwitch(
-                        value: settings.backgroundKeepAlive,
-                        onChanged:
-                            enabled &&
-                                status?.supported == true &&
-                                (status!.canRequest ||
-                                    settings.backgroundKeepAlive)
-                            ? setBackground
-                            : null,
-                      ),
-              ),
+            ],
+          ),
+          SectionTitle(context.l10n.settingsSystemAlertsSection),
+          SettingsGroup(
+            children: [
               SettingsRow(
                 icon: LucideIcons.bell,
-                color: FunctionTone.notification,
                 title: context.l10n.settingsNotificationAlertsTitle,
                 trailing: ConnectSwitch(
                   value: settings.notificationAlerts,
@@ -355,7 +286,6 @@ class SettingsPage extends HookConsumerWidget {
               ),
               SettingsRow(
                 icon: LucideIcons.phone,
-                color: FunctionTone.connection,
                 title: context.l10n.settingsCallAlertsTitle,
                 trailing: ConnectSwitch(
                   value: settings.callAlerts,
@@ -366,37 +296,44 @@ class SettingsPage extends HookConsumerWidget {
                 ),
               ),
               SettingsRow(
-                icon: LucideIcons.shieldCheck,
-                title: context.l10n.settingsBackgroundRunTitle,
-                onTap: openBackground,
+                icon: LucideIcons.eyeOff,
+                title: context.l10n.settingsHideAlertContentTitle,
+                subtitle: context.l10n.settingsHideAlertContentHint,
+                trailing: ConnectSwitch(
+                  value: settings.hideAlertContent,
+                  onChanged: enabled
+                      ? (value) => update(
+                          () =>
+                              save(PreferenceChanges(hideAlertContent: value)),
+                        )
+                      : null,
+                ),
               ),
             ],
           ),
-          SectionTitle(context.l10n.settingsLocalDataSection),
+          SectionTitle(context.l10n.settingsRunningSection),
           SettingsGroup(
             children: [
               SettingsRow(
-                icon: LucideIcons.hardDrive,
-                color: FunctionTone.media,
-                title: context.l10n.settingsMediaCacheTitle,
-                onTap: () => const MediaCacheRoute().push<void>(context),
+                icon: LucideIcons.shieldCheck,
+                title: context.l10n.settingsBackgroundRunTitle,
+                value: _backgroundValue(
+                  context,
+                  status,
+                  settings.backgroundKeepAlive,
+                ),
+                onTap: () => const BackgroundRoute().push<void>(context),
               ),
+              if (SavedCopies.direct) const _SaveLocationRow(),
+            ],
+          ),
+          const SizedBox(height: DesignTokens.componentListSectionGap),
+          SettingsGroup(
+            children: [
               SettingsRow(
                 icon: LucideIcons.archive,
-                color: FunctionTone.archive,
                 title: context.l10n.settingsDataPreferencesTitle,
                 onTap: () => const DataPreferencesRoute().push<void>(context),
-              ),
-              SettingsRow(
-                icon: LucideIcons.keyRound,
-                color: FunctionTone.connection,
-                title: context.l10n.settingsAdbIdentityTitle,
-                onTap: () => const AdbIdentityRoute().push<void>(context),
-              ),
-              SettingsRow(
-                icon: LucideIcons.scrollText,
-                title: context.l10n.settingsRuntimeLogsTitle,
-                onTap: () => const RuntimeLogsRoute().push<void>(context),
               ),
               SettingsRow(
                 icon: LucideIcons.info,
@@ -406,8 +343,93 @@ class SettingsPage extends HookConsumerWidget {
               ),
             ],
           ),
+          // 平时用不到、出问题时才看的放在最后。
+          SectionTitle(context.l10n.settingsAdvancedSection),
+          SettingsGroup(
+            children: [
+              SettingsRow(
+                icon: LucideIcons.hardDrive,
+                title: context.l10n.settingsMediaCacheTitle,
+                onTap: () => const MediaCacheRoute().push<void>(context),
+              ),
+              SettingsRow(
+                icon: LucideIcons.keyRound,
+                title: context.l10n.settingsAdbIdentityTitle,
+                onTap: () => const AdbIdentityRoute().push<void>(context),
+              ),
+              SettingsRow(
+                icon: LucideIcons.scrollText,
+                title: context.l10n.settingsRuntimeLogsTitle,
+                onTap: () => const RuntimeLogsRoute().push<void>(context),
+              ),
+            ],
+          ),
         ],
       ),
+    );
+  }
+}
+
+String? _backgroundValue(
+  BuildContext context,
+  BackgroundStatus? status,
+  bool wanted,
+) {
+  if (status == null) return null;
+  if (!status.supported) {
+    return _runsInTray(status) ? context.l10n.settingsKeepAliveAlways : null;
+  }
+  return !wanted
+      ? context.l10n.settingsBackgroundOff
+      : status.running
+      ? context.l10n.settingsBackgroundRunning
+      : status.stopped || status.failed == true
+      ? context.l10n.settingsBackgroundStopped
+      : null;
+}
+
+/// 取回和截图存到哪里；只影响桌面，手机和平板固定交给系统的「下载」。
+class _SaveLocationRow extends ConsumerWidget {
+  const _SaveLocationRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chosen = ref.watch(
+      preferencesProvider.select((state) => state.values.saveDirectory),
+    );
+    Future<void> save(Future<String?> Function() pick) =>
+        performAction(context, () async {
+          final path = await pick();
+          if (path == null || !context.mounted) return;
+          await ref
+              .read(preferencesProvider.notifier)
+              .update(PreferenceChanges(saveDirectory: path));
+        });
+    return GlassMenuButton.custom(
+      tooltip: context.l10n.settingsSaveLocationTitle,
+      triggerBuilder: (context, toggle) => SettingsRow(
+        icon: LucideIcons.folderDown,
+        title: context.l10n.settingsSaveLocationTitle,
+        value: chosen == null
+            ? context.l10n.filesDownloads
+            : p.basename(chosen),
+        onTap: toggle,
+      ),
+      actions: [
+        GlassMenuAction(
+          label: context.l10n.settingsSaveLocationChoose,
+          onPressed: () => save(
+            () => DocumentPicker.pickLocalDirectory(
+              dialogTitle: context.l10n.filesChooseSaveLocation,
+            ),
+          ),
+        ),
+        if (chosen != null)
+          GlassMenuAction(
+            label: context.l10n.settingsSaveLocationReset,
+            onPressed: () => save(SavedCopies.directory),
+          ),
+      ],
     );
   }
 }

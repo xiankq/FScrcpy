@@ -110,11 +110,6 @@ class TransfersPage extends HookConsumerWidget {
           onPressed: visible.isEmpty || clearing.value ? null : clearHistory,
           icon: const Icon(AppIcons.delete),
         ),
-      GlassActionIcon(
-        tooltip: context.l10n.transfersRefresh,
-        onPressed: query.isLoading ? null : refresh,
-        icon: AppRefreshIcon(refreshing: query.isLoading),
-      ),
     ];
     return WorkspacePanes(
       onCloseDetail: selected == null ? null : () => selection.value = null,

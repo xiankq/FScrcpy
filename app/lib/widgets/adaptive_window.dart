@@ -26,8 +26,11 @@ extension AdaptiveWindowContext on BuildContext {
 
 /// designs/design.md「自适应窗口与形态」中的窗口阈值与窗格宽度。
 abstract final class AdaptiveWindowMetrics {
-  /// W ≥ 1080：文字侧栏 + 列表／详情双栏。
-  static const splitWidth = 1080.0;
+  /// W ≥ 840：列表／详情双栏。
+  static const splitWidth = 840.0;
+
+  /// W ≥ 1080：导航轨道展开成文字侧栏；更窄时把宽度让给两栏内容。
+  static const sidebarWidth = 1080.0;
 
   /// 双栏时每个窗格至少 360 点。
   static const paneWidth = 360.0;

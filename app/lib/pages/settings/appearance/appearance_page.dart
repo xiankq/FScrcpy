@@ -45,27 +45,21 @@ class AppearancePage extends HookConsumerWidget {
                   Appearance.light,
                   context.l10n.settingsAppearanceLight,
                   LucideIcons.sun,
-                  FunctionTone.display,
                 ),
                 (
                   Appearance.dark,
                   context.l10n.settingsAppearanceDark,
                   LucideIcons.moon,
-                  FunctionTone.display,
                 ),
                 (
                   Appearance.system,
                   context.l10n.settingsAppearanceSystem,
 
                   LucideIcons.monitor,
-                  FunctionTone.display,
                 ),
               ])
                 ChoiceRow<Appearance>(
-                  leading: ListIconBadge(
-                    icon: option.$3,
-                    backgroundColor: option.$4,
-                  ),
+                  leading: ListIconBadge(icon: option.$3),
                   title: Text(option.$2),
                   value: option.$1,
                   selected: appSettings.appearance == option.$1,

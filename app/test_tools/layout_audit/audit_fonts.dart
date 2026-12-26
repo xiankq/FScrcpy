@@ -91,6 +91,9 @@ final class AuditFonts {
       default:
         if (await family(primaryFamily, [choice])) primaryName = choice;
     }
+    // The macOS theme names the system font directly, so desktop sizes need the
+    // same face registered under that name.
+    await family('.AppleSystemUIFont', loaded[primaryFamily] ?? const []);
     await family(scFamily, [
       '/System/Library/Fonts/Hiragino Sans GB.ttc',
       '/System/Library/Fonts/STHeiti Medium.ttc',

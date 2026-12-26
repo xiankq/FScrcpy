@@ -64,7 +64,7 @@ final class FileActionsNotifierProvider
 }
 
 String _$fileActionsNotifierHash() =>
-    r'0f7f7fc007197ab198d10ffe11dde5ad0342635b';
+    r'58737a5b97abe1cbc792fb15dc163b0a96383fb8';
 
 /// 单个文件页面的操作编排；离页撤销回执交付，不取消已登记的核心操作。
 

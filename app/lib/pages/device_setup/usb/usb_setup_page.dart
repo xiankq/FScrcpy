@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/core/devices/device_setup.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/platform/platform_channels.dart';
+import 'package:fscrcpy/pages/device_setup/usb/models/usb_setup_state.dart';
 import 'package:fscrcpy/pages/device_setup/usb/usb_setup_notifier.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
@@ -73,6 +75,9 @@ class UsbSetupPage extends HookConsumerWidget {
   }
 }
 
+/// 等手机插上时两次查找之间的间隔。
+const _attachPollInterval = Duration(seconds: 2);
+
 ({Widget body, Widget? primary})? useUsbSetupContent(
   BuildContext context,
   WidgetRef ref, {
@@ -81,6 +86,9 @@ class UsbSetupPage extends HookConsumerWidget {
   required VoidCallback? onUseWireless,
   required Future<bool> Function()? prepareConnection,
   bool embedded = true,
+
+  /// 进来就等手机插上并直接连接；更改已有设备的连接要先确认，不能自动开始。
+  bool autoStart = false,
 }) {
   final setup = ref.watch(deviceSetupProvider);
   final management = ref.watch(deviceManagementProvider);
@@ -100,10 +108,38 @@ class UsbSetupPage extends HookConsumerWidget {
       return response?['supported'] == true;
     }, [active]),
   );
+  final usbSupported = usbSupport.hasError ? false : usbSupport.data;
+  final phase = active ? ref.watch(provider.select((s) => s.phase)) : null;
+  final nothingAttached =
+      active &&
+      ref.watch(
+        provider.select(
+          (state) => switch (state.result) {
+            UsbSelectionRequired(:final devices) => devices.isEmpty,
+            _ => false,
+          },
+        ),
+      );
+  // 手机还没插上时隔一会儿再查一次；失败和未授权停下来，等用户处理后再点。
+  useEffect(() {
+    if (!autoStart || !active || usbSupported != true) return null;
+    void look() {
+      if (context.mounted && identical(viewScope.value, scope)) {
+        unawaited(ref.read(provider.notifier).check());
+      }
+    }
+
+    if (phase == UsbSetupPhase.idle) {
+      Future.microtask(look);
+      return null;
+    }
+    if (phase != UsbSetupPhase.completed || !nothingAttached) return null;
+    final timer = Timer(_attachPollInterval, look);
+    return timer.cancel;
+  }, [scope, autoStart, active, usbSupported, phase, nothingAttached]);
   if (!active) return null;
   final state = ref.watch(provider);
   final actions = ref.read(provider.notifier);
-  final usbSupported = usbSupport.hasError ? false : usbSupport.data;
   Future<void> check({String? serial, String? usbDeviceId}) async {
     if (state.hasPendingAttempt) return;
     final allowed = await prepareConnection?.call() ?? true;
@@ -162,6 +198,23 @@ class UsbSetupPage extends HookConsumerWidget {
   final denied = state.phase == .authorizationRequired;
   final approving = state.phase == .awaitingApproval;
   final inspected = state.result is UsbSelectionRequired;
+  final attaching =
+      autoStart &&
+      !detected &&
+      switch (state.phase) {
+        .idle || .checking || .completed => true,
+        _ => false,
+      };
+  if (attaching) {
+    return (
+      body: UsbStatusCard(
+        title: context.l10n.setupUsbWaitingTitle,
+        message: context.l10n.setupUsbWaitingMessage,
+        status: UsbStatus.waiting,
+      ),
+      primary: null,
+    );
+  }
   final primary = AppButton(
     role: AppButtonRole.primary,
     expand: true,
@@ -264,10 +317,7 @@ class UsbSetupPage extends HookConsumerWidget {
           children: [
             for (final (index, device) in devices.indexed)
               AppListRow(
-                leading: const ListIconBadge(
-                  icon: LucideIcons.smartphone,
-                  backgroundColor: FunctionTone.device,
-                ),
+                leading: const ListIconBadge(icon: LucideIcons.smartphone),
                 title: Text(
                   device.name?.isNotEmpty == true
                       ? device.name!

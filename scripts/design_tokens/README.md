@@ -34,7 +34,6 @@ node scripts/design_tokens/ardot.mjs > /tmp/fscrcpy-ardot-design-system.json
 - 检查未知属性、断开的引用、对比度和未引用的颜色。有任何错误或警告时 lint 失败。
 - 只用 `npm run lint --prefix scripts/design_tokens`。直接运行上游的 `designmd lint` 用的是通用 schema，会把项目扩展字段报为未知。
 - 检查对比度时分清三种情况：文字、旁边有文字标签的装饰图形、透明叠加层。叠加层要按实际叠加后的颜色检查。
-- 项目对 `primary` 底配 `on-primary` 及 `button-destructive` 的对比度应用 3:1 阈值。按钮实际字号和字重见[视觉规范](../../designs/design.md#按钮)。
 
 ## 更新 Ardot
 

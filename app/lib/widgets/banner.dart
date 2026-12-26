@@ -36,6 +36,7 @@ class AppBanner extends StatelessWidget {
     required this.message,
     this.tone = BannerTone.info,
     this.icon,
+    this.leading,
     this.action,
     this.maxLines = _bannerMaxLines,
   });
@@ -44,6 +45,9 @@ class AppBanner extends StatelessWidget {
   final int? maxLines;
   final BannerTone tone;
   final IconData? icon;
+
+  /// 代替图形的内容，例如截图的缩略图。
+  final Widget? leading;
 
   /// 行尾文字按钮（例如「查看电话」）。
   final Widget? action;
@@ -113,11 +117,9 @@ class AppBanner extends StatelessWidget {
       child: Row(
         children: [
           ExcludeSemantics(
-            child: Icon(
-              icon ?? glyph,
-              size: _bannerGlyphSize,
-              color: glyphColor,
-            ),
+            child:
+                leading ??
+                Icon(icon ?? glyph, size: _bannerGlyphSize, color: glyphColor),
           ),
           const SizedBox(width: DesignTokens.spacingMd),
           Expanded(
@@ -159,6 +161,8 @@ class BannerSnackBar extends SnackBar {
       elevation: 0,
       backgroundColor: DesignTokens.colorOnMedia.withAlpha(0),
       padding: EdgeInsets.zero,
+      // 裁剪会把横幅的阴影切成矩形，四角露出一层灰底。
+      clipBehavior: Clip.none,
       animation: kAlwaysCompleteAnimation,
       content: FadeTransition(
         opacity: newAnimation,

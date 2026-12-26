@@ -12,9 +12,9 @@ import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/form_controls.dart';
 import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
 import 'package:fscrcpy/widgets/state_note.dart';
@@ -64,6 +64,39 @@ class BackgroundPage extends HookConsumerWidget {
         }
       } finally {
         if (context.mounted) restarting.value = false;
+      }
+    }
+
+    final changing = useState(false);
+    Future<void> setKeepAlive(bool enabled) async {
+      if (changing.value) return;
+      changing.value = true;
+      try {
+        final result = await ref
+            .read(backgroundControlProvider)
+            .requestBackground(
+              enabled: enabled,
+              askNotificationPermission: enabled,
+            );
+        if (!context.mounted) return;
+        ref.invalidate(backgroundStatusProvider);
+        if (enabled && (result.requested == false || result.stopped)) {
+          feedback(context, context.l10n.settingsBackgroundUnavailable);
+          return;
+        }
+        await ref
+            .read(preferencesProvider.notifier)
+            .update(PreferenceChanges(backgroundKeepAlive: enabled));
+      } catch (error) {
+        if (context.mounted) {
+          feedback(
+            context,
+            failureMessage(error, fallback: context.l10n.settingsSaveFailed),
+            tone: BannerTone.error,
+          );
+        }
+      } finally {
+        if (context.mounted) changing.value = false;
       }
     }
 
@@ -180,12 +213,19 @@ class BackgroundPage extends HookConsumerWidget {
               if (data != null)
                 SettingsRow(
                   icon: LucideIcons.shieldCheck,
-                  color: data.supported
-                      ? FunctionTone.connection
-                      : FunctionTone.utility,
                   title: data.title,
-                  subtitle: data.reason,
                   // 平台说明要完整显示（桌面会写到托盘怎么退出）。
+                  subtitle: data.reason,
+                  // 桌面和 iOS 由系统决定，没有可切换的开关。
+                  trailing: data.supported
+                      ? ConnectSwitch(
+                          value: keepAlive,
+                          onChanged:
+                              !changing.value && (data.canRequest || keepAlive)
+                              ? setKeepAlive
+                              : null,
+                        )
+                      : null,
                 )
               else
                 SettingsRow(
@@ -198,7 +238,6 @@ class BackgroundPage extends HookConsumerWidget {
               if (stopped)
                 SettingsRow(
                   icon: AppIcons.refresh,
-                  color: FunctionTone.connection,
                   title: restarting.value
                       ? context.l10n.settingsRestarting
                       : context.l10n.settingsRestartKeepAlive,
@@ -212,7 +251,6 @@ class BackgroundPage extends HookConsumerWidget {
               children: [
                 SettingsRow(
                   icon: LucideIcons.batteryWarning,
-                  color: FunctionTone.utility,
                   title: context.l10n.settingsBatteryUsageTitle,
                   subtitle: battery
                       ? context.l10n.settingsBatteryRestrictedHint
@@ -227,7 +265,6 @@ class BackgroundPage extends HookConsumerWidget {
                 if (data.autostartSettings && settings.canOpen(.autostart))
                   SettingsRow(
                     icon: LucideIcons.power,
-                    color: FunctionTone.utility,
                     title: context.l10n.settingsAutostartTitle,
                     subtitle: context.l10n.settingsAutostartHint,
                     onTap: () => openSettings(.autostart),
@@ -240,7 +277,6 @@ class BackgroundPage extends HookConsumerWidget {
             children: [
               SettingsRow(
                 icon: LucideIcons.bell,
-                color: FunctionTone.notification,
                 title: context.l10n.settingsAlertPermissionTitle,
                 value: switch (status.permissionGranted) {
                   true => context.l10n.settingsAllowed,

@@ -17,10 +17,12 @@ import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 import 'package:fscrcpy/core/media/audio_error_notifier.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/pages/devices/desktop_tray_menu.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/system_typography.dart';
 import 'package:fscrcpy/styles/system_visual_preferences.dart';
 import 'package:fscrcpy/styles/theme.dart';
+import 'package:fscrcpy/widgets/quit_confirmation.dart';
 import 'package:fscrcpy/widgets/app_lifecycle_observer.dart';
 import 'package:fscrcpy/widgets/app_presentation_host.dart';
 import 'package:fscrcpy/widgets/app_session_scope.dart';
@@ -170,6 +172,10 @@ class _SessionPresentation extends HookConsumerWidget {
         setVisible: appSession.setVisible,
         diagnostics: appSession.diagnostics,
         shutdown: appSession.close,
+        confirmQuit: () => confirmQuit(
+          navigator.currentContext,
+          ProviderScope.containerOf(context, listen: false),
+        ),
       );
       unawaited(lifecycle.attach());
       return lifecycle.dispose;
@@ -219,7 +225,7 @@ class _SessionPresentation extends HookConsumerWidget {
           router: router,
           desktopWindow: desktopWindow,
           mobileWindow: mobileWindow,
-          child: child,
+          child: DesktopTrayMenu(navigator: navigator, child: child),
         ),
       ),
     );

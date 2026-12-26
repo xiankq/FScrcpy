@@ -3,6 +3,7 @@
 #include <flutter_linux/flutter_linux.h>
 
 #include "background_tray.h"
+#include "desktop_drop.h"
 #include "localized_strings.h"
 #include "flutter/generated_plugin_registrant.h"
 #include <desktop_multi_window/desktop_multi_window_plugin.h>
@@ -342,7 +343,9 @@ static void my_application_activate(GApplication* application) {
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
   gtk_widget_show(GTK_WIDGET(view));
   register_desktop_window(view, true);
-  install_background_tray(application, window, icons);
+  register_desktop_drop(view);
+  install_background_tray(
+      window, fl_engine_get_binary_messenger(fl_view_get_engine(view)), icons);
 
   // Flutter 开始绘制后显示窗口；视图必须先实现，才能开始渲染。
   g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),

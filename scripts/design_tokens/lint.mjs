@@ -56,19 +56,6 @@ export function lintDesign(markdown) {
     if (dark && /never referenced/.test(finding.message)) {
       return rule(state).some(other => other.path === `colors.${dark[1]}` && /never referenced/.test(other.message));
     }
-    // 项目对主色按钮和危险按钮的指定配色采用 3:1 阈值，见 design.md「颜色」。
-    const contrast = /textColor \((#[0-9a-f]{6,8})\) on backgroundColor \((#[0-9a-f]{6,8})\) has contrast ratio ([\d.]+):1/i.exec(finding.message ?? '');
-    if (contrast) {
-      const hex = token => {
-        const { r, g, b } = state.colors.get(token) ?? {};
-        return '#' + [r, g, b].map(v => (v ?? 0).toString(16).padStart(2, '0')).join('');
-      };
-      const onPrimary = contrast[1].toLowerCase().slice(0, 7) === hex('on-primary')
-        && contrast[2].toLowerCase().slice(0, 7) === hex('primary');
-      const labelOnly = onPrimary
-        || (finding.path ?? '').startsWith('components.button-destructive');
-      return !(labelOnly && Number(contrast[3]) >= 3);
-    }
     if (finding.rule !== 'broken-ref' || finding.severity !== 'warning') return true;
     const match = /^components\.([^.]+)\.([^.]+)$/.exec(finding.path ?? '');
     if (!match) return true;

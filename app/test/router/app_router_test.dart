@@ -189,7 +189,6 @@ void main() {
     await _settle(tester);
     expect(find.text('外观'), findsOneWidget);
     expect(find.text('使用偏好'), findsOneWidget);
-    expect(find.text('本机数据'), findsOneWidget);
     expect(find.text('后台运行'), findsOneWidget);
     unawaited(router.push<void>(const RouteErrorRoute().location));
     await _settle(tester);
@@ -222,10 +221,6 @@ void main() {
     expect(searchMatch.uri.queryParameters['query'], '报告 & 图片');
     for (final location in [
       const FilesRoute(deviceId: 'device').location,
-      const FileSendRoute(
-        deviceId: 'device',
-        path: '/sdcard/Download',
-      ).location,
       const ShareDirectoryRoute(
         deviceId: 'device',
         path: '/sdcard/Download',

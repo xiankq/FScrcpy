@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/styles/density.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/motion.dart';
 
@@ -276,6 +277,14 @@ final class AppTypography extends ThemeExtension<AppTypography> {
   }
 }
 
+/// 列表行的最小高度与上下内距，桌面更紧。
+double get listRowHeight => pointerDensity
+    ? DesignTokens.componentListRowDesktopHeight
+    : DesignTokens.componentListRowHeight;
+double get listRowVerticalPadding => pointerDensity
+    ? DesignTokens.componentListRowDesktopVerticalPadding
+    : DesignTokens.componentListRowVerticalPadding;
+
 abstract final class ConnectTokens {
   static ThemeData theme(
     Brightness brightness, {
@@ -283,6 +292,10 @@ abstract final class ConnectTokens {
     List<String>? fontFamilyFallback,
   }) {
     final platform = defaultTargetPlatform;
+    final pointer = pointerDensity;
+    final buttonHeight = pointer
+        ? DesignTokens.componentButtonFilledDesktopHeight
+        : DesignTokens.componentButtonFilledHeight;
     final family = switch (platform) {
       TargetPlatform.iOS || TargetPlatform.macOS => null,
       TargetPlatform.android ||
@@ -315,72 +328,149 @@ abstract final class ConnectTokens {
     );
 
     final type = AppTypography(
-      largeTitle: role(
-        DesignTokens.typographyLargeTitleFontSize,
-        DesignTokens.typographyLargeTitleFontWeight,
-        DesignTokens.typographyLargeTitleLineHeight,
-        DesignTokens.typographyLargeTitleLetterSpacing,
-      ),
-      title1: role(
-        DesignTokens.typographyTitle1FontSize,
-        DesignTokens.typographyTitle1FontWeight,
-        DesignTokens.typographyTitle1LineHeight,
-        DesignTokens.typographyTitle1LetterSpacing,
-      ),
-      pageTitle: role(
-        DesignTokens.typographyPageTitleFontSize,
-        DesignTokens.typographyPageTitleFontWeight,
-        DesignTokens.typographyPageTitleLineHeight,
-        DesignTokens.typographyPageTitleLetterSpacing,
-      ),
-      title3: role(
-        DesignTokens.typographyTitle3FontSize,
-        DesignTokens.typographyTitle3FontWeight,
-        DesignTokens.typographyTitle3LineHeight,
-        DesignTokens.typographyTitle3LetterSpacing,
-      ),
-      headline: role(
-        DesignTokens.typographyHeadlineFontSize,
-        DesignTokens.typographyHeadlineFontWeight,
-        DesignTokens.typographyHeadlineLineHeight,
-        DesignTokens.typographyHeadlineLetterSpacing,
-      ),
-      body: role(
-        DesignTokens.typographyBodyFontSize,
-        DesignTokens.typographyBodyFontWeight,
-        DesignTokens.typographyBodyLineHeight,
-        DesignTokens.typographyBodyLetterSpacing,
-      ),
-      subheadline: role(
-        DesignTokens.typographySubheadlineFontSize,
-        DesignTokens.typographySubheadlineFontWeight,
-        DesignTokens.typographySubheadlineLineHeight,
-        DesignTokens.typographySubheadlineLetterSpacing,
-      ),
-      label: role(
-        DesignTokens.typographyLabelFontSize,
-        DesignTokens.typographyLabelFontWeight,
-        DesignTokens.typographyLabelLineHeight,
-        DesignTokens.typographyLabelLetterSpacing,
-      ),
-      sectionTitle: role(
-        DesignTokens.typographySectionTitleFontSize,
-        DesignTokens.typographySectionTitleFontWeight,
-        DesignTokens.typographySectionTitleLineHeight,
-        DesignTokens.typographySectionTitleLetterSpacing,
-      ),
-      control: role(
-        DesignTokens.typographyControlFontSize,
-        DesignTokens.typographyControlFontWeight,
-        DesignTokens.typographyControlLineHeight,
-        DesignTokens.typographyControlLetterSpacing,
-      ),
-      footnote: role(
-        DesignTokens.typographyFootnoteFontSize,
-        DesignTokens.typographyFootnoteFontWeight,
-        DesignTokens.typographyFootnoteLineHeight,
-        DesignTokens.typographyFootnoteLetterSpacing,
-      ),
+      largeTitle: pointer
+          ? role(
+              DesignTokens.typographyLargeTitleDesktopFontSize,
+              DesignTokens.typographyLargeTitleDesktopFontWeight,
+              DesignTokens.typographyLargeTitleDesktopLineHeight,
+              DesignTokens.typographyLargeTitleDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyLargeTitleFontSize,
+              DesignTokens.typographyLargeTitleFontWeight,
+              DesignTokens.typographyLargeTitleLineHeight,
+              DesignTokens.typographyLargeTitleLetterSpacing,
+            ),
+      title1: pointer
+          ? role(
+              DesignTokens.typographyTitle1DesktopFontSize,
+              DesignTokens.typographyTitle1DesktopFontWeight,
+              DesignTokens.typographyTitle1DesktopLineHeight,
+              DesignTokens.typographyTitle1DesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyTitle1FontSize,
+              DesignTokens.typographyTitle1FontWeight,
+              DesignTokens.typographyTitle1LineHeight,
+              DesignTokens.typographyTitle1LetterSpacing,
+            ),
+      pageTitle: pointer
+          ? role(
+              DesignTokens.typographyPageTitleDesktopFontSize,
+              DesignTokens.typographyPageTitleDesktopFontWeight,
+              DesignTokens.typographyPageTitleDesktopLineHeight,
+              DesignTokens.typographyPageTitleDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyPageTitleFontSize,
+              DesignTokens.typographyPageTitleFontWeight,
+              DesignTokens.typographyPageTitleLineHeight,
+              DesignTokens.typographyPageTitleLetterSpacing,
+            ),
+      title3: pointer
+          ? role(
+              DesignTokens.typographyTitle3DesktopFontSize,
+              DesignTokens.typographyTitle3DesktopFontWeight,
+              DesignTokens.typographyTitle3DesktopLineHeight,
+              DesignTokens.typographyTitle3DesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyTitle3FontSize,
+              DesignTokens.typographyTitle3FontWeight,
+              DesignTokens.typographyTitle3LineHeight,
+              DesignTokens.typographyTitle3LetterSpacing,
+            ),
+      headline: pointer
+          ? role(
+              DesignTokens.typographyHeadlineDesktopFontSize,
+              DesignTokens.typographyHeadlineDesktopFontWeight,
+              DesignTokens.typographyHeadlineDesktopLineHeight,
+              DesignTokens.typographyHeadlineDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyHeadlineFontSize,
+              DesignTokens.typographyHeadlineFontWeight,
+              DesignTokens.typographyHeadlineLineHeight,
+              DesignTokens.typographyHeadlineLetterSpacing,
+            ),
+      body: pointer
+          ? role(
+              DesignTokens.typographyBodyDesktopFontSize,
+              DesignTokens.typographyBodyDesktopFontWeight,
+              DesignTokens.typographyBodyDesktopLineHeight,
+              DesignTokens.typographyBodyDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyBodyFontSize,
+              DesignTokens.typographyBodyFontWeight,
+              DesignTokens.typographyBodyLineHeight,
+              DesignTokens.typographyBodyLetterSpacing,
+            ),
+      subheadline: pointer
+          ? role(
+              DesignTokens.typographySubheadlineDesktopFontSize,
+              DesignTokens.typographySubheadlineDesktopFontWeight,
+              DesignTokens.typographySubheadlineDesktopLineHeight,
+              DesignTokens.typographySubheadlineDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographySubheadlineFontSize,
+              DesignTokens.typographySubheadlineFontWeight,
+              DesignTokens.typographySubheadlineLineHeight,
+              DesignTokens.typographySubheadlineLetterSpacing,
+            ),
+      label: pointer
+          ? role(
+              DesignTokens.typographyLabelDesktopFontSize,
+              DesignTokens.typographyLabelDesktopFontWeight,
+              DesignTokens.typographyLabelDesktopLineHeight,
+              DesignTokens.typographyLabelDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyLabelFontSize,
+              DesignTokens.typographyLabelFontWeight,
+              DesignTokens.typographyLabelLineHeight,
+              DesignTokens.typographyLabelLetterSpacing,
+            ),
+      sectionTitle: pointer
+          ? role(
+              DesignTokens.typographySectionTitleDesktopFontSize,
+              DesignTokens.typographySectionTitleDesktopFontWeight,
+              DesignTokens.typographySectionTitleDesktopLineHeight,
+              DesignTokens.typographySectionTitleDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographySectionTitleFontSize,
+              DesignTokens.typographySectionTitleFontWeight,
+              DesignTokens.typographySectionTitleLineHeight,
+              DesignTokens.typographySectionTitleLetterSpacing,
+            ),
+      control: pointer
+          ? role(
+              DesignTokens.typographyControlDesktopFontSize,
+              DesignTokens.typographyControlDesktopFontWeight,
+              DesignTokens.typographyControlDesktopLineHeight,
+              DesignTokens.typographyControlDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyControlFontSize,
+              DesignTokens.typographyControlFontWeight,
+              DesignTokens.typographyControlLineHeight,
+              DesignTokens.typographyControlLetterSpacing,
+            ),
+      footnote: pointer
+          ? role(
+              DesignTokens.typographyFootnoteDesktopFontSize,
+              DesignTokens.typographyFootnoteDesktopFontWeight,
+              DesignTokens.typographyFootnoteDesktopLineHeight,
+              DesignTokens.typographyFootnoteDesktopLetterSpacing,
+            )
+          : role(
+              DesignTokens.typographyFootnoteFontSize,
+              DesignTokens.typographyFootnoteFontWeight,
+              DesignTokens.typographyFootnoteLineHeight,
+              DesignTokens.typographyFootnoteLetterSpacing,
+            ),
       caption: role(
         DesignTokens.typographyCaptionFontSize,
         DesignTokens.typographyCaptionFontWeight,
@@ -506,10 +596,7 @@ abstract final class ConnectTokens {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          minimumSize: const Size(
-            DesignTokens.componentButtonFilledHeight,
-            DesignTokens.componentButtonFilledHeight,
-          ),
+          minimumSize: Size.square(buttonHeight),
           padding: const EdgeInsets.symmetric(
             horizontal: DesignTokens.componentButtonFilledPadding,
           ),
@@ -524,10 +611,7 @@ abstract final class ConnectTokens {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          minimumSize: const Size(
-            DesignTokens.componentButtonTonalHeight,
-            DesignTokens.componentButtonTonalHeight,
-          ),
+          minimumSize: Size.square(buttonHeight),
           padding: const EdgeInsets.symmetric(
             horizontal: DesignTokens.componentButtonTonalPadding,
           ),
@@ -654,10 +738,10 @@ abstract final class ConnectTokens {
         contentPadding: const EdgeInsets.symmetric(
           horizontal: DesignTokens.componentListRowPadding,
         ),
-        minTileHeight: DesignTokens.componentListRowHeight,
+        minTileHeight: listRowHeight,
         minLeadingWidth: DesignTokens.componentIconTileSize,
         horizontalTitleGap: DesignTokens.componentListRowGap,
-        minVerticalPadding: DesignTokens.componentListRowVerticalPadding,
+        minVerticalPadding: listRowVerticalPadding,
         titleTextStyle: type.body,
         subtitleTextStyle: type.footnote.copyWith(color: palette.textSecondary),
         iconColor: palette.textSecondary,

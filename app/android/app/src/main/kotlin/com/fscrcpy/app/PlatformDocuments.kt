@@ -1,14 +1,19 @@
 package com.fscrcpy.app
 
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Intent
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.CancellationSignal
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
+import android.provider.MediaStore
+import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -90,6 +95,7 @@ class PlatformDocuments private constructor(private val context: Context) {
             result.success(emptyMap<String, Any>())
             return true
         }
+        if (action == "publish") {publish(params, result); return true}
         if (action == "environment") {
             // 与 path_provider 和 IncomingShares 共用逻辑根；Dart 固定实际根并映射其内路径，避免 /data/user/0 与 /data/data 的别名破坏词法授权。
             result.success(mapOf("cacheDirectory" to context.cacheDir.absolutePath,
@@ -180,6 +186,76 @@ class PlatformDocuments private constructor(private val context: Context) {
             }
         }
         return true
+    }
+
+    /** 把应用暂存里的一份文件另存到系统「下载」或「图片」，同名时由系统改名，暂存保留。 */
+    private fun publish(params: Map<String, Any?>, result: MethodChannel.Result) {
+        val name = params["name"] as? String
+        val source = (params["path"] as? String)?.let {File(it).canonicalFile}
+        val roots = listOf(context.cacheDir, context.filesDir).map {it.canonicalFile}
+        if (name.isNullOrBlank() || source == null || roots.none {source.startsWith(it)}) {
+            result.error("invalid_argument", "缺少可保存的文件。", null)
+            return
+        }
+        // Android 9 及以下没有免授权的公共目录入口，由调用方改走系统选择器。
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            result.error("platform_unavailable", "系统不支持直接保存到下载。", null)
+            return
+        }
+        val image = params["image"] == true
+        val folder = (params["folder"] as? String).orEmpty()
+        val directory = params["directory"] == true
+        val parts = if (folder.isEmpty()) listOf(name) else folder.split('/') + name
+        if (parts.any { it.isBlank() || it == "." || it == ".." || '/' in it }) {
+            result.error("invalid_argument", "目录或文件名无效。", null)
+            return
+        }
+        val mime = MimeTypeMap.getSingleton()
+            .getMimeTypeFromExtension(source.extension.ifEmpty {File(name).extension}.lowercase())
+            ?: "application/octet-stream"
+        worker.execute {
+            var saved: Uri? = null
+            try {
+                if (directory) {
+                    if (!source.isDirectory || source.list()?.isEmpty() != true) {
+                        throw Failure("source_changed", "来源目录已更改。")
+                    }
+                    // MediaStore 没有空目录条目。系统禁止直接创建时保留暂存，交由用户另存。
+                    val downloads = Environment.getExternalStoragePublicDirectory(
+                        Environment.DIRECTORY_DOWNLOADS
+                    ).canonicalFile
+                    val target = parts.fold(downloads) { parent, part -> File(parent, part) }
+                    if (target.canonicalFile != target || (!target.mkdirs() && !target.isDirectory)) {
+                        throw Failure("create_failed", "无法创建下载目录。")
+                    }
+                    main.post { result.success(emptyMap<String, Any>()) }
+                    return@execute
+                }
+                val values = ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                    put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, listOf(
+                        if (image) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_DOWNLOADS, folder,
+                    ).filter {it.isNotEmpty()}.joinToString("/"))
+                    put(MediaStore.MediaColumns.IS_PENDING, 1)
+                }
+                val collection = if (image) MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                    else MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                val uri = resolver.insert(collection, values) ?: throw Failure("create_failed", "系统没有创建文件。")
+                saved = uri
+                (resolver.openOutputStream(uri, "w") ?: throw Failure("open_failed", "系统没有提供写入流。")).use {output ->
+                    source.inputStream().use {it.copyTo(output)}
+                }
+                val published = resolver.update(uri, ContentValues().apply {
+                    put(MediaStore.MediaColumns.IS_PENDING, 0)
+                }, null, null)
+                if (published != 1) throw Failure("publish_failed", "系统没有确认保存。")
+                main.post {result.success(mapOf("uri" to uri.toString()))}
+            } catch (error: Exception) {
+                saved?.let {uri -> runCatching {resolver.delete(uri, null, null)}}
+                main.post {result.error((error as? Failure)?.code ?: "documents_error", error.message, null)}
+            }
+        }
     }
 
     private fun pick(id: String, ownerLeaseId: String, params: Map<String, Any?>, result: MethodChannel.Result) {

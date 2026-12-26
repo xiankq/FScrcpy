@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/core/devices/device_apps.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
@@ -38,13 +41,23 @@ class FavoriteApps extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favorites =
-        ref.watch(
-          preferencesProvider.select(
-            (state) => state.values.deviceSettings[device.id]?.favoriteApps,
-          ),
-        ) ??
-        const <FavoriteDeviceApp>[];
+    final (saved, recent) = ref.watch(
+      preferencesProvider.select((state) {
+        final settings = state.values.deviceSettings[device.id];
+        return (settings?.favoriteApps, settings?.recentApps);
+      }),
+    );
+    final favorites = saved ?? const <FavoriteDeviceApp>[];
+    // 没固定几个时用最近打开过的补上，第一次用就有内容，不用先去添加。
+    final shown = [
+      ...favorites,
+      for (final app in recent ?? const <FavoriteDeviceApp>[])
+        if (!favorites.any(
+          (item) =>
+              item.packageName == app.packageName && item.userId == app.userId,
+        ))
+          app,
+    ].take(math.max(favorites.length, recentAppLimit)).toList();
     final online = device.status == .connected;
     Future<void> edit() async {
       if (favorites.isEmpty && !online) {
@@ -71,16 +84,23 @@ class FavoriteApps extends ConsumerWidget {
       title: context.l10n.devicesFavoriteApps,
       deviceId: device.id,
       apps: [
-        for (final app in favorites)
+        for (final app in shown)
           DeviceApp(
             packageName: app.packageName,
             name: app.name,
             userId: app.userId,
           ),
       ],
-      onOpen: (source, app) {
+      onOpen: (app) {
         if (online) {
-          openPhoneApp(context, ref, device, app, source: source);
+          openPhoneApp(context, ref, device, app);
+        } else {
+          feedback(context, context.l10n.devicesOpenUnavailableOffline);
+        }
+      },
+      onMenu: (source, app) {
+        if (online) {
+          openPhoneApp(context, ref, device, app, chooseAt: source);
         } else {
           feedback(context, context.l10n.devicesOpenUnavailableOffline);
         }
@@ -91,7 +111,7 @@ class FavoriteApps extends ConsumerWidget {
         label: context.l10n.devicesAddFavoriteApps,
         onPressed: edit,
       ),
-      actionLabel: favorites.isEmpty ? null : context.l10n.devicesEdit,
+      actionLabel: shown.isEmpty ? null : context.l10n.devicesEdit,
       onAction: edit,
     );
   }
@@ -124,6 +144,7 @@ class _EditFavorites extends HookConsumerWidget {
     final count = apps.value.length;
     return PageFrame(
       title: context.l10n.devicesManageFavoriteApps,
+      subtitle: deviceName(device),
       onBack: () => Navigator.pop(context),
       bottom: AppButton(
         role: AppButtonRole.primary,

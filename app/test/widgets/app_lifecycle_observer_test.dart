@@ -32,6 +32,17 @@ void main() {
     expect(log.recent.map((e) => e.event), contains('app.quit.timeout'));
   });
 
+  testWidgets('用户在退出前改主意时取消退出，不开始清理', (tester) async {
+    var shutdowns = 0;
+    final observer = AppLifecycleObserver(
+      setVisible: null,
+      shutdown: () async => shutdowns++,
+      confirmQuit: () async => false,
+    );
+    expect(await observer.requestExit(), AppExitResponse.cancel);
+    expect(shutdowns, 0);
+  });
+
   // 防回归：清理抛错时退出处理也抛错，系统收不到回复，错误也没有记下来。
   testWidgets('退出时清理失败仍退出，并记入诊断', (tester) async {
     final log = await _log(tester);

@@ -25,6 +25,9 @@ abstract final class PreferenceCodec {
         backgroundKeepAlive: values['backgroundKeepAlive'] as bool?,
         notificationAlerts: values['notificationAlerts'] as bool?,
         callAlerts: values['callAlerts'] as bool?,
+        hideAlertContent: values['hideAlertContent'] as bool?,
+        alertsOffered: values['alertsOffered'] as bool?,
+        backGestureExplained: values['backGestureExplained'] as bool?,
         previewUpdates: values['previewUpdates'] as bool?,
         adbBurstMode: values['adbBurstMode'] as bool?,
         fileViewMode: values['fileViewMode'] == null
@@ -34,6 +37,7 @@ abstract final class PreferenceCodec {
             ? null
             : FileSortKey.values.byName(values['fileSortKey']! as String),
         fileSortAscending: values['fileSortAscending'] as bool?,
+        saveDirectory: values['saveDirectory'] as String?,
         quality: decodeQuality(values),
         deviceSettings: (values['deviceSettings'] as Map?)?.map(
           (key, value) => MapEntry(
@@ -67,23 +71,36 @@ abstract final class PreferenceCodec {
         wakeOnConnect: values['wakeOnConnect'] as bool?,
         lockOnClose: values['lockOnClose'] as bool?,
         stayAwake: values['stayAwake'] as bool?,
+        audioOnOpen: values['audioOnOpen'] as bool?,
+        mouseShortcuts: values['mouseShortcuts'] as bool?,
+        windowExtent: values['windowExtent'] as int?,
         remoteAspectRatio: values['remoteAspectRatio'] == null
             ? null
             : ScreenAspectRatio.values.singleWhere(
                 (ratio) => ratio.wire == values['remoteAspectRatio'],
               ),
         remoteCustomRatio: values['remoteCustomRatio'] as String?,
-        favoriteApps: (values['favoriteApps'] as List?)
-            ?.map<FavoriteDeviceApp>((entry) {
-              final app = entry as Map;
-              return (
-                packageName: app['packageName'] as String,
-                name: app['name'] as String,
-                userId: app['userId'] as int?,
-              );
-            })
-            .toList(growable: false),
+        favoriteApps: _decodeApps(values['favoriteApps']),
+        recentApps: _decodeApps(values['recentApps']),
       );
+
+  static List<FavoriteDeviceApp>? _decodeApps(Object? value) => (value as List?)
+      ?.map<FavoriteDeviceApp>((entry) {
+        final app = entry as Map;
+        return (
+          packageName: app['packageName'] as String,
+          name: app['name'] as String,
+          userId: app['userId'] as int?,
+        );
+      })
+      .toList(growable: false);
+
+  static List<Map<String, Object?>> _encodeApps(
+    List<FavoriteDeviceApp> apps,
+  ) => [
+    for (final app in apps)
+      {'packageName': app.packageName, 'name': app.name, 'userId': ?app.userId},
+  ];
 
   static VideoQualityPreferences decodeQuality(Map<String, Object?> values) =>
       VideoQualityPreferences(
@@ -110,11 +127,15 @@ abstract final class PreferenceCodec {
       backgroundKeepAlive: values.backgroundKeepAlive,
       notificationAlerts: values.notificationAlerts,
       callAlerts: values.callAlerts,
+      hideAlertContent: values.hideAlertContent,
+      alertsOffered: values.alertsOffered,
+      backGestureExplained: values.backGestureExplained,
       previewUpdates: values.previewUpdates,
       adbBurstMode: values.adbBurstMode,
       fileViewMode: values.fileViewMode,
       fileSortKey: values.fileSortKey,
       fileSortAscending: values.fileSortAscending,
+      saveDirectory: values.saveDirectory,
       quality: values.quality,
       deviceSettings: values.deviceSettings,
       appOpenModes: values.appOpenModes,
@@ -129,11 +150,15 @@ abstract final class PreferenceCodec {
     'backgroundKeepAlive': ?values.backgroundKeepAlive,
     'notificationAlerts': ?values.notificationAlerts,
     'callAlerts': ?values.callAlerts,
+    'hideAlertContent': ?values.hideAlertContent,
+    'alertsOffered': ?values.alertsOffered,
+    'backGestureExplained': ?values.backGestureExplained,
     'previewUpdates': ?values.previewUpdates,
     'adbBurstMode': ?values.adbBurstMode,
     if (values.fileViewMode case final value?) 'fileViewMode': value.name,
     if (values.fileSortKey case final value?) 'fileSortKey': value.name,
     'fileSortAscending': ?values.fileSortAscending,
+    'saveDirectory': ?values.saveDirectory,
     ...encodeQuality(values.quality),
     if (values.deviceSettings case final devices?)
       'deviceSettings': {
@@ -160,18 +185,14 @@ abstract final class PreferenceCodec {
     'wakeOnConnect': ?values.wakeOnConnect,
     'lockOnClose': ?values.lockOnClose,
     'stayAwake': ?values.stayAwake,
+    'audioOnOpen': ?values.audioOnOpen,
+    'mouseShortcuts': ?values.mouseShortcuts,
+    'windowExtent': ?values.windowExtent,
     if (values.remoteAspectRatio case final value?)
       'remoteAspectRatio': value.wire,
     'remoteCustomRatio': ?values.remoteCustomRatio,
-    if (values.favoriteApps case final apps?)
-      'favoriteApps': [
-        for (final app in apps)
-          {
-            'packageName': app.packageName,
-            'name': app.name,
-            'userId': ?app.userId,
-          },
-      ],
+    if (values.favoriteApps case final apps?) 'favoriteApps': _encodeApps(apps),
+    if (values.recentApps case final apps?) 'recentApps': _encodeApps(apps),
   };
 
   static Map<String, Object?> encodeQuality(VideoQualityPreferences values) => {

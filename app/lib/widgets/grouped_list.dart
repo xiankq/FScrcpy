@@ -82,7 +82,6 @@ class ConnectSwitchRow extends StatelessWidget implements GroupedRow {
     required this.value,
     required this.onChanged,
     this.icon,
-    this.iconColor,
     this.subtitle,
     this.contentPadding = const EdgeInsets.symmetric(
       horizontal: DesignTokens.componentListRowPadding,
@@ -92,8 +91,6 @@ class ConnectSwitchRow extends StatelessWidget implements GroupedRow {
   final Widget? subtitle;
   final IconData? icon;
 
-  /// 功能色，取 [FunctionTone]；默认通用色。
-  final Color? iconColor;
   final bool value;
   final ValueChanged<bool>? onChanged;
   final EdgeInsetsGeometry contentPadding;
@@ -112,12 +109,7 @@ class ConnectSwitchRow extends StatelessWidget implements GroupedRow {
       onTap: onChanged == null ? null : () => onChanged!(!value),
       leading: icon == null
           ? null
-          : ListIconBadge(
-              icon: icon!,
-              backgroundColor: onChanged == null
-                  ? AppColors.of(context).disabled
-                  : iconColor ?? FunctionTone.utility,
-            ),
+          : ListIconBadge(icon: icon!, enabled: onChanged != null),
       trailing: ConnectSwitch(value: value, onChanged: onChanged),
     ),
   );

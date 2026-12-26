@@ -6,7 +6,9 @@ import 'package:fscrcpy/core/events/models/app_event.dart';
 import 'package:fscrcpy/core/media/models/video_session_changed.dart';
 import 'package:fscrcpy/core/devices/models/device_list_changed.dart';
 import 'package:adb/adb.dart' show AdbCancellation;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/gestures.dart'
+    show kMiddleMouseButton, kSecondaryButton;
+import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show Override;
@@ -42,6 +44,7 @@ import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
 import 'package:fscrcpy/core/settings/settings_management.dart';
 import 'package:fscrcpy/pages/control/control_page.dart';
 import 'package:fscrcpy/pages/control/widgets/exit_handle.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_tools.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_surface.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/router/remote_windows.dart';
@@ -872,6 +875,7 @@ void main() {
 
     tester
         .widget<ExitHandle>(find.byKey(const ValueKey('remote-exit-handle')))
+        .tools
         .onExit();
     await tester.pumpAndSettle();
     expect(videos.stops, ['session']);
@@ -879,7 +883,9 @@ void main() {
 
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
-    expect(find.text('暂时无法确认窗口是否已关闭。请先查看「当前活动」。'), findsOneWidget);
+    expect(find.text('画面可能还开着。'), findsOneWidget);
+    // 提示要给出下一步，不能只让用户自己去找页面。
+    expect(find.text('查看').hitTestable(), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
     views.dispose();
@@ -955,7 +961,7 @@ void main() {
       find.byKey(const ValueKey('remote-exit-handle')),
     );
 
-    handle.onMoveToPhone!();
+    handle.tools.onMoveToPhone!();
     await tester.pumpAndSettle();
 
     expect(videos.stops, [package]);
@@ -1017,6 +1023,233 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     views.dispose();
     container.dispose();
+  });
+
+  group('画面输入', () {
+    Future<(_Control, Offset)> openScreen(
+      WidgetTester tester, {
+      bool mouseShortcuts = true,
+    }) async {
+      final dependencies = _Session(
+        [_device],
+        DevicePreferences(wakeOnConnect: false, mouseShortcuts: mouseShortcuts),
+      );
+      final control = _Control();
+      final videos = _Videos()
+        ..startPlan = (plan) async => VideoSessionView(
+          session: const VideoSessionSnapshot(
+            sessionId: 'device',
+            deviceId: 'device',
+            name: '测试手机',
+            kind: .screen,
+            status: .streaming,
+            captureGeneration: 2,
+            generation: 3,
+            width: 100,
+            height: 200,
+          ),
+          wake: KeepAwakeSnapshot(deviceId: plan.deviceId),
+          output: _output().copyWith(
+            sessionId: 'device',
+            deviceId: plan.deviceId,
+          ),
+        );
+      final container = ProviderContainer(
+        overrides: _overrides(dependencies, videos, control: control),
+      );
+      final views = _views(videos, const Stream.empty());
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 20));
+        views.dispose();
+        container.dispose();
+      });
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: RemoteViewsScope(
+            views: views,
+            child: MaterialApp(
+              theme: ConnectTokens.theme(Brightness.light),
+              home: const ControlPage(device: _device),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      control.sent.clear();
+      return (control, tester.getCenter(find.byType(RemoteSurface)));
+    }
+
+    List<ControlAction> drain(_Control control) {
+      final sent = [for (final (_, action) in control.sent) action];
+      control.sent.clear();
+      return sent;
+    }
+
+    testWidgets('触控板双指滑动换成一根手指拖动，捏合换成两根手指开合', (tester) async {
+      final (control, center) = await openScreen(tester);
+      final pan = await tester.createGesture(kind: .trackpad);
+      await pan.panZoomStart(center);
+      await pan.panZoomUpdate(center, pan: const Offset(0, -20));
+      await pan.panZoomUpdate(center, pan: const Offset(0, -60));
+      await pan.panZoomEnd();
+      await tester.pump();
+      final swipe = drain(control).cast<ControlTouch>();
+      expect(swipe.first.action, ControlTouchAction.down);
+      expect(swipe.last.action, ControlTouchAction.up);
+      expect(swipe.last.point.y, lessThan(swipe.first.point.y));
+
+      final pinch = await tester.createGesture(kind: .trackpad);
+      await pinch.panZoomStart(center);
+      await pinch.panZoomUpdate(center, scale: 1.2);
+      await pinch.panZoomUpdate(center, scale: 1.8);
+      await pinch.panZoomEnd();
+      await tester.pump();
+      final fingers = drain(control).cast<ControlTouch>();
+      expect({for (final touch in fingers) touch.pointerId}, hasLength(2));
+      int spread(Iterable<ControlTouch> pair) =>
+          (pair.first.point.x - pair.last.point.x).abs();
+      expect(
+        spread(fingers.where((touch) => touch.action == .up)),
+        greaterThan(spread(fingers.where((touch) => touch.action == .down))),
+      );
+    });
+
+    testWidgets('按住滑出画面后贴着边缘继续，松开时正常抬起', (tester) async {
+      final (control, center) = await openScreen(tester);
+      final gesture = await tester.startGesture(center);
+      await gesture.moveTo(Offset(center.dx, -400));
+      await gesture.up();
+      await tester.pump();
+      final touches = drain(control).whereType<ControlTouch>().toList();
+      expect(touches.last.action, ControlTouchAction.up);
+      expect(touches.last.point.y, 0);
+      expect(touches.any((touch) => touch.action == .cancel), isFalse);
+    });
+
+    testWidgets('打开键盘工具后，方向键和 Tab 仍发给手机', (tester) async {
+      final (control, center) = await openScreen(tester);
+      tester.widget<ExitHandle>(find.byType(ExitHandle)).tools.onKeyboard!();
+      await tester.pumpAndSettle();
+      for (final tapSurface in [false, true]) {
+        if (tapSurface) {
+          await tester.tapAt(center, kind: .mouse);
+          await tester.pump();
+        }
+        control.sent.clear();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(
+          [
+            for (final action in drain(control))
+              if (action case ControlKey(:final keyCode, action: .down))
+                keyCode,
+          ],
+          [20, 61],
+          reason: '点过画面：$tapSurface',
+        );
+      }
+    });
+
+    testWidgets('Mac 上 ⌘V 粘贴本机文字，⌘C 按 Ctrl+C 发送，⌘W 留给系统', (tester) async {
+      final (control, _) = await openScreen(tester);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async =>
+            call.method == 'Clipboard.getData' ? {'text': '来自电脑'} : null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyW);
+      await tester.pump();
+      expect(drain(control), isEmpty);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+      await tester.pump();
+      expect(drain(control), [const ControlAction.paste('来自电脑')]);
+      // 第一次使用时问是否自动同步。
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('不同步'));
+      await tester.pumpAndSettle();
+
+      control.sent.clear();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pump();
+      expect(drain(control), [
+        const ControlAction.key(31, action: .down, metaState: 0x1000),
+        const ControlAction.key(31, action: .up, metaState: 0x1000),
+      ]);
+      expect(find.text('不同步'), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('关闭鼠标快捷键后右键和中键不会传给手机，左键仍能点按', (tester) async {
+      final (control, center) = await openScreen(tester, mouseShortcuts: false);
+      for (final button in [kSecondaryButton, kMiddleMouseButton]) {
+        await tester.tapAt(center, buttons: button, kind: .mouse);
+        await tester.pump();
+        expect(drain(control), isEmpty);
+      }
+      await tester.tapAt(center, kind: .mouse);
+      await tester.pump();
+      expect(drain(control).whereType<ControlTouch>(), isNotEmpty);
+    });
+
+    testWidgets('鼠标右键是返回，中键回主屏幕', (tester) async {
+      final (control, center) = await openScreen(tester);
+      for (final (button, code) in [
+        (kSecondaryButton, 4),
+        (kMiddleMouseButton, 3),
+      ]) {
+        await tester.tapAt(center, buttons: button, kind: .mouse);
+        await tester.pump();
+        expect(drain(control).whereType<ControlKey>(), [
+          ControlAction.key(code, action: .down),
+          ControlAction.key(code, action: .up),
+        ]);
+      }
+    });
+
+    testWidgets('返回手势发给手机，第一次用时说明怎么退出画面', (tester) async {
+      final (control, _) = await openScreen(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(drain(control), [
+        ControlAction.key(4, action: .down),
+        ControlAction.key(4, action: .up),
+      ]);
+      expect(find.textContaining('返回手势会发给手机'), findsOneWidget);
+
+      await tester.pumpAndSettle(const Duration(seconds: 7));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('返回手势会发给手机'), findsNothing);
+    });
+
+    testWidgets('关闭手机屏幕只关显示，再点一次点亮；锁定手机才发送休眠键', (tester) async {
+      final (control, _) = await openScreen(tester);
+      RemoteTools tools() =>
+          tester.widget<ExitHandle>(find.byType(ExitHandle)).tools;
+      tools().onScreenOff!();
+      await tester.pumpAndSettle();
+      tools().onScreenOff!();
+      await tester.pumpAndSettle();
+      expect(drain(control), const [
+        ControlAction.screenPower(on: false),
+        ControlAction.screenPower(on: true),
+      ]);
+      tools().onLock!();
+      await tester.pump();
+      expect(drain(control).first, const ControlAction.key(223, action: .down));
+    });
   });
 }
 
@@ -1239,6 +1472,14 @@ class _Devices implements DeviceReader {
 }
 
 class _Settings implements SettingsManagement {
+  Preferences _values = Preferences();
+
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  Future<Preferences> read() async => _values;
+
+  @override
+  Future<Preferences> update(
+    PreferenceChanges changes, {
+    int? expectedRevision,
+  }) async => _values = _values.apply(changes);
 }

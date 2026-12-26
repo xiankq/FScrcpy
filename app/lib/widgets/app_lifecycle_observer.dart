@@ -11,6 +11,7 @@ final class AppLifecycleObserver {
   AppLifecycleObserver({
     required this.setVisible,
     required this.shutdown,
+    this.confirmQuit,
     this.diagnostics,
   });
 
@@ -19,6 +20,9 @@ final class AppLifecycleObserver {
   final DiagnosticLog? diagnostics;
   final Future<void> Function(bool)? setVisible;
   final Future<void> Function()? shutdown;
+
+  /// 退出前需要用户决定时给出；返回 false 取消这次退出。
+  final Future<bool> Function()? confirmQuit;
   AppLifecycleListener? _listener;
   bool _disposed = false;
 
@@ -33,9 +37,10 @@ final class AppLifecycleObserver {
     if (state != null) await _apply(state);
   }
 
-  /// 桌面退出总是成功：清理有时限，超时或失败只记入诊断，不阻止退出。
+  /// 用户确认后，桌面退出总是成功：清理有时限，超时或失败只记入诊断，不阻止退出。
   /// 没收尾的连接、服务器和手机上的临时程序在下次启动时按恢复记录清理。
   Future<AppExitResponse> requestExit() async {
+    if (await confirmQuit?.call() == false) return AppExitResponse.cancel;
     final watch = Stopwatch()..start();
     try {
       await Future<void>.sync(() => shutdown?.call()).timeout(quitTimeout);

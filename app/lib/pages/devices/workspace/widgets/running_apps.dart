@@ -53,35 +53,37 @@ class RunningApps extends HookConsumerWidget {
     }, [online, id]);
     final apps = result?.value?.apps ?? const <DeviceApp>[];
     final loading = result != null && result.isLoading && !result.hasValue;
-    return SliverToBoxAdapter(
-      child: WorkspaceAppGrid(
-        title: context.l10n.devicesRunningApps,
-        deviceId: id,
-        apps: apps,
-        loading: loading,
-        onOpen: (source, app) async {
-          await openPhoneApp(context, ref, device, app, source: source);
-          if (context.mounted) refresh();
-        },
-        actionLabel: context.l10n.devicesAllApps,
-        onAction: online
-            ? () => AppsRoute(deviceId: id).push<void>(context)
-            : () => offerDeviceConnection(context, ref, device),
-        empty: result?.hasError == true
-            ? AppButton(
-                role: AppButtonRole.text,
-                size: AppButtonSize.section,
-                onPressed: refresh,
-                label: context.l10n.devicesLoadFailedRetry,
-              )
-            : Text(
-                online
-                    ? context.l10n.devicesNoRunningApps
-                    : context.l10n.devicesRunningAppsOffline,
-                style: AppTypography.of(context).subheadline
-                    .copyWith(color: AppColors.of(context).textSecondary),
-              ),
-      ),
+    return WorkspaceAppGrid(
+      title: context.l10n.devicesRunningApps,
+      deviceId: id,
+      apps: apps,
+      loading: loading,
+      onOpen: (app) async {
+        await openPhoneApp(context, ref, device, app);
+        if (context.mounted) refresh();
+      },
+      onMenu: (source, app) async {
+        await openPhoneApp(context, ref, device, app, chooseAt: source);
+        if (context.mounted) refresh();
+      },
+      actionLabel: context.l10n.devicesAllApps,
+      onAction: online
+          ? () => AppsRoute(deviceId: id).push<void>(context)
+          : () => offerDeviceConnection(context, ref, device),
+      empty: result?.hasError == true
+          ? AppButton(
+              role: AppButtonRole.text,
+              size: AppButtonSize.section,
+              onPressed: refresh,
+              label: context.l10n.devicesLoadFailedRetry,
+            )
+          : Text(
+              online
+                  ? context.l10n.devicesNoRunningApps
+                  : context.l10n.devicesRunningAppsOffline,
+              style: AppTypography.of(context).subheadline
+                  .copyWith(color: AppColors.of(context).textSecondary),
+            ),
     );
   }
 }

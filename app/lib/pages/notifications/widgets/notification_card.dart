@@ -1,18 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/devices/device_notifications.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
-import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/pages/apps/widgets/phone_app_icon.dart';
-import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/router/open_notification.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
-import 'package:fscrcpy/widgets/dialogs.dart';
 
 class NotificationCard extends HookConsumerWidget {
   const NotificationCard({
@@ -47,32 +44,13 @@ class NotificationCard extends HookConsumerWidget {
       if (opening.value || !isCurrent()) return;
       opening.value = true;
       try {
-        try {
-          final result = await notifications.openNotification(
-            device.id,
-            notification.id,
-          );
-          if (!context.mounted || !isCurrent()) return;
-          if (!result.located) {
-            feedback(context, context.l10n.pagesNotificationOriginalMissing);
-          }
-        } catch (error) {
-          if (!context.mounted || !isCurrent()) return;
-          feedback(
-            context,
-            failureMessage(
-              error,
-              fallback: context.l10n.pagesNotificationOpenOnPhoneFailed,
-            ),
-          );
-          if (error is! RequestFailure ||
-              error.code != 'authentication_required') {
-            return;
-          }
-        }
-        if (context.mounted && isCurrent()) {
-          await openRemoteRoute(context, deviceId: device.id);
-        }
+        await openPhoneNotification(
+          context,
+          notifications,
+          deviceId: device.id,
+          notificationId: notification.id,
+          current: isCurrent,
+        );
       } finally {
         if (isCurrent()) opening.value = false;
       }

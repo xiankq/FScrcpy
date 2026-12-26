@@ -22,7 +22,6 @@ import 'package:fscrcpy/widgets/async_content.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/file_browser.dart';
-import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/status_tag.dart';
@@ -138,13 +137,6 @@ class TransferDetailsPage extends HookConsumerWidget {
       title: standaloneConflict
           ? context.l10n.transfersSameName
           : context.l10n.transfersDetailsTitle,
-      actions: [
-        GlassActionIcon(
-          onPressed: query.isLoading ? null : refresh,
-          tooltip: context.l10n.transfersRecheck,
-          icon: AppRefreshIcon(refreshing: query.isLoading),
-        ),
-      ],
       bottom: switch (query.value) {
         final data? => bottomAction(data),
         null => null,

@@ -10,12 +10,23 @@ import 'package:fscrcpy/core/media/media_capabilities_provider.dart';
 import 'package:fscrcpy/core/media/audio_sources_provider.dart';
 import 'package:fscrcpy/widgets/remote_views.dart';
 
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+
 import 'exit_handle.dart';
+import 'remote_window_toolbar.dart';
 
 /// 所有画面读取同一设备音源；静音只改变本机输出，不停止远端采集。
 class RemoteAudioControl extends HookConsumerWidget {
-  const RemoteAudioControl({super.key, required this.deviceId});
+  const RemoteAudioControl({
+    super.key,
+    required this.deviceId,
+    this.compact = false,
+  });
   final String deviceId;
+
+  /// 桌面工具条里的图标按钮，不带标签。
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,51 +100,70 @@ class RemoteAudioControl extends HookConsumerWidget {
         : source?.status == DeviceAudioStatus.playing
         ? context.l10n.controlAudioPlaying
         : context.l10n.controlAudioNotPlaying;
-    return RemoteToolAction(
-      icon: muted || source == null ? LucideIcons.volumeX : LucideIcons.volume2,
-      label: context.l10n.controlAudioLabel,
-      description: context.l10n.controlAudioDescription(label, status),
-      onPressed: !online || unsupported || busy.value || query.isLoading
-          ? null
-          : () async {
-              busy.value = true;
-              try {
-                if (!uncertain) {
-                  final views = RemoteViewsScope.of(context);
-                  final audioTarget = DeviceAudioTarget(
-                    deviceId: deviceId,
-                    sourceId: target?.sourceId,
+    // 记住这台设备要不要声音，下次打开画面时照做。
+    Future<void> remember(bool play) => ref
+        .read(preferencesProvider.notifier)
+        .updateDevice(deviceId, DevicePreferences(audioOnOpen: play));
+    final icon = muted || source == null
+        ? LucideIcons.volumeX
+        : LucideIcons.volume2;
+    final description = context.l10n.controlAudioDescription(label, status);
+    final onPressed = !online || unsupported || busy.value || query.isLoading
+        ? null
+        : () async {
+            busy.value = true;
+            try {
+              if (!uncertain) {
+                final views = RemoteViewsScope.of(context);
+                final audioTarget = DeviceAudioTarget(
+                  deviceId: deviceId,
+                  sourceId: target?.sourceId,
+                );
+                if (cleanup != null) {
+                  await sourceOwner.stopAudio(audioTarget);
+                } else if (source == null) {
+                  await views.startAudio(deviceId);
+                  await remember(true);
+                } else if (paused) {
+                  await views.resumeAudio(audioTarget);
+                } else {
+                  await sourceOwner.changeAudioVolume(
+                    audioTarget,
+                    muted: !muted,
                   );
-                  if (cleanup != null) {
-                    await sourceOwner.stopAudio(audioTarget);
-                  } else if (source == null) {
-                    await views.startAudio(deviceId);
-                  } else if (paused) {
-                    await views.resumeAudio(audioTarget);
-                  } else {
-                    await sourceOwner.changeAudioVolume(
-                      audioTarget,
-                      muted: !muted,
-                    );
-                  }
+                  await remember(muted);
                 }
-                if (!ownsScope()) return;
-                await ref.refresh(queryProvider.future).then<void>((_) {});
-                if (ownsScope()) failure.value = null;
-              } catch (error) {
-                if (ownsScope()) {
-                  failure.value = failureText(
-                    error,
-                    fallback: AppText(
-                      'controlAudioChangeFailed',
-                      (l10n) => l10n.controlAudioChangeFailed,
-                    ),
-                  );
-                }
-              } finally {
-                if (ownsScope()) busy.value = false;
               }
-            },
-    );
+              if (!ownsScope()) return;
+              await ref.refresh(queryProvider.future).then<void>((_) {});
+              if (ownsScope()) failure.value = null;
+            } catch (error) {
+              if (ownsScope()) {
+                failure.value = failureText(
+                  error,
+                  fallback: AppText(
+                    'controlAudioChangeFailed',
+                    (l10n) => l10n.controlAudioChangeFailed,
+                  ),
+                );
+              }
+            } finally {
+              if (ownsScope()) busy.value = false;
+            }
+          };
+    return compact
+        ? RemoteToolbarButton(
+            icon: icon,
+            label: label,
+            description: description,
+            active: source != null && !muted && !paused,
+            onPressed: onPressed,
+          )
+        : RemoteToolAction(
+            icon: icon,
+            label: context.l10n.controlAudioLabel,
+            description: description,
+            onPressed: onPressed,
+          );
   }
 }

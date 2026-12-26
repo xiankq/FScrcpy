@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -7,11 +9,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/pages/files/file_actions.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/file_drop.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
@@ -28,9 +32,15 @@ const _minTitleWidth = 96.0;
 const _rowChromeWidth =
     2 * DesignTokens.componentListRowPadding +
     DesignTokens.componentDeviceTileSize +
-    DesignTokens.componentListRowGap +
-    DesignTokens.spacingXs +
+    2 * DesignTokens.componentListRowGap +
     2 * DesignTokens.componentChipPadding;
+
+/// 单行设备除名称、说明和按钮文字外的宽度，另留一点余量给字形取整。
+const _restRowChromeWidth =
+    2 * DesignTokens.componentListRowPadding +
+    2 * DesignTokens.componentListRowGap +
+    2 * DesignTokens.componentChipPadding +
+    DesignTokens.spacingLg;
 
 double _textWidth(
   BuildContext context,
@@ -49,6 +59,10 @@ double _textWidth(
   return width;
 }
 
+/// 用户没有要求连接、也没有在连接的设备；列表里收成单行，排在后面。
+bool deviceAtRest(DeviceSnapshot device) =>
+    device.status == .offline && !hasDeviceConnectionIntent(device);
+
 /// 设备列表行（Ardot 列表行「前导=设备 · 按钮」37:841）：52 点设备块、设备名、
 /// 状态 · 连接方式，行尾为区块尺寸次要按钮。放在设备分组卡片内，分屏选中时铺 `primary-container`。
 class DeviceCard extends HookConsumerWidget implements GroupedRow {
@@ -65,7 +79,9 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
   final VoidCallback? onOpen;
 
   @override
-  double get separatorIndent => deviceRowSeparatorIndent;
+  double get separatorIndent => deviceAtRest(device)
+      ? DesignTokens.componentListRowPadding
+      : deviceRowSeparatorIndent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -183,13 +199,12 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
       detail = deviceTransportLabel(current);
     }
     final identity = DeviceIdentity(device: current, compact: compact);
+    final endpoint = current.transport == .usb
+        ? null
+        : deviceEndpointLabel(current);
+    final note = detail == null ? status : '$status · $detail';
     // 地址作为整体换行，不从中间断开。
-    final subtitle = Text.rich(
-      textKeepingToken(
-        detail == null ? status : '$status · $detail',
-        current.transport == .usb ? null : deviceEndpointLabel(current),
-      ),
-    );
+    final subtitle = Text.rich(textKeepingToken(note, endpoint));
     final name = deviceName(current);
     final actionLabel = switch (current.status) {
       _ when stopping.value == true => context.l10n.devicesDisconnecting,
@@ -213,57 +228,119 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
       label: actionLabel,
     );
 
-    return Semantics(
-      selected: selected,
-      customSemanticsActions: {
-        CustomSemanticsAction(label: context.l10n.devicesActionsSemantics):
-            openMenu,
-      },
-      child: GestureDetector(
-        onSecondaryTapUp: (details) => openMenu(details.globalPosition),
-        child: Material(
-          color: selected ? colors.primaryContainer : colors.card.withAlpha(0),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // 按钮放在行尾时设备名剩下的宽度；放不下名称里最长的一段或低于下限时，
-              // 按钮改到副标题下方，免得设备名被拆成逐字换行（英文按钮文字更长）。
-              final scaler = MediaQuery.textScalerOf(context);
-              final type = AppTypography.of(context);
-              final titleWidth =
-                  constraints.maxWidth -
-                  _rowChromeWidth -
-                  _textWidth(context, actionLabel, type.label, scaler);
-              final longestWord = longestWordWidth(context, name, type.body);
-              final stacked =
-                  titleWidth < scaler.scale(_minTitleWidth) ||
-                  titleWidth < longestWord ||
-                  titleWidth <
-                      longestWordWidth(context, status, type.subheadline);
-              return AppListRow(
-                selected: selected,
-                leading: identity,
-                title: Text(name),
-                titleMaxLines: 2,
-                subtitleMaxLines: null,
-                subtitle: stacked
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          subtitle,
-                          const SizedBox(height: DesignTokens.spacingXs),
-                          action,
-                        ],
-                      )
-                    : subtitle,
-                trailing: stacked ? null : action,
-                onTap:
-                    onOpen ??
-                    () =>
-                        WorkspaceRoute(deviceId: device.id).push<void>(context),
-                onLongPress: openMenu,
-              );
-            },
+    // 没连上的设备只占一行，把位置留给正在用的。
+    if (deviceAtRest(current) && !starting.value && !pending.value) {
+      return Semantics(
+        selected: selected,
+        customSemanticsActions: {
+          CustomSemanticsAction(label: context.l10n.devicesActionsSemantics):
+              openMenu,
+        },
+        child: GestureDetector(
+          onSecondaryTapUp: (details) => openMenu(details.globalPosition),
+          child: Material(
+            color: selected
+                ? colors.primaryContainer
+                : colors.card.withAlpha(0),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // 设备名放得下才在同一行右侧写说明，否则说明移到名称下面。
+                final value = detail ?? status;
+                final scaler = MediaQuery.textScalerOf(context);
+                final type = AppTypography.of(context);
+                final inline =
+                    _textWidth(context, name, type.body, scaler) +
+                        _textWidth(context, value, type.subheadline, scaler) +
+                        _textWidth(context, actionLabel, type.label, scaler) <=
+                    constraints.maxWidth - _restRowChromeWidth;
+                return AppListRow(
+                  selected: selected,
+                  title: Text(name),
+                  titleMaxLines: inline ? 1 : 2,
+                  value: inline ? value : null,
+                  subtitle: inline ? null : Text(value),
+                  trailing: action,
+                  onTap:
+                      onOpen ??
+                      () =>
+                          WorkspaceRoute(deviceId: device.id)
+                              .push<void>(context),
+                  onLongPress: openMenu,
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    }
+
+    return FileDropRegion(
+      label: context.l10n.filesDropToSendDevice(name),
+      onDrop: connected
+          ? (paths) => unawaited(sendPaths(context, ref, current, paths))
+          : null,
+      child: Semantics(
+        selected: selected,
+        customSemanticsActions: {
+          CustomSemanticsAction(label: context.l10n.devicesActionsSemantics):
+              openMenu,
+        },
+        child: GestureDetector(
+          onSecondaryTapUp: (details) => openMenu(details.globalPosition),
+          child: Material(
+            color: selected
+                ? colors.primaryContainer
+                : colors.card.withAlpha(0),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // 按钮放在行尾时设备名剩下的宽度；放不下名称里最长的一段或低于下限时，
+                // 按钮改到副标题下方，免得设备名被拆成逐字换行（英文按钮文字更长）。
+                final scaler = MediaQuery.textScalerOf(context);
+                final type = AppTypography.of(context);
+                final titleWidth =
+                    constraints.maxWidth -
+                    _rowChromeWidth -
+                    _textWidth(context, actionLabel, type.label, scaler);
+                final longestWord = longestWordWidth(context, name, type.body);
+                final stacked =
+                    titleWidth < scaler.scale(_minTitleWidth) ||
+                    titleWidth < longestWord ||
+                    titleWidth <
+                        longestWordWidth(
+                          context,
+                          // 地址可以单独换到下一行，不为它挪按钮。
+                          endpoint == null
+                              ? note
+                              : note.replaceFirst(endpoint, ''),
+                          type.subheadline,
+                        );
+                return AppListRow(
+                  selected: selected,
+                  leading: identity,
+                  title: Text(name),
+                  titleMaxLines: 2,
+                  subtitleMaxLines: null,
+                  subtitle: stacked
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            subtitle,
+                            const SizedBox(height: DesignTokens.spacingXs),
+                            action,
+                          ],
+                        )
+                      : subtitle,
+                  trailing: stacked ? null : action,
+                  onTap:
+                      onOpen ??
+                      () =>
+                          WorkspaceRoute(deviceId: device.id)
+                              .push<void>(context),
+                  onLongPress: openMenu,
+                );
+              },
+            ),
           ),
         ),
       ),

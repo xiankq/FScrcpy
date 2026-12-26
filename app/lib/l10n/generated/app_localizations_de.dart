@@ -158,7 +158,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonStatusWaitingReconnect => 'Warten auf Verbindung';
 
   @override
-  String get commonStatusOffline => 'Offline';
+  String get commonStatusOffline => 'Getrennt';
 
   @override
   String get commonStatusConnected => 'Verbunden';
@@ -226,7 +226,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonStatusFinalizing => 'Wird geprüft und gespeichert';
 
   @override
-  String get commonStatusInterrupted => 'Unterbrochen, bitte prüfen';
+  String get commonStatusInterrupted => 'Unterbrochen';
 
   @override
   String get commonStatusSkipped => 'Übersprungen';
@@ -425,10 +425,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonCacheCleanAction => 'Temporäre Dateien bereinigen';
 
   @override
+  String commonQuitTransfersTitle(int count) {
+    return '$count Übertragungen laufen noch. Trotzdem beenden?';
+  }
+
+  @override
+  String get commonQuitTransfersMessage =>
+      'Beim Beenden werden die Übertragungen angehalten. Sie lassen sich beim nächsten Start fortsetzen.';
+
+  @override
+  String get commonQuitAnyway => 'Beenden';
+
+  @override
+  String commonCacheRaiseLimit(String size) {
+    return 'Auf $size erhöhen';
+  }
+
+  @override
+  String commonCacheLimitRaised(String size) {
+    return 'Speicherlimit ist jetzt $size';
+  }
+
+  @override
+  String get commonCacheLimitFailed =>
+      'Speicherlimit konnte nicht geändert werden. Erneut versuchen.';
+
+  @override
   String get commonCacheReduceSelection => 'Zurück, weniger auswählen';
 
   @override
-  String get commonCachePrepareFailedTitle => 'Originale derzeit nicht bereit';
+  String get commonCachePrepareFailedTitle =>
+      'Diese Datei lässt sich gerade nicht öffnen';
 
   @override
   String get commonCachePrepareFailed =>
@@ -439,7 +466,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlWakeStaleConnection =>
-      'Die Verbindung dieser Aktivierungsanfrage hat sich geändert. Aktuellen Bildschirm prüfen.';
+      'Das Smartphone wurde gerade neu verbunden. Bitte erneut einschalten.';
 
   @override
   String get controlWakeUnconfirmed =>
@@ -451,7 +478,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlAppWindowOpenFailed =>
-      'App-Fenster konnte nicht geöffnet werden. Auf dem Smartphone-Bildschirm fortfahren.';
+      'App konnte nicht im Fenster geöffnet werden. Stattdessen den Smartphone-Bildschirm verwenden.';
 
   @override
   String get controlRatioUnconfirmed =>
@@ -462,7 +489,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlCloseLaunchMessage =>
-      'Die App läuft möglicherweise bereits auf dem Smartphone. Nur diese Steuerungssitzung wird geschlossen, die eigentliche Aufgabe bleibt erhalten. Erneutes Öffnen ist später möglich und kann die bestehende Aufgabe verschieben.';
+      'Die App bleibt auf dem Smartphone. Ihr Fenster lässt sich später wieder öffnen.';
 
   @override
   String get controlCloseLaunchConfirm => 'Schließen';
@@ -473,14 +500,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlWindowCloseUnconfirmed =>
-      'Nicht bestätigt, dass das Fenster geschlossen ist. Zuerst „Aktuelle Aktivität“ prüfen.';
+      'Der Bildschirm ist möglicherweise noch geöffnet.';
 
   @override
   String get controlWindowClosedCheckAutoSleep =>
       'Fenster geschlossen. Auf dem Smartphone prüfen, ob die automatische Bildschirmabschaltung wieder aktiv ist.';
 
   @override
-  String get controlConnectionUnverified => 'Verbindung nicht bestätigt';
+  String get controlConnectionUnverified => 'Verbindung wird geprüft';
 
   @override
   String get controlPhoneScreenClosed =>
@@ -492,7 +519,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlSessionNotThisWindow =>
-      'Die bestehende Sitzung gehört nicht zu diesem Steuerungsfenster.';
+      'Dieser Bildschirm gehört zu einem anderen Fenster. Bitte erneut öffnen.';
 
   @override
   String get controlIntentNotThisWindow =>
@@ -500,7 +527,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlReceiptNotThisWindow =>
-      'Diese Sitzungsbestätigung gehört nicht zu diesem Steuerungsfenster.';
+      'Dieser Bildschirm ist nicht mehr gültig. Bitte erneut öffnen.';
 
   @override
   String get controlConnectionNotConfirmed =>
@@ -540,11 +567,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlRecheckingActivity =>
-      'Aktivität wird erneut geprüft. Bis dahin ist die Steuerung pausiert.';
+      'Verbindung zum Smartphone wird wiederhergestellt. Danach geht es weiter.';
 
   @override
   String get controlRestoreFailed =>
-      'Vorheriger Bildschirm konnte nicht wiederhergestellt werden. Zuerst „Aktuelle Aktivität“ prüfen.';
+      'Der vorherige Bildschirm lässt sich nicht wiederherstellen. Bitte erneut öffnen.';
 
   @override
   String get controlDisplaySettingsFailed =>
@@ -632,6 +659,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlSettingsTitle => 'Anzeige & Steuerung';
 
   @override
+  String get controlPictureQuality => 'Bildqualität';
+
+  @override
   String controlSettingsWindowFailed(String name) {
     return 'Bildschirmeinstellungen für $name nicht aktualisiert. Dieses Fenster schließen und neu öffnen.';
   }
@@ -640,16 +670,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlClarity => 'Auflösung';
 
   @override
+  String get controlAdvancedQuality => 'Erweitert';
+
+  @override
   String get controlFrameRateLimit => 'Max. Bildrate';
 
   @override
   String get controlActiveScreens => 'Aktive Bildschirme';
 
   @override
-  String get controlScreenAndPhone => 'Bild und Smartphone-Display';
+  String get controlShowNavigationKeys => 'Navigationsleiste';
 
   @override
-  String get controlShowNavigationKeys => 'Navigationsleiste';
+  String get controlMouseShortcuts =>
+      'Rechtsklick: Zurück, Mittelklick: Startbildschirm';
 
   @override
   String get controlWakeOnStart => 'Bildschirm beim Öffnen einschalten';
@@ -735,7 +769,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlScreenshotCached =>
-      'Der Screenshot liegt im Zwischenspeicher dieses Geräts und ist noch nicht gespeichert.';
+      'Der Screenshot ist auf diesem Gerät gespeichert. Hier kannst du ihn teilen.';
 
   @override
   String get controlScreenshotPausedNote =>
@@ -749,16 +783,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlScreenshotSave => 'In Dateien sichern';
 
   @override
+  String get controlScreenshotSaved => 'Screenshot gespeichert';
+
+  @override
+  String get controlScreenshotSavedCopied =>
+      'Screenshot gespeichert und kopiert';
+
+  @override
   String get controlPhone => 'Smartphone';
 
   @override
-  String get controlAppWindowOpenFailedTitle => 'App-Fenster nicht geöffnet';
+  String get controlAppWindowOpenFailedTitle =>
+      'App konnte nicht im Fenster geöffnet werden';
 
   @override
   String get controlPhoneScreenOpenFailedTitle => 'Bildschirm nicht geöffnet';
 
   @override
-  String get controlSessionEnded => 'Steuerungssitzung beendet';
+  String get controlSessionEnded => 'Bildschirm geschlossen';
 
   @override
   String get controlAdjustIncomplete => 'Bildanpassung unvollständig';
@@ -782,7 +824,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlCheckConnection => 'Verbindung prüfen';
 
   @override
-  String get controlManageActivities => 'Aktivitäten verwalten';
+  String get controlManageActivities => 'Laufendes ansehen';
 
   @override
   String get controlMoveToPhoneScreen => 'Zurück aufs Smartphone';
@@ -800,22 +842,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get controlStepServiceStarted => 'Bildschirmdienst gestartet';
+  String get controlStepServiceStarted => 'Smartphone-Bildschirm bereit';
 
   @override
-  String get controlStepServiceFailed => 'Bildschirmdienst nicht gestartet';
+  String get controlStepServiceFailed =>
+      'Smartphone konnte Bildschirm nicht vorbereiten';
 
   @override
-  String get controlStepServiceStarting => 'Bildschirmdienst wird gestartet…';
+  String get controlStepServiceStarting =>
+      'Smartphone bereitet den Bildschirm vor…';
 
   @override
-  String get controlStepFirstFrame => 'Erstes Bild empfangen';
+  String get controlStepFirstFrame => 'Bildschirm anzeigen';
 
   @override
-  String get controlStepFirstFrameFailed => 'Kein erstes Bild empfangen';
+  String get controlStepFirstFrameFailed => 'Kein Bild empfangen';
 
   @override
-  String get controlStepFirstFrameReceiving => 'Erstes Bild wird empfangen…';
+  String get controlStepFirstFrameReceiving => 'Warten auf das Bild…';
 
   @override
   String get controlNavHome => 'Startbildschirm';
@@ -824,10 +868,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlNavRecents => 'Letzte Apps';
 
   @override
-  String get controlAudioRecheck => 'Audio erneut prüfen';
+  String get controlAudioRecheck => 'Ton erneut prüfen';
 
   @override
-  String get controlAudioRetryCleanup => 'Audio-Bereinigung wiederholen';
+  String get controlAudioRetryCleanup => 'Ton erneut ausschalten';
 
   @override
   String get controlAudioResume => 'Audio fortsetzen';
@@ -840,7 +884,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlAudioConnectionUnverified =>
-      'Verbindung nicht bestätigt, Audiostatus unbekannt';
+      'Verbindung wird wiederhergestellt. Ton pausiert.';
 
   @override
   String get controlAudioRequiresAndroid11 =>
@@ -855,7 +899,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die letzte Wiedergabe ist noch nicht ganz beendet. Zuerst Smartphone-Audio stoppen, dann erneut abspielen.';
 
   @override
-  String get controlAudioChecking => 'Audiostatus wird geprüft';
+  String get controlAudioChecking => 'Ton wird geprüft';
 
   @override
   String get controlAudioMutedLocally =>
@@ -927,13 +971,53 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlModeFullScreen => 'Ganzer Bildschirm';
 
   @override
-  String get controlSleep => 'Bildschirm aus';
+  String get controlSleep => 'Smartphone sperren';
 
   @override
-  String get controlConvertToAppWindow => 'Als App-Fenster öffnen';
+  String get controlPhoneScreenOff => 'Smartphone-Display ausschalten';
+
+  @override
+  String get controlPhoneScreenOn => 'Smartphone-Display einschalten';
+
+  @override
+  String get controlPhoneScreenOffNotice =>
+      'Das Smartphone-Display ist aus. Hier geht es normal weiter. Die Ein/Aus-Taste schaltet es wieder ein.';
+
+  @override
+  String get controlBackGestureNotice =>
+      'Die Zurück-Geste geht an das Smartphone. Zum Verlassen auf den Griff am Rand tippen, dann „Bildschirm schließen“.';
+
+  @override
+  String get controlConvertToAppWindow => 'In eigenem Fenster';
 
   @override
   String get controlKeyboard => 'Tastatur';
+
+  @override
+  String get controlInputMethod => 'Mit Eingabemethode tippen';
+
+  @override
+  String get controlPinWindow => 'Im Vordergrund halten';
+
+  @override
+  String get controlUnpinWindow => 'Nicht mehr im Vordergrund';
+
+  @override
+  String get controlClipboardOfferTitle =>
+      'Zwischenablage automatisch synchronisieren?';
+
+  @override
+  String get controlClipboardOfferMessage =>
+      'Während du den Smartphone-Bildschirm nutzt, wird kopierter Text auf beiden Seiten geteilt, auch Passwörter. Das lässt sich in der Geräteverwaltung ändern.';
+
+  @override
+  String get controlClipboardOfferAccept => 'Synchronisieren';
+
+  @override
+  String get controlClipboardOfferDecline => 'Nicht synchronisieren';
+
+  @override
+  String get controlReviewActivities => 'Ansehen';
 
   @override
   String get controlRotate => 'Drehen';
@@ -995,7 +1079,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get routerSessionGone =>
-      'Die ursprüngliche Steuerungssitzung ist nicht mehr verfügbar.';
+      'Dieser Bildschirm ist geschlossen. Bitte erneut öffnen.';
 
   @override
   String get routerWindowLostScreen =>
@@ -1019,7 +1103,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get routerSessionEnded =>
-      'Diese Steuerungssitzung ist beendet. Über die Geräteübersicht einen neuen Bildschirm öffnen.';
+      'Dieser Bildschirm ist geschlossen. Bitte erneut öffnen.';
 
   @override
   String get routerInvalidPath =>
@@ -1315,6 +1399,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get coreDeliveryNoLocalLocation =>
       'Das System hat keinen Speicherort auf diesem Gerät zurückgegeben.';
+
+  @override
+  String get coreSaveLocationUnavailable =>
+      'Der Ordner „Downloads“ wurde nicht gefunden. Wähle einen Speicherort.';
+
+  @override
+  String get coreRevealFailed => 'Der Ordner konnte nicht geöffnet werden.';
 
   @override
   String get coreDeliveryLocationInsideOriginal =>
@@ -2377,7 +2468,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get coreVideoSessionEndedUnexpectedly =>
-      'Die Bildschirmverbindung zum Smartphone wurde unerwartet beendet. Erneut öffnen.';
+      'Der Bildschirm wurde unterbrochen. Bitte erneut öffnen.';
 
   @override
   String get coreVideoOpenStopped =>
@@ -3098,18 +3189,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get coreActivitiesConnectionStopImpact =>
-      'Trennt dieses Smartphone und beendet seine Steuerungssitzungen und Übertragungen. Andere Smartphones sind nicht betroffen.';
+      'Trennt dieses Smartphone und beendet seine Bildschirme und Übertragungen. Andere bleiben unberührt.';
 
   @override
   String get coreActivitiesSessionStopImpact =>
-      'Schließt nur diese Steuerungssitzung. Die App läuft auf dem Smartphone weiter und wird nicht beendet.';
+      'Schließt nur diesen Bildschirm. Die App bleibt auf dem Smartphone geöffnet.';
 
   @override
-  String get coreActivitiesObservation => 'Mitteilungen & Anrufe';
+  String get coreActivitiesObservation => 'Benachrichtigungen und Anrufe';
 
   @override
   String get coreActivitiesObservationStopImpact =>
-      'Beendet die Überwachung von Benachrichtigungen und Anrufen nur für dieses Smartphone.';
+      'Benachrichtigungen und Anrufe dieses Smartphones werden nicht mehr empfangen.';
 
   @override
   String get coreActivitiesAudio => 'Smartphone-Audio';
@@ -3184,7 +3275,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get coreRecoveryVerifying =>
-      'Verbindung zum Smartphone wird geprüft. Es geht automatisch weiter – gleich erneut versuchen.';
+      'Verbindung zum Smartphone wird wiederhergestellt. Danach geht es automatisch weiter.';
 
   @override
   String get coreRecoveryEnded => 'Statuswiederherstellung beendet.';
@@ -3383,7 +3474,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sysControlAppOpenMayBeSubmitted =>
-      'Die App wird möglicherweise bereits geöffnet. Smartphone prüfen und diesen Eintrag schließen, bevor sie erneut geöffnet wird.';
+      'Unklar, ob die App geöffnet wurde. Auf dem Smartphone nachsehen und bei Bedarf erneut tippen.';
 
   @override
   String get sysControlAppOpenNotFound =>
@@ -3395,7 +3486,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sysControlAppOpenPending =>
-      'Das Ergebnis des App-Starts muss geprüft werden. Die Anfrage wird nicht erneut gesendet.';
+      'Unklar, ob die App geöffnet wurde. Auf dem Smartphone nachsehen und bei Bedarf erneut tippen.';
 
   @override
   String get sysControlAppOpenRevoked => 'Dieser App-Start wurde abgebrochen.';
@@ -4383,7 +4474,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sysDeviceStateVerifying =>
-      'Verbindung zum Smartphone wird geprüft. Es geht automatisch weiter – gleich erneut versuchen.';
+      'Verbindung zum Smartphone wird wiederhergestellt. Danach geht es automatisch weiter.';
 
   @override
   String get sysDeviceStatusUnreadable =>
@@ -4527,7 +4618,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sysErrorAtomicSaveUnavailable =>
-      'Das Original kann an diesem Ort nicht sicher gespeichert werden. Lokalen Zwischenspeicherort prüfen und erneut versuchen.';
+      'Hier können keine Dateien gespeichert werden. Anderen Ordner wählen und erneut versuchen.';
 
   @override
   String get sysErrorAudioFocusDenied =>
@@ -5721,8 +5812,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get devicesWelcomeTitle => 'Erstes Smartphone hinzufügen';
 
   @override
-  String get devicesWelcomeMessage =>
-      'Smartphone per Kopplungscode, QR-Code, USB oder IP-Adresse verbinden.';
+  String get devicesWelcomeCan =>
+      'Smartphone-Bildschirm sehen und bedienen, Benachrichtigungen und Anrufhinweise erhalten, Fotos und Dateien übertragen';
+
+  @override
+  String get devicesWelcomeNoInstall =>
+      'Auf dem Smartphone ist keine App nötig. Für Android-Geräte';
+
+  @override
+  String get devicesWelcomeSteps =>
+      'Beim ersten Mal „Debugging über WLAN“ auf dem Smartphone aktivieren und einen QR-Code scannen';
+
+  @override
+  String get devicesAlertsOfferTitle =>
+      'Smartphone-Benachrichtigungen auf diesem Gerät anzeigen?';
+
+  @override
+  String get devicesAlertsOfferMessage =>
+      'Auch Anrufe werden gemeldet. Das lässt sich später in den Einstellungen ändern.';
+
+  @override
+  String get devicesAlertsOfferAccept => 'Hinweise aktivieren';
+
+  @override
+  String get devicesAlertsOfferDecline => 'Nein danke';
 
   @override
   String get devicesSwitchToIp => 'Per IP verbinden';
@@ -6071,7 +6184,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Adresse und Port prüfen und erneut prüfen.';
 
   @override
-  String get devicesCheckIdentityReady => 'Autorisierungsidentität bereit';
+  String get devicesCheckIdentityReady =>
+      'Schlüssel dieses Geräts ist in Ordnung';
 
   @override
   String get devicesCheckIdentityUnreadable =>
@@ -6284,25 +6398,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setupAddDevice => 'Gerät hinzufügen';
 
   @override
-  String get setupQrGenerateHint =>
-      '„Neu erstellen“ antippen, um einen QR-Code zum Koppeln zu erhalten.';
-
-  @override
-  String get setupQrScanHint =>
-      'Auf dem Smartphone „Debugging über WLAN“ öffnen, „Gerät über QR-Code koppeln“ wählen und diesen Code scannen.';
-
-  @override
   String get setupEditConnectionInfo => 'Verbindungsdaten bearbeiten';
-
-  @override
-  String get setupUsePairingCode => 'Kopplungscode verwenden';
 
   @override
   String get setupRegenerate => 'Neu erstellen';
 
   @override
   String get setupMissingDevice =>
-      'Zuerst prüfen, welches Smartphone eingerichtet werden soll.';
+      'Zuerst das einzurichtende Smartphone auswählen.';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6324,7 +6427,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'Die Autorisierungsidentität dieses Smartphones wird weiterverwendet und das Ziel geprüft. Aktuelle Verbindung und Aktivitäten können unterbrochen werden. Der Geräteeintrag wird erst nach erfolgreicher Prüfung aktualisiert.';
+      'Das Smartphone wird auf dem neuen Weg verbunden. Offene Bildschirme und Übertragungen können abbrechen.';
 
   @override
   String get setupApplyAndConnect => 'Anwenden und verbinden';
@@ -6345,58 +6448,150 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setupNearbyDevices => 'Geräte in der Nähe';
 
   @override
-  String get setupPairingHelp => 'Hilfe zum Kopplungscode';
+  String get setupNearbyScanning => 'Smartphones in der Nähe werden gesucht …';
 
   @override
-  String get setupQrHelp => 'Hilfe zum QR-Code';
+  String get setupNearbyEmpty =>
+      'Noch nichts gefunden. Smartphone mit demselben WLAN wie dieses Gerät verbinden und „Debugging über WLAN“ aktivieren. Es erscheint dann hier.';
 
   @override
-  String get setupUsbHelp => 'Hilfe zu USB';
+  String setupNearbyNewPhone(String tail) {
+    return 'Neues Smartphone · $tail';
+  }
+
+  @override
+  String get setupNearbyNewPhoneUnnamed => 'Neues Smartphone';
+
+  @override
+  String get setupNearbyTapConnect =>
+      'Bereits hinzugefügt. Zum Verbinden tippen';
+
+  @override
+  String get setupNearbyTapEnterCode =>
+      'Das Smartphone zeigt einen Kopplungscode. Zum Eingeben tippen';
+
+  @override
+  String get setupNearbyTapApprove =>
+      'Hier tippen, dann auf dem Smartphone „Zulassen“';
+
+  @override
+  String get setupNearbyNeedsPairing =>
+      'Code oben scannen oder hier tippen, um einen Kopplungscode einzugeben';
+
+  @override
+  String get setupOtherWays => 'Andere Wege';
+
+  @override
+  String get setupWayQrTitle => 'QR-Code scannen';
+
+  @override
+  String get setupWayQrHint =>
+      'Am schnellsten: einmal mit dem Smartphone scannen';
+
+  @override
+  String get setupWayUsbTitle => 'USB-Kabel';
+
+  @override
+  String get setupWayUsbHint => 'Einstecken genügt. Das stabilste Bild';
+
+  @override
+  String get setupWayCodeTitle => 'Sechsstelliger Code';
+
+  @override
+  String get setupWayCodeHint => 'Wenn das Smartphone nicht scannen kann';
+
+  @override
+  String get setupWayIpTitle => 'IP-Adresse';
+
+  @override
+  String get setupWayIpHint =>
+      'Für Smartphones im virtuellen Netz oder mit bereits aktiver IP-Verbindung';
+
+  @override
+  String get setupUsbPageTitle => 'Per Kabel verbinden';
+
+  @override
+  String get setupCodePageTitle => 'Per Code verbinden';
+
+  @override
+  String get setupIpPageTitle => 'Per IP-Adresse verbinden';
+
+  @override
+  String get setupUsbWaitingTitle => 'Smartphone per Kabel anschließen';
+
+  @override
+  String get setupUsbWaitingMessage =>
+      'Die Verbindung wird automatisch hergestellt. USB-Debugging muss aktiviert sein.';
+
+  @override
+  String get setupQrStepOpen =>
+      'Auf dem Smartphone Einstellungen › Entwickleroptionen › Debugging über WLAN öffnen';
+
+  @override
+  String get setupQrStepScan =>
+      '„Gerät über QR-Code koppeln“ antippen und diesen Code scannen';
+
+  @override
+  String get setupGenerateQr => 'QR-Code anzeigen';
+
+  @override
+  String get setupHelpEntry => '„Debugging über WLAN“ nicht gefunden?';
+
+  @override
+  String get setupHelpTitle => 'Debugging einschalten';
+
+  @override
+  String get setupHelpStepDeveloper =>
+      'In den Einstellungen des Smartphones nach „Build-Nummer“ suchen und 7-mal antippen. Die Entwickleroptionen sind dann aktiv.';
+
+  @override
+  String get setupHelpStepWireless =>
+      'Danach nach „Debugging über WLAN“ suchen und aktivieren. Bei Kabelverbindung stattdessen „USB-Debugging“.';
+
+  @override
+  String get setupHelpStepPair =>
+      '„Debugging über WLAN“ öffnen. „Gerät über QR-Code koppeln“ zum Scannen oder „Gerät mit Kopplungscode koppeln“ für einen sechsstelligen Code wählen.';
+
+  @override
+  String get setupHelpBrands => 'Unterschiede je nach Marke';
+
+  @override
+  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
+
+  @override
+  String get setupHelpXiaomiNote =>
+      'Stattdessen „OS-Version“ oder „MIUI-Version“ antippen. Auch „USB-Debugging (Sicherheitseinstellungen)“ aktivieren, sonst ist nur Zusehen möglich.';
+
+  @override
+  String get setupHelpOppo => 'OPPO, OnePlus, realme';
+
+  @override
+  String get setupHelpOppoNote =>
+      '„Build-Nummer“ steht unter Über das Gerät › Version. Ist der Bildschirm sichtbar, aber nicht bedienbar, „Berechtigungsüberwachung deaktivieren“ einschalten.';
+
+  @override
+  String get setupHelpVivo => 'vivo, iQOO';
+
+  @override
+  String get setupHelpVivoNote =>
+      'Stattdessen „Softwareversion“ antippen. Ist der Bildschirm sichtbar, aber nicht bedienbar, in den Entwickleroptionen eine Option für simuliertes Tippen per USB suchen und aktivieren.';
+
+  @override
+  String get setupHelpSamsung => 'Samsung';
+
+  @override
+  String get setupHelpSamsungNote =>
+      '„Buildnummer“ steht unter Telefoninfo › Softwareinformationen.';
+
+  @override
+  String get setupHelpHuawei => 'Huawei, HONOR';
+
+  @override
+  String get setupHelpHuaweiNote =>
+      'Die Schalter stehen unter System & Updates › Entwickleroptionen. Ohne „Debugging über WLAN“ ein Kabel verwenden.';
 
   @override
   String get setupIpHelp => 'Hilfe zur IP-Verbindung';
-
-  @override
-  String get setupPairingHelpTitle => 'Hilfe zum Kopplungscode';
-
-  @override
-  String get setupPairingHelpStep1 =>
-      'Auf dem Smartphone die Entwickleroptionen und „Debugging über WLAN“ aktivieren.';
-
-  @override
-  String get setupPairingHelpStep2 =>
-      '„Gerät mit Kopplungscode koppeln“ wählen. In FScrcpy die im Kopplungsfenster angezeigte Adresse, den Port und den sechsstelligen Kopplungscode eingeben.';
-
-  @override
-  String get setupPairingHelpStep3 =>
-      'Beide Geräte bis zum Abschluss der Verbindung im selben erreichbaren Netzwerk lassen.';
-
-  @override
-  String get setupQrHelpTitle => 'Hilfe zum QR-Code';
-
-  @override
-  String get setupQrHelpStep1 =>
-      'Auf dem Smartphone in den Entwickleroptionen „Debugging über WLAN“ öffnen.';
-
-  @override
-  String get setupQrHelpStep2 =>
-      '„Gerät über QR-Code koppeln“ wählen und den in FScrcpy angezeigten Code scannen.';
-
-  @override
-  String get setupQrHelpStep3 =>
-      'Die Seite „Debugging über WLAN“ geöffnet lassen, bis das Smartphone in der Übersicht erscheint.';
-
-  @override
-  String get setupUsbHelpStep1 =>
-      'Die Geräte mit einem datenfähigen USB-Kabel verbinden.';
-
-  @override
-  String get setupUsbHelpStep2 =>
-      'Auf dem Smartphone die Entwickleroptionen und USB-Debugging aktivieren.';
-
-  @override
-  String get setupUsbHelpStep3 =>
-      'Diesem Gerät den Zugriff auf USB-Geräte erlauben und die Debugging-Autorisierung auf dem Smartphone bestätigen.';
 
   @override
   String get setupIpHelpStep1Legacy =>
@@ -6444,15 +6639,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupWirelessHint =>
       'Adresse und Port von der Hauptseite „Debugging über WLAN“ des Smartphones verwenden.';
-
-  @override
-  String get setupModePairingCode => 'Code';
-
-  @override
-  String get setupModeQr => 'QR-Code';
-
-  @override
-  String get setupModeIp => 'IP';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6506,11 +6692,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf dem Smartphone wird eine Abfrage zur Debugging-Autorisierung angezeigt. Zum Fortfahren „Zulassen“ antippen. Bei „Ablehnen“ oder fehlender Abfrage „Erneut prüfen“ antippen.';
 
   @override
-  String get setupEndingAttempt => 'Verbindungsversuch wird beendet';
+  String get setupEndingAttempt => 'Verbindung wird beendet';
 
   @override
   String get setupVerifyingConnection =>
-      'Verbindungsstatus des Smartphones wird geprüft';
+      'Verbindung zum Smartphone wird geprüft';
 
   @override
   String get setupPairingAndLocating =>
@@ -6520,7 +6706,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setupEstablishing => 'Verbindung zum Smartphone wird hergestellt';
 
   @override
-  String get setupIdentityMismatch => 'Geräteidentität stimmt nicht überein';
+  String get setupIdentityMismatch => 'Das ist nicht dasselbe Smartphone';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6657,39 +6843,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'USB-Prüfung konnte nicht abgebrochen werden. „Erneut abbrechen“ antippen.';
 
   @override
-  String get setupDiscoverTitle => 'Geräte suchen';
-
-  @override
-  String get setupRefresh => 'Aktualisieren';
-
-  @override
-  String get setupDiscoverUnavailable => 'Gerätesuche nicht möglich';
-
-  @override
   String get setupDiscoverFailure =>
       'Smartphone und dieses Gerät mit demselben WLAN verbinden und auf dem Smartphone „Debugging über WLAN“ aktivieren.';
 
   @override
-  String get setupDiscoverEmptyTitle => 'Keine Geräte gefunden';
-
-  @override
-  String get setupDiscoverEmptyMessage =>
-      '„Debugging über WLAN“ und Netzwerk auf dem Smartphone prüfen und erneut suchen.';
-
-  @override
   String get setupSearchAgain => 'Erneut suchen';
-
-  @override
-  String get setupNearbyAndroidDevice => 'Android-Gerät in der Nähe';
-
-  @override
-  String get setupAwaitingPairing => 'Bereit zum Koppeln';
-
-  @override
-  String get setupTrusted => 'Gekoppelt';
-
-  @override
-  String get setupNeedsAuthorization => 'Autorisierung nötig';
 
   @override
   String get setupEndpointUnavailable => 'Adresse nicht verfügbar';
@@ -6899,6 +7057,69 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesSelect => 'Auswählen';
 
   @override
+  String get filesOpen => 'Öffnen';
+
+  @override
+  String get filesRetrieveTo => 'Holen nach…';
+
+  @override
+  String filesRetrieving(int count) {
+    return '$count Elemente werden geholt';
+  }
+
+  @override
+  String filesSavedTo(String folder) {
+    return 'In „$folder“ gespeichert';
+  }
+
+  @override
+  String filesSendingTo(int count, String folder) {
+    return '$count Elemente werden an „$folder“ gesendet';
+  }
+
+  @override
+  String filesSentTo(String folder) {
+    return 'An „$folder“ auf dem Smartphone gesendet';
+  }
+
+  @override
+  String get filesViewTransfer => 'Ansehen';
+
+  @override
+  String get filesHandle => 'Auswählen';
+
+  @override
+  String get filesTransferNeedsChoice =>
+      'Eine Datei mit diesem Namen existiert bereits. Wähle, was passieren soll.';
+
+  @override
+  String filesTransferUnfinished(int count) {
+    return '$count Elemente nicht abgeschlossen';
+  }
+
+  @override
+  String get filesRevealMac => 'Im Finder zeigen';
+
+  @override
+  String get filesRevealWindows => 'Im Ordner anzeigen';
+
+  @override
+  String get filesRevealFolder => 'Ordner öffnen';
+
+  @override
+  String get filesOpenFailed => 'Keine App kann diese Datei öffnen.';
+
+  @override
+  String get filesStagedNeedsSave =>
+      'Nicht alle Elemente konnten gespeichert werden. Wähle im Übertragungsverlauf einen anderen Speicherort.';
+
+  @override
+  String get filesDownloads => 'Downloads';
+
+  @override
+  String get filesFilesApp => 'App „Dateien“';
+
+  @override
   String get filesNewFolder => 'Neuer Ordner';
 
   @override
@@ -6986,6 +7207,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesSendFiles => 'Dateien senden';
 
   @override
+  String get filesSendFolder => 'Ordner senden';
+
+  @override
+  String get filesSendDisconnected =>
+      'Das Smartphone ist nicht verbunden. Verbinde es und sende dann.';
+
+  @override
+  String get filesSendFailed =>
+      'Senden konnte nicht gestartet werden. Prüfe die Verbindung und versuche es erneut.';
+
+  @override
+  String filesDropToSend(String folder) {
+    return 'Loslassen, um an „$folder“ zu senden';
+  }
+
+  @override
+  String filesDropToSendDevice(String name) {
+    return 'Loslassen, um an $name zu senden';
+  }
+
+  @override
   String filesNoFilesOfType(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'documents': 'Keine Dokumente',
@@ -7024,31 +7266,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesChooseSaveLocation => 'Speicherort wählen';
 
   @override
-  String get filesRetrievingForShare =>
-      'Originale werden abgerufen. Danach in den Übertragungsdetails teilen';
-
-  @override
-  String get filesRetrievingToCache =>
-      'Wird in den Zwischenspeicher abgerufen. Danach an einem Systemort speicherbar';
-
-  @override
-  String get filesTransferStarted =>
-      'Übertragung gestartet. Ergebnis unter „Transfers“';
-
-  @override
   String get filesSomeCantOpen =>
       'Einige ausgewählte Dateien lassen sich nicht öffnen. Eine andere Datei versuchen.';
-
-  @override
-  String filesSaveOriginalsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Originale speichern',
-      one: '1 Original speichern',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get filesRetrieveStartFailed =>
@@ -7123,7 +7342,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesDetailsTitle => 'Dateidetails';
 
   @override
-  String get filesRetrieveOriginal => 'Original abrufen';
+  String get filesRetrieveOriginal => 'Hierher holen';
 
   @override
   String get filesShare => 'Teilen';
@@ -7505,59 +7724,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesChooseFolderToSend => 'Ordner zum Senden wählen';
 
   @override
-  String get filesFolderNeedsName => 'Einen Ordner mit Namen wählen.';
-
-  @override
   String get filesSelectedUnreadable =>
       'Ausgewählte Dateien nicht lesbar. In der Dateiauswahl des Systems erneut wählen.';
-
-  @override
-  String get filesSomeSelectedUnreadable =>
-      'Einige ausgewählte Dateien sind nicht lesbar. Nur sendbare Dateien werden angezeigt.';
-
-  @override
-  String get filesConfirmSendTitle => 'Prüfen und senden';
-
-  @override
-  String filesSendFileCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Dateien senden',
-      one: '1 Datei senden',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get filesChooseFiles => 'Dateien wählen';
-
-  @override
-  String get filesTargetDevice => 'Ziel-Smartphone';
-
-  @override
-  String get filesTargetFolder => 'Zielordner';
-
-  @override
-  String get filesLocalContent => 'Inhalt auf diesem Gerät';
-
-  @override
-  String filesFileCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Dateien',
-      one: '1 Datei',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get filesCantConfirmTarget =>
-      'Zielordner nicht bestätigt. Aktualisieren oder einen anderen wählen.';
-
-  @override
-  String get filesRefreshTargetFolder => 'Zielordner aktualisieren';
 
   @override
   String get filesSystemCopy => 'Systemkopie';
@@ -7575,7 +7743,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filesDeliveryComplete => 'fertig';
 
   @override
-  String get filesDeliveryAttention => 'Prüfung nötig';
+  String get filesDeliveryAttention => 'bitte prüfen';
 
   @override
   String filesDeliverySemantics(
@@ -7710,9 +7878,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Übertragungsverlauf konnte nicht gelöscht werden. Liste aktualisieren und erneut versuchen.';
 
   @override
-  String get transfersRefresh => 'Übertragungen aktualisieren';
-
-  @override
   String get transfersActive => 'Aktiv';
 
   @override
@@ -7813,8 +7978,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transfersContinue => 'Weiter';
 
   @override
-  String get transfersStagedNotSaved =>
-      'In den Zwischenspeicher abgerufen, aber nicht an einem Systemort gespeichert. Das System kann temporäre Dateien löschen.';
+  String get transfersTemporaryCopy =>
+      'Auf diesem Gerät liegt eine temporäre Kopie. Das System kann sie löschen.';
 
   @override
   String transfersSavedTo(String path) {
@@ -7885,9 +8050,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transfersDetailsTitle => 'Transferdetails';
 
   @override
-  String get transfersRecheck => 'Ergebnis erneut prüfen';
-
-  @override
   String get transfersResultReadFailed =>
       'Übertragungsergebnis derzeit nicht ladbar';
 
@@ -7895,7 +8057,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transfersDeviceFallback => 'Smartphone';
 
   @override
-  String get transfersRetrievingOriginal => 'Original wird abgerufen';
+  String get transfersRetrievingOriginal => 'Wird geholt';
 
   @override
   String get transfersSending => 'Wird gesendet';
@@ -7996,11 +8158,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transfersResultUnknown => 'Ergebnis nicht bestätigt';
 
   @override
-  String get transfersPending => 'Offen';
-
-  @override
-  String get transfersConflictOnPhone =>
-      'Auf dem Smartphone gibt es bereits eine Datei mit diesem Namen';
+  String get transfersConflictOnPhone => 'Name bereits vergeben';
 
   @override
   String get transfersConflictLocal =>
@@ -8036,7 +8194,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nicht bestätigt, ob das Teilen abgeschlossen ist. Zuerst die Empfänger-App prüfen.';
 
   @override
-  String get transfersOwnershipTitle => 'Herkunft dieses Originals prüfen';
+  String get transfersOwnershipTitle =>
+      'Unklar, von welchem Smartphone diese Datei stammt';
 
   @override
   String get transfersOwnershipMessage =>
@@ -8097,7 +8256,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transfersFolderShareUnsupported =>
-      'Dieses Gerät kann temporäre Ordner noch nicht an einem Systemort speichern. Auf dem Smartphone erledigen oder unter „Dateien“ eine andere Übertragungsart wählen.';
+      'Dieses Gerät kann keine Ordner an einem Systemort speichern. Auf dem Smartphone erledigen oder über „Dateien“ anders holen.';
 
   @override
   String get transfersViewThisTransferDetails => 'Übertragungsdetails ansehen';
@@ -8157,7 +8316,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die vorherige Speicherung ist nicht abgeschlossen';
 
   @override
-  String get transfersSaveNoReceipt => 'Noch keine Speicherbestätigung';
+  String get transfersSaveNoReceipt => 'Noch nicht gespeichert';
 
   @override
   String get transfersCloudSyncNote =>
@@ -8240,7 +8399,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get galleryExitSelection => 'Auswahl beenden';
 
   @override
-  String get galleryRetrieveOriginal => 'Original abrufen';
+  String get galleryRetrieveOriginal => 'Hierher holen';
 
   @override
   String get galleryRefresh => 'Aktualisieren';
@@ -8299,9 +8458,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get galleryPreviewAgain => 'Erneut anzeigen';
 
   @override
-  String get galleryRetrieveFile => 'Datei abrufen';
-
-  @override
   String get galleryViewOnPhone => 'Auf Smartphone ansehen';
 
   @override
@@ -8325,17 +8481,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get galleryActualSize => 'Originalgröße';
 
   @override
-  String get galleryVideoTitle => 'Video zum Öffnen speichern';
-
-  @override
-  String get galleryVideoMessage =>
-      'Videos können hier nicht abgespielt werden. Original speichern und in einer anderen App öffnen.';
-
-  @override
-  String get gallerySaveOriginal => 'Original speichern';
-
-  @override
   String get galleryDateUnknown => 'Datum unbekannt';
+
+  @override
+  String get gallerySelectDay => 'Diesen Tag auswählen';
+
+  @override
+  String get galleryDeselectDay => 'Diesen Tag abwählen';
+
+  @override
+  String get galleryPrevious => 'Vorheriges';
+
+  @override
+  String get galleryNext => 'Nächstes';
+
+  @override
+  String get galleryPlayLocally => 'Im eigenen Player öffnen';
 
   @override
   String get galleryVideo => 'Video';
@@ -8437,6 +8598,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsPreferencesSection => 'Allgemein';
 
   @override
+  String get settingsHideAlertContentTitle => 'Inhalt der Hinweise ausblenden';
+
+  @override
+  String get settingsHideAlertContentHint =>
+      'Nur anzeigen, welches Smartphone und welche App betroffen sind';
+
+  @override
+  String get settingsRunningSection => 'Hintergrund und Speichern';
+
+  @override
+  String get settingsSaveLocationTitle => 'Speicherort';
+
+  @override
+  String get settingsSaveLocationChoose => 'Ordner auswählen …';
+
+  @override
+  String get settingsSaveLocationReset => 'Auf „Downloads“ zurücksetzen';
+
+  @override
+  String get settingsAdvancedSection => 'Erweitert und Fehlerbehebung';
+
+  @override
+  String get settingsBackgroundOff => 'Aus';
+
+  @override
+  String get settingsBackgroundRunning => 'Läuft';
+
+  @override
+  String get settingsBackgroundStopped => 'Angehalten';
+
+  @override
+  String get settingsCacheLimitTitle => 'Speicherlimit';
+
+  @override
+  String get settingsCacheLimitHint =>
+      'Fotos, Videos und Übertragungen legen eine temporäre Kopie auf diesem Gerät ab';
+
+  @override
   String get settingsAppearanceTitle => 'Erscheinungsbild';
 
   @override
@@ -8446,9 +8645,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsKeepAliveAlways => 'Immer an';
 
   @override
-  String get settingsUnsupported => 'Nicht unterstützt';
-
-  @override
   String get settingsNotificationAlertsTitle => 'Mitteilungen';
 
   @override
@@ -8456,9 +8652,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsBackgroundRunTitle => 'Hintergrundaktivität';
-
-  @override
-  String get settingsLocalDataSection => 'Daten auf diesem Gerät';
 
   @override
   String get settingsMediaCacheTitle => 'Medien-Cache';
@@ -8711,10 +8904,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsIdentityImportAction => 'Importieren und ersetzen';
 
   @override
-  String get settingsIdentityResetTitle => 'Identität zurücksetzen?';
+  String get settingsIdentityResetTitle => 'Schlüssel zurücksetzen?';
 
   @override
-  String get settingsIdentityResetAction => 'Zurücksetzen';
+  String get settingsIdentityResetAction => 'Schlüssel zurücksetzen';
 
   @override
   String get settingsFingerprintTitle => 'Schlüssel-ID';
@@ -8729,7 +8922,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsDoneAction => 'Fertig';
 
   @override
-  String get settingsIdentityImportRowTitle => 'Identität importieren';
+  String get settingsIdentityImportRowTitle => 'Schlüssel importieren';
 
   @override
   String get settingsIdentityImportRowSubtitle =>
@@ -9008,7 +9201,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRecordsExportSubtitle =>
-      'Als Datei speichern, um sie auf einem anderen Gerät zu importieren';
+      'Als Datei speichern und auf einem anderen Gerät importieren';
 
   @override
   String get settingsRecordsImportTitle => 'Einträge importieren';
@@ -9088,7 +9281,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Freier Speicher auf diesem Gerät nicht lesbar. Speicher prüfen und erneut versuchen.';
 
   @override
-  String get settingsCacheProtectedSection => 'Geschützte Originale';
+  String get settingsCacheProtectedSection =>
+      'Hier noch nicht gespeicherte Dateien';
 
   @override
   String get settingsCacheViewTransfer => 'Übertragung ansehen';
@@ -9248,38 +9442,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsValueClear => 'Scharf';
 
   @override
-  String get pagesNotificationsAlertsEnabled =>
-      'Systemhinweise für Benachrichtigungen sind aktiv';
-
-  @override
-  String get pagesAlertsNotAllowedTitle => 'Benachrichtigungen nicht erlaubt';
-
-  @override
-  String get pagesAlertsNotAllowedMessage =>
-      'In den Systemeinstellungen FScrcpy das Senden von Benachrichtigungen erlauben. FScrcpy prüft dies bei der Rückkehr erneut.';
-
-  @override
-  String get pagesOpenSettingsAction => 'Einstellungen öffnen';
-
-  @override
-  String get pagesOpenNotificationSettingsFailed =>
-      'Benachrichtigungseinstellungen des Systems konnten nicht geöffnet werden';
-
-  @override
-  String get pagesAlertsNotGranted => 'Systemhinweise noch nicht erlaubt';
-
-  @override
-  String get pagesNotificationsEnableAlertsFailed =>
-      'Benachrichtigungshinweise konnten nicht aktiviert werden. Benachrichtigungsberechtigung in den Systemeinstellungen prüfen.';
-
-  @override
-  String get pagesCheckingNotificationPermission =>
-      'Benachrichtigungsberechtigung wird geprüft…';
-
-  @override
-  String get pagesEnableSystemAlerts => 'Systemhinweise aktivieren';
-
-  @override
   String get pagesNotificationsRefreshFirst =>
       'Vor dem Löschen die Benachrichtigungsliste aktualisieren.';
 
@@ -9354,7 +9516,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benachrichtigungszugriff muss eingerichtet werden';
 
   @override
-  String get pagesNotificationsStopped => 'Benachrichtigungs-Sync gestoppt';
+  String get pagesNotificationsStopped =>
+      'Benachrichtigungen werden nicht empfangen';
 
   @override
   String get pagesNotificationsUnreadable =>
@@ -9374,9 +9537,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get pagesEnableNotificationsAndCalls =>
       'Benachrichtigungen und Anrufe aktivieren';
-
-  @override
-  String get pagesRefreshNotifications => 'Benachrichtigungen aktualisieren';
 
   @override
   String get pagesNotificationsEmptyTitle =>
@@ -9459,10 +9619,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Anrufbildschirm konnte nicht geöffnet werden. Direkt auf dem Smartphone erledigen.';
 
   @override
-  String get pagesCallsObservationStopped => 'Anrufüberwachung gestoppt';
+  String get pagesCallsObservationStopped => 'Anrufe werden nicht empfangen';
 
   @override
   String get pagesCallsNoCall => 'Kein aktiver Anruf';
+
+  @override
+  String get pagesCallsIdleMessage => 'Bei einem Anruf steht hier, wer anruft.';
 
   @override
   String get pagesOpening => 'Wird geöffnet…';
@@ -9482,7 +9645,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Anrufstatus derzeit nicht lesbar. Direkt auf dem Smartphone nachsehen.';
 
   @override
-  String get pagesCallsEnableObservation => 'Anrufüberwachung aktivieren';
+  String get pagesCallsEnableObservation => 'Wieder empfangen';
 
   @override
   String get pagesCallsCheckStatus => 'Anrufstatus prüfen';
@@ -9495,6 +9658,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'Apps suchen';
+
+  @override
+  String get pagesAppsSearchResults => 'Ergebnisse';
 
   @override
   String get pagesAppsUnreadable => 'Apps derzeit nicht lesbar';
@@ -9520,27 +9686,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pagesAppsFooter =>
-      'Eine App antippen, um sie auf dem Smartphone-Bildschirm oder in einem App-Fenster zu öffnen.';
+      'Tippen öffnet die App wie beim letzten Mal. Langes Drücken oder Rechtsklick: Smartphone-Bildschirm oder eigenes Fenster wählen oder App anheften.';
 
   @override
   String get pagesAppOpenUnconfirmed =>
       'Nicht bestätigt, ob die App geöffnet wurde. Zuerst den Smartphone-Bildschirm prüfen.';
 
   @override
-  String get pagesAppMoveToPhone => 'Zurück auf den Smartphone-Bildschirm';
+  String get pagesAppMoveToPhone => 'Zurück aufs Smartphone';
 
   @override
   String get pagesAppOpenOnPhone => 'Auf Smartphone-Bildschirm öffnen';
 
   @override
-  String get pagesAppSwitchToWindow => 'Zum App-Fenster wechseln';
+  String get pagesAppSwitchToWindow => 'Zum geöffneten Fenster';
 
   @override
-  String get pagesAppOpenWindow => 'In App-Fenster öffnen';
+  String get pagesAppOpenWindow => 'In eigenem Fenster öffnen';
 
   @override
-  String get pagesAppWindowUnsupported =>
-      'Dieses Smartphone unterstützt derzeit keine App-Fenster';
+  String get pagesAppPin => 'An Favoriten anheften';
+
+  @override
+  String get pagesAppUnpin => 'Aus Favoriten entfernen';
 
   @override
   String get pagesCancel => 'Abbrechen';
@@ -9564,7 +9732,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pagesThisDevice => 'Dieses Smartphone';
 
   @override
-  String get pagesActivitiesPendingSection => 'Zu prüfen';
+  String get pagesActivitiesPendingSection => 'Bitte prüfen';
 
   @override
   String get pagesActivitiesOngoingSection => 'Aktiv';
@@ -9586,7 +9754,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pagesLaunchStillPending =>
-      'Dieser Startvorgang muss noch geprüft werden. Auf dem Smartphone nachsehen. Die Öffnungsanfrage wurde nicht erneut gesendet.';
+      'Unklar, ob die App geöffnet wurde. Auf dem Smartphone nachsehen und bei Bedarf erneut tippen.';
 
   @override
   String get pagesRecheckAction => 'Erneut prüfen';
@@ -9636,7 +9804,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pagesShareConnectionChanged =>
-      'Die Smartphone-Verbindung hat sich geändert. Ziel erneut prüfen.';
+      'Das Smartphone war kurz getrennt. Ziel bitte erneut wählen.';
 
   @override
   String get pagesShareDirectoryUnverified =>

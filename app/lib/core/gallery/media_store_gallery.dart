@@ -24,7 +24,7 @@ final class MediaStoreGallery implements GalleryLibrary {
   /// `_data` 放最后：路径里可能有逗号、空格甚至换行，前面的列都是固定格式。
   static const command =
       'content query --uri content://media/external/file'
-      ' --projection _id:date_modified:mime_type:media_type:_size:_data'
+      ' --projection _id:date_modified:mime_type:media_type:_size:duration:_data'
       " --where 'media_type IN (1,3)'"
       " --sort 'date_modified DESC, _id DESC'";
 
@@ -78,7 +78,7 @@ final class _MediaStoreRows {
   );
   static final _row = RegExp(
     r'^Row: \d+ _id=\d+, date_modified=(-?\d+|NULL), mime_type=(.*?), '
-    r'media_type=(\d+), _size=(\d+|NULL), _data=(.*)$',
+    r'media_type=(\d+), _size=(\d+|NULL), duration=(\d+|NULL), _data=(.*)$',
   );
   static final _exception = RegExp(r'^[\w.$]+(Exception|Error)(:|$)');
 
@@ -124,7 +124,7 @@ final class _MediaStoreRows {
     if (line.startsWith('Row: ')) {
       _finish(out);
       _pending = _row.firstMatch(line);
-      _pendingPath = _pending?.group(5);
+      _pendingPath = _pending?.group(6);
     } else if (_isError(line)) {
       throw unavailable;
     } else if (_pendingPath case final path?) {
@@ -167,6 +167,7 @@ final class _MediaStoreRows {
         modified: modified != null && modified > 0 ? modified : null,
         modifiedSeconds: modified != null && modified > 0 ? modified : 0,
         mime: mime,
+        durationMs: video ? int.tryParse(match.group(5)!) : null,
         selectable: true,
       ),
     );

@@ -114,22 +114,33 @@ class DeviceConnectionService implements DeviceSetup {
 
   @override
   Future<QrPairingSession> beginQrPairing({
+    QrPairingSession? resume,
     String? deviceId,
     String? attemptId,
     SetupIdentity? identity,
   }) async {
-    final instance = 'studio-${_secret(12)}';
-    final password = _secret(32);
+    // 只接续同一页面尚未用于握手的码。重新等待不能延长有效期。
+    final previous =
+        resume is _QrSession && !resume.code.used && resume.deviceId == deviceId
+        ? resume
+        : null;
+    final deadline = previous?.expiresAt ?? _now().add(policy.qrPairingTimeout);
+    if (!_now().isBefore(deadline)) {
+      throw RequestFailure('expired', l10n.sysDeviceConnectFlowExpired);
+    }
+    final code =
+        previous?.code ?? _QrCode('studio-${_secret(12)}', _secret(32));
     final started = _start(
       deviceId: deviceId,
       attemptId: attemptId,
       identity: identity,
-      timeout: policy.qrPairingTimeout,
-      action: (flow) => _qr(flow, identity, instance, password),
+      deadline: deadline,
+      action: (flow) => _qr(flow, identity, code),
     );
-    return QrPairingSession(
+    return _QrSession(
       attemptId: started.flow.attempt,
-      payload: 'WIFI:T:ADB;S:$instance;P:$password;;',
+      deviceId: deviceId,
+      code: code,
       expiresAt: started.flow.deadline,
       result: started.result,
     );
@@ -176,7 +187,7 @@ class DeviceConnectionService implements DeviceSetup {
     String? deviceId,
     String? attemptId,
     SetupIdentity? identity,
-    Duration? timeout,
+    DateTime? deadline,
     bool usbRequested = false,
     AdbCancellation? cancellation,
     required Future<T> Function(_SetupFlow) action,
@@ -206,7 +217,7 @@ class DeviceConnectionService implements DeviceSetup {
       attempt,
       deviceId,
       _revision,
-      _now().add(timeout ?? policy.setupLeaseTimeout),
+      deadline ?? _now().add(policy.setupLeaseTimeout),
       identity is DedicatedSetupIdentity,
     );
     final replaced = _flows
@@ -464,9 +475,9 @@ class DeviceConnectionService implements DeviceSetup {
   Future<PairingReceipt> _qr(
     _SetupFlow flow,
     SetupIdentity? identity,
-    String instance,
-    String password,
+    _QrCode code,
   ) async {
+    final instance = code.instance;
     await _identity(flow, identity);
     final client = await _client(flow);
     while (true) {
@@ -493,9 +504,10 @@ class DeviceConnectionService implements DeviceSetup {
         if (!discovery.isCurrent(candidate)) continue;
         try {
           // 密码只交给实际握手；仅明确未到达对端的网络失败才尝试另一地址。
+          code.used = true;
           final guid = await client.pair(
             _endpoint(candidate.address, candidate.port),
-            password,
+            code.password,
             timeout: policy.endpointTimeout,
             cancellation: flow.stop,
           );
@@ -1026,6 +1038,25 @@ int _port(Object? value) {
     throw RequestFailure('invalid_port', l10n.sysDevicePortMustBeInRange);
   }
   return value;
+}
+
+final class _QrSession extends QrPairingSession {
+  _QrSession({
+    required super.attemptId,
+    required super.expiresAt,
+    required super.result,
+    required this.deviceId,
+    required this.code,
+  }) : super(payload: 'WIFI:T:ADB;S:${code.instance};P:${code.password};;');
+
+  final String? deviceId;
+  final _QrCode code;
+}
+
+final class _QrCode {
+  _QrCode(this.instance, this.password);
+  final String instance, password;
+  bool used = false;
 }
 
 final class _SetupFlow {

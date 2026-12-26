@@ -58,6 +58,16 @@ Future<void> tapText(WidgetTester tester, String label) async {
   await tester.tap(find.text(label).hitTestable().first);
 }
 
+Future<void> openDeviceMenu(WidgetTester tester) async {
+  final device = find.text(AuditDevices.offline.name!);
+  final list = find.byType(CustomScrollView).hitTestable().first;
+  // 未连接设备在列表末尾，大字号下起初尚未构建。
+  await tester.dragUntilVisible(device, list, const Offset(0, -220));
+  await Scrollable.ensureVisible(tester.element(device), alignment: .5);
+  await settle(tester);
+  await tester.longPress(device.hitTestable().first);
+}
+
 List<AuditScenario> auditScenarios() {
   const p = AuditDevices.phone;
   String device(String id, [String suffix = '']) => '/devices/$id$suffix';
@@ -120,9 +130,7 @@ List<AuditScenario> auditScenarios() {
       location: '/devices',
       scroll: false,
       phoneOnly: true,
-      act: (tester) async {
-        await tester.longPress(find.text(AuditDevices.offline.name!).first);
-      },
+      act: openDeviceMenu,
       expectText: () => l10n.devicesRemoveThisDevice,
     ),
     AuditScenario(
@@ -131,7 +139,7 @@ List<AuditScenario> auditScenarios() {
       scroll: false,
       phoneOnly: true,
       act: (tester) async {
-        await tester.longPress(find.text(AuditDevices.offline.name!).first);
+        await openDeviceMenu(tester);
         await settle(tester);
         await tapText(tester, l10n.devicesRemoveThisDevice);
       },
@@ -188,7 +196,6 @@ List<AuditScenario> auditScenarios() {
       act: (tester) => tapText(tester, l10n.filesMore),
       expectText: () => l10n.filesNewFolder,
     ),
-    AuditScenario('files · send', location: device(p.id, '/files/send')),
     AuditScenario(
       'files · search',
       location: device(p.id, '/file-search'),
@@ -196,16 +203,18 @@ List<AuditScenario> auditScenarios() {
     ),
     AuditScenario('gallery', location: device(p.id, '/gallery')),
     // --------------------------------------------------------- add device
+    const AuditScenario('add device', location: '/connection/add'),
     const AuditScenario(
       'add device · pairing code',
-      location: '/connection/add',
+      location: '/connection/form?pairing=true',
     ),
-    const AuditScenario('add device · qr', location: '/connection/qr'),
     const AuditScenario('add device · usb', location: '/connection/usb'),
     const AuditScenario('add device · ip', location: '/connection/form'),
-    const AuditScenario(
-      'add device · discovery',
-      location: '/connection/discovery',
+    AuditScenario(
+      'add device · help',
+      location: '/connection/usb',
+      act: (tester) => tapText(tester, l10n.setupHelpTitle),
+      expectText: () => l10n.setupHelpBrands,
     ),
     AuditScenario(
       'add device · wireless for device',

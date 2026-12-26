@@ -5,7 +5,7 @@ import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 
 /// 文件夹的格式图形与格式色（Ardot 文件格式 37:1032「文件夹」）。
 const folderKindIcon = LucideIcons.folder;
-const folderKindColor = DesignTokens.colorAccentAmber;
+const folderKindColor = DesignTokens.componentFileKindFolderBackgroundColor;
 
 /// 文件格式图形（Ardot 文件格式 37:1032）。
 IconData fileKindIcon(FileKind kind) => switch (kind) {
@@ -24,10 +24,12 @@ Color fileKindColor(FileKind kind, {String? name, String? mime}) =>
       FileKind.documents
           when mime == 'application/pdf' ||
               name?.toLowerCase().endsWith('.pdf') == true =>
-        DesignTokens.colorAccentRed,
-      FileKind.documents => DesignTokens.colorAccentIndigo,
-      FileKind.archives => DesignTokens.colorAccentAmber,
-      FileKind.images || FileKind.videos => DesignTokens.colorAccentPurple,
-      FileKind.audio => DesignTokens.colorAccentTeal,
-      FileKind.other => DesignTokens.colorAccentGray,
+        DesignTokens.componentFileKindPdfBackgroundColor,
+      FileKind.documents =>
+        DesignTokens.componentFileKindDocumentBackgroundColor,
+      FileKind.archives => folderKindColor,
+      FileKind.images ||
+      FileKind.videos => DesignTokens.componentFileKindImageBackgroundColor,
+      FileKind.audio => DesignTokens.componentFileKindAudioBackgroundColor,
+      FileKind.other => DesignTokens.componentFileKindOtherBackgroundColor,
     };

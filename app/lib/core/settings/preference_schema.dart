@@ -11,6 +11,9 @@ final preferenceDefaults = Map<String, Object?>.unmodifiable({
   'backgroundKeepAlive': _defaultPreferences.backgroundKeepAlive,
   'notificationAlerts': _defaultPreferences.notificationAlerts,
   'callAlerts': _defaultPreferences.callAlerts,
+  'hideAlertContent': _defaultPreferences.hideAlertContent,
+  'alertsOffered': _defaultPreferences.alertsOffered,
+  'backGestureExplained': _defaultPreferences.backGestureExplained,
   'previewUpdates': _defaultPreferences.previewUpdates,
   'adbBurstMode': _defaultPreferences.adbBurstMode,
   'fileViewMode': _defaultPreferences.fileViewMode.name,
@@ -75,9 +78,14 @@ final class PreferenceSchema {
         'backgroundKeepAlive' ||
         'notificationAlerts' ||
         'callAlerts' ||
+        'hideAlertContent' ||
+        'alertsOffered' ||
+        'backGestureExplained' ||
         'previewUpdates' ||
         'adbBurstMode' ||
         'fileSortAscending' => value is bool,
+        'saveDirectory' =>
+          value is String && value.isNotEmpty && value.length <= 4096,
         'fileViewMode' => const ['grid', 'list'].contains(value),
         'fileSortKey' => const [
           'name',
@@ -157,6 +165,10 @@ final class PreferenceSchema {
       'deviceQuality',
       'deviceSettings',
       'appOpenModes',
+      // 只对原来那台主控有意义。
+      'saveDirectory',
+      'alertsOffered',
+      'backGestureExplained',
     }) {
       imported.remove(key);
     }
@@ -225,7 +237,13 @@ bool _deviceSetting(Object? value) =>
         'showNavigationBar' ||
         'wakeOnConnect' ||
         'lockOnClose' ||
-        'stayAwake' => entry.value is bool,
+        'stayAwake' ||
+        'audioOnOpen' ||
+        'mouseShortcuts' => entry.value is bool,
+        'windowExtent' =>
+          entry.value is int &&
+              entry.value as int >= 200 &&
+              entry.value as int <= 10000,
         'remoteAspectRatio' => const [
           'original',
           'auto',
@@ -236,7 +254,7 @@ bool _deviceSetting(Object? value) =>
           'custom',
         ].contains(entry.value),
         'remoteCustomRatio' => _ratio(entry.value),
-        'favoriteApps' => _favoriteApps(entry.value),
+        'favoriteApps' || 'recentApps' => _favoriteApps(entry.value),
         _ => false,
       },
     );

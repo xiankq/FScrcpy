@@ -56,3 +56,14 @@ String formatMonthDayTime(DateTime date) =>
 /// 年月日加 24 小时制时间。
 String formatDateTime(DateTime date) =>
     _date((locale) => DateFormat.yMd(locale).add_Hm()).format(date);
+
+/// 视频时长，例如 0:42、12:05、1:02:33。
+String mediaDuration(int milliseconds) {
+  final duration = Duration(milliseconds: milliseconds);
+  String two(int value) => value.toString().padLeft(2, '0');
+  final seconds = two(duration.inSeconds.remainder(60));
+  final minutes = duration.inMinutes.remainder(60);
+  return duration.inHours > 0
+      ? '${duration.inHours}:${two(minutes)}:$seconds'
+      : '$minutes:$seconds';
+}

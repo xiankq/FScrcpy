@@ -120,6 +120,46 @@ void main() {
       ('203.0.113.2', 36899),
     ]);
   });
+
+  test('主控是 Android 手机时不列出它自己', () async {
+    const service = '_adb._tcp.local';
+    final until = DateTime.now()
+        .add(const Duration(minutes: 1))
+        .millisecondsSinceEpoch;
+    final network = _Network({
+      'wifi': [
+        for (final (name, address) in [
+          ('self', '192.0.2.1'),
+          ('other', '192.0.2.2'),
+        ]) ...[
+          PtrResourceRecord(service, until, domainName: 'adb-$name.$service'),
+          SrvResourceRecord(
+            'adb-$name.$service',
+            until,
+            target: '$name.local',
+            port: 5555,
+            priority: 0,
+            weight: 0,
+          ),
+          IPAddressResourceRecord(
+            '$name.local',
+            until,
+            address: InternetAddress(address),
+          ),
+        ],
+      ],
+    });
+    final discovery = DeviceDiscovery(
+      listInterfaces: () async => [_wifi],
+      clientFactory: (_) => _Client(network),
+      hostIsAndroid: true,
+    );
+    addTearDown(discovery.close);
+
+    final found = await discovery.scan();
+
+    expect(found.map((endpoint) => endpoint.address), ['192.0.2.2']);
+  });
 }
 
 final _wifi = _Interface('wifi', 1, '192.0.2.1');
@@ -201,9 +241,11 @@ final class _Interface implements NetworkInterface {
 }
 
 final class _InterfaceAddress implements InterfaceAddress {
-  _InterfaceAddress(String address)
+  _InterfaceAddress(this.address)
     : rawAddress = InternetAddress(address).rawAddress;
 
+  @override
+  final String address;
   @override
   final Uint8List rawAddress;
 

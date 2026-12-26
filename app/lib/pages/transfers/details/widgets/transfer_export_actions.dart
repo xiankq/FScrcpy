@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/files/saved_copies.dart';
+import 'package:fscrcpy/pages/transfers/transfer_feedback.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
@@ -35,7 +37,7 @@ class TransferExportActions extends ConsumerWidget {
             (current.localPath ?? '').isNotEmpty) ...[
           StateNote(
             current.destinationScope == .privateCache
-                ? context.l10n.transfersStagedNotSaved
+                ? context.l10n.transfersTemporaryCopy
                 : context.l10n.transfersSavedTo(current.localPath ?? ''),
           ),
           if (saveOffered) ...[
@@ -57,9 +59,23 @@ class TransferExportActions extends ConsumerWidget {
                   ? context.l10n.transfersFolderRetrievedSaveHint
                   : context.l10n.transfersFolderRetrievedViewHint,
             ),
+          if (current.destinationScope == .localPath && SavedCopies.direct) ...[
+            AppButton(
+              role: AppButtonRole.primary,
+              expand: true,
+              onPressed: () => performAction(
+                context,
+                () => SavedCopies.reveal(current.localPath!),
+                failure: context.l10n.coreRevealFailed,
+              ),
+              icon: LucideIcons.folderOpen,
+              label: revealLabel(context.l10n),
+            ),
+            const SizedBox(height: DesignTokens.spacingMd),
+          ],
           if (current.kind != .directory) ...[
             AppButton(
-              role: saveOffered
+              role: saveOffered || current.destinationScope == .localPath
                   ? AppButtonRole.secondaryOnPage
                   : AppButtonRole.primary,
               expand: true,

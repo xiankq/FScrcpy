@@ -101,7 +101,7 @@ class DiagnosticReporter {
     switch (action) {
       ControlKey() => 'session.key',
       ControlTouch() => 'session.touch',
-      ControlText() => 'session.text',
+      ControlText() || ControlPaste() => 'session.text',
       ControlScroll() => 'session.scroll',
       ControlRotate() => 'session.rotate',
       ControlScreenPower() => 'session.screen',

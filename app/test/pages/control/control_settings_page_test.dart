@@ -80,6 +80,8 @@ void main() {
     await _pump(tester, quality, options: Future.error(_offline));
 
     expect(find.text('720P（均衡）'), findsOneWidget);
+    expect(find.text('60 FPS'), findsNothing, reason: '平时只看清晰度');
+    await _open(tester, '高级');
     expect(find.text('60 FPS'), findsOneWidget);
     expect(find.textContaining('请先连接手机'), findsNothing);
 
@@ -111,6 +113,7 @@ void main() {
       options: Future.value(_options(available: false)),
     );
 
+    await _open(tester, '高级');
     expect(find.text('1280P'), findsOneWidget);
     expect(find.text('50 FPS'), findsOneWidget);
     // 手机暂不支持当前格式只显示提示，不禁用清晰度和帧率。
@@ -141,6 +144,7 @@ void main() {
       quality,
       options: Future.value(_options(available: true)),
     );
+    await _open(tester, '高级');
     expect(find.text('H.264'), findsOneWidget);
     expect(find.text('自动（硬件优先）'), findsOneWidget);
     await _open(tester, '帧率上限');

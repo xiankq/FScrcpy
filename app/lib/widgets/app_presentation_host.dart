@@ -1,5 +1,6 @@
 import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/notifications/models/system_notice.dart';
+import 'package:fscrcpy/core/notifications/models/system_notification_target.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -10,12 +11,14 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/core/clipboard/clipboard_sync_notifier.dart';
+import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/models/device_observation_event.dart';
 import 'package:fscrcpy/core/files/share_inbox_notifier.dart';
 import 'package:fscrcpy/core/lifecycle/app_snapshot_notifier.dart';
 import 'package:fscrcpy/core/events/runtime_events_provider.dart';
 import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
 import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/router/open_notification.dart';
 import 'package:fscrcpy/widgets/clipboard_visibility.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/styles/motion.dart';
@@ -102,6 +105,26 @@ class AppPresentationHost extends HookConsumerWidget {
       );
       return null;
     }, [systemNotifications, lifecycle]);
+    // 点提醒就是想看那条内容：直接在手机上打开它，打不开再退到通知列表。
+    Future<void> openAlert(
+      BuildContext context,
+      SystemNotificationTarget target,
+    ) async {
+      final opened = await openPhoneNotification(
+        context,
+        ref.read(deviceNotificationsProvider),
+        deviceId: target.deviceId,
+        notificationId: target.objectId,
+        current: () => context.mounted,
+      );
+      if (opened) return;
+      unawaited(
+        router.push<void>(
+          NotificationsRoute(deviceId: target.deviceId).location,
+        ),
+      );
+    }
+
     final appLoading = ref.watch(
       appSnapshotProvider.select(
         (state) => state.loading || state.reconciliationPending,
@@ -149,10 +172,7 @@ class AppPresentationHost extends HookConsumerWidget {
           }
           switch (activation.target.kind) {
             case SystemNotificationKind.notification:
-              router.push<void>(
-                NotificationsRoute(deviceId: activation.target.deviceId)
-                    .location,
-              );
+              unawaited(openAlert(context, activation.target));
             case SystemNotificationKind.call:
               router.push<void>(
                 CallsRoute(deviceId: activation.target.deviceId).location,

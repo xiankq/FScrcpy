@@ -10,7 +10,6 @@ import 'package:fscrcpy/core/files/file_directories.dart';
 import 'package:fscrcpy/core/files/file_directory_notifier.dart';
 import 'package:fscrcpy/core/files/file_mutations.dart';
 import 'package:fscrcpy/core/files/file_paths.dart';
-import 'package:fscrcpy/core/files/file_transfers.dart';
 
 import 'models/file_action_state.dart';
 
@@ -23,7 +22,6 @@ part 'file_actions_notifier.g.dart';
 class FileActionsNotifier extends _$FileActionsNotifier {
   int _generation = 0;
   late FileMutations _mutations;
-  late FileTransfers _transfers;
   late FileDirectories _directories;
   late DeviceReadiness _readiness;
 
@@ -31,24 +29,19 @@ class FileActionsNotifier extends _$FileActionsNotifier {
   FileActionState build(FileDirectoryTarget target, {required Object scope}) {
     final generation = ++_generation;
     _mutations = ref.watch(fileMutationsProvider);
-    _transfers = ref.watch(fileTransfersProvider);
     _directories = ref.watch(fileDirectoriesProvider);
     _readiness = ref.watch(deviceReadinessProvider(target.deviceId));
     ref.onDispose(() {
       if (_generation == generation) _generation++;
     });
-    // 发送登记跨越连接换代时仍保持忙碌，避免再次点击造成重复传输。
-    return FileActionState(busy: _sending);
+    return const FileActionState();
   }
-
-  bool _sending = false;
 
   bool _current(int generation) =>
       ref.mounted &&
       generation == _generation &&
       ref.read(deviceReadinessProvider(target.deviceId)) == _readiness &&
       identical(ref.read(fileMutationsProvider), _mutations) &&
-      identical(ref.read(fileTransfersProvider), _transfers) &&
       identical(ref.read(fileDirectoriesProvider), _directories);
 
   Future<bool> createDirectory(String name) => _run(
@@ -72,52 +65,8 @@ class FileActionsNotifier extends _$FileActionsNotifier {
   Future<bool> delete(List<FileMutationSelection> sources) =>
       _run(() => _mutations.delete(target.deviceId, sources));
 
-  /// 传输一旦登记就算已发送：登记期间连接换代也返回成功，页面不会让用户再发一次；
-  /// 传输本身的中断和继续由传输任务负责。
-  Future<bool> send(List<FileTransferSelection> items) async {
-    if (!ref.mounted || state.busy || _sending) return false;
-    if (!ref.read(deviceReadinessProvider(target.deviceId)).ready ||
-        !ref.read(fileDirectoryProvider(target)).verified) {
-      state = FileActionState(
-        error: AppText(
-          'filesRefreshNeedsConnection',
-          (l10n) => l10n.filesRefreshNeedsConnection,
-        ),
-      );
-      return false;
-    }
-    _sending = true;
-    state = const FileActionState(busy: true);
-    try {
-      await _transfers.startTransfer(
-        FileTransferPlan(
-          deviceId: target.deviceId,
-          direction: .push,
-          items: items,
-        ),
-      );
-      return ref.mounted;
-    } catch (error) {
-      if (ref.mounted) {
-        state = FileActionState(
-          error: failureText(
-            error,
-            fallback: AppText(
-              'filesActionUnconfirmed',
-              (l10n) => l10n.filesActionUnconfirmed,
-            ),
-          ),
-        );
-      }
-      return false;
-    } finally {
-      _sending = false;
-      if (ref.mounted && state.busy) state = const FileActionState();
-    }
-  }
-
   Future<bool> _run(Future<void> Function() action) async {
-    if (!ref.mounted || state.busy || _sending) return false;
+    if (!ref.mounted || state.busy) return false;
     final generation = _generation;
     if (!ref.read(deviceReadinessProvider(target.deviceId)).ready ||
         !ref.read(fileDirectoryProvider(target)).verified) {

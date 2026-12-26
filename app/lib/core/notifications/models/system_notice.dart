@@ -34,6 +34,12 @@ class SystemNotificationStatus {
   final bool canRequest;
   final bool canOpenSettings;
 
+  bool allows(SystemNotificationKind kind) =>
+      supported &&
+      permissionGranted == true &&
+      (kind == .call ? callChannelEnabled : notificationChannelEnabled) !=
+          false;
+
   /// 给用户看的说明；没有可说明的情况时为 null。
   final AppText? reason;
 }

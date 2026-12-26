@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
@@ -10,6 +12,7 @@ const _gridGap = DesignTokens.spacingSm;
 
 /// 宫格项的最小宽度：手机参考宽度 370 排四列（Ardot 宫格缩略项 37:2067 宽 86）。
 const _minimumGridTile = 80.0;
+const _wideGridTile = 112.0;
 
 class FileEntrySliver extends StatelessWidget {
   const FileEntrySliver({
@@ -45,7 +48,17 @@ class FileEntrySliver extends StatelessWidget {
         },
       );
     }
-    final columns = fileGridColumnCount(context);
+    return SliverLayoutBuilder(
+      builder: (context, constraints) => _grid(
+        // 外层已扣掉页边距，补回来和骨架用同一个口径。
+        fileGridColumnCount(
+          constraints.crossAxisExtent + DesignTokens.componentPagePadding * 2,
+        ),
+      ),
+    );
+  }
+
+  Widget _grid(int columns) {
     final rowCount = (entries.length + columns - 1) ~/ columns;
     return SliverList.builder(
       itemCount: rowCount,
@@ -76,16 +89,20 @@ class FileEntrySliver extends StatelessWidget {
   }
 }
 
-/// 手机参考布局为四列；宽窗口增加列数，窄手机不少于三列。
-int fileGridColumnCount(BuildContext context) {
-  final pageWidth = MediaQuery.sizeOf(context).width
-      .clamp(0.0, DesignTokens.componentPageMaxWidth);
-  final available = (pageWidth - DesignTokens.componentPagePadding * 2).clamp(
+/// 手机参考布局为四列；窗格越宽列数越多，窄手机不少于三列。
+int fileGridColumnCount(double paneWidth) {
+  final available = (paneWidth - DesignTokens.componentPagePadding * 2).clamp(
     1.0,
     double.infinity,
   );
-  return ((available + _gridGap) / (_minimumGridTile + _gridGap)).floor().clamp(
+  return math.max(
     3,
-    6,
+    ((available + _gridGap) / (_gridTileWidth(available) + _gridGap)).floor(),
   );
 }
+
+/// 宽窗格里缩略也跟着放大一些，不排成一墙小图标。
+double _gridTileWidth(double available) =>
+    available < DesignTokens.componentPageMaxWidth
+    ? _minimumGridTile
+    : _wideGridTile;

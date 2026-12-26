@@ -87,7 +87,7 @@ void main() {
     presentation.failOperation((_) => '未收到手机画面。');
     await show();
     expect(find.text('未收到手机画面。'), findsOneWidget);
-    expect(find.text('未能启动画面服务'), findsOneWidget);
+    expect(find.text('手机没能准备好画面'), findsOneWidget);
     expect(find.text('重试').hitTestable(), findsOneWidget);
     expect(
       find.byKey(const ValueKey('remote-first-frame-close')).hitTestable(),

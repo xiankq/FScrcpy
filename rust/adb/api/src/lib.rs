@@ -7,7 +7,8 @@ mod file_metadata;
     target_os = "linux",
     target_os = "android",
     target_os = "macos",
-    target_os = "ios"
+    target_os = "ios",
+    windows
 ))]
 mod file_publication;
 mod file_system;

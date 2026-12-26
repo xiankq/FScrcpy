@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -6,7 +8,7 @@ import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/device_query_provider.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/pages/devices/workspace/widgets/device_summary.dart';
-import 'package:fscrcpy/router/app_router.dart';
+import 'package:fscrcpy/pages/files/file_actions.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/router/remote_windows.dart';
 import 'package:fscrcpy/widgets/devices/device_access.dart';
@@ -103,9 +105,13 @@ class DeviceHero extends HookConsumerWidget {
           ? context.l10n.devicesRetry
           : context.l10n.devicesConnect,
     );
-    final details = AppButton(
-      onPressed: () => DeviceDetailsRoute(deviceId: id).push<void>(context),
-      label: context.l10n.devicesDetailsTitle,
+    // 设备详情放在设备管理里；这里留给最常用的第二件事。
+    final send = AppButton(
+      icon: AppIcons.send,
+      onPressed: online
+          ? () => unawaited(pickAndSend(context, ref, device))
+          : null,
+      label: context.l10n.filesSendFiles,
     );
     // 工作台概览（Ardot 37:1626）：hero-card，内距 20，概览与按钮间距 20，按钮间距 12。
     return Material(
@@ -127,12 +133,15 @@ class DeviceHero extends HookConsumerWidget {
                   : null,
               connecting: busy.value,
               pane: pane,
+              onOpen: online && !stopping.value
+                  ? () => openRemoteRoute(context, deviceId: id)
+                  : null,
             ),
             const SizedBox(height: DesignTokens.spacingXl),
             // 两个标签都能在半宽里排一行时并排，否则上下排列、各自撑满。
             AdaptiveButtonRow(
               spacing: DesignTokens.spacingMd,
-              children: [mainAction, details],
+              children: [mainAction, send],
             ),
           ],
         ),

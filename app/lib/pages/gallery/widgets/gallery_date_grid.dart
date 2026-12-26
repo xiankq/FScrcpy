@@ -9,6 +9,7 @@ import 'package:fscrcpy/pages/gallery/widgets/gallery_media_tile.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/loading_skeleton.dart';
 
 /// 日期组头（Ardot F6 2:1429）：`headline` + `text-secondary`，左右 16，上 16、下 8；
@@ -29,6 +30,8 @@ class GalleryDateGrid extends HookWidget {
     required this.delegate,
     required this.selected,
     required this.onTap,
+    required this.onSelectDay,
+    this.onContextMenu,
     this.selectionActive = false,
     this.loading = false,
   });
@@ -38,6 +41,10 @@ class GalleryDateGrid extends HookWidget {
   final SliverGridDelegateWithMaxCrossAxisExtent delegate;
   final Set<String> selected;
   final ValueChanged<FileCatalogEntry> onTap;
+
+  /// 选中或取消日期标题下的整组。
+  final void Function(List<FileCatalogEntry> day, bool select) onSelectDay;
+  final void Function(FileCatalogEntry entry, Offset position)? onContextMenu;
   final bool selectionActive;
   final bool loading;
 
@@ -90,7 +97,7 @@ class GalleryDateGrid extends HookWidget {
               () => [
                 for (final MapEntry(key: date, value: files)
                     in groups.entries) ...[
-                  (day: date, start: 0, files: const <FileCatalogEntry>[]),
+                  (day: date, start: -1, files: files),
                   for (var start = 0; start < files.length; start += columns)
                     (day: date, start: start, files: files),
                 ],
@@ -101,8 +108,15 @@ class GalleryDateGrid extends HookWidget {
               itemCount: rows.length,
               itemBuilder: (context, index) {
                 final row = rows[index];
-                if (row.files.isEmpty) {
+                if (row.start < 0) {
                   final day = row.day;
+                  final selectable = [
+                    for (final file in row.files)
+                      if (file.canOpen && file.path?.isNotEmpty == true) file,
+                  ];
+                  final all =
+                      selectable.isNotEmpty &&
+                      selectable.every((file) => selected.contains(file.path));
                   return _dateHeading(
                     context,
                     day == null
@@ -113,6 +127,17 @@ class GalleryDateGrid extends HookWidget {
                             '${day.year}',
                             '${day.month}',
                             '${day.day}',
+                          ),
+                    // 浏览时不出按钮；进了选择态，每一天才能整组勾选。
+                    !selectionActive || selectable.isEmpty
+                        ? null
+                        : AppButton(
+                            role: AppButtonRole.text,
+                            size: AppButtonSize.section,
+                            label: all
+                                ? context.l10n.galleryDeselectDay
+                                : context.l10n.gallerySelectDay,
+                            onPressed: () => onSelectDay(selectable, !all),
                           ),
                   );
                 }
@@ -129,6 +154,9 @@ class GalleryDateGrid extends HookWidget {
                         selected: selected.contains(file.path),
                         selectionActive: selectionActive,
                         onTap: () => onTap(file),
+                        onContextMenu: onContextMenu == null
+                            ? null
+                            : (position) => onContextMenu!(file, position),
                       ),
                   ],
                 );
@@ -157,7 +185,7 @@ class GalleryDateGrid extends HookWidget {
   );
 }
 
-Widget _dateHeading(BuildContext context, [String? label]) {
+Widget _dateHeading(BuildContext context, [String? label, Widget? action]) {
   final line = Text(
     label ?? '\u00a0',
     style: AppTypography.of(context).sectionTitle
@@ -170,6 +198,11 @@ Widget _dateHeading(BuildContext context, [String? label]) {
             alignment: AlignmentDirectional.centerStart,
             children: [line, const SkeletonLine(fraction: 0.25)],
           )
-        : Semantics(header: true, child: line),
+        : Row(
+            children: [
+              Expanded(child: Semantics(header: true, child: line)),
+              ?action,
+            ],
+          ),
   );
 }

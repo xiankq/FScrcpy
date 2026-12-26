@@ -24,6 +24,7 @@ class WorkspaceAppGrid extends StatelessWidget {
     required this.deviceId,
     required this.apps,
     required this.onOpen,
+    required this.onMenu,
     required this.empty,
     this.actionLabel,
     this.onAction,
@@ -33,7 +34,10 @@ class WorkspaceAppGrid extends StatelessWidget {
   final String title;
   final String deviceId;
   final List<DeviceApp> apps;
-  final void Function(BuildContext source, DeviceApp app) onOpen;
+  final void Function(DeviceApp app) onOpen;
+
+  /// 右键或长按：选打开方式、固定到常用。
+  final void Function(BuildContext source, DeviceApp app) onMenu;
   final Widget empty;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -168,7 +172,10 @@ class WorkspaceAppGrid extends StatelessWidget {
                                             ),
                                         splashFactory: NoSplash.splashFactory,
                                         highlightColor: colors.pressed,
-                                        onTap: () => onOpen(source, app),
+                                        onTap: () => onOpen(app),
+                                        onLongPress: () => onMenu(source, app),
+                                        onSecondaryTap: () =>
+                                            onMenu(source, app),
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [

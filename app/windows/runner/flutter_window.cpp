@@ -1,4 +1,6 @@
 #include "flutter_window.h"
+#include "background_tray.h"
+#include "desktop_drop.h"
 #include "desktop_window_chrome.h"
 
 #include <optional>
@@ -112,6 +114,10 @@ bool FlutterWindow::OnCreate() {
       flutter_controller_->engine()->messenger());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
   RegisterDesktopWindowChrome(flutter_controller_.get(), true);
+  desktop_drop_ = std::make_unique<DesktopDrop>(
+      flutter_controller_->engine()->messenger(), GetHandle());
+  InstallBackgroundTray(GetHandle(),
+                        flutter_controller_->engine()->messenger());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
@@ -124,6 +130,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  desktop_drop_.reset();
   system_typography_.reset();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;

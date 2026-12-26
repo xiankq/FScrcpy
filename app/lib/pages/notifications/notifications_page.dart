@@ -7,8 +7,6 @@ import 'package:fscrcpy/core/devices/device_notifications.dart';
 import 'package:fscrcpy/core/devices/device_query_provider.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
-import 'package:fscrcpy/core/settings/models/preferences.dart';
-import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/pages/notifications/widgets/notification_card.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -17,6 +15,7 @@ import 'package:fscrcpy/widgets/async_content.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/loading_skeleton.dart';
 import 'package:fscrcpy/widgets/content.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
@@ -32,106 +31,6 @@ class NotificationsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final alerts = useSystemNotifications(context, ref);
-    useStream(alerts.changes);
-    final settings = ref.watch(
-      preferencesProvider.select((state) => state.values),
-    );
-    final enablingAlerts = useState(false);
-    final alertStatus = alerts.status;
-    // 主控没有系统提醒（Windows、Linux）时不提供入口，应用内通知照常可用。
-    final showEnableAlerts =
-        alertStatus.supported &&
-        (settings.notificationAlerts != true ||
-            alertStatus.permissionGranted != true ||
-            alertStatus.notificationChannelEnabled == false);
-    // 被带去系统设置后，回到前台时重新读取权限，按钮按新状态显示或隐藏。
-    useEffect(() {
-      final listener = AppLifecycleListener(onResume: alerts.refreshStatus);
-      return listener.dispose;
-    }, [alerts]);
-
-    Future<void> enableAlerts() async {
-      if (enablingAlerts.value) return;
-      enablingAlerts.value = true;
-      try {
-        // 通知页只开启通知意图，来电意图仍由用户单独选择。
-        await ref
-            .read(preferencesProvider.notifier)
-            .update(PreferenceChanges(notificationAlerts: true));
-        final permission = await alerts.ensurePermission(.notification);
-        if (!context.mounted) return;
-        switch (permission) {
-          case .granted:
-            feedback(context, context.l10n.pagesNotificationsAlertsEnabled);
-          case .needsSettings:
-            if (await confirm(
-                  context,
-                  (AppLocalizations l10n) => l10n.pagesAlertsNotAllowedTitle,
-                  (AppLocalizations l10n) => l10n.pagesAlertsNotAllowedMessage,
-                  action: (AppLocalizations l10n) =>
-                      l10n.pagesOpenSettingsAction,
-                ) &&
-                context.mounted &&
-                !await alerts.openSettings() &&
-                context.mounted) {
-              feedback(
-                context,
-                context.l10n.pagesOpenNotificationSettingsFailed,
-              );
-            }
-          case .unavailable:
-            final reason = alerts.status.reason;
-            feedback(
-              context,
-              reason == null
-                  ? context.l10n.pagesAlertsNotGranted
-                  : context.text(reason),
-            );
-        }
-      } catch (error) {
-        if (context.mounted) {
-          feedback(
-            context,
-            failureMessage(
-              error,
-              fallback: context.l10n.pagesNotificationsEnableAlertsFailed,
-            ),
-          );
-        }
-      } finally {
-        if (context.mounted) enablingAlerts.value = false;
-      }
-    }
-
-    final notificationHeader = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (showEnableAlerts)
-          Padding(
-            padding: const EdgeInsets.only(bottom: DesignTokens.spacingMd),
-            child: AppButton(
-              role: AppButtonRole.secondaryOnPage,
-              expand: true,
-              onPressed: enablingAlerts.value ? null : enableAlerts,
-              icon: LucideIcons.bell,
-              label: enablingAlerts.value
-                  ? context.l10n.pagesCheckingNotificationPermission
-                  : context.l10n.pagesEnableSystemAlerts,
-            ),
-          ),
-      ],
-    );
-    Widget emptyWithHeader(Widget content) => PageChromeBody(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
-            child: notificationHeader,
-          ),
-          Expanded(child: content),
-        ],
-      ),
-    );
     final route = ModalRoute.of(context);
     final deviceId = device.id;
     useEffect(
@@ -283,7 +182,13 @@ class NotificationsPage extends HookConsumerWidget {
         identical(observation, ref.read(deviceObservationProvider));
     return PageFrame(
       title: context.l10n.pagesNotificationsTitle,
+      subtitle: deviceName(device),
       actions: [
+        GlassActionIcon(
+          tooltip: context.l10n.devicesRefresh,
+          onPressed: query.isLoading ? null : refresh,
+          icon: AppRefreshIcon(refreshing: query.isLoading),
+        ),
         Semantics(
           liveRegion: true,
           value: clearing.value ? context.l10n.pagesNotificationsClearing : '',
@@ -299,9 +204,8 @@ class NotificationsPage extends HookConsumerWidget {
       child: AsyncContent(
         loadingPlaceholder: GroupedListView(
           padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
-          children: [
-            notificationHeader,
-            const SkeletonRows(
+          children: const [
+            SkeletonRows(
               height: _notificationSkeletonHeight,
               leadingSize: notificationAppIconSize,
               lines: 3,
@@ -345,8 +249,8 @@ class NotificationsPage extends HookConsumerWidget {
 
           final state = data.status;
           if (notifications.isEmpty && state != .available) {
-            return emptyWithHeader(
-              EmptyContent(
+            return PageChromeBody(
+              child: EmptyContent(
                 icon: LucideIcons.bellOff,
 
                 scene: EmptyScene.alert,
@@ -360,31 +264,25 @@ class NotificationsPage extends HookConsumerWidget {
                   .limited => context.l10n.pagesNotificationsLimited,
                 },
                 message: context.l10n.pagesNotificationsUnreadableMessage,
-                action: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: DesignTokens.spacingSm,
-                  children: [
-                    AppButton(
-                      role: AppButtonRole.primary,
-                      onPressed: () =>
-                          openRemoteRoute(context, deviceId: device.id),
-                      label: context.l10n.pagesViewOnPhone,
-                    ),
-                    AppButton(
-                      role: AppButtonRole.text,
-                      onPressed: starting.value ? null : verify,
-                      label: state == .stopped
-                          ? context.l10n.pagesEnableNotificationsAndCalls
-                          : context.l10n.pagesRefreshNotifications,
-                    ),
-                  ],
-                ),
+                // 停用的由这里恢复；其余要在手机上处理。只给一个动作。
+                action: state == .stopped
+                    ? AppButton(
+                        role: AppButtonRole.primary,
+                        onPressed: starting.value ? null : verify,
+                        label: context.l10n.pagesEnableNotificationsAndCalls,
+                      )
+                    : AppButton(
+                        role: AppButtonRole.primary,
+                        onPressed: () =>
+                            openRemoteRoute(context, deviceId: device.id),
+                        label: context.l10n.pagesViewOnPhone,
+                      ),
               ),
             );
           }
           if (notifications.isEmpty) {
-            return emptyWithHeader(
-              EmptyContent(
+            return PageChromeBody(
+              child: EmptyContent(
                 icon: LucideIcons.bell,
 
                 scene: EmptyScene.sway,
@@ -400,7 +298,7 @@ class NotificationsPage extends HookConsumerWidget {
           }
           final hasStatus =
               data.status == .limited && (data.reason?.isNotEmpty ?? false);
-          final offset = hasStatus ? 2 : 1;
+          final offset = hasStatus ? 1 : 0;
           final now = DateTime.now();
           final yesterday = DateTime(now.year, now.month, now.day - 1);
           Key notificationKey(DeviceNotification item) =>
@@ -417,10 +315,7 @@ class NotificationsPage extends HookConsumerWidget {
               itemCount: notifications.length + offset,
               findChildIndexCallback: (key) => indices[key],
               itemBuilder: (context, index) {
-                if (index == 0) {
-                  return notificationHeader;
-                }
-                if (hasStatus && index == 1) {
+                if (hasStatus && index == 0) {
                   return StateNote(
                     context.l10n.pagesNotificationsPartial,
                     icon: LucideIcons.circleAlert,

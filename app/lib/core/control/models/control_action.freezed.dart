@@ -329,12 +329,13 @@ extension ControlActionPatterns on ControlAction {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ControlKey value)?  key,TResult Function( ControlText value)?  text,TResult Function( ControlTouch value)?  touch,TResult Function( ControlScroll value)?  scroll,TResult Function( ControlRotate value)?  rotate,TResult Function( ControlScreenPower value)?  screenPower,TResult Function( ControlLaunchApplication value)?  launchApplication,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ControlKey value)?  key,TResult Function( ControlText value)?  text,TResult Function( ControlPaste value)?  paste,TResult Function( ControlTouch value)?  touch,TResult Function( ControlScroll value)?  scroll,TResult Function( ControlRotate value)?  rotate,TResult Function( ControlScreenPower value)?  screenPower,TResult Function( ControlLaunchApplication value)?  launchApplication,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ControlKey() when key != null:
 return key(_that);case ControlText() when text != null:
-return text(_that);case ControlTouch() when touch != null:
+return text(_that);case ControlPaste() when paste != null:
+return paste(_that);case ControlTouch() when touch != null:
 return touch(_that);case ControlScroll() when scroll != null:
 return scroll(_that);case ControlRotate() when rotate != null:
 return rotate(_that);case ControlScreenPower() when screenPower != null:
@@ -357,12 +358,13 @@ return launchApplication(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ControlKey value)  key,required TResult Function( ControlText value)  text,required TResult Function( ControlTouch value)  touch,required TResult Function( ControlScroll value)  scroll,required TResult Function( ControlRotate value)  rotate,required TResult Function( ControlScreenPower value)  screenPower,required TResult Function( ControlLaunchApplication value)  launchApplication,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ControlKey value)  key,required TResult Function( ControlText value)  text,required TResult Function( ControlPaste value)  paste,required TResult Function( ControlTouch value)  touch,required TResult Function( ControlScroll value)  scroll,required TResult Function( ControlRotate value)  rotate,required TResult Function( ControlScreenPower value)  screenPower,required TResult Function( ControlLaunchApplication value)  launchApplication,}){
 final _that = this;
 switch (_that) {
 case ControlKey():
 return key(_that);case ControlText():
-return text(_that);case ControlTouch():
+return text(_that);case ControlPaste():
+return paste(_that);case ControlTouch():
 return touch(_that);case ControlScroll():
 return scroll(_that);case ControlRotate():
 return rotate(_that);case ControlScreenPower():
@@ -381,12 +383,13 @@ return launchApplication(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ControlKey value)?  key,TResult? Function( ControlText value)?  text,TResult? Function( ControlTouch value)?  touch,TResult? Function( ControlScroll value)?  scroll,TResult? Function( ControlRotate value)?  rotate,TResult? Function( ControlScreenPower value)?  screenPower,TResult? Function( ControlLaunchApplication value)?  launchApplication,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ControlKey value)?  key,TResult? Function( ControlText value)?  text,TResult? Function( ControlPaste value)?  paste,TResult? Function( ControlTouch value)?  touch,TResult? Function( ControlScroll value)?  scroll,TResult? Function( ControlRotate value)?  rotate,TResult? Function( ControlScreenPower value)?  screenPower,TResult? Function( ControlLaunchApplication value)?  launchApplication,}){
 final _that = this;
 switch (_that) {
 case ControlKey() when key != null:
 return key(_that);case ControlText() when text != null:
-return text(_that);case ControlTouch() when touch != null:
+return text(_that);case ControlPaste() when paste != null:
+return paste(_that);case ControlTouch() when touch != null:
 return touch(_that);case ControlScroll() when scroll != null:
 return scroll(_that);case ControlRotate() when rotate != null:
 return rotate(_that);case ControlScreenPower() when screenPower != null:
@@ -408,11 +411,12 @@ return launchApplication(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)?  key,TResult Function( String text)?  text,TResult Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)?  touch,TResult Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)?  scroll,TResult Function()?  rotate,TResult Function( bool on)?  screenPower,TResult Function( String packageName)?  launchApplication,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)?  key,TResult Function( String text)?  text,TResult Function( String text)?  paste,TResult Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)?  touch,TResult Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)?  scroll,TResult Function()?  rotate,TResult Function( bool on)?  screenPower,TResult Function( String packageName)?  launchApplication,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ControlKey() when key != null:
 return key(_that.keyCode,_that.action,_that.repeat,_that.metaState);case ControlText() when text != null:
-return text(_that.text);case ControlTouch() when touch != null:
+return text(_that.text);case ControlPaste() when paste != null:
+return paste(_that.text);case ControlTouch() when touch != null:
 return touch(_that.point,_that.action,_that.pointerId,_that.pressure,_that.mouse,_that.buttons,_that.actionButton);case ControlScroll() when scroll != null:
 return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRotate() when rotate != null:
 return rotate();case ControlScreenPower() when screenPower != null:
@@ -435,11 +439,12 @@ return launchApplication(_that.packageName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)  key,required TResult Function( String text)  text,required TResult Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)  touch,required TResult Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)  scroll,required TResult Function()  rotate,required TResult Function( bool on)  screenPower,required TResult Function( String packageName)  launchApplication,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)  key,required TResult Function( String text)  text,required TResult Function( String text)  paste,required TResult Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)  touch,required TResult Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)  scroll,required TResult Function()  rotate,required TResult Function( bool on)  screenPower,required TResult Function( String packageName)  launchApplication,}) {final _that = this;
 switch (_that) {
 case ControlKey():
 return key(_that.keyCode,_that.action,_that.repeat,_that.metaState);case ControlText():
-return text(_that.text);case ControlTouch():
+return text(_that.text);case ControlPaste():
+return paste(_that.text);case ControlTouch():
 return touch(_that.point,_that.action,_that.pointerId,_that.pressure,_that.mouse,_that.buttons,_that.actionButton);case ControlScroll():
 return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRotate():
 return rotate();case ControlScreenPower():
@@ -458,11 +463,12 @@ return launchApplication(_that.packageName);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)?  key,TResult? Function( String text)?  text,TResult? Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)?  touch,TResult? Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)?  scroll,TResult? Function()?  rotate,TResult? Function( bool on)?  screenPower,TResult? Function( String packageName)?  launchApplication,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)?  key,TResult? Function( String text)?  text,TResult? Function( String text)?  paste,TResult? Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)?  touch,TResult? Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)?  scroll,TResult? Function()?  rotate,TResult? Function( bool on)?  screenPower,TResult? Function( String packageName)?  launchApplication,}) {final _that = this;
 switch (_that) {
 case ControlKey() when key != null:
 return key(_that.keyCode,_that.action,_that.repeat,_that.metaState);case ControlText() when text != null:
-return text(_that.text);case ControlTouch() when touch != null:
+return text(_that.text);case ControlPaste() when paste != null:
+return paste(_that.text);case ControlTouch() when touch != null:
 return touch(_that.point,_that.action,_that.pointerId,_that.pressure,_that.mouse,_that.buttons,_that.actionButton);case ControlScroll() when scroll != null:
 return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRotate() when rotate != null:
 return rotate();case ControlScreenPower() when screenPower != null:
@@ -609,6 +615,74 @@ class _$ControlTextCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? text = null,}) {
   return _then(ControlText(
+null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ControlPaste extends ControlAction {
+  const ControlPaste(this.text): super._();
+  
+
+ final  String text;
+
+/// Create a copy of ControlAction
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ControlPasteCopyWith<ControlPaste> get copyWith => _$ControlPasteCopyWithImpl<ControlPaste>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlPaste&&(identical(other.text, text) || other.text == text));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,text);
+}
+
+@override
+String toString() {
+    return 'ControlAction.paste(text: $text)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ControlPasteCopyWith<$Res> implements $ControlActionCopyWith<$Res> {
+  factory $ControlPasteCopyWith(ControlPaste value, $Res Function(ControlPaste) _then) = _$ControlPasteCopyWithImpl;
+@useResult
+$Res call({
+ String text
+});
+
+
+
+
+}
+/// @nodoc
+class _$ControlPasteCopyWithImpl<$Res>
+    implements $ControlPasteCopyWith<$Res> {
+  _$ControlPasteCopyWithImpl(this._self, this._then);
+
+  final ControlPaste _self;
+  final $Res Function(ControlPaste) _then;
+
+/// Create a copy of ControlAction
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? text = null,}) {
+  return _then(ControlPaste(
 null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,
   ));

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
@@ -179,6 +180,49 @@ void main() {
     expect(container.read(provider).message.toString(), contains('匹配到了另一台手机'));
   });
 
+  testWidgets('切换连接方式时停止等待，返回后仍使用原码，不接受旧回执', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1280, 960)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: const ConnectionFormPage(initialMode: AddDeviceMode.qr),
+        ),
+      ),
+    );
+    await tester.pump();
+    final first = setup.calls.single;
+    first.deliver();
+    await tester.pumpAndSettle();
+    final code = await first.session.future;
+    await tester.tap(find.byKey(const ValueKey(AddDeviceMode.pairing)));
+    await tester.pump();
+    management.cancellations.single.result.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(QrImageView), findsNothing);
+    await tester.tap(find.byKey(const ValueKey(AddDeviceMode.qr)));
+    await tester.pump();
+    expect(setup.calls, hasLength(2));
+    final next = setup.calls.last;
+    next.deliver();
+    first.result.complete(_paired('device'));
+    await tester.pumpAndSettle();
+    expect((await next.session.future).payload, code.payload);
+    expect((await next.session.future).expiresAt, code.expiresAt);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('已配对，尚未连接'), findsNothing);
+    next.result.complete(_paired('device'));
+    await tester.pumpAndSettle();
+    expect(find.text('已配对，尚未连接'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
   testWidgets('添加页接纳配对后的设备身份，保留结果且不自动生成另一次二维码', (tester) async {
     tester.view
       ..physicalSize = const Size(1280, 720)
@@ -198,8 +242,8 @@ void main() {
     expect(setup.calls, hasLength(1));
     setup.calls.single.deliver();
     await tester.pumpAndSettle();
-    expect(find.textContaining('扫描此二维码。'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, '重新生成'), findsOneWidget);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '重新生成'), findsNothing);
     setup.calls.single.result.complete(_paired('device'));
     await tester.pumpAndSettle();
     expect(find.text('已配对，尚未连接'), findsOneWidget);
@@ -223,11 +267,12 @@ final class _Setup implements DeviceSetup {
   final calls = <_QrCall>[];
   @override
   Future<QrPairingSession> beginQrPairing({
+    QrPairingSession? resume,
     String? deviceId,
     String? attemptId,
     SetupIdentity? identity,
   }) {
-    final call = _QrCall(attemptId!);
+    final call = _QrCall(attemptId!, resume);
     calls.add(call);
     return call.session.future;
   }
@@ -237,7 +282,8 @@ final class _Setup implements DeviceSetup {
 }
 
 final class _QrCall {
-  _QrCall(this.id);
+  _QrCall(this.id, this.previous);
+  final QrPairingSession? previous;
   final String id;
   final session = Completer<QrPairingSession>();
   final result = Completer<PairingReceipt>();
@@ -246,8 +292,8 @@ final class _QrCall {
       session.complete(
         QrPairingSession(
           attemptId: id,
-          payload: 'WIFI:T:ADB;S:$id;P:test;;',
-          expiresAt: DateTime.now().add(expiresIn),
+          payload: previous?.payload ?? 'WIFI:T:ADB;S:$id;P:test;;',
+          expiresAt: previous?.expiresAt ?? DateTime.now().add(expiresIn),
           result: result.future,
         ),
       );

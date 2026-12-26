@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:flutter/widgets.dart';
 
@@ -7,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
@@ -98,10 +101,10 @@ Future<void> openRemoteRoute(
     final target = (deviceId: deviceId, packageName: independentPackage);
     Size? screenSize;
     var navigationHeight = 0.0;
+    final providers = ProviderScope.containerOf(context, listen: false);
     // 手机屏幕和独立应用的窗口都按手机屏幕比例打开。
     if (host.willCreateDesktopWindow(target) ||
         host.willCreateMobileWindow(target)) {
-      final providers = ProviderScope.containerOf(context, listen: false);
       final inspection = providers.read(deviceInspectionProvider);
       try {
         final size = (await inspection.readScreenSize(deviceId)).value;
@@ -134,6 +137,16 @@ Future<void> openRemoteRoute(
       keyboard: requestKeyboard,
       screenSize: screenSize,
       navigationHeight: navigationHeight,
+      windowExtent: providers
+          .read(preferencesProvider)
+          .values
+          .deviceSettings[deviceId]
+          ?.windowExtent,
+      onWindowExtent: (extent) => unawaited(
+        providers
+            .read(preferencesProvider.notifier)
+            .updateDevice(deviceId, DevicePreferences(windowExtent: extent)),
+      ),
       mobileLocation: sessionId == null ? route.location : null,
       mobileExtra: RemoteLaunchIntent(
         action: initialAction,

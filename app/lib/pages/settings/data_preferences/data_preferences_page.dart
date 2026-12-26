@@ -9,7 +9,6 @@ import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/grouped_list.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
 
@@ -39,7 +38,6 @@ class DataPreferencesPage extends HookConsumerWidget {
               children: [
                 SettingsRow(
                   icon: AppIcons.refresh,
-                  color: FunctionTone.archive,
                   title: context.l10n.settingsRecordsReloadAction,
                   onTap: operation.busy ? null : actions.refreshRecords,
                 ),
@@ -51,7 +49,6 @@ class DataPreferencesPage extends HookConsumerWidget {
             children: [
               SettingsRow(
                 icon: LucideIcons.upload,
-                color: FunctionTone.archive,
                 title: context.l10n.settingsRecordsExportTitle,
                 subtitle: context.l10n.settingsRecordsExportSubtitle,
                 onTap: operation.busy
@@ -68,7 +65,6 @@ class DataPreferencesPage extends HookConsumerWidget {
               ),
               SettingsRow(
                 icon: AppIcons.download,
-                color: FunctionTone.archive,
                 title: context.l10n.settingsRecordsImportTitle,
                 subtitle: context.l10n.settingsRecordsImportSubtitle,
                 onTap: operation.busy

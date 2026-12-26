@@ -2,6 +2,8 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include <ole2.h>
+
 #include "background_tray.h"
 #include "flutter_window.h"
 #include "localized_strings.h"
@@ -19,8 +21,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     CreateAndAttachConsole();
   }
 
-  // 初始化 COM，供运行库和插件使用。
-  ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+  // 初始化 COM，供运行库和插件使用；拖放还需要 OLE。
+  ::OleInitialize(nullptr);
 
   flutter::DartProject project(L"data");
   // Windows 主窗口使用 Skia，避免 Impeller 在首次绘制设备页时长时间占用光栅线程。
@@ -38,7 +40,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);
-  InstallBackgroundTray(window.GetHandle());
 
   ::MSG msg;
   while (::GetMessage(&msg, nullptr, 0, 0)) {
@@ -46,6 +47,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     ::DispatchMessage(&msg);
   }
 
-  ::CoUninitialize();
+  ::OleUninitialize();
   return EXIT_SUCCESS;
 }

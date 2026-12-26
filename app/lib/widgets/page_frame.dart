@@ -3,13 +3,18 @@ import 'dart:math' as math;
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/widgets/page_chrome.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart' show Drag;
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:go_router/go_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/motion.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+import 'package:fscrcpy/styles/density.dart';
+import 'package:fscrcpy/widgets/glass/glass_action_bar.dart';
 import 'package:fscrcpy/widgets/glass/glass_material.dart';
 import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';
@@ -32,6 +37,8 @@ class PageFrame extends StatefulWidget {
     super.key,
     required this.title,
     required this.child,
+    this.subtitle,
+    this.wide = false,
     this.root = false,
     this.pane = false,
     this.titleContent,
@@ -45,6 +52,7 @@ class PageFrame extends StatefulWidget {
     this.groupHorizontalActions = true,
     this.trailingAction,
     this.bottom,
+    this.toolbar,
     this.extendBody = true,
     this.onBack,
     this.leading,
@@ -52,6 +60,12 @@ class PageFrame extends StatefulWidget {
   });
   final String title;
   final Widget child;
+
+  /// 标题下的一行小字，说明这页在操作哪台设备；高度不够时省略。
+  final String? subtitle;
+
+  /// 正文铺满窗格，用于宫格和文件列表；读文字的页面保持最大宽度。
+  final bool wide;
   final bool root;
   final bool pane;
   final Widget? titleContent;
@@ -70,6 +84,10 @@ class PageFrame extends StatefulWidget {
 
   /// Material is owned by the footer widget. PageFrame provides its layout.
   final Widget? bottom;
+
+  /// 对当前内容的几项操作（`GlassActionBar`）。手指操作时停在底边，往下看内容时收起，
+  /// 往回滑或到底时出现；桌面窗口够宽时放进页头，不挡住列表靠下的几行。
+  final Widget? toolbar;
   final bool extendBody;
   final VoidCallback? onBack;
   final Widget? leading;
@@ -89,6 +107,9 @@ class _PageFrameState extends State<PageFrame>
     vsync: this,
   );
   final _titleHeight = PageTitleHeight();
+  final _subtitleHeight = PageTitleHeight();
+  double get _maxWidth =>
+      widget.wide ? double.infinity : DesignTokens.componentPageMaxWidth;
   final _searchButtonKey = GlobalKey(debugLabel: '页头搜索按钮');
   final _toolbarKey = GlobalKey(debugLabel: '页头');
   Rect? _searchOrigin;
@@ -106,6 +127,23 @@ class _PageFrameState extends State<PageFrame>
   }
 
   Drag? _headerDrag;
+  final _toolbarAway = ValueNotifier(false);
+
+  void _followScroll(ScrollNotification notification) {
+    final metrics = notification.metrics;
+    if (notification.depth > 1 || metrics.axis != Axis.vertical) return;
+    if (metrics.extentAfter <= 0 || metrics.extentBefore <= 0) {
+      _toolbarAway.value = false;
+    } else if (notification is UserScrollNotification) {
+      switch (notification.direction) {
+        case ScrollDirection.reverse:
+          _toolbarAway.value = true;
+        case ScrollDirection.forward:
+          _toolbarAway.value = false;
+        case ScrollDirection.idle:
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -134,6 +172,7 @@ class _PageFrameState extends State<PageFrame>
   @override
   void dispose() {
     _headerDrag?.cancel();
+    _toolbarAway.dispose();
     _searchMotion.dispose();
     _searchFocus.dispose();
     _searchButtonFocus.dispose();
@@ -198,7 +237,7 @@ class _PageFrameState extends State<PageFrame>
     bool includeActions = true,
   }) {
     final width =
-        (constraints.maxWidth.clamp(0, DesignTokens.componentPageMaxWidth) -
+        (constraints.maxWidth.clamp(0, _maxWidth) -
                 DesignTokens.componentBarButtonSize *
                     ((includeActions ? (widget.actions?.length ?? 0) : 0) +
                         (widget.trailingAction == null ? 0 : 1) +
@@ -214,7 +253,18 @@ class _PageFrameState extends State<PageFrame>
       maxLines: 1,
       maxWidth: width,
     );
-    return (height + DesignTokens.spacingMd).clamp(
+    final subtitle = widget.subtitle;
+    final secondary = subtitle == null || metrics.compactBox
+        ? 0.0
+        : _subtitleHeight.measure(
+            text: subtitle,
+            style: AppTypography.of(context).footnote,
+            direction: Directionality.of(context),
+            scaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+            maxWidth: width,
+          );
+    return (height + secondary + DesignTokens.spacingMd).clamp(
       widget.headerHeight,
       double.infinity,
     );
@@ -247,6 +297,13 @@ class _PageFrameState extends State<PageFrame>
         widget.pane ||
         hasWindowChrome ||
         (platformBar == null && metrics.workspaceWindow);
+    final toolbar = widget.toolbar;
+    final inlineToolbar =
+        toolbar != null &&
+        workspaceToolbar &&
+        pointerDensity &&
+        constraints.maxWidth >= DesignTokens.componentPageMaxWidth;
+    final bottom = widget.bottom ?? (inlineToolbar ? null : toolbar);
     final verticalBar = workspaceToolbar ? null : platformBar;
     final onBack = widget.onBack ?? () => closePage<void>(context);
     final search = widget.search;
@@ -262,8 +319,25 @@ class _PageFrameState extends State<PageFrame>
       search == null ? 0.0 : searchHeight + DesignTokens.spacingXs,
     );
     final titleStyle = _titleStyle(context, metrics);
+    final subtitle = metrics.compactBox ? null : widget.subtitle;
+    final titleContent =
+        widget.titleContent ??
+        (subtitle == null
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SingleLineText(widget.title, style: titleStyle),
+                  SingleLineText(
+                    subtitle,
+                    style: AppTypography.of(context).footnote
+                        .copyWith(color: AppColors.of(context).textSecondary),
+                  ),
+                ],
+              ));
     final headerTitle =
-        widget.titleContent ?? SingleLineText(widget.title, style: titleStyle);
+        titleContent ?? SingleLineText(widget.title, style: titleStyle);
     // 页头与搜索层始终是同一结构，开合搜索不重建页头按钮，焦点与快捷键保持有效。
     // AppBar 自己让出状态栏，搜索层要扣掉同一段，胶囊才落在页头那一行。
     // 搜索开合逐帧只重建这一层；页头本身作为 child 传入，不随动画重建。
@@ -378,12 +452,15 @@ class _PageFrameState extends State<PageFrame>
           for (final action in actions) GlassToolbarGroup(children: [action]),
       ],
     ];
-    final horizontalActions = actionGroups.isEmpty
+    final horizontalActions = actionGroups.isEmpty && !inlineToolbar
         ? null
         : Row(
             mainAxisSize: MainAxisSize.min,
             spacing: DesignTokens.componentPageBarGap,
-            children: actionGroups,
+            children: [
+              if (inlineToolbar) InlineActionBar(child: toolbar),
+              ...actionGroups,
+            ],
           );
     // 尾部按钮距边 8（Ardot 页头 37:784/37:787 右内距）。
     const actionMargin = DesignTokens.spacingSm;
@@ -464,9 +541,7 @@ class _PageFrameState extends State<PageFrame>
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: DesignTokens.componentPageMaxWidth,
-                    ),
+                    constraints: BoxConstraints(maxWidth: _maxWidth),
                     // The title plane is ordinary chrome. Only its
                     // independently interactive buttons own glass surfaces;
                     // a glass parent would clip their optical overshoot and
@@ -493,7 +568,7 @@ class _PageFrameState extends State<PageFrame>
             ),
       body: _BodyChromePadding(
         top: top,
-        hasBottom: widget.bottom != null,
+        hasBottom: bottom != null,
         child: SafeArea(
           top: false,
           bottom: false,
@@ -505,13 +580,11 @@ class _PageFrameState extends State<PageFrame>
                 Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: DesignTokens.componentPageMaxWidth,
-                    ),
+                    constraints: BoxConstraints(maxWidth: _maxWidth),
                     child: withSearch(
                       WorkspaceToolbar(
                         title: widget.title,
-                        titleContent: widget.titleContent,
+                        titleContent: titleContent,
                         titleStyle: titleStyle,
                         leading: searching ? null : widget.leading,
                         actions: horizontalActions,
@@ -528,9 +601,7 @@ class _PageFrameState extends State<PageFrame>
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: DesignTokens.componentPageMaxWidth,
-                    ),
+                    constraints: BoxConstraints(maxWidth: _maxWidth),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -541,13 +612,8 @@ class _PageFrameState extends State<PageFrame>
                           },
                           child: NotificationListener<ScrollNotification>(
                             onNotification: (notification) {
-                              final position = _rememberPosition(
-                                notification.context,
-                              );
-                              if (notification.metrics.axis == Axis.vertical &&
-                                  notification.depth <= 1 &&
-                                  (widget.primaryScrollController == null ||
-                                      position == _contentPosition)) {}
+                              _rememberPosition(notification.context);
+                              _followScroll(notification);
                               return false;
                             },
                             child: widget.child,
@@ -573,7 +639,7 @@ class _PageFrameState extends State<PageFrame>
           ),
         ),
       ),
-      bottomNavigationBar: widget.bottom == null
+      bottomNavigationBar: bottom == null
           ? null
           : _KeyboardPadding(
               child: SafeArea(
@@ -595,7 +661,13 @@ class _PageFrameState extends State<PageFrame>
                       ),
                       child: SizedBox(
                         width: double.infinity,
-                        child: widget.bottom,
+                        // 选择中的操作栏一直留着；读屏时也不收起。
+                        child:
+                            widget.bottom != null ||
+                                widget.leading != null ||
+                                MediaQuery.accessibleNavigationOf(context)
+                            ? bottom
+                            : _ScrollAwayBar(away: _toolbarAway, child: bottom),
                       ),
                     ),
                   ),
@@ -674,6 +746,30 @@ class _BodyChromePadding extends StatelessWidget {
               .clamp(0, double.infinity),
     ),
     child: child,
+  );
+}
+
+/// 往下看内容时滑出屏幕的操作栏。位置一直留着，正文长度不变。
+class _ScrollAwayBar extends StatelessWidget {
+  const _ScrollAwayBar({required this.away, required this.child});
+
+  final ValueListenable<bool> away;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: away,
+    child: child,
+    builder: (context, away, child) => IgnorePointer(
+      ignoring: away,
+      child: AnimatedSlide(
+        duration: reduceMotionOf(context) ? Duration.zero : panelOpenDuration,
+        curve: panelCurve,
+        // 自身高度之外再让出底部安全区。
+        offset: away ? const Offset(0, 2) : Offset.zero,
+        child: child,
+      ),
+    ),
   );
 }
 

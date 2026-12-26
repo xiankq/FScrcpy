@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/core/devices/connection_validation.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/core/files/models/file_catalog_entry.dart';
 import 'package:fscrcpy/core/media/video_screenshots.dart';
 import 'package:fscrcpy/pages/activities/activities_page.dart';
 import 'package:fscrcpy/pages/apps/device_apps_page.dart';
@@ -12,7 +13,6 @@ import 'package:fscrcpy/pages/control/control_page.dart';
 import 'package:fscrcpy/pages/control/screenshot/screenshot_page.dart';
 import 'package:fscrcpy/pages/device_setup/add_device_page.dart';
 import 'package:fscrcpy/pages/device_setup/connection/connection_form_page.dart';
-import 'package:fscrcpy/pages/device_setup/discovery/device_discovery_page.dart';
 import 'package:fscrcpy/pages/device_setup/wireless/wireless_setup_page.dart';
 import 'package:fscrcpy/pages/devices/connection_settings/device_connection_settings_page.dart';
 import 'package:fscrcpy/pages/devices/details/device_details_page.dart';
@@ -24,7 +24,6 @@ import 'package:fscrcpy/pages/files/directory_picker/file_directory_picker_page.
 import 'package:fscrcpy/pages/files/files_page.dart';
 import 'package:fscrcpy/pages/files/import/document_import_page.dart';
 import 'package:fscrcpy/pages/files/search/file_search_page.dart';
-import 'package:fscrcpy/pages/files/send/file_send_page.dart';
 import 'package:fscrcpy/pages/gallery/gallery_page.dart';
 import 'package:fscrcpy/pages/gallery/preview/media_preview_page.dart';
 import 'package:fscrcpy/pages/incoming_share/incoming_share_page.dart';
@@ -42,6 +41,7 @@ import 'package:fscrcpy/pages/transfers/details/transfer_details_page.dart';
 import 'package:fscrcpy/pages/transfers/export/document_export_page.dart';
 import 'package:fscrcpy/pages/transfers/receive/receive_content_page.dart';
 import 'package:fscrcpy/pages/transfers/transfers_page.dart';
+import 'package:fscrcpy/router/device_pane.dart';
 import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
 import 'package:fscrcpy/router/models/remote_control_intent.dart';
 import 'package:fscrcpy/router/models/remote_launch_intent.dart';
@@ -65,7 +65,10 @@ RouteResourceResolver _resources(BuildContext context) =>
       listen: false,
     ).read(routeResourceResolverProvider);
 
-List<RouteBase> typedRoutes(GlobalKey<NavigatorState> root) {
+List<RouteBase> typedRoutes(
+  GlobalKey<NavigatorState> root, {
+  bool pane = false,
+}) {
   _root = root;
   _content = GlobalKey<NavigatorState>();
   final routes = $appRoutes;
@@ -78,8 +81,9 @@ List<RouteBase> typedRoutes(GlobalKey<NavigatorState> root) {
     ShellRoute(
       navigatorKey: _content,
       restorationScopeId: 'app-content',
+      // 双栏右侧的内容在外层导航里，不再画一套导航。
       builder: (context, state, child) =>
-          AppNavigationShell(uri: state.uri, child: child),
+          pane ? child : AppNavigationShell(uri: state.uri, child: child),
       routes: routes.where(ordinary).toList(),
     ),
     ...routes.where((route) => !ordinary(route)),
@@ -91,6 +95,7 @@ GoRouter createAppRouter({
   GlobalKey<NavigatorState>? navigatorKey,
   Object? initialExtra,
   RouteObserver<ModalRoute<dynamic>>? observer,
+  bool pane = false,
 }) {
   GoRouter.optionURLReflectsImperativeAPIs = true;
   final root = navigatorKey ?? GlobalKey<NavigatorState>();
@@ -102,13 +107,20 @@ GoRouter createAppRouter({
     initialExtra: initialExtra,
     overridePlatformDefaultLocation: observer != null,
     routerNeglect: observer != null,
-    routes: typedRoutes(root),
+    routes: typedRoutes(root, pane: pane),
     errorPageBuilder: (context, state) => MaterialPage<void>(
       key: state.pageKey,
       child: RouteErrorPage(message: context.l10n.routerLocationUnavailable),
     ),
   );
 }
+
+/// 双栏右侧窗格的路由，从 [deviceId] 的工作台开始；由 [DevicePane] 释放。
+GoRouter createDevicePaneRouter(String deviceId) => createAppRouter(
+  initialLocation: WorkspaceRoute(deviceId: deviceId).location,
+  observer: RouteObserver<ModalRoute<dynamic>>(),
+  pane: true,
+);
 
 Page<void> _page(GoRouterState state, Widget child, {String? restorationId}) =>
     MaterialPage<void>(
@@ -431,17 +443,6 @@ class ConnectionFormRoute extends _AppPageRoute with $ConnectionFormRoute {
   }
 }
 
-@TypedGoRoute<DiscoveryRoute>(path: '/connection/discovery', name: 'discovery')
-class DiscoveryRoute extends _AppPageRoute with $DiscoveryRoute {
-  const DiscoveryRoute({this.selection = false});
-  final bool selection;
-  static GlobalKey<NavigatorState> get $parentNavigatorKey => _root;
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return DeviceDiscoveryPage(returnSelection: selection);
-  }
-}
-
 @TypedGoRoute<UsbGuideRoute>(path: '/connection/usb', name: 'usb-guide')
 class UsbGuideRoute extends _AppPageRoute with $UsbGuideRoute {
   const UsbGuideRoute({this.deviceId});
@@ -483,8 +484,13 @@ class WorkspaceRoute extends _AppPageRoute with $WorkspaceRoute {
   static GlobalKey<NavigatorState> get $parentNavigatorKey => _content;
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    Widget page(BuildContext _, GoRouterState state, DeviceSnapshot device) =>
-        DevicesPage(initialDevice: device);
+    Widget page(
+      BuildContext context,
+      GoRouterState state,
+      DeviceSnapshot device,
+    ) => DevicePane.maybeOf(context) == null
+        ? DevicesPage(initialDevice: device)
+        : DevicePaneHome(device: device);
     return _deviceRecord(context, state, deviceId, 'workspace', page);
   }
 }
@@ -691,9 +697,16 @@ class GalleryRoute extends _AppPageRoute with $GalleryRoute {
   name: 'media-preview',
 )
 class MediaPreviewRoute extends _AppPageRoute with $MediaPreviewRoute {
-  const MediaPreviewRoute({required this.deviceId, this.path = ''});
+  const MediaPreviewRoute({
+    required this.deviceId,
+    this.path = '',
+    this.$extra,
+  });
   final String deviceId;
   final String path;
+
+  /// 同一处的其他照片和视频，用来左右翻；恢复或直接打开链接时没有。
+  final List<FileCatalogEntry>? $extra;
   static GlobalKey<NavigatorState> get $parentNavigatorKey => _root;
   @override
   Widget build(BuildContext context, GoRouterState state) {
@@ -703,7 +716,11 @@ class MediaPreviewRoute extends _AppPageRoute with $MediaPreviewRoute {
         identity: 'media:${device.id}:$path',
         deviceId: device.id,
         load: () => resources.file(device.id, path),
-        builder: (_, file) => MediaPreviewPage(device: device, file: file),
+        builder: (_, file) => MediaPreviewPage(
+          device: device,
+          file: file,
+          siblings: $extra ?? const [],
+        ),
       );
     }
 
@@ -984,26 +1001,6 @@ class ReceiveContentRoute extends _AppPageRoute with $ReceiveContentRoute {
         openAfterTransfer: $extra == true,
       ),
     );
-  }
-}
-
-@TypedGoRoute<FileSendRoute>(
-  path: '/devices/:deviceId/files/send',
-  name: 'file-send',
-)
-class FileSendRoute extends _AppPageRoute with $FileSendRoute {
-  const FileSendRoute({required this.deviceId, this.path = '/sdcard'});
-  final String deviceId;
-  final String path;
-  static GlobalKey<NavigatorState> get $parentNavigatorKey => _content;
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    Widget page(
-      BuildContext context,
-      GoRouterState state,
-      DeviceSnapshot device,
-    ) => FileSendPage(device: device, initialPath: path);
-    return _deviceRecord(context, state, deviceId, 'file-send', page);
   }
 }
 
