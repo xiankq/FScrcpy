@@ -488,6 +488,68 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('等待首帧时系统返回退出本页，迟到的会话会停止且不向手机发键', (tester) async {
+    final videos = _Videos();
+    final control = _Control();
+    final container = ProviderContainer(
+      overrides: _overrides(_Session(), videos, control: control),
+    );
+    final views = _views(videos, const Stream.empty());
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: Text('工作台')),
+        ),
+        GoRoute(
+          path: '/test',
+          builder: (_, _) => RemoteViewsScope(
+            views: views,
+            child: const ControlPage(device: _device),
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          theme: ConnectTokens.theme(Brightness.light),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(router.push<void>('/test'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    expect(videos.starts, 1);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('工作台'), findsOneWidget);
+    expect(find.byType(ControlPage), findsNothing);
+    videos.starting.complete(
+      const VideoSessionView(
+        session: VideoSessionSnapshot(
+          sessionId: 'late-session',
+          deviceId: 'device',
+          name: 'Phone',
+          kind: .screen,
+          status: .streaming,
+        ),
+        wake: KeepAwakeSnapshot(deviceId: 'device'),
+      ),
+    );
+    await tester.pump();
+    expect(videos.stops, ['late-session']);
+    expect(control.sent, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    router.dispose();
+    views.dispose();
+    container.dispose();
+  });
+
   testWidgets('控制页能力换源不重放打开，迟到启动只由原能力清理', (tester) async {
     final original = _Videos();
     final replacement = _Videos();
@@ -523,8 +585,6 @@ void main() {
     );
     await tester.pump();
     expect(original.starts, 1);
-    await tester.binding.handlePopRoute();
-    await tester.pump();
     expect(find.byType(ControlPage), findsOneWidget);
     expect(original.stops, isEmpty);
     expect(control.sent, isEmpty);
