@@ -62,7 +62,7 @@ class ContentShortcuts extends ConsumerWidget {
       ),
     ];
     return Material(
-      color: Colors.transparent,
+      type: MaterialType.transparency,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: DesignTokens.spacingXs),
         child: LayoutBuilder(
