@@ -52,7 +52,7 @@ class DeviceWorkspacePage extends ConsumerWidget {
       pane: pane,
       onBack: onBack,
 
-      title: deviceName(current),
+      title: context.l10n.devicesWorkbenchTitle,
       actions: [
         if (!pane && RemoteWindows.hasWindows(context))
           const RemoteWindowsButton(),

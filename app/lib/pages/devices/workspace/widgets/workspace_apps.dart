@@ -67,24 +67,46 @@ class WorkspaceApps extends HookConsumerWidget {
               },
             ),
           ),
-        if (searching)
-          WorkspaceAppGrid(
-            title: context.l10n.pagesAppsSearchResults,
-            deviceId: device.id,
-            apps: matches.take(_resultLimit).toList(),
-            loading: installed!.isLoading && !installed.hasValue,
-            onOpen: open,
-            onMenu: (source, app) => open(app, chooseAt: source),
-            empty: Text(
-              context.l10n.pagesAppsNotFound,
-              style: AppTypography.of(context).subheadline
-                  .copyWith(color: AppColors.of(context).textSecondary),
+        Material(
+          color: AppColors.of(context).card,
+          shape: const RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.all(
+              Radius.circular(DesignTokens.componentListGroupRounded),
             ),
-          )
-        else ...[
-          FavoriteApps(device: device),
-          RunningApps(key: ValueKey('${device.id}:$online'), device: device),
-        ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (searching)
+                WorkspaceAppGrid(
+                  title: context.l10n.pagesAppsSearchResults,
+                  deviceId: device.id,
+                  apps: matches.take(_resultLimit).toList(),
+                  loading: installed!.isLoading && !installed.hasValue,
+                  onOpen: open,
+                  onMenu: (source, app) => open(app, chooseAt: source),
+                  empty: Text(
+                    context.l10n.pagesAppsNotFound,
+                    style: AppTypography.of(context).subheadline
+                        .copyWith(color: AppColors.of(context).textSecondary),
+                  ),
+                )
+              else ...[
+                FavoriteApps(device: device),
+                const Divider(
+                  height: 1,
+                  indent: DesignTokens.spacingLg,
+                  endIndent: DesignTokens.spacingLg,
+                ),
+                RunningApps(
+                  key: ValueKey('${device.id}:$online'),
+                  device: device,
+                ),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }

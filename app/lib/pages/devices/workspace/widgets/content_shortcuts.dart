@@ -62,15 +62,9 @@ class ContentShortcuts extends ConsumerWidget {
       ),
     ];
     return Material(
-      color: colors.card,
-      shape: const RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.all(
-          Radius.circular(DesignTokens.componentListGroupRounded),
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
+      color: Colors.transparent,
       child: Padding(
-        padding: const EdgeInsets.all(DesignTokens.spacingLg),
+        padding: const EdgeInsets.symmetric(vertical: DesignTokens.spacingXs),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final columns =

@@ -82,7 +82,7 @@ class FavoriteApps extends ConsumerWidget {
 
     if (shown.isEmpty) {
       return AppButton(
-        role: AppButtonRole.secondaryOnPage,
+        role: AppButtonRole.text,
         expand: true,
         icon: AppIcons.add,
         label: context.l10n.devicesAddFavoriteApps,

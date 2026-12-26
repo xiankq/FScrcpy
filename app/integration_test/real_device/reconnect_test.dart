@@ -46,6 +46,14 @@ void main() {
   enableDesktopRemoteWindows();
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  // macOS 可能在创建第一个子窗口时才请求读屏树。提前启用并在整组
+  // 测试后恢复，避免系统新增的句柄与应用泄漏的句柄混在一起。
+  if (Platform.isMacOS) {
+    setUpAll(() {
+      binding.platformDispatcher.semanticsEnabledTestValue = true;
+    });
+    tearDownAll(binding.platformDispatcher.clearSemanticsEnabledTestValue);
+  }
 
   testWidgets('真实设备断线后自动重连，画面和传输随之恢复', (tester) async {
     final home = Platform.environment['HOME']!;

@@ -228,12 +228,30 @@ class _Showcase extends StatelessWidget {
       width: _showcaseWidth,
       height: _showcaseHeight,
       decoration: ShapeDecoration(
-        color: DesignTokens.colorDeviceScreen,
+        color: state == DeviceBlockState.connected
+            ? null
+            : DesignTokens.colorDeviceScreen,
+        gradient: state == DeviceBlockState.connected
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  DesignTokens.colorPrimaryDark,
+                  DesignTokens.colorAccentIndigo,
+                  DesignTokens.colorPrimary,
+                  DesignTokens.colorCallStage,
+                ],
+                stops: [0, .34, .58, 1],
+              )
+            : null,
         shape: RoundedSuperellipseBorder(
           borderRadius: const BorderRadius.all(
             Radius.circular(DesignTokens.roundedMd),
           ),
-          side: BorderSide(color: colors.outline, width: _showcaseRim),
+          side: const BorderSide(
+            color: DesignTokens.colorDeviceScreen,
+            width: _showcaseRim,
+          ),
         ),
       ),
       child: Stack(
@@ -246,7 +264,9 @@ class _Showcase extends StatelessWidget {
               width: _earpieceWidth,
               height: _earpieceHeight,
               decoration: ShapeDecoration(
-                color: colors.outline,
+                color: state == DeviceBlockState.connected
+                    ? DesignTokens.colorDeviceScreen
+                    : colors.outline,
                 shape: const StadiumBorder(),
               ),
             ),

@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' show ViewFocusEvent, ViewFocusState;
 
+import 'package:flutter/rendering.dart' show PipelineOwner, RenderView;
 import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:material_ui/material_ui.dart';
@@ -331,8 +332,8 @@ class _DesktopRemoteWindowViewState extends State<DesktopRemoteWindowView>
     final theme = Theme.of(context);
     // 子窗口沿用主窗口已确定的语言。
     final locale = Localizations.localeOf(context);
-    return Window(
-      controller: controller,
+    final content = ExcludeSemantics(
+      excluding: DesktopRemoteWindow.sharesAccessibilityTree,
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, child) {
@@ -352,15 +353,58 @@ class _DesktopRemoteWindowViewState extends State<DesktopRemoteWindowView>
                 mode: !controller.isDestroyed && controller.isFullscreen
                     ? WindowMode.fullScreen
                     : WindowMode.freeform,
-                child: ExcludeSemantics(
-                  excluding: DesktopRemoteWindow.sharesAccessibilityTree,
-                  child: widget.builder(visible: visible, focused: focused),
-                ),
+                child: widget.builder(visible: visible, focused: focused),
               ),
             ),
           );
         },
       ),
     );
+    if (!DesktopRemoteWindow.sharesAccessibilityTree) {
+      return Window(controller: controller, child: content);
+    }
+    return WindowScope(
+      controller: controller,
+      child: _MacRemoteView(controller: controller, child: content),
+    );
   }
+}
+
+/// Flutter 3.50 的 macOS 桥把多个视图的根节点都当成主窗口根节点。
+/// ExcludeSemantics 仍提交空根，断线关窗时会造成主窗口重挂节点崩溃。
+/// 只在子视图销毁更新，主窗口仍由标准 View 提交完整读屏树。
+class _MacRemoteView extends StatefulWidget {
+  const _MacRemoteView({required this.controller, required this.child});
+  final WindowController controller;
+  final Widget child;
+  @override
+  State<_MacRemoteView> createState() => _MacRemoteViewState();
+}
+
+class _MacRemoteViewState extends State<_MacRemoteView> {
+  late final _view = RenderView(view: widget.controller.rootView);
+  late final _owner = PipelineOwner(
+    onSemanticsOwnerCreated: () {
+      if (_view.attached) _view.scheduleInitialSemantics();
+    },
+    onSemanticsOwnerDisposed: _view.clearSemantics,
+    onSemanticsUpdate: (update) => update.dispose(),
+  );
+
+  @override
+  void dispose() {
+    _owner.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => View(
+    view: widget.controller.rootView,
+    // Flutter 3.50 尚未提供其他逐视图配置语义回调的接口。
+    // ignore: deprecated_member_use
+    deprecatedDoNotUseWillBeRemovedWithoutNoticePipelineOwner: _owner,
+    // ignore: deprecated_member_use
+    deprecatedDoNotUseWillBeRemovedWithoutNoticeRenderView: _view,
+    child: widget.child,
+  );
 }

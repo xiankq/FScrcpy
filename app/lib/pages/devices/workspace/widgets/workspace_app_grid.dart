@@ -17,7 +17,7 @@ const appCardIconRounded = DesignTokens.roundedMd;
 const _minColumnWidth = appCardIconSize + 2 * DesignTokens.spacingLg;
 const _maxColumns = 4;
 
-/// 工作台应用卡（Ardot 应用卡 37:2963）：`card` 圆角 24，上 12、下 16；标题行为 `headline`
+/// 工作台应用分区（Ardot 37:2963）由外层统一提供卡片。上 12、下 16，标题行为 `headline`
 /// 加尾部文字按钮（左 16、右 4），下方 12 为应用宫格或说明，左右 16。
 class WorkspaceAppGrid extends StatelessWidget {
   const WorkspaceAppGrid({
@@ -47,187 +47,178 @@ class WorkspaceAppGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
     final type = AppTypography.of(context);
-    return Material(
-      color: colors.card,
-      shape: const RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.all(
-          Radius.circular(DesignTokens.componentListGroupRounded),
-        ),
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: DesignTokens.spacingMd,
+        bottom: DesignTokens.spacingLg,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.only(
-          top: DesignTokens.spacingMd,
-          bottom: DesignTokens.spacingLg,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: DesignTokens.spacingLg,
-                end: DesignTokens.spacingXs,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: DesignTokens.spacingLg,
+              end: DesignTokens.spacingXs,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: DesignTokens.componentSectionButtonSize,
               ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: DesignTokens.componentSectionButtonSize,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  heightFactor: 1,
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(title, style: type.sectionTitle),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: type.sectionTitle),
+                      ),
+                      if (actionLabel case final label?)
+                        AppButton(
+                          role: AppButtonRole.text,
+                          size: AppButtonSize.section,
+                          onPressed: onAction,
+                          label: label,
                         ),
-                        if (actionLabel case final label?)
-                          AppButton(
-                            role: AppButtonRole.text,
-                            size: AppButtonSize.section,
-                            onPressed: onAction,
-                            label: label,
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: DesignTokens.spacingMd),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: DesignTokens.spacingLg,
-              ),
-              child: ContentArrival(
-                state: loading,
-                waiting: loading,
-                child: apps.isEmpty && !loading
-                    ? Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: empty,
-                      )
-                    : LayoutBuilder(
-                        builder: (context, constraints) {
-                          final scale = MediaQuery.textScalerOf(context)
-                              .scale(1)
-                              .clamp(1.0, 2.0);
-                          final fit =
-                              (constraints.maxWidth / (_minColumnWidth * scale))
-                                  .floor()
-                                  .clamp(1, _maxColumns);
-                          if (loading) {
-                            return LoadingSkeleton(
-                              child: Row(
-                                children: [
-                                  for (var index = 0; index < fit; index++)
-                                    Expanded(
+          ),
+          const SizedBox(height: DesignTokens.spacingMd),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.spacingLg,
+            ),
+            child: ContentArrival(
+              state: loading,
+              waiting: loading,
+              child: apps.isEmpty && !loading
+                  ? Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: empty,
+                    )
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final scale = MediaQuery.textScalerOf(context)
+                            .scale(1)
+                            .clamp(1.0, 2.0);
+                        final fit =
+                            (constraints.maxWidth / (_minColumnWidth * scale))
+                                .floor()
+                                .clamp(1, _maxColumns);
+                        if (loading) {
+                          return LoadingSkeleton(
+                            child: Row(
+                              children: [
+                                for (var index = 0; index < fit; index++)
+                                  Expanded(
+                                    child: Column(
+                                      children: [
+                                        const SkeletonBlock(
+                                          width: appCardIconSize,
+                                          height: appCardIconSize,
+                                          radius: appCardIconRounded,
+                                        ),
+                                        const SizedBox(
+                                          height: DesignTokens.spacingSm,
+                                        ),
+                                        SkeletonBlock(
+                                          width: appCardIconSize - 8,
+                                          height: MediaQuery.textScalerOf(
+                                            context,
+                                          ).scale(type.caption.fontSize!),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          );
+                        }
+                        // 列宽固定按可容纳列数算，应用少时从左排起，不拉开间距。
+                        return Wrap(
+                          runSpacing: DesignTokens.spacingMd,
+                          children: [
+                            for (final app in apps)
+                              SizedBox(
+                                key: ValueKey((app.userId, app.packageName)),
+                                width: constraints.maxWidth / fit,
+                                child: Builder(
+                                  builder: (source) => Tooltip(
+                                    message: app.name,
+                                    excludeFromSemantics: true,
+                                    child: InkWell(
+                                      customBorder:
+                                          const RoundedSuperellipseBorder(
+                                            borderRadius: BorderRadius.all(
+                                              Radius.circular(
+                                                DesignTokens.roundedMd,
+                                              ),
+                                            ),
+                                          ),
+                                      splashFactory: NoSplash.splashFactory,
+                                      highlightColor: colors.pressed,
+                                      onTap: () => onOpen(app),
+                                      onLongPress: () => onMenu(source, app),
+                                      onSecondaryTap: () => onMenu(source, app),
                                       child: Column(
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const SkeletonBlock(
-                                            width: appCardIconSize,
-                                            height: appCardIconSize,
-                                            radius: appCardIconRounded,
+                                          Badge(
+                                            isLabelVisible:
+                                                RemoteWindows.hasTarget(
+                                                  context,
+                                                  deviceId,
+                                                  app.packageName,
+                                                ),
+                                            label: Text(
+                                              context.l10n.devicesSwitchBack,
+                                            ),
+                                            backgroundColor: AppColors.of(
+                                              context,
+                                            ).primary,
+                                            textColor: AppColors.of(context)
+                                                .onPrimary,
+                                            alignment: Alignment.topCenter,
+                                            child: PhoneAppIcon(
+                                              appName: app.name,
+                                              deviceId: deviceId,
+                                              packageName: app.packageName,
+                                              userId: app.userId,
+                                              size: appCardIconSize,
+                                            ),
                                           ),
                                           const SizedBox(
                                             height: DesignTokens.spacingSm,
                                           ),
-                                          SkeletonBlock(
-                                            width: appCardIconSize - 8,
-                                            height: MediaQuery.textScalerOf(
-                                              context,
-                                            ).scale(type.caption.fontSize!),
+                                          Text(
+                                            app.name,
+                                            style: type.caption,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            textAlign: TextAlign.center,
                                           ),
                                         ],
                                       ),
                                     ),
-                                ],
-                              ),
-                            );
-                          }
-                          // 列宽固定按可容纳列数算，应用少时从左排起，不拉开间距。
-                          return Wrap(
-                            runSpacing: DesignTokens.spacingMd,
-                            children: [
-                              for (final app in apps)
-                                SizedBox(
-                                  key: ValueKey((app.userId, app.packageName)),
-                                  width: constraints.maxWidth / fit,
-                                  child: Builder(
-                                    builder: (source) => Tooltip(
-                                      message: app.name,
-                                      excludeFromSemantics: true,
-                                      child: InkWell(
-                                        customBorder:
-                                            const RoundedSuperellipseBorder(
-                                              borderRadius: BorderRadius.all(
-                                                Radius.circular(
-                                                  DesignTokens.roundedMd,
-                                                ),
-                                              ),
-                                            ),
-                                        splashFactory: NoSplash.splashFactory,
-                                        highlightColor: colors.pressed,
-                                        onTap: () => onOpen(app),
-                                        onLongPress: () => onMenu(source, app),
-                                        onSecondaryTap: () =>
-                                            onMenu(source, app),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Badge(
-                                              isLabelVisible:
-                                                  RemoteWindows.hasTarget(
-                                                    context,
-                                                    deviceId,
-                                                    app.packageName,
-                                                  ),
-                                              label: Text(
-                                                context.l10n.devicesSwitchBack,
-                                              ),
-                                              backgroundColor: AppColors.of(
-                                                context,
-                                              ).primary,
-                                              textColor: AppColors.of(context)
-                                                  .onPrimary,
-                                              alignment: Alignment.topCenter,
-                                              child: PhoneAppIcon(
-                                                deviceId: deviceId,
-                                                packageName: app.packageName,
-                                                userId: app.userId,
-                                                size: appCardIconSize,
-                                              ),
-                                            ),
-                                            const SizedBox(
-                                              height: DesignTokens.spacingSm,
-                                            ),
-                                            Text(
-                                              app.name,
-                                              style: type.caption,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              textAlign: TextAlign.center,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
                                   ),
                                 ),
-                            ],
-                          );
-                        },
-                      ),
-              ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -32,12 +32,14 @@ class PhoneAppIcon extends ConsumerWidget {
     required this.deviceId,
     required this.packageName,
     this.refreshKey,
+    this.appName,
     this.userId,
     this.size = _defaultSize,
   });
   final String deviceId;
   final String packageName;
   final Object? refreshKey;
+  final String? appName;
   final int? userId;
   final double size;
 
@@ -51,16 +53,44 @@ class PhoneAppIcon extends ConsumerWidget {
       ), revision: refreshKey),
     );
     final icon = result.value;
-    Widget placeholder() => Icon(
-      !result.isLoading ? LucideIcons.imageOff : LucideIcons.image,
-      color: AppColors.of(context).textSecondary,
-      size: size < _largeIconSize
-          ? DesignTokens.componentSectionGlyphSize
-          : DesignTokens.componentBarGlyphSize,
-      semanticLabel: !result.isLoading
-          ? context.l10n.pagesAppIconUnavailable
-          : context.l10n.pagesAppIconLoading,
-    );
+    Widget placeholder() {
+      final name = appName?.trim();
+      if (name != null && name.isNotEmpty) {
+        final colors = AppColors.of(context);
+        return Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(
+            color: colors.primaryContainer,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(DesignTokens.roundedMd),
+            ),
+          ),
+          child: ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name.characters.first.toUpperCase(),
+                style: AppTypography.of(context).title3
+                    .copyWith(color: colors.onPrimaryContainer),
+              ),
+            ),
+          ),
+        );
+      }
+      return Icon(
+        !result.isLoading ? LucideIcons.imageOff : LucideIcons.image,
+        color: AppColors.of(context).textSecondary,
+        size: size < _largeIconSize
+            ? DesignTokens.componentSectionGlyphSize
+            : DesignTokens.componentBarGlyphSize,
+        semanticLabel: !result.isLoading
+            ? context.l10n.pagesAppIconUnavailable
+            : context.l10n.pagesAppIconLoading,
+      );
+    }
+
     return SizedBox.square(
       dimension: size,
       child: icon == null

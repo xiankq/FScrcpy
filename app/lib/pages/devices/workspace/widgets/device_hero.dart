@@ -128,32 +128,44 @@ class DeviceHero extends HookConsumerWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(DesignTokens.componentHeroCardPadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DeviceSummary(
-              device: device,
-              battery: battery?.hasError == false
-                  ? battery?.value?.value
-                  : null,
-              connecting: busy.value,
-            ),
-            if (device.status == .failed || unauthorized) ...[
-              const SizedBox(height: DesignTokens.spacingSm),
-              Text(
-                device.transport == .usb
-                    ? context.l10n.devicesCheckUsbMessage
-                    : unauthorized
-                    ? context.l10n.setupHelpStepPair
-                    : device.transport == .tcp && device.guid == null
-                    ? context.l10n.setupLegacyTcpHint
-                    : context.l10n.setupConnectFailed,
-                style: AppTypography.of(context).subheadline,
-              ),
-            ],
-            const SizedBox(height: DesignTokens.spacingXl),
-            // 两个标签都能在半宽里排一行时并排，否则上下排列、各自撑满。
-            AdaptiveButtonRow(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide =
+                constraints.maxWidth >=
+                520 * MediaQuery.textScalerOf(context).scale(1);
+            final info = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DeviceSummary(
+                  leading: wide,
+                  device: device,
+                  battery: battery?.hasError == false
+                      ? battery?.value?.value
+                      : null,
+                  connecting: busy.value,
+                  onOpen: online && !connecting
+                      ? () => unawaited(openRemoteRoute(context, deviceId: id))
+                      : null,
+                  openLabel: hasScreen
+                      ? context.l10n.devicesResumeScreen
+                      : context.l10n.devicesOpenPhoneScreen,
+                ),
+                if (device.status == .failed || unauthorized) ...[
+                  const SizedBox(height: DesignTokens.spacingSm),
+                  Text(
+                    device.transport == .usb
+                        ? context.l10n.devicesCheckUsbMessage
+                        : unauthorized
+                        ? context.l10n.setupHelpStepPair
+                        : device.transport == .tcp && device.guid == null
+                        ? context.l10n.setupLegacyTcpHint
+                        : context.l10n.setupConnectFailed,
+                    style: AppTypography.of(context).subheadline,
+                  ),
+                ],
+              ],
+            );
+            final actions = AdaptiveButtonRow(
               spacing: DesignTokens.spacingMd,
               children: [
                 mainAction,
@@ -166,8 +178,28 @@ class DeviceHero extends HookConsumerWidget {
                         DiagnosticsRoute(deviceId: id).push<void>(context),
                   ),
               ],
-            ),
-          ],
+            );
+            if (wide) {
+              return Row(
+                children: [
+                  Expanded(child: info),
+                  const SizedBox(width: DesignTokens.spacingXl),
+                  SizedBox(
+                    width: constraints.maxWidth.clamp(520, 680) * .33,
+                    child: actions,
+                  ),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                info,
+                const SizedBox(height: DesignTokens.spacingXl),
+                actions,
+              ],
+            );
+          },
         ),
       ),
     );

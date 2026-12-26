@@ -7,16 +7,24 @@ import 'package:fscrcpy/core/devices/models/device_battery.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:fscrcpy/widgets/devices/device_identity.dart';
+import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 
-/// 页头已有设备名，摘要只显示状态和可核实的连接信息。
+/// 设备名与手机轮廓形成一组。连接状态独立于配对记录，电量只展示实测值。
 class DeviceSummary extends StatelessWidget {
   const DeviceSummary({
     super.key,
     required this.device,
     this.battery,
+    this.onOpen,
+    required this.openLabel,
+    required this.leading,
     this.connecting = false,
   });
   final DeviceSnapshot device;
+  final VoidCallback? onOpen;
+  final String openLabel;
+  final bool leading;
   final DeviceBattery? battery;
   final bool connecting;
 
@@ -75,44 +83,109 @@ class DeviceSummary extends StatelessWidget {
       .tls || .wireless => context.l10n.devicesTransportWirelessDebugging,
       null => null,
     };
-    return Wrap(
-      spacing: DesignTokens.spacingLg,
-      runSpacing: DesignTokens.spacingSm,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            device.status == .paired && !connecting
-                ? context.l10n.commonStatusPaired
-                : deviceStatusText(displayedDevice),
-            style: type.headline.copyWith(
-              color: switch (displayedDevice.status) {
-                .connected => colors.success,
-                .failed => colors.error,
-                _ => colors.text,
-              },
+    final identity = DeviceIdentity(device: displayedDevice, showcase: true);
+    final statusText = device.status == .paired && !connecting
+        ? context.l10n.commonStatusPaired
+        : deviceStatusText(displayedDevice);
+    final name = deviceName(device);
+    final version = device.androidVersion;
+    final statusColor = switch (displayedDevice.status) {
+      .connected => colors.success,
+      .failed => colors.error,
+      _ => colors.textSecondary,
+    };
+    final phone = onOpen == null
+        ? identity
+        : AppTooltip(
+            message: openLabel,
+            excludeFromSemantics: true,
+            child: Semantics(
+              button: true,
+              label: '$name · $openLabel',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(DesignTokens.roundedMd),
+                onTap: onOpen,
+                child: identity,
+              ),
             ),
+          );
+    return Row(
+      children: [
+        if (leading) ...[phone, const SizedBox(width: DesignTokens.spacingXl)],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: AppTooltip(
+                  message: name,
+                  excludeFromSemantics: true,
+                  child: Text(
+                    name,
+                    style: type.title1,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              const SizedBox(height: DesignTokens.spacingXs),
+              Wrap(
+                spacing: DesignTokens.spacingSm,
+                runSpacing: DesignTokens.spacingXs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      statusText,
+                      style: type.subheadline.copyWith(
+                        color: statusColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (version != null)
+                    Text(
+                      'Android $version',
+                      style: type.subheadline.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+              if (transportLabel != null || level != null) ...[
+                const SizedBox(height: DesignTokens.spacingLg),
+                Wrap(
+                  spacing: DesignTokens.spacingMd,
+                  runSpacing: DesignTokens.spacingSm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (transportLabel != null)
+                      metric(
+                        transport == .usb ? LucideIcons.usb : LucideIcons.wifi,
+                        transportLabel,
+                      ),
+                    if (level != null)
+                      metric(
+                        batteryIcon,
+                        percent(level),
+                        emphasized: true,
+                        accessibilityLabel: statusLabel == null
+                            ? levelLabel
+                            : context.l10n.devicesBatteryAccessibility(
+                                levelLabel,
+                                statusLabel,
+                              ),
+                        iconColor: charging ? colors.success : null,
+                      ),
+                  ],
+                ),
+              ],
+            ],
           ),
         ),
-        if (transportLabel != null)
-          metric(
-            transport == .usb ? LucideIcons.usb : LucideIcons.wifi,
-            transportLabel,
-          ),
-        if (level != null)
-          metric(
-            batteryIcon,
-            percent(level),
-            emphasized: true,
-            accessibilityLabel: statusLabel == null
-                ? levelLabel
-                : context.l10n.devicesBatteryAccessibility(
-                    levelLabel,
-                    statusLabel,
-                  ),
-            iconColor: charging ? colors.success : null,
-          ),
+        if (!leading) ...[const SizedBox(width: DesignTokens.spacingLg), phone],
       ],
     );
   }
