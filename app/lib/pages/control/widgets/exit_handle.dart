@@ -39,7 +39,7 @@ class ExitHandle extends StatefulWidget {
   State<ExitHandle> createState() => _ExitHandleState();
 }
 
-/// 把手的命中区：贴边时 44×52，拖动时 52×52（Ardot「远控 / 把手」37:1107 高 52）。
+/// 把手的命中区：贴边时 48×52，拖动时 52×52（Ardot「远控 / 把手」37:1107 高 52）。
 const _hitExtent = DesignTokens.componentRemoteHandleHeight;
 
 /// 把手距安全区上下缘的留白。
@@ -72,7 +72,7 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
 
   /// 贴边时为 12×52 竖条（Ardot「远控 / 把手 · 吸附」37:1107）。
   static const _peekWidth = DesignTokens.componentRemoteHandleWidth;
-  static const _hitWidth = DesignTokens.componentBarButtonSize;
+  static const _hitWidth = DesignTokens.componentButtonFilledHeight;
   static const _hitHeight = _hitExtent;
 
   late final AnimationController animation =
@@ -304,7 +304,7 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                                       ),
                                   for (final tool in [
                                     tools.screenshotTool(context.l10n),
-                                    tools.screenOffTool(context.l10n),
+
                                     RemoteToolItem(
                                       icon: LucideIcons.keyboard,
                                       label: context.l10n.controlKeyboard,
@@ -318,7 +318,6 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                                     ),
                                     tools.windowTool(context.l10n),
                                     ?tools.switchTool(context.l10n),
-                                    tools.lockTool(context.l10n),
                                   ])
                                     RemoteToolAction(
                                       icon: tool.icon,
@@ -331,9 +330,29 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                             );
                           },
                         ),
-                        // 「关闭画面」（Ardot 37:1174）。
+                        const Divider(),
+                        for (final tool in [
+                          tools.screenOffTool(context.l10n),
+                          tools.lockTool(context.l10n),
+                        ])
+                          AppButton(
+                            size: AppButtonSize.section,
+                            role: AppButtonRole.secondaryOnGlass,
+                            expand: true,
+                            icon: tool.icon,
+                            label: tool.label,
+                            onPressed: closeThen(tool.onPressed),
+                          ),
+                        if (tools.onWorkbench != null)
+                          AppButton(
+                            role: AppButtonRole.primary,
+                            expand: true,
+                            icon: AppIcons.navigationDevices,
+                            label: context.l10n.routerBackToWorkbench,
+                            onPressed: closeThen(tools.onWorkbench),
+                          ),
                         AppButton(
-                          role: AppButtonRole.destructiveOnGlass,
+                          role: AppButtonRole.secondaryOnGlass,
                           expand: true,
                           icon: LucideIcons.power,
                           label: context.l10n.controlCloseScreen,

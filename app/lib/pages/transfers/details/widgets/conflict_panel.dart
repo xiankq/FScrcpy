@@ -23,9 +23,11 @@ class ConflictPanel extends HookWidget {
     required this.onResolve,
     this.enabled = true,
     this.showTitle = true,
+    this.batch = false,
   });
   final FileTransferSnapshot transfer;
   final bool enabled;
+  final bool batch;
   final bool showTitle;
   final Future<void> Function(FileTransferConflict policy, bool all) onResolve;
 
@@ -57,9 +59,13 @@ class ConflictPanel extends HookWidget {
                 context,
                 (AppLocalizations l10n) =>
                     l10n.transfersReplaceQuestion(replaceLabel),
-                (AppLocalizations l10n) =>
-                    l10n.transfersReplaceMessage(destinationLabel, name),
-                action: (AppLocalizations l10n) => l10n.transfersReplace,
+                (AppLocalizations l10n) => [
+                  l10n.transfersReplaceMessage(destinationLabel, name),
+                  if (all.value) l10n.transfersBatchWarning,
+                ].join('\n'),
+                action: (AppLocalizations l10n) => all.value
+                    ? l10n.transfersReplaceBatch
+                    : l10n.transfersReplace,
                 danger: true,
               ) ||
               !context.mounted)) {
@@ -140,11 +146,14 @@ class ConflictPanel extends HookWidget {
               replaceLabel,
               context.l10n.transfersReplaceNeedsConfirm,
             ),
-            ConnectSwitchRow(
-              title: Text(context.l10n.transfersApplyToRest),
-              value: all.value,
-              onChanged: busy.value ? null : (next) => all.value = next,
-            ),
+            if (batch ||
+                transfer.kind == .directory ||
+                transfer.batchId != null)
+              ConnectSwitchRow(
+                title: Text(context.l10n.transfersApplyToRest),
+                value: all.value,
+                onChanged: busy.value ? null : (next) => all.value = next,
+              ),
           ],
         ),
         const SizedBox(height: DesignTokens.spacingXxl),

@@ -13,6 +13,56 @@ import 'package:fscrcpy/widgets/file_transfer_labels.dart';
 import '../../support/fixed_state.dart';
 
 void main() {
+  for (final batch in [false, true]) {
+    testWidgets(batch ? '多文件冲突只进入详情，不自动处理后续文件' : '列表跳过仅处理当前文件', (tester) async {
+      final transfers = _Transfers();
+      var opened = 0;
+      const task = FileTransferSnapshot(
+        id: 'task',
+        name: 'one.jpg',
+        status: .conflict,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            fileTransfersProvider.overrideWithValue(transfers),
+            deviceListProvider.overrideWith(FixedDeviceList.new),
+          ],
+          child: MaterialApp(
+            theme: ConnectTokens.theme(Brightness.light),
+            home: Scaffold(
+              body: TransferHistoryRow(
+                row: (
+                  id: 'task',
+                  task: task,
+                  members: [
+                    task,
+                    if (batch)
+                      const FileTransferSnapshot(
+                        id: 'two',
+                        name: 'two.jpg',
+                        status: .conflict,
+                      ),
+                  ],
+                  batchId: batch ? 'batch' : null,
+                ),
+                onOpen: () => opened++,
+                refresh: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      if (batch) expect(find.text('跳过此项'), findsNothing);
+      await tester.tap(find.text(batch ? '处理同名文件' : '跳过此项'));
+      await tester.pump();
+      expect(opened, batch ? 1 : 0);
+      expect(transfers.decisions, [
+        if (!batch) ('task', FileTransferConflict.skip, false),
+      ]);
+    });
+  }
+
   test('断线中断、等待重连的传输留在「传输中」并说明会自动继续', () {
     const waiting = FileTransferSnapshot(
       id: 'task',
@@ -90,6 +140,17 @@ void main() {
 }
 
 class _Transfers implements FileTransfers {
+  final decisions = <(String, FileTransferConflict, bool)>[];
+  @override
+  Future<FileTransferSnapshot> resolveConflict(
+    String id,
+    FileTransferConflict policy, {
+    bool applyToAll = false,
+  }) async {
+    decisions.add((id, policy, applyToAll));
+    return FileTransferSnapshot(id: id);
+  }
+
   final cancelled = <FileTransferTarget>[];
   final removed = <FileTransferTarget>[];
   final reads = <Completer<FileTransferCollection>>[];

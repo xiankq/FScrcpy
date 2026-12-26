@@ -1,3 +1,5 @@
+import 'package:fscrcpy/router/remote_windows.dart';
+import 'package:fscrcpy/styles/locale.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
@@ -179,11 +181,28 @@ class WorkspaceAppGrid extends StatelessWidget {
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            PhoneAppIcon(
-                                              deviceId: deviceId,
-                                              packageName: app.packageName,
-                                              userId: app.userId,
-                                              size: appCardIconSize,
+                                            Badge(
+                                              isLabelVisible:
+                                                  RemoteWindows.hasTarget(
+                                                    context,
+                                                    deviceId,
+                                                    app.packageName,
+                                                  ),
+                                              label: Text(
+                                                context.l10n.devicesSwitchBack,
+                                              ),
+                                              backgroundColor: AppColors.of(
+                                                context,
+                                              ).primary,
+                                              textColor: AppColors.of(context)
+                                                  .onPrimary,
+                                              alignment: Alignment.topCenter,
+                                              child: PhoneAppIcon(
+                                                deviceId: deviceId,
+                                                packageName: app.packageName,
+                                                userId: app.userId,
+                                                size: appCardIconSize,
+                                              ),
                                             ),
                                             const SizedBox(
                                               height: DesignTokens.spacingSm,

@@ -1,4 +1,6 @@
 {
+  "collapseSidebar": "サイドバーを折りたたむ",
+  "expandSidebar": "サイドバーを展開",
   "appName": "FScrcpy",
   "languageTitle": "言語",
   "languageSystem": "システム"

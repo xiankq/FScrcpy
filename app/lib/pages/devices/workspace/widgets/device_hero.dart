@@ -10,6 +10,7 @@ import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/pages/devices/workspace/widgets/device_summary.dart';
 import 'package:fscrcpy/pages/files/file_actions.dart';
 import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/remote_windows.dart';
 import 'package:fscrcpy/widgets/devices/device_access.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
@@ -19,9 +20,8 @@ import 'package:fscrcpy/widgets/adaptive_button_row.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 
 class DeviceHero extends HookConsumerWidget {
-  const DeviceHero({super.key, required this.device, this.pane = false});
+  const DeviceHero({super.key, required this.device});
   final DeviceSnapshot device;
-  final bool pane;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,8 +69,11 @@ class DeviceHero extends HookConsumerWidget {
       }
     }
 
+    final hasScreen = RemoteWindows.hasTarget(context, id);
     final mainAction = AppButton(
-      role: AppButtonRole.primary,
+      role: connecting || waiting
+          ? AppButtonRole.secondary
+          : AppButtonRole.primary,
       onPressed: stopping.value
           ? null
           : connecting
@@ -98,7 +101,9 @@ class DeviceHero extends HookConsumerWidget {
           : waiting
           ? context.l10n.devicesStopConnectionAction
           : online
-          ? context.l10n.devicesOpenPhoneScreen
+          ? hasScreen
+                ? context.l10n.devicesResumeScreen
+                : context.l10n.devicesOpenPhoneScreen
           : unauthorized
           ? context.l10n.devicesReauthorizeAction
           : device.status == .failed
@@ -132,16 +137,35 @@ class DeviceHero extends HookConsumerWidget {
                   ? battery?.value?.value
                   : null,
               connecting: busy.value,
-              pane: pane,
-              onOpen: online && !stopping.value
-                  ? () => openRemoteRoute(context, deviceId: id)
-                  : null,
             ),
+            if (device.status == .failed || unauthorized) ...[
+              const SizedBox(height: DesignTokens.spacingSm),
+              Text(
+                device.transport == .usb
+                    ? context.l10n.devicesCheckUsbMessage
+                    : unauthorized
+                    ? context.l10n.setupHelpStepPair
+                    : device.transport == .tcp && device.guid == null
+                    ? context.l10n.setupLegacyTcpHint
+                    : context.l10n.setupConnectFailed,
+                style: AppTypography.of(context).subheadline,
+              ),
+            ],
             const SizedBox(height: DesignTokens.spacingXl),
             // 两个标签都能在半宽里排一行时并排，否则上下排列、各自撑满。
             AdaptiveButtonRow(
               spacing: DesignTokens.spacingMd,
-              children: [mainAction, send],
+              children: [
+                mainAction,
+                if (online)
+                  send
+                else if (device.status == .failed || unauthorized)
+                  AppButton(
+                    label: context.l10n.devicesConnectionDiagnostics,
+                    onPressed: () =>
+                        DiagnosticsRoute(deviceId: id).push<void>(context),
+                  ),
+              ],
             ),
           ],
         ),

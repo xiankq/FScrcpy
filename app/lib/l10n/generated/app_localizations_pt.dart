@@ -12,6 +12,12 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get collapseSidebar => 'Recolher barra lateral';
+
+  @override
+  String get expandSidebar => 'Expandir barra lateral';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -966,7 +972,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get controlSleep => 'Bloquear telefone';
 
   @override
-  String get controlPhoneScreenOff => 'Desligar ecrã do telefone';
+  String get controlPhoneScreenOff => 'Apagar só a tela do celular';
 
   @override
   String get controlPhoneScreenOn => 'Ligar ecrã do telefone';
@@ -977,7 +983,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      'O gesto de voltar vai para o telefone. Para sair, toque na pega lateral e depois em “Fechar ecrã”.';
+      'Voltar controla o outro celular. Toque na alça lateral para voltar à área de trabalho ou fechar a tela.';
 
   @override
   String get controlConvertToAppWindow => 'Abrir em janela';
@@ -1019,7 +1025,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'O ecrã do telemóvel ainda não rodou. A aplicação atual pode restringir a rotação.';
 
   @override
-  String get controlCloseScreen => 'Fechar ecrã';
+  String get controlCloseScreen => 'Fechar esta tela';
 
   @override
   String get controlCollapseTools => 'Ocultar ferramentas do ecrã';
@@ -5693,6 +5699,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'A ligação anterior ainda está a terminar; o telemóvel pode estar fora de alcance. Vamos tentar de novo automaticamente e liga assim que o telemóvel voltar.';
 
   @override
+  String get devicesSwitchBack => 'Voltar';
+
+  @override
+  String get devicesResumeScreen => 'Voltar';
+
+  @override
   String get devicesTransportWirelessDebugging => 'Depuração sem fios';
 
   @override
@@ -5817,7 +5829,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      'Na primeira vez, ative a Depuração sem fios no telefone e leia um código QR';
+      'Na primeira conexão, permita a depuração no outro dispositivo. Autorize apenas dispositivos confiáveis.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5825,7 +5837,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'Também avisa sobre chamadas. Pode alterar isto mais tarde nas Definições.';
+      'Escolha quais alertas receber aqui. Você pode alterá-los em Configurações.';
 
   @override
   String get devicesAlertsOfferAccept => 'Ativar avisos';
@@ -6524,7 +6536,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      'No telefone, abra Definições › Opções de programador › Depuração sem fios';
+      'No celular a controlar, abra Configurações › Opções do desenvolvedor › Depuração sem fio';
 
   @override
   String get setupQrStepScan =>
@@ -6959,6 +6971,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get devicesDisconnecting => 'A desligar…';
 
   @override
+  String get transfersBatchWarning =>
+      'Os próximos arquivos com o mesmo nome neste lote também serão substituídos. Não é possível desfazer.';
+
+  @override
+  String get transfersReplaceBatch => 'Substituir em lote';
+
+  @override
+  String get transfersReplaceMore => 'Comparar ou substituir…';
+
+  @override
+  String get transfersResolveConflict => 'Resolver conflito';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '$available livres de $total';
   }
@@ -7221,8 +7246,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'Largue para enviar para $name';
+  String filesDropToDownloads(String name) {
+    return 'Salvar apenas em $name · Downloads';
   }
 
   @override

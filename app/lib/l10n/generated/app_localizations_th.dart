@@ -12,6 +12,12 @@ class AppLocalizationsTh extends AppLocalizations {
   AppLocalizationsTh([String locale = 'th']) : super(locale);
 
   @override
+  String get collapseSidebar => 'ยุบแถบด้านข้าง';
+
+  @override
+  String get expandSidebar => 'ขยายแถบด้านข้าง';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -954,7 +960,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get controlSleep => 'ล็อกโทรศัพท์';
 
   @override
-  String get controlPhoneScreenOff => 'ปิดหน้าจอโทรศัพท์';
+  String get controlPhoneScreenOff => 'ดับจอมือถือเท่านั้น';
 
   @override
   String get controlPhoneScreenOn => 'เปิดหน้าจอโทรศัพท์';
@@ -965,7 +971,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      'ท่าทางย้อนกลับจะส่งไปที่โทรศัพท์ หากต้องการออก ให้แตะที่จับด้านข้างหน้าจอ แล้วแตะ “ปิดหน้าจอ”';
+      'การย้อนกลับจะมีผลกับอีกเครื่อง แตะที่จับด้านข้างเพื่อกลับพื้นที่ทำงานหรือปิดมุมมอง';
 
   @override
   String get controlConvertToAppWindow => 'เปิดเป็นหน้าต่าง';
@@ -1006,7 +1012,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'หน้าจอโทรศัพท์ยังไม่หมุน แอปที่ใช้อยู่อาจจำกัดการหมุนหน้าจอ';
 
   @override
-  String get controlCloseScreen => 'ปิดหน้าจอ';
+  String get controlCloseScreen => 'ปิดมุมมองนี้';
 
   @override
   String get controlCollapseTools => 'ซ่อนเครื่องมือหน้าจอ';
@@ -5490,6 +5496,12 @@ class AppLocalizationsTh extends AppLocalizations {
       'การเชื่อมต่อก่อนหน้ายังปิดไม่เสร็จ โทรศัพท์อาจติดต่อไม่ได้ชั่วคราว ระบบจะลองใหม่อัตโนมัติและเชื่อมต่อเมื่อโทรศัพท์กลับมา';
 
   @override
+  String get devicesSwitchBack => 'กลับ';
+
+  @override
+  String get devicesResumeScreen => 'กลับไปดู';
+
+  @override
   String get devicesTransportWirelessDebugging => 'ดีบักผ่าน Wi-Fi';
 
   @override
@@ -5614,7 +5626,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      'ครั้งแรกให้เปิด “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” ในโทรศัพท์แล้วสแกนคิวอาร์โค้ด';
+      'ในการเชื่อมต่อครั้งแรก ให้เปิดการแก้ไขข้อบกพร่องในอีกเครื่อง อนุญาตเฉพาะอุปกรณ์ที่เชื่อถือได้';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5622,7 +5634,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'จะแจ้งเตือนสายเรียกเข้าด้วย เปลี่ยนได้ภายหลังในการตั้งค่า';
+      'เลือกการแจ้งเตือนที่จะรับในเครื่องนี้ เปลี่ยนได้ในการตั้งค่า';
 
   @override
   String get devicesAlertsOfferAccept => 'เปิดการแจ้งเตือน';
@@ -6307,7 +6319,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      'ในโทรศัพท์ ให้เปิด การตั้งค่า › ตัวเลือกสำหรับนักพัฒนาแอป › การแก้ไขข้อบกพร่องผ่าน Wi-Fi';
+      'บนโทรศัพท์ที่ต้องการควบคุม เปิดการตั้งค่า › ตัวเลือกสำหรับนักพัฒนา › การแก้ไขข้อบกพร่องแบบไร้สาย';
 
   @override
   String get setupQrStepScan =>
@@ -6738,6 +6750,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get devicesDisconnecting => 'กำลังตัดการเชื่อมต่อ…';
 
   @override
+  String get transfersBatchWarning =>
+      'ไฟล์ชื่อซ้ำถัดไปในชุดนี้จะถูกเขียนทับด้วย ไม่สามารถย้อนกลับได้';
+
+  @override
+  String get transfersReplaceBatch => 'แทนที่ทั้งชุด';
+
+  @override
+  String get transfersReplaceMore => 'เปรียบเทียบหรือแทนที่…';
+
+  @override
+  String get transfersResolveConflict => 'จัดการชื่อซ้ำ';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return 'ว่าง $available จาก $total';
   }
@@ -6995,8 +7020,8 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'ปล่อยเพื่อส่งไปยัง $name';
+  String filesDropToDownloads(String name) {
+    return 'บันทึกไปยัง $name · ดาวน์โหลดเท่านั้น';
   }
 
   @override

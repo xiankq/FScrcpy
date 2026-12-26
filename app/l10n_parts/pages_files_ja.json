@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "この転送で以後同名のファイルも上書きされます。元に戻せません。",
+  "transfersReplaceBatch": "一括置換",
+  "transfersReplaceMore": "比較・置換…",
+  "transfersResolveConflict": "同名ファイルの処理",
   "filesStorageAvailable": "空き {available} / {total}",
   "filesRefreshNeedsConnection": "スマートフォンが接続されていることを確認してから、このフォルダを更新してください。",
   "filesOpenLocationFailed": "この場所を開けません。スマートフォンの接続を確認して、もう一度お試しください。",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "スマートフォンが接続されていません。接続してから送信してください。",
   "filesSendFailed": "送信を開始できませんでした。接続を確認してもう一度お試しください。",
   "filesDropToSend": "ドロップして「{folder}」に送信",
-  "filesDropToSendDevice": "ドロップして {name} に送信",
+  "filesDropToDownloads": "{name} のダウンロードにのみ保存",
   "filesNoFilesOfType": "このフォルダに{kind, select, documents{書類} images{画像} videos{動画} audio{音声ファイル} other{ファイル}}はありません。フォルダは種類の絞り込みの影響を受けません。",
   "filesTypeAll": "すべて",
   "filesTypeDocuments": "書類",

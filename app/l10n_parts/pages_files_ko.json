@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "이 묶음의 이후 중복 파일도 덮어씁니다. 취소할 수 없습니다.",
+  "transfersReplaceBatch": "일괄 교체",
+  "transfersReplaceMore": "비교 또는 교체…",
+  "transfersResolveConflict": "중복 파일 처리",
   "filesStorageAvailable": "{total} 중 {available} 사용 가능",
   "filesRefreshNeedsConnection": "휴대전화가 연결되어 있는지 확인한 후 이 폴더를 새로고침하세요.",
   "filesOpenLocationFailed": "이 위치를 열 수 없습니다. 휴대전화 연결을 확인한 후 다시 시도하세요.",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "휴대전화가 연결되어 있지 않습니다. 연결한 후 보내세요.",
   "filesSendFailed": "보내기를 시작하지 못했습니다. 휴대전화 연결을 확인한 후 다시 시도하세요.",
   "filesDropToSend": "놓으면 ‘{folder}’(으)로 보냄",
-  "filesDropToSendDevice": "놓으면 {name}(으)로 보냅니다",
+  "filesDropToDownloads": "{name} · 다운로드에만 저장",
   "filesNoFilesOfType": "이 폴더에 {kind, select, documents{문서가} images{이미지가} videos{동영상이} audio{오디오 파일이} other{파일이}} 없습니다. 폴더는 유형 필터의 영향을 받지 않습니다.",
   "filesTypeAll": "전체",
   "filesTypeDocuments": "문서",

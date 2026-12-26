@@ -321,14 +321,14 @@ void main() {
     await tester.pump(const Duration(seconds: 30));
     await tester.pumpAndSettle();
     expect(find.text('64%'), findsNothing);
-    expect(find.text('—'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
 
     inspection.failed = false;
     inspection.response = 'present: false\nstatus: 5\nlevel: 100\nscale: 100';
     await tester.pump(const Duration(seconds: 30));
     await tester.pumpAndSettle();
     expect(find.text('100%'), findsNothing);
-    expect(find.text('—'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(DeviceWorkspacePage)),
@@ -339,7 +339,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 30));
     expect(inspection.connections, hasLength(readsBeforeDisconnect));
-    expect(find.text('—'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
 
     inspection.response = 'status: 3\nlevel: 25\nscale: 50';
     devices.setDevice(phone.copyWith(connectionId: 'new'));

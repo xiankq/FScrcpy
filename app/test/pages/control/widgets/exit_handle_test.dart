@@ -46,7 +46,7 @@ void main() {
           .any((opacity) => opacity.opacity == 0),
       isTrue,
     );
-    for (final action in ['设备声音', '关闭手机屏幕', '键盘']) {
+    for (final action in ['设备声音', '仅关手机屏幕', '键盘']) {
       expect(find.text(action), findsOneWidget);
     }
 

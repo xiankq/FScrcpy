@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "本批後續遇到的同名檔案也會被取代，無法復原。",
+  "transfersReplaceBatch": "批次取代",
+  "transfersReplaceMore": "比較或取代…",
+  "transfersResolveConflict": "處理同名檔案",
   "filesStorageAvailable": "可用 {available}，共 {total}",
   "filesRefreshNeedsConnection": "請確認手機已連線，然後重新整理這個資料夾。",
   "filesOpenLocationFailed": "無法開啟這個位置，請檢查手機連線後再試。",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "手機沒有連線，連上後再傳送。",
   "filesSendFailed": "無法開始傳送。請檢查手機連線後重試。",
   "filesDropToSend": "放開後傳送到「{folder}」",
-  "filesDropToSendDevice": "放開後傳送到 {name}",
+  "filesDropToDownloads": "僅存至 {name} · 下載",
   "filesNoFilesOfType": "這個資料夾中沒有{kind, select, documents{文件} images{圖片} videos{影片} audio{音訊檔案} other{檔案}}。資料夾不受類型篩選影響。",
   "filesTypeAll": "全部",
   "filesTypeDocuments": "文件",

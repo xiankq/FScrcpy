@@ -12,6 +12,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get collapseSidebar => 'Collapse sidebar';
+
+  @override
+  String get expandSidebar => 'Expand sidebar';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -959,7 +965,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlSleep => 'Lock phone';
 
   @override
-  String get controlPhoneScreenOff => 'Turn off phone display';
+  String get controlPhoneScreenOff => 'Phone display off';
 
   @override
   String get controlPhoneScreenOn => 'Turn on phone display';
@@ -970,7 +976,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      'The back gesture goes to the phone. To leave, tap the handle at the side of the screen, then “Close screen”.';
+      'Back controls the other phone. Tap the side handle to return to the workspace or end this view.';
 
   @override
   String get controlConvertToAppWindow => 'Pop out app';
@@ -1011,7 +1017,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The phone screen has not rotated. The current app may restrict rotation.';
 
   @override
-  String get controlCloseScreen => 'Close screen';
+  String get controlCloseScreen => 'End this view';
 
   @override
   String get controlCollapseTools => 'Hide screen tools';
@@ -5580,6 +5586,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The previous connection is still closing — the phone may be out of reach. We\'ll keep retrying, and it will connect once the phone is back.';
 
   @override
+  String get devicesSwitchBack => 'Resume';
+
+  @override
+  String get devicesResumeScreen => 'Resume';
+
+  @override
   String get devicesTransportWirelessDebugging => 'Wireless debugging';
 
   @override
@@ -5704,7 +5716,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      'The first time, turn on Wireless debugging on the phone and scan a QR code';
+      'Allow debugging on the other device on first use. Only authorize devices you trust.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5712,7 +5724,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'You\'ll be alerted to calls too. You can change this later in Settings.';
+      'Choose alerts for this device. You can change them in Settings.';
 
   @override
   String get devicesAlertsOfferAccept => 'Turn on alerts';
@@ -6400,7 +6412,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      'On the phone, open Settings › Developer options › Wireless debugging';
+      'On the phone you want to control, open Settings › Developer options › Wireless debugging';
 
   @override
   String get setupQrStepScan =>
@@ -6831,6 +6843,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesDisconnecting => 'Disconnecting…';
 
   @override
+  String get transfersBatchWarning =>
+      'Later conflicts in this batch will also overwrite existing files. This cannot be undone.';
+
+  @override
+  String get transfersReplaceBatch => 'Replace in batch';
+
+  @override
+  String get transfersReplaceMore => 'Compare or replace…';
+
+  @override
+  String get transfersResolveConflict => 'Resolve conflict';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '$available free of $total';
   }
@@ -7093,8 +7118,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'Drop to send to $name';
+  String filesDropToDownloads(String name) {
+    return 'Save only to $name · Downloads';
   }
 
   @override

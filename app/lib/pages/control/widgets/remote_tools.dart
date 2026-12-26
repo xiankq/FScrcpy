@@ -15,6 +15,7 @@ class RemoteTools {
     this.phoneScreenOff = false,
     this.keyboardActive = false,
     this.onScreenOff,
+    this.onWorkbench,
     this.onLock,
     this.onScreenshot,
     this.onConvert,
@@ -26,6 +27,7 @@ class RemoteTools {
   });
 
   final VoidCallback onExit;
+  final VoidCallback? onWorkbench;
   final String deviceLabel;
   final String? connectionLabel;
   final bool independent;

@@ -8,7 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/media/audio_error_notifier.dart';
-import 'package:fscrcpy/pages/devices/workspace/widgets/alerts_offer.dart';
+
 import 'package:fscrcpy/pages/files/file_actions.dart';
 import 'package:fscrcpy/widgets/file_browser.dart';
 import 'package:fscrcpy/widgets/file_drop.dart';
@@ -18,7 +18,6 @@ import 'package:fscrcpy/pages/devices/workspace/widgets/workspace_apps.dart';
 import 'package:fscrcpy/pages/devices/workspace/widgets/workspace_call_card.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
-import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/page_chrome.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
 import 'package:fscrcpy/widgets/state_note.dart';
@@ -52,15 +51,17 @@ class DeviceWorkspacePage extends ConsumerWidget {
     return PageFrame(
       pane: pane,
       onBack: onBack,
-      // 分栏中详情页以设备名作标题（Ardot W10 9:1784），单页为「设备工作台」。
-      title: pane ? deviceName(current) : context.l10n.devicesWorkbenchTitle,
+
+      title: deviceName(current),
       actions: [
         if (!pane && RemoteWindows.hasWindows(context))
           const RemoteWindowsButton(),
         ?manageButton,
       ],
       child: FileDropRegion(
-        label: context.l10n.filesDropToSend(fileDirectoryLabel(phoneDownloads)),
+        label: context.l10n.filesDropToSend(
+          '${deviceName(current)} · ${fileDirectoryLabel(phoneDownloads)}',
+        ),
         onDrop: online
             ? (paths) => unawaited(sendPaths(context, ref, current, paths))
             : null,
@@ -74,22 +75,19 @@ class DeviceWorkspacePage extends ConsumerWidget {
               sliver: SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    DeviceHero(device: current, pane: pane),
+                    DeviceHero(device: current),
                     WorkspaceCallCard(device: current),
-                    AlertsOffer(device: current),
+
                     if (audioError != null)
                       StateNote(audioError, icon: LucideIcons.volumeX),
                     const SizedBox(height: _cardGap),
-                    ContentShortcuts(
-                      deviceId: id,
-                      enabled: online,
-                      onUnavailable: () => feedback(
-                        context,
+                    if (!online)
+                      StateNote(
                         deviceConnectionInProgress(current)
                             ? context.l10n.devicesOpenUnavailableConnecting
                             : context.l10n.devicesOpenUnavailableOffline,
                       ),
-                    ),
+                    ContentShortcuts(deviceId: id, enabled: online),
                     const SizedBox(height: _cardGap),
                     WorkspaceApps(key: ValueKey(id), device: current),
                   ],

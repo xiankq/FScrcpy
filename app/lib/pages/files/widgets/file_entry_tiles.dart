@@ -1,3 +1,4 @@
+import 'package:fscrcpy/widgets/middle_ellipsis_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
@@ -104,7 +105,7 @@ class FileListTile extends StatelessWidget {
       title: Tooltip(
         triggerMode: TooltipTriggerMode.manual,
         message: (file.path ?? ''),
-        child: WordSafeText(file.name),
+        child: MiddleEllipsisText(file.name),
       ),
       titleMaxLines: 2,
       subtitleMaxLines: unavailableReason == null ? 2 : null,
@@ -378,10 +379,8 @@ class _GridTile extends StatelessWidget {
                       Tooltip(
                         triggerMode: TooltipTriggerMode.manual,
                         message: tooltip,
-                        child: Text(
+                        child: MiddleEllipsisText(
                           name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: type.footnote,
                         ),

@@ -170,34 +170,10 @@ class TransferHistoryRow extends HookConsumerWidget {
     Future<void> resolve(FileTransferConflict policy) async {
       if (busy.value || conflicts.isEmpty) return;
       final conflict = conflicts.first;
-      if (policy == .replace &&
-          (!await confirm(
-                context,
-                (l10n) => l10n.transfersReplaceQuestion(
-                  conflict.direction == .push
-                      ? l10n.transfersReplaceOnPhone
-                      : l10n.transfersReplaceLocal,
-                ),
-                (l10n) => l10n.transfersReplaceMessage(
-                  conflict.destinationLabel ??
-                      l10n.transfersDestinationFallback,
-                  conflict.name,
-                ),
-                action: (l10n) => l10n.transfersReplace,
-                danger: true,
-              ) ||
-              !context.mounted ||
-              !ownsScope())) {
-        return;
-      }
+      // 卡片只处理当前文件。整批和替换必须先进入详情核对范围。
       busy.value = true;
       try {
-        // 卡片代表整批，选一次就用于这一批剩下的同名文件；要逐个决定时进详情。
-        await transfers.resolveConflict(
-          conflict.id,
-          policy,
-          applyToAll: row.members.length > 1,
-        );
+        await transfers.resolveConflict(conflict.id, policy);
         if (ownsScope()) refresh();
       } catch (error) {
         if (context.mounted && ownsScope()) {
@@ -217,7 +193,9 @@ class TransferHistoryRow extends HookConsumerWidget {
     final terminal = transferHistoryFinished(row);
     final issue = transferStatusHasIssue(task.status);
     final stage = busy.value
-        ? context.l10n.transfersStopping
+        ? conflicts.isEmpty
+              ? context.l10n.transfersStopping
+              : context.l10n.commonStatusPending
         : task.errorCode == 'result_unknown' || task.cleanupPending
         ? context.l10n.transfersResultUnknown
         : task.status == .conflict
@@ -249,7 +227,7 @@ class TransferHistoryRow extends HookConsumerWidget {
       selected: selected,
       onTap: onOpen,
       thumbnail: TransferThumbnail(task: task, group: group),
-      title: task.name,
+      title: conflicts.firstOrNull?.name ?? task.name,
       direction: task.direction == .push
           ? context.l10n.transfersDirectionSend(direction)
           : context.l10n.transfersDirectionRetrieve(direction),
@@ -268,17 +246,28 @@ class TransferHistoryRow extends HookConsumerWidget {
       actions: conflicts.isEmpty || busy.value
           ? const []
           : [
-              for (final (policy, label) in [
-                (FileTransferConflict.keepBoth, context.l10n.transfersKeepBoth),
-                (FileTransferConflict.replace, context.l10n.transfersReplace),
-                (FileTransferConflict.skip, context.l10n.transfersSkipItem),
-              ])
-                AppButton(
-                  role: AppButtonRole.secondary,
-                  size: AppButtonSize.section,
-                  label: label,
-                  onPressed: () => unawaited(resolve(policy)),
-                ),
+              if (!group)
+                for (final (policy, label) in [
+                  (
+                    FileTransferConflict.keepBoth,
+                    context.l10n.transfersKeepBoth,
+                  ),
+                  (FileTransferConflict.skip, context.l10n.transfersSkipItem),
+                ])
+                  AppButton(
+                    role: AppButtonRole.secondary,
+                    size: AppButtonSize.section,
+                    label: label,
+                    onPressed: () => unawaited(resolve(policy)),
+                  ),
+              AppButton(
+                size: AppButtonSize.section,
+                role: AppButtonRole.text,
+                label: group
+                    ? context.l10n.transfersResolveConflict
+                    : context.l10n.transfersReplaceMore,
+                onPressed: onOpen,
+              ),
             ],
       trailing: busy.value
           ? const SizedBox.square(

@@ -33,7 +33,6 @@ import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/pages/files/file_actions.dart';
-import 'package:fscrcpy/widgets/file_browser.dart';
 import 'package:fscrcpy/widgets/file_drop.dart';
 import 'package:fscrcpy/pages/control/remote_session_lifecycle.dart';
 import 'package:fscrcpy/pages/control/remote_display_sizing.dart';
@@ -1037,18 +1036,30 @@ class _ControlPageState extends ConsumerState<ControlPage>
   KeyEventResult key(FocusNode node, KeyEvent event) =>
       inputs.key(event, ime: ime && inputFocus.hasFocus);
 
-  /// 手机和平板的返回手势发给对方的手机，不会退出画面。第一次用到时说明怎么退出。
+  /// 首次能操作时提前说明返回的对象。加载期间不消耗这次提示。
+  bool _backHintScheduled = false;
   void explainBackGesture() {
-    if (_pane?.desktop != null ||
+    if (_backHintScheduled ||
+        _pane?.desktop != null ||
         ref.read(preferencesProvider).values.backGestureExplained) {
       return;
     }
-    notices.show(l10n.controlBackGestureNotice);
-    unawaited(
-      ref
-          .read(preferencesProvider.notifier)
-          .update(PreferenceChanges(backGestureExplained: true)),
-    );
+    _backHintScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _backHintScheduled = false;
+      if (!canSendInput ||
+          !keyboardFocus.hasFocus ||
+          ref.read(preferencesProvider).values.backGestureExplained) {
+        return;
+      }
+      notices.show(l10n.controlBackGestureNotice);
+      unawaited(
+        ref
+            .read(preferencesProvider.notifier)
+            .update(PreferenceChanges(backGestureExplained: true)),
+      );
+    });
   }
 
   void pressNavigationKey(int code) {
@@ -1308,7 +1319,14 @@ class _ControlPageState extends ConsumerState<ControlPage>
         });
       }
     }
+    if (!loadingBackdrop && canSendInput) explainBackGesture();
+    final pane = _pane;
     final tools = RemoteTools(
+      onWorkbench: mobile != null
+          ? mobile.workbench
+          : pane != null && windows != null
+          ? () => windows.returnToWorkbench(pane)
+          : null,
       onExit: leave,
       deviceLabel: deviceName(currentDevice ?? widget.device),
       connectionLabel: unverified || currentDevice == null
@@ -1350,9 +1368,11 @@ class _ControlPageState extends ConsumerState<ControlPage>
       child: PopScope(
         canPop: presentation.exiting,
         onPopInvokedWithResult: (popped, _) {
-          if (!popped) {
+          if (popped) return;
+          if (loadingBackdrop) {
+            unawaited(leave());
+          } else if (canSendInput) {
             pressNavigationKey(4);
-            explainBackGesture();
           }
         },
         child: Focus(
@@ -1380,8 +1400,8 @@ class _ControlPageState extends ConsumerState<ControlPage>
                 : null,
             // 视频占满可绘制视口，叠加控件自行扣除安全区与系统手势边距。
             body: FileDropRegion(
-              label: context.l10n.filesDropToSend(
-                fileDirectoryLabel(phoneDownloads),
+              label: context.l10n.filesDropToDownloads(
+                deviceName(currentDevice ?? widget.device),
               ),
               onDrop: valid && currentDevice != null
                   ? (paths) =>

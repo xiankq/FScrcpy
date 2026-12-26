@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "本批后续遇到的同名文件也会被替换，无法恢复。",
+  "transfersReplaceBatch": "批量替换",
+  "transfersReplaceMore": "比较或替换…",
+  "transfersResolveConflict": "处理同名文件",
   "filesStorageAvailable": "{available} / {total} 可用",
   "@filesStorageAvailable": {
     "placeholders": {
@@ -171,8 +175,8 @@
       }
     }
   },
-  "filesDropToSendDevice": "松开后发送到 {name}",
-  "@filesDropToSendDevice": {
+  "filesDropToDownloads": "仅保存到 {name} · 下载",
+  "@filesDropToDownloads": {
     "placeholders": {
       "name": {
         "type": "String"

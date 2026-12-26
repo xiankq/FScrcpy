@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "Os próximos arquivos com o mesmo nome neste lote também serão substituídos. Não é possível desfazer.",
+  "transfersReplaceBatch": "Substituir em lote",
+  "transfersReplaceMore": "Comparar ou substituir…",
+  "transfersResolveConflict": "Resolver conflito",
   "filesStorageAvailable": "{available} livres de {total}",
   "filesRefreshNeedsConnection": "Certifique-se de que o telefone está conectado e atualize esta pasta.",
   "filesOpenLocationFailed": "Não é possível abrir esta localização. Verifique a conexão do telefone e tente novamente.",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "O telefone não está ligado. Ligue-o e envie depois.",
   "filesSendFailed": "Não foi possível iniciar o envio. Verifique a ligação e tente novamente.",
   "filesDropToSend": "Largue para enviar para “{folder}”",
-  "filesDropToSendDevice": "Largue para enviar para {name}",
+  "filesDropToDownloads": "Salvar apenas em {name} · Downloads",
   "filesNoFilesOfType": "{kind, select, documents{Não há documentos} images{Não há imagens} videos{Não há vídeos} audio{Não há ficheiros de áudio} other{Não há ficheiros}} nesta pasta. As pastas não são afetadas pelo filtro de tipo.",
   "filesTypeAll": "Tudo",
   "filesTypeDocuments": "Documentos",

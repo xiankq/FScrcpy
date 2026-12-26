@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "Les prochains fichiers du lot portant le même nom seront aussi remplacés. Cette action est irréversible.",
+  "transfersReplaceBatch": "Remplacer par lot",
+  "transfersReplaceMore": "Comparer ou remplacer…",
+  "transfersResolveConflict": "Résoudre le conflit",
   "filesStorageAvailable": "{available} libres sur {total}",
   "filesRefreshNeedsConnection": "Vérifiez que le téléphone est connecté, puis actualisez ce dossier.",
   "filesOpenLocationFailed": "Impossible d’ouvrir cet emplacement. Vérifiez la connexion du téléphone et réessayez.",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "Le téléphone n’est pas connecté. Connectez-le, puis envoyez.",
   "filesSendFailed": "Impossible de lancer l’envoi. Vérifiez la connexion et réessayez.",
   "filesDropToSend": "Déposez pour envoyer vers « {folder} »",
-  "filesDropToSendDevice": "Déposez pour envoyer vers {name}",
+  "filesDropToDownloads": "Enregistrer uniquement dans {name} · Téléchargements",
   "filesNoFilesOfType": "{kind, select, documents{Aucun document} images{Aucune image} videos{Aucune vidéo} audio{Aucun fichier audio} other{Aucun fichier}} dans ce dossier. Les dossiers ne sont pas concernés par le filtre de type.",
   "filesTypeAll": "Tout",
   "filesTypeDocuments": "Documents",

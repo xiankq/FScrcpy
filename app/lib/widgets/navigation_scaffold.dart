@@ -1,3 +1,5 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -357,7 +359,7 @@ class AppNavigationShell extends StatelessWidget {
 }
 
 /// 桌面侧栏：跨阈值时宽度逐帧衔接，图标固定在导航轨道中心，文字随展开显现。
-class _DesktopNavigation extends StatelessWidget {
+class _DesktopNavigation extends HookWidget {
   const _DesktopNavigation({
     required this.tab,
     required this.sidebar,
@@ -372,13 +374,16 @@ class _DesktopNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final collapsed = useState(false);
     const railWidth = DesignTokens.componentNavigationRailWidth;
     const expanded = DesignTokens.componentSidebarWidth;
     final frame = DesktopWindowInsets.of(context)!;
     final top = math.max(frame.top, MediaQuery.paddingOf(context).top);
     final reducedMotion = GlassMaterial.reduceMotion(context);
     return TweenAnimationBuilder<double>(
-      tween: Tween(end: sidebar ? (rail ? railWidth : expanded) : 0),
+      tween: Tween(
+        end: sidebar ? (rail || collapsed.value ? railWidth : expanded) : 0,
+      ),
       duration: reducedMotion ? Duration.zero : panelOpenDuration,
       curve: panelCurve,
       child: child,
@@ -410,6 +415,10 @@ class _DesktopNavigation extends StatelessWidget {
                           // macOS 沉浸标题栏：在原生按钮高度下再留 12。
                           top: top + DesignTokens.spacingMd,
                           draggableTop: true,
+                          onToggle: rail
+                              ? null
+                              : () => collapsed.value = !collapsed.value,
+                          collapsed: collapsed.value,
                         ),
                       ),
                     ),
@@ -436,12 +445,16 @@ class _NavigationPanel extends StatelessWidget {
     required this.expansion,
     required this.top,
     this.draggableTop = false,
+    this.onToggle,
+    this.collapsed = false,
   });
 
   final int tab;
   final double expansion;
   final double top;
   final bool draggableTop;
+  final VoidCallback? onToggle;
+  final bool collapsed;
 
   @override
   Widget build(BuildContext context) {
@@ -501,6 +514,22 @@ class _NavigationPanel extends StatelessWidget {
                       selected: tab == i,
                       expansion: expansion,
                       inset: padding,
+                    ),
+                  ),
+                if (onToggle != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IconButton(
+                      key: const ValueKey('toggle-sidebar'),
+                      tooltip: collapsed
+                          ? context.l10n.expandSidebar
+                          : context.l10n.collapseSidebar,
+                      onPressed: onToggle,
+                      icon: Icon(
+                        collapsed
+                            ? LucideIcons.panelLeftOpen
+                            : LucideIcons.panelLeftClose,
+                      ),
                     ),
                   ),
               ],

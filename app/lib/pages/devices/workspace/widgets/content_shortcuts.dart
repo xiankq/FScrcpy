@@ -13,24 +13,15 @@ import 'package:fscrcpy/widgets/list_icon_badge.dart';
 /// 快捷入口色块边长（Ardot 快捷入口 37:1761「色块」52，圆角 16）。
 const _tileSize = DesignTokens.componentDeviceTileSize;
 
-/// 每列至少保留的宽度：色块加两侧各 12 点标签余量，按文字缩放放大。
-const _minColumnWidth = _tileSize + 2 * DesignTokens.spacingMd;
-
-/// 未连接时整项降到 38%（design.md「快捷入口」）。
-const _unavailableOpacity = .38;
-
-/// 工作台快捷入口（Ardot 37:1761）：一张 `card`，圆角 24、内距 16，三个 52 点功能色块
-/// 加下方 `footnote` 标签等宽排列。未连接时降到 38%，点按给出无法打开的原因。
+/// 三个入口按实际标签宽度排列，放不下时用紧凑图文行。
 class ContentShortcuts extends ConsumerWidget {
   const ContentShortcuts({
     super.key,
     required this.deviceId,
     required this.enabled,
-    required this.onUnavailable,
   });
   final String deviceId;
   final bool enabled;
-  final VoidCallback onUnavailable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -82,21 +73,34 @@ class ContentShortcuts extends ConsumerWidget {
         padding: const EdgeInsets.all(DesignTokens.spacingLg),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final scale = MediaQuery.textScalerOf(context).scale(1);
             final columns =
-                (constraints.maxWidth / (_minColumnWidth * scale.clamp(1, 2)))
-                    .floor()
-                    .clamp(1, items.length);
-            // 三项排不下一行时改成每行一项，不留一个落单。
-            final balancedColumns = columns == 2 ? 1 : columns;
+                items.every((item) {
+                  final painter = TextPainter(
+                    text: TextSpan(text: item.$1, style: type.footnote),
+                    maxLines: 1,
+                    textDirection: Directionality.of(context),
+                    textScaler: MediaQuery.textScalerOf(context),
+                  );
+                  try {
+                    painter.layout();
+                    final slot = constraints.maxWidth / items.length;
+                    return slot >= _tileSize &&
+                        painter.width + DesignTokens.spacingSm <= slot;
+                  } finally {
+                    painter.dispose();
+                  }
+                })
+                ? items.length
+                : 1;
             return Wrap(
               runSpacing: DesignTokens.spacingMd,
               children: [
                 for (final (label, icon, tone, open) in items)
                   SizedBox(
-                    width: constraints.maxWidth / balancedColumns,
+                    width: constraints.maxWidth / columns,
                     child: Semantics(
                       button: true,
+                      enabled: enabled,
                       label: label,
                       value: notices > 0 && icon == AppIcons.notifications
                           ? '$notices'
@@ -105,7 +109,7 @@ class ContentShortcuts extends ConsumerWidget {
                         excludeFromSemantics: true,
                         message: label,
                         child: InkWell(
-                          onTap: enabled ? open : onUnavailable,
+                          onTap: enabled ? open : null,
                           customBorder: const RoundedSuperellipseBorder(
                             borderRadius: BorderRadius.all(
                               Radius.circular(DesignTokens.roundedMd),
@@ -114,9 +118,12 @@ class ContentShortcuts extends ConsumerWidget {
                           splashFactory: NoSplash.splashFactory,
                           highlightColor: colors.pressed,
                           child: Opacity(
-                            opacity: enabled ? 1 : _unavailableOpacity,
+                            opacity: enabled ? 1 : .38,
                             child: ExcludeSemantics(
-                              child: Column(
+                              child: Flex(
+                                direction: columns == 1
+                                    ? Axis.horizontal
+                                    : Axis.vertical,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Badge.count(
@@ -132,14 +139,20 @@ class ContentShortcuts extends ConsumerWidget {
                                   ),
                                   const SizedBox(
                                     height: DesignTokens.spacingSm,
+                                    width: DesignTokens.spacingSm,
                                   ),
-                                  WordFitText(
-                                    Text(
-                                      label,
-                                      style: type.footnote,
-                                      textAlign: TextAlign.center,
+                                  if (columns == 1)
+                                    Expanded(
+                                      child: Text(label, style: type.body),
+                                    )
+                                  else
+                                    WordFitText(
+                                      Text(
+                                        label,
+                                        style: type.footnote,
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
-                                  ),
                                 ],
                               ),
                             ),

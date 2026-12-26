@@ -306,6 +306,7 @@ class TransferDetailsPage extends HookConsumerWidget {
               final trailing = <Widget>[
                 if (conflictItem != null)
                   ConflictPanel(
+                    batch: batch,
                     enabled: settled,
                     key: ValueKey(('transfer-conflict', conflictItem.id)),
                     transfer: transferView(devices, conflictItem),

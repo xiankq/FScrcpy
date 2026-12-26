@@ -1,3 +1,4 @@
+import 'package:fscrcpy/pages/notifications/widgets/alerts_offer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -281,24 +282,28 @@ class NotificationsPage extends HookConsumerWidget {
             );
           }
           if (notifications.isEmpty) {
-            return PageChromeBody(
-              child: EmptyContent(
-                icon: LucideIcons.bell,
+            return GroupedListView(
+              padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
+              children: [
+                AlertsOffer(device: device),
+                EmptyContent(
+                  icon: LucideIcons.bell,
 
-                scene: EmptyScene.sway,
-                title: context.l10n.pagesNotificationsEmptyTitle,
-                message: context.l10n.pagesNotificationsEmptyMessage,
-                action: AppButton(
-                  role: AppButtonRole.secondaryOnPage,
-                  onPressed: starting.value ? null : verify,
-                  label: context.l10n.pagesRefreshCurrentNotifications,
+                  scene: EmptyScene.sway,
+                  title: context.l10n.pagesNotificationsEmptyTitle,
+                  message: context.l10n.pagesNotificationsEmptyMessage,
+                  action: AppButton(
+                    role: AppButtonRole.secondaryOnPage,
+                    onPressed: starting.value ? null : verify,
+                    label: context.l10n.pagesRefreshCurrentNotifications,
+                  ),
                 ),
-              ),
+              ],
             );
           }
           final hasStatus =
               data.status == .limited && (data.reason?.isNotEmpty ?? false);
-          final offset = hasStatus ? 1 : 0;
+          final offset = hasStatus ? 2 : 1;
           final now = DateTime.now();
           final yesterday = DateTime(now.year, now.month, now.day - 1);
           Key notificationKey(DeviceNotification item) =>
@@ -315,7 +320,8 @@ class NotificationsPage extends HookConsumerWidget {
               itemCount: notifications.length + offset,
               findChildIndexCallback: (key) => indices[key],
               itemBuilder: (context, index) {
-                if (hasStatus && index == 0) {
+                if (index == 0) return AlertsOffer(device: device);
+                if (hasStatus && index == 1) {
                   return StateNote(
                     context.l10n.pagesNotificationsPartial,
                     icon: LucideIcons.circleAlert,

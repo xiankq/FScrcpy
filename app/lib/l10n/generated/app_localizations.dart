@@ -118,6 +118,18 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// No description provided for @collapseSidebar.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起侧边栏'**
+  String get collapseSidebar;
+
+  /// No description provided for @expandSidebar.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开侧边栏'**
+  String get expandSidebar;
+
   /// 应用名称
   ///
   /// In zh, this message translates to:
@@ -1759,7 +1771,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlPhoneScreenOff.
   ///
   /// In zh, this message translates to:
-  /// **'关闭手机屏幕'**
+  /// **'仅关手机屏幕'**
   String get controlPhoneScreenOff;
 
   /// No description provided for @controlPhoneScreenOn.
@@ -1777,7 +1789,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlBackGestureNotice.
   ///
   /// In zh, this message translates to:
-  /// **'返回手势会发给手机。要退出，点屏幕侧边的把手，再点「关闭画面」。'**
+  /// **'返回会操作对方的手机。点侧边把手可返回工作台或结束画面。'**
   String get controlBackGestureNotice;
 
   /// No description provided for @controlConvertToAppWindow.
@@ -1855,7 +1867,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlCloseScreen.
   ///
   /// In zh, this message translates to:
-  /// **'关闭画面'**
+  /// **'结束此画面'**
   String get controlCloseScreen;
 
   /// No description provided for @controlCollapseTools.
@@ -9034,6 +9046,18 @@ abstract class AppLocalizations {
   /// **'上一条连接还在收尾，手机可能暂时连不上。会自动重试，手机恢复后即可连接。'**
   String get sysErrorOldConnectionClosing;
 
+  /// No description provided for @devicesSwitchBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'切回'**
+  String get devicesSwitchBack;
+
+  /// No description provided for @devicesResumeScreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'回到画面'**
+  String get devicesResumeScreen;
+
   /// No description provided for @devicesTransportWirelessDebugging.
   ///
   /// In zh, this message translates to:
@@ -9241,7 +9265,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesWelcomeSteps.
   ///
   /// In zh, this message translates to:
-  /// **'第一次要打开手机的「无线调试」，再扫一个二维码'**
+  /// **'首次连接要在另一台设备上允许调试。只授权可信设备。'**
   String get devicesWelcomeSteps;
 
   /// No description provided for @devicesAlertsOfferTitle.
@@ -9253,7 +9277,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesAlertsOfferMessage.
   ///
   /// In zh, this message translates to:
-  /// **'来电也会提醒。以后可以在「设置」里改。'**
+  /// **'选择在本机接收的提醒。之后可在设置中更改。'**
   String get devicesAlertsOfferMessage;
 
   /// No description provided for @devicesAlertsOfferAccept.
@@ -10495,7 +10519,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupQrStepOpen.
   ///
   /// In zh, this message translates to:
-  /// **'手机打开「设置 › 开发者选项 › 无线调试」'**
+  /// **'在要控制的手机上打开「设置 › 开发者选项 › 无线调试」'**
   String get setupQrStepOpen;
 
   /// No description provided for @setupQrStepScan.
@@ -11236,6 +11260,30 @@ abstract class AppLocalizations {
   /// **'正在断开…'**
   String get devicesDisconnecting;
 
+  /// No description provided for @transfersBatchWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'本批后续遇到的同名文件也会被替换，无法恢复。'**
+  String get transfersBatchWarning;
+
+  /// No description provided for @transfersReplaceBatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'批量替换'**
+  String get transfersReplaceBatch;
+
+  /// No description provided for @transfersReplaceMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'比较或替换…'**
+  String get transfersReplaceMore;
+
+  /// No description provided for @transfersResolveConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'处理同名文件'**
+  String get transfersResolveConflict;
+
   /// No description provided for @filesStorageAvailable.
   ///
   /// In zh, this message translates to:
@@ -11650,11 +11698,11 @@ abstract class AppLocalizations {
   /// **'松开后发送到「{folder}」'**
   String filesDropToSend(String folder);
 
-  /// No description provided for @filesDropToSendDevice.
+  /// No description provided for @filesDropToDownloads.
   ///
   /// In zh, this message translates to:
-  /// **'松开后发送到 {name}'**
-  String filesDropToSendDevice(String name);
+  /// **'仅保存到 {name} · 下载'**
+  String filesDropToDownloads(String name);
 
   /// No description provided for @filesNoFilesOfType.
   ///

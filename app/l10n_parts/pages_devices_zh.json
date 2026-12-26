@@ -1,4 +1,6 @@
 {
+  "devicesSwitchBack": "切回",
+  "devicesResumeScreen": "回到画面",
   "devicesTransportWirelessDebugging": "无线调试",
   "devicesTransportWirelessDebuggingEndpoint": "无线调试 · {endpoint}",
   "@devicesTransportWirelessDebuggingEndpoint": {
@@ -75,9 +77,9 @@
   "devicesWelcomeTitle": "添加第一台设备",
   "devicesWelcomeCan": "看手机屏幕并直接操作，收通知和来电提醒，传照片和文件",
   "devicesWelcomeNoInstall": "手机上不用装应用，支持 Android 手机",
-  "devicesWelcomeSteps": "第一次要打开手机的「无线调试」，再扫一个二维码",
+  "devicesWelcomeSteps": "首次连接要在另一台设备上允许调试。只授权可信设备。",
   "devicesAlertsOfferTitle": "手机来通知时，在这台设备上提醒你？",
-  "devicesAlertsOfferMessage": "来电也会提醒。以后可以在「设置」里改。",
+  "devicesAlertsOfferMessage": "选择在本机接收的提醒。之后可在设置中更改。",
   "devicesAlertsOfferAccept": "开启提醒",
   "devicesAlertsOfferDecline": "不用",
   "devicesSwitchToIp": "转为 IP 连接",
@@ -373,7 +375,7 @@
   "setupIpPageTitle": "用 IP 地址连接",
   "setupUsbWaitingTitle": "插上手机的数据线",
   "setupUsbWaitingMessage": "插好后会自动连接。手机要先打开「USB 调试」。",
-  "setupQrStepOpen": "手机打开「设置 › 开发者选项 › 无线调试」",
+  "setupQrStepOpen": "在要控制的手机上打开「设置 › 开发者选项 › 无线调试」",
   "setupQrStepScan": "点「使用二维码配对设备」，扫这个二维码",
   "setupGenerateQr": "生成二维码",
   "setupHelpEntry": "手机上找不到「无线调试」？",

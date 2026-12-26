@@ -12,6 +12,7 @@ import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/pages/files/file_actions.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/navigation.dart';
+import 'package:fscrcpy/router/remote_windows.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
@@ -209,7 +210,10 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
     final actionLabel = switch (current.status) {
       _ when stopping.value == true => context.l10n.devicesDisconnecting,
       _ when stopping.value == false => context.l10n.devicesStopping,
-      .connected => context.l10n.devicesOpenScreen,
+      .connected =>
+        RemoteWindows.hasTarget(context, current.id)
+            ? context.l10n.devicesResumeScreen
+            : context.l10n.devicesOpenScreen,
       _ when starting.value && !inProgress => context.l10n.devicesConnecting,
       .failed => context.l10n.devicesRetry,
       .unauthorized => context.l10n.devicesReauthorizeAction,
@@ -245,7 +249,9 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 // 设备名放得下才在同一行右侧写说明，否则说明移到名称下面。
-                final value = detail ?? status;
+                final value = (current.lastSeen ?? 0) > 0 && detail != null
+                    ? '$status · $detail'
+                    : status;
                 final scaler = MediaQuery.textScalerOf(context);
                 final type = AppTypography.of(context);
                 final inline =
@@ -275,7 +281,7 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
     }
 
     return FileDropRegion(
-      label: context.l10n.filesDropToSendDevice(name),
+      label: context.l10n.filesDropToDownloads(name),
       onDrop: connected
           ? (paths) => unawaited(sendPaths(context, ref, current, paths))
           : null,

@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "Các tệp trùng tên tiếp theo trong đợt này cũng sẽ bị ghi đè. Không thể hoàn tác.",
+  "transfersReplaceBatch": "Thay thế hàng loạt",
+  "transfersReplaceMore": "So sánh hoặc thay thế…",
+  "transfersResolveConflict": "Xử lý trùng tên",
   "filesStorageAvailable": "Còn trống {available}/{total}",
   "filesRefreshNeedsConnection": "Hãy đảm bảo điện thoại đã kết nối rồi làm mới thư mục này.",
   "filesOpenLocationFailed": "Không mở được vị trí này. Hãy kiểm tra kết nối điện thoại rồi thử lại.",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "Điện thoại chưa kết nối. Hãy kết nối rồi gửi.",
   "filesSendFailed": "Không bắt đầu gửi được. Hãy kiểm tra kết nối rồi thử lại.",
   "filesDropToSend": "Thả để gửi đến “{folder}”",
-  "filesDropToSendDevice": "Thả để gửi đến {name}",
+  "filesDropToDownloads": "Chỉ lưu vào {name} · Tải xuống",
   "filesNoFilesOfType": "Không có {kind, select, documents{tài liệu} images{hình ảnh} videos{video} audio{tệp âm thanh} other{tệp}} nào trong thư mục này. Bộ lọc loại không áp dụng cho thư mục.",
   "filesTypeAll": "Tất cả",
   "filesTypeDocuments": "Tài liệu",

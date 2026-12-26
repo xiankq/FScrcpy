@@ -1,4 +1,6 @@
 {
+  "collapseSidebar": "사이드바 접기",
+  "expandSidebar": "사이드바 펼치기",
   "appName": "FScrcpy",
   "languageTitle": "언어",
   "languageSystem": "시스템"

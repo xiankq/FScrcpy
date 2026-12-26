@@ -12,6 +12,12 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get collapseSidebar => 'Seitenleiste einklappen';
+
+  @override
+  String get expandSidebar => 'Seitenleiste ausklappen';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -974,7 +980,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlSleep => 'Smartphone sperren';
 
   @override
-  String get controlPhoneScreenOff => 'Smartphone-Display ausschalten';
+  String get controlPhoneScreenOff => 'Nur Handydisplay aus';
 
   @override
   String get controlPhoneScreenOn => 'Smartphone-Display einschalten';
@@ -985,7 +991,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      'Die Zurück-Geste geht an das Smartphone. Zum Verlassen auf den Griff am Rand tippen, dann „Bildschirm schließen“.';
+      'Zurück steuert das andere Smartphone. Über den seitlichen Griff zum Arbeitsbereich zurückkehren oder die Ansicht schließen.';
 
   @override
   String get controlConvertToAppWindow => 'In eigenem Fenster';
@@ -1027,7 +1033,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Bildschirm wurde noch nicht gedreht. Die aktuelle App kann die Drehung einschränken.';
 
   @override
-  String get controlCloseScreen => 'Bildschirm schließen';
+  String get controlCloseScreen => 'Ansicht schließen';
 
   @override
   String get controlCollapseTools => 'Bildschirmtools ausblenden';
@@ -5696,6 +5702,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die vorherige Verbindung wird noch beendet – das Telefon ist evtl. nicht erreichbar. Es wird automatisch erneut versucht; sobald das Telefon wieder da ist, wird verbunden.';
 
   @override
+  String get devicesSwitchBack => 'Zurück';
+
+  @override
+  String get devicesResumeScreen => 'Zurück';
+
+  @override
   String get devicesTransportWirelessDebugging => 'Drahtlos';
 
   @override
@@ -5821,7 +5833,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      'Beim ersten Mal „Debugging über WLAN“ auf dem Smartphone aktivieren und einen QR-Code scannen';
+      'Beim ersten Verbinden Debugging auf dem anderen Gerät erlauben. Nur vertraute Geräte zulassen.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5829,7 +5841,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'Auch Anrufe werden gemeldet. Das lässt sich später in den Einstellungen ändern.';
+      'Hinweise für dieses Gerät auswählen. Später in den Einstellungen änderbar.';
 
   @override
   String get devicesAlertsOfferAccept => 'Hinweise aktivieren';
@@ -6525,7 +6537,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      'Auf dem Smartphone Einstellungen › Entwickleroptionen › Debugging über WLAN öffnen';
+      'Auf dem zu steuernden Smartphone Einstellungen › Entwickleroptionen › Debugging über WLAN öffnen';
 
   @override
   String get setupQrStepScan =>
@@ -6961,6 +6973,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get devicesDisconnecting => 'Wird getrennt…';
 
   @override
+  String get transfersBatchWarning =>
+      'Auch weitere gleichnamige Dateien in diesem Stapel werden unwiderruflich ersetzt.';
+
+  @override
+  String get transfersReplaceBatch => 'Alle ersetzen';
+
+  @override
+  String get transfersReplaceMore => 'Vergleichen oder ersetzen…';
+
+  @override
+  String get transfersResolveConflict => 'Konflikt lösen';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '$available von $total frei';
   }
@@ -7223,8 +7248,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'Loslassen, um an $name zu senden';
+  String filesDropToDownloads(String name) {
+    return 'Nur in $name · Downloads speichern';
   }
 
   @override

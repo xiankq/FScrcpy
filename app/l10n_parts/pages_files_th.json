@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "ไฟล์ชื่อซ้ำถัดไปในชุดนี้จะถูกเขียนทับด้วย ไม่สามารถย้อนกลับได้",
+  "transfersReplaceBatch": "แทนที่ทั้งชุด",
+  "transfersReplaceMore": "เปรียบเทียบหรือแทนที่…",
+  "transfersResolveConflict": "จัดการชื่อซ้ำ",
   "filesStorageAvailable": "ว่าง {available} จาก {total}",
   "filesRefreshNeedsConnection": "ตรวจสอบว่าโทรศัพท์เชื่อมต่ออยู่ แล้วรีเฟรชโฟลเดอร์นี้",
   "filesOpenLocationFailed": "เปิดตำแหน่งนี้ไม่ได้ ตรวจสอบการเชื่อมต่อโทรศัพท์แล้วลองอีกครั้ง",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "โทรศัพท์ไม่ได้เชื่อมต่อ เชื่อมต่อแล้วค่อยส่ง",
   "filesSendFailed": "เริ่มส่งไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองใหม่",
   "filesDropToSend": "ปล่อยเพื่อส่งไปที่ “{folder}”",
-  "filesDropToSendDevice": "ปล่อยเพื่อส่งไปยัง {name}",
+  "filesDropToDownloads": "บันทึกไปยัง {name} · ดาวน์โหลดเท่านั้น",
   "filesNoFilesOfType": "ไม่มี{kind, select, documents{เอกสาร} images{รูปภาพ} videos{วิดีโอ} audio{ไฟล์เสียง} other{ไฟล์}}ในโฟลเดอร์นี้ ตัวกรองประเภทไม่มีผลกับโฟลเดอร์",
   "filesTypeAll": "ทั้งหมด",
   "filesTypeDocuments": "เอกสาร",

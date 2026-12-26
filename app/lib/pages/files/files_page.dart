@@ -843,7 +843,7 @@ class FilesPage extends HookConsumerWidget {
                   )
                 : FileDropRegion(
                     label: context.l10n.filesDropToSend(
-                      fileDirectoryLabel(path.value),
+                      '${deviceName(device)} · ${fileDirectoryLabel(path.value)}',
                     ),
                     onDrop: connected
                         ? (paths) => unawaited(
@@ -992,6 +992,7 @@ class FilesPage extends HookConsumerWidget {
                                                       _FileGridSkeleton(
                                                         columns:
                                                             fileGridColumnCount(
+                                                              context,
                                                               box.maxWidth +
                                                                   DesignTokens
                                                                           .componentPagePadding *

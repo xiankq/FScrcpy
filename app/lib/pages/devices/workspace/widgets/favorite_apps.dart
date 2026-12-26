@@ -80,6 +80,15 @@ class FavoriteApps extends ConsumerWidget {
       );
     }
 
+    if (shown.isEmpty) {
+      return AppButton(
+        role: AppButtonRole.secondaryOnPage,
+        expand: true,
+        icon: AppIcons.add,
+        label: context.l10n.devicesAddFavoriteApps,
+        onPressed: edit,
+      );
+    }
     return WorkspaceAppGrid(
       title: context.l10n.devicesFavoriteApps,
       deviceId: device.id,
@@ -105,13 +114,8 @@ class FavoriteApps extends ConsumerWidget {
           feedback(context, context.l10n.devicesOpenUnavailableOffline);
         }
       },
-      empty: AppButton(
-        size: AppButtonSize.section,
-        icon: AppIcons.add,
-        label: context.l10n.devicesAddFavoriteApps,
-        onPressed: edit,
-      ),
-      actionLabel: shown.isEmpty ? null : context.l10n.devicesEdit,
+      empty: const SizedBox.shrink(),
+      actionLabel: context.l10n.devicesEdit,
       onAction: edit,
     );
   }

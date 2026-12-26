@@ -52,6 +52,32 @@ class ConnectionAddressFields extends HookWidget {
       hintText: '192.168.1.8',
       autocorrect: false,
       onChanged: onAddressChanged,
+      inputFormatters: [
+        TextInputFormatter.withFunction((previous, next) {
+          final replaced = previous.selection.isValid
+              ? previous.selection.end - previous.selection.start
+              : 0;
+          if (!next.composing.isCollapsed ||
+              next.text.length - previous.text.length + replaced <= 1) {
+            return next;
+          }
+          final input = next.text;
+          // 仅拆分完整粘贴或一次输入的地址，不把 IPv6 最后一段当成端口。
+          final pair = RegExp(r'^(\[[^\]]+\]|[^:]+):([0-9]{1,5})$')
+              .firstMatch(input.trim());
+          if (pair != null &&
+              validateAddress(pair[1]) == null &&
+              validatePort(pair[2]) == null) {
+            final host = pair[1]!;
+            port.text = pair[2]!;
+            return TextEditingValue(
+              text: host,
+              selection: TextSelection.collapsed(offset: host.length),
+            );
+          }
+          return next;
+        }),
+      ],
     );
     final portField = AppTextField(
       focusNode: focus.port,
@@ -96,6 +122,8 @@ class ConnectionAddressFields extends HookWidget {
           const SizedBox(height: DesignTokens.spacingLg),
           AppTextField(
             focusNode: focus.pairingCode,
+            autofocus:
+                enabled && address.text.isNotEmpty && port.text.isNotEmpty,
             controller: pairingCode,
             label: context.l10n.setupPairingCodeLabel,
             enabled: enabled,

@@ -1217,8 +1217,9 @@ void main() {
       }
     });
 
-    testWidgets('返回手势发给手机，第一次用时说明怎么退出画面', (tester) async {
+    testWidgets('返回手势发给手机，首次可操作时已说明怎么退出画面', (tester) async {
       final (control, _) = await openScreen(tester);
+      expect(find.textContaining('返回会操作对方的手机'), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -1226,12 +1227,11 @@ void main() {
         ControlAction.key(4, action: .down),
         ControlAction.key(4, action: .up),
       ]);
-      expect(find.textContaining('返回手势会发给手机'), findsOneWidget);
 
       await tester.pumpAndSettle(const Duration(seconds: 7));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.textContaining('返回手势会发给手机'), findsNothing);
+      expect(find.textContaining('返回会操作对方的手机'), findsNothing);
     });
 
     testWidgets('关闭手机屏幕只关显示，再点一次点亮；锁定手机才发送休眠键', (tester) async {
@@ -1341,7 +1341,7 @@ class _Session implements AppSession {
   @override
   final AppState initialState;
   final DeviceReader devices;
-  final SettingsManagement settings = _Settings();
+  late final SettingsManagement settings = _Settings(initialState.settings);
   @override
   final Stream<RuntimeEvent> events;
   @override
@@ -1472,7 +1472,8 @@ class _Devices implements DeviceReader {
 }
 
 class _Settings implements SettingsManagement {
-  Preferences _values = Preferences();
+  _Settings(this._values);
+  Preferences _values;
 
   @override
   Future<Preferences> read() async => _values;

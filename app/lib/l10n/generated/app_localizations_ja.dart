@@ -12,6 +12,12 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get collapseSidebar => 'サイドバーを折りたたむ';
+
+  @override
+  String get expandSidebar => 'サイドバーを展開';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -920,7 +926,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get controlSleep => 'スマートフォンをロック';
 
   @override
-  String get controlPhoneScreenOff => 'スマートフォンの画面を消す';
+  String get controlPhoneScreenOff => '端末のみ消灯';
 
   @override
   String get controlPhoneScreenOn => 'スマートフォンの画面を点灯';
@@ -931,7 +937,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      '戻るジェスチャーはスマートフォンに送られます。終了するには、画面横のハンドルをタップして「画面を閉じる」を選びます。';
+      '戻る操作は相手のスマホに送られます。側面のハンドルから作業画面に戻るか、表示を終了できます。';
 
   @override
   String get controlConvertToAppWindow => 'ウィンドウで表示';
@@ -972,7 +978,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'スマートフォンの画面はまだ回転していません。現在のアプリが回転を制限している場合があります。';
 
   @override
-  String get controlCloseScreen => '画面を閉じる';
+  String get controlCloseScreen => 'この画面を閉じる';
 
   @override
   String get controlCollapseTools => '画面ツールを隠す';
@@ -5055,6 +5061,12 @@ class AppLocalizationsJa extends AppLocalizations {
       '前の接続をまだ終了処理中です。スマートフォンに一時的に届かない可能性があります。自動で再試行し、戻り次第接続します。';
 
   @override
+  String get devicesSwitchBack => '戻る';
+
+  @override
+  String get devicesResumeScreen => '画面に戻る';
+
+  @override
   String get devicesTransportWirelessDebugging => 'ワイヤレス デバッグ';
 
   @override
@@ -5177,14 +5189,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get devicesWelcomeNoInstall => 'スマートフォンへのアプリのインストールは不要です（Android 対応）';
 
   @override
-  String get devicesWelcomeSteps =>
-      '初回だけ、スマートフォンの「ワイヤレス デバッグ」をオンにして QR コードをスキャンします';
+  String get devicesWelcomeSteps => '初回は相手の端末でデバッグを許可します。信頼できる端末だけを許可してください。';
 
   @override
   String get devicesAlertsOfferTitle => 'スマートフォンの通知をこのデバイスでも受け取りますか？';
 
   @override
-  String get devicesAlertsOfferMessage => '着信も通知します。後で「設定」から変更できます。';
+  String get devicesAlertsOfferMessage => 'この端末で受け取る通知を選べます。後から設定で変更できます。';
 
   @override
   String get devicesAlertsOfferAccept => '通知をオンにする';
@@ -5851,7 +5862,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'つなぐと自動で接続します。スマートフォンの「USB デバッグ」をオンにしておいてください。';
 
   @override
-  String get setupQrStepOpen => 'スマートフォンで「設定 › 開発者向けオプション › ワイヤレス デバッグ」を開きます';
+  String get setupQrStepOpen => '操作したいスマホで「設定 › 開発者向けオプション › ワイヤレス デバッグ」を開く';
 
   @override
   String get setupQrStepScan => '「QR コードによるデバイスのペア設定」をタップして、このコードをスキャンします';
@@ -6265,6 +6276,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get devicesDisconnecting => '切断中…';
 
   @override
+  String get transfersBatchWarning => 'この転送で以後同名のファイルも上書きされます。元に戻せません。';
+
+  @override
+  String get transfersReplaceBatch => '一括置換';
+
+  @override
+  String get transfersReplaceMore => '比較・置換…';
+
+  @override
+  String get transfersResolveConflict => '同名ファイルの処理';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '空き $available / $total';
   }
@@ -6506,8 +6529,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'ドロップして $name に送信';
+  String filesDropToDownloads(String name) {
+    return '$name のダウンロードにのみ保存';
   }
 
   @override

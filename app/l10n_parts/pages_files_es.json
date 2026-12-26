@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "También se sobrescribirán los siguientes archivos con el mismo nombre de este lote. No se puede deshacer.",
+  "transfersReplaceBatch": "Sustituir en lote",
+  "transfersReplaceMore": "Comparar o sustituir…",
+  "transfersResolveConflict": "Resolver conflicto",
   "filesStorageAvailable": "{available} libres de {total}",
   "filesRefreshNeedsConnection": "Asegúrate de que el teléfono esté conectado y actualiza esta carpeta.",
   "filesOpenLocationFailed": "No se puede abrir esta ubicación. Revisa la conexión del teléfono e inténtalo de nuevo.",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "El teléfono no está conectado. Conéctalo y vuelve a enviar.",
   "filesSendFailed": "No se pudo iniciar el envío. Comprueba la conexión e inténtalo de nuevo.",
   "filesDropToSend": "Suelta para enviar a «{folder}»",
-  "filesDropToSendDevice": "Suelta para enviar a {name}",
+  "filesDropToDownloads": "Guardar solo en {name} · Descargas",
   "filesNoFilesOfType": "{kind, select, documents{No hay documentos} images{No hay imágenes} videos{No hay videos} audio{No hay archivos de audio} other{No hay archivos}} en esta carpeta. El filtro de tipo no afecta a las carpetas.",
   "filesTypeAll": "Todo",
   "filesTypeDocuments": "Documentos",

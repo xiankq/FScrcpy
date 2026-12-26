@@ -12,6 +12,12 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get collapseSidebar => '收起侧边栏';
+
+  @override
+  String get expandSidebar => '展开侧边栏';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -877,7 +883,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlSleep => '锁定手机';
 
   @override
-  String get controlPhoneScreenOff => '关闭手机屏幕';
+  String get controlPhoneScreenOff => '仅关手机屏幕';
 
   @override
   String get controlPhoneScreenOn => '点亮手机屏幕';
@@ -886,7 +892,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlPhoneScreenOffNotice => '手机屏幕已关闭，这里照常操作。按手机电源键可以随时点亮。';
 
   @override
-  String get controlBackGestureNotice => '返回手势会发给手机。要退出，点屏幕侧边的把手，再点「关闭画面」。';
+  String get controlBackGestureNotice => '返回会操作对方的手机。点侧边把手可返回工作台或结束画面。';
 
   @override
   String get controlConvertToAppWindow => '弹出为窗口';
@@ -926,7 +932,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlRotationUnchanged => '手机画面方向暂无变化，当前应用可能限制了旋转。';
 
   @override
-  String get controlCloseScreen => '关闭画面';
+  String get controlCloseScreen => '结束此画面';
 
   @override
   String get controlCollapseTools => '收起画面工具';
@@ -4656,6 +4662,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '上一条连接还在收尾，手机可能暂时连不上。会自动重试，手机恢复后即可连接。';
 
   @override
+  String get devicesSwitchBack => '切回';
+
+  @override
+  String get devicesResumeScreen => '回到画面';
+
+  @override
   String get devicesTransportWirelessDebugging => '无线调试';
 
   @override
@@ -4772,13 +4784,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicesWelcomeNoInstall => '手机上不用装应用，支持 Android 手机';
 
   @override
-  String get devicesWelcomeSteps => '第一次要打开手机的「无线调试」，再扫一个二维码';
+  String get devicesWelcomeSteps => '首次连接要在另一台设备上允许调试。只授权可信设备。';
 
   @override
   String get devicesAlertsOfferTitle => '手机来通知时，在这台设备上提醒你？';
 
   @override
-  String get devicesAlertsOfferMessage => '来电也会提醒。以后可以在「设置」里改。';
+  String get devicesAlertsOfferMessage => '选择在本机接收的提醒。之后可在设置中更改。';
 
   @override
   String get devicesAlertsOfferAccept => '开启提醒';
@@ -5425,7 +5437,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupUsbWaitingMessage => '插好后会自动连接。手机要先打开「USB 调试」。';
 
   @override
-  String get setupQrStepOpen => '手机打开「设置 › 开发者选项 › 无线调试」';
+  String get setupQrStepOpen => '在要控制的手机上打开「设置 › 开发者选项 › 无线调试」';
 
   @override
   String get setupQrStepScan => '点「使用二维码配对设备」，扫这个二维码';
@@ -5806,6 +5818,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicesDisconnecting => '正在断开…';
 
   @override
+  String get transfersBatchWarning => '本批后续遇到的同名文件也会被替换，无法恢复。';
+
+  @override
+  String get transfersReplaceBatch => '批量替换';
+
+  @override
+  String get transfersReplaceMore => '比较或替换…';
+
+  @override
+  String get transfersResolveConflict => '处理同名文件';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '$available / $total 可用';
   }
@@ -6039,8 +6063,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return '松开后发送到 $name';
+  String filesDropToDownloads(String name) {
+    return '仅保存到 $name · 下载';
   }
 
   @override
@@ -8385,6 +8409,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
+  String get collapseSidebar => '收合側邊欄';
+
+  @override
+  String get expandSidebar => '展開側邊欄';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -9255,7 +9285,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlSleep => '鎖定手機';
 
   @override
-  String get controlPhoneScreenOff => '關閉手機螢幕';
+  String get controlPhoneScreenOff => '僅關手機螢幕';
 
   @override
   String get controlPhoneScreenOn => '點亮手機螢幕';
@@ -9264,7 +9294,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlPhoneScreenOffNotice => '手機螢幕已關閉，這裡照常操作。按手機電源鍵可隨時點亮。';
 
   @override
-  String get controlBackGestureNotice => '返回手勢會傳給手機。要離開，點螢幕側邊的把手，再點「關閉畫面」。';
+  String get controlBackGestureNotice => '返回會操作另一台手機。點側邊把手可回到工作台或結束畫面。';
 
   @override
   String get controlConvertToAppWindow => '彈出為視窗';
@@ -9304,7 +9334,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlRotationUnchanged => '手機畫面方向暫未改變，目前的應用程式可能限制了旋轉。';
 
   @override
-  String get controlCloseScreen => '關閉畫面';
+  String get controlCloseScreen => '結束此畫面';
 
   @override
   String get controlCollapseTools => '收起畫面工具';
@@ -13045,6 +13075,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '上一條連線還在收尾，手機可能暫時連不上。會自動重試，手機恢復後即可連線。';
 
   @override
+  String get devicesSwitchBack => '切回';
+
+  @override
+  String get devicesResumeScreen => '回到畫面';
+
+  @override
   String get devicesTransportWirelessDebugging => '無線偵錯';
 
   @override
@@ -13161,13 +13197,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get devicesWelcomeNoInstall => '手機上不用安裝 App，支援 Android 手機';
 
   @override
-  String get devicesWelcomeSteps => '第一次要開啟手機的「無線偵錯」，再掃描一個 QR 碼';
+  String get devicesWelcomeSteps => '首次連線時請在另一台裝置上允許偵錯。僅授權可信任的裝置。';
 
   @override
   String get devicesAlertsOfferTitle => '手機收到通知時，在這部裝置上提醒你？';
 
   @override
-  String get devicesAlertsOfferMessage => '來電也會提醒。之後可以在「設定」中變更。';
+  String get devicesAlertsOfferMessage => '選擇在本機接收的提醒。稍後可在設定中更改。';
 
   @override
   String get devicesAlertsOfferAccept => '開啟提醒';
@@ -13815,7 +13851,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupUsbWaitingMessage => '插好後會自動連線。手機要先開啟「USB 偵錯」。';
 
   @override
-  String get setupQrStepOpen => '手機開啟「設定 › 開發人員選項 › 無線偵錯」';
+  String get setupQrStepOpen => '在要控制的手機開啟「設定 › 開發人員選項 › 無線偵錯」';
 
   @override
   String get setupQrStepScan => '點「使用 QR 碼配對裝置」，掃描這個 QR 碼';
@@ -14199,6 +14235,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get devicesDisconnecting => '正在中斷…';
 
   @override
+  String get transfersBatchWarning => '本批後續遇到的同名檔案也會被取代，無法復原。';
+
+  @override
+  String get transfersReplaceBatch => '批次取代';
+
+  @override
+  String get transfersReplaceMore => '比較或取代…';
+
+  @override
+  String get transfersResolveConflict => '處理同名檔案';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '可用 $available，共 $total';
   }
@@ -14444,8 +14492,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return '放開後傳送到 $name';
+  String filesDropToDownloads(String name) {
+    return '僅存至 $name · 下載';
   }
 
   @override

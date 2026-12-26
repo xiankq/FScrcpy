@@ -12,6 +12,12 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get collapseSidebar => 'Réduire la barre latérale';
+
+  @override
+  String get expandSidebar => 'Développer la barre latérale';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -984,7 +990,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      'Le geste de retour est envoyé au téléphone. Pour quitter, touchez la poignée sur le côté, puis « Fermer l’écran ».';
+      'Retour agit sur l’autre téléphone. Touchez la poignée latérale pour revenir à l’espace de travail ou fermer la vue.';
 
   @override
   String get controlConvertToAppWindow => 'Ouvrir en fenêtre';
@@ -1026,7 +1032,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’écran du téléphone n’a pas pivoté. L’app en cours peut limiter la rotation.';
 
   @override
-  String get controlCloseScreen => 'Fermer l’écran';
+  String get controlCloseScreen => 'Fermer cette vue';
 
   @override
   String get controlCollapseTools => 'Masquer les outils d’écran';
@@ -5700,6 +5706,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’ancienne connexion est encore en cours de fermeture : le téléphone est peut-être injoignable. Nouvelle tentative automatique ; la connexion se fera dès son retour.';
 
   @override
+  String get devicesSwitchBack => 'Revenir';
+
+  @override
+  String get devicesResumeScreen => 'Revenir';
+
+  @override
   String get devicesTransportWirelessDebugging => 'Sans fil';
 
   @override
@@ -5825,7 +5837,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      'La première fois, activez le Débogage sans fil sur le téléphone et scannez un code QR';
+      'À la première connexion, autorisez le débogage sur l’autre appareil. N’autorisez que les appareils de confiance.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5833,7 +5845,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'Les appels sont aussi signalés. Vous pourrez modifier ce choix dans les réglages.';
+      'Choisissez les alertes à recevoir ici. Modifiables dans les réglages.';
 
   @override
   String get devicesAlertsOfferAccept => 'Activer les alertes';
@@ -6536,7 +6548,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      'Sur le téléphone, ouvrez Paramètres › Options pour les développeurs › Débogage sans fil';
+      'Sur le téléphone à contrôler, ouvrez Paramètres › Options pour les développeurs › Débogage sans fil';
 
   @override
   String get setupQrStepScan =>
@@ -6971,6 +6983,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesDisconnecting => 'Déconnexion…';
 
   @override
+  String get transfersBatchWarning =>
+      'Les prochains fichiers du lot portant le même nom seront aussi remplacés. Cette action est irréversible.';
+
+  @override
+  String get transfersReplaceBatch => 'Remplacer par lot';
+
+  @override
+  String get transfersReplaceMore => 'Comparer ou remplacer…';
+
+  @override
+  String get transfersResolveConflict => 'Résoudre le conflit';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '$available libres sur $total';
   }
@@ -7240,8 +7265,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'Déposez pour envoyer vers $name';
+  String filesDropToDownloads(String name) {
+    return 'Enregistrer uniquement dans $name · Téléchargements';
   }
 
   @override

@@ -12,6 +12,12 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get collapseSidebar => '사⁠이⁠드⁠바 접⁠기';
+
+  @override
+  String get expandSidebar => '사⁠이⁠드⁠바 펼⁠치⁠기';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -948,7 +954,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get controlSleep => '휴⁠대⁠전⁠화 잠⁠금';
 
   @override
-  String get controlPhoneScreenOff => '휴⁠대⁠전⁠화 화⁠면 끄⁠기';
+  String get controlPhoneScreenOff => '휴⁠대⁠전⁠화 화⁠면⁠만 끄⁠기';
 
   @override
   String get controlPhoneScreenOn => '휴⁠대⁠전⁠화 화⁠면 켜⁠기';
@@ -959,7 +965,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      '뒤⁠로 제⁠스⁠처⁠는 휴⁠대⁠전⁠화⁠로 전⁠달⁠됩⁠니⁠다. 나⁠가⁠려⁠면 화⁠면 옆⁠의 핸⁠들⁠을 누⁠른 다⁠음 “화⁠면 닫⁠기”를 누⁠르⁠세⁠요.';
+      '뒤⁠로 가⁠기⁠는 상⁠대 휴⁠대⁠전⁠화⁠에 전⁠달⁠됩⁠니⁠다. 측⁠면 핸⁠들⁠로 작⁠업 공⁠간⁠에 돌⁠아⁠가⁠거⁠나 화⁠면⁠을 종⁠료⁠하⁠세⁠요.';
 
   @override
   String get controlConvertToAppWindow => '창⁠으⁠로 분⁠리';
@@ -1000,7 +1006,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '휴⁠대⁠폰 화⁠면⁠이 아⁠직 회⁠전⁠하⁠지 않⁠았⁠습⁠니⁠다. 현⁠재 앱⁠이 회⁠전⁠을 제⁠한⁠할 수 있⁠습⁠니⁠다.';
 
   @override
-  String get controlCloseScreen => '화⁠면 닫⁠기';
+  String get controlCloseScreen => '이 화⁠면 닫⁠기';
 
   @override
   String get controlCollapseTools => '화⁠면 도⁠구 숨⁠기⁠기';
@@ -5452,6 +5458,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '이⁠전 연⁠결⁠을 아⁠직 정⁠리⁠하⁠는 중⁠입⁠니⁠다. 휴⁠대⁠폰⁠에 잠⁠시 연⁠결⁠할 수 없⁠을 수 있⁠습⁠니⁠다. 자⁠동⁠으⁠로 다⁠시 시⁠도⁠하⁠며 휴⁠대⁠폰⁠이 돌⁠아⁠오⁠면 연⁠결⁠됩⁠니⁠다.';
 
   @override
+  String get devicesSwitchBack => '복⁠귀';
+
+  @override
+  String get devicesResumeScreen => '화⁠면 복⁠귀';
+
+  @override
   String get devicesTransportWirelessDebugging => '무⁠선 디⁠버⁠깅';
 
   @override
@@ -5576,14 +5588,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      '처⁠음 한 번⁠만 휴⁠대⁠전⁠화⁠의 ‘무⁠선 디⁠버⁠깅’을 켜⁠고 QR 코⁠드⁠를 스⁠캔⁠하⁠세⁠요';
+      '처⁠음 연⁠결⁠할 때 상⁠대 기⁠기⁠에⁠서 디⁠버⁠깅⁠을 허⁠용⁠하⁠세⁠요. 신⁠뢰⁠하⁠는 기⁠기⁠만 승⁠인⁠하⁠세⁠요.';
 
   @override
   String get devicesAlertsOfferTitle => '휴⁠대⁠전⁠화 알⁠림⁠을 이 기⁠기⁠에⁠서⁠도 받⁠을⁠까⁠요?';
 
   @override
   String get devicesAlertsOfferMessage =>
-      '전⁠화⁠가 와⁠도 알⁠려 줍⁠니⁠다. 나⁠중⁠에 ‘설⁠정’에⁠서 바⁠꿀 수 있⁠습⁠니⁠다.';
+      '이 기⁠기⁠에⁠서 받⁠을 알⁠림⁠을 선⁠택⁠하⁠세⁠요. 설⁠정⁠에⁠서 변⁠경⁠할 수 있⁠습⁠니⁠다.';
 
   @override
   String get devicesAlertsOfferAccept => '알⁠림 켜⁠기';
@@ -6266,7 +6278,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      '휴⁠대⁠전⁠화⁠에⁠서 ‘설⁠정 › 개⁠발⁠자 옵⁠션 › 무⁠선 디⁠버⁠깅’을 여⁠세⁠요';
+      '제⁠어⁠할 휴⁠대⁠전⁠화⁠에⁠서 설⁠정 › 개⁠발⁠자 옵⁠션 › 무⁠선 디⁠버⁠깅⁠을 여⁠세⁠요';
 
   @override
   String get setupQrStepScan => '‘QR 코⁠드⁠로 기⁠기 페⁠어⁠링’을 탭⁠하⁠고 이 코⁠드⁠를 스⁠캔⁠하⁠세⁠요';
@@ -6694,6 +6706,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get devicesDisconnecting => '연⁠결 해⁠제 중…';
 
   @override
+  String get transfersBatchWarning =>
+      '이 묶⁠음⁠의 이⁠후 중⁠복 파⁠일⁠도 덮⁠어⁠씁⁠니⁠다. 취⁠소⁠할 수 없⁠습⁠니⁠다.';
+
+  @override
+  String get transfersReplaceBatch => '일⁠괄 교⁠체';
+
+  @override
+  String get transfersReplaceMore => '비⁠교 또⁠는 교⁠체…';
+
+  @override
+  String get transfersResolveConflict => '중⁠복 파⁠일 처⁠리';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '$total 중 $available 사⁠용 가⁠능';
   }
@@ -6954,8 +6979,8 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return '놓⁠으⁠면 $name(으)로 보⁠냅⁠니⁠다';
+  String filesDropToDownloads(String name) {
+    return '$name · 다⁠운⁠로⁠드⁠에⁠만 저⁠장';
   }
 
   @override

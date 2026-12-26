@@ -1,4 +1,6 @@
 {
+  "collapseSidebar": "Свернуть боковую панель",
+  "expandSidebar": "Развернуть боковую панель",
   "appName": "FScrcpy",
   "languageTitle": "Язык",
   "languageSystem": "Системный"

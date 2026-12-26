@@ -1,4 +1,6 @@
 {
+  "collapseSidebar": "Thu gọn thanh bên",
+  "expandSidebar": "Mở rộng thanh bên",
   "appName": "FScrcpy",
   "languageTitle": "Ngôn ngữ",
   "languageSystem": "Theo hệ thống"

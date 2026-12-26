@@ -12,7 +12,6 @@ import 'package:fscrcpy/router/app_router.dart';
 import 'qr_pairing_notifier.dart';
 
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
-import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/numbered_steps.dart';
@@ -81,54 +80,46 @@ Widget? useQrPairingContent(
       WorkspaceRoute(deviceId: paired.deviceId!).pushReplacement(context);
     }
   });
-  final colors = AppColors.of(context);
   final paired = state.receipt;
   final waiting = state.busy || checking;
-  final code = SizedBox.square(
-    dimension: _qrTileSize,
-    child: state.hasQr
-        ? DecoratedBox(
-            // 二维码固定在白底上，保证任何主题下都能被手机识别。
-            decoration: const ShapeDecoration(
-              color: DesignTokens.colorOnMedia,
-              shape: _qrShape,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(DesignTokens.spacingLg),
-              child: QrImageView(
-                data: state.payload!,
-                size: _qrSize,
-                padding: EdgeInsets.zero,
-              ),
-            ),
-          )
-        : DecoratedBox(
-            decoration: ShapeDecoration(color: colors.block, shape: _qrShape),
-            child: Center(
-              child: waiting
-                  ? const ContentLoadingIndicator()
-                  : Padding(
-                      padding: const EdgeInsets.all(DesignTokens.spacingMd),
-                      child: AppButton(
-                        role: AppButtonRole.primary,
-                        onPressed: generate,
-                        icon: AppIcons.refresh,
-                        label: state.message == null
-                            ? context.l10n.setupGenerateQr
-                            : context.l10n.setupRegenerate,
-                      ),
+  final code = !state.hasQr && !waiting
+      ? AppButton(
+          role: AppButtonRole.primary,
+          onPressed: generate,
+          icon: AppIcons.refresh,
+          label: state.message == null
+              ? context.l10n.setupGenerateQr
+              : context.l10n.setupRegenerate,
+        )
+      : SizedBox.square(
+          dimension: _qrTileSize,
+          child: state.hasQr
+              ? DecoratedBox(
+                  // 二维码固定在白底上，保证任何主题下都能被手机识别。
+                  decoration: const ShapeDecoration(
+                    color: DesignTokens.colorOnMedia,
+                    shape: _qrShape,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(DesignTokens.spacingLg),
+                    child: QrImageView(
+                      data: state.payload!,
+                      size: _qrSize,
+                      padding: EdgeInsets.zero,
                     ),
-            ),
-          ),
-  );
+                  ),
+                )
+              : const Center(child: ContentLoadingIndicator()),
+        );
   final guide = Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      NumberedSteps([
-        context.l10n.setupQrStepOpen,
-        context.l10n.setupQrStepScan,
-      ]),
+      if (paired == null)
+        NumberedSteps([
+          context.l10n.setupQrStepOpen,
+          context.l10n.setupQrStepScan,
+        ]),
       if (state.message != null) ...[
         const SizedBox(height: DesignTokens.spacingMd),
         StateNote(context.text(state.message!)),
@@ -151,12 +142,13 @@ Widget? useQrPairingContent(
     child: LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
+        if (paired != null) return guide;
         return constraints.maxWidth < _sideBySideMinWidth * scale
             ? Column(
                 children: [
-                  code,
-                  const SizedBox(height: DesignTokens.spacingLg),
                   guide,
+                  const SizedBox(height: DesignTokens.spacingSm),
+                  code,
                 ],
               )
             : Row(

@@ -61,6 +61,15 @@ class RemoteWindows extends StatefulWidget {
           ?.workbenchVisible ??
       true;
 
+  static bool hasTarget(
+    BuildContext context,
+    String deviceId, [
+    String? packageName,
+  ]) =>
+      maybeOf(context)
+          ?.windowFor((deviceId: deviceId, packageName: packageName)) !=
+      null;
+
   static bool hasWindows(BuildContext context) =>
       (context
               .dependOnInheritedWidgetOfExactType<_RemoteWindowsScope>()
@@ -419,6 +428,16 @@ class RemoteWindowsState extends State<RemoteWindows>
     }
   }
 
+  Future<void> returnToWorkbench(RemoteWindowPane origin) async {
+    showWorkbench();
+    final location = origin.workbenchLocation;
+    if (widget.router.state.uri.path != location) widget.router.go(location);
+    if (origin.desktop != null) {
+      await DesktopWindow.command('activate');
+      if (mounted) setState(() => _workbenchFocused = true);
+    }
+  }
+
   Future<void> showSwitcher(BuildContext context) async {
     final origin = RemoteWindowScope.of(context)?.pane ?? _active;
     final canPair =
@@ -449,13 +468,7 @@ class RemoteWindowsState extends State<RemoteWindows>
     );
     if (!mounted || selected == null) return;
     if (identical(selected, this) && origin != null) {
-      showWorkbench();
-      final location = origin.workbenchLocation;
-      if (widget.router.state.uri.path != location) widget.router.go(location);
-      if (origin.desktop != null) {
-        await DesktopWindow.command('activate');
-        if (mounted) setState(() => _workbenchFocused = true);
-      }
+      await returnToWorkbench(origin);
     } else if (selected is RemoteWindowPane &&
         _windows[selected.target] == selected) {
       _activate(selected);
@@ -582,7 +595,18 @@ class RemoteWindowsState extends State<RemoteWindows>
                       displayFeatures: const [],
                     )
                   : media,
-              child: _view(pane, visible: visible, focused: focused),
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: paired && focused
+                      ? Border.all(
+                          color: AppColors.of(context).primary,
+                          width: 2,
+                        )
+                      : null,
+                ),
+                child: _view(pane, visible: visible, focused: focused),
+              ),
             ),
           ),
         ),

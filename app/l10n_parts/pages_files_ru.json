@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "Следующие одноимённые файлы в этой группе также будут безвозвратно заменены.",
+  "transfersReplaceBatch": "Заменить в пакете",
+  "transfersReplaceMore": "Сравнить или заменить…",
+  "transfersResolveConflict": "Решить конфликт",
   "filesStorageAvailable": "Свободно {available} из {total}",
   "filesRefreshNeedsConnection": "Убедитесь, что телефон подключён, затем обновите эту папку.",
   "filesOpenLocationFailed": "Не удаётся открыть это расположение. Проверьте подключение телефона и повторите попытку.",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "Телефон не подключён. Подключите его и отправьте снова.",
   "filesSendFailed": "Не удалось начать отправку. Проверьте подключение и повторите.",
   "filesDropToSend": "Отпустите, чтобы отправить в «{folder}»",
-  "filesDropToSendDevice": "Отпустите, чтобы отправить на {name}",
+  "filesDropToDownloads": "Сохранить только в {name} · Загрузки",
   "filesNoFilesOfType": "В этой папке нет {kind, select, documents{документов} images{изображений} videos{видео} audio{аудиофайлов} other{файлов}}. Фильтр по типу не влияет на папки.",
   "filesTypeAll": "Все",
   "filesTypeDocuments": "Документы",

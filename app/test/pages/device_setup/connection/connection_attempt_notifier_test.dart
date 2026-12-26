@@ -85,6 +85,36 @@ void main() {
   });
   tearDown(() => container.dispose());
 
+  testWidgets('粘贴完整地址会拆出端口，逐字输入和裸 IPv6 不改端口', (tester) async {
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: const ConnectionFormPage(port: '5555'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fields = tester.widget<ConnectionAddressFields>(
+      find.byType(ConnectionAddressFields),
+    );
+    final address = find.byType(EditableText).first;
+    await tester.enterText(address, 'phone:');
+    await tester.enterText(address, 'phone:1');
+    expect(fields.address.text, 'phone:1');
+    expect(fields.port.text, '5555');
+    await tester.enterText(address, '2001:db8::1234');
+    expect(fields.address.text, '2001:db8::1234');
+    expect(fields.port.text, '5555');
+    await tester.enterText(address, '[2001:db8::1]:4321');
+    expect(fields.address.text, '[2001:db8::1]');
+    expect(fields.port.text, '4321');
+    await tester.enterText(address, '192.168.1.42:4567');
+    expect(fields.address.text, '192.168.1.42');
+    expect(fields.port.text, '4567');
+  });
+
   testWidgets('局域网授权期间锁定表单，拒绝时打开设置，允许后连接原端口', (tester) async {
     final denied = networkPermission = Completer();
     await tester.pumpWidget(

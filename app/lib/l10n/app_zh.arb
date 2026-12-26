@@ -1,5 +1,7 @@
 {
   "@@locale": "zh",
+  "collapseSidebar": "收起侧边栏",
+  "expandSidebar": "展开侧边栏",
   "appName": "FScrcpy",
   "@appName": {
     "description": "应用名称"
@@ -449,10 +451,10 @@
   "controlModeAppWindow": "应用窗口",
   "controlModeFullScreen": "整机画面",
   "controlSleep": "锁定手机",
-  "controlPhoneScreenOff": "关闭手机屏幕",
+  "controlPhoneScreenOff": "仅关手机屏幕",
   "controlPhoneScreenOn": "点亮手机屏幕",
   "controlPhoneScreenOffNotice": "手机屏幕已关闭，这里照常操作。按手机电源键可以随时点亮。",
-  "controlBackGestureNotice": "返回手势会发给手机。要退出，点屏幕侧边的把手，再点「关闭画面」。",
+  "controlBackGestureNotice": "返回会操作对方的手机。点侧边把手可返回工作台或结束画面。",
   "controlConvertToAppWindow": "弹出为窗口",
   "controlKeyboard": "键盘",
   "controlInputMethod": "用输入法打字",
@@ -465,7 +467,7 @@
   "controlReviewActivities": "查看",
   "controlRotate": "旋转",
   "controlRotationUnchanged": "手机画面方向暂无变化，当前应用可能限制了旋转。",
-  "controlCloseScreen": "关闭画面",
+  "controlCloseScreen": "结束此画面",
   "controlCollapseTools": "收起画面工具",
   "routerDevice": "设备",
   "routerRemoteWindows": "远控窗口",
@@ -2036,6 +2038,8 @@
   "@sysErrorOldConnectionClosing": {
     "description": "连接或断开时旧连接收尾超过期限的提示。"
   },
+  "devicesSwitchBack": "切回",
+  "devicesResumeScreen": "回到画面",
   "devicesTransportWirelessDebugging": "无线调试",
   "devicesTransportWirelessDebuggingEndpoint": "无线调试 · {endpoint}",
   "@devicesTransportWirelessDebuggingEndpoint": {
@@ -2112,9 +2116,9 @@
   "devicesWelcomeTitle": "添加第一台设备",
   "devicesWelcomeCan": "看手机屏幕并直接操作，收通知和来电提醒，传照片和文件",
   "devicesWelcomeNoInstall": "手机上不用装应用，支持 Android 手机",
-  "devicesWelcomeSteps": "第一次要打开手机的「无线调试」，再扫一个二维码",
+  "devicesWelcomeSteps": "首次连接要在另一台设备上允许调试。只授权可信设备。",
   "devicesAlertsOfferTitle": "手机来通知时，在这台设备上提醒你？",
-  "devicesAlertsOfferMessage": "来电也会提醒。以后可以在「设置」里改。",
+  "devicesAlertsOfferMessage": "选择在本机接收的提醒。之后可在设置中更改。",
   "devicesAlertsOfferAccept": "开启提醒",
   "devicesAlertsOfferDecline": "不用",
   "devicesSwitchToIp": "转为 IP 连接",
@@ -2410,7 +2414,7 @@
   "setupIpPageTitle": "用 IP 地址连接",
   "setupUsbWaitingTitle": "插上手机的数据线",
   "setupUsbWaitingMessage": "插好后会自动连接。手机要先打开「USB 调试」。",
-  "setupQrStepOpen": "手机打开「设置 › 开发者选项 › 无线调试」",
+  "setupQrStepOpen": "在要控制的手机上打开「设置 › 开发者选项 › 无线调试」",
   "setupQrStepScan": "点「使用二维码配对设备」，扫这个二维码",
   "setupGenerateQr": "生成二维码",
   "setupHelpEntry": "手机上找不到「无线调试」？",
@@ -2557,6 +2561,10 @@
   "@devicesDisconnecting": {
     "description": "设备卡片按钮：已确认断开，正在等待旧连接收尾。"
   },
+  "transfersBatchWarning": "本批后续遇到的同名文件也会被替换，无法恢复。",
+  "transfersReplaceBatch": "批量替换",
+  "transfersReplaceMore": "比较或替换…",
+  "transfersResolveConflict": "处理同名文件",
   "filesStorageAvailable": "{available} / {total} 可用",
   "@filesStorageAvailable": {
     "placeholders": {
@@ -2729,8 +2737,8 @@
       }
     }
   },
-  "filesDropToSendDevice": "松开后发送到 {name}",
-  "@filesDropToSendDevice": {
+  "filesDropToDownloads": "仅保存到 {name} · 下载",
+  "@filesDropToDownloads": {
     "placeholders": {
       "name": {
         "type": "String"

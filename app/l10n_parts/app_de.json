@@ -1,4 +1,6 @@
 {
+  "collapseSidebar": "Seitenleiste einklappen",
+  "expandSidebar": "Seitenleiste ausklappen",
   "appName": "FScrcpy",
   "languageTitle": "Sprache",
   "languageSystem": "System"

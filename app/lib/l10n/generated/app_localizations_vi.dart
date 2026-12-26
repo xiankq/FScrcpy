@@ -12,6 +12,12 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get collapseSidebar => 'Thu gọn thanh bên';
+
+  @override
+  String get expandSidebar => 'Mở rộng thanh bên';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -961,7 +967,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get controlSleep => 'Khóa điện thoại';
 
   @override
-  String get controlPhoneScreenOff => 'Tắt màn hình điện thoại';
+  String get controlPhoneScreenOff => 'Tắt màn hình máy kia';
 
   @override
   String get controlPhoneScreenOn => 'Bật màn hình điện thoại';
@@ -972,7 +978,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      'Cử chỉ quay lại được gửi đến điện thoại. Để thoát, chạm tay cầm ở cạnh màn hình rồi chọn “Đóng màn hình”.';
+      'Thao tác Quay lại điều khiển điện thoại kia. Chạm tay nắm bên cạnh để về không gian làm việc hoặc đóng màn hình.';
 
   @override
   String get controlConvertToAppWindow => 'Mở cửa sổ riêng';
@@ -1013,7 +1019,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Màn hình điện thoại chưa xoay. Ứng dụng hiện tại có thể hạn chế xoay màn hình.';
 
   @override
-  String get controlCloseScreen => 'Đóng màn hình';
+  String get controlCloseScreen => 'Đóng màn hình này';
 
   @override
   String get controlCollapseTools => 'Ẩn công cụ màn hình';
@@ -5603,6 +5609,12 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kết nối trước vẫn đang được đóng, có thể tạm thời không liên lạc được với điện thoại. Hệ thống sẽ tự thử lại và kết nối khi điện thoại trở lại.';
 
   @override
+  String get devicesSwitchBack => 'Trở lại';
+
+  @override
+  String get devicesResumeScreen => 'Quay lại';
+
+  @override
   String get devicesTransportWirelessDebugging => 'Gỡ lỗi không dây';
 
   @override
@@ -5727,7 +5739,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      'Lần đầu, hãy bật Gỡ lỗi không dây trên điện thoại rồi quét mã QR';
+      'Lần đầu kết nối, hãy cho phép gỡ lỗi trên thiết bị kia. Chỉ cấp quyền cho thiết bị tin cậy.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5735,7 +5747,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'Cuộc gọi đến cũng được báo. Bạn có thể đổi sau trong Cài đặt.';
+      'Chọn cảnh báo cho thiết bị này. Bạn có thể đổi trong Cài đặt.';
 
   @override
   String get devicesAlertsOfferAccept => 'Bật thông báo';
@@ -6423,7 +6435,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      'Trên điện thoại, mở Cài đặt › Tùy chọn cho nhà phát triển › Gỡ lỗi không dây';
+      'Trên điện thoại cần điều khiển, vào Cài đặt › Tùy chọn nhà phát triển › Gỡ lỗi không dây';
 
   @override
   String get setupQrStepScan =>
@@ -6856,6 +6868,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesDisconnecting => 'Đang ngắt kết nối…';
 
   @override
+  String get transfersBatchWarning =>
+      'Các tệp trùng tên tiếp theo trong đợt này cũng sẽ bị ghi đè. Không thể hoàn tác.';
+
+  @override
+  String get transfersReplaceBatch => 'Thay thế hàng loạt';
+
+  @override
+  String get transfersReplaceMore => 'So sánh hoặc thay thế…';
+
+  @override
+  String get transfersResolveConflict => 'Xử lý trùng tên';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return 'Còn trống $available/$total';
   }
@@ -7117,8 +7142,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'Thả để gửi đến $name';
+  String filesDropToDownloads(String name) {
+    return 'Chỉ lưu vào $name · Tải xuống';
   }
 
   @override

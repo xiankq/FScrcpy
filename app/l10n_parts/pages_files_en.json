@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "Later conflicts in this batch will also overwrite existing files. This cannot be undone.",
+  "transfersReplaceBatch": "Replace in batch",
+  "transfersReplaceMore": "Compare or replace…",
+  "transfersResolveConflict": "Resolve conflict",
   "filesStorageAvailable": "{available} free of {total}",
   "filesRefreshNeedsConnection": "Make sure the phone is connected, then refresh this folder.",
   "filesOpenLocationFailed": "Can't open this location. Check the phone connection and try again.",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "The phone isn’t connected. Connect it, then send.",
   "filesSendFailed": "Couldn’t start sending. Check the phone connection and try again.",
   "filesDropToSend": "Drop to send to “{folder}”",
-  "filesDropToSendDevice": "Drop to send to {name}",
+  "filesDropToDownloads": "Save only to {name} · Downloads",
   "filesNoFilesOfType": "{kind, select, documents{No documents} images{No images} videos{No videos} audio{No audio files} other{No files}} in this folder. Folders aren't affected by the type filter.",
   "filesTypeAll": "All",
   "filesTypeDocuments": "Documents",

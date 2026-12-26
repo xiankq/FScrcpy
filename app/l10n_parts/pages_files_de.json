@@ -1,4 +1,8 @@
 {
+  "transfersBatchWarning": "Auch weitere gleichnamige Dateien in diesem Stapel werden unwiderruflich ersetzt.",
+  "transfersReplaceBatch": "Alle ersetzen",
+  "transfersReplaceMore": "Vergleichen oder ersetzen…",
+  "transfersResolveConflict": "Konflikt lösen",
   "filesStorageAvailable": "{available} von {total} frei",
   "filesRefreshNeedsConnection": "Sicherstellen, dass das Smartphone verbunden ist, und diesen Ordner aktualisieren.",
   "filesOpenLocationFailed": "Dieser Ort kann nicht geöffnet werden. Verbindung prüfen und erneut versuchen.",
@@ -68,7 +72,7 @@
   "filesSendDisconnected": "Das Smartphone ist nicht verbunden. Verbinde es und sende dann.",
   "filesSendFailed": "Senden konnte nicht gestartet werden. Prüfe die Verbindung und versuche es erneut.",
   "filesDropToSend": "Loslassen, um an „{folder}“ zu senden",
-  "filesDropToSendDevice": "Loslassen, um an {name} zu senden",
+  "filesDropToDownloads": "Nur in {name} · Downloads speichern",
   "filesNoFilesOfType": "{kind, select, documents{Keine Dokumente} images{Keine Bilder} videos{Keine Videos} audio{Keine Audiodateien} other{Keine Dateien}} in diesem Ordner. Ordner sind vom Typfilter nicht betroffen.",
   "filesTypeAll": "Alle",
   "filesTypeDocuments": "Dokumente",

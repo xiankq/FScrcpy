@@ -81,6 +81,16 @@ void main() {
     expect(tester.getSize(sidebar).width, 220);
     expect(scroll.offset, 190);
 
+    final toggle = find.byKey(const ValueKey('toggle-sidebar'));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sidebar).width, 72);
+    expect(scroll.offset, 190);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sidebar).width, 220);
+    expect(scroll.offset, 190);
+
     tester.view.physicalSize = const Size(550, 660);
     await tester.pumpAndSettle();
     expect(tester.getSize(sidebar).width, 0);

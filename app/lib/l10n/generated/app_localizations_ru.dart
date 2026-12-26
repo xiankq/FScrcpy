@@ -12,6 +12,12 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get collapseSidebar => 'Свернуть боковую панель';
+
+  @override
+  String get expandSidebar => 'Развернуть боковую панель';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -977,7 +983,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      'Жест «Назад» передаётся телефону. Чтобы выйти, нажмите ручку сбоку экрана, затем «Закрыть экран».';
+      'Жест «Назад» действует на другом телефоне. Нажмите боковую ручку для возврата в рабочую область или закрытия экрана.';
 
   @override
   String get controlConvertToAppWindow => 'В отдельном окне';
@@ -1019,7 +1025,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Экран телефона ещё не повернулся. Возможно, текущее приложение ограничивает поворот.';
 
   @override
-  String get controlCloseScreen => 'Закрыть экран';
+  String get controlCloseScreen => 'Закрыть этот экран';
 
   @override
   String get controlCollapseTools => 'Скрыть инструменты экрана';
@@ -5639,6 +5645,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Предыдущее соединение ещё закрывается — телефон может быть недоступен. Повторные попытки идут автоматически; подключение произойдёт, когда телефон вернётся.';
 
   @override
+  String get devicesSwitchBack => 'Назад';
+
+  @override
+  String get devicesResumeScreen => 'Вернуться';
+
+  @override
   String get devicesTransportWirelessDebugging => 'Отладка по Wi-Fi';
 
   @override
@@ -5764,7 +5776,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      'В первый раз включите на телефоне «Отладка по Wi-Fi» и отсканируйте QR-код';
+      'При первом подключении разрешите отладку на другом устройстве. Доверяйте только знакомым устройствам.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5772,7 +5784,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'О звонках тоже сообщим. Это можно изменить в настройках.';
+      'Выберите оповещения для этого устройства. Их можно изменить в настройках.';
 
   @override
   String get devicesAlertsOfferAccept => 'Включить';
@@ -6464,7 +6476,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      'На телефоне откройте «Настройки › Параметры разработчика › Отладка по Wi-Fi»';
+      'На управляемом телефоне откройте Настройки › Для разработчиков › Беспроводная отладка';
 
   @override
   String get setupQrStepScan =>
@@ -6896,6 +6908,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get devicesDisconnecting => 'Отключение…';
 
   @override
+  String get transfersBatchWarning =>
+      'Следующие одноимённые файлы в этой группе также будут безвозвратно заменены.';
+
+  @override
+  String get transfersReplaceBatch => 'Заменить в пакете';
+
+  @override
+  String get transfersReplaceMore => 'Сравнить или заменить…';
+
+  @override
+  String get transfersResolveConflict => 'Решить конфликт';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return 'Свободно $available из $total';
   }
@@ -7162,8 +7187,8 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'Отпустите, чтобы отправить на $name';
+  String filesDropToDownloads(String name) {
+    return 'Сохранить только в $name · Загрузки';
   }
 
   @override

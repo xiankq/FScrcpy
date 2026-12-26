@@ -52,6 +52,7 @@ class FileEntrySliver extends StatelessWidget {
       builder: (context, constraints) => _grid(
         // 外层已扣掉页边距，补回来和骨架用同一个口径。
         fileGridColumnCount(
+          context,
           constraints.crossAxisExtent + DesignTokens.componentPagePadding * 2,
         ),
       ),
@@ -89,15 +90,17 @@ class FileEntrySliver extends StatelessWidget {
   }
 }
 
-/// 手机参考布局为四列；窗格越宽列数越多，窄手机不少于三列。
-int fileGridColumnCount(double paneWidth) {
+/// 文字放大时减少列数，让日期、扩展名和文件尾号仍能被识别。
+int fileGridColumnCount(BuildContext context, double paneWidth) {
+  final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
   final available = (paneWidth - DesignTokens.componentPagePadding * 2).clamp(
     1.0,
     double.infinity,
   );
   return math.max(
-    3,
-    ((available + _gridGap) / (_gridTileWidth(available) + _gridGap)).floor(),
+    1,
+    ((available + _gridGap) / (_gridTileWidth(available) * scale + _gridGap))
+        .floor(),
   );
 }
 

@@ -12,6 +12,12 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get collapseSidebar => 'Contraer barra lateral';
+
+  @override
+  String get expandSidebar => 'Expandir barra lateral';
+
+  @override
   String get appName => 'FScrcpy';
 
   @override
@@ -971,7 +977,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get controlSleep => 'Bloquear teléfono';
 
   @override
-  String get controlPhoneScreenOff => 'Apagar pantalla del teléfono';
+  String get controlPhoneScreenOff => 'Apagar pantalla física';
 
   @override
   String get controlPhoneScreenOn => 'Encender pantalla del teléfono';
@@ -982,7 +988,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get controlBackGestureNotice =>
-      'El gesto de volver va al teléfono. Para salir, toca el tirador del lateral y luego «Cerrar pantalla».';
+      'Atrás controla el otro teléfono. Toca el tirador lateral para volver al espacio de trabajo o cerrar la vista.';
 
   @override
   String get controlConvertToAppWindow => 'Abrir en ventana';
@@ -1024,7 +1030,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'La pantalla del teléfono aún no ha girado. Es posible que la app actual limite el giro.';
 
   @override
-  String get controlCloseScreen => 'Cerrar pantalla';
+  String get controlCloseScreen => 'Cerrar esta vista';
 
   @override
   String get controlCollapseTools => 'Ocultar herramientas de pantalla';
@@ -5708,6 +5714,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'La conexión anterior aún se está cerrando; puede que el teléfono no esté al alcance. Se reintentará automáticamente y se conectará cuando el teléfono vuelva.';
 
   @override
+  String get devicesSwitchBack => 'Volver';
+
+  @override
+  String get devicesResumeScreen => 'Volver';
+
+  @override
   String get devicesTransportWirelessDebugging => 'Depuración inalámbrica';
 
   @override
@@ -5833,7 +5845,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get devicesWelcomeSteps =>
-      'La primera vez, activa Depuración inalámbrica en el teléfono y escanea un código QR';
+      'Al conectar por primera vez, permite la depuración en el otro dispositivo. Autoriza solo equipos de confianza.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5841,7 +5853,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'También te avisará de las llamadas. Puedes cambiarlo después en Ajustes.';
+      'Elige qué avisos recibir aquí. Puedes cambiarlos en Ajustes.';
 
   @override
   String get devicesAlertsOfferAccept => 'Activar avisos';
@@ -6540,7 +6552,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupQrStepOpen =>
-      'En el teléfono, abre Ajustes › Opciones para desarrolladores › Depuración inalámbrica';
+      'En el móvil que vas a controlar, abre Ajustes › Opciones de desarrollador › Depuración inalámbrica';
 
   @override
   String get setupQrStepScan =>
@@ -6974,6 +6986,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get devicesDisconnecting => 'Desconectando…';
 
   @override
+  String get transfersBatchWarning =>
+      'También se sobrescribirán los siguientes archivos con el mismo nombre de este lote. No se puede deshacer.';
+
+  @override
+  String get transfersReplaceBatch => 'Sustituir en lote';
+
+  @override
+  String get transfersReplaceMore => 'Comparar o sustituir…';
+
+  @override
+  String get transfersResolveConflict => 'Resolver conflicto';
+
+  @override
   String filesStorageAvailable(String available, String total) {
     return '$available libres de $total';
   }
@@ -7236,8 +7261,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String filesDropToSendDevice(String name) {
-    return 'Suelta para enviar a $name';
+  String filesDropToDownloads(String name) {
+    return 'Guardar solo en $name · Descargas';
   }
 
   @override

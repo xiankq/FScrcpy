@@ -1,4 +1,6 @@
 {
+  "collapseSidebar": "ยุบแถบด้านข้าง",
+  "expandSidebar": "ขยายแถบด้านข้าง",
   "appName": "FScrcpy",
   "languageTitle": "ภาษา",
   "languageSystem": "ตามระบบ"
