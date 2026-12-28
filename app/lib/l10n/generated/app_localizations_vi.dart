@@ -8695,6 +8695,46 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsLaterAction => 'Để sau';
 
   @override
+  String get settingsDownloadUpdate => 'Tải bản cập nhật';
+
+  @override
+  String get settingsUpdateSource => 'Nguồn tải';
+
+  @override
+  String get settingsUpdateVerify => 'Đang xác minh gói…';
+
+  @override
+  String get settingsUpdateReady =>
+      'Đã xác minh. Cài đặt có thể làm gián đoạn điều khiển từ xa và truyền tệp.';
+
+  @override
+  String get settingsUpdateInstall => 'Cài đặt bản cập nhật';
+
+  @override
+  String get settingsUpdateRestart => 'Cài đặt và khởi động lại';
+
+  @override
+  String get settingsUpdateOpening => 'Đang chuẩn bị cài đặt…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Tải xuống thất bại. Hãy thử lại hoặc đổi nguồn.';
+
+  @override
+  String get settingsUpdateMismatch => 'Xác minh thất bại. Hãy tải lại gói.';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'Không thể truy cập gói. Hãy kiểm tra dung lượng trống và thử lại.';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      'Không thể cài đặt bản cập nhật. Hãy thử lại hoặc vào trang phát hành.';
+
+  @override
+  String get settingsReleasePage => 'Trang phát hành';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'Đến trang tải xuống';
 
   @override

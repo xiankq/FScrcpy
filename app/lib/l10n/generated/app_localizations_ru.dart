@@ -8837,6 +8837,47 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsLaterAction => 'Позже';
 
   @override
+  String get settingsDownloadUpdate => 'Скачать обновление';
+
+  @override
+  String get settingsUpdateSource => 'Источник загрузки';
+
+  @override
+  String get settingsUpdateVerify => 'Проверка пакета…';
+
+  @override
+  String get settingsUpdateReady =>
+      'Проверка пройдена. Установка может прервать удалённое управление и передачу файлов.';
+
+  @override
+  String get settingsUpdateInstall => 'Установить обновление';
+
+  @override
+  String get settingsUpdateRestart => 'Установить и перезапустить';
+
+  @override
+  String get settingsUpdateOpening => 'Подготовка к установке…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Ошибка загрузки. Повторите попытку или смените источник.';
+
+  @override
+  String get settingsUpdateMismatch =>
+      'Проверка не пройдена. Скачайте пакет ещё раз.';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'Пакет недоступен. Проверьте свободное место и повторите попытку.';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      'Не удалось установить обновление. Повторите попытку или откройте страницу выпуска.';
+
+  @override
+  String get settingsReleasePage => 'Страница выпуска';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'Перейти к загрузке';
 
   @override

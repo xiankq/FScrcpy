@@ -7461,6 +7461,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLaterAction => '稍后';
 
   @override
+  String get settingsDownloadUpdate => '下载更新';
+
+  @override
+  String get settingsUpdateSource => '下载源';
+
+  @override
+  String get settingsUpdateVerify => '正在校验安装包…';
+
+  @override
+  String get settingsUpdateReady => '校验通过。安装可能会中断远控和传输。';
+
+  @override
+  String get settingsUpdateInstall => '安装更新';
+
+  @override
+  String get settingsUpdateRestart => '安装并重启';
+
+  @override
+  String get settingsUpdateOpening => '正在准备安装…';
+
+  @override
+  String get settingsUpdateDownloadFailed => '下载失败，请重试或切换下载源。';
+
+  @override
+  String get settingsUpdateMismatch => '安装包校验失败，请重新下载。';
+
+  @override
+  String get settingsUpdateStorageFailed => '无法读写安装包，请检查可用空间后重试。';
+
+  @override
+  String get settingsUpdateOpenFailed => '无法安装更新，请重试或前往发布页。';
+
+  @override
+  String get settingsReleasePage => '前往发布页';
+
+  @override
   String get settingsOpenReleaseChannelAction => '前往发布渠道';
 
   @override
@@ -15987,6 +16023,42 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsLaterAction => '稍後';
+
+  @override
+  String get settingsDownloadUpdate => '下載更新';
+
+  @override
+  String get settingsUpdateSource => '下載來源';
+
+  @override
+  String get settingsUpdateVerify => '正在驗證安裝檔…';
+
+  @override
+  String get settingsUpdateReady => '驗證通過。安裝可能會中斷遠端控制和傳輸。';
+
+  @override
+  String get settingsUpdateInstall => '安裝更新';
+
+  @override
+  String get settingsUpdateRestart => '安裝並重新啟動';
+
+  @override
+  String get settingsUpdateOpening => '正在準備安裝…';
+
+  @override
+  String get settingsUpdateDownloadFailed => '下載失敗，請重試或切換下載來源。';
+
+  @override
+  String get settingsUpdateMismatch => '安裝檔驗證失敗，請重新下載。';
+
+  @override
+  String get settingsUpdateStorageFailed => '無法讀寫安裝檔，請檢查可用空間後重試。';
+
+  @override
+  String get settingsUpdateOpenFailed => '無法安裝更新，請重試或前往發布頁。';
+
+  @override
+  String get settingsReleasePage => '前往發布頁';
 
   @override
   String get settingsOpenReleaseChannelAction => '前往下載頁面';

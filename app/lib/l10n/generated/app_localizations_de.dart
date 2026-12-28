@@ -8871,6 +8871,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLaterAction => 'Später';
 
   @override
+  String get settingsDownloadUpdate => 'Update laden';
+
+  @override
+  String get settingsUpdateSource => 'Downloadquelle';
+
+  @override
+  String get settingsUpdateVerify => 'Paket wird geprüft…';
+
+  @override
+  String get settingsUpdateReady =>
+      'Geprüft. Die Installation kann Fernsteuerung und Übertragungen unterbrechen.';
+
+  @override
+  String get settingsUpdateInstall => 'Update installieren';
+
+  @override
+  String get settingsUpdateRestart => 'Installieren und neu starten';
+
+  @override
+  String get settingsUpdateOpening => 'Installation wird vorbereitet…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Download fehlgeschlagen. Erneut versuchen oder Quelle wechseln.';
+
+  @override
+  String get settingsUpdateMismatch =>
+      'Prüfung fehlgeschlagen. Paket erneut laden.';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'Kein Zugriff auf das Paket. Freien Speicher prüfen und erneut versuchen.';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      'Update konnte nicht installiert werden. Erneut versuchen oder die Versionsseite aufrufen.';
+
+  @override
+  String get settingsReleasePage => 'Versionsseite';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'Zur Download-Seite';
 
   @override

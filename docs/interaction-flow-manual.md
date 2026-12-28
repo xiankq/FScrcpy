@@ -72,4 +72,10 @@
 
 ## 查看版本和更新
 
-在「设置」最下方点「关于与更新」，可以看到版本及构建号。正式版和配置了更新源的预览版可以点「软件更新」旁的「检查」。发现新版后点「前往发布渠道」，自行下载安装。Preview 13 及更早的预览版请直接查看 [GitHub Releases](https://github.com/xiankq/FScrcpy/releases)。
+在「设置」最下方点「关于与更新」，可以看到版本及构建号。正式版和配置了更新源的预览版可以点「软件更新」旁的「检查」。发现新版后点[「下载更新」](assets/updates/in-app.png)。下载慢时可取消，点「下载源」选择 GitHub、当前版本提供的 CDN 或第三方 GH Proxy，再重新下载。
+
+校验通过后，先结束不想中断的远控和传输。Android 点「安装更新」，按系统提示授权并确认安装。
+
+桌面端点「安装并重启」，FScrcpy 会沿用原来的安装方式和位置，更新后重新打开。macOS 无需手动拖动应用。Windows 便携版、Linux AppImage 和解压版请放在可写目录中。Linux 系统安装版按提示授权。如果按钮显示「安装更新」，请在系统软件安装器里完成安装，再手动重启 FScrcpy。
+
+下载或安装失败时可点「前往发布页」手动选包。如果只看到[「前往发布渠道」](assets/updates/release-page.png)，请在发布页选择适合当前系统的安装包。Preview 13 及更早的预览版请直接查看 [GitHub Releases](https://github.com/xiankq/FScrcpy/releases)。

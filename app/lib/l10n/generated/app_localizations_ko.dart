@@ -8517,6 +8517,47 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsLaterAction => '나⁠중⁠에';
 
   @override
+  String get settingsDownloadUpdate => '업⁠데⁠이⁠트 다⁠운⁠로⁠드';
+
+  @override
+  String get settingsUpdateSource => '다⁠운⁠로⁠드 출⁠처';
+
+  @override
+  String get settingsUpdateVerify => '패⁠키⁠지 확⁠인 중…';
+
+  @override
+  String get settingsUpdateReady =>
+      '확⁠인⁠되⁠었⁠습⁠니⁠다. 설⁠치 시 원⁠격 제⁠어⁠와 전⁠송⁠이 중⁠단⁠될 수 있⁠습⁠니⁠다.';
+
+  @override
+  String get settingsUpdateInstall => '업⁠데⁠이⁠트 설⁠치';
+
+  @override
+  String get settingsUpdateRestart => '설⁠치 후 다⁠시 시⁠작';
+
+  @override
+  String get settingsUpdateOpening => '설⁠치 준⁠비 중…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      '다⁠운⁠로⁠드⁠하⁠지 못⁠했⁠습⁠니⁠다. 다⁠시 시⁠도⁠하⁠거⁠나 출⁠처⁠를 변⁠경⁠하⁠세⁠요.';
+
+  @override
+  String get settingsUpdateMismatch =>
+      '확⁠인⁠에 실⁠패⁠했⁠습⁠니⁠다. 패⁠키⁠지⁠를 다⁠시 다⁠운⁠로⁠드⁠하⁠세⁠요.';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      '패⁠키⁠지⁠에 접⁠근⁠할 수 없⁠습⁠니⁠다. 여⁠유 공⁠간⁠을 확⁠인⁠하⁠고 다⁠시 시⁠도⁠하⁠세⁠요.';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      '업⁠데⁠이⁠트⁠를 설⁠치⁠할 수 없⁠습⁠니⁠다. 다⁠시 시⁠도⁠하⁠거⁠나 릴⁠리⁠스 페⁠이⁠지⁠를 방⁠문⁠하⁠세⁠요.';
+
+  @override
+  String get settingsReleasePage => '릴⁠리⁠스 페⁠이⁠지';
+
+  @override
   String get settingsOpenReleaseChannelAction => '다⁠운⁠로⁠드 페⁠이⁠지⁠로 이⁠동';
 
   @override

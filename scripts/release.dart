@@ -19,6 +19,7 @@ Future<void> main(List<String> arguments) async {
     ..addOption('repository')
     ..addOption('packages')
     ..addOption('previous-feed')
+    ..addMultiOption('cdn-base')
     ..addOption('output')
     ..addOption('notes');
   try {
@@ -71,6 +72,21 @@ Future<void> main(List<String> arguments) async {
     if (repository == null || packages == null) {
       throw ArgumentError('Assembly requires --repository and --packages.');
     }
+    final cdns = args
+        .multiOption('cdn-base')
+        .map((value) {
+          final uri = Uri.parse(value.trim());
+          if (uri.scheme != 'https' ||
+              uri.host.isEmpty ||
+              uri.userInfo.isNotEmpty ||
+              uri.hasQuery ||
+              uri.hasFragment) {
+            throw FormatException('Expected a public HTTPS CDN directory.');
+          }
+          return uri.toString().replaceFirst(RegExp(r'/+$'), '');
+        })
+        .toSet()
+        .toList();
     final previousPath = args.option('previous-feed');
     if (preview && previousPath != null) {
       throw ArgumentError('Previews do not take a stable update feed.');
@@ -132,12 +148,21 @@ Future<void> main(List<String> arguments) async {
     log.begin('stage artifacts and checksums');
     Directory(output).createSync(recursive: true);
     final checksums = <String>[];
+    final installers = <String, Object>{};
     for (final artifact in artifacts.entries) {
       final digest = await copyWithDigest(
         File(p.join(packages, artifact.key)),
         File(p.join(output, artifact.value)),
       );
       checksums.add('$digest  ${artifact.value}');
+      // iOS 归档和媒体源码不能用来升级当前主控。
+      if (artifact.key.startsWith('package-') &&
+          !artifact.key.startsWith('package-ios-')) {
+        installers[artifact.value] = {
+          'bytes': File(p.join(output, artifact.value)).lengthSync(),
+          'sha256': digest.toString(),
+        };
+      }
     }
     if (notePath != null) {
       final download = 'https://github.com/$repository/releases/download/$tag';
@@ -184,11 +209,21 @@ Future<void> main(List<String> arguments) async {
     }
     // 预览版只记录自己，正式版的历史记录里没有预览版。
     const feed = 'release-feed.json';
+    final records = [
+      {
+        'version': version[1]!,
+        'build': build,
+        if (preview) 'preview': int.parse(tag.split('.').last),
+        'publishedAt': DateTime.now().toUtc().toIso8601String(),
+        'notes': summary,
+        'url': 'https://github.com/$repository/releases/tag/$tag',
+        'installers': installers,
+        if (cdns.isNotEmpty) 'cdns': cdns,
+      },
+      ...previous,
+    ];
     final content = utf8.encode(
-      '${const JsonEncoder.withIndent('  ').convert([
-        {'version': version[1]!, 'build': build, if (preview) 'preview': int.parse(tag.split('.').last), 'publishedAt': DateTime.now().toUtc().toIso8601String(), 'notes': summary, 'url': 'https://github.com/$repository/releases/tag/$tag'},
-        ...previous,
-      ])}\n',
+      '${const JsonEncoder.withIndent('  ').convert(records)}\n',
     );
     File(p.join(output, feed)).writeAsBytesSync(content);
     checksums.add('${sha256.convert(content)}  $feed');

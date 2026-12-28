@@ -8874,6 +8874,47 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsLaterAction => 'Mais tarde';
 
   @override
+  String get settingsDownloadUpdate => 'Baixar atualização';
+
+  @override
+  String get settingsUpdateSource => 'Fonte de download';
+
+  @override
+  String get settingsUpdateVerify => 'Verificando pacote…';
+
+  @override
+  String get settingsUpdateReady =>
+      'Verificado. A instalação pode interromper o controle remoto e as transferências.';
+
+  @override
+  String get settingsUpdateInstall => 'Instalar atualização';
+
+  @override
+  String get settingsUpdateRestart => 'Instalar e reiniciar';
+
+  @override
+  String get settingsUpdateOpening => 'Preparando a instalação…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Falha no download. Tente de novo ou mude a fonte.';
+
+  @override
+  String get settingsUpdateMismatch =>
+      'Falha na verificação. Baixe o pacote novamente.';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'Não foi possível acessar o pacote. Verifique o espaço livre e tente de novo.';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      'Não foi possível instalar a atualização. Tente de novo ou acesse a página da versão.';
+
+  @override
+  String get settingsReleasePage => 'Página da versão';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'Abrir página de download';
 
   @override

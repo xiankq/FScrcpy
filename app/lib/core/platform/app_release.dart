@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
-import 'package:fscrcpy/core/platform/models/app_info.dart';
+import 'app_update_target.dart';
+import 'models/app_info.dart';
+import 'models/app_update_package.dart';
 
 final class AppRelease {
   const AppRelease({
@@ -12,6 +15,7 @@ final class AppRelease {
     required this.url,
     this.preview,
     this.bytes,
+    this.package,
   });
 
   final String version;
@@ -23,6 +27,7 @@ final class AppRelease {
   /// 公开预览版的序号，正式版为 null。
   final int? preview;
   final int? bytes;
+  final AppUpdatePackage? package;
 
   String get label => preview == null ? version : '$version Preview $preview';
 
@@ -80,14 +85,24 @@ final class AppRelease {
         bytes != null && (bytes is! int || bytes <= 0)) {
       throw const FormatException('版本发布记录格式不正确。');
     }
+    final page = _httpsUrl(Uri.parse(url));
+    final package = AppUpdatePackage.select(
+      page: page,
+      tag: 'v$version${preview == null ? '' : '-preview.$preview'}',
+      installers: data['installers'],
+      cdns: data['cdns'],
+      abi: Abi.current(),
+      target: AppUpdateTarget.current,
+    );
     return AppRelease(
       version: version,
       build: build,
       publishedAt: DateTime.parse(date),
       notes: List.unmodifiable(notes.cast<String>()),
-      url: _httpsUrl(Uri.parse(url)),
+      url: page,
+      package: package,
       preview: preview as int?,
-      bytes: bytes as int?,
+      bytes: package?.bytes ?? bytes as int?,
     );
   }
 }
@@ -154,26 +169,8 @@ Future<List<AppRelease>> _readFeed(Uri url) async => [
 Future<List<Object?>> _readJsonList(Uri url) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
   try {
-    // GitHub 下载入口会重定向到实际附件。每一跳仍必须是 HTTPS。
-    var destination = _httpsUrl(url);
-    HttpClientResponse response;
-    var redirects = 0;
+    final response = await getUpdateResponse(client, url);
     const timeout = Duration(seconds: 10);
-    while (true) {
-      final request = await client.getUrl(destination);
-      request.followRedirects = false;
-      response = await request.close().timeout(timeout);
-      if (!response.isRedirect) break;
-      final location = response.headers.value(HttpHeaders.locationHeader);
-      if (location == null || redirects++ == 4) {
-        throw const HttpException('更新渠道的跳转地址不可用。');
-      }
-      destination = _httpsUrl(destination.resolve(location));
-      await response.drain<void>().timeout(timeout);
-    }
-    if (response.statusCode != HttpStatus.ok) {
-      throw const HttpException('发布渠道暂时无法提供更新记录。');
-    }
     final body = await utf8.decoder.bind(response).join().timeout(timeout);
     final records = jsonDecode(body);
     if (records is! List) throw const FormatException('更新记录应为列表。');
@@ -181,4 +178,28 @@ Future<List<Object?>> _readJsonList(Uri url) async {
   } finally {
     client.close(force: true);
   }
+}
+
+Future<HttpClientResponse> getUpdateResponse(HttpClient client, Uri url) async {
+  // GitHub 下载入口会重定向到实际附件。每一跳仍必须是 HTTPS。
+  var destination = _httpsUrl(url);
+  HttpClientResponse response;
+  var redirects = 0;
+  const timeout = Duration(seconds: 10);
+  while (true) {
+    final request = await client.getUrl(destination).timeout(timeout);
+    request.followRedirects = false;
+    response = await request.close().timeout(timeout);
+    if (!response.isRedirect) break;
+    final location = response.headers.value(HttpHeaders.locationHeader);
+    if (location == null || redirects++ == 4) {
+      throw const HttpException('更新渠道的跳转地址不可用。');
+    }
+    destination = _httpsUrl(destination.resolve(location));
+    await response.drain<void>().timeout(timeout);
+  }
+  if (response.statusCode != HttpStatus.ok) {
+    throw const HttpException('发布渠道暂时不可用。');
+  }
+  return response;
 }
