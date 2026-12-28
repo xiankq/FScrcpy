@@ -3,6 +3,7 @@
     <!-- 覆盖 open_filex 的根目录和文件授权，身份与日志永不允许导出。 -->
     <files-path name="screenshots" path="screenshots/" />
     <files-path name="media" path="media/" />
+    <cache-path name="updates" path="updates/" />
     <cache-path name="documents" path="documents/" />
     <cache-path name="outgoing" path="outgoing/" />
     <cache-path name="share_plus" path="share_plus/" />

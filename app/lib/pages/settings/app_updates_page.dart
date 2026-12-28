@@ -2,22 +2,23 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/platform/app_info.dart';
 import 'package:fscrcpy/core/platform/app_release.dart';
+import 'package:fscrcpy/core/platform/app_update_notifier.dart';
 import 'package:fscrcpy/core/platform/app_update_provider.dart';
+import 'package:fscrcpy/core/platform/models/app_update_state.dart';
 import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
+import 'package:fscrcpy/core/settings/locale_format.dart' as format;
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/action_row.dart';
+import 'package:fscrcpy/widgets/adaptive_button_row.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/choice_picker.dart';
 import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
 import 'package:fscrcpy/widgets/form_controls.dart';
@@ -27,8 +28,13 @@ import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/overlays.dart';
 import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/progress_bar.dart';
 import 'package:fscrcpy/widgets/section_title.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/widgets/status_tag.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'widgets/settings_row.dart';
@@ -43,8 +49,14 @@ class AppUpdatesPage extends HookConsumerWidget {
     // 读取失败后点「检查」时重新读一次已安装的版本。
     final infoAttempt = useState(0);
     final info = useFuture(useMemoized(read, [read, infoAttempt.value]));
-    final releases = useState<List<AppRelease>>([]);
+    final update = ref.watch(appUpdateProvider);
+    final busy = update?.stage.busy == true;
+    final releases = useState<List<AppRelease>>([
+      if (update != null) update.release,
+    ]);
     final checking = useState(false);
+    final checkFailed = useState(false);
+    final fallback = ref.watch(appReleasePageProvider);
     final preferences = ref.watch(preferencesProvider);
     final savingPreviews = useState(false);
     // 检查结果按当前界面语言显示，切换语言后跟着换。
@@ -108,15 +120,11 @@ class AppUpdatesPage extends HookConsumerWidget {
       );
     }
 
-    Future<void> openChannel(AppRelease release) =>
-        performAction(context, () async {
-          if (!await launchUrl(
-            release.url,
-            mode: LaunchMode.externalApplication,
-          )) {
-            throw StateError('无法打开更新页面。');
-          }
-        }, failure: context.l10n.settingsOpenUpdatePageFailed);
+    Future<void> openChannel(Uri url) => performAction(context, () async {
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        throw StateError('无法打开更新页面。');
+      }
+    }, failure: context.l10n.settingsOpenUpdatePageFailed);
 
     Future<void> present(AppRelease latest, AppInfo current) async {
       final result = await showAppDialog<String>(
@@ -125,7 +133,7 @@ class AppUpdatesPage extends HookConsumerWidget {
       );
       if (!context.mounted) return;
       if (result == 'history') showHistory();
-      if (result == 'open') await openChannel(latest);
+      if (result == 'open') await openChannel(latest.url);
     }
 
     Future<void> check() async {
@@ -135,6 +143,7 @@ class AppUpdatesPage extends HookConsumerWidget {
         return;
       }
       checking.value = true;
+      checkFailed.value = false;
       status.value = (l10n) => l10n.settingsChecking;
       final AppInfo? current;
       final List<AppRelease> accepted;
@@ -143,6 +152,7 @@ class AppUpdatesPage extends HookConsumerWidget {
         accepted = await channel();
       } catch (error, stack) {
         if (!context.mounted) return;
+        checkFailed.value = true;
         final reason = switch (error) {
           FormatException() => (
             AppLocalizations l10n,
@@ -182,6 +192,9 @@ class AppUpdatesPage extends HookConsumerWidget {
           latest = release;
         }
       }
+      if (update?.release.package?.sha256 != latest?.package?.sha256) {
+        ref.read(appUpdateProvider.notifier).clear();
+      }
       releases.value = accepted;
       final found = latest;
       status.value = found == null
@@ -202,7 +215,9 @@ class AppUpdatesPage extends HookConsumerWidget {
             .update(PreferenceChanges(previewUpdates: enabled));
         // 上次的结果按原来的范围查到，重新检查前不再显示。
         if (context.mounted) {
+          ref.read(appUpdateProvider.notifier).clear();
           releases.value = [];
+          checkFailed.value = false;
           status.value = null;
         }
       } catch (error) {
@@ -249,11 +264,15 @@ class AppUpdatesPage extends HookConsumerWidget {
                 ),
                 trailing: AppButton(
                   size: AppButtonSize.section,
-                  onPressed: checking.value ? null : check,
+                  onPressed: checking.value || busy || savingPreviews.value
+                      ? null
+                      : check,
                   busy: checking.value,
                   label: context.l10n.settingsCheckAction,
                 ),
-                onTap: checking.value ? null : check,
+                onTap: checking.value || busy || savingPreviews.value
+                    ? null
+                    : check,
               ),
               SettingsRow(
                 icon: LucideIcons.flaskConical,
@@ -262,7 +281,8 @@ class AppUpdatesPage extends HookConsumerWidget {
                 trailing: ConnectSwitch(
                   value: preferences.values.previewUpdates,
                   onChanged:
-                      checking.value ||
+                      busy ||
+                          checking.value ||
                           savingPreviews.value ||
                           preferences.error != null
                       ? null
@@ -273,13 +293,27 @@ class AppUpdatesPage extends HookConsumerWidget {
                 ActionRow(
                   icon: AppIcons.download,
                   title: context.l10n.settingsNewVersionAvailable(newer.label),
-                  onTap: () => present(newer, installed),
+                  subtitle: update == null
+                      ? null
+                      : _updateMessage(context.l10n, update),
+                  onTap: checking.value || savingPreviews.value
+                      ? null
+                      : () => present(newer, installed),
+                ),
+              if (checkFailed.value &&
+                  fallback != null &&
+                  newer == null &&
+                  latestUnverified == null)
+                ActionRow(
+                  icon: LucideIcons.externalLink,
+                  title: context.l10n.settingsReleasePage,
+                  onTap: () => openChannel(fallback),
                 ),
               if (latestUnverified case final release?)
                 ActionRow(
                   icon: LucideIcons.externalLink,
                   title: context.l10n.settingsOpenReleaseChannelAction,
-                  onTap: () => openChannel(release),
+                  onTap: () => openChannel(release.url),
                 ),
               AppListRow(
                 leading: const ListIconBadge(icon: LucideIcons.history),
@@ -390,13 +424,82 @@ const _wideDialogMaxHeight = 480.0;
 const _wideIconSize = 56.0;
 const _wideGlyphSize = 28.0;
 
-class _UpdatePrompt extends StatelessWidget {
+String _updateMessage(AppLocalizations l10n, AppUpdateState update) {
+  final size = update.release.package!.bytes;
+  return switch (update.stage) {
+    AppUpdateStage.downloading => [
+      if (update.source != null) update.source!,
+      '${format.bytes(update.received)} / ${format.bytes(size)}',
+      format.percent((100 * update.received / size).floor()),
+    ].join(' · '),
+    AppUpdateStage.verifying => l10n.settingsUpdateVerify,
+    AppUpdateStage.ready => l10n.settingsUpdateReady,
+    AppUpdateStage.opening => l10n.settingsUpdateOpening,
+    AppUpdateStage.downloadFailed => l10n.settingsUpdateDownloadFailed,
+    AppUpdateStage.verificationFailed => l10n.settingsUpdateMismatch,
+    AppUpdateStage.storageFailed => l10n.settingsUpdateStorageFailed,
+    AppUpdateStage.openFailed => l10n.settingsUpdateOpenFailed,
+  };
+}
+
+class _UpdatePrompt extends HookConsumerWidget {
   const _UpdatePrompt({required this.latest, required this.current});
   final AppRelease latest;
   final AppInfo current;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final update = ref.watch(appUpdateProvider);
+    final task = ref.read(appUpdateProvider.notifier);
+    final stage = update?.stage;
+    final package = latest.package;
+    final selected = useState('');
+    final strings = context.l10n;
+    final running = stage?.busy == true;
+    final installLabel = package?.target.restarts == true
+        ? strings.settingsUpdateRestart
+        : strings.settingsUpdateInstall;
+    final canCancel = stage == AppUpdateStage.downloading;
+    final canInstall = update?.file != null;
+    void later() => Navigator.pop(context);
+    void open() => Navigator.pop(context, 'open');
+
+    Future<void> chooseSource() async {
+      final result = await showChoicePicker<String>(
+        context: context,
+        title: (l10n) => l10n.settingsUpdateSource,
+        options: ['', ...package!.sources.keys],
+        label: (l10n, option) => switch (option) {
+          '' =>
+            '${l10n.settingsValueAuto} · ${package.sources.keys.join(" → ")}',
+          'GH Proxy' => 'GH Proxy · gh-proxy.com',
+          _ => option,
+        },
+        isSelected: (option) => option == selected.value,
+      );
+      if (context.mounted && result != null) selected.value = result;
+    }
+
+    void download() => task.download(
+      latest,
+      source: selected.value.isEmpty ? null : selected.value,
+    );
+    final (String primaryLabel, VoidCallback? primary) = switch (stage) {
+      _ when package == null => (
+        strings.settingsOpenReleaseChannelAction,
+        open,
+      ),
+      null => (strings.settingsDownloadUpdate, download),
+      AppUpdateStage.downloading => (strings.commonCancel, task.cancel),
+      AppUpdateStage.verifying ||
+      AppUpdateStage.opening => (installLabel, null),
+      AppUpdateStage.ready ||
+      AppUpdateStage.openFailed => (installLabel, task.install),
+      _ => (strings.commonRetry, download),
+    };
+    final secondaryLabel = running
+        ? strings.commonClose
+        : strings.settingsLaterAction;
     final colors = AppColors.of(context);
     final type = AppTypography.of(context);
     final title = Text(
@@ -406,10 +509,7 @@ class _UpdatePrompt extends StatelessWidget {
     final detail = Text(
       [
         context.l10n.settingsCurrentVersionShort(current.version),
-        if (latest.bytes case final bytes?)
-          context.l10n.settingsPackageSize(
-            (bytes / 1048576).toStringAsFixed(1),
-          ),
+        if (latest.bytes case final bytes?) format.bytes(bytes),
       ].join(' · '),
       style: type.subheadline.copyWith(color: colors.textSecondary),
     );
@@ -434,13 +534,13 @@ class _UpdatePrompt extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.settingsWhatsNew,
-                    style: type.captionEmphasis.copyWith(color: colors.text),
-                  ),
+                Text(
+                  context.l10n.settingsWhatsNew,
+                  style: type.captionEmphasis.copyWith(color: colors.text),
                 ),
                 AppButton(
                   role: AppButtonRole.text,
@@ -455,8 +555,49 @@ class _UpdatePrompt extends StatelessWidget {
         ),
       ),
     );
-    void later() => Navigator.pop(context);
-    void open() => Navigator.pop(context, 'open');
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: DesignTokens.spacingSm,
+      children: [
+        notes,
+        if (package != null) ...[
+          if (update != null)
+            Text(
+              _updateMessage(strings, update),
+              style: type.footnote.copyWith(
+                color: switch (stage) {
+                  AppUpdateStage.downloadFailed ||
+                  AppUpdateStage.storageFailed ||
+                  AppUpdateStage.verificationFailed ||
+                  AppUpdateStage.openFailed => colors.error,
+                  _ => colors.textSecondary,
+                },
+              ),
+            ),
+          if (running)
+            AppProgressBar(
+              value: canCancel ? update!.received / package.bytes : null,
+            ),
+          if (!running && !canInstall)
+            AppButton(
+              role: AppButtonRole.secondaryOnGlass,
+              size: AppButtonSize.section,
+              icon: LucideIcons.chevronDown,
+              label:
+                  '${strings.settingsUpdateSource} · ${selected.value.isEmpty ? strings.settingsValueAuto : selected.value}',
+              onPressed: chooseSource,
+            ),
+          AppButton(
+            role: AppButtonRole.text,
+            size: AppButtonSize.section,
+            icon: LucideIcons.externalLink,
+            label: strings.settingsReleasePage,
+            onPressed: open,
+          ),
+        ],
+      ],
+    );
     final media = MediaQuery.of(context);
     final wide =
         media.size.height - media.viewInsets.vertical < _wideDialogMaxHeight &&
@@ -470,19 +611,11 @@ class _UpdatePrompt extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: DesignTokens.spacingLg,
-          children: [detail, notes],
+          children: [detail, body],
         ),
         actions: [
-          TextButton(
-            onPressed: later,
-            child: SingleLineText(context.l10n.settingsLaterAction),
-          ),
-          FilledButton(
-            onPressed: open,
-            child: SingleLineText(
-              context.l10n.settingsOpenReleaseChannelAction,
-            ),
-          ),
+          TextButton(onPressed: later, child: SingleLineText(secondaryLabel)),
+          FilledButton(onPressed: primary, child: SingleLineText(primaryLabel)),
         ],
       );
     }
@@ -537,27 +670,23 @@ class _UpdatePrompt extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Flexible(child: SingleChildScrollView(child: notes)),
+                Flexible(child: SingleChildScrollView(child: body)),
                 const SizedBox(height: DesignTokens.spacingMd),
-                Row(
+                AdaptiveButtonRow(
                   spacing: DesignTokens.componentAlertActionsGap,
+                  reverseWhenStacked: true,
                   children: [
-                    Expanded(
-                      child: AppButton(
-                        role: AppButtonRole.secondaryOnGlass,
-                        expand: true,
-                        onPressed: later,
-                        label: context.l10n.settingsLaterAction,
-                      ),
+                    AppButton(
+                      role: AppButtonRole.secondaryOnGlass,
+                      expand: true,
+                      onPressed: later,
+                      label: secondaryLabel,
                     ),
-                    Expanded(
-                      child: AppButton(
-                        role: AppButtonRole.primary,
-                        expand: true,
-                        onPressed: open,
-                        icon: LucideIcons.externalLink,
-                        label: context.l10n.settingsOpenReleaseChannelAction,
-                      ),
+                    AppButton(
+                      role: AppButtonRole.primary,
+                      expand: true,
+                      onPressed: primary,
+                      label: primaryLabel,
                     ),
                   ],
                 ),

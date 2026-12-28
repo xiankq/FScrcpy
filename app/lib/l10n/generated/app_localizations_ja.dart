@@ -7960,6 +7960,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsLaterAction => '後で';
 
   @override
+  String get settingsDownloadUpdate => '更新をダウンロード';
+
+  @override
+  String get settingsUpdateSource => 'ダウンロード元';
+
+  @override
+  String get settingsUpdateVerify => 'パッケージを検証中…';
+
+  @override
+  String get settingsUpdateReady => '検証済みです。インストール時にリモート操作や転送が中断される場合があります。';
+
+  @override
+  String get settingsUpdateInstall => '更新をインストール';
+
+  @override
+  String get settingsUpdateRestart => 'インストールして再起動';
+
+  @override
+  String get settingsUpdateOpening => 'インストールを準備中…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'ダウンロードできません。再試行するか、ダウンロード元を変更してください。';
+
+  @override
+  String get settingsUpdateMismatch => '検証に失敗しました。もう一度ダウンロードしてください。';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'パッケージにアクセスできません。空き容量を確認して再試行してください。';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      '更新をインストールできません。再試行するか、リリースページを開いてください。';
+
+  @override
+  String get settingsReleasePage => 'リリースページ';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'ダウンロードページへ';
 
   @override

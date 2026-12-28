@@ -8889,6 +8889,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsLaterAction => 'Más tarde';
 
   @override
+  String get settingsDownloadUpdate => 'Descargar actualización';
+
+  @override
+  String get settingsUpdateSource => 'Origen de descarga';
+
+  @override
+  String get settingsUpdateVerify => 'Verificando paquete…';
+
+  @override
+  String get settingsUpdateReady =>
+      'Verificado. La instalación puede interrumpir el control remoto y las transferencias.';
+
+  @override
+  String get settingsUpdateInstall => 'Instalar actualización';
+
+  @override
+  String get settingsUpdateRestart => 'Instalar y reiniciar';
+
+  @override
+  String get settingsUpdateOpening => 'Preparando la instalación…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Error de descarga. Reintenta o cambia de origen.';
+
+  @override
+  String get settingsUpdateMismatch =>
+      'Error de verificación. Descarga el paquete de nuevo.';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'No se puede acceder al paquete. Comprueba el espacio libre y reintenta.';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      'No se pudo instalar la actualización. Reintenta o visita la página de la versión.';
+
+  @override
+  String get settingsReleasePage => 'Página de la versión';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'Ir a la página de descarga';
 
   @override

@@ -8924,6 +8924,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLaterAction => 'Plus tard';
 
   @override
+  String get settingsDownloadUpdate => 'Télécharger la mise à jour';
+
+  @override
+  String get settingsUpdateSource => 'Source du téléchargement';
+
+  @override
+  String get settingsUpdateVerify => 'Vérification du paquet…';
+
+  @override
+  String get settingsUpdateReady =>
+      'Paquet vérifié. L’installation peut interrompre le contrôle à distance et les transferts.';
+
+  @override
+  String get settingsUpdateInstall => 'Installer la mise à jour';
+
+  @override
+  String get settingsUpdateRestart => 'Installer et relancer';
+
+  @override
+  String get settingsUpdateOpening => 'Préparation de l’installation…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Échec du téléchargement. Réessayez ou changez de source.';
+
+  @override
+  String get settingsUpdateMismatch =>
+      'Échec de la vérification. Téléchargez à nouveau le paquet.';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'Paquet inaccessible. Vérifiez l’espace libre et réessayez.';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      'Impossible d’installer la mise à jour. Réessayez ou consultez la page de la version.';
+
+  @override
+  String get settingsReleasePage => 'Page de la version';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'Page de téléchargement';
 
   @override

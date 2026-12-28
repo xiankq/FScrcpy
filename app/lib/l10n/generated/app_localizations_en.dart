@@ -8737,6 +8737,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLaterAction => 'Later';
 
   @override
+  String get settingsDownloadUpdate => 'Download update';
+
+  @override
+  String get settingsUpdateSource => 'Download source';
+
+  @override
+  String get settingsUpdateVerify => 'Verifying package…';
+
+  @override
+  String get settingsUpdateReady =>
+      'Verified. Installation may interrupt remote control and transfers.';
+
+  @override
+  String get settingsUpdateInstall => 'Install update';
+
+  @override
+  String get settingsUpdateRestart => 'Install and restart';
+
+  @override
+  String get settingsUpdateOpening => 'Preparing installation…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Download failed. Retry or choose another source.';
+
+  @override
+  String get settingsUpdateMismatch =>
+      'Verification failed. Download the package again.';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'Can’t access the package. Check free space and retry.';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      'Can’t install the update. Retry or visit the release page.';
+
+  @override
+  String get settingsReleasePage => 'Release page';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'Go to download page';
 
   @override

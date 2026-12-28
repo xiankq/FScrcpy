@@ -14223,6 +14223,78 @@ abstract class AppLocalizations {
   /// **'稍后'**
   String get settingsLaterAction;
 
+  /// No description provided for @settingsDownloadUpdate.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载更新'**
+  String get settingsDownloadUpdate;
+
+  /// No description provided for @settingsUpdateSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载源'**
+  String get settingsUpdateSource;
+
+  /// No description provided for @settingsUpdateVerify.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在校验安装包…'**
+  String get settingsUpdateVerify;
+
+  /// No description provided for @settingsUpdateReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'校验通过。安装可能会中断远控和传输。'**
+  String get settingsUpdateReady;
+
+  /// No description provided for @settingsUpdateInstall.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装更新'**
+  String get settingsUpdateInstall;
+
+  /// No description provided for @settingsUpdateRestart.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装并重启'**
+  String get settingsUpdateRestart;
+
+  /// No description provided for @settingsUpdateOpening.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备安装…'**
+  String get settingsUpdateOpening;
+
+  /// No description provided for @settingsUpdateDownloadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败，请重试或切换下载源。'**
+  String get settingsUpdateDownloadFailed;
+
+  /// No description provided for @settingsUpdateMismatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装包校验失败，请重新下载。'**
+  String get settingsUpdateMismatch;
+
+  /// No description provided for @settingsUpdateStorageFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读写安装包，请检查可用空间后重试。'**
+  String get settingsUpdateStorageFailed;
+
+  /// No description provided for @settingsUpdateOpenFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法安装更新，请重试或前往发布页。'**
+  String get settingsUpdateOpenFailed;
+
+  /// No description provided for @settingsReleasePage.
+  ///
+  /// In zh, this message translates to:
+  /// **'前往发布页'**
+  String get settingsReleasePage;
+
   /// No description provided for @settingsOpenReleaseChannelAction.
   ///
   /// In zh, this message translates to:

@@ -8598,6 +8598,47 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsLaterAction => 'ภายหลัง';
 
   @override
+  String get settingsDownloadUpdate => 'ดาวน์โหลดอัปเดต';
+
+  @override
+  String get settingsUpdateSource => 'แหล่งดาวน์โหลด';
+
+  @override
+  String get settingsUpdateVerify => 'กำลังตรวจสอบแพ็กเกจ…';
+
+  @override
+  String get settingsUpdateReady =>
+      'ตรวจสอบแล้ว การติดตั้งอาจขัดจังหวะการควบคุมระยะไกลและการถ่ายโอน';
+
+  @override
+  String get settingsUpdateInstall => 'ติดตั้งอัปเดต';
+
+  @override
+  String get settingsUpdateRestart => 'ติดตั้งและเริ่มแอปใหม่';
+
+  @override
+  String get settingsUpdateOpening => 'กำลังเตรียมติดตั้ง…';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'ดาวน์โหลดไม่สำเร็จ ลองอีกครั้งหรือเปลี่ยนแหล่งดาวน์โหลด';
+
+  @override
+  String get settingsUpdateMismatch =>
+      'ตรวจสอบไม่สำเร็จ โปรดดาวน์โหลดแพ็กเกจอีกครั้ง';
+
+  @override
+  String get settingsUpdateStorageFailed =>
+      'เข้าถึงแพ็กเกจไม่ได้ โปรดตรวจสอบพื้นที่ว่างแล้วลองอีกครั้ง';
+
+  @override
+  String get settingsUpdateOpenFailed =>
+      'ติดตั้งการอัปเดตไม่ได้ ลองอีกครั้งหรือไปที่หน้าเผยแพร่';
+
+  @override
+  String get settingsReleasePage => 'หน้าเผยแพร่';
+
+  @override
   String get settingsOpenReleaseChannelAction => 'ไปที่หน้าดาวน์โหลด';
 
   @override
