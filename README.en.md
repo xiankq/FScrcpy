@@ -4,7 +4,9 @@
 
 See and control your Android phone from a computer, tablet or another phone. Once you authorize a USB or wireless debugging connection, you can open the phone's screen, browse its files and photos, and transfer files in both directions. The Android phone you control needs no extra app.
 
-![FScrcpy's macOS workbench alongside the Android screen it controls](docs/assets/readme/workbench-en.jpg)
+![Workbench and Pixel 8 Pro remote screen](docs/assets/readme/workbench-en.jpg)
+
+*Left, a workbench screenshot with sample data. Right, an illustration of the phone screen.*
 
 [Download FScrcpy](https://github.com/xiankq/FScrcpy/releases) · [Project website](https://xiankq.github.io/FScrcpy/?lang=en) · [Changelog](CHANGELOG.md)
 
@@ -20,21 +22,21 @@ See and control your Android phone from a computer, tablet or another phone. Onc
 
 Desktop builds include ADB. The Windows installer is unsigned, and the macOS app is not notarized. Verify downloads against `SHA256SUMS` on the release page or run `gh attestation verify <file> --repo xiankq/FScrcpy` for builds with a GitHub provenance attestation. See the [package and installation guide](docs/releasing.md#怎么选下载包) for platform-specific instructions (in Chinese).
 
-A stable build with an update channel can check for updates under **Settings › About and updates**. When a newer version is found, you can open its release page and choose an installer. For public previews, download and install newer builds manually from GitHub Releases.
+In stable builds and previews with an update source, go to **Settings › About and updates** to check for updates. Download and install the new build from its release page. For Preview 13 or earlier, check GitHub Releases directly.
 
 ## First connection
 
-1. Enable **Developer options** on the Android phone you want to control.
-2. For USB, turn on **USB debugging** and use a data cable. For Wi‑Fi, connect both devices to the same network and turn on **Wireless debugging** on the phone.
-3. Choose **Add device** in FScrcpy. Scan the QR code on screen with the phone, or pick the phone under **Nearby devices**. With a cable, choose **USB cable** and it connects once plugged in. When the phone asks for authorization, confirm which device is requesting access before approving.
-4. Once connected, open the device workspace and choose **Open screen**, **Files** or **Gallery**.
+1. Connect both devices to the same Wi-Fi network. On the device running FScrcpy, choose **Add device** and leave the QR code on screen.
+2. On the Android phone you want to control, open **Developer options › Wireless debugging**, tap **Pair device with QR code** and scan the code shown in FScrcpy.
+3. Approve the request only if you recognize the device. Once the phone is connected, choose **Open screen**.
 
 Use wireless pairing on an iPhone or iPad. See [platforms and capabilities](designs/prod/compatibility.md) for feature requirements and the [user guide](docs/interaction-flow-manual.md) for more workflows (in Chinese).
 
 ## Product preview
 
 - Control the phone with your keyboard, mouse, trackpad or touch. Open individual Android apps in separate windows on supported devices.
-- Browse files and photos, send files both ways, and track progress and results in **Transfers**. On a computer, drop files onto the phone's screen to send them.
+- Launch an app from **Favorite apps**. To return to an open window, choose the row marked **Resume** under **Running**.
+- Drag a file over the phone screen to see the destination before you drop it. Get files and photos from the phone in **Files** or **Gallery**. Open **Transfers** to check progress or handle files with the same name.
 - The interface follows your system language by default. Change it under **Settings › Language**.
 
 ![Phone screen and a separate Android app window on the desktop](docs/assets/readme/screen-en.jpg)

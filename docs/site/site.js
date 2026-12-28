@@ -19,13 +19,13 @@ const STRINGS = {
     toggleLabel: 'Switch to English',
     preview: '预览版',
     stable: '正式版',
-    released: (tag) => `${tag} 已发布`,
     status: (tag, channel, date, cached) => `${tag} · ${channel} · ${date}${cached ? ' · 已收录版本' : ''}`,
     statusFallback: '请在 GitHub Releases 查看公开版本。',
     allAssets: '在版本发布页查看附件',
     downloadFor: (name, detail) => `下载 ${name} 版${detail ? `（${detail}）` : ''}`,
-    recommendNote: '不是这台设备？在下方选择其他安装包。',
-    iosNote: 'iOS 和 iPadOS 提供模拟器包和未签名的真机归档，真机安装需要自行签名。',
+    recommendNote: '其他安装包见下方列表。',
+    iosGuide: 'iPhone 和 iPad 安装说明',
+    iosPackages: '查看 iOS 安装包',
     openReleases: '打开 GitHub Releases',
     platformNames: { windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android', ios: 'iOS' },
     arch: { arm64: 'Apple 芯片', x64: 'Intel' },
@@ -44,13 +44,13 @@ const STRINGS = {
         'x86_64.apk': 'x86_64',
       },
       ios: {
+        'iphoneos-arm64-unsigned.tar.gz': '真机 · 未签名归档',
         'ios-simulator-arm64.tar.gz': 'Apple 芯片 Mac · 模拟器包',
         'ios-simulator-arm64-debug.tar.gz': 'Apple 芯片 Mac · 模拟器包',
-        'iphoneos-arm64-unsigned.tar.gz': '真机 · 未签名归档',
       },
     },
     gallery: [
-      ['workbench', 'macOS 上的 FScrcpy 设备工作台和同一台 Android 的远控窗口'],
+      ['workbench', '使用示例数据的工作台截图与 Pixel 8 Pro 远控示意'],
       ['screen', '整机画面、远控工具面板和多个独立应用窗口'],
       ['files', '手机文件、按日期排列的相册和传输进度'],
       ['connect', '附近设备、扫码配对和设备列表'],
@@ -62,13 +62,13 @@ const STRINGS = {
     toggleLabel: '切换到简体中文',
     preview: 'Preview',
     stable: 'Stable',
-    released: (tag) => `${tag} is out`,
     status: (tag, channel, date, cached) => `${tag} · ${channel} · ${date}${cached ? ' · cached' : ''}`,
     statusFallback: 'See the public versions on GitHub Releases.',
     allAssets: 'See assets on the release page',
     downloadFor: (name, detail) => `Download for ${name}${detail ? ` (${detail})` : ''}`,
-    recommendNote: 'Not this device? Pick another package below.',
-    iosNote: 'iOS and iPadOS offer a simulator build and an unsigned device archive. Sign it yourself to install on hardware.',
+    recommendNote: 'Other packages are listed below.',
+    iosGuide: 'How to install on iPhone and iPad',
+    iosPackages: 'View iOS packages',
     openReleases: 'Open GitHub Releases',
     platformNames: { windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android', ios: 'iOS' },
     arch: { arm64: 'Apple silicon', x64: 'Intel' },
@@ -87,13 +87,13 @@ const STRINGS = {
         'x86_64.apk': 'x86_64',
       },
       ios: {
+        'iphoneos-arm64-unsigned.tar.gz': 'Device · Unsigned archive',
         'ios-simulator-arm64.tar.gz': 'Apple silicon Mac · Simulator',
         'ios-simulator-arm64-debug.tar.gz': 'Apple silicon Mac · Simulator',
-        'iphoneos-arm64-unsigned.tar.gz': 'Device · Unsigned archive',
       },
     },
     gallery: [
-      ['workbench', 'The FScrcpy workbench on macOS beside a remote window of the same Android'],
+      ['workbench', 'Workbench screenshot with sample data and an illustration of the Pixel 8 Pro screen'],
       ['screen', 'Full phone screen, the remote tool panel and several standalone app windows'],
       ['files', 'Phone files, photos grouped by date and transfer progress'],
       ['connect', 'Nearby devices, QR pairing and the device list'],
@@ -151,6 +151,7 @@ function applyLanguage() {
     }
   }
   $('#lang-toggle').setAttribute('aria-label', t().toggleLabel);
+  $('.preview-link').href = 'assets/readme/workbench-' + lang + '.jpg';
   showGallery(galleryIndex, false);
   renderRelease();
 }
@@ -253,9 +254,12 @@ function showGallery(index, animate = true) {
   });
   galleryPanel.setAttribute('aria-labelledby', galleryTabs[index].id);
   const [name, alt] = t().gallery[index];
+  const imageLang = lang;
   const src = `assets/readme/${name}-${lang}.jpg`;
+  galleryImage.classList.remove('is-loading');
   if (galleryImage.getAttribute('src') === src) return;
   const swap = () => {
+    galleryImage.parentElement.href = src;
     galleryImage.src = src;
     galleryImage.alt = alt;
     galleryImage.width = name === 'workbench' ? 1440 : 1600;
@@ -265,6 +269,7 @@ function showGallery(index, animate = true) {
   galleryImage.classList.add('is-loading');
   const preload = new Image();
   preload.onload = preload.onerror = () => {
+    if (index !== galleryIndex || imageLang !== lang) return;
     swap();
     requestAnimationFrame(() => galleryImage.classList.remove('is-loading'));
   };
@@ -393,12 +398,21 @@ function renderRelease() {
   const recommendedLabel = $('#recommended-label');
   const recommendedNote = $('#recommended-note');
   const heroLabel = $('#hero-download-label');
+  const platform = visitor.platform;
+  if (platform === 'ios') {
+    $('#hero-download').href = '#ios';
+    recommendedLink.href = '#ios';
+    heroLabel.textContent = strings.iosGuide;
+    recommendedLabel.textContent = strings.iosPackages;
+  } else if (platform) {
+    heroLabel.textContent = strings.downloadFor(strings.platformNames[platform]);
+    if (releaseState) heroLabel.textContent += ' · ' + releaseState.release.tag_name;
+  }
 
   $$('.platform').forEach((card) => card.classList.toggle('is-recommended', card.dataset.platform === visitor.platform));
 
   if (!releaseState) {
     if (releaseState === undefined) status.textContent = strings.statusFallback;
-    if (visitor.platform) heroLabel.textContent = strings.downloadFor(strings.platformNames[visitor.platform]);
     return;
   }
 
@@ -408,10 +422,6 @@ function renderRelease() {
   const date = new Intl.DateTimeFormat(strings.locale, { dateStyle: 'medium' }).format(new Date(release.published_at));
   status.textContent = strings.status(tag, release.prerelease ? strings.preview : strings.stable, date, cached);
   releaseLink.href = tagUrl;
-
-  const pill = $('#release-pill');
-  pill.href = tagUrl;
-  $('#release-pill-text').textContent = strings.released(tag);
 
   for (const card of $$('[data-platform]')) {
     const platform = card.dataset.platform;
@@ -442,27 +452,26 @@ function renderRelease() {
       list.replaceChildren(link);
     }
   }
+  if (platform === 'ios') return;
 
-  const platform = visitor.platform;
   const recommended = platform && recommendedSuffix[platform] ? assetFor(platform, recommendedSuffix[platform](visitor.arch)) : undefined;
   if (recommended) {
     const name = strings.platformNames[platform];
     const detail = platform === 'macos' ? strings.arch[visitor.arch] : '';
     recommendedLink.href = viaMirror(recommended.browser_download_url);
-    recommendedLabel.textContent = `${strings.downloadFor(name, detail)} · ${formatSize(recommended.size)}`;
-    heroLabel.textContent = strings.downloadFor(strings.platformNames[platform]);
-    recommendedNote.textContent = strings.recommendNote;
+    recommendedLabel.textContent = strings.downloadFor(name, detail);
+    recommendedNote.textContent = [formatSize(recommended.size), strings.recommendNote].filter(Boolean).join(' · ');
     recommendedNote.hidden = false;
   } else {
-    recommendedLink.href = platform === 'ios' ? '#download-list' : tagUrl;
+    recommendedLink.href = tagUrl;
     recommendedLabel.textContent = strings.openReleases;
-    recommendedNote.hidden = platform !== 'ios';
-    if (platform === 'ios') recommendedNote.textContent = strings.iosNote;
+    recommendedNote.hidden = true;
   }
 }
 
 async function loadRelease() {
   visitor = await detectVisitor();
+  if (visitor.platform === 'ios') $('#download-list').prepend($('#ios'));
   renderRelease();
   const live = latestPublicRelease(await readJson(`https://api.github.com/repos/${REPO}/releases?per_page=10`));
   // 只接受指向本仓库发布下载地址的附件，备用记录与 API 采用同一条校验。
@@ -491,9 +500,13 @@ async function loadRepository() {
   for (const element of $$('[data-stars]')) {
     element.textContent = compactNumber(repo.stargazers_count);
     element.hidden = false;
+    if (element.closest('.repo-stats')) element.parentElement.hidden = false;
   }
   if (Number.isFinite(repo.forks_count)) {
-    for (const element of $$('[data-forks]')) element.textContent = compactNumber(repo.forks_count);
+    for (const element of $$('[data-forks]')) {
+      element.textContent = compactNumber(repo.forks_count);
+      element.parentElement.hidden = false;
+    }
   }
 }
 
