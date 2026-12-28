@@ -239,7 +239,9 @@ class IncomingSharePage extends HookConsumerWidget {
               : locked
               ? context.l10n.pagesShareContinue
               : includeFiles.value && files.isNotEmpty
-              ? context.l10n.pagesShareConfirmSend
+              ? includeText.value && !submission.copied
+                    ? context.l10n.pagesShareConfirmSend
+                    : context.l10n.filesSendCount(files.length)
               : context.l10n.pagesShareWriteClipboard,
         ),
         trailingAction: AppButton(

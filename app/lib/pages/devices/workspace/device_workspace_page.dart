@@ -87,7 +87,7 @@ class DeviceWorkspacePage extends ConsumerWidget {
                             ? context.l10n.devicesOpenUnavailableConnecting
                             : context.l10n.devicesOpenUnavailableOffline,
                       ),
-                    ContentShortcuts(deviceId: id, enabled: online),
+                    ContentShortcuts(device: current, enabled: online),
                     const SizedBox(height: _cardGap),
                     WorkspaceApps(key: ValueKey(id), device: current),
                   ],

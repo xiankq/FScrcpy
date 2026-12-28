@@ -524,6 +524,9 @@ final class AdbIdentityService {
     }
   }
 
+  /// 确认前与实际替换时从同一份设备记录判断，排除使用专用密钥的设备。
+  Set<String> get globalDeviceIds => _affected(null);
+
   Set<String> _affected(String? device) => device != null
       ? {device}
       : {

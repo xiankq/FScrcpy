@@ -39,11 +39,18 @@ class WorkspaceApps extends HookConsumerWidget {
     final matches = searching
         ? matchingApps(installed?.value ?? const [], query.text)
         : const <DeviceApp>[];
-    void open(DeviceApp app, {BuildContext? chooseAt}) {
-      openPhoneApp(context, ref, device, app, chooseAt: chooseAt);
+    Future<void> open(DeviceApp app, {BuildContext? chooseAt}) {
+      final result = openPhoneApp(
+        context,
+        ref,
+        device,
+        app,
+        chooseAt: chooseAt,
+      );
       // 找到并打开后这次搜索就结束了，回来时直接看到常用和正在运行。
       // 选择打开方式的菜单要贴着图标，此时先保留结果。
       if (chooseAt == null) query.clear();
+      return result;
     }
 
     return Column(
@@ -81,7 +88,7 @@ class WorkspaceApps extends HookConsumerWidget {
               if (searching)
                 WorkspaceAppGrid(
                   title: context.l10n.pagesAppsSearchResults,
-                  deviceId: device.id,
+                  device: device,
                   apps: matches.take(_resultLimit).toList(),
                   loading: installed!.isLoading && !installed.hasValue,
                   onOpen: open,
@@ -94,15 +101,14 @@ class WorkspaceApps extends HookConsumerWidget {
                 )
               else ...[
                 FavoriteApps(device: device),
-                const Divider(
-                  height: 1,
-                  indent: DesignTokens.spacingLg,
-                  endIndent: DesignTokens.spacingLg,
-                ),
-                RunningApps(
-                  key: ValueKey('${device.id}:$online'),
-                  device: device,
-                ),
+                if (online)
+                  const Divider(
+                    height: 1,
+                    indent: DesignTokens.spacingLg,
+                    endIndent: DesignTokens.spacingLg,
+                  ),
+                if (online)
+                  RunningApps(key: ValueKey(device.id), device: device),
               ],
             ],
           ),

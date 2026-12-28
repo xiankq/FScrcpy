@@ -231,6 +231,7 @@ class TransfersPage extends HookConsumerWidget {
         );
         return (
           list: PageFrame(
+            contentMaxWidth: transferReadingWidth,
             root: embedded,
             pane: split,
             title: context.l10n.transfersTitle,

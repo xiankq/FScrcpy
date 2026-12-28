@@ -484,14 +484,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ยืนยันไม่ได้ว่าอัปเดตสัดส่วนภาพแล้ว โปรดดูหน้าจอโทรศัพท์ก่อน';
 
   @override
-  String get controlCloseLaunchTitle => 'ปิดรายการเปิดแอปนี้ไหม';
-
-  @override
-  String get controlCloseLaunchMessage =>
-      'แอปจะยังอยู่บนโทรศัพท์ คุณเปิดหน้าต่างอีกครั้งภายหลังได้';
-
-  @override
-  String get controlCloseLaunchConfirm => 'ปิด';
+  String get controlCloseLaunchTitle => 'สิ้นสุดการลองครั้งนี้ไหม';
 
   @override
   String get controlSleepUnconfirmed =>
@@ -560,8 +553,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ยืนยันไม่ได้ว่าแอปเปิดแล้ว โปรดดูหน้าจอโทรศัพท์ก่อน';
 
   @override
-  String get controlLaunchRecordClosed =>
-      'ปิดรายการเปิดแอปแล้ว งานของแอปในโทรศัพท์ยังคงอยู่ คุณเลือกเปิดอีกครั้งได้';
+  String get controlLaunchRecordClosed => 'สิ้นสุดการลองแล้ว คุณเปิดแอปใหม่ได้';
 
   @override
   String get controlRecheckingActivity =>
@@ -805,7 +797,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get controlRecheck => 'ตรวจสอบอีกครั้ง';
 
   @override
-  String get controlReadOnlyCheck => 'ตรวจสอบเท่านั้น';
+  String get controlReadOnlyCheck => 'ตรวจสอบเซสชัน';
 
   @override
   String get controlReopen => 'เปิดอีกครั้ง';
@@ -820,7 +812,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get controlMoveToPhoneScreen => 'ย้ายกลับไปที่โทรศัพท์';
 
   @override
-  String get controlCloseLaunchRecord => 'ปิดรายการเปิดแอป';
+  String get controlCloseLaunchRecord => 'สิ้นสุดการลองครั้งนี้';
 
   @override
   String get controlResumesAfterReconnect =>
@@ -1051,8 +1043,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'หน้าจอนี้ใช้ไม่ได้แล้ว กลับไปที่หน้าหลักอุปกรณ์แล้วเปิดอีกครั้ง';
 
   @override
-  String get routerContentNotFound =>
-      'ไม่พบรายการนี้ กลับไปที่รายการอุปกรณ์แล้วเลือกอีกครั้ง';
+  String get routerContentNotFound => 'ไม่พบเนื้อหา';
 
   @override
   String get routerScreenshotExpired =>
@@ -1110,6 +1101,11 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String controlOpeningSemantics(String device, String stage) {
     return '$device, $stage';
+  }
+
+  @override
+  String controlCurrentClarity(String quality) {
+    return 'ปัจจุบัน · $quality';
   }
 
   @override
@@ -3264,7 +3260,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      'ระบบหยุดการเชื่อมต่อในเบื้องหลังแล้ว การเชื่อมต่อจะเริ่มใหม่เมื่อคุณกลับมาที่ FScrcpy การใช้งานแบตเตอรี่ของ FScrcpy ถูกจำกัด ระบบจึงอาจหยุดการเชื่อมต่ออีก';
+      'ระบบหยุดการเชื่อมต่อแล้ว กลับไปที่ FScrcpy เพื่อเชื่อมต่อใหม่ การตั้งค่าแบตเตอรี่อาจจำกัดการทำงานเบื้องหลังอีกครั้ง';
 
   @override
   String get sysBackgroundAndroidReasonUser =>
@@ -4586,7 +4582,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sysErrorStorageVersion =>
-      'ข้อมูลในเครื่องมาจากเวอร์ชันที่ใหม่กว่า อัปเดตแอปแล้วลองอีกครั้ง';
+      'ข้อมูลนี้มาจากเวอร์ชันใหม่กว่า ไฟล์เดิมยังอยู่ โปรดอัปเดต FScrcpy จากแหล่งติดตั้งเดิม';
 
   @override
   String get sysErrorUsbUnsupported =>
@@ -5573,6 +5569,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get devicesStopConnectionAction => 'หยุดเชื่อมต่อ';
 
   @override
+  String get devicesStopReconnect => 'หยุดเชื่อมต่อใหม่';
+
+  @override
   String get devicesDisconnectUnconfirmed =>
       'ยืนยันไม่ได้ว่ายกเลิกการเชื่อมต่อโทรศัพท์แล้ว โปรดตรวจสอบรายการอุปกรณ์';
 
@@ -5617,16 +5616,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get devicesWelcomeTitle => 'เพิ่มโทรศัพท์เครื่องแรก';
 
   @override
-  String get devicesWelcomeCan =>
-      'ดูและควบคุมหน้าจอโทรศัพท์ รับการแจ้งเตือนและการเตือนสายเข้า และส่งรูปภาพกับไฟล์';
-
-  @override
-  String get devicesWelcomeNoInstall =>
-      'ไม่ต้องติดตั้งแอปในโทรศัพท์ รองรับโทรศัพท์ Android';
-
-  @override
   String get devicesWelcomeSteps =>
-      'ในการเชื่อมต่อครั้งแรก ให้เปิดการแก้ไขข้อบกพร่องในอีกเครื่อง อนุญาตเฉพาะอุปกรณ์ที่เชื่อถือได้';
+      'อนุญาตการแก้ไขข้อบกพร่องในโทรศัพท์ Android ที่ต้องการควบคุม อนุญาตเฉพาะอุปกรณ์ที่เชื่อถือเท่านั้น';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5634,7 +5625,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'เลือกการแจ้งเตือนที่จะรับในเครื่องนี้ เปลี่ยนได้ในการตั้งค่า';
+      'เมื่ออนุญาตแล้ว อุปกรณ์นี้จะแสดงการแจ้งเตือนที่เลือกด้านล่าง';
 
   @override
   String get devicesAlertsOfferAccept => 'เปิดการแจ้งเตือน';
@@ -5649,12 +5640,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get devicesWorkbenchTitle => 'หน้าหลักอุปกรณ์';
 
   @override
-  String get devicesOpenUnavailableConnecting =>
-      'เปิดไม่ได้ โทรศัพท์กำลังเชื่อมต่อ';
+  String get devicesOpenUnavailableConnecting => 'ใช้ได้เมื่อเชื่อมต่อแล้ว';
 
   @override
   String get devicesOpenUnavailableOffline =>
-      'เปิดไม่ได้ โปรดเชื่อมต่อโทรศัพท์ก่อน';
+      'เชื่อมต่อเพื่อดูไฟล์ รูปภาพ และการแจ้งเตือน';
 
   @override
   String get devicesClipboardSyncConfirmTitle => 'เปิดการซิงค์คลิปบอร์ดไหม';
@@ -5956,6 +5946,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'ใช้สาย USB ที่รองรับการรับส่งข้อมูล ปลดล็อกโทรศัพท์ และอนุญาตการแก้ไขข้อบกพร่อง USB';
 
   @override
+  String get devicesAllowUsb =>
+      'ปลดล็อกโทรศัพท์แล้วอนุญาตการแก้ไขข้อบกพร่อง USB';
+
+  @override
   String get devicesCheckNetworkDenied =>
       'ไม่ได้อนุญาตให้เข้าถึงเครือข่ายภายใน';
 
@@ -6032,6 +6026,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get devicesShortcutGallery => 'แกลเลอรี';
 
   @override
+  String devicesBrowsePhotos(String device) {
+    return 'ดูรูปภาพใน $device';
+  }
+
+  @override
+  String devicesOpenNamedApp(String device, String app) {
+    return 'เปิดแอป $app ใน $device';
+  }
+
+  @override
   String get devicesShortcutNotifications => 'การแจ้งเตือน';
 
   @override
@@ -6085,13 +6089,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get devicesNoRunningApps => 'ไม่มีแอปที่ทำงานอยู่';
-
-  @override
-  String get devicesRunningAppsOffline => 'เชื่อมต่อเพื่อดูแอปที่ทำงานอยู่';
-
-  @override
-  String get devicesFavoritesNeedConnection =>
-      'เชื่อมต่อโทรศัพท์เพื่อเพิ่มแอปโปรด';
 
   @override
   String get devicesFavoriteApps => 'แอปโปรด';
@@ -6280,13 +6277,14 @@ class AppLocalizationsTh extends AppLocalizations {
   String get setupWayQrTitle => 'สแกนคิวอาร์โค้ด';
 
   @override
-  String get setupWayQrHint => 'ง่ายที่สุด สแกนด้วยโทรศัพท์ครั้งเดียว';
+  String get setupWayQrHint =>
+      'สแกนจากเมนูการแก้ไขข้อบกพร่องแบบไร้สายของอีกเครื่อง';
 
   @override
   String get setupWayUsbTitle => 'สาย USB';
 
   @override
-  String get setupWayUsbHint => 'เสียบแล้วเชื่อมต่อได้เลย ภาพเสถียรที่สุด';
+  String get setupWayUsbHint => 'ใช้สาย USB ที่ถ่ายโอนข้อมูลได้';
 
   @override
   String get setupWayCodeTitle => 'รหัสหกหลัก';
@@ -6332,7 +6330,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get setupHelpEntry => 'หา “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” ไม่เจอ?';
 
   @override
-  String get setupHelpTitle => 'เปิดการแก้ไขข้อบกพร่องในโทรศัพท์';
+  String get setupHelpTitle => 'เปิดการแก้ไขข้อบกพร่องไร้สาย';
 
   @override
   String get setupHelpStepDeveloper =>
@@ -6340,7 +6338,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupHelpStepWireless =>
-      'จากนั้นค้นหา “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” แล้วเปิด หากใช้สาย ให้เปิด “การแก้ไขข้อบกพร่อง USB” แทน';
+      'ค้นหา “การแก้ไขข้อบกพร่องไร้สาย” ในการตั้งค่าแล้วเปิดใช้';
 
   @override
   String get setupHelpStepPair =>
@@ -6382,7 +6380,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupHelpHuaweiNote =>
-      'สวิตช์อยู่ใน ระบบและการอัปเดต › ตัวเลือกนักพัฒนา หากไม่มี “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” ให้ใช้สาย';
+      'สวิตช์อยู่ใน ระบบและการอัปเดต › ตัวเลือกนักพัฒนา';
 
   @override
   String get setupIpHelp => 'ความช่วยเหลือเรื่องการเชื่อมต่อผ่าน IP';
@@ -6423,7 +6421,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'ในโทรศัพท์ ให้เปิด “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” แล้วเลือก “จับคู่อุปกรณ์ด้วยรหัสการจับคู่”';
+      'เลือกจับคู่ด้วยรหัสในการแก้ไขข้อบกพร่องแบบไร้สาย แล้วกรอกที่อยู่ พอร์ต และรหัส 6 หลักที่แสดง';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6431,7 +6429,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'ใช้ที่อยู่และพอร์ตจากหน้าหลักของ “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” ในโทรศัพท์';
+      'ใช้ที่อยู่และพอร์ตจากหน้าการแก้ไขข้อบกพร่องแบบไร้สาย พอร์ตในหน้าต่างรหัสการจับคู่เป็นคนละพอร์ต';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6581,7 +6579,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'เลือกอุปกรณ์ด้านล่างเพื่อให้สิทธิ์ USB ต่อ';
+      'ตรวจสอบชื่อและหมายเลขซีเรียลของโทรศัพท์';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -6750,6 +6748,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String get devicesDisconnecting => 'กำลังตัดการเชื่อมต่อ…';
 
   @override
+  String get setupUsbHelpTitle => 'เปิดการแก้ไขข้อบกพร่อง USB';
+
+  @override
+  String get setupHelpStepUsb =>
+      'เปิดการแก้ไขข้อบกพร่อง USB ในตัวเลือกสำหรับนักพัฒนา ต่อสายแล้วอนุญาตบนโทรศัพท์';
+
+  @override
+  String get devicesViewCall => 'ดูสายเรียกเข้า';
+
+  @override
   String get transfersBatchWarning =>
       'ไฟล์ชื่อซ้ำถัดไปในชุดนี้จะถูกเขียนทับด้วย ไม่สามารถย้อนกลับได้';
 
@@ -6757,7 +6765,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get transfersReplaceBatch => 'แทนที่ทั้งชุด';
 
   @override
-  String get transfersReplaceMore => 'เปรียบเทียบหรือแทนที่…';
+  String get transfersReplaceMore => 'แก้ไขข้อขัดแย้ง…';
 
   @override
   String get transfersResolveConflict => 'จัดการชื่อซ้ำ';
@@ -6831,11 +6839,13 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String filesDeleteMessage(String device, String path) {
-    return 'รายการที่เลือกจะถูกลบออกจาก $path ใน $device';
+    return 'รายการที่เลือกจะถูกลบออกจาก $path ใน $device กู้คืนจากอุปกรณ์นี้ไม่ได้';
   }
 
   @override
-  String get filesDeleteConfirm => 'ลบ';
+  String filesDeleteConfirm(int count) {
+    return 'ลบ $count รายการ';
+  }
 
   @override
   String get filesDeleteNeedsReconnect =>
@@ -7104,7 +7114,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String filesWillSendTo(String device, String path) {
-    return 'ไฟล์จะถูกส่งไปยัง $device · $path';
+    return 'ปลายทางใน $device · $path ส่งจากหน้าตัวอย่าง';
   }
 
   @override
@@ -7185,7 +7195,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get filesSearchEmptyMessage =>
-      'ค้นหาตามชื่อ และเลือกประเภทได้ตามต้องการ ระบบจะอ่านเฉพาะชื่อไฟล์ และผลลัพธ์จะปรากฏขึ้นขณะตรวจสอบโฟลเดอร์ที่เข้าถึงได้';
+      'หากต้องการค้นหาวิดีโอทั้งหมด ให้เลือกวิดีโอและเว้นชื่อว่างไว้';
 
   @override
   String get filesSearchLocationFailed =>
@@ -7716,7 +7726,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get transfersTwoVersions => 'ทั้งสองเวอร์ชัน';
+  String get transfersTwoVersions => 'ต้นทางและปลายทาง';
 
   @override
   String get transfersThisSend => 'การส่งครั้งนี้';
@@ -8084,7 +8094,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get transfersSavePending => 'การบันทึกครั้งก่อนยังไม่เสร็จ';
 
   @override
-  String get transfersSaveNoReceipt => 'ยังบันทึกไม่เสร็จ';
+  String get transfersSaveNoReceipt => 'ยังยืนยันการบันทึกไม่ได้';
 
   @override
   String get transfersCloudSyncNote =>
@@ -8315,6 +8325,26 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String filesSendCount(int count) {
+    return 'ส่ง $count รายการ';
+  }
+
+  @override
+  String get transfersReviewReplace => 'ตรวจสอบก่อนแทนที่';
+
+  @override
+  String get gallerySelectGroup => 'เลือกทั้งกลุ่ม';
+
+  @override
+  String get galleryDeselectGroup => 'ยกเลิกการเลือกกลุ่ม';
+
+  @override
+  String get filesSendImmediately => 'ส่งทันทีที่เลือก';
+
+  @override
+  String get filesReviewFirst => 'ตรวจสอบก่อนส่ง';
+
+  @override
   String get settingsSaveFailed => 'บันทึกการตั้งค่าไม่ได้ โปรดลองอีกครั้ง';
 
   @override
@@ -8413,6 +8443,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsBackgroundRunTitle => 'กิจกรรมในเบื้องหลัง';
 
   @override
+  String get settingsAllowBackground => 'อนุญาตให้ทำงานเบื้องหลัง';
+
+  @override
   String get settingsMediaCacheTitle => 'แคชสื่อ';
 
   @override
@@ -8509,7 +8542,7 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get settingsCheckForUpdatesTitle => 'ตรวจหาอัปเดต';
+  String get settingsCheckForUpdatesTitle => 'การอัปเดตแอป';
 
   @override
   String get settingsCheckAction => 'ตรวจสอบ';
@@ -8714,7 +8747,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'อ่านไฟล์ที่เลือกไม่ได้ โปรดเลือกอีกครั้ง';
 
   @override
-  String get settingsReviewReplaceAction => 'ตรวจสอบผลกระทบ';
+  String get settingsReviewReplaceAction => 'ดูอุปกรณ์ที่ได้รับผลกระทบ';
 
   @override
   String get settingsPrivateKeyLabel => 'คีย์ส่วนตัว';
@@ -8958,7 +8991,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsRecordsExportSubtitle =>
-      'บันทึกเป็นไฟล์เพื่อนำเข้าในอุปกรณ์อื่น';
+      'อุปกรณ์และการตั้งค่า ไม่รวมสิทธิ์จากโทรศัพท์';
 
   @override
   String get settingsRecordsImportTitle => 'นำเข้าข้อมูล';
@@ -9055,9 +9088,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsCacheClearing => 'กำลังล้าง…';
-
-  @override
-  String get settingsCacheClearReclaimable => 'ล้างแคชที่ล้างได้';
 
   @override
   String get settingsImportPreviewTitle => 'ตัวอย่างการนำเข้า';
@@ -9267,28 +9297,20 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pagesNotificationsStopped => 'หยุดรับการแจ้งเตือนแล้ว';
 
   @override
-  String get pagesNotificationsUnreadable =>
-      'อ่านการแจ้งเตือนของโทรศัพท์ไม่ได้ในขณะนี้';
+  String get pagesNotificationsUnreadable => 'อ่านการแจ้งเตือนไม่ได้';
 
   @override
   String get pagesNotificationsLimited => 'การซิงค์การแจ้งเตือนถูกจำกัด';
 
   @override
   String get pagesNotificationsUnreadableMessage =>
-      'อ่านการแจ้งเตือนของโทรศัพท์ไม่ได้ ปลดล็อกโทรศัพท์แล้วรีเฟรช หรือดูในโทรศัพท์โดยตรง';
-
-  @override
-  String get pagesViewOnPhone => 'ดูในโทรศัพท์';
+      'รีเฟรชรายการหรือเปิดหน้าจอโทรศัพท์';
 
   @override
   String get pagesEnableNotificationsAndCalls => 'เปิดการแจ้งเตือนและการโทร';
 
   @override
-  String get pagesNotificationsEmptyTitle => 'ไม่มีการแจ้งเตือนในขณะนี้';
-
-  @override
-  String get pagesNotificationsEmptyMessage =>
-      'แสดงเฉพาะการแจ้งเตือนที่ยังอยู่ และไม่เก็บประวัติระยะยาว';
+  String get pagesNotificationsEmptyTitle => 'ไม่มีการแจ้งเตือนในโทรศัพท์';
 
   @override
   String get pagesRefreshCurrentNotifications => 'รีเฟรชการแจ้งเตือน';
@@ -9377,7 +9399,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pagesCallsOpenPhone => 'เปิดแอปโทรศัพท์';
 
   @override
-  String get pagesCallsAnswerOnScreen => 'รับสายบนหน้าจอโทรศัพท์';
+  String get pagesCallsAnswerOnScreen => 'เปิดหน้าจอโทรศัพท์เพื่อรับสาย';
 
   @override
   String get pagesCallsOpenCallScreen => 'เปิดหน้าจอการโทรในโทรศัพท์';
@@ -9502,20 +9524,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pagesRecheckAction => 'ตรวจสอบอีกครั้ง';
 
   @override
-  String get pagesLaunchCloseTitle => 'ปิดรายการเปิดแอปนี้ไหม';
-
-  @override
   String get pagesLaunchCloseMessage =>
-      'จะหยุดติดตามการเปิดแอปนี้และการจับภาพเท่านั้น งานของแอปในโทรศัพท์ยังคงอยู่ การเปิดอีกครั้งอาจย้ายงานที่มีอยู่';
-
-  @override
-  String get pagesLaunchCloseAction => 'ปิดรายการ';
+      'เซสชันจะสิ้นสุดโดยไม่บังคับปิดแอปในโทรศัพท์ เมื่อเปิดอีกครั้ง งานเดิมอาจย้ายไปหน้าต่างใหม่';
 
   @override
   String get pagesRouteErrorTitle => 'เปิดไม่ได้ในขณะนี้';
-
-  @override
-  String get pagesRouteErrorMessage => 'เนื้อหานี้ไม่พร้อมใช้งาน';
 
   @override
   String get pagesBackToDevices => 'กลับไปที่โทรศัพท์';
@@ -9645,4 +9658,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String pagesShareConnectedVia(String transport) {
     return 'เชื่อมต่อแล้ว · $transport';
   }
+
+  @override
+  String get pagesRetryAfterUpdate => 'ลองอีกครั้งหลังอัปเดต';
+
+  @override
+  String get settingsIdentityNoDevices =>
+      'ไม่มีอุปกรณ์ที่ใช้คีย์ส่วนกลาง การเชื่อมต่อใหม่จะใช้คีย์ใหม่';
 }

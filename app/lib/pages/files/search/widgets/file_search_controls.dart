@@ -45,50 +45,65 @@ class FileSearchControls extends StatelessWidget {
       scopes.map((option) => option.$2),
       compact: true,
     );
+    Widget scopeChip(BuildContext context) => AppChip(
+      label: _scopeLabel(context.l10n, entireStorage),
+      selected: false,
+      dropdown: true,
+      onPressed: () async {
+        final next = await showChoicePicker<bool>(
+          context: context,
+          anchor: context,
+          title: (l10n) => l10n.filesSearchFiles,
+          options: const [false, true],
+          label: _scopeLabel,
+          isSelected: (option) => option == entireStorage,
+        );
+        if (next != null && context.mounted) onScopeChanged(next);
+      },
+    );
+    final type = FileSearchTypeField(value: filter, onChanged: onTypeChanged);
     return LayoutBuilder(
-      builder: (context, row) => Row(
-        children: [
-          Flexible(
-            child: LayoutBuilder(
-              builder: (context, scope) {
-                if (scope.maxWidth < widths.minimum) {
-                  return AppChip(
-                    label: _scopeLabel(context.l10n, entireStorage),
-                    selected: false,
-                    dropdown: true,
-                    onPressed: () async {
-                      final next = await showChoicePicker<bool>(
-                        context: context,
-                        anchor: context,
-                        title: (l10n) => l10n.filesSearchFiles,
-                        options: const [false, true],
-                        label: _scopeLabel,
-                        isSelected: (option) => option == entireStorage,
-                      );
-                      if (next != null && context.mounted) onScopeChanged(next);
-                    },
+      builder: (context, row) {
+        // 连分段本身都放不下时，两个菜单按实际标签宽度换行。
+        if (row.maxWidth < widths.minimum) {
+          return Wrap(
+            spacing: DesignTokens.spacingSm,
+            runSpacing: DesignTokens.spacingSm,
+            children: [
+              Builder(builder: scopeChip),
+              type,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Flexible(
+              child: LayoutBuilder(
+                builder: (context, scope) {
+                  if (scope.maxWidth < widths.minimum) {
+                    return scopeChip(context);
+                  }
+                  return SizedBox(
+                    width: widths.natural,
+                    child: ConnectSegmentedControl<bool>(
+                      options: scopes,
+                      selected: entireStorage,
+                      onSelected: onScopeChanged,
+                      onPage: true,
+                      compact: true,
+                    ),
                   );
-                }
-                return SizedBox(
-                  width: widths.natural,
-                  child: ConnectSegmentedControl<bool>(
-                    options: scopes,
-                    selected: entireStorage,
-                    onSelected: onScopeChanged,
-                    onPage: true,
-                    compact: true,
-                  ),
-                );
-              },
+                },
+              ),
             ),
-          ),
-          const SizedBox(width: DesignTokens.spacingSm),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: row.maxWidth / 2),
-            child: FileSearchTypeField(value: filter, onChanged: onTypeChanged),
-          ),
-        ],
-      ),
+            const SizedBox(width: DesignTokens.spacingSm),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: row.maxWidth / 2),
+              child: type,
+            ),
+          ],
+        );
+      },
     );
   }
 }

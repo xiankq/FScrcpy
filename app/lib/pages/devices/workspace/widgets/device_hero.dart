@@ -48,7 +48,7 @@ class DeviceHero extends HookConsumerWidget {
         : null;
     final unauthorized = device.status == DeviceConnectionStatus.unauthorized;
     final connecting = busy.value || deviceConnectionInProgress(device);
-    // 有连接意图的离线设备正在等待自动重连：和设备列表一样提供「停止连接」。
+    // 有连接意图的离线设备正在等待自动重连：可停止后续重连。
     final waiting =
         device.status == .offline && hasDeviceConnectionIntent(device);
     // 停止要等旧连接收尾，期间显示「正在停止…」，不只是变灰。
@@ -99,7 +99,7 @@ class DeviceHero extends HookConsumerWidget {
           : connecting
           ? context.l10n.devicesCancelConnection
           : waiting
-          ? context.l10n.devicesStopConnectionAction
+          ? context.l10n.devicesStopReconnect
           : online
           ? hasScreen
                 ? context.l10n.devicesResumeScreen
@@ -154,7 +154,9 @@ class DeviceHero extends HookConsumerWidget {
                   const SizedBox(height: DesignTokens.spacingSm),
                   Text(
                     device.transport == .usb
-                        ? context.l10n.devicesCheckUsbMessage
+                        ? unauthorized
+                              ? context.l10n.devicesAllowUsb
+                              : context.l10n.devicesCheckUsbMessage
                         : unauthorized
                         ? context.l10n.setupHelpStepPair
                         : device.transport == .tcp && device.guid == null

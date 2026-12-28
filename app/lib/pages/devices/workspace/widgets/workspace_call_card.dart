@@ -42,6 +42,7 @@ class WorkspaceCallCard extends ConsumerWidget {
             title: call.aggregate
                 ? context.l10n.devicesUnknownCaller
                 : call.name ?? call.number ?? context.l10n.devicesUnknownCaller,
+            value: call.state == .ringing ? context.l10n.devicesViewCall : null,
             subtitle: context.l10n.devicesCallSubtitle(
               deviceName(device),
               statusText(call.state.name),

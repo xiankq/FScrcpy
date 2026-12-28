@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fscrcpy/core/devices/models/device_record.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,13 +62,33 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     expect(find.text('使用偏好'), findsOneWidget);
-    expect(find.text('关于与更新'), findsOneWidget);
     expect(tester.element(navigation), same(initialNavigation));
 
     glass.completeError(StateError('shader unavailable'));
     await tester.pump();
     expect(find.text('使用偏好'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('关于与更新'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('关于与更新'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('较新版本的设备记录只提示更新后重读，保留当前导航', (tester) async {
+    await tester.pumpWidget(
+      AppStartup(
+        initialLocation: '/devices',
+        loadSession: () async =>
+            throw const DeviceRecordsFailure('storage_version', 'internal'),
+        initializeGlass: () async {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('更新后重新读取'), findsOneWidget);
+    expect(find.text('重试'), findsNothing);
+    expect(find.textContaining('internal'), findsNothing);
   });
 
   testWidgets('session error and retry stay inside the current page', (

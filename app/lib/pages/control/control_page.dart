@@ -671,8 +671,8 @@ class _ControlPageState extends ConsumerState<ControlPage>
     if (!await confirm(
           context,
           (AppLocalizations l10n) => l10n.controlCloseLaunchTitle,
-          (AppLocalizations l10n) => l10n.controlCloseLaunchMessage,
-          action: (AppLocalizations l10n) => l10n.controlCloseLaunchConfirm,
+          (AppLocalizations l10n) => l10n.pagesLaunchCloseMessage,
+          action: (AppLocalizations l10n) => l10n.controlCloseLaunchRecord,
         ) ||
         !_sourcesCurrent) {
       return;

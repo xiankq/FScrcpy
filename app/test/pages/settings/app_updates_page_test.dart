@@ -26,7 +26,7 @@ void main() {
     );
     expect(find.text('当前版本'), findsOneWidget);
     expect(find.text('0.1.0（构建 5）'), findsOneWidget);
-    await tester.tap(find.text('检查更新'));
+    await tester.tap(find.text('软件更新'));
     await tester.pump();
     expect(find.text('正在检查…'), findsOneWidget);
     response.complete([

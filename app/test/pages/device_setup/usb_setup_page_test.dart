@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+
+import 'package:fscrcpy/pages/device_setup/connection/connection_help_page.dart';
+import 'package:fscrcpy/pages/device_setup/connection/models/add_device_mode.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -14,6 +19,36 @@ import 'package:fscrcpy/styles/theme.dart';
 import '../../support/fixed_state.dart';
 
 void main() {
+  for (final mode in [
+    AddDeviceMode.usb,
+    AddDeviceMode.pairing,
+    AddDeviceMode.qr,
+  ]) {
+    testWidgets('连接帮助按当前方式给出步骤 $mode', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [recoveryStateProvider.overrideWith(FixedRecovery.new)],
+          child: MaterialApp(
+            theme: ConnectTokens.theme(Brightness.light),
+            home: ConnectionHelpPage(mode: mode, legacyTcp: false),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final usb = mode == AddDeviceMode.usb;
+      expect(find.text('打开 USB 调试'), usb ? findsOneWidget : findsNothing);
+      expect(find.textContaining('插好数据线'), usb ? findsOneWidget : findsNothing);
+      expect(
+        find.textContaining('使用二维码配对设备'),
+        mode == AddDeviceMode.qr ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.textContaining('使用配对码配对设备'),
+        mode == AddDeviceMode.pairing ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
   testWidgets('离页取消原能力拥有的 USB 尝试，迟到回执不再刷新状态', (tester) async {
     final setup = _Setup();
     final management = _Management();

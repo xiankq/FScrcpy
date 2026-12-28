@@ -213,7 +213,9 @@ class BackgroundPage extends HookConsumerWidget {
               if (data != null)
                 SettingsRow(
                   icon: LucideIcons.shieldCheck,
-                  title: data.title,
+                  title: data.supported
+                      ? context.l10n.settingsAllowBackground
+                      : data.title,
                   // 平台说明要完整显示（桌面会写到托盘怎么退出）。
                   subtitle: data.reason,
                   // 桌面和 iOS 由系统决定，没有可切换的开关。

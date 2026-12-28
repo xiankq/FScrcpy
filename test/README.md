@@ -85,6 +85,7 @@ cd app && flutter test --no-pub test_tools/layout_audit
 
 - `LAYOUT_AUDIT_LOCALES=en,de`：只查这些语言；默认查 `app/lib/l10n/` 下每个 `app_<语言>.arb`。
 - `LAYOUT_AUDIT_PAGES=settings,files`、`LAYOUT_AUDIT_SIZES=390x844,@1.3`：按场景名、尺寸标签的子串筛选。
+- `LAYOUT_AUDIT_STRESS=1` 改测 360×780 双倍字号、320×568 放大 30% 和 1080×480 桌面矮窗口。对话框和长说明允许滚动，滚动后仍需能点到目标。
 - `LAYOUT_AUDIT_FONT=sf|roboto|<字体文件>`：拉丁字体，默认 SF Pro（`/System/Library/Fonts/SFNS.ttf`），没有时用 Flutter SDK 自带的 Roboto。
 - `LAYOUT_AUDIT_OUT=/tmp/layout-audit`：将报告写到指定目录。
 - `LAYOUT_AUDIT_DUMP=/tmp/texts.md`：追加写出每次渲染看到的全部文字，用来确认场景真的打开了要查的界面。

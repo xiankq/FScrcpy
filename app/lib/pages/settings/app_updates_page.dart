@@ -243,10 +243,10 @@ class AppUpdatesPage extends HookConsumerWidget {
               ),
               AppListRow(
                 leading: const ListIconBadge(icon: AppIcons.refresh),
-                title: Text(context.l10n.settingsCheckForUpdatesTitle),
-                subtitle: status.value == null
-                    ? null
-                    : Text(status.value!(context.l10n)),
+                title: Text(
+                  status.value?.call(context.l10n) ??
+                      context.l10n.settingsCheckForUpdatesTitle,
+                ),
                 trailing: AppButton(
                   size: AppButtonSize.section,
                   onPressed: checking.value ? null : check,

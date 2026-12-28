@@ -134,7 +134,11 @@ class GalleryDateGrid extends HookWidget {
                         : AppButton(
                             role: AppButtonRole.text,
                             size: AppButtonSize.section,
-                            label: all
+                            label: day == null
+                                ? all
+                                      ? context.l10n.galleryDeselectGroup
+                                      : context.l10n.gallerySelectGroup
+                                : all
                                 ? context.l10n.galleryDeselectDay
                                 : context.l10n.gallerySelectDay,
                             onPressed: () => onSelectDay(selectable, !all),

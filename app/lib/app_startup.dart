@@ -35,7 +35,8 @@ class _AppStartupState extends State<AppStartup> {
   final _appKey = GlobalKey();
   late final _notifications = LocalNotificationSink();
   AppBootstrap? _session;
-  String? _failure;
+  AppText? _failure;
+  bool _updateRequired = false;
   bool _loading = false;
   bool _glassReady = false;
 
@@ -72,7 +73,14 @@ class _AppStartupState extends State<AppStartup> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _failure = failureMessage(error, fallback: l10n.sysAppDataReadFailed);
+        _updateRequired = requiresStorageUpdate(error);
+        _failure = failureText(
+          error,
+          fallback: AppText(
+            'sysAppDataReadFailed',
+            (l10n) => l10n.sysAppDataReadFailed,
+          ),
+        );
       });
     } finally {
       _loading = false;
@@ -86,6 +94,7 @@ class _AppStartupState extends State<AppStartup> {
       child: AppSessionScope(
         ready: session != null,
         failure: _failure,
+        updateRequired: _failure != null && _updateRequired,
         onRetry: _loadSession,
         child: ProviderScope(
           // Riverpod overrides are fixed per scope. Reparent the existing app

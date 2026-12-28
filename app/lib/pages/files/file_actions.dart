@@ -80,6 +80,7 @@ Future<bool> retrieveFiles(
   DeviceSnapshot device,
   List<RetrievableFile> files, {
   bool chooseLocation = false,
+  bool waitForTransfer = false,
   bool Function()? canSubmit,
   bool canReduceSelection = false,
 }) async {
@@ -123,14 +124,18 @@ Future<bool> retrieveFiles(
     canReduceSelection: canReduceSelection,
   );
   if (result == null) return false;
-  unawaited(
-    notices.follow(
-      result,
-      direction: .pull,
-      count: files.length,
-      folder: savedFolderLabel(directory),
-    ),
+  final finished = notices.follow(
+    result,
+    direction: .pull,
+    count: files.length,
+    folder: savedFolderLabel(directory),
   );
+  // 预览页等待同一批次完成再开放取回操作。文件列表在提交后即可退出选择。
+  if (waitForTransfer) {
+    await finished;
+  } else {
+    unawaited(finished);
+  }
   return true;
 }
 
@@ -139,6 +144,7 @@ const phoneDownloads = '/sdcard/Download';
 
 /// 本机可以整个文件夹发送的平台；iOS 的系统选择器不给出文件夹路径。
 bool get supportsFolderSend => !Platform.isIOS;
+bool get reviewsFolderBeforeSending => Platform.isAndroid;
 
 /// 选文件并发到手机的 [destination]，提交后留在原页。[folder] 改为选一个文件夹。
 Future<void> pickAndSend(
@@ -148,7 +154,7 @@ Future<void> pickAndSend(
   String destination = phoneDownloads,
   bool folder = false,
 }) async {
-  if (folder && Platform.isAndroid) {
+  if (folder && reviewsFolderBeforeSending) {
     // Android 只给文件夹授权，要先读进本机暂存并让用户核对内容。
     await DocumentImportRoute(
       deviceId: device.id,

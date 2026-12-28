@@ -14,6 +14,12 @@ Map<int, String> clarityLabels(AppLocalizations l10n) => {
   0: l10n.controlOriginalQuality,
 };
 
+/// 保留已保存的自定义值，0（原画或不限帧率）总在最后。
+List<int> qualityChoices(Iterable<int> presets, int current) =>
+    ({...presets, current}..remove(0)).toList()
+      ..sort()
+      ..add(0);
+
 /// 在画面里直接换清晰度，选项和设备管理里的相同。没有改动时返回空。
 Future<VideoQualityPatch?> showClarityMenu(
   BuildContext anchor, {
@@ -29,14 +35,19 @@ Future<VideoQualityPatch?> showClarityMenu(
   await showGlassActionMenu(
     context: anchor,
     targetRect: box.localToGlobal(Offset.zero) & box.size,
-    actions: (context) => [
-      for (final MapEntry(:key, :value) in clarityLabels(context.l10n).entries)
-        GlassMenuAction(
-          label: value,
-          selected: key == current,
-          onPressed: () => choice = key,
-        ),
-    ],
+    actions: (context) {
+      final labels = clarityLabels(context.l10n);
+      return [
+        for (final size in qualityChoices(labels.keys, current))
+          GlassMenuAction(
+            label: size == current
+                ? context.l10n.controlCurrentClarity(labels[size] ?? '${size}P')
+                : labels[size]!,
+            selected: size == current,
+            onPressed: () => choice = size,
+          ),
+      ];
+    },
   );
   return choice == null || choice == current
       ? null

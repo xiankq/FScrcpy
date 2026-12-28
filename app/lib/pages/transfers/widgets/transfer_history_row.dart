@@ -100,20 +100,16 @@ class TransferHistoryRow extends HookConsumerWidget {
             active
                 ? (AppLocalizations l10n) => l10n.transfersStopRemoveTitle
                 : (AppLocalizations l10n) => l10n.transfersRemoveTitle,
-            switch ((active, unsaved)) {
-              (true, true) => (
-                AppLocalizations l10n,
-              ) => l10n.transfersStopRemoveMessageUnsaved,
-              (true, false) => (
-                AppLocalizations l10n,
-              ) => l10n.transfersStopRemoveMessage,
-              (false, true) => (
-                AppLocalizations l10n,
-              ) => l10n.transfersRemoveMessageUnsaved,
-              (false, false) => (
-                AppLocalizations l10n,
-              ) => l10n.transfersRemoveMessage,
-            },
+            (l10n) => [
+              task.name,
+              statusText(task.status.name),
+              switch ((active, unsaved)) {
+                (true, true) => l10n.transfersStopRemoveMessageUnsaved,
+                (true, false) => l10n.transfersStopRemoveMessage,
+                (false, true) => l10n.transfersRemoveMessageUnsaved,
+                (false, false) => l10n.transfersRemoveMessage,
+              },
+            ].join('\n'),
             action: active
                 ? (AppLocalizations l10n) => l10n.transfersStopRemove
                 : (AppLocalizations l10n) => l10n.transfersRemove,
@@ -225,6 +221,7 @@ class TransferHistoryRow extends HookConsumerWidget {
     final showPercent = progressVisible && progress != null && !busy.value;
     return TransferTaskCard(
       selected: selected,
+      needsChoice: conflicts.isNotEmpty,
       onTap: onOpen,
       thumbnail: TransferThumbnail(task: task, group: group),
       title: conflicts.firstOrNull?.name ?? task.name,

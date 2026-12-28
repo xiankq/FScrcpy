@@ -21,7 +21,10 @@ const _thumbnailGlyphSize = 24.0;
 /// 缩略图解码宽度：48 点按 3 倍屏取像素。
 const _thumbnailCacheWidth = 144;
 
-/// 宽窗列表中当前详情对应卡片的描边（Ardot W1 2:2317）。
+/// 传输列表和详情在宽窗口中使用相同的阅读列。
+const transferReadingWidth = 600.0;
+
+/// 宽窗当前选中项、待处理任务的描边。
 const _selectedStrokeWidth = 2.0;
 
 /// 进度区上方留白（Ardot 37:1255 上内距 8）。
@@ -95,6 +98,7 @@ class TransferTaskCard extends StatelessWidget {
     this.detailIssue = false,
     this.time,
     this.selected = false,
+    this.needsChoice = false,
     this.onTap,
     this.trailing,
     this.actions = const [],
@@ -113,6 +117,7 @@ class TransferTaskCard extends StatelessWidget {
   final bool detailIssue;
   final String? time;
   final bool selected;
+  final bool needsChoice;
   final VoidCallback? onTap;
 
   /// 卡片尾部的附加操作（如任务菜单）。
@@ -132,6 +137,11 @@ class TransferTaskCard extends StatelessWidget {
       ),
       side: selected
           ? BorderSide(color: colors.primary, width: _selectedStrokeWidth)
+          : needsChoice
+          ? BorderSide(
+              color: colors.warningContainer,
+              width: _selectedStrokeWidth,
+            )
           : BorderSide.none,
     );
     final note = [if (detail.isNotEmpty) detail, ?time].join(' · ');

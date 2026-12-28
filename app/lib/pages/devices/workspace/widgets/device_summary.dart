@@ -92,8 +92,12 @@ class DeviceSummary extends StatelessWidget {
     final statusColor = switch (displayedDevice.status) {
       .connected => colors.success,
       .failed => colors.error,
+      .unauthorized => colors.warning,
       _ => colors.textSecondary,
     };
+    // 大字下把空间留给名称和连接状态，打开画面仍可用下方的主按钮。
+    final showPhone =
+        leading || MediaQuery.textScalerOf(context).scale(1) <= 1.5;
     final phone = onOpen == null
         ? identity
         : AppTooltip(
@@ -185,7 +189,10 @@ class DeviceSummary extends StatelessWidget {
             ],
           ),
         ),
-        if (!leading) ...[const SizedBox(width: DesignTokens.spacingLg), phone],
+        if (!leading && showPhone) ...[
+          const SizedBox(width: DesignTokens.spacingLg),
+          phone,
+        ],
       ],
     );
   }

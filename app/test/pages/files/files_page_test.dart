@@ -281,6 +281,12 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.delete);
     await tester.pumpAndSettle();
     expect(find.byType(AppAlertDialog), findsOneWidget);
+    expect(find.text('删除 4 项'), findsOneWidget);
+    expect(find.textContaining('删除后无法在本机恢复。'), findsOneWidget);
+    expect(find.textContaining('a.txt\nb.txt\nc.txt\n…'), findsOneWidget);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(find.text('已选择 4 项'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('长按后不抬手继续拖动，一路连选', (tester) async {

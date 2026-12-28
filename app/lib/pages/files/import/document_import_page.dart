@@ -232,11 +232,17 @@ class DocumentImportPage extends HookConsumerWidget {
           title: Text(context.l10n.filesImportConfirmPartial),
         ),
     ];
+    final count =
+        result != null && result.files != null && result.directories != null
+        ? result.files! + result.directories!
+        : null;
     return PageFrame(
       bottom: usable
           ? AppButton(
               label: sending.value
                   ? context.l10n.filesStartingTransfer
+                  : count != null && count > 0
+                  ? context.l10n.filesSendCount(count)
                   : partial
                   ? context.l10n.filesSendReviewed
                   : context.l10n.filesSendThisFolder,
@@ -256,7 +262,9 @@ class DocumentImportPage extends HookConsumerWidget {
                                   target,
                                 ),
                             action: (AppLocalizations l10n) =>
-                                l10n.filesConfirmSend,
+                                count != null && count > 0
+                                ? l10n.filesSendCount(count)
+                                : l10n.filesConfirmSend,
                           ) ||
                           (!context.mounted || !ownsScope())) {
                         return;

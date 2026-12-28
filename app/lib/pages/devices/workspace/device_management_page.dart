@@ -127,15 +127,6 @@ class DeviceManagementPage extends ConsumerWidget {
                 },
               ),
               ActionRow(
-                icon: LucideIcons.link,
-                title: context.l10n.devicesConnectionSettings,
-                value: current.transport == null
-                    ? null
-                    : deviceTransportLabel(current),
-                onTap: () =>
-                    DeviceConnectionRoute(deviceId: id).push<void>(context),
-              ),
-              ActionRow(
                 icon: LucideIcons.info,
                 title: context.l10n.devicesDetailsTitle,
                 onTap: () =>
@@ -147,6 +138,15 @@ class DeviceManagementPage extends ConsumerWidget {
                 onTap: online
                     ? () => CallsRoute(deviceId: id).push<void>(context)
                     : () => offerDeviceConnection(context, ref, current),
+              ),
+              ActionRow(
+                icon: LucideIcons.link,
+                title: context.l10n.devicesConnectionSettings,
+                value: current.transport == null
+                    ? null
+                    : deviceTransportLabel(current),
+                onTap: () =>
+                    DeviceConnectionRoute(deviceId: id).push<void>(context),
               ),
               ActionRow(
                 icon: LucideIcons.activity,

@@ -39,6 +39,7 @@ class PageFrame extends StatefulWidget {
     required this.child,
     this.subtitle,
     this.wide = false,
+    this.contentMaxWidth = DesignTokens.componentPageMaxWidth,
     this.root = false,
     this.pane = false,
     this.titleContent,
@@ -66,6 +67,7 @@ class PageFrame extends StatefulWidget {
 
   /// 正文铺满窗格，用于宫格和文件列表；读文字的页面保持最大宽度。
   final bool wide;
+  final double contentMaxWidth;
   final bool root;
   final bool pane;
   final Widget? titleContent;
@@ -109,7 +111,7 @@ class _PageFrameState extends State<PageFrame>
   final _titleHeight = PageTitleHeight();
   final _subtitleHeight = PageTitleHeight();
   double get _maxWidth =>
-      widget.wide ? double.infinity : DesignTokens.componentPageMaxWidth;
+      widget.wide ? double.infinity : widget.contentMaxWidth;
   final _searchButtonKey = GlobalKey(debugLabel: '页头搜索按钮');
   final _toolbarKey = GlobalKey(debugLabel: '页头');
   Rect? _searchOrigin;

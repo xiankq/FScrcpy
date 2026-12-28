@@ -25,8 +25,13 @@ class ConnectionHelpPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final byAddress = mode == AddDeviceMode.ip;
+    final usb = mode == AddDeviceMode.usb;
     return PageFrame(
-      title: byAddress ? l10n.setupIpHelp : l10n.setupHelpTitle,
+      title: byAddress
+          ? l10n.setupIpHelp
+          : usb
+          ? l10n.setupUsbHelpTitle
+          : l10n.setupHelpTitle,
       onBack: () => Navigator.pop(context),
       child: GroupedListView(
         padding: const EdgeInsets.fromLTRB(
@@ -48,8 +53,15 @@ class ConnectionHelpPage extends StatelessWidget {
                     ]
                   : [
                       l10n.setupHelpStepDeveloper,
-                      l10n.setupHelpStepWireless,
-                      if (mode != AddDeviceMode.usb) l10n.setupHelpStepPair,
+                      if (usb)
+                        l10n.setupHelpStepUsb
+                      else ...[
+                        l10n.setupHelpStepWireless,
+                        if (mode == AddDeviceMode.qr)
+                          l10n.setupQrStepScan
+                        else
+                          l10n.setupPairingCodeHint,
+                      ],
                     ],
             ),
           ),
@@ -64,15 +76,47 @@ class ConnectionHelpPage extends StatelessWidget {
                 (l10n.setupHelpSamsung, l10n.setupHelpSamsungNote),
                 (l10n.setupHelpHuawei, l10n.setupHelpHuaweiNote),
               ])
-                AppListRow(
-                  title: Text(brand),
-                  subtitle: Text(note),
-                  subtitleMaxLines: null,
-                ),
+                _BrandHelp(brand: brand, note: note, expanded: usb),
             ],
           ),
         ],
       ),
     );
   }
+}
+
+class _BrandHelp extends StatefulWidget {
+  const _BrandHelp({
+    required this.brand,
+    required this.note,
+    required this.expanded,
+  });
+  final String brand;
+  final String note;
+  final bool expanded;
+
+  @override
+  State<_BrandHelp> createState() => _BrandHelpState();
+}
+
+class _BrandHelpState extends State<_BrandHelp> {
+  late bool expanded = widget.expanded;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    expanded: expanded,
+    child: AppListRow(
+      title: Text(widget.brand),
+      subtitle: expanded ? Text(widget.note) : null,
+      subtitleMaxLines: null,
+      trailing: RotatedBox(
+        quarterTurns: expanded ? 3 : 1,
+        child: const Icon(
+          AppIcons.forward,
+          size: DesignTokens.componentChevronSize,
+        ),
+      ),
+      onTap: () => setState(() => expanded = !expanded),
+    ),
+  );
 }

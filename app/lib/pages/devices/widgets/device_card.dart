@@ -33,7 +33,7 @@ const _minTitleWidth = 96.0;
 const _rowChromeWidth =
     2 * DesignTokens.componentListRowPadding +
     DesignTokens.componentDeviceTileSize +
-    2 * DesignTokens.componentListRowGap +
+    2 * deviceRowGap +
     2 * DesignTokens.componentChipPadding;
 
 /// 单行设备除名称、说明和按钮文字外的宽度，另留一点余量给字形取整。
@@ -141,6 +141,10 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
       (
         connected
             ? context.l10n.devicesDisconnectAction
+            : waiting
+            ? context.l10n.devicesStopReconnect
+            : inProgress
+            ? context.l10n.devicesCancelConnection
             : canStop
             ? context.l10n.devicesStopConnectionAction
             : context.l10n.devicesStartConnection,
@@ -204,8 +208,6 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
         ? null
         : deviceEndpointLabel(current);
     final note = detail == null ? status : '$status · $detail';
-    // 地址作为整体换行，不从中间断开。
-    final subtitle = Text.rich(textKeepingToken(note, endpoint));
     final name = deviceName(current);
     final actionLabel = switch (current.status) {
       _ when stopping.value == true => context.l10n.devicesDisconnecting,
@@ -217,7 +219,8 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
       _ when starting.value && !inProgress => context.l10n.devicesConnecting,
       .failed => context.l10n.devicesRetry,
       .unauthorized => context.l10n.devicesReauthorizeAction,
-      _ when inProgress || waiting => context.l10n.devicesStopConnectionAction,
+      _ when waiting => context.l10n.devicesStopReconnect,
+      _ when inProgress => context.l10n.devicesCancelConnection,
       _ => context.l10n.devicesConnect,
     };
     final action = AppButton(
@@ -264,6 +267,7 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
                   title: Text(name),
                   titleMaxLines: inline ? 1 : 2,
                   value: inline ? value : null,
+                  subtitleMaxLines: null,
                   subtitle: inline ? null : Text(value),
                   trailing: action,
                   onTap:
@@ -308,18 +312,31 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
                     _rowChromeWidth -
                     _textWidth(context, actionLabel, type.label, scaler);
                 final longestWord = longestWordWidth(context, name, type.body);
+                final addressWidth =
+                    endpoint == null || !note.contains(endpoint)
+                    ? 0.0
+                    : _textWidth(context, endpoint, type.subheadline, scaler);
                 final stacked =
                     titleWidth < scaler.scale(_minTitleWidth) ||
                     titleWidth < longestWord ||
+                    titleWidth < addressWidth * singleLineComfortScale ||
                     titleWidth <
                         longestWordWidth(
                           context,
-                          // 地址可以单独换到下一行，不为它挪按钮。
                           endpoint == null
                               ? note
                               : note.replaceFirst(endpoint, ''),
                           type.subheadline,
                         );
+                // 优先把整个地址移到下一行。按钮移开仍放不下时允许地址换行，保留端口。
+                final stackedWidth =
+                    constraints.maxWidth -
+                    2 * DesignTokens.componentListRowPadding -
+                    DesignTokens.componentDeviceTileSize -
+                    deviceRowGap;
+                final subtitle = stacked && addressWidth > stackedWidth
+                    ? Text(note)
+                    : Text.rich(textKeepingToken(note, endpoint));
                 return AppListRow(
                   selected: selected,
                   leading: identity,

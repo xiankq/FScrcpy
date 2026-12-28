@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/files/file_capabilities_provider.dart';
 import 'package:fscrcpy/core/files/file_transfers.dart';
@@ -15,14 +14,11 @@ import 'package:fscrcpy/pages/transfers/details/widgets/transfer_result_row.dart
 import 'package:fscrcpy/pages/transfers/widgets/transfer_progress.dart';
 import 'package:fscrcpy/widgets/grouped_list_segment.dart';
 import 'package:fscrcpy/pages/transfers/widgets/transfer_task_card.dart';
-import 'package:fscrcpy/pages/files/widgets/file_kind_style.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/async_content.dart';
 import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
-import 'package:fscrcpy/widgets/file_browser.dart';
-import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/status_tag.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
@@ -132,6 +128,7 @@ class TransferDetailsPage extends HookConsumerWidget {
     }
 
     return PageFrame(
+      contentMaxWidth: transferReadingWidth,
       pane: pane,
       onBack: onBack,
       title: standaloneConflict
@@ -150,7 +147,7 @@ class TransferDetailsPage extends HookConsumerWidget {
         builder: (context, data) {
           final current = transferView(devices, data);
           final rawItems = current.items;
-          final items = rawItems.isEmpty ? [current] : rawItems;
+
           final itemCount = current.itemCount;
           // 子项保留自己的结果与重试入口，只有批次代表项展示完整子项列表。
           final batch = itemCount > 1 && (current.parentId ?? '').isEmpty;
@@ -158,12 +155,14 @@ class TransferDetailsPage extends HookConsumerWidget {
           final status = batch
               ? summary?.status ?? current.status
               : current.status;
-          final conflictItem = batch
-              ? items.where((item) => item.status == .conflict).firstOrNull
+          final conflictItem = batch && rawItems.isNotEmpty
+              ? rawItems.where((item) => item.status == .conflict).firstOrNull
               : current.status == .conflict
               ? current
               : null;
-          final visibleItems = batch ? items : const <FileTransferSnapshot>[];
+          final visibleItems = batch
+              ? rawItems
+              : const <FileTransferSnapshot>[];
           final remoteDevice = current.direction == .push
               ? (current.destinationLabel ??
                     context.l10n.transfersDeviceFallback)
@@ -245,8 +244,6 @@ class TransferDetailsPage extends HookConsumerWidget {
               final path = current.direction == .push
                   ? current.destination
                   : current.source;
-              final kind = FileKind.classify(name: current.name);
-              final folder = current.kind == .directory;
               final leading = standaloneConflict
                   ? const <Widget>[]
                   : <Widget>[
@@ -266,41 +263,24 @@ class TransferDetailsPage extends HookConsumerWidget {
                                 .transfersTempFileUnavailableSaveShare,
                           ),
                         ),
-                      SectionTitle(context.l10n.transfersThisFile),
-                      if (!batch) ...[
+                      if (visibleItems.isNotEmpty)
+                        SectionTitle(context.l10n.transfersThisFile),
+                      if (!batch && path.isNotEmpty) ...[
+                        SectionTitle(context.l10n.transfersLocation),
                         SettingsGroup(
                           children: [
                             AppListRow(
-                              leading: ListIconBadge(
-                                icon: folder
-                                    ? folderKindIcon
-                                    : fileKindIcon(kind),
-                                backgroundColor: folder
-                                    ? folderKindColor
-                                    : fileKindColor(kind, name: current.name),
+                              title: Text(
+                                current.direction == .push
+                                    ? context.l10n.transfersPhoneFolder
+                                    : context.l10n.transfersSource,
                               ),
-                              title: WordSafeText(current.name),
-                              value: stage,
+                              value: current.kind == .directory
+                                  ? path
+                                  : p.posix.dirname(path),
                             ),
                           ],
                         ),
-                        if (path.isNotEmpty) ...[
-                          SectionTitle(context.l10n.transfersLocation),
-                          SettingsGroup(
-                            children: [
-                              AppListRow(
-                                title: Text(
-                                  current.direction == .push
-                                      ? context.l10n.transfersPhoneFolder
-                                      : context.l10n.transfersSource,
-                                ),
-                                value: current.kind == .directory
-                                    ? path
-                                    : p.posix.dirname(path),
-                              ),
-                            ],
-                          ),
-                        ],
                       ],
                     ];
               final trailing = <Widget>[

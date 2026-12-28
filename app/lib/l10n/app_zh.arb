@@ -243,9 +243,7 @@
   "controlScreenshotFailed": "无法截图。请等手机画面恢复后再试。",
   "controlAppWindowOpenFailed": "应用没能在窗口里打开。可以改在手机屏幕上用。",
   "controlRatioUnconfirmed": "暂时无法确认屏幕比例是否已更新。请先查看手机画面。",
-  "controlCloseLaunchTitle": "关闭本次打开记录？",
-  "controlCloseLaunchMessage": "应用会留在手机上。之后可以重新打开它的窗口。",
-  "controlCloseLaunchConfirm": "确认关闭",
+  "controlCloseLaunchTitle": "结束这次尝试？",
   "controlSleepUnconfirmed": "暂时无法确认手机是否已熄屏。请先查看手机。",
   "controlWindowCloseUnconfirmed": "画面可能还开着。",
   "controlWindowClosedCheckAutoSleep": "窗口已关闭。请在手机上检查自动熄屏是否已恢复。",
@@ -263,7 +261,7 @@
   "controlScreenPresenceUnconfirmed": "暂时无法确认手机画面是否还在。请检查连接。",
   "controlPhoneScreenOpenFailed": "无法打开手机画面。请检查手机连接后重试。",
   "controlAppOpenUnconfirmed": "暂时无法确认应用是否已打开。请先查看手机屏幕。",
-  "controlLaunchRecordClosed": "本次打开记录已关闭，手机上的应用任务已保留。可明确选择重新打开。",
+  "controlLaunchRecordClosed": "这次尝试已结束。需要时可以重新打开。",
   "controlRecheckingActivity": "正在重新连上手机，连好后就能继续操作。",
   "controlRestoreFailed": "原来的画面打不开了，请重新打开。",
   "controlDisplaySettingsFailed": "无法更改画面设置。请在「画面与控制」中重试。",
@@ -364,12 +362,12 @@
   "controlPaused": "已暂停",
   "controlScreenOpenFailedTitle": "无法打开画面",
   "controlRecheck": "重新检查",
-  "controlReadOnlyCheck": "只读检查",
+  "controlReadOnlyCheck": "检查画面状态",
   "controlReopen": "重新打开",
   "controlCheckConnection": "检查连接",
   "controlManageActivities": "查看正在进行的",
   "controlMoveToPhoneScreen": "放回手机",
-  "controlCloseLaunchRecord": "关闭本次打开记录",
+  "controlCloseLaunchRecord": "结束这次尝试",
   "controlResumesAfterReconnect": "连接恢复后，手机画面会继续显示。",
   "controlStepConnected": "已连接 {device}",
   "@controlStepConnected": {
@@ -479,7 +477,7 @@
   "routerLocationUnavailable": "这个位置无法打开，请从设备列表重新选择功能。",
   "routerRemoteRestoreFailed": "无法恢复手机画面。请回到设备工作台，点「打开手机屏幕」。",
   "routerSessionUnavailable": "这次打开的画面已不可用。请回到设备工作台重新打开。",
-  "routerContentNotFound": "找不到这项内容。请返回设备列表重新选择。",
+  "routerContentNotFound": "找不到这项内容",
   "routerScreenshotExpired": "本次截图信息已失效，请返回手机画面重新截图。",
   "routerNothingToSave": "没有可保存的文件。请先在「传输」中查看结果。",
   "routerSessionGone": "这个画面已经关闭，请重新打开。",
@@ -501,6 +499,14 @@
         "type": "String"
       },
       "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "controlCurrentClarity": "当前 · {quality}",
+  "@controlCurrentClarity": {
+    "placeholders": {
+      "quality": {
         "type": "String"
       }
     }
@@ -1274,10 +1280,10 @@
   "sysBackgroundAndroidReasonFailure": "系统暂时不允许应用在后台保持连接。",
   "sysBackgroundAndroidReasonOff": "后台保持已关闭。离开应用后，连接可能中断。",
   "sysBackgroundAndroidReasonRequested": "正在等待系统允许应用在后台保持连接。",
-  "sysBackgroundAndroidReasonRunning": "应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。",
+  "sysBackgroundAndroidReasonRunning": "后台连接已开启。省电设置或网络变化可能中断连接。",
   "sysBackgroundAndroidReasonRunningBattery": "后台连接已开启，但电池使用受限制，系统可能在后台结束它。",
   "sysBackgroundAndroidReasonSystem": "系统结束了后台连接，回到 FScrcpy 时会重新开启。",
-  "sysBackgroundAndroidReasonSystemBattery": "系统结束了后台连接，回到 FScrcpy 时会重新开启。FScrcpy 的电池使用受限制，系统可能再次结束它。",
+  "sysBackgroundAndroidReasonSystemBattery": "系统已停止后台连接。回到 FScrcpy 后会重连。电池设置可能会再次限制后台运行。",
   "sysBackgroundAndroidReasonUser": "你在系统通知里停止了设备活动。",
   "sysBackgroundAndroidTitleIdle": "后台保持尚未启动",
   "sysBackgroundAndroidTitleRestricted": "后台保持受系统限制",
@@ -1692,7 +1698,7 @@
   "sysErrorShareEnded": "这次分享已结束。请回原应用重新分享。",
   "sysErrorShareImporting": "正在读取分享内容，请稍候。",
   "sysErrorStorageFull": "本机存储空间不足。腾出空间后再试。",
-  "sysErrorStorageVersion": "本机数据来自较新版本。更新应用后再试。",
+  "sysErrorStorageVersion": "本机数据由较新版本写入，原文件已保留。请从原安装渠道更新 FScrcpy。",
   "sysErrorUsbUnsupported": "本机无法通过 USB 添加手机。请选择其他连接方式。",
   "sysErrorWrongPhone": "连接到了另一台手机。请检查连接的是哪台手机。",
   "sysIdentityAlreadyBound": "设备已经绑定专属身份。",
@@ -2094,6 +2100,7 @@
   "devicesDisconnectMessage": "将停止连接和自动重连，关闭此设备的控制画面；进行中的传输和其他活动可能中断。设备记录与已保存文件保留，可稍后手动连接。",
   "devicesDisconnectAction": "断开连接",
   "devicesStopConnectionAction": "停止连接",
+  "devicesStopReconnect": "停止自动重连",
   "devicesDisconnectUnconfirmed": "暂时无法确认连接是否已断开。请先查看设备列表。",
   "devicesRemoveTitle": "移除 {name}？",
   "@devicesRemoveTitle": {
@@ -2114,17 +2121,15 @@
   "devicesClearSearch": "清除搜索",
   "devicesManagement": "设备管理",
   "devicesWelcomeTitle": "添加第一台设备",
-  "devicesWelcomeCan": "看手机屏幕并直接操作，收通知和来电提醒，传照片和文件",
-  "devicesWelcomeNoInstall": "手机上不用装应用，支持 Android 手机",
-  "devicesWelcomeSteps": "首次连接要在另一台设备上允许调试。只授权可信设备。",
+  "devicesWelcomeSteps": "准备好要控制的 Android 手机。首次连接要在那台手机上允许调试，只授权可信设备。",
   "devicesAlertsOfferTitle": "手机来通知时，在这台设备上提醒你？",
-  "devicesAlertsOfferMessage": "选择在本机接收的提醒。之后可在设置中更改。",
+  "devicesAlertsOfferMessage": "允许系统提醒后，本机会按以下选择提醒你。",
   "devicesAlertsOfferAccept": "开启提醒",
   "devicesAlertsOfferDecline": "不用",
   "devicesSwitchToIp": "转为 IP 连接",
   "devicesWorkbenchTitle": "设备工作台",
-  "devicesOpenUnavailableConnecting": "无法打开，设备正在连接。",
-  "devicesOpenUnavailableOffline": "无法打开，请先连接设备。",
+  "devicesOpenUnavailableConnecting": "连上后可用",
+  "devicesOpenUnavailableOffline": "连接后可使用文件、相册和通知。",
   "devicesClipboardSyncConfirmTitle": "开启自动剪贴板同步？",
   "devicesClipboardSyncConfirmMessage": "操作手机画面时，两端会同步新复制的文字，包括验证码和密码。",
   "devicesClipboardSyncConfirmAction": "开启同步",
@@ -2243,6 +2248,7 @@
   "devicesCheckUsbNeedsCheck": "USB 连接需要检查",
   "devicesCheckUsbUnsupportedMessage": "改用无线连接，并在手机上完成配对。",
   "devicesCheckUsbMessage": "请换一根可传输数据的 USB 线，解锁手机并允许 USB 调试。",
+  "devicesAllowUsb": "解锁手机，在 USB 调试提示中点「允许」。",
   "devicesCheckNetworkDenied": "本机没有允许访问局域网",
   "devicesCheckReachable": "网络地址可达",
   "devicesCheckUnreachable": "无法访问设备地址",
@@ -2274,6 +2280,25 @@
   "devicesOpenLocalNetworkSettingsFailed": "无法打开系统设置。请在系统设置的隐私与安全性里允许 FScrcpy 访问本地网络。",
   "devicesFeatureChecks": "功能检查",
   "devicesShortcutGallery": "相册",
+  "devicesBrowsePhotos": "浏览 {device} 的照片",
+  "@devicesBrowsePhotos": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesOpenNamedApp": "打开 {device} 上的{app}应用",
+  "@devicesOpenNamedApp": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "devicesShortcutNotifications": "通知",
   "devicesStartConnection": "开始连接",
   "devicesRemoveThisDevice": "移除此设备",
@@ -2305,8 +2330,6 @@
   "devicesAllApps": "全部应用",
   "devicesLoadFailedRetry": "读取失败，重试",
   "devicesNoRunningApps": "当前没有正在运行的应用",
-  "devicesRunningAppsOffline": "连接后查看正在运行的应用。",
-  "devicesFavoritesNeedConnection": "连接设备后可添加常用应用。",
   "devicesFavoriteApps": "常用应用",
   "devicesAddFavoriteApps": "添加常用应用",
   "devicesEdit": "编辑",
@@ -2402,9 +2425,9 @@
   "setupNearbyNeedsPairing": "扫上面的二维码，或点这里输入配对码",
   "setupOtherWays": "其他方式",
   "setupWayQrTitle": "扫二维码",
-  "setupWayQrHint": "最省事，手机扫一下就连上",
+  "setupWayQrHint": "用被控手机的「无线调试」扫码",
   "setupWayUsbTitle": "数据线",
-  "setupWayUsbHint": "插上就能连，画面最稳",
+  "setupWayUsbHint": "需要支持数据传输的 USB 线",
   "setupWayCodeTitle": "六位配对码",
   "setupWayCodeHint": "手机不方便扫码时用",
   "setupWayIpTitle": "IP 地址",
@@ -2418,9 +2441,9 @@
   "setupQrStepScan": "点「使用二维码配对设备」，扫这个二维码",
   "setupGenerateQr": "生成二维码",
   "setupHelpEntry": "手机上找不到「无线调试」？",
-  "setupHelpTitle": "打开手机的调试开关",
+  "setupHelpTitle": "打开无线调试",
   "setupHelpStepDeveloper": "打开手机「设置」，搜「版本号」，找到后连点 7 次，「开发者选项」就打开了。",
-  "setupHelpStepWireless": "再搜「无线调试」并打开。用数据线的话，打开的是「USB 调试」。",
+  "setupHelpStepWireless": "在设置中搜索「无线调试」并打开。",
   "setupHelpStepPair": "点进「无线调试」，选「使用二维码配对设备」扫码，或选「使用配对码配对设备」抄下六位码。",
   "setupHelpBrands": "各品牌不一样的地方",
   "setupHelpXiaomi": "小米、红米",
@@ -2432,7 +2455,7 @@
   "setupHelpSamsung": "三星",
   "setupHelpSamsungNote": "连点的是「编译编号」，在「关于手机 › 软件信息」里。",
   "setupHelpHuawei": "华为、荣耀",
-  "setupHelpHuaweiNote": "调试开关在「系统和更新 › 开发人员选项」里。没有「无线调试」的机型用数据线。",
+  "setupHelpHuaweiNote": "调试开关在「系统和更新 › 开发人员选项」里。",
   "setupIpHelp": "IP 连接帮助",
   "setupIpHelpStep1Legacy": "先用 USB 完成调试授权，并在设备设置中开启 IP 连接。",
   "setupIpHelpStep1": "在手机开发者选项中打开无线调试。",
@@ -2444,9 +2467,9 @@
   "setupConnectionPort": "连接端口",
   "setupPairingCodeLabel": "六位配对码",
   "setupPairingCodeInvalid": "请输入手机上显示的 6 位配对码",
-  "setupPairingCodeHint": "在手机的无线调试中选择「使用配对码配对」。",
+  "setupPairingCodeHint": "在手机的「无线调试」里选「使用配对码配对设备」。地址、端口和六位码都在弹窗里。",
   "setupLegacyTcpHint": "仅连接已授权的手机。请输入当前连接地址，并在可信网络使用。",
-  "setupWirelessHint": "使用手机无线调试主页面的连接地址和端口。",
+  "setupWirelessHint": "填「无线调试」主页的连接地址和端口，别用配对码窗口里的端口。",
   "setupAuthRejectedLegacy": "手机上没有允许本机调试。点「重试连接」，再在手机弹窗里点「允许」。",
   "setupAuthRejected": "手机未授权本机，请重新配对。",
   "setupPairingTimeout": "手机没有及时响应。请重新打开配对窗口，使用新显示的端口和配对码。",
@@ -2490,7 +2513,7 @@
   "setupUsbApprovalMessage": "手机正在显示「允许 USB 调试吗？」。点了拒绝或没看到提示时，点「重新检查」。",
   "setupUsbCheckingMessage": "如果本机或手机弹出授权提示，请点按允许。",
   "setupUsbDeniedMessage": "重新检查后，手机会再次弹出授权提示。",
-  "setupUsbDetectedMessage": "选择下方设备，继续 USB 授权。",
+  "setupUsbDetectedMessage": "请按设备名称和序列号核对手机。",
   "setupUsbNotDetectedMessage": "检查数据线和手机的 USB 调试，再重新检查。",
   "setupUsbIdleMessage": "用支持数据传输的 USB 线连接手机。",
   "setupRetryCancel": "重试取消",
@@ -2561,9 +2584,12 @@
   "@devicesDisconnecting": {
     "description": "设备卡片按钮：已确认断开，正在等待旧连接收尾。"
   },
+  "setupUsbHelpTitle": "打开 USB 调试",
+  "setupHelpStepUsb": "在「开发者选项」中打开「USB 调试」。插好数据线，在手机上允许调试。",
+  "devicesViewCall": "查看来电",
   "transfersBatchWarning": "本批后续遇到的同名文件也会被替换，无法恢复。",
   "transfersReplaceBatch": "批量替换",
-  "transfersReplaceMore": "比较或替换…",
+  "transfersReplaceMore": "处理同名文件…",
   "transfersResolveConflict": "处理同名文件",
   "filesStorageAvailable": "{available} / {total} 可用",
   "@filesStorageAvailable": {
@@ -2606,7 +2632,7 @@
       }
     }
   },
-  "filesDeleteMessage": "将从 {device} 的 {path} 删除所选内容。",
+  "filesDeleteMessage": "将从 {device} 的 {path} 删除所选内容。删除后无法在本机恢复。",
   "@filesDeleteMessage": {
     "placeholders": {
       "device": {
@@ -2617,7 +2643,7 @@
       }
     }
   },
-  "filesDeleteConfirm": "删除",
+  "filesDeleteConfirm": "删除 {count} 项",
   "filesDeleteNeedsReconnect": "设备已断开，重连后才能删除",
   "filesSend": "发送",
   "filesSendToPhone": "发送到手机",
@@ -2779,7 +2805,7 @@
   "filesNoSubfolders": "此目录没有子文件夹",
   "filesFolderReadFailedTitle": "无法读取这个文件夹",
   "filesCheckConnectionRetry": "请检查手机连接后重试。",
-  "filesWillSendTo": "文件将发送到 {device} · {path}",
+  "filesWillSendTo": "目标为 {device} 的 {path}。返回预览后再发送。",
   "@filesWillSendTo": {
     "placeholders": {
       "device": {
@@ -2828,7 +2854,7 @@
   "filesSearchTooLong": "搜索内容太长，请缩短文件名。",
   "filesRefreshSearchResults": "刷新搜索结果",
   "filesSearchEmptyTitle": "在手机文件中查找",
-  "filesSearchEmptyMessage": "按文件名查找，也可选择类型。搜索只读取名称，结果会随可访问范围检查逐步出现。",
+  "filesSearchEmptyMessage": "只找视频时，选「视频」就能搜索，文件名可以留空。",
   "filesSearchLocationFailed": "无法搜索这个位置。请检查手机上的文件访问权限。",
   "filesNoMatchingFiles": "没有匹配的文件",
   "filesNoMatchesInScope": "已检查范围内没有匹配结果",
@@ -3180,7 +3206,7 @@
       }
     }
   },
-  "transfersTwoVersions": "两个版本",
+  "transfersTwoVersions": "来源和去向",
   "transfersThisSend": "本次发送",
   "transfersThisRetrieve": "本次取回",
   "transfersExistingFile": "已有同名文件 · {destination}",
@@ -3324,7 +3350,7 @@
   "transfersSaveCancelled": "已取消选择位置",
   "transfersSaveNotStarted": "本次保存未开始",
   "transfersSavePending": "上次系统保存尚未结束",
-  "transfersSaveNoReceipt": "还没保存完",
+  "transfersSaveNoReceipt": "暂时无法确认是否已保存",
   "transfersCloudSyncNote": "如保存到了云盘，云端同步结果请在对应应用核对。",
   "transfersSystemName": "系统名称：{name}",
   "@transfersSystemName": {
@@ -3456,6 +3482,26 @@
       }
     }
   },
+  "@filesDeleteConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSendCount": "发送 {count} 项",
+  "@filesSendCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transfersReviewReplace": "下一步，确认替换",
+  "gallerySelectGroup": "全选这一组",
+  "galleryDeselectGroup": "取消选择这一组",
+  "filesSendImmediately": "选好后直接发送",
+  "filesReviewFirst": "先核对内容再发送",
   "settingsSaveFailed": "无法保存设置。请重试。",
   "settingsAlertsNotAllowedTitle": "系统没有允许提醒",
   "settingsAlertsNotAllowedMessage": "在系统设置里允许 FScrcpy 发送通知。回到 FScrcpy 后会自动开启这项提醒。",
@@ -3487,6 +3533,7 @@
   "settingsNotificationAlertsTitle": "通知提醒",
   "settingsCallAlertsTitle": "来电提醒",
   "settingsBackgroundRunTitle": "后台运行",
+  "settingsAllowBackground": "允许后台运行",
   "settingsMediaCacheTitle": "媒体暂存",
   "settingsDataPreferencesTitle": "设备记录与恢复",
   "settingsAdbIdentityTitle": "授权密钥",
@@ -3545,7 +3592,7 @@
       }
     }
   },
-  "settingsCheckForUpdatesTitle": "检查更新",
+  "settingsCheckForUpdatesTitle": "软件更新",
   "settingsCheckAction": "检查",
   "settingsPreviewUpdatesTitle": "接收预览版更新",
   "settingsPreviewUpdatesDescription": "检查更新时包括预览版。预览版更早提供新功能，但可能不稳定。",
@@ -3626,7 +3673,7 @@
   "settingsPickPemTitle": "选择 PEM 私钥文件",
   "settingsKeyFileTooLarge": "密钥文件太大。请选择不超过 32 KB 的文件。",
   "settingsSelectedFileUnreadable": "无法读取所选文件，请重新选择。",
-  "settingsReviewReplaceAction": "核对替换影响",
+  "settingsReviewReplaceAction": "查看受影响的设备",
   "settingsPrivateKeyLabel": "私钥文本",
   "settingsPrivateKeyHint": "粘贴 RSA 私钥",
   "settingsChooseFileAction": "选取文件",
@@ -3736,7 +3783,7 @@
   "settingsRecordsImportedNeedsReload": "设备记录已导入。请点「重新加载记录」，无需再次导入。",
   "settingsRecordsReloadAction": "重新加载记录",
   "settingsRecordsExportTitle": "导出记录",
-  "settingsRecordsExportSubtitle": "保存为文件，可以在其他电脑或手机上导入",
+  "settingsRecordsExportSubtitle": "导出设备与偏好，不含手机授权",
   "settingsRecordsImportTitle": "导入记录",
   "settingsRecordsImportSubtitle": "导入前可预览将新增的设备",
   "settingsRecordsFooter": "记录包含设备名称、连接方式和偏好，不含手机授权。",
@@ -3791,7 +3838,6 @@
   "settingsCacheShareUnconfirmed": "暂时无法确认分享是否完成。请先查看接收文件的应用。",
   "settingsCacheSystemShare": "系统分享",
   "settingsCacheClearing": "正在清理…",
-  "settingsCacheClearReclaimable": "清理可释放的暂存",
   "settingsImportPreviewTitle": "导入预览",
   "settingsImportRecordsAction": "导入 {count} 条记录",
   "@settingsImportRecordsAction": {
@@ -3891,13 +3937,11 @@
   "pagesNotificationsOpenOnPhoneFailed": "无法在手机上打开通知。请解锁手机后再试。",
   "pagesNotificationsNeedsSetup": "通知访问需要设置",
   "pagesNotificationsStopped": "已停止接收通知",
-  "pagesNotificationsUnreadable": "暂时无法读取手机通知",
+  "pagesNotificationsUnreadable": "没能读取手机通知",
   "pagesNotificationsLimited": "通知同步受限",
-  "pagesNotificationsUnreadableMessage": "无法读取手机通知。请解锁手机后刷新，也可以直接在手机上查看。",
-  "pagesViewOnPhone": "在手机上查看",
+  "pagesNotificationsUnreadableMessage": "可以刷新列表，或打开手机屏幕查看。",
   "pagesEnableNotificationsAndCalls": "开启通知与来电",
-  "pagesNotificationsEmptyTitle": "没有当前通知",
-  "pagesNotificationsEmptyMessage": "这里只显示仍有效的通知，不建立长期通知档案。",
+  "pagesNotificationsEmptyTitle": "手机上没有通知",
   "pagesRefreshCurrentNotifications": "刷新当前通知",
   "pagesNotificationsPartial": "这里只能显示部分手机通知。其余通知请在手机上查看。",
   "pagesToday": "今天",
@@ -3953,7 +3997,7 @@
   "pagesCallsIdleMessage": "来电时，这里会显示是谁打来的。",
   "pagesOpening": "正在打开…",
   "pagesCallsOpenPhone": "打开手机电话",
-  "pagesCallsAnswerOnScreen": "在手机画面接听",
+  "pagesCallsAnswerOnScreen": "打开手机画面接听",
   "pagesCallsOpenCallScreen": "打开手机通话界面",
   "pagesCallsReadInterrupted": "暂时无法读取来电状态。请直接在手机上查看。",
   "pagesCallsEnableObservation": "重新接收",
@@ -3999,11 +4043,8 @@
   "pagesWindowCloseUnconfirmed": "暂时无法确认窗口是否已关闭。请先查看窗口状态。",
   "pagesLaunchStillPending": "不确定应用有没有打开。请看一眼手机，没打开就再点一次。",
   "pagesRecheckAction": "重新检查",
-  "pagesLaunchCloseTitle": "关闭本次打开记录？",
-  "pagesLaunchCloseMessage": "仅结束本次跟踪及所属捕获，手机上的应用任务保留。之后重新打开可能迁移现有任务。",
-  "pagesLaunchCloseAction": "关闭记录",
+  "pagesLaunchCloseMessage": "这会停止本次画面，不会强制关闭手机上的应用。重新打开时，已有任务可能会移到新窗口。",
   "pagesRouteErrorTitle": "暂时无法打开",
-  "pagesRouteErrorMessage": "这项内容当前不可用",
   "pagesBackToDevices": "返回设备列表",
   "pagesCloseWindow": "关闭窗口",
   "pagesReload": "重新读取",
@@ -4062,5 +4103,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pagesRetryAfterUpdate": "更新后重新读取",
+  "settingsIdentityNoDevices": "目前没有设备使用全局密钥。更换后，新连接将使用新密钥。"
 }

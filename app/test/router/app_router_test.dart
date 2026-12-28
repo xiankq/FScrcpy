@@ -194,7 +194,8 @@ void main() {
     await _settle(tester);
     await tester.restartAndRestore();
     await _settle(tester);
-    expect(find.text('找不到这项内容。请返回设备列表重新选择。'), findsOneWidget);
+    expect(find.text('找不到这项内容'), findsOneWidget);
+    expect(find.text('返回设备列表'), findsOneWidget);
     expect(router.canPop(), isTrue);
     router.pop();
     await _settle(tester);

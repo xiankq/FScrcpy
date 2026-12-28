@@ -955,20 +955,8 @@ abstract class AppLocalizations {
   /// No description provided for @controlCloseLaunchTitle.
   ///
   /// In zh, this message translates to:
-  /// **'关闭本次打开记录？'**
+  /// **'结束这次尝试？'**
   String get controlCloseLaunchTitle;
-
-  /// No description provided for @controlCloseLaunchMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'应用会留在手机上。之后可以重新打开它的窗口。'**
-  String get controlCloseLaunchMessage;
-
-  /// No description provided for @controlCloseLaunchConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'确认关闭'**
-  String get controlCloseLaunchConfirm;
 
   /// No description provided for @controlSleepUnconfirmed.
   ///
@@ -1075,7 +1063,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlLaunchRecordClosed.
   ///
   /// In zh, this message translates to:
-  /// **'本次打开记录已关闭，手机上的应用任务已保留。可明确选择重新打开。'**
+  /// **'这次尝试已结束。需要时可以重新打开。'**
   String get controlLaunchRecordClosed;
 
   /// No description provided for @controlRecheckingActivity.
@@ -1495,7 +1483,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlReadOnlyCheck.
   ///
   /// In zh, this message translates to:
-  /// **'只读检查'**
+  /// **'检查画面状态'**
   String get controlReadOnlyCheck;
 
   /// No description provided for @controlReopen.
@@ -1525,7 +1513,7 @@ abstract class AppLocalizations {
   /// No description provided for @controlCloseLaunchRecord.
   ///
   /// In zh, this message translates to:
-  /// **'关闭本次打开记录'**
+  /// **'结束这次尝试'**
   String get controlCloseLaunchRecord;
 
   /// No description provided for @controlResumesAfterReconnect.
@@ -1939,7 +1927,7 @@ abstract class AppLocalizations {
   /// No description provided for @routerContentNotFound.
   ///
   /// In zh, this message translates to:
-  /// **'找不到这项内容。请返回设备列表重新选择。'**
+  /// **'找不到这项内容'**
   String get routerContentNotFound;
 
   /// No description provided for @routerScreenshotExpired.
@@ -2031,6 +2019,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'{device}，{stage}'**
   String controlOpeningSemantics(String device, String stage);
+
+  /// No description provided for @controlCurrentClarity.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前 · {quality}'**
+  String controlCurrentClarity(String quality);
 
   /// No description provided for @coreFilesExecutorClosed.
   ///
@@ -5485,7 +5479,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysBackgroundAndroidReasonRunning.
   ///
   /// In zh, this message translates to:
-  /// **'应用在后台时会尝试保持连接，系统省电设置或网络变化可能中断。'**
+  /// **'后台连接已开启。省电设置或网络变化可能中断连接。'**
   String get sysBackgroundAndroidReasonRunning;
 
   /// No description provided for @sysBackgroundAndroidReasonRunningBattery.
@@ -5503,7 +5497,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysBackgroundAndroidReasonSystemBattery.
   ///
   /// In zh, this message translates to:
-  /// **'系统结束了后台连接，回到 FScrcpy 时会重新开启。FScrcpy 的电池使用受限制，系统可能再次结束它。'**
+  /// **'系统已停止后台连接。回到 FScrcpy 后会重连。电池设置可能会再次限制后台运行。'**
   String get sysBackgroundAndroidReasonSystemBattery;
 
   /// No description provided for @sysBackgroundAndroidReasonUser.
@@ -7615,7 +7609,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysErrorStorageVersion.
   ///
   /// In zh, this message translates to:
-  /// **'本机数据来自较新版本。更新应用后再试。'**
+  /// **'本机数据由较新版本写入，原文件已保留。请从原安装渠道更新 FScrcpy。'**
   String get sysErrorStorageVersion;
 
   /// No description provided for @sysErrorUsbUnsupported.
@@ -9172,6 +9166,12 @@ abstract class AppLocalizations {
   /// **'停止连接'**
   String get devicesStopConnectionAction;
 
+  /// No description provided for @devicesStopReconnect.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止自动重连'**
+  String get devicesStopReconnect;
+
   /// No description provided for @devicesDisconnectUnconfirmed.
   ///
   /// In zh, this message translates to:
@@ -9250,22 +9250,10 @@ abstract class AppLocalizations {
   /// **'添加第一台设备'**
   String get devicesWelcomeTitle;
 
-  /// No description provided for @devicesWelcomeCan.
-  ///
-  /// In zh, this message translates to:
-  /// **'看手机屏幕并直接操作，收通知和来电提醒，传照片和文件'**
-  String get devicesWelcomeCan;
-
-  /// No description provided for @devicesWelcomeNoInstall.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机上不用装应用，支持 Android 手机'**
-  String get devicesWelcomeNoInstall;
-
   /// No description provided for @devicesWelcomeSteps.
   ///
   /// In zh, this message translates to:
-  /// **'首次连接要在另一台设备上允许调试。只授权可信设备。'**
+  /// **'准备好要控制的 Android 手机。首次连接要在那台手机上允许调试，只授权可信设备。'**
   String get devicesWelcomeSteps;
 
   /// No description provided for @devicesAlertsOfferTitle.
@@ -9277,7 +9265,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesAlertsOfferMessage.
   ///
   /// In zh, this message translates to:
-  /// **'选择在本机接收的提醒。之后可在设置中更改。'**
+  /// **'允许系统提醒后，本机会按以下选择提醒你。'**
   String get devicesAlertsOfferMessage;
 
   /// No description provided for @devicesAlertsOfferAccept.
@@ -9307,13 +9295,13 @@ abstract class AppLocalizations {
   /// No description provided for @devicesOpenUnavailableConnecting.
   ///
   /// In zh, this message translates to:
-  /// **'无法打开，设备正在连接。'**
+  /// **'连上后可用'**
   String get devicesOpenUnavailableConnecting;
 
   /// No description provided for @devicesOpenUnavailableOffline.
   ///
   /// In zh, this message translates to:
-  /// **'无法打开，请先连接设备。'**
+  /// **'连接后可使用文件、相册和通知。'**
   String get devicesOpenUnavailableOffline;
 
   /// No description provided for @devicesClipboardSyncConfirmTitle.
@@ -9880,6 +9868,12 @@ abstract class AppLocalizations {
   /// **'请换一根可传输数据的 USB 线，解锁手机并允许 USB 调试。'**
   String get devicesCheckUsbMessage;
 
+  /// No description provided for @devicesAllowUsb.
+  ///
+  /// In zh, this message translates to:
+  /// **'解锁手机，在 USB 调试提示中点「允许」。'**
+  String get devicesAllowUsb;
+
   /// No description provided for @devicesCheckNetworkDenied.
   ///
   /// In zh, this message translates to:
@@ -10006,6 +10000,18 @@ abstract class AppLocalizations {
   /// **'相册'**
   String get devicesShortcutGallery;
 
+  /// No description provided for @devicesBrowsePhotos.
+  ///
+  /// In zh, this message translates to:
+  /// **'浏览 {device} 的照片'**
+  String devicesBrowsePhotos(String device);
+
+  /// No description provided for @devicesOpenNamedApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开 {device} 上的{app}应用'**
+  String devicesOpenNamedApp(String device, String app);
+
   /// No description provided for @devicesShortcutNotifications.
   ///
   /// In zh, this message translates to:
@@ -10107,18 +10113,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'当前没有正在运行的应用'**
   String get devicesNoRunningApps;
-
-  /// No description provided for @devicesRunningAppsOffline.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接后查看正在运行的应用。'**
-  String get devicesRunningAppsOffline;
-
-  /// No description provided for @devicesFavoritesNeedConnection.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接设备后可添加常用应用。'**
-  String get devicesFavoritesNeedConnection;
 
   /// No description provided for @devicesFavoriteApps.
   ///
@@ -10447,7 +10441,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupWayQrHint.
   ///
   /// In zh, this message translates to:
-  /// **'最省事，手机扫一下就连上'**
+  /// **'用被控手机的「无线调试」扫码'**
   String get setupWayQrHint;
 
   /// No description provided for @setupWayUsbTitle.
@@ -10459,7 +10453,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupWayUsbHint.
   ///
   /// In zh, this message translates to:
-  /// **'插上就能连，画面最稳'**
+  /// **'需要支持数据传输的 USB 线'**
   String get setupWayUsbHint;
 
   /// No description provided for @setupWayCodeTitle.
@@ -10543,7 +10537,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupHelpTitle.
   ///
   /// In zh, this message translates to:
-  /// **'打开手机的调试开关'**
+  /// **'打开无线调试'**
   String get setupHelpTitle;
 
   /// No description provided for @setupHelpStepDeveloper.
@@ -10555,7 +10549,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupHelpStepWireless.
   ///
   /// In zh, this message translates to:
-  /// **'再搜「无线调试」并打开。用数据线的话，打开的是「USB 调试」。'**
+  /// **'在设置中搜索「无线调试」并打开。'**
   String get setupHelpStepWireless;
 
   /// No description provided for @setupHelpStepPair.
@@ -10627,7 +10621,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupHelpHuaweiNote.
   ///
   /// In zh, this message translates to:
-  /// **'调试开关在「系统和更新 › 开发人员选项」里。没有「无线调试」的机型用数据线。'**
+  /// **'调试开关在「系统和更新 › 开发人员选项」里。'**
   String get setupHelpHuaweiNote;
 
   /// No description provided for @setupIpHelp.
@@ -10699,7 +10693,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupPairingCodeHint.
   ///
   /// In zh, this message translates to:
-  /// **'在手机的无线调试中选择「使用配对码配对」。'**
+  /// **'在手机的「无线调试」里选「使用配对码配对设备」。地址、端口和六位码都在弹窗里。'**
   String get setupPairingCodeHint;
 
   /// No description provided for @setupLegacyTcpHint.
@@ -10711,7 +10705,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupWirelessHint.
   ///
   /// In zh, this message translates to:
-  /// **'使用手机无线调试主页面的连接地址和端口。'**
+  /// **'填「无线调试」主页的连接地址和端口，别用配对码窗口里的端口。'**
   String get setupWirelessHint;
 
   /// No description provided for @setupAuthRejectedLegacy.
@@ -10975,7 +10969,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupUsbDetectedMessage.
   ///
   /// In zh, this message translates to:
-  /// **'选择下方设备，继续 USB 授权。'**
+  /// **'请按设备名称和序列号核对手机。'**
   String get setupUsbDetectedMessage;
 
   /// No description provided for @setupUsbNotDetectedMessage.
@@ -11260,6 +11254,24 @@ abstract class AppLocalizations {
   /// **'正在断开…'**
   String get devicesDisconnecting;
 
+  /// No description provided for @setupUsbHelpTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开 USB 调试'**
+  String get setupUsbHelpTitle;
+
+  /// No description provided for @setupHelpStepUsb.
+  ///
+  /// In zh, this message translates to:
+  /// **'在「开发者选项」中打开「USB 调试」。插好数据线，在手机上允许调试。'**
+  String get setupHelpStepUsb;
+
+  /// No description provided for @devicesViewCall.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看来电'**
+  String get devicesViewCall;
+
   /// No description provided for @transfersBatchWarning.
   ///
   /// In zh, this message translates to:
@@ -11275,7 +11287,7 @@ abstract class AppLocalizations {
   /// No description provided for @transfersReplaceMore.
   ///
   /// In zh, this message translates to:
-  /// **'比较或替换…'**
+  /// **'处理同名文件…'**
   String get transfersReplaceMore;
 
   /// No description provided for @transfersResolveConflict.
@@ -11389,14 +11401,14 @@ abstract class AppLocalizations {
   /// No description provided for @filesDeleteMessage.
   ///
   /// In zh, this message translates to:
-  /// **'将从 {device} 的 {path} 删除所选内容。'**
+  /// **'将从 {device} 的 {path} 删除所选内容。删除后无法在本机恢复。'**
   String filesDeleteMessage(String device, String path);
 
   /// No description provided for @filesDeleteConfirm.
   ///
   /// In zh, this message translates to:
-  /// **'删除'**
-  String get filesDeleteConfirm;
+  /// **'删除 {count} 项'**
+  String filesDeleteConfirm(int count);
 
   /// No description provided for @filesDeleteNeedsReconnect.
   ///
@@ -11827,7 +11839,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesWillSendTo.
   ///
   /// In zh, this message translates to:
-  /// **'文件将发送到 {device} · {path}'**
+  /// **'目标为 {device} 的 {path}。返回预览后再发送。'**
   String filesWillSendTo(String device, String path);
 
   /// No description provided for @filesKindPdf.
@@ -11977,7 +11989,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesSearchEmptyMessage.
   ///
   /// In zh, this message translates to:
-  /// **'按文件名查找，也可选择类型。搜索只读取名称，结果会随可访问范围检查逐步出现。'**
+  /// **'只找视频时，选「视频」就能搜索，文件名可以留空。'**
   String get filesSearchEmptyMessage;
 
   /// No description provided for @filesSearchLocationFailed.
@@ -12768,7 +12780,7 @@ abstract class AppLocalizations {
   /// No description provided for @transfersTwoVersions.
   ///
   /// In zh, this message translates to:
-  /// **'两个版本'**
+  /// **'来源和去向'**
   String get transfersTwoVersions;
 
   /// No description provided for @transfersThisSend.
@@ -13422,7 +13434,7 @@ abstract class AppLocalizations {
   /// No description provided for @transfersSaveNoReceipt.
   ///
   /// In zh, this message translates to:
-  /// **'还没保存完'**
+  /// **'暂时无法确认是否已保存'**
   String get transfersSaveNoReceipt;
 
   /// No description provided for @transfersCloudSyncNote.
@@ -13725,6 +13737,42 @@ abstract class AppLocalizations {
   /// **'{year} 年 {month} 月 {day} 日'**
   String galleryDateWithYear(String year, String month, String day);
 
+  /// No description provided for @filesSendCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'发送 {count} 项'**
+  String filesSendCount(int count);
+
+  /// No description provided for @transfersReviewReplace.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一步，确认替换'**
+  String get transfersReviewReplace;
+
+  /// No description provided for @gallerySelectGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'全选这一组'**
+  String get gallerySelectGroup;
+
+  /// No description provided for @galleryDeselectGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消选择这一组'**
+  String get galleryDeselectGroup;
+
+  /// No description provided for @filesSendImmediately.
+  ///
+  /// In zh, this message translates to:
+  /// **'选好后直接发送'**
+  String get filesSendImmediately;
+
+  /// No description provided for @filesReviewFirst.
+  ///
+  /// In zh, this message translates to:
+  /// **'先核对内容再发送'**
+  String get filesReviewFirst;
+
   /// No description provided for @settingsSaveFailed.
   ///
   /// In zh, this message translates to:
@@ -13911,6 +13959,12 @@ abstract class AppLocalizations {
   /// **'后台运行'**
   String get settingsBackgroundRunTitle;
 
+  /// No description provided for @settingsAllowBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'允许后台运行'**
+  String get settingsAllowBackground;
+
   /// No description provided for @settingsMediaCacheTitle.
   ///
   /// In zh, this message translates to:
@@ -14076,7 +14130,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCheckForUpdatesTitle.
   ///
   /// In zh, this message translates to:
-  /// **'检查更新'**
+  /// **'软件更新'**
   String get settingsCheckForUpdatesTitle;
 
   /// No description provided for @settingsCheckAction.
@@ -14436,7 +14490,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsReviewReplaceAction.
   ///
   /// In zh, this message translates to:
-  /// **'核对替换影响'**
+  /// **'查看受影响的设备'**
   String get settingsReviewReplaceAction;
 
   /// No description provided for @settingsPrivateKeyLabel.
@@ -14868,7 +14922,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRecordsExportSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'保存为文件，可以在其他电脑或手机上导入'**
+  /// **'导出设备与偏好，不含手机授权'**
   String get settingsRecordsExportSubtitle;
 
   /// No description provided for @settingsRecordsImportTitle.
@@ -15026,12 +15080,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'正在清理…'**
   String get settingsCacheClearing;
-
-  /// No description provided for @settingsCacheClearReclaimable.
-  ///
-  /// In zh, this message translates to:
-  /// **'清理可释放的暂存'**
-  String get settingsCacheClearReclaimable;
 
   /// No description provided for @settingsImportPreviewTitle.
   ///
@@ -15360,7 +15408,7 @@ abstract class AppLocalizations {
   /// No description provided for @pagesNotificationsUnreadable.
   ///
   /// In zh, this message translates to:
-  /// **'暂时无法读取手机通知'**
+  /// **'没能读取手机通知'**
   String get pagesNotificationsUnreadable;
 
   /// No description provided for @pagesNotificationsLimited.
@@ -15372,14 +15420,8 @@ abstract class AppLocalizations {
   /// No description provided for @pagesNotificationsUnreadableMessage.
   ///
   /// In zh, this message translates to:
-  /// **'无法读取手机通知。请解锁手机后刷新，也可以直接在手机上查看。'**
+  /// **'可以刷新列表，或打开手机屏幕查看。'**
   String get pagesNotificationsUnreadableMessage;
-
-  /// No description provided for @pagesViewOnPhone.
-  ///
-  /// In zh, this message translates to:
-  /// **'在手机上查看'**
-  String get pagesViewOnPhone;
 
   /// No description provided for @pagesEnableNotificationsAndCalls.
   ///
@@ -15390,14 +15432,8 @@ abstract class AppLocalizations {
   /// No description provided for @pagesNotificationsEmptyTitle.
   ///
   /// In zh, this message translates to:
-  /// **'没有当前通知'**
+  /// **'手机上没有通知'**
   String get pagesNotificationsEmptyTitle;
-
-  /// No description provided for @pagesNotificationsEmptyMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'这里只显示仍有效的通知，不建立长期通知档案。'**
-  String get pagesNotificationsEmptyMessage;
 
   /// No description provided for @pagesRefreshCurrentNotifications.
   ///
@@ -15546,7 +15582,7 @@ abstract class AppLocalizations {
   /// No description provided for @pagesCallsAnswerOnScreen.
   ///
   /// In zh, this message translates to:
-  /// **'在手机画面接听'**
+  /// **'打开手机画面接听'**
   String get pagesCallsAnswerOnScreen;
 
   /// No description provided for @pagesCallsOpenCallScreen.
@@ -15777,35 +15813,17 @@ abstract class AppLocalizations {
   /// **'重新检查'**
   String get pagesRecheckAction;
 
-  /// No description provided for @pagesLaunchCloseTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭本次打开记录？'**
-  String get pagesLaunchCloseTitle;
-
   /// No description provided for @pagesLaunchCloseMessage.
   ///
   /// In zh, this message translates to:
-  /// **'仅结束本次跟踪及所属捕获，手机上的应用任务保留。之后重新打开可能迁移现有任务。'**
+  /// **'这会停止本次画面，不会强制关闭手机上的应用。重新打开时，已有任务可能会移到新窗口。'**
   String get pagesLaunchCloseMessage;
-
-  /// No description provided for @pagesLaunchCloseAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭记录'**
-  String get pagesLaunchCloseAction;
 
   /// No description provided for @pagesRouteErrorTitle.
   ///
   /// In zh, this message translates to:
   /// **'暂时无法打开'**
   String get pagesRouteErrorTitle;
-
-  /// No description provided for @pagesRouteErrorMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'这项内容当前不可用'**
-  String get pagesRouteErrorMessage;
 
   /// No description provided for @pagesBackToDevices.
   ///
@@ -16016,6 +16034,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已连接 · {transport}'**
   String pagesShareConnectedVia(String transport);
+
+  /// No description provided for @pagesRetryAfterUpdate.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新后重新读取'**
+  String get pagesRetryAfterUpdate;
+
+  /// No description provided for @settingsIdentityNoDevices.
+  ///
+  /// In zh, this message translates to:
+  /// **'目前没有设备使用全局密钥。更换后，新连接将使用新密钥。'**
+  String get settingsIdentityNoDevices;
 }
 
 class _AppLocalizationsDelegate

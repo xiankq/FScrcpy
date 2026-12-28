@@ -10,10 +10,10 @@ import 'package:fscrcpy/styles/locale.dart';
 /// 两列入口之间的间距（Ardot F1 2:1321 类型入口：行列间距 8）。
 const _entryGap = DesignTokens.spacingSm;
 
-/// 文件类型入口（Ardot 37:2267）：内距左右 16、上下 12，色块与名称间距 12，圆角 16。
+/// 文件类型入口（Ardot 37:2267）：内距左右 16、上下 8，色块与名称间距 12，圆角 16。
 const _entryPadding = EdgeInsets.symmetric(
   horizontal: DesignTokens.spacingLg,
-  vertical: DesignTokens.spacingMd,
+  vertical: DesignTokens.spacingSm,
 );
 const _entryGlyphGap = DesignTokens.spacingMd;
 

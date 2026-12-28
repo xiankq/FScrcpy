@@ -58,7 +58,9 @@ class FolderListTile extends StatelessWidget {
       ),
       title: WordSafeText(folder.name),
       titleMaxLines: 2,
-      subtitle: date.isEmpty ? null : Text(date),
+      subtitle: date.isEmpty
+          ? null
+          : Text(date, style: AppTypography.of(context).footnote),
       trailing: selectionActive
           ? _ListSelectionSlot(
               selected: selected,
@@ -113,7 +115,7 @@ class FileListTile extends StatelessWidget {
           ? FileUnavailableNote(unavailableReason)
           : detail.isEmpty
           ? null
-          : Text(detail),
+          : Text(detail, style: AppTypography.of(context).footnote),
       trailing: selectionActive
           ? _ListSelectionSlot(selected: selected, enabled: fileCanManage(file))
           : null,

@@ -50,11 +50,11 @@ const tileRowSeparatorIndent =
     DesignTokens.componentIconTileSize +
     DesignTokens.componentListRowGap;
 
-/// 前导为设备块时的分隔线起点（16 + 52 + 16）。
+const deviceRowGap = DesignTokens.spacingSm;
 const deviceRowSeparatorIndent =
     DesignTokens.componentListRowPadding +
     DesignTokens.componentDeviceTileSize +
-    DesignTokens.componentListRowGap;
+    deviceRowGap;
 
 /// 由 `SettingsGroup` 为每一行提供，行按下时上报，以隐藏自己及上一行的分隔线。
 class ListGroupSlot extends InheritedWidget {
@@ -300,7 +300,9 @@ class AppListRow extends StatelessWidget implements GroupedRow {
             : listRowHeight,
         minVerticalPadding: listRowVerticalPadding,
         minLeadingWidth: DesignTokens.componentIconTileSize,
-        horizontalTitleGap: DesignTokens.componentListRowGap,
+        horizontalTitleGap: leading is DeviceIdentity || leading is DeviceBlock
+            ? deviceRowGap
+            : DesignTokens.componentListRowGap,
         splashColor: colors.page.withAlpha(0),
         focusColor: colors.pressed,
         hoverColor: colors.pressed,

@@ -117,6 +117,8 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
                   ok: connected,
                   message: data.usbBackendAvailable == false
                       ? context.l10n.devicesCheckUsbUnsupportedMessage
+                      : unauthorized
+                      ? context.l10n.devicesAllowUsb
                       : context.l10n.devicesCheckUsbMessage,
                 )
               else
@@ -162,7 +164,10 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
               SectionTitle(context.l10n.devicesConnectionChecks, first: true),
               SettingsGroup(
                 children: [
-                  for (final check in checks)
+                  for (final check in [
+                    ...checks.where((c) => !c.ok),
+                    ...checks.where((c) => c.ok),
+                  ])
                     AppListRow(
                       title: Text(check.name),
                       subtitle: check.ok ? null : Text(check.message),
@@ -174,15 +179,6 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
                         color: check.ok ? colors.success : colors.warning,
                       ),
                     ),
-                ],
-              ),
-              if ((current.reason ?? '').isNotEmpty)
-                StateNote(context.l10n.devicesConnectionProblem),
-            ];
-            final actions = <Widget>[
-              const SizedBox(height: DesignTokens.componentListSectionGap),
-              SettingsGroup(
-                children: [
                   if (networkDenied && systemSettings.canOpen(.localNetwork))
                     ActionRow(
                       icon: LucideIcons.wifi,
@@ -207,6 +203,8 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
                   ),
                 ],
               ),
+              if ((current.reason ?? '').isNotEmpty)
+                StateNote(context.l10n.devicesConnectionProblem),
               SectionTitle(context.l10n.devicesFeatureChecks),
               DeviceFunctionChecks(device: current, refreshKey: revision.value),
             ];
@@ -218,7 +216,7 @@ class ConnectionDiagnosticsPage extends HookConsumerWidget {
                   PageChromePadding.of(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [...details, ...actions],
+                children: details,
               ),
             );
           },
