@@ -9,6 +9,7 @@ export 'package:fscrcpy/core/identity/models/authorization_identity.dart';
 
 /// 应用允许修改全局主控身份；已配对设备的专属身份继续由连接尝试管理。
 abstract interface class IdentityManagement {
+  Set<String> get globalDeviceIds;
   Future<AuthorizationIdentity> readGlobal();
   Future<AuthorizationIdentity> importGlobal(String privateKeyPem);
   Future<AuthorizationIdentity> resetGlobal();
@@ -34,6 +35,12 @@ final class IdentityManager implements IdentityManagement {
     if (isDisposed()) {
       throw RequestFailure('disposed', l10n.sysIdentityOwnerClosed);
     }
+  }
+
+  @override
+  Set<String> get globalDeviceIds {
+    _requireActive();
+    return keys.globalDeviceIds;
   }
 
   @override

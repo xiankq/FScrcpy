@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
@@ -17,14 +19,15 @@ const _tileSize = DesignTokens.componentDeviceTileSize;
 class ContentShortcuts extends ConsumerWidget {
   const ContentShortcuts({
     super.key,
-    required this.deviceId,
+    required this.device,
     required this.enabled,
   });
-  final String deviceId;
+  final DeviceSnapshot device;
   final bool enabled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final deviceId = device.id;
     final notices = enabled
         ? ref.watch(
             deviceNotificationsSnapshotProvider(deviceId).select(
@@ -61,6 +64,9 @@ class ContentShortcuts extends ConsumerWidget {
         () => NotificationsRoute(deviceId: deviceId).push<void>(context),
       ),
     ];
+    String description(IconData icon, String label) => icon == AppIcons.gallery
+        ? context.l10n.devicesBrowsePhotos(deviceName(device))
+        : label;
     return Material(
       type: MaterialType.transparency,
       child: Padding(
@@ -95,13 +101,13 @@ class ContentShortcuts extends ConsumerWidget {
                     child: Semantics(
                       button: true,
                       enabled: enabled,
-                      label: label,
+                      label: description(icon, label),
                       value: notices > 0 && icon == AppIcons.notifications
                           ? '$notices'
                           : null,
                       child: AppTooltip(
                         excludeFromSemantics: true,
-                        message: label,
+                        message: description(icon, label),
                         child: InkWell(
                           onTap: enabled ? open : null,
                           customBorder: const RoundedSuperellipseBorder(
@@ -127,7 +133,9 @@ class ContentShortcuts extends ConsumerWidget {
                                         icon == AppIcons.notifications,
                                     child: FeatureIcon(
                                       icon,
-                                      color: tone,
+                                      color: enabled
+                                          ? tone.withValues(alpha: .88)
+                                          : tone,
                                       size: _tileSize,
                                     ),
                                   ),

@@ -30,6 +30,7 @@
   "settingsNotificationAlertsTitle": "通知提醒",
   "settingsCallAlertsTitle": "来电提醒",
   "settingsBackgroundRunTitle": "后台运行",
+  "settingsAllowBackground": "允许后台运行",
   "settingsMediaCacheTitle": "媒体暂存",
   "settingsDataPreferencesTitle": "设备记录与恢复",
   "settingsAdbIdentityTitle": "授权密钥",
@@ -88,7 +89,7 @@
       }
     }
   },
-  "settingsCheckForUpdatesTitle": "检查更新",
+  "settingsCheckForUpdatesTitle": "软件更新",
   "settingsCheckAction": "检查",
   "settingsPreviewUpdatesTitle": "接收预览版更新",
   "settingsPreviewUpdatesDescription": "检查更新时包括预览版。预览版更早提供新功能，但可能不稳定。",
@@ -169,7 +170,7 @@
   "settingsPickPemTitle": "选择 PEM 私钥文件",
   "settingsKeyFileTooLarge": "密钥文件太大。请选择不超过 32 KB 的文件。",
   "settingsSelectedFileUnreadable": "无法读取所选文件，请重新选择。",
-  "settingsReviewReplaceAction": "核对替换影响",
+  "settingsReviewReplaceAction": "查看受影响的设备",
   "settingsPrivateKeyLabel": "私钥文本",
   "settingsPrivateKeyHint": "粘贴 RSA 私钥",
   "settingsChooseFileAction": "选取文件",
@@ -279,7 +280,7 @@
   "settingsRecordsImportedNeedsReload": "设备记录已导入。请点「重新加载记录」，无需再次导入。",
   "settingsRecordsReloadAction": "重新加载记录",
   "settingsRecordsExportTitle": "导出记录",
-  "settingsRecordsExportSubtitle": "保存为文件，可以在其他电脑或手机上导入",
+  "settingsRecordsExportSubtitle": "导出设备与偏好，不含手机授权",
   "settingsRecordsImportTitle": "导入记录",
   "settingsRecordsImportSubtitle": "导入前可预览将新增的设备",
   "settingsRecordsFooter": "记录包含设备名称、连接方式和偏好，不含手机授权。",
@@ -334,7 +335,6 @@
   "settingsCacheShareUnconfirmed": "暂时无法确认分享是否完成。请先查看接收文件的应用。",
   "settingsCacheSystemShare": "系统分享",
   "settingsCacheClearing": "正在清理…",
-  "settingsCacheClearReclaimable": "清理可释放的暂存",
   "settingsImportPreviewTitle": "导入预览",
   "settingsImportRecordsAction": "导入 {count} 条记录",
   "@settingsImportRecordsAction": {
@@ -434,13 +434,11 @@
   "pagesNotificationsOpenOnPhoneFailed": "无法在手机上打开通知。请解锁手机后再试。",
   "pagesNotificationsNeedsSetup": "通知访问需要设置",
   "pagesNotificationsStopped": "已停止接收通知",
-  "pagesNotificationsUnreadable": "暂时无法读取手机通知",
+  "pagesNotificationsUnreadable": "没能读取手机通知",
   "pagesNotificationsLimited": "通知同步受限",
-  "pagesNotificationsUnreadableMessage": "无法读取手机通知。请解锁手机后刷新，也可以直接在手机上查看。",
-  "pagesViewOnPhone": "在手机上查看",
+  "pagesNotificationsUnreadableMessage": "可以刷新列表，或打开手机屏幕查看。",
   "pagesEnableNotificationsAndCalls": "开启通知与来电",
-  "pagesNotificationsEmptyTitle": "没有当前通知",
-  "pagesNotificationsEmptyMessage": "这里只显示仍有效的通知，不建立长期通知档案。",
+  "pagesNotificationsEmptyTitle": "手机上没有通知",
   "pagesRefreshCurrentNotifications": "刷新当前通知",
   "pagesNotificationsPartial": "这里只能显示部分手机通知。其余通知请在手机上查看。",
   "pagesToday": "今天",
@@ -496,7 +494,7 @@
   "pagesCallsIdleMessage": "来电时，这里会显示是谁打来的。",
   "pagesOpening": "正在打开…",
   "pagesCallsOpenPhone": "打开手机电话",
-  "pagesCallsAnswerOnScreen": "在手机画面接听",
+  "pagesCallsAnswerOnScreen": "打开手机画面接听",
   "pagesCallsOpenCallScreen": "打开手机通话界面",
   "pagesCallsReadInterrupted": "暂时无法读取来电状态。请直接在手机上查看。",
   "pagesCallsEnableObservation": "重新接收",
@@ -542,11 +540,8 @@
   "pagesWindowCloseUnconfirmed": "暂时无法确认窗口是否已关闭。请先查看窗口状态。",
   "pagesLaunchStillPending": "不确定应用有没有打开。请看一眼手机，没打开就再点一次。",
   "pagesRecheckAction": "重新检查",
-  "pagesLaunchCloseTitle": "关闭本次打开记录？",
-  "pagesLaunchCloseMessage": "仅结束本次跟踪及所属捕获，手机上的应用任务保留。之后重新打开可能迁移现有任务。",
-  "pagesLaunchCloseAction": "关闭记录",
+  "pagesLaunchCloseMessage": "这会停止本次画面，不会强制关闭手机上的应用。重新打开时，已有任务可能会移到新窗口。",
   "pagesRouteErrorTitle": "暂时无法打开",
-  "pagesRouteErrorMessage": "这项内容当前不可用",
   "pagesBackToDevices": "返回设备列表",
   "pagesCloseWindow": "关闭窗口",
   "pagesReload": "重新读取",
@@ -605,5 +600,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pagesRetryAfterUpdate": "更新后重新读取",
+  "settingsIdentityNoDevices": "目前没有设备使用全局密钥。更换后，新连接将使用新密钥。"
 }

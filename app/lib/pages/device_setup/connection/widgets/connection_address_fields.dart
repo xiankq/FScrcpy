@@ -96,6 +96,15 @@ class ConnectionAddressFields extends HookWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          pairing
+              ? context.l10n.setupPairingCodeHint
+              : legacyTcp
+              ? context.l10n.setupLegacyTcpHint
+              : context.l10n.setupWirelessHint,
+          style: type.subheadline.copyWith(color: colors.textSecondary),
+        ),
+        const SizedBox(height: DesignTokens.spacingLg),
         LayoutBuilder(
           builder: (context, constraints) {
             final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -134,15 +143,6 @@ class ConnectionAddressFields extends HookWidget {
                 : context.l10n.setupPairingCodeInvalid,
           ),
         ],
-        const SizedBox(height: DesignTokens.spacingLg),
-        Text(
-          pairing
-              ? context.l10n.setupPairingCodeHint
-              : legacyTcp
-              ? context.l10n.setupLegacyTcpHint
-              : context.l10n.setupWirelessHint,
-          style: type.subheadline.copyWith(color: colors.textSecondary),
-        ),
       ],
     );
   }

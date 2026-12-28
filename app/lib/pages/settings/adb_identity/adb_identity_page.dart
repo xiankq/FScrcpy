@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:fscrcpy/widgets/single_line_text.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,7 +48,17 @@ class AdbIdentityPage extends HookConsumerWidget {
     final future = useMemoized(source.readGlobal, [source, revision.value]);
     final result = useFuture(future, preserveState: false);
     final data = result.data;
-    String warning(AppLocalizations l10n) => l10n.settingsIdentityChangeWarning;
+    String warning(AppLocalizations l10n) {
+      final devices = ref.read(deviceListProvider);
+      final affected = source.globalDeviceIds;
+      if (affected.isEmpty) return l10n.settingsIdentityNoDevices;
+      final names = affected.map((id) {
+        final device = devices.device(id);
+        return device == null ? id : deviceName(device);
+      });
+      return '${l10n.settingsIdentityChangeWarning}\n\n${names.join('\n')}';
+    }
+
     Future<void> change(Future<AuthorizationIdentity> Function() update) async {
       if (!ownsScope() || busy.value) return;
       busy.value = true;
@@ -204,7 +215,7 @@ class _PrivateKeyInput extends HookWidget {
     useListenable(pem);
     final loading = useState(false);
     final fileError = useState<AppText?>(null);
-    // 用户点过「检查并替换」或选了文件后才显示格式问题；问题在显示时按界面语言生成。
+    // 用户点过「查看受影响的设备」或选了文件后才显示格式问题；问题在显示时按界面语言生成。
     final checking = useState(false);
     final problem = checking.value ? validateAdbPrivateKeyPem(pem.text) : null;
     Future<void> pickFile() async {

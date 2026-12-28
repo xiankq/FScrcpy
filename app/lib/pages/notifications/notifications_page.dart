@@ -250,33 +250,43 @@ class NotificationsPage extends HookConsumerWidget {
 
           final state = data.status;
           if (notifications.isEmpty && state != .available) {
+            final l10n = context.l10n;
+            if (state == .checking || state == .starting) {
+              return PageChromeBody(
+                child: EmptyContent(
+                  icon: LucideIcons.bell,
+                  title: state == .checking
+                      ? l10n.commonStatusChecking
+                      : l10n.commonStatusStarting,
+                  action: const ContentLoadingIndicator(),
+                ),
+              );
+            }
+            final stopped = state == .stopped;
             return PageChromeBody(
               child: EmptyContent(
                 icon: LucideIcons.bellOff,
-
                 scene: EmptyScene.alert,
                 title: switch (state) {
-                  .needsSetup => context.l10n.pagesNotificationsNeedsSetup,
-                  .stopped => context.l10n.pagesNotificationsStopped,
-                  .unknown ||
-                  .checking ||
-                  .starting => context.l10n.pagesNotificationsUnreadable,
-                  .available ||
-                  .limited => context.l10n.pagesNotificationsLimited,
+                  .stopped => l10n.pagesNotificationsStopped,
+                  .needsSetup => l10n.pagesNotificationsNeedsSetup,
+                  .limited => l10n.pagesNotificationsLimited,
+                  _ => l10n.pagesNotificationsUnreadable,
                 },
-                message: context.l10n.pagesNotificationsUnreadableMessage,
-                // 停用的由这里恢复；其余要在手机上处理。只给一个动作。
-                action: state == .stopped
+                message: state == .unknown
+                    ? l10n.pagesNotificationsUnreadableMessage
+                    : null,
+                action: stopped
                     ? AppButton(
                         role: AppButtonRole.primary,
                         onPressed: starting.value ? null : verify,
-                        label: context.l10n.pagesEnableNotificationsAndCalls,
+                        label: l10n.pagesEnableNotificationsAndCalls,
                       )
                     : AppButton(
                         role: AppButtonRole.primary,
                         onPressed: () =>
                             openRemoteRoute(context, deviceId: device.id),
-                        label: context.l10n.pagesViewOnPhone,
+                        label: l10n.devicesOpenPhoneScreen,
                       ),
               ),
             );
@@ -291,7 +301,6 @@ class NotificationsPage extends HookConsumerWidget {
 
                   scene: EmptyScene.sway,
                   title: context.l10n.pagesNotificationsEmptyTitle,
-                  message: context.l10n.pagesNotificationsEmptyMessage,
                   action: AppButton(
                     role: AppButtonRole.secondaryOnPage,
                     onPressed: starting.value ? null : verify,

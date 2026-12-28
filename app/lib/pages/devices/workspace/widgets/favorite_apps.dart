@@ -48,7 +48,8 @@ class FavoriteApps extends ConsumerWidget {
       }),
     );
     final favorites = saved ?? const <FavoriteDeviceApp>[];
-    // 没固定几个时用最近打开过的补上，第一次用就有内容，不用先去添加。
+    final online = device.status == .connected;
+    if (!online && favorites.isEmpty) return const SizedBox.shrink();
     final shown = [
       ...favorites,
       for (final app in recent ?? const <FavoriteDeviceApp>[])
@@ -58,12 +59,7 @@ class FavoriteApps extends ConsumerWidget {
         ))
           app,
     ].take(math.max(favorites.length, recentAppLimit)).toList();
-    final online = device.status == .connected;
     Future<void> edit() async {
-      if (favorites.isEmpty && !online) {
-        feedback(context, context.l10n.devicesFavoritesNeedConnection);
-        return;
-      }
       final next = await Navigator.of(context).push<List<FavoriteDeviceApp>>(
         MaterialPageRoute(
           builder: (_) => favorites.isEmpty
@@ -91,7 +87,7 @@ class FavoriteApps extends ConsumerWidget {
     }
     return WorkspaceAppGrid(
       title: context.l10n.devicesFavoriteApps,
-      deviceId: device.id,
+      device: device,
       apps: [
         for (final app in shown)
           DeviceApp(
@@ -104,14 +100,14 @@ class FavoriteApps extends ConsumerWidget {
         if (online) {
           openPhoneApp(context, ref, device, app);
         } else {
-          feedback(context, context.l10n.devicesOpenUnavailableOffline);
+          feedback(context, context.l10n.devicesConnectToUseFeature);
         }
       },
-      onMenu: (source, app) {
+      onMenu: (source, app) async {
         if (online) {
-          openPhoneApp(context, ref, device, app, chooseAt: source);
+          await openPhoneApp(context, ref, device, app, chooseAt: source);
         } else {
-          feedback(context, context.l10n.devicesOpenUnavailableOffline);
+          feedback(context, context.l10n.devicesConnectToUseFeature);
         }
       },
       empty: const SizedBox.shrink(),

@@ -13,7 +13,7 @@ import 'package:fscrcpy/widgets/section_title.dart';
 import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
-/// 同名文件处理（Ardot T5 2:1698 / 2:1828）：警告横幅、两个版本、处理方式单选与「继续」。
+/// 同名文件处理（Ardot T5 2:1698 / 2:1828）：警告横幅、两个版本、处理方式与对应操作。
 ///
 /// 替换在提交前再次确认，因为原文件无法恢复。
 class ConflictPanel extends HookWidget {
@@ -159,7 +159,12 @@ class ConflictPanel extends HookWidget {
         const SizedBox(height: DesignTokens.spacingXxl),
         AppButton(
           icon: LucideIcons.arrowRight,
-          label: context.l10n.transfersContinue,
+          label: switch (choice.value) {
+            .keepBoth => context.l10n.transfersKeepBoth,
+            .skip => context.l10n.transfersSkipItem,
+            .replace => context.l10n.transfersReviewReplace,
+            .ask => context.l10n.transfersContinue,
+          },
           role: AppButtonRole.primary,
           expand: true,
           busy: busy.value,

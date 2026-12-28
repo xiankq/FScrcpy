@@ -29,6 +29,7 @@ class ListIconBadge extends StatelessWidget {
     super.key,
     required this.icon,
     this.backgroundColor,
+    this.iconColor,
     this.compact = false,
     this.enabled = true,
   });
@@ -38,6 +39,7 @@ class ListIconBadge extends StatelessWidget {
   /// 取 [FunctionTone] 中的功能色，只给内容类型和状态用。省略时为单色：
   /// 设置和动作一行一个颜色，就分不出哪一行更重要。
   final Color? backgroundColor;
+  final Color? iconColor;
   final bool enabled;
   final bool compact;
 
@@ -70,7 +72,7 @@ class ListIconBadge extends StatelessWidget {
           color: tone != null
               ? DesignTokens.componentIconTileTextColor
               : enabled
-              ? colors.text
+              ? iconColor ?? colors.text
               : colors.disabled,
         ),
       ),

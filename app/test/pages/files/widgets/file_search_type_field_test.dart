@@ -51,6 +51,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(entireStorage, isFalse);
 
+    await showControls(150);
+    expect(group, findsNothing);
+    expect(
+      tester.getTopLeft(type).dy,
+      greaterThan(tester.getBottomLeft(current).dy),
+    );
+    expect(type.hitTestable(), findsOneWidget);
+
     await showControls(216);
     expect(group, findsNothing);
     expect(tester.getCenter(current).dy, tester.getCenter(type).dy);

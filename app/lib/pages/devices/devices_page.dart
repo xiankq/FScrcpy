@@ -114,9 +114,21 @@ class DevicesPage extends HookConsumerWidget {
                     return SliverMainAxisGroup(
                       slivers: [
                         if (showWelcome)
-                          const SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: _FirstDevice(),
+                          // 按实际排版高度滚动，避免窄分栏按估算行高裁掉添加按钮。
+                          SliverLayoutBuilder(
+                            builder: (context, constraints) =>
+                                SliverToBoxAdapter(
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minHeight:
+                                          (constraints.viewportMainAxisExtent -
+                                                  constraints
+                                                      .precedingScrollExtent)
+                                              .clamp(0.0, double.infinity),
+                                    ),
+                                    child: const _FirstDevice(),
+                                  ),
+                                ),
                           ),
                         if (!showWelcome) ...[
                           if (appDeviceError != null)
@@ -329,8 +341,6 @@ class _ManageButton extends StatelessWidget {
 }
 
 /// 首次添加（Ardot「首次添加」37:2797）：纵向 40% 处，最宽 320、左右 24；
-/// 160 插图下 16 为 `headline` 标题，8 为 `subheadline` 说明，24 为主按钮。
-/// 第一次打开时说清三件事：能做什么、手机要准备什么、第一次要做哪一步。
 class _FirstDevice extends StatelessWidget {
   const _FirstDevice();
 
@@ -361,36 +371,12 @@ class _FirstDevice extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: DesignTokens.spacingLg),
-              for (final (icon, text) in [
-                (LucideIcons.monitorSmartphone, context.l10n.devicesWelcomeCan),
-                (LucideIcons.circleCheck, context.l10n.devicesWelcomeNoInstall),
-                (AppIcons.connectionScan, context.l10n.devicesWelcomeSteps),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: DesignTokens.spacingMd,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: DesignTokens.spacingMd,
-                    children: [
-                      Icon(
-                        icon,
-                        size: DesignTokens.componentChevronSize,
-                        color: colors.primary,
-                      ),
-                      Expanded(
-                        child: Text(
-                          text,
-                          style: type.subheadline.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: DesignTokens.spacingMd),
+              Text(
+                context.l10n.devicesWelcomeSteps,
+                textAlign: TextAlign.center,
+                style: type.subheadline.copyWith(color: colors.textSecondary),
+              ),
+              const SizedBox(height: DesignTokens.spacingXxl),
               AppButton(
                 label: context.l10n.devicesAddDevice,
                 icon: AppIcons.add,

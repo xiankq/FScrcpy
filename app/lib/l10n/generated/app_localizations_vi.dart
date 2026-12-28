@@ -486,14 +486,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể xác nhận tỷ lệ khung hình đã cập nhật. Hãy kiểm tra màn hình điện thoại trước.';
 
   @override
-  String get controlCloseLaunchTitle => 'Đóng bản ghi lần mở này?';
-
-  @override
-  String get controlCloseLaunchMessage =>
-      'Ứng dụng vẫn ở trên điện thoại. Bạn có thể mở lại cửa sổ sau.';
-
-  @override
-  String get controlCloseLaunchConfirm => 'Đóng';
+  String get controlCloseLaunchTitle => 'Kết thúc lần thử này?';
 
   @override
   String get controlSleepUnconfirmed =>
@@ -562,7 +555,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get controlLaunchRecordClosed =>
-      'Đã đóng bản ghi lần mở. Tác vụ ứng dụng trên điện thoại vẫn được giữ. Bạn có thể chọn mở lại.';
+      'Lần thử đã kết thúc. Bạn có thể mở lại ứng dụng.';
 
   @override
   String get controlRecheckingActivity =>
@@ -810,7 +803,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get controlRecheck => 'Kiểm tra lại';
 
   @override
-  String get controlReadOnlyCheck => 'Chỉ kiểm tra';
+  String get controlReadOnlyCheck => 'Kiểm tra phiên';
 
   @override
   String get controlReopen => 'Mở lại';
@@ -825,7 +818,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get controlMoveToPhoneScreen => 'Trả về điện thoại';
 
   @override
-  String get controlCloseLaunchRecord => 'Đóng bản ghi lần mở';
+  String get controlCloseLaunchRecord => 'Kết thúc lần thử này';
 
   @override
   String get controlResumesAfterReconnect =>
@@ -1058,8 +1051,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Màn hình này không còn khả dụng. Hãy quay về trang tổng quan của thiết bị và mở lại.';
 
   @override
-  String get routerContentNotFound =>
-      'Không tìm thấy mục này. Hãy quay về danh sách thiết bị và chọn lại.';
+  String get routerContentNotFound => 'Không tìm thấy nội dung';
 
   @override
   String get routerScreenshotExpired =>
@@ -1118,6 +1110,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String controlOpeningSemantics(String device, String stage) {
     return '$device, $stage';
+  }
+
+  @override
+  String controlCurrentClarity(String quality) {
+    return 'Hiện tại · $quality';
   }
 
   @override
@@ -3338,7 +3335,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      'Hệ thống đã dừng kết nối trong nền. Kết nối sẽ bật lại khi bạn quay lại FScrcpy. Mức sử dụng pin của FScrcpy bị hạn chế, nên hệ thống có thể dừng kết nối lần nữa.';
+      'Hệ thống đã ngắt kết nối. Quay lại FScrcpy để kết nối lại. Cài đặt pin có thể tiếp tục hạn chế hoạt động trong nền.';
 
   @override
   String get sysBackgroundAndroidReasonUser =>
@@ -4683,7 +4680,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sysErrorStorageVersion =>
-      'Dữ liệu cục bộ thuộc phiên bản mới hơn. Hãy cập nhật ứng dụng rồi thử lại.';
+      'Dữ liệu được ghi bằng phiên bản mới hơn. Tệp gốc vẫn còn nguyên. Hãy cập nhật FScrcpy từ nguồn cài đặt ban đầu.';
 
   @override
   String get sysErrorUsbUnsupported =>
@@ -5686,6 +5683,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesStopConnectionAction => 'Dừng kết nối';
 
   @override
+  String get devicesStopReconnect => 'Dừng kết nối lại';
+
+  @override
   String get devicesDisconnectUnconfirmed =>
       'Không thể xác nhận điện thoại đã ngắt kết nối. Hãy kiểm tra danh sách thiết bị.';
 
@@ -5730,16 +5730,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesWelcomeTitle => 'Thêm điện thoại đầu tiên';
 
   @override
-  String get devicesWelcomeCan =>
-      'Xem và điều khiển màn hình điện thoại, nhận thông báo và báo cuộc gọi, chuyển ảnh và tệp';
-
-  @override
-  String get devicesWelcomeNoInstall =>
-      'Không cần cài ứng dụng trên điện thoại. Hỗ trợ điện thoại Android';
-
-  @override
   String get devicesWelcomeSteps =>
-      'Lần đầu kết nối, hãy cho phép gỡ lỗi trên thiết bị kia. Chỉ cấp quyền cho thiết bị tin cậy.';
+      'Cho phép gỡ lỗi trên điện thoại Android bạn muốn điều khiển. Chỉ cấp quyền cho thiết bị đáng tin cậy.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5747,7 +5739,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'Chọn cảnh báo cho thiết bị này. Bạn có thể đổi trong Cài đặt.';
+      'Sau khi cấp quyền, thiết bị này sẽ hiện các thông báo bạn chọn bên dưới.';
 
   @override
   String get devicesAlertsOfferAccept => 'Bật thông báo';
@@ -5762,12 +5754,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesWorkbenchTitle => 'Tổng quan';
 
   @override
-  String get devicesOpenUnavailableConnecting =>
-      'Không mở được. Điện thoại đang kết nối.';
+  String get devicesOpenUnavailableConnecting => 'Có sẵn khi kết nối';
 
   @override
   String get devicesOpenUnavailableOffline =>
-      'Không mở được. Hãy kết nối điện thoại trước.';
+      'Kết nối để truy cập tệp, ảnh và thông báo.';
 
   @override
   String get devicesClipboardSyncConfirmTitle => 'Bật đồng bộ bảng nhớ tạm?';
@@ -6069,6 +6060,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hãy dùng cáp USB hỗ trợ truyền dữ liệu, mở khóa điện thoại và cho phép gỡ lỗi qua USB.';
 
   @override
+  String get devicesAllowUsb => 'Mở khóa điện thoại và cho phép gỡ lỗi USB.';
+
+  @override
   String get devicesCheckNetworkDenied => 'Chưa cho phép truy cập mạng cục bộ';
 
   @override
@@ -6145,6 +6139,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesShortcutGallery => 'Thư viện';
 
   @override
+  String devicesBrowsePhotos(String device) {
+    return 'Xem ảnh trên $device';
+  }
+
+  @override
+  String devicesOpenNamedApp(String device, String app) {
+    return 'Mở ứng dụng $app trên $device';
+  }
+
+  @override
   String get devicesShortcutNotifications => 'Thông báo';
 
   @override
@@ -6198,14 +6202,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get devicesNoRunningApps => 'Không có ứng dụng nào đang chạy';
-
-  @override
-  String get devicesRunningAppsOffline =>
-      'Hãy kết nối để xem ứng dụng đang chạy.';
-
-  @override
-  String get devicesFavoritesNeedConnection =>
-      'Hãy kết nối điện thoại để thêm ứng dụng yêu thích.';
 
   @override
   String get devicesFavoriteApps => 'Ứng dụng yêu thích';
@@ -6396,13 +6392,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupWayQrHint =>
-      'Nhanh nhất, chỉ cần quét một lần bằng điện thoại';
+      'Quét trong mục Gỡ lỗi không dây trên điện thoại kia';
 
   @override
   String get setupWayUsbTitle => 'Cáp USB';
 
   @override
-  String get setupWayUsbHint => 'Cắm vào là kết nối. Hình ảnh ổn định nhất';
+  String get setupWayUsbHint => 'Dùng cáp USB truyền dữ liệu';
 
   @override
   String get setupWayCodeTitle => 'Mã sáu chữ số';
@@ -6448,7 +6444,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get setupHelpEntry => 'Không tìm thấy Gỡ lỗi không dây?';
 
   @override
-  String get setupHelpTitle => 'Bật gỡ lỗi trên điện thoại';
+  String get setupHelpTitle => 'Bật gỡ lỗi không dây';
 
   @override
   String get setupHelpStepDeveloper =>
@@ -6456,7 +6452,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupHelpStepWireless =>
-      'Sau đó tìm “Gỡ lỗi không dây” và bật lên. Nếu dùng cáp, hãy bật “Gỡ lỗi qua USB”.';
+      'Tìm và bật “Gỡ lỗi không dây” trong Cài đặt.';
 
   @override
   String get setupHelpStepPair =>
@@ -6498,7 +6494,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupHelpHuaweiNote =>
-      'Các công tắc nằm trong Hệ thống và cập nhật › Tùy chọn nhà phát triển. Nếu không có Gỡ lỗi không dây, hãy dùng cáp.';
+      'Các công tắc nằm trong Hệ thống và cập nhật › Tùy chọn nhà phát triển.';
 
   @override
   String get setupIpHelp => 'Trợ giúp về kết nối IP';
@@ -6540,7 +6536,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'Trên điện thoại, mở Gỡ lỗi không dây và chọn “Ghép nối thiết bị bằng mã ghép nối”.';
+      'Trong Gỡ lỗi không dây, chọn ghép nối bằng mã. Nhập địa chỉ, cổng và mã 6 chữ số trong hộp thoại.';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6548,7 +6544,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'Dùng địa chỉ và cổng trên trang chính của Gỡ lỗi không dây trên điện thoại.';
+      'Nhập địa chỉ và cổng ở màn hình Gỡ lỗi không dây. Hộp thoại mã ghép nối dùng cổng khác.';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6699,7 +6695,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'Chọn một thiết bị bên dưới để tiếp tục ủy quyền USB.';
+      'Kiểm tra tên và số sê-ri của điện thoại.';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -6868,6 +6864,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesDisconnecting => 'Đang ngắt kết nối…';
 
   @override
+  String get setupUsbHelpTitle => 'Bật gỡ lỗi USB';
+
+  @override
+  String get setupHelpStepUsb =>
+      'Bật Gỡ lỗi USB trong Tùy chọn nhà phát triển. Cắm cáp rồi cho phép gỡ lỗi trên điện thoại.';
+
+  @override
+  String get devicesViewCall => 'Xem cuộc gọi';
+
+  @override
   String get transfersBatchWarning =>
       'Các tệp trùng tên tiếp theo trong đợt này cũng sẽ bị ghi đè. Không thể hoàn tác.';
 
@@ -6875,7 +6881,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get transfersReplaceBatch => 'Thay thế hàng loạt';
 
   @override
-  String get transfersReplaceMore => 'So sánh hoặc thay thế…';
+  String get transfersReplaceMore => 'Xử lý trùng tên…';
 
   @override
   String get transfersResolveConflict => 'Xử lý trùng tên';
@@ -6950,11 +6956,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String filesDeleteMessage(String device, String path) {
-    return 'Các mục đã chọn sẽ bị xóa khỏi $path trên $device.';
+    return 'Các mục đã chọn sẽ bị xóa khỏi $path trên $device. Không thể khôi phục trên thiết bị này.';
   }
 
   @override
-  String get filesDeleteConfirm => 'Xóa';
+  String filesDeleteConfirm(int count) {
+    return 'Xóa $count mục';
+  }
 
   @override
   String get filesDeleteNeedsReconnect =>
@@ -7226,7 +7234,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String filesWillSendTo(String device, String path) {
-    return 'Tệp sẽ được gửi đến $device · $path';
+    return 'Đích trên $device · $path. Gửi từ màn hình xem trước.';
   }
 
   @override
@@ -7308,7 +7316,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get filesSearchEmptyMessage =>
-      'Tìm theo tên, có thể kèm theo loại tệp. Chỉ tên tệp được đọc và kết quả sẽ xuất hiện dần khi các thư mục truy cập được được kiểm tra.';
+      'Để tìm mọi video, chọn Video và để trống tên.';
 
   @override
   String get filesSearchLocationFailed =>
@@ -7842,7 +7850,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get transfersTwoVersions => 'Cả hai phiên bản';
+  String get transfersTwoVersions => 'Nguồn và đích';
 
   @override
   String get transfersThisSend => 'Lần gửi này';
@@ -8211,7 +8219,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get transfersSavePending => 'Lần lưu trước chưa xong';
 
   @override
-  String get transfersSaveNoReceipt => 'Chưa lưu xong';
+  String get transfersSaveNoReceipt => 'Chưa thể xác nhận đã lưu';
 
   @override
   String get transfersCloudSyncNote =>
@@ -8413,6 +8421,26 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String filesSendCount(int count) {
+    return 'Gửi $count mục';
+  }
+
+  @override
+  String get transfersReviewReplace => 'Xem lại trước khi thay thế';
+
+  @override
+  String get gallerySelectGroup => 'Chọn nhóm';
+
+  @override
+  String get galleryDeselectGroup => 'Bỏ chọn nhóm';
+
+  @override
+  String get filesSendImmediately => 'Gửi ngay khi chọn';
+
+  @override
+  String get filesReviewFirst => 'Kiểm tra trước khi gửi';
+
+  @override
   String get settingsSaveFailed => 'Không lưu được cài đặt. Hãy thử lại.';
 
   @override
@@ -8509,6 +8537,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsBackgroundRunTitle => 'Chạy trong nền';
+
+  @override
+  String get settingsAllowBackground => 'Cho phép chạy trong nền';
 
   @override
   String get settingsMediaCacheTitle => 'Bộ đệm nghe nhìn';
@@ -8608,7 +8639,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get settingsCheckForUpdatesTitle => 'Kiểm tra cập nhật';
+  String get settingsCheckForUpdatesTitle => 'Cập nhật ứng dụng';
 
   @override
   String get settingsCheckAction => 'Kiểm tra';
@@ -8813,7 +8844,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không đọc được tệp đã chọn. Hãy chọn lại.';
 
   @override
-  String get settingsReviewReplaceAction => 'Xem ảnh hưởng';
+  String get settingsReviewReplaceAction => 'Xem thiết bị bị ảnh hưởng';
 
   @override
   String get settingsPrivateKeyLabel => 'Khóa riêng tư';
@@ -9057,7 +9088,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsRecordsExportSubtitle =>
-      'Lưu thành tệp để nhập trên thiết bị khác';
+      'Thiết bị và tùy chọn, không gồm quyền trên điện thoại';
 
   @override
   String get settingsRecordsImportTitle => 'Nhập bản ghi';
@@ -9155,9 +9186,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsCacheClearing => 'Đang xóa…';
-
-  @override
-  String get settingsCacheClearReclaimable => 'Giải phóng bộ nhớ đệm';
 
   @override
   String get settingsImportPreviewTitle => 'Xem trước khi nhập';
@@ -9367,28 +9395,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pagesNotificationsStopped => 'Đã ngừng nhận thông báo';
 
   @override
-  String get pagesNotificationsUnreadable =>
-      'Hiện không đọc được thông báo trên điện thoại';
+  String get pagesNotificationsUnreadable => 'Không đọc được thông báo';
 
   @override
   String get pagesNotificationsLimited => 'Đồng bộ thông báo bị hạn chế';
 
   @override
   String get pagesNotificationsUnreadableMessage =>
-      'Không đọc được thông báo trên điện thoại. Hãy mở khóa điện thoại rồi làm mới, hoặc kiểm tra trực tiếp trên điện thoại.';
-
-  @override
-  String get pagesViewOnPhone => 'Xem trên điện thoại';
+      'Làm mới danh sách hoặc mở màn hình điện thoại.';
 
   @override
   String get pagesEnableNotificationsAndCalls => 'Bật thông báo và cuộc gọi';
 
   @override
-  String get pagesNotificationsEmptyTitle => 'Không có thông báo nào';
-
-  @override
-  String get pagesNotificationsEmptyMessage =>
-      'Chỉ những thông báo còn hiệu lực mới xuất hiện ở đây. Không lưu lịch sử lâu dài.';
+  String get pagesNotificationsEmptyTitle => 'Điện thoại không có thông báo';
 
   @override
   String get pagesRefreshCurrentNotifications => 'Làm mới thông báo';
@@ -9479,7 +9499,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pagesCallsOpenPhone => 'Mở Điện thoại';
 
   @override
-  String get pagesCallsAnswerOnScreen => 'Trả lời trên màn hình điện thoại';
+  String get pagesCallsAnswerOnScreen => 'Mở màn hình điện thoại để nghe';
 
   @override
   String get pagesCallsOpenCallScreen => 'Mở màn hình cuộc gọi trên điện thoại';
@@ -9604,20 +9624,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pagesRecheckAction => 'Kiểm tra lại';
 
   @override
-  String get pagesLaunchCloseTitle => 'Đóng bản ghi lần mở này?';
-
-  @override
   String get pagesLaunchCloseMessage =>
-      'Thao tác này chỉ dừng theo dõi lần mở này và phiên ghi của nó. Tác vụ ứng dụng trên điện thoại vẫn được giữ. Mở lại có thể di chuyển tác vụ hiện có.';
-
-  @override
-  String get pagesLaunchCloseAction => 'Đóng bản ghi';
+      'Phiên sẽ kết thúc mà không buộc đóng ứng dụng trên điện thoại. Khi mở lại, tác vụ có thể chuyển sang cửa sổ mới.';
 
   @override
   String get pagesRouteErrorTitle => 'Hiện không mở được';
-
-  @override
-  String get pagesRouteErrorMessage => 'Nội dung này không có sẵn';
 
   @override
   String get pagesBackToDevices => 'Về danh sách điện thoại';
@@ -9749,4 +9760,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String pagesShareConnectedVia(String transport) {
     return 'Đã kết nối · $transport';
   }
+
+  @override
+  String get pagesRetryAfterUpdate => 'Thử lại sau khi cập nhật';
+
+  @override
+  String get settingsIdentityNoDevices =>
+      'Không có thiết bị nào dùng khóa chung. Kết nối mới sẽ dùng khóa mới.';
 }

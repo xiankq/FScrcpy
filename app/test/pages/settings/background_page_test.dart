@@ -69,17 +69,24 @@ void main() {
     addTearDown(locale.dispose);
     addTearDown(() => useAppLocale(appChineseLocale));
     await _showBackground(tester, onSave: (_) {}, locale: locale);
-    expect(find.text('设备活动后台已停止'), findsOneWidget);
+    expect(find.text('允许后台运行'), findsOneWidget);
+    expect(find.textContaining('系统已停止后台连接'), findsOneWidget);
 
     locale.value = appEnglishLocale;
     await tester.pumpAndSettle();
 
-    expect(find.text('Background activity stopped'), findsOneWidget);
-    expect(find.text('设备活动后台已停止'), findsNothing);
+    expect(find.text('Allow background activity'), findsOneWidget);
+    expect(
+      find.textContaining('The system stopped the connection'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('系统已停止后台连接'), findsNothing);
   });
 
   // 防回归：系统提醒状态的说明读取一次后缓存，切换语言后仍显示旧语言。
   testWidgets('切换界面语言后，系统提醒的说明跟着换语言', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final locale = ValueNotifier(appChineseLocale);
     addTearDown(locale.dispose);
     addTearDown(() => useAppLocale(appChineseLocale));
@@ -94,7 +101,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Windows 上暂时无法显示系统提醒。请在应用内查看。'), findsOneWidget);
+    final explanation = find.text('Windows 上暂时无法显示系统提醒。请在应用内查看。');
+    expect(explanation, findsOneWidget);
 
     locale.value = appEnglishLocale;
     await tester.pumpAndSettle();

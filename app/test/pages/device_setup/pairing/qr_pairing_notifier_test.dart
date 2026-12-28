@@ -180,9 +180,9 @@ void main() {
     expect(container.read(provider).message.toString(), contains('匹配到了另一台手机'));
   });
 
-  testWidgets('切换连接方式时停止等待，返回后仍使用原码，不接受旧回执', (tester) async {
+  Future<void> showQr(WidgetTester tester, {double height = 960}) async {
     tester.view
-      ..physicalSize = const Size(1280, 960)
+      ..physicalSize = Size(1280, height)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -195,6 +195,26 @@ void main() {
         ),
       ),
     );
+  }
+
+  testWidgets('扫码失败后可从重试按钮旁切换到配对码', (tester) async {
+    await showQr(tester);
+    await tester.pump();
+    final first = setup.calls.single;
+    first.deliver();
+    await tester.pumpAndSettle();
+    first.result.completeError(StateError('pairing failed'));
+    await tester.pumpAndSettle();
+    expect(find.text('重新生成'), findsOneWidget);
+    expect(find.text('六位配对码'), findsNothing);
+    await tester.tap(find.text('用配对码连接'));
+    await tester.pumpAndSettle();
+    expect(find.text('重新生成'), findsNothing);
+    expect(find.textContaining('地址、端口和六位码'), findsOneWidget);
+  });
+
+  testWidgets('切换连接方式时停止等待，返回后仍使用原码，不接受旧回执', (tester) async {
+    await showQr(tester);
     await tester.pump();
     final first = setup.calls.single;
     first.deliver();
@@ -224,20 +244,7 @@ void main() {
   });
 
   testWidgets('添加页接纳配对后的设备身份，保留结果且不自动生成另一次二维码', (tester) async {
-    tester.view
-      ..physicalSize = const Size(1280, 720)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: ConnectTokens.theme(Brightness.light),
-          home: const ConnectionFormPage(initialMode: AddDeviceMode.qr),
-        ),
-      ),
-    );
+    await showQr(tester, height: 720);
     await tester.pump();
     expect(setup.calls, hasLength(1));
     setup.calls.single.deliver();

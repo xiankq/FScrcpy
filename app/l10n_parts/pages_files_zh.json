@@ -1,7 +1,7 @@
 {
   "transfersBatchWarning": "本批后续遇到的同名文件也会被替换，无法恢复。",
   "transfersReplaceBatch": "批量替换",
-  "transfersReplaceMore": "比较或替换…",
+  "transfersReplaceMore": "处理同名文件…",
   "transfersResolveConflict": "处理同名文件",
   "filesStorageAvailable": "{available} / {total} 可用",
   "@filesStorageAvailable": {
@@ -44,7 +44,7 @@
       }
     }
   },
-  "filesDeleteMessage": "将从 {device} 的 {path} 删除所选内容。",
+  "filesDeleteMessage": "将从 {device} 的 {path} 删除所选内容。删除后无法在本机恢复。",
   "@filesDeleteMessage": {
     "placeholders": {
       "device": {
@@ -55,7 +55,7 @@
       }
     }
   },
-  "filesDeleteConfirm": "删除",
+  "filesDeleteConfirm": "删除 {count} 项",
   "filesDeleteNeedsReconnect": "设备已断开，重连后才能删除",
   "filesSend": "发送",
   "filesSendToPhone": "发送到手机",
@@ -217,7 +217,7 @@
   "filesNoSubfolders": "此目录没有子文件夹",
   "filesFolderReadFailedTitle": "无法读取这个文件夹",
   "filesCheckConnectionRetry": "请检查手机连接后重试。",
-  "filesWillSendTo": "文件将发送到 {device} · {path}",
+  "filesWillSendTo": "目标为 {device} 的 {path}。返回预览后再发送。",
   "@filesWillSendTo": {
     "placeholders": {
       "device": {
@@ -266,7 +266,7 @@
   "filesSearchTooLong": "搜索内容太长，请缩短文件名。",
   "filesRefreshSearchResults": "刷新搜索结果",
   "filesSearchEmptyTitle": "在手机文件中查找",
-  "filesSearchEmptyMessage": "按文件名查找，也可选择类型。搜索只读取名称，结果会随可访问范围检查逐步出现。",
+  "filesSearchEmptyMessage": "只找视频时，选「视频」就能搜索，文件名可以留空。",
   "filesSearchLocationFailed": "无法搜索这个位置。请检查手机上的文件访问权限。",
   "filesNoMatchingFiles": "没有匹配的文件",
   "filesNoMatchesInScope": "已检查范围内没有匹配结果",
@@ -618,7 +618,7 @@
       }
     }
   },
-  "transfersTwoVersions": "两个版本",
+  "transfersTwoVersions": "来源和去向",
   "transfersThisSend": "本次发送",
   "transfersThisRetrieve": "本次取回",
   "transfersExistingFile": "已有同名文件 · {destination}",
@@ -762,7 +762,7 @@
   "transfersSaveCancelled": "已取消选择位置",
   "transfersSaveNotStarted": "本次保存未开始",
   "transfersSavePending": "上次系统保存尚未结束",
-  "transfersSaveNoReceipt": "还没保存完",
+  "transfersSaveNoReceipt": "暂时无法确认是否已保存",
   "transfersCloudSyncNote": "如保存到了云盘，云端同步结果请在对应应用核对。",
   "transfersSystemName": "系统名称：{name}",
   "@transfersSystemName": {
@@ -893,5 +893,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "@filesDeleteConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesSendCount": "发送 {count} 项",
+  "@filesSendCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transfersReviewReplace": "下一步，确认替换",
+  "gallerySelectGroup": "全选这一组",
+  "galleryDeselectGroup": "取消选择这一组",
+  "filesSendImmediately": "选好后直接发送",
+  "filesReviewFirst": "先核对内容再发送"
 }

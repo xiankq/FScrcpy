@@ -213,7 +213,17 @@ List<AuditScenario> auditScenarios() {
     AuditScenario(
       'add device · help',
       location: '/connection/usb',
-      act: (tester) => tapText(tester, l10n.setupHelpTitle),
+      act: (tester) async {
+        await tapText(tester, l10n.setupUsbHelpTitle);
+        await settle(tester);
+        // The next section is built lazily when the steps fill the viewport.
+        final brands = find.text(l10n.setupHelpBrands);
+        if (brands.evaluate().isEmpty) {
+          await tester.dragUntilVisible(
+            brands, find.byType(ListView).hitTestable().last, const Offset(0, -220),
+          );
+        }
+      },
       expectText: () => l10n.setupHelpBrands,
     ),
     AuditScenario(

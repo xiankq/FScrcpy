@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fscrcpy/widgets/content_arrival.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
+import 'package:fscrcpy/widgets/single_line_text.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
@@ -388,11 +390,17 @@ class FilesPage extends HookConsumerWidget {
     }
 
     Future<void> delete(List<FileCatalogEntry> entries) async {
+      final directory = path.value;
+      final names = entries.take(3).map((entry) => entry.name).join('\n');
       if (!await confirm(
             context,
             (l10n) => l10n.filesDeleteTitle(entries.length),
-            (l10n) => l10n.filesDeleteMessage(deviceName(device), path.value),
-            action: (l10n) => l10n.filesDeleteConfirm,
+            (l10n) => [
+              l10n.filesDeleteMessage(deviceName(device), directory),
+              names,
+              if (entries.length > 3) '…',
+            ].join('\n'),
+            action: (l10n) => l10n.filesDeleteConfirm(entries.length),
             danger: true,
           ) ||
           !context.mounted) {
@@ -707,6 +715,16 @@ class FilesPage extends HookConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: DesignTokens.spacingLg,
+                                  vertical: DesignTokens.spacingSm,
+                                ),
+                                child: WordSafeText(
+                                  '${deviceName(device)} · ${fileDirectoryLabel(path.value)}',
+                                  style: AppTypography.of(context).sectionTitle,
+                                ),
+                              ),
                               for (final (label, icon, folder) in [
                                 (
                                   context.l10n.filesSendFiles,
@@ -719,13 +737,17 @@ class FilesPage extends HookConsumerWidget {
                                   true,
                                 ),
                               ])
-                                GlassMenuActionItem(
-                                  GlassMenuAction(
-                                    label: label,
-                                    icon: Icon(icon),
-                                    onPressed: !busy && verified ? () {} : null,
+                                AppListRow(
+                                  title: Text(label),
+                                  subtitle: Text(
+                                    folder && reviewsFolderBeforeSending
+                                        ? context.l10n.filesReviewFirst
+                                        : context.l10n.filesSendImmediately,
                                   ),
-                                  onPressed: !busy && verified
+                                  subtitleMaxLines: null,
+                                  leading: Icon(icon),
+                                  enabled: !busy && verified,
+                                  onTap: !busy && verified
                                       ? () {
                                           close();
                                           unawaited(openSend(folder: folder));
@@ -768,58 +790,69 @@ class FilesPage extends HookConsumerWidget {
                         label: context.l10n.filesMore,
                         tooltip: context.l10n.filesMoreActions,
                         icon: const Icon(AppIcons.more),
-                        content: (_, close) => Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final action in <GlassMenuAction>[
-                              GlassMenuAction(
-                                label: context.l10n.filesSelect,
-                                icon: const Icon(AppIcons.selectMode),
-                                onPressed: () => selecting.value = true,
-                              ),
-                              GlassMenuAction(
-                                label: context.l10n.filesNewFolder,
-                                icon: const Icon(LucideIcons.folderPlus),
-                                onPressed: busy || !verified
-                                    ? null
-                                    : () async {
-                                        final name = await askText(
-                                          context,
-                                          title: context.l10n.filesNewFolder,
-                                          label: context.l10n.filesFolderName,
-                                          action: context.l10n.filesCreate,
-                                        );
-                                        if (name == null || !context.mounted) {
-                                          return;
-                                        }
-                                        if (name.isEmpty ||
-                                            name.contains('/') ||
-                                            name == '.' ||
-                                            name == '..') {
-                                          feedback(
+                        content: (menuContext, close) {
+                          // 大字号下先让出装饰图标的位置，保留完整动作名。
+                          final showIcons =
+                              MediaQuery.textScalerOf(menuContext).scale(1) <=
+                              1.5;
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final action in <GlassMenuAction>[
+                                GlassMenuAction(
+                                  label: context.l10n.filesSelect,
+                                  icon: showIcons
+                                      ? const Icon(AppIcons.selectMode)
+                                      : null,
+                                  onPressed: () => selecting.value = true,
+                                ),
+                                GlassMenuAction(
+                                  label: context.l10n.filesNewFolder,
+                                  icon: showIcons
+                                      ? const Icon(LucideIcons.folderPlus)
+                                      : null,
+                                  onPressed: busy || !verified
+                                      ? null
+                                      : () async {
+                                          final name = await askText(
                                             context,
-                                            context
-                                                .l10n
-                                                .filesFolderNameInvalidChars,
+                                            title: context.l10n.filesNewFolder,
+                                            label: context.l10n.filesFolderName,
+                                            action: context.l10n.filesCreate,
                                           );
-                                          return;
-                                        }
-                                        await mutate(
-                                          () => actions.createDirectory(name),
-                                        );
-                                      },
-                              ),
-                            ])
-                              GlassMenuActionItem(
-                                action,
-                                onPressed: () {
-                                  close();
-                                  action.onPressed?.call();
-                                },
-                              ),
-                          ],
-                        ),
+                                          if (name == null ||
+                                              !context.mounted) {
+                                            return;
+                                          }
+                                          if (name.isEmpty ||
+                                              name.contains('/') ||
+                                              name == '.' ||
+                                              name == '..') {
+                                            feedback(
+                                              context,
+                                              context
+                                                  .l10n
+                                                  .filesFolderNameInvalidChars,
+                                            );
+                                            return;
+                                          }
+                                          await mutate(
+                                            () => actions.createDirectory(name),
+                                          );
+                                        },
+                                ),
+                              ])
+                                GlassMenuActionItem(
+                                  action,
+                                  onPressed: () {
+                                    close();
+                                    action.onPressed?.call();
+                                  },
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),

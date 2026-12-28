@@ -105,18 +105,33 @@ class MediaPreviewPage extends HookConsumerWidget {
       ),
     );
     final reserveChrome = video || stage.value != _StageState.shown;
-    final actions = <(String, IconData, VoidCallback)>[
+    final pending = useState(<String>{});
+    final path = current.path;
+    final retrieving = pending.value.contains(path);
+    Future<void> retrieve() async {
+      if (path == null || pending.value.contains(path)) return;
+      pending.value = {...pending.value, path};
+      try {
+        await retrieveFiles(context, ref, device, [
+          retrievable(current),
+        ], waitForTransfer: true);
+      } finally {
+        if (context.mounted) pending.value = {...pending.value}..remove(path);
+      }
+    }
+
+    final actions = <(String, IconData, VoidCallback?)>[
       (
         context.l10n.filesOpen,
         LucideIcons.externalLink,
         () => unawaited(openRemoteFile(context, ref, device, current)),
       ),
       (
-        context.l10n.galleryRetrieveOriginal,
+        retrieving
+            ? context.l10n.filesRetrieving(1)
+            : context.l10n.galleryRetrieveOriginal,
         AppIcons.download,
-        () => unawaited(
-          retrieveFiles(context, ref, device, [retrievable(current)]),
-        ),
+        retrieving || path == null ? null : retrieve,
       ),
       if (supportsSystemFileShare)
         (

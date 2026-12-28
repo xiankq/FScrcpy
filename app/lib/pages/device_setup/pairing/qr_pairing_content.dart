@@ -31,6 +31,7 @@ Widget? useQrPairingContent(
   required void Function(String, String?) onConnectionPort,
   required ValueChanged<PairingReceipt>? onPaired,
   required VoidCallback onHelp,
+  required VoidCallback? onPairingCode,
 }) {
   final deviceManagement = ref.watch(deviceManagementProvider);
   final setup = ref.watch(deviceSetupProvider);
@@ -83,13 +84,25 @@ Widget? useQrPairingContent(
   final paired = state.receipt;
   final waiting = state.busy || checking;
   final code = !state.hasQr && !waiting
-      ? AppButton(
-          role: AppButtonRole.primary,
-          onPressed: generate,
-          icon: AppIcons.refresh,
-          label: state.message == null
-              ? context.l10n.setupGenerateQr
-              : context.l10n.setupRegenerate,
+      ? Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: DesignTokens.spacingSm,
+          children: [
+            AppButton(
+              role: AppButtonRole.primary,
+              onPressed: generate,
+              icon: AppIcons.refresh,
+              label: state.message == null
+                  ? context.l10n.setupGenerateQr
+                  : context.l10n.setupRegenerate,
+            ),
+            if (onPairingCode != null)
+              AppButton(
+                role: AppButtonRole.secondary,
+                onPressed: onPairingCode,
+                label: context.l10n.setupCodePageTitle,
+              ),
+          ],
         )
       : SizedBox.square(
           dimension: _qrTileSize,

@@ -42,7 +42,10 @@ class DeviceFunctionChecks extends ConsumerWidget {
         // 功能检查行（Ardot 诊断行 37:925）：功能名、原因副标题，行尾状态文字加状态图形。
         return SettingsGroup(
           children: [
-            for (final cap in capabilities)
+            for (final cap in [
+              ...capabilities.where((c) => c.status != .available),
+              ...capabilities.where((c) => c.status == .available),
+            ])
               AppListRow(
                 title: Text(_featureName(cap.feature)),
                 subtitle: Text(context.text(cap.reason)),

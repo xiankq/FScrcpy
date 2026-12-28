@@ -70,6 +70,17 @@ const _failed = DeviceSnapshot(
 );
 
 void main() {
+  testWidgets('USB 已识别但未授权时只提示在手机上允许调试', (tester) async {
+    final phone = _tablet.copyWith(status: .unauthorized);
+    await _show(
+      tester,
+      DeviceWorkspacePage(device: phone, manageButton: null),
+      devices: [phone],
+    );
+    expect(find.textContaining('在 USB 调试提示中点「允许」'), findsOneWidget);
+    expect(find.textContaining('换一根'), findsNothing);
+  });
+
   testWidgets('应用启动时设备页的加载指示位于可用内容区中心', (tester) async {
     for (final (size, brightness, textScale) in [
       (const Size(390, 844), Brightness.light, 1.0),
@@ -169,7 +180,7 @@ void main() {
       devices: [_offline.copyWith(autoReconnect: true)],
       management: management,
     );
-    await tester.tap(find.text('停止连接'));
+    await tester.tap(find.text('停止自动重连'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('停止连接').last);
     await tester.pump();
@@ -242,6 +253,7 @@ void main() {
     await _show(tester, const DevicesPage());
     expect(find.byType(FirstDeviceIllustration), findsOneWidget);
     expect(find.text('添加第一台设备'), findsOneWidget);
+    expect(find.textContaining('只授权可信设备'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, '添加设备'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(find.widgetWithText(AppBar, '设备'), findsOneWidget);
@@ -409,7 +421,7 @@ void main() {
     }
   });
 
-  // 防回归：等待自动重连的设备在列表里是「等待重连 / 停止连接」，工作台却只有「连接」。
+  // 防回归：等待自动重连的设备在列表里是「等待重连 / 停止自动重连」，工作台却只有「连接」。
   testWidgets('工作台上等待重连的设备提供停止连接，等待收尾时显示正在停止', (tester) async {
     final management = _HangingManagement();
     final waiting = _offline.copyWith(autoReconnect: true);
@@ -423,7 +435,7 @@ void main() {
     // 等待重连按「连接中」显示转圈，不显示断开图标。
     expect(find.byIcon(LucideIcons.unplug), findsNothing);
 
-    await tester.tap(find.text('停止连接'));
+    await tester.tap(find.text('停止自动重连'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('停止连接').last);
     await tester.pump();
@@ -466,10 +478,12 @@ void main() {
       textScale: 2,
     );
     expect(find.text('取消连接').hitTestable(), findsOneWidget);
-    final add = find.text('添加常用应用');
-    await Scrollable.ensureVisible(tester.element(add), alignment: .5);
+    expect(find.text('正在运行'), findsNothing);
+    expect(find.text('添加常用应用'), findsNothing);
+    final notices = find.text('通知');
+    await Scrollable.ensureVisible(tester.element(notices), alignment: .5);
     await tester.pumpAndSettle();
-    expect(add.hitTestable(), findsOneWidget);
+    expect(notices.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

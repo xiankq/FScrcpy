@@ -127,11 +127,7 @@ class ControlSettingsSection extends HookConsumerWidget {
       String Function(int) fallback,
       VideoQualityPatch Function(int) patch,
     ) async {
-      // 0 表示「原画」，固定排在最后；已保存的非标准值也列出并标为选中。
-      final options =
-          ({...labels(context.l10n).keys, selected}..remove(0)).toList()
-            ..sort()
-            ..add(0);
+      final options = qualityChoices(labels(context.l10n).keys, selected);
       final next = await showChoicePicker<int>(
         context: context,
         anchor: anchor,

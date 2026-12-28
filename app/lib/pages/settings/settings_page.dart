@@ -335,15 +335,8 @@ class SettingsPage extends HookConsumerWidget {
                 title: context.l10n.settingsDataPreferencesTitle,
                 onTap: () => const DataPreferencesRoute().push<void>(context),
               ),
-              SettingsRow(
-                icon: LucideIcons.info,
-                title: context.l10n.settingsAboutTitle,
-                value: info.data?.version,
-                onTap: () => const AppUpdatesRoute().push<void>(context),
-              ),
             ],
           ),
-          // 平时用不到、出问题时才看的放在最后。
           SectionTitle(context.l10n.settingsAdvancedSection),
           SettingsGroup(
             children: [
@@ -361,6 +354,17 @@ class SettingsPage extends HookConsumerWidget {
                 icon: LucideIcons.scrollText,
                 title: context.l10n.settingsRuntimeLogsTitle,
                 onTap: () => const RuntimeLogsRoute().push<void>(context),
+              ),
+            ],
+          ),
+          const SizedBox(height: DesignTokens.componentListSectionGap),
+          SettingsGroup(
+            children: [
+              SettingsRow(
+                icon: LucideIcons.info,
+                title: context.l10n.settingsAboutTitle,
+                value: info.data?.version,
+                onTap: () => const AppUpdatesRoute().push<void>(context),
               ),
             ],
           ),

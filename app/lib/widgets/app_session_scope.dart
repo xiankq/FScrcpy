@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:fscrcpy/core/settings/app_text.dart';
 
 /// 路由与导航从首帧可用，依赖应用会话的内容在各自页面等待绑定。
 class AppSessionScope extends InheritedWidget {
@@ -6,12 +7,14 @@ class AppSessionScope extends InheritedWidget {
     super.key,
     required this.ready,
     required this.failure,
+    this.updateRequired = false,
     required this.onRetry,
     required super.child,
   });
 
   final bool ready;
-  final String? failure;
+  final AppText? failure;
+  final bool updateRequired;
   final VoidCallback onRetry;
 
   static AppSessionScope? maybeOf(BuildContext context) =>
@@ -19,5 +22,7 @@ class AppSessionScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AppSessionScope oldWidget) =>
-      ready != oldWidget.ready || failure != oldWidget.failure;
+      ready != oldWidget.ready ||
+      failure != oldWidget.failure ||
+      updateRequired != oldWidget.updateRequired;
 }

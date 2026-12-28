@@ -64,7 +64,7 @@ void main() {
         ),
       );
       await _settle(tester);
-      await tester.tap(find.text('在手机画面接听'));
+      await tester.tap(find.text('打开手机画面接听'));
       await _settle(tester);
       expect(find.text('手机尚未确认接受打开系统通话界面的请求。'), findsOneWidget);
 

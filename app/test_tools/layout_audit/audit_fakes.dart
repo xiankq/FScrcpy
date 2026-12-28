@@ -746,6 +746,8 @@ class _Metadata implements MetadataManagement {
 
 class _Identity implements IdentityManagement {
   @override
+  Set<String> get globalDeviceIds => const {'pixel','tablet'};
+  @override
   Future<AuthorizationIdentity> readGlobal() async => AuthorizationIdentity(
     scope: IdentityScope.global,
     fingerprint: 'SHA256:9f2c4e0b7a1d3c5e8f6a2b4d6c8e0f1a3b5d7c9e1f3a5b7d9c1e3f5a7b9d1c3e',

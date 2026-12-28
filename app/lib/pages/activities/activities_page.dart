@@ -101,20 +101,9 @@ class ActivitiesPage extends HookConsumerWidget {
               ],
             );
           }
-          final colors = AppColors.of(context);
-          final type = AppTypography.of(context);
           return GroupedListView(
             padding: _contentPadding,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: DesignTokens.componentListHeaderPadding,
-                ),
-                child: Text(switch (activities.firstOrNull?.deviceName) {
-                  final name? => context.text(name),
-                  null => context.l10n.pagesThisDevice,
-                }, style: type.footnote.copyWith(color: colors.textSecondary)),
-              ),
               WorkspaceCallCard(device: device),
               if (unresolved.isNotEmpty) ...[
                 SectionTitle(context.l10n.pagesActivitiesPendingSection),
@@ -310,11 +299,11 @@ class _PendingLaunch extends HookConsumerWidget {
                           if (!await confirm(
                                 context,
                                 (AppLocalizations l10n) =>
-                                    l10n.pagesLaunchCloseTitle,
+                                    l10n.controlCloseLaunchTitle,
                                 (AppLocalizations l10n) =>
                                     l10n.pagesLaunchCloseMessage,
                                 action: (AppLocalizations l10n) =>
-                                    l10n.pagesLaunchCloseAction,
+                                    l10n.controlCloseLaunchRecord,
                               ) ||
                               !context.mounted ||
                               !ownsScope()) {
@@ -325,7 +314,7 @@ class _PendingLaunch extends HookConsumerWidget {
                           );
                           if (ownsScope()) refresh();
                         }),
-                  label: context.l10n.pagesLaunchCloseAction,
+                  label: context.l10n.controlCloseLaunchRecord,
                 ),
               ],
             ),

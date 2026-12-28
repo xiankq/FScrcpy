@@ -78,7 +78,7 @@ class UsbSetupPage extends HookConsumerWidget {
 /// 等手机插上时两次查找之间的间隔。
 const _attachPollInterval = Duration(seconds: 2);
 
-({Widget body, Widget? primary})? useUsbSetupContent(
+({Widget body, Widget? primary, bool offersPairing})? useUsbSetupContent(
   BuildContext context,
   WidgetRef ref, {
   required bool active,
@@ -163,6 +163,7 @@ const _attachPollInterval = Duration(seconds: 2);
   final type = AppTypography.of(context);
   if (usbSupported == null) {
     return (
+      offersPairing: false,
       body: Text(
         context.l10n.setupUsbCheckingSupport,
         textAlign: TextAlign.center,
@@ -173,6 +174,7 @@ const _attachPollInterval = Duration(seconds: 2);
   }
   if (!usbSupported) {
     return (
+      offersPairing: true,
       body: UsbStatusCard(
         title: context.l10n.setupUsbUnsupportedTitle,
         message: context.l10n.setupUsbUnsupportedMessage,
@@ -207,6 +209,7 @@ const _attachPollInterval = Duration(seconds: 2);
       };
   if (attaching) {
     return (
+      offersPairing: false,
       body: UsbStatusCard(
         title: context.l10n.setupUsbWaitingTitle,
         message: context.l10n.setupUsbWaitingMessage,
@@ -347,5 +350,5 @@ const _attachPollInterval = Duration(seconds: 2);
       ...trailing,
     ],
   );
-  return (body: rows, primary: primary);
+  return (body: rows, primary: primary, offersPairing: false);
 }

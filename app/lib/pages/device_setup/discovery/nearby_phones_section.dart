@@ -120,6 +120,7 @@ class NearbyPhonesSection extends HookConsumerWidget {
                   ),
                   leading: const ListIconBadge(icon: LucideIcons.smartphone),
                   title: Text(_name(context, phone)),
+                  subtitleMaxLines: null,
                   subtitle: Text(_hint(context, phone)),
                   chevron: true,
                   onTap: enabled ? () => onSelected(phone) : null,

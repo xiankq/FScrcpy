@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:fscrcpy/pages/transfers/details/widgets/conflict_panel.dart';
+import 'package:fscrcpy/widgets/buttons.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -16,6 +19,84 @@ import 'package:fscrcpy/widgets/file_transfer_labels.dart';
 import '../../support/fixed_state.dart';
 
 void main() {
+  testWidgets('冲突按钮跟随所选动作，替换要再次确认', (tester) async {
+    FileTransferConflict? submitted;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ConnectTokens.theme(Brightness.light),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ConflictPanel(
+              transfer: const FileTransferSnapshot(
+                id: 'task',
+                name: 'lake.jpg',
+                direction: .push,
+                status: .conflict,
+              ),
+              onResolve: (policy, all) async {
+                submitted = policy;
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    Finder action(String label) => find.widgetWithText(AppButton, label);
+    expect(action('保留两份'), findsOneWidget);
+    await tester.tap(find.text('跳过此项'));
+    await tester.pumpAndSettle();
+    expect(action('跳过此项'), findsOneWidget);
+    await tester.tap(find.text('替换手机上的文件'));
+    await tester.pumpAndSettle();
+    final next = action('下一步，确认替换');
+    await tester.ensureVisible(next);
+    await tester.pumpAndSettle();
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(find.text('取消'), findsOneWidget);
+    expect(submitted, isNull);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(submitted, isNull);
+  });
+
+  Future<void> showDetails(
+    WidgetTester tester,
+    FileTransferSnapshot task,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fileTransfersProvider.overrideWithValue(_Transfers()),
+          deviceListProvider.overrideWith(FixedDeviceList.new),
+          recoveryStateProvider.overrideWith(FixedRecovery.new),
+          transferDetailsProvider(task.id).overrideWith((ref) async => task),
+        ],
+        child: MaterialApp(
+          theme: ConnectTokens.theme(Brightness.light),
+          home: TransferDetailsPage(task: task),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('单文件详情只展示一次文件名，不留空分组', (tester) async {
+    await showDetails(
+      tester,
+      const FileTransferSnapshot(
+        id: 'photo',
+        name: 'lake.jpg',
+        direction: .pull,
+        source: '/DCIM/lake.jpg',
+        status: .failed,
+      ),
+    );
+    expect(find.text('lake.jpg'), findsOneWidget);
+    expect(find.text('本次文件'), findsNothing);
+    expect(find.text('/DCIM'), findsOneWidget);
+  });
+
   testWidgets('手动跳过一项后，详情报告数量，不推断跳过原因', (tester) async {
     const task = FileTransferSnapshot(
       id: 'one',
@@ -35,21 +116,8 @@ void main() {
         FileTransferSnapshot(id: 'two', name: 'two.txt', status: .completed),
       ],
     );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          fileTransfersProvider.overrideWithValue(_Transfers()),
-          deviceListProvider.overrideWith(FixedDeviceList.new),
-          recoveryStateProvider.overrideWith(FixedRecovery.new),
-          transferDetailsProvider('one').overrideWith((ref) async => task),
-        ],
-        child: MaterialApp(
-          theme: ConnectTokens.theme(Brightness.light),
-          home: const TransferDetailsPage(task: task),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await showDetails(tester, task);
+    expect(find.text('本次文件'), findsOneWidget);
     expect(find.text('跳过 1 项'), findsOneWidget);
     expect(find.textContaining('特殊文件无法复制'), findsNothing);
   });

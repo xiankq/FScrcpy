@@ -491,15 +491,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de confirmer la mise à jour du format. Vérifiez d’abord l’écran du téléphone.';
 
   @override
-  String get controlCloseLaunchTitle =>
-      'Fermer cet enregistrement de lancement ?';
-
-  @override
-  String get controlCloseLaunchMessage =>
-      'L’app reste sur le téléphone. Vous pourrez rouvrir sa fenêtre plus tard.';
-
-  @override
-  String get controlCloseLaunchConfirm => 'Fermer';
+  String get controlCloseLaunchTitle => 'Mettre fin à cette tentative ?';
 
   @override
   String get controlSleepUnconfirmed =>
@@ -570,7 +562,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get controlLaunchRecordClosed =>
-      'Enregistrement de lancement fermé. La tâche de l’app a été conservée sur le téléphone. Vous pouvez choisir de la rouvrir.';
+      'Tentative terminée. Vous pouvez rouvrir l’app.';
 
   @override
   String get controlRecheckingActivity =>
@@ -822,7 +814,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get controlRecheck => 'Revérifier';
 
   @override
-  String get controlReadOnlyCheck => 'Vérifier seulement';
+  String get controlReadOnlyCheck => 'Vérifier la session';
 
   @override
   String get controlReopen => 'Rouvrir';
@@ -837,7 +829,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get controlMoveToPhoneScreen => 'Remettre sur le téléphone';
 
   @override
-  String get controlCloseLaunchRecord => 'Fermer l’enregistrement';
+  String get controlCloseLaunchRecord => 'Terminer la tentative';
 
   @override
   String get controlResumesAfterReconnect =>
@@ -1071,8 +1063,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cet écran n’est plus disponible. Revenez au tableau de bord de l’appareil et rouvrez-le.';
 
   @override
-  String get routerContentNotFound =>
-      'Élément introuvable. Revenez à la liste des appareils et choisissez à nouveau.';
+  String get routerContentNotFound => 'Contenu introuvable';
 
   @override
   String get routerScreenshotExpired =>
@@ -1131,6 +1122,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String controlOpeningSemantics(String device, String stage) {
     return '$device, $stage';
+  }
+
+  @override
+  String controlCurrentClarity(String quality) {
+    return 'Réglage actuel · $quality';
   }
 
   @override
@@ -3388,7 +3384,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sysBackgroundAndroidReasonSystemBattery =>
-      'Le système a mis fin à la connexion en arrière-plan. Elle reprendra à votre retour dans FScrcpy. L’utilisation de la batterie par FScrcpy est limitée ; le système peut y mettre fin à nouveau.';
+      'Le système a coupé la connexion. Revenez dans FScrcpy pour vous reconnecter. Les réglages de la batterie peuvent à nouveau limiter l’activité en arrière-plan.';
 
   @override
   String get sysBackgroundAndroidReasonUser =>
@@ -4761,7 +4757,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sysErrorStorageVersion =>
-      'Les données locales proviennent d’une version plus récente. Mettez à jour l’app et réessayez.';
+      'Une version plus récente a écrit ces données. Le fichier est intact. Mettez FScrcpy à jour depuis la source d’origine.';
 
   @override
   String get sysErrorUsbUnsupported =>
@@ -5784,6 +5780,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesStopConnectionAction => 'Arrêter';
 
   @override
+  String get devicesStopReconnect => 'Arrêter la reconnexion';
+
+  @override
   String get devicesDisconnectUnconfirmed =>
       'Impossible de confirmer la déconnexion du téléphone. Vérifiez la liste des appareils.';
 
@@ -5828,16 +5827,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesWelcomeTitle => 'Ajoutez votre premier téléphone';
 
   @override
-  String get devicesWelcomeCan =>
-      'Voyez et contrôlez l’écran du téléphone, recevez les notifications et les alertes d’appel, et transférez photos et fichiers';
-
-  @override
-  String get devicesWelcomeNoInstall =>
-      'Rien à installer sur le téléphone. Compatible avec Android';
-
-  @override
   String get devicesWelcomeSteps =>
-      'À la première connexion, autorisez le débogage sur l’autre appareil. N’autorisez que les appareils de confiance.';
+      'Autorisez le débogage sur le téléphone Android à contrôler. Acceptez uniquement les appareils de confiance.';
 
   @override
   String get devicesAlertsOfferTitle =>
@@ -5845,7 +5836,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devicesAlertsOfferMessage =>
-      'Choisissez les alertes à recevoir ici. Modifiables dans les réglages.';
+      'Après autorisation, cet appareil affichera les alertes sélectionnées.';
 
   @override
   String get devicesAlertsOfferAccept => 'Activer les alertes';
@@ -5860,12 +5851,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesWorkbenchTitle => 'Tableau de bord';
 
   @override
-  String get devicesOpenUnavailableConnecting =>
-      'Ouverture impossible. Le téléphone est en cours de connexion.';
+  String get devicesOpenUnavailableConnecting => 'Disponible après connexion';
 
   @override
   String get devicesOpenUnavailableOffline =>
-      'Ouverture impossible. Connectez d’abord le téléphone.';
+      'Connectez-vous pour accéder aux fichiers, photos et notifications.';
 
   @override
   String get devicesClipboardSyncConfirmTitle =>
@@ -6173,6 +6163,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Utilisez un câble USB compatible avec les données, déverrouillez le téléphone et autorisez le débogage USB.';
 
   @override
+  String get devicesAllowUsb =>
+      'Déverrouillez le téléphone et autorisez le débogage USB.';
+
+  @override
   String get devicesCheckNetworkDenied => 'Accès au réseau local non autorisé';
 
   @override
@@ -6249,6 +6243,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesShortcutGallery => 'Galerie';
 
   @override
+  String devicesBrowsePhotos(String device) {
+    return 'Parcourir les photos de $device';
+  }
+
+  @override
+  String devicesOpenNamedApp(String device, String app) {
+    return 'Ouvrir l’app $app sur $device';
+  }
+
+  @override
   String get devicesShortcutNotifications => 'Notifications';
 
   @override
@@ -6302,14 +6306,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get devicesNoRunningApps => 'Aucune app en cours';
-
-  @override
-  String get devicesRunningAppsOffline =>
-      'Connectez-vous pour voir les apps en cours.';
-
-  @override
-  String get devicesFavoritesNeedConnection =>
-      'Connectez le téléphone pour ajouter des apps favorites.';
 
   @override
   String get devicesFavoriteApps => 'Apps favorites';
@@ -6508,14 +6504,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupWayQrHint =>
-      'Le plus rapide : un scan avec le téléphone suffit';
+      'Scannez depuis Débogage sans fil sur l’autre téléphone';
 
   @override
   String get setupWayUsbTitle => 'Câble USB';
 
   @override
-  String get setupWayUsbHint =>
-      'Branchez pour connecter. L’image la plus stable';
+  String get setupWayUsbHint => 'Utilisez un câble USB de données';
 
   @override
   String get setupWayCodeTitle => 'Code à six chiffres';
@@ -6561,7 +6556,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get setupHelpEntry => 'Vous ne trouvez pas Débogage sans fil ?';
 
   @override
-  String get setupHelpTitle => 'Activer le débogage';
+  String get setupHelpTitle => 'Activer le débogage sans fil';
 
   @override
   String get setupHelpStepDeveloper =>
@@ -6569,7 +6564,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupHelpStepWireless =>
-      'Cherchez ensuite « Débogage sans fil » et activez-le. Avec un câble, activez plutôt « Débogage USB ».';
+      'Cherchez « Débogage sans fil » dans les réglages et activez-le.';
 
   @override
   String get setupHelpStepPair =>
@@ -6611,7 +6606,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupHelpHuaweiNote =>
-      'Les options se trouvent dans Système et mises à jour › Options pour les développeurs. Sans Débogage sans fil, utilisez un câble.';
+      'Les options se trouvent dans Système et mises à jour › Options pour les développeurs.';
 
   @override
   String get setupIpHelp => 'Aide sur la connexion IP';
@@ -6653,7 +6648,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'Sur le téléphone, ouvrez Débogage sans fil et choisissez « Associer l’appareil avec un code d’association ».';
+      'Dans Débogage sans fil, choisissez l’association par code. Recopiez l’adresse, le port et le code à six chiffres affichés.';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6661,7 +6656,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'Utilisez l’adresse et le port affichés sur la page principale Débogage sans fil du téléphone.';
+      'Utilisez l’adresse et le port de l’écran Débogage sans fil. La fenêtre d’association indique un autre port.';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6813,7 +6808,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'Choisissez un appareil ci-dessous pour poursuivre l’autorisation USB.';
+      'Vérifiez le nom et le numéro de série du téléphone.';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -6983,6 +6978,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesDisconnecting => 'Déconnexion…';
 
   @override
+  String get setupUsbHelpTitle => 'Activer le débogage USB';
+
+  @override
+  String get setupHelpStepUsb =>
+      'Activez le débogage USB dans les options pour les développeurs. Branchez le câble et autorisez le débogage sur le téléphone.';
+
+  @override
+  String get devicesViewCall => 'Voir l’appel';
+
+  @override
   String get transfersBatchWarning =>
       'Les prochains fichiers du lot portant le même nom seront aussi remplacés. Cette action est irréversible.';
 
@@ -6990,7 +6995,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get transfersReplaceBatch => 'Remplacer par lot';
 
   @override
-  String get transfersReplaceMore => 'Comparer ou remplacer…';
+  String get transfersReplaceMore => 'Résoudre le conflit…';
 
   @override
   String get transfersResolveConflict => 'Résoudre le conflit';
@@ -7073,11 +7078,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String filesDeleteMessage(String device, String path) {
-    return 'Les éléments sélectionnés seront supprimés de $path sur $device.';
+    return 'Les éléments sélectionnés seront supprimés de $path sur $device. Vous ne pourrez pas les restaurer depuis cet appareil.';
   }
 
   @override
-  String get filesDeleteConfirm => 'Supprimer';
+  String filesDeleteConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Supprimer $count éléments',
+      one: 'Supprimer $count élément',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get filesDeleteNeedsReconnect =>
@@ -7349,7 +7362,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String filesWillSendTo(String device, String path) {
-    return 'Les fichiers seront envoyés vers $device · $path';
+    return 'Destination sur $device · $path. Envoyez depuis l’aperçu.';
   }
 
   @override
@@ -7432,7 +7445,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesSearchEmptyMessage =>
-      'Recherchez par nom et, si vous le souhaitez, par type. Seuls les noms sont lus ; les résultats apparaissent au fil de la vérification des dossiers accessibles.';
+      'Pour voir toutes les vidéos, choisissez Vidéos et laissez le nom vide.';
 
   @override
   String get filesSearchLocationFailed =>
@@ -8003,7 +8016,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get transfersTwoVersions => 'Les deux versions';
+  String get transfersTwoVersions => 'Source et destination';
 
   @override
   String get transfersThisSend => 'Cet envoi';
@@ -8381,7 +8394,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’enregistrement précédent n’est pas terminé';
 
   @override
-  String get transfersSaveNoReceipt => 'Pas encore enregistré';
+  String get transfersSaveNoReceipt => 'Enregistrement à vérifier';
 
   @override
   String get transfersCloudSyncNote =>
@@ -8629,6 +8642,32 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String filesSendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Envoyer $count éléments',
+      one: 'Envoyer $count élément',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transfersReviewReplace => 'Vérifier le remplacement';
+
+  @override
+  String get gallerySelectGroup => 'Sélectionner le groupe';
+
+  @override
+  String get galleryDeselectGroup => 'Désélectionner le groupe';
+
+  @override
+  String get filesSendImmediately => 'Envoi dès la sélection';
+
+  @override
+  String get filesReviewFirst => 'Vérifier avant l’envoi';
+
+  @override
   String get settingsSaveFailed =>
       'Impossible d’enregistrer les réglages. Réessayez.';
 
@@ -8727,6 +8766,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsBackgroundRunTitle => 'Arrière-plan';
+
+  @override
+  String get settingsAllowBackground => 'Autoriser l’activité en arrière-plan';
 
   @override
   String get settingsMediaCacheTitle => 'Cache média';
@@ -9034,7 +9076,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de lire le fichier sélectionné. Choisissez-le à nouveau.';
 
   @override
-  String get settingsReviewReplaceAction => 'Vérifier l’impact';
+  String get settingsReviewReplaceAction => 'Voir les appareils concernés';
 
   @override
   String get settingsPrivateKeyLabel => 'Clé privée';
@@ -9279,7 +9321,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsRecordsExportSubtitle =>
-      'Enregistrez un fichier à importer sur un autre appareil';
+      'Appareils et préférences, sans les autorisations';
 
   @override
   String get settingsRecordsImportTitle => 'Importer des appareils';
@@ -9378,9 +9420,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsCacheClearing => 'Nettoyage…';
-
-  @override
-  String get settingsCacheClearReclaimable => 'Libérer le cache inutilisé';
 
   @override
   String get settingsImportPreviewTitle => 'Aperçu de l’importation';
@@ -9598,7 +9637,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pagesNotificationsUnreadable =>
-      'Impossible de lire les notifications du téléphone pour le moment';
+      'Lecture des notifications impossible';
 
   @override
   String get pagesNotificationsLimited =>
@@ -9606,21 +9645,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pagesNotificationsUnreadableMessage =>
-      'Impossible de lire les notifications du téléphone. Déverrouillez le téléphone et actualisez, ou consultez-le directement.';
-
-  @override
-  String get pagesViewOnPhone => 'Voir sur le téléphone';
+      'Actualisez la liste ou ouvrez l’écran du téléphone.';
 
   @override
   String get pagesEnableNotificationsAndCalls =>
       'Activer les notifications et appels';
 
   @override
-  String get pagesNotificationsEmptyTitle => 'Aucune notification';
-
-  @override
-  String get pagesNotificationsEmptyMessage =>
-      'Seules les notifications actives apparaissent ici. Aucun historique n’est conservé.';
+  String get pagesNotificationsEmptyTitle =>
+      'Aucune notification sur le téléphone';
 
   @override
   String get pagesRefreshCurrentNotifications => 'Actualiser les notifications';
@@ -9711,7 +9744,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pagesCallsOpenPhone => 'Ouvrir Téléphone';
 
   @override
-  String get pagesCallsAnswerOnScreen => 'Répondre sur l’écran du téléphone';
+  String get pagesCallsAnswerOnScreen => 'Afficher le téléphone pour répondre';
 
   @override
   String get pagesCallsOpenCallScreen => 'Ouvrir l’écran d’appel du téléphone';
@@ -9733,7 +9766,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pagesAppsTitle => 'Toutes les apps';
 
   @override
-  String get pagesAppsSearchHint => 'Rechercher des apps';
+  String get pagesAppsSearchHint => 'Trouver une app';
 
   @override
   String get pagesAppsSearchResults => 'Résultats';
@@ -9838,21 +9871,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pagesRecheckAction => 'Revérifier';
 
   @override
-  String get pagesLaunchCloseTitle =>
-      'Fermer cet enregistrement de lancement ?';
-
-  @override
   String get pagesLaunchCloseMessage =>
-      'Arrête uniquement le suivi de ce lancement et de sa capture. La tâche de l’app est conservée sur le téléphone. La rouvrir peut déplacer la tâche existante.';
-
-  @override
-  String get pagesLaunchCloseAction => 'Fermer';
+      'La session prendra fin sans fermer l’app sur le téléphone. Sa réouverture peut déplacer la tâche vers une nouvelle fenêtre.';
 
   @override
   String get pagesRouteErrorTitle => 'Ouverture impossible';
-
-  @override
-  String get pagesRouteErrorMessage => 'Ce contenu n’est pas disponible';
 
   @override
   String get pagesBackToDevices => 'Retour aux téléphones';
@@ -9986,4 +10009,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String pagesShareConnectedVia(String transport) {
     return 'Connecté · $transport';
   }
+
+  @override
+  String get pagesRetryAfterUpdate => 'Réessayer après la mise à jour';
+
+  @override
+  String get settingsIdentityNoDevices =>
+      'Aucun appareil n’utilise la clé globale. Les prochaines connexions utiliseront la nouvelle clé.';
 }

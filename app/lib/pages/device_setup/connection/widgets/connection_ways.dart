@@ -16,10 +16,12 @@ class ConnectionWays extends StatelessWidget {
   const ConnectionWays({
     super.key,
     required this.current,
+    required this.showPairingCode,
     required this.onSelected,
   });
 
   final AddDeviceMode current;
+  final bool showPairingCode;
   final ValueChanged<AddDeviceMode>? onSelected;
 
   @override
@@ -41,12 +43,13 @@ class ConnectionWays extends StatelessWidget {
           l10n.setupWayUsbTitle,
           l10n.setupWayUsbHint,
         ),
-      (
-        AddDeviceMode.pairing,
-        AppIcons.connectionPairing,
-        l10n.setupWayCodeTitle,
-        l10n.setupWayCodeHint,
-      ),
+      if (showPairingCode)
+        (
+          AddDeviceMode.pairing,
+          AppIcons.connectionPairing,
+          l10n.setupWayCodeTitle,
+          l10n.setupWayCodeHint,
+        ),
       (
         AddDeviceMode.ip,
         AppIcons.connectionIp,
@@ -66,6 +69,7 @@ class ConnectionWays extends StatelessWidget {
                   key: ValueKey(mode),
                   leading: ListIconBadge(icon: icon),
                   title: Text(title),
+                  subtitleMaxLines: null,
                   subtitle: Text(hint),
                   chevron: true,
                   onTap: onSelected == null ? null : () => onSelected!(mode),

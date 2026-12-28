@@ -1,3 +1,4 @@
+import 'package:fscrcpy/styles/theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
@@ -38,7 +39,13 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
   Widget build(BuildContext context) => AppListRow(
     enabled: enabled,
     onTap: onTap,
-    leading: ListIconBadge(icon: icon, enabled: enabled),
+    leading: ListIconBadge(
+      icon: icon,
+      enabled: enabled,
+      iconColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.of(context).textSecondary
+          : null,
+    ),
     title: singleLineTitle ? SingleLineText(title) : Text(title),
     subtitle: subtitle == null ? null : WordFitText(Text(subtitle!)),
     subtitleMaxLines: null,

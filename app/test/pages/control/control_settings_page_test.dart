@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fscrcpy/pages/control/widgets/remote_quality_menu.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as liquid;
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,44 @@ import '../../support/fixed_state.dart';
 const _device = DeviceSnapshot(id: 'phone');
 
 void main() {
+  testWidgets('远控菜单保留自定义清晰度并标注当前值，点当前值不会重开画面', (tester) async {
+    late Future<VideoQualityPatch?> choice;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ConnectTokens.theme(Brightness.light),
+        home: Scaffold(
+          body: Center(
+            child: Builder(
+              builder: (anchor) => TextButton(
+                onPressed: () {
+                  choice = showClarityMenu(
+                    anchor,
+                    preferences: Preferences(
+                      deviceQuality: {
+                        _device.id: const VideoQualityPreferences(
+                          maxSize: 1280,
+                        ),
+                      },
+                    ),
+                    deviceId: _device.id,
+                  );
+                },
+                child: const Text('清晰度'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('清晰度'));
+    await tester.pumpAndSettle();
+    final current = find.text('当前 · 1280P');
+    expect(current, findsOneWidget);
+    await tester.tap(current);
+    await tester.pumpAndSettle();
+    expect(await choice, isNull);
+  });
+
   testWidgets('锚定单选菜单打开后仍更新选项和禁用说明的语言', (tester) async {
     final language = ValueNotifier(const Locale('zh'));
     addTearDown(language.dispose);

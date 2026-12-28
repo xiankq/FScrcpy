@@ -9,7 +9,6 @@ import 'package:fscrcpy/router/open_notification.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/theme.dart';
-import 'package:fscrcpy/widgets/buttons.dart';
 
 class NotificationCard extends HookConsumerWidget {
   const NotificationCard({
@@ -83,7 +82,7 @@ class NotificationCard extends HookConsumerWidget {
       ),
     );
     // 通知卡（Ardot 37:1111）：内距 16、间距 12；36 应用图标，标题一行、正文最多两行，
-    // 时间在右上，可清除时 32 紧凑清除键在右下。
+    // 时间在右上，可清除时右下显示次要色图标，保留完整点击范围。
     return Material(
       key: ValueKey('notification-${notification.id}'),
       color: colors.card,
@@ -151,7 +150,7 @@ class NotificationCard extends HookConsumerWidget {
                         notification.body,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: type.subheadline.copyWith(
+                        style: type.footnote.copyWith(
                           color: colors.textSecondary,
                         ),
                       ),
@@ -185,11 +184,12 @@ class NotificationCard extends HookConsumerWidget {
                         ),
                       ),
                     if (notification.canDismiss == true)
-                      SolidIconButton(
-                        compact: true,
+                      IconButton(
+                        color: colors.textSecondary,
+                        iconSize: DesignTokens.componentSectionGlyphSize,
                         tooltip: context.l10n.pagesClearNotificationTooltip,
                         onPressed: clearing ? null : onClear,
-                        icon: AppIcons.close,
+                        icon: const Icon(AppIcons.close),
                       ),
                   ],
                 ),

@@ -291,7 +291,7 @@ class MediaCachePage extends HookConsumerWidget {
                 onPressed: busy.value || reclaimable == 0 ? null : clear,
                 label: busy.value
                     ? context.l10n.settingsCacheClearing
-                    : context.l10n.settingsCacheClearReclaimable,
+                    : context.l10n.settingsCacheClearAction(_size(reclaimable)),
               ),
             ],
           );

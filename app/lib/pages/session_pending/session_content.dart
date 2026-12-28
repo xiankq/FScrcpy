@@ -41,14 +41,16 @@ class AppSessionContent extends StatelessWidget {
                     horizontal: DesignTokens.componentPagePadding,
                   ),
               children: [
-                StateNote(failure, icon: LucideIcons.circleAlert),
+                StateNote(context.text(failure), icon: LucideIcons.circleAlert),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: AppButton(
                     role: AppButtonRole.secondaryOnPage,
                     size: AppButtonSize.section,
                     onPressed: session.onRetry,
-                    label: context.l10n.pagesRetry,
+                    label: session.updateRequired
+                        ? context.l10n.pagesRetryAfterUpdate
+                        : context.l10n.pagesRetry,
                   ),
                 ),
               ],

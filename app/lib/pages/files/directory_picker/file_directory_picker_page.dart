@@ -48,14 +48,33 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
 
     return PageFrame(
       title: context.l10n.filesChooseTargetFolder,
-      bottom: AppButton(
-        icon: LucideIcons.folderCheck,
-        label: context.l10n.filesUseThisFolder,
-        role: AppButtonRole.primary,
-        expand: true,
-        onPressed: query.verified
-            ? () => closePage<String>(context, path.value)
-            : null,
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 深层目录和大字可能占满短窗口。只滚动路径说明，保留目录列表和确认键。
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height / 4,
+            ),
+            child: SingleChildScrollView(
+              primary: false,
+              child: SectionFooter(
+                context.l10n.filesWillSendTo(label, path.value),
+              ),
+            ),
+          ),
+          const SizedBox(height: DesignTokens.spacingSm),
+          AppButton(
+            icon: LucideIcons.folderCheck,
+            label: context.l10n.filesUseThisFolder,
+            role: AppButtonRole.primary,
+            expand: true,
+            onPressed: query.verified
+                ? () => closePage<String>(context, path.value)
+                : null,
+          ),
+        ],
       ),
       child: CustomScrollView(
         slivers: [
@@ -163,16 +182,6 @@ class FileDirectoryPickerPage extends HookConsumerWidget {
                     ),
                   ),
               ],
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: DesignTokens.componentPagePadding,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: SectionFooter(
-                context.l10n.filesWillSendTo(label, path.value),
-              ),
             ),
           ),
           const PageChromeBottomSliver(),

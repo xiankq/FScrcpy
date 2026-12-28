@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:scrcpy/scrcpy.dart';
 import 'package:fscrcpy/core/content/content_cache_failure.dart';
 import 'package:fscrcpy/core/devices/models/device_setup_receipt.dart';
+import 'package:fscrcpy/core/devices/models/device_record.dart';
 import 'package:fscrcpy/core/files/file_failure.dart';
 import 'package:fscrcpy/core/settings/preference_schema.dart';
 
@@ -25,6 +26,9 @@ AppText failureText(Object? error, {required AppText fallback}) => AppText(
   [_failureCode(error), error is PlatformException, fallback],
 );
 
+bool requiresStorageUpdate(Object error) =>
+    _failureCode(error) == 'storage_version';
+
 String? _failureCode(Object? error) => switch (error) {
   RequestFailure(:final code) ||
   FileFailure(:final code) ||
@@ -32,6 +36,7 @@ String? _failureCode(Object? error) => switch (error) {
   PlatformException(:final code) ||
   AdbException(:final code) ||
   ScrcpyException(:final code) ||
+  DeviceRecordsFailure(:final code) ||
   PreferenceFailure(:final code) ||
   SetupIssue(:final code) => code,
   LocalFileException(:final code) => code.name,

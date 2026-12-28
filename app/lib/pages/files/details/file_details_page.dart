@@ -165,8 +165,6 @@ class FileDetailsPage extends ConsumerWidget {
             separatorIndent: DesignTokens.componentListRowPadding,
             children: [
               for (final (label, value) in [
-                if (file.size case final size?)
-                  (context.l10n.filesSize, fileSizeLabel(size)),
                 if (modified.isNotEmpty)
                   (
                     context.l10n.filesModified,

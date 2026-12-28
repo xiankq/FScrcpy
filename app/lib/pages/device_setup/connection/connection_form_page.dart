@@ -1,3 +1,5 @@
+import 'package:fscrcpy/widgets/device_labels.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -69,6 +71,15 @@ class ConnectionFormPage extends HookConsumerWidget {
     final mode = useState(entry);
     final completingPairing = useState(false);
     final currentDeviceId = useState(deviceId);
+    final target = deviceId == null
+        ? null
+        : ref.watch(
+            deviceListProvider.select(
+              (state) => state.devices
+                  .where((device) => device.id == deviceId)
+                  .firstOrNull,
+            ),
+          );
     final identityAddress = useRef(address.trim());
     final tlsLocked = useState(transport == ConnectionTransport.tls);
     final host = useTextEditingController(text: address);
@@ -288,6 +299,15 @@ class ConnectionFormPage extends HookConsumerWidget {
       ),
     );
 
+    final busy = flow.busy || preparing.value;
+    final offerCode =
+        !configuring &&
+        mode.value == .qr &&
+        ref.watch(
+          qrPairingProvider(deviceId: deviceId, scope: scope).select(
+            (state) => state.phase == .failed || state.phase == .expired,
+          ),
+        );
     final qr = useQrPairingContent(
       context,
       ref,
@@ -298,6 +318,7 @@ class ConnectionFormPage extends HookConsumerWidget {
       deviceId: deviceId,
       onConnectionPort: completePairing,
       onHelp: openHelp,
+      onPairingCode: offerCode && !busy ? () => selectMode(.pairing) : null,
       onPaired: (paired) {
         host.text = paired.address;
         identityAddress.value = host.text.trim();
@@ -398,7 +419,6 @@ class ConnectionFormPage extends HookConsumerWidget {
       ),
     };
 
-    final busy = flow.busy || preparing.value;
     return PopScope(
       canPop: !attemptPage.value && mode.value == entry,
       onPopInvokedWithResult: (didPop, _) async {
@@ -414,6 +434,7 @@ class ConnectionFormPage extends HookConsumerWidget {
           Offstage(
             offstage: attemptPage.value,
             child: PageFrame(
+              subtitle: target == null ? null : deviceName(target),
               title: configuring
                   ? context.l10n.setupConnectionSettings
                   : reauthorizing
@@ -461,6 +482,7 @@ class ConnectionFormPage extends HookConsumerWidget {
                                   onPressed: openHelp,
                                   child: Text(switch (mode.value) {
                                     .ip => context.l10n.setupIpHelp,
+                                    .usb => context.l10n.setupUsbHelpTitle,
                                     _ => context.l10n.setupHelpTitle,
                                   }),
                                 ),
@@ -472,6 +494,9 @@ class ConnectionFormPage extends HookConsumerWidget {
                               ),
                             if (!configuring)
                               ConnectionWays(
+                                showPairingCode:
+                                    !offerCode &&
+                                    !(usb?.offersPairing ?? false),
                                 current: mode.value,
                                 onSelected: busy ? null : selectMode,
                               ),

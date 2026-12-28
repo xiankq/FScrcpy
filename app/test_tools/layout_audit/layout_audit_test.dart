@@ -43,6 +43,13 @@ const auditSizes = [
   AuditSize('desktop', 1280, 800),
 ];
 
+// Extra cases where a title or a fixed action can crowd out the page body.
+const stressSizes = [
+  AuditSize('phone', 360, 780, textScale: 2),
+  AuditSize('phone', 320, 568, textScale: 1.3),
+  AuditSize('desktop', 1080, 480),
+];
+
 /// ARB tag (file suffix) -> locale the app uses for it.
 Locale localeForTag(String tag) => switch (tag) {
   'zh' || 'zh_CN' => appChineseLocale,
@@ -72,8 +79,11 @@ void main() {
   final locales = requested.isEmpty ? available : requested;
   final pageFilter = _filter('LAYOUT_AUDIT_PAGES');
   final sizeFilter = _filter('LAYOUT_AUDIT_SIZES');
+  final candidates = Platform.environment['LAYOUT_AUDIT_STRESS'] == '1'
+      ? stressSizes
+      : auditSizes;
   final sizes = [
-    for (final size in auditSizes)
+    for (final size in candidates)
       if (sizeFilter.isEmpty || sizeFilter.any((f) => size.label.contains(f)))
         size,
   ];
@@ -250,7 +260,14 @@ Future<(List<Finding>, String?, List<String>)> _audit(
       await settle(tester);
     }
     if (scenario.expectText?.call() case final text?) {
-      if (find.text(text).hitTestable().evaluate().isEmpty) {
+      final target = find.text(text);
+      // A long dialog can place the last action below the fold. It must
+      // actually become reachable when scrolled, not just exist in the tree.
+      if (target.hitTestable().evaluate().isEmpty && target.evaluate().isNotEmpty) {
+        await Scrollable.ensureVisible(tester.element(target.last), alignment: .5);
+        await settle(tester);
+      }
+      if (target.hitTestable().evaluate().isEmpty) {
         throw StateError(
           'expected "$text" to be visible after the interaction',
         );

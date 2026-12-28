@@ -25,8 +25,7 @@ class RouteErrorPage extends StatelessWidget {
           icon: LucideIcons.fileQuestionMark,
 
           scene: EmptyScene.alert,
-          title: context.l10n.pagesRouteErrorMessage,
-          message: message,
+          title: message,
           action: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: DesignTokens.spacingSm,

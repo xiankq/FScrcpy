@@ -94,21 +94,21 @@ class DeviceDetailsPage extends ConsumerWidget {
           [
             (context.l10n.devicesDetailModel, shown(system.model)),
             (
+              'Android / API',
+              '${shown(system.androidVersion)} / ${shown(system.apiLevel)}',
+            ),
+            (context.l10n.devicesDetailSerial, shown(system.serial)),
+            (
               context.l10n.devicesDetailBrandProduct,
               '${shown(system.brand)} / ${shown(system.product)}',
             ),
             (context.l10n.devicesDetailHardware, shown(system.hardware)),
-            (
-              'Android / API',
-              '${shown(system.androidVersion)} / ${shown(system.apiLevel)}',
-            ),
             (
               context.l10n.devicesDetailSecurityPatch,
               shown(system.securityPatch),
             ),
             (context.l10n.devicesDetailAbi, shown(system.abi)),
             (context.l10n.devicesDetailBuild, shown(system.build)),
-            (context.l10n.devicesDetailSerial, shown(system.serial)),
           ],
         ),
         (
