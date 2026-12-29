@@ -334,6 +334,21 @@ Future<void> verifyApple(
     );
   }
   if (platform == 'ios') {
+    if (!simulator) {
+      // --verify-only 也可能拿到本机调试或已签名的 Runner.app。
+      for (final entry in [
+        'embedded.mobileprovision',
+        '_CodeSignature',
+        'Runner.debug.dylib',
+      ]) {
+        if (FileSystemEntity.typeSync(p.join(bundle.path, entry)) !=
+            FileSystemEntityType.notFound) {
+          throw StateError(
+            'Expected an unsigned iOS release build, found $entry',
+          );
+        }
+      }
+    }
     final loadCommands = await runTool([
       'xcrun',
       'vtool',
@@ -445,8 +460,7 @@ Future<void> archiveBundle(
           : ZipFileOperation.include,
     );
   } else {
-    // 原生 tar 保留执行权限与 framework 符号链接；不遍历 framework 链接，也不用普通文件字节重建归档。
-    //
+    // 原生 tar 保留执行权限与 framework 符号链接。
     await streamTool([
       'tar',
       '-czf',
@@ -455,6 +469,24 @@ Future<void> archiveBundle(
       bundle.parent.path,
       p.basename(bundle.path),
     ]);
+  }
+}
+
+Future<void> archiveUnsignedIpa(Directory bundle, File output) async {
+  final work = output.absolute.parent.createTempSync('ipa-');
+  try {
+    final ipa = p.join(work.path, 'unsigned.ipa');
+    await streamTool([
+      'ditto',
+      '--norsrc',
+      bundle.path,
+      p.join(work.path, 'Payload', 'Runner.app'),
+    ]);
+    await streamTool(['zip', '-qry', ipa, 'Payload'], cwd: work);
+    await runTool(['unzip', '-tq', ipa, 'Payload/Runner.app/*']);
+    File(ipa).renameSync(output.path);
+  } finally {
+    work.deleteSync(recursive: true);
   }
 }
 
@@ -594,7 +626,13 @@ Future<void> main(List<String> arguments) async {
         mode: simulator ? 'debug' : 'release',
       );
     }
-    if (args.flag('installers')) {
+    if (platform == 'ios' && !simulator) {
+      log.begin('package unsigned iOS IPA');
+      await archiveUnsignedIpa(
+        bundle,
+        File(p.join(artifacts.path, '$target-release.ipa')),
+      );
+    } else if (args.flag('installers')) {
       log.begin('package $target installers');
       final pubspec = loadYaml(
         File(p.join(application.path, 'pubspec.yaml')).readAsStringSync(),
@@ -633,8 +671,6 @@ Future<void> main(List<String> arguments) async {
             bundle.absolute.path,
             '$prefix.dmg',
           ]);
-        default:
-          throw ArgumentError('Use Apple distribution tooling for iOS.');
       }
     }
     log.done();
