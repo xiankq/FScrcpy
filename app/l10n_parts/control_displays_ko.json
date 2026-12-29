@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "디스플레이",
+  "controlDisplayUnavailable": "디스플레이를 다시 선택하세요",
+  "controlPreviewOnly": "외부 및 무선 화면만 미리 볼 수 있습니다",
+  "controlDesktop": "휴대전화 데스크톱(실험실)",
+  "controlDesktopRequires": "Android 17 이상이 필요합니다",
+  "controlReopenWindow": "창을 다시 열면 적용됩니다",
+  "controlWindowPixels": "픽셀 맞춤",
+  "controlWindowIme": "휴대전화 키보드",
+  "controlAudioRetry": "소리 다시 시도",
+  "controlVideoRetry": "화면 새로고침",
+  "controlStreamInterrupted": "영상이 중단됐습니다. 연결을 확인하세요.",
+  "controlIndependentViews": "독립 창"
+}

@@ -72,6 +72,8 @@ abstract final class PreferenceCodec {
         lockOnClose: values['lockOnClose'] as bool?,
         stayAwake: values['stayAwake'] as bool?,
         audioOnOpen: values['audioOnOpen'] as bool?,
+        fitWindowPixels: values['fitWindowPixels'] as bool?,
+        windowIme: values['windowIme'] as bool?,
         mouseShortcuts: values['mouseShortcuts'] as bool?,
         windowExtent: values['windowExtent'] as int?,
         remoteAspectRatio: values['remoteAspectRatio'] == null
@@ -186,6 +188,8 @@ abstract final class PreferenceCodec {
     'lockOnClose': ?values.lockOnClose,
     'stayAwake': ?values.stayAwake,
     'audioOnOpen': ?values.audioOnOpen,
+    'fitWindowPixels': ?values.fitWindowPixels,
+    'windowIme': ?values.windowIme,
     'mouseShortcuts': ?values.mouseShortcuts,
     'windowExtent': ?values.windowExtent,
     if (values.remoteAspectRatio case final value?)

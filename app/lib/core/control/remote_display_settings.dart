@@ -37,6 +37,19 @@ class RemoteDisplaySettings {
     return ratio >= .2 && ratio <= 5 ? ratio : null;
   }
 
+  /// 只在独立显示中使用实际像素。短边过小时等比放大，避免 Android 布局不可用。
+  static ({int width, int height})? windowPixels(Size pixels) {
+    if (!pixels.isFinite || pixels.isEmpty) return null;
+    final ratio = pixels.aspectRatio.clamp(320 / 4096, 4096 / 320);
+    final longest = math
+        .max(pixels.longestSide, 320 * math.max(ratio, 1 / ratio))
+        .clamp(320, 4096);
+    int even(double side) => (side / 2).round().clamp(160, 2048) * 2;
+    return ratio >= 1
+        ? (width: even(longest.toDouble()), height: even(longest / ratio))
+        : (width: even(longest * ratio), height: even(longest.toDouble()));
+  }
+
   /// 视口是导航与安全区扣除后的 Scaffold 内容区，输入法出现不重定义显示尺寸。
   ({int width, int height})? dimensions(Size viewport) {
     var ratio = switch (mode) {

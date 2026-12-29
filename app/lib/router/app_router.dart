@@ -195,6 +195,7 @@ Widget _remoteView(
     ),
     device: device,
     existingSession: session,
+    destination: launch?.destination ?? session?.session.destination,
     packageName: packageName ?? session?.session.packageName,
     requestKeyboard: keyboard,
     moveForegroundApp: launch?.moveForegroundApp ?? false,

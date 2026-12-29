@@ -47,6 +47,7 @@ pub fn initialize_sdk(bytes: Vec<u8>) -> Result<(), String> {
 struct EventState {
     clipboard: Option<String>,
     stopped: bool,
+    reason: Option<&'static str>,
     delivered_terminal: bool,
     cancelled: bool,
 }
@@ -63,8 +64,10 @@ impl EventQueue {
             self.changed.notify_waiters();
         }
     }
-    fn finish(&self) {
-        self.state.lock().expect("SDK 事件状态").stopped = true;
+    fn finish(&self, reason: Option<&'static str>) {
+        let mut state = self.state.lock().expect("SDK 事件状态");
+        state.stopped = true;
+        state.reason = reason;
         self.changed.notify_waiters();
     }
     fn cancel(&self) {
@@ -100,7 +103,7 @@ impl EventQueue {
                         kind: ScrcpyEventKind::Stopped,
                         capture_ref: id.into(),
                         text: None,
-                        reason: None,
+                        reason: state.reason.map(str::to_owned),
                     });
                 }
             }
@@ -112,6 +115,7 @@ impl EventQueue {
 struct HubState {
     clipboard: Option<String>,
     stopped: bool,
+    reason: Option<&'static str>,
     observers: HashMap<String, std::sync::Weak<EventQueue>>,
 }
 #[derive(Default)]
@@ -134,12 +138,13 @@ impl EventHub {
             }
         });
     }
-    fn finish(&self) {
+    fn finish(&self, reason: Option<&'static str>) {
         let mut state = self.state.lock().expect("SDK 事件来源");
+        state.reason = reason;
         state.stopped = true;
         state.observers.retain(|_, queue| {
             if let Some(queue) = queue.upgrade() {
-                queue.finish();
+                queue.finish(reason);
                 true
             } else {
                 false
@@ -200,7 +205,7 @@ pub fn open_events(capture_ref: &str) -> Result<String, String> {
         queue.clipboard(text.clone());
     }
     if state.stopped {
-        queue.finish();
+        queue.finish(state.reason);
     }
     let id = uuid::Uuid::new_v4().to_string();
     let mut observers = observers().lock().expect("SDK 观察者登记表");
@@ -270,6 +275,7 @@ struct Capture {
     media_requested: CancellationToken,
     media_ready: CancellationToken,
     media_error: Mutex<Option<String>>,
+    media_failure: Mutex<Option<&'static str>>,
     process_info: Mutex<Option<ScrcpyProcessInfo>>,
     process_launch: Mutex<Option<ProcessLaunchState>>,
     audio_source: Mutex<Option<Arc<MediaSource>>>,
@@ -328,6 +334,7 @@ pub async fn create(connection: &str, options: Options) -> Result<String, String
                 media_requested: CancellationToken::new(),
                 media_ready: CancellationToken::new(),
                 media_error: Mutex::default(),
+                media_failure: Mutex::default(),
                 process_info: Mutex::default(),
                 process_launch: Mutex::default(),
                 audio_source: Mutex::default(),
@@ -387,6 +394,18 @@ fn jar(capture: &Capture) -> String {
     )
 }
 
+// 只传播明确的协议诊断码。静止画面和普通 EOF 都不能证明设备写入超时。
+fn socket_failure(log: &[u8]) -> Option<&'static str> {
+    String::from_utf8_lossy(log)
+        .lines()
+        .rev()
+        .find_map(|line| match line.trim() {
+            "[server] ERROR: Video socket send timeout" => Some("video_send_timeout"),
+            "[server] ERROR: Audio socket send timeout" => Some("audio_send_timeout"),
+            _ => None,
+        })
+}
+
 async fn cleanup(capture: Arc<Capture>) {
     let _finished = capture.finished.clone().drop_guard();
     capture.cancellation.cancelled().await;
@@ -429,7 +448,14 @@ async fn cleanup(capture: Arc<Capture>) {
     if let Err(error) = result {
         *capture.cleanup_error.lock().expect("SDK 清理结果") = Some(error);
     }
-    capture.events.finish();
+    let reason = capture
+        .process_info
+        .lock()
+        .expect("SDK 进程事实")
+        .as_ref()
+        .and_then(|info| socket_failure(&info.log_tail))
+        .or_else(|| *capture.media_failure.lock().expect("SDK 媒体错误码"));
+    capture.events.finish(reason);
     if succeeded {
         registry()
             .lock()
@@ -1048,4 +1074,30 @@ pub async fn shutdown() {
         }
     })
     .await;
+}
+
+#[cfg(test)]
+mod terminal_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn only_explicit_timeouts_reach_the_correct_observer_once() {
+        assert_eq!(socket_failure(b""), None);
+        assert_eq!(
+            socket_failure(b"New display: Video socket send timeout"),
+            None
+        );
+        assert_eq!(
+            socket_failure(b"[server] ERROR: Audio socket send timeout\r\n"),
+            Some("audio_send_timeout")
+        );
+        let queue = EventQueue::default();
+        queue.finish(socket_failure(
+            b"[server] ERROR: Video socket send timeout\n",
+        ));
+        let event = queue.next("video").await.unwrap();
+        assert_eq!(event.reason.as_deref(), Some("video_send_timeout"));
+        assert_eq!(event.capture_ref, "video");
+        assert!(queue.next("video").await.is_none());
+    }
 }

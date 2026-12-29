@@ -1,3 +1,6 @@
+import 'package:fscrcpy/core/events/models/app_event.dart';
+import 'package:fscrcpy/core/media/models/device_audio_changed.dart';
+import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/control/models/video_session.dart';
 import 'package:fscrcpy/core/control/models/keep_awake_snapshot.dart';
 
@@ -16,6 +19,52 @@ import 'package:fscrcpy/widgets/remote_views.dart';
 import 'package:fscrcpy/widgets/models/device_audio_view_snapshot.dart';
 
 void main() {
+  test('同一设备两个画面收到音源故障后等待用户重试，不重启视频或影响其他设备', () async {
+    final events = StreamController<RuntimeEvent>.broadcast(sync: true);
+    final audio = _Audio()..eligible = {'phone'};
+    final videos = _Videos();
+    final views = RemoteViews(
+      videos: videos,
+      audio: audio,
+      events: events.stream,
+      readSnapshot: () => const DeviceAudioViewSnapshot(
+        devices: [DeviceSnapshot(id: 'phone', status: .connected)],
+        reconciliationPending: false,
+      ),
+      onAudioError: (_) {},
+      current: () => true,
+    );
+    addTearDown(() async {
+      views.dispose();
+      await events.close();
+    });
+    final first = views.claimRemoteDeviceView('phone');
+    final second = views.claimRemoteDeviceView('phone');
+    events.add(
+      const DeviceAudioChanged(
+        DeviceAudioSnapshot(
+          sourceId: 'one',
+          deviceId: 'phone',
+          generation: 1,
+          name: 'PCM',
+          status: .error,
+          createdAt: 0,
+          reason: 'audio_send_timeout',
+        ),
+      ).toApplicationEvent(),
+    );
+    views.reconcile();
+    await Future<void>.delayed(Duration.zero);
+    expect(views.audioRetryPending('phone'), isTrue);
+    expect(views.audioRetryPending('other'), isFalse);
+    expect(audio.starts, isEmpty);
+    await expectLater(views.startAudio('phone'), throwsStateError);
+    expect(audio.starts, ['phone']);
+    expect(videos.calls, isEmpty);
+    first();
+    second();
+  });
+
   test('退役禁止恢复和新租约，旧租约仍排空输入并关闭原能力', () async {
     final videos = _Videos();
     final registry = SessionViewRegistry(videos);
@@ -185,13 +234,21 @@ class _Videos implements VideoSessions {
 }
 
 class _Audio implements RemoteAudio {
+  Set<String> eligible = {};
+  final starts = <String>[];
+  @override
+  Future<DeviceAudioPlayback> startAudio(String deviceId) async {
+    starts.add(deviceId);
+    throw StateError('音源仍不可用');
+  }
+
   final stops = <String>[];
   @override
   Future<List<DeviceAudioSnapshot>> readAudioSources({
     String? deviceId,
   }) async => [];
   @override
-  Future<Set<String>> readAudioEligibleDevices() async => {};
+  Future<Set<String>> readAudioEligibleDevices() async => eligible;
   @override
   Future<void> stopAudio(DeviceAudioTarget target) async {
     stops.add(target.deviceId);

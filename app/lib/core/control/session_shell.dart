@@ -83,31 +83,98 @@ final class SessionShell {
     return (width: width, height: height, density: density);
   }
 
+  /// 5.2 在副屏拔掉后仍可能保留镜像虚拟屏，按原逻辑显示编号核对。
+  Future<bool> displayPresent(int id, AdbCancellation stop) async {
+    final result = await run(
+      r"dumpsys display | grep -E '^  Display [0-9]+:'",
+      cancellation: stop,
+      requireExitCode: false,
+      maxBytes: 8192,
+    );
+    return hasDisplay(result.stdout, id);
+  }
+
+  static bool hasDisplay(String output, int id) => const LineSplitter()
+      .convert(output)
+      .any((line) => line.trim() == 'Display $id:');
+
   Future<int> task(String package, int display, AdbCancellation stop) async {
     final result = await run(
       'cmd activity stack list',
       cancellation: stop,
       requireExitCode: false,
     );
+    final root = uniqueTask(result.stdout, package, display);
+    if (root == null) {
+      _fail('task_identity_unverified', l10n.sysControlTaskUnverified);
+    }
+    return root;
+  }
+
+  /// 命令写入和媒体就绪都不能证明应用已经出现在目标显示器上。
+  Future<int> confirmVisible(
+    String package,
+    int display,
+    AdbCancellation stop, {
+    int? expected,
+  }) async {
+    final elapsed = Stopwatch()..start();
+    const limit = Duration(seconds: 4);
+    for (var attempt = 0; attempt < 10; attempt++) {
+      if (attempt != 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 180));
+      }
+      stop.check();
+      final remaining = limit - elapsed.elapsed;
+      if (remaining.inMilliseconds < 1) break;
+      final result =
+          await SessionShell(
+            connection,
+            remaining < timeout ? remaining : timeout,
+          ).run(
+            'cmd activity stack list',
+            cancellation: stop,
+            requireExitCode: false,
+          );
+      final root = uniqueTask(result.stdout, package, display, visible: true);
+      if (root != null && (expected == null || root == expected)) return root;
+    }
+    _fail('app_launch_unknown', l10n.sysControlAppOpenUnconfirmed);
+  }
+
+  static int? uniqueTask(
+    String output,
+    String package,
+    int display, {
+    bool visible = false,
+  }) {
     int? root, rootDisplay;
-    final children = <int, int>{}, found = <int>{};
-    for (final line in const LineSplitter().convert(result.stdout)) {
-      if (line.startsWith('RootTask id=')) {
+    final children = <int, int>{}, found = <int>{}, foreground = <int>{};
+    for (final line in const LineSplitter().convert(output)) {
+      if (line.startsWith('RootTask id=') || line.startsWith('Stack id=')) {
         root = int.tryParse(
-          RegExp(r'^RootTask id=(\d+)').firstMatch(line)?[1] ?? '',
+          RegExp(r'^(?:RootTask|Stack) id=(\d+)').firstMatch(line)?[1] ?? '',
         );
         rootDisplay = int.tryParse(
           RegExp(r'\bdisplayId=(\d+)').firstMatch(line)?[1] ?? '',
         );
       } else if (line.trimLeft().startsWith('taskId=') && root != null) {
         children[root] = (children[root] ?? 0) + 1;
-        if (rootDisplay == display && line.contains(': $package/')) {
+        final taskPackage = RegExp(r'^\s*taskId=\d+:\s+([^/\s]+)/')
+            .firstMatch(line)?[1];
+        if (rootDisplay == display && taskPackage == package) {
           found.add(root);
+          if (RegExp(r'\bvisible=true\b').hasMatch(line) &&
+              line.contains('topActivity=ComponentInfo{$package/')) {
+            foreground.add(root);
+          }
         }
       }
     }
-    if (found.length != 1 || children[found.single] != 1) {
-      _fail('task_identity_unverified', l10n.sysControlTaskUnverified);
+    if (found.length != 1 ||
+        children[found.single] != 1 ||
+        (visible && !foreground.contains(found.single))) {
+      return null;
     }
     return found.single;
   }

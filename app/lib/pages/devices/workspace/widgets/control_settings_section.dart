@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
+import 'package:fscrcpy/router/navigation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -138,6 +140,50 @@ class ControlSettingsSection extends HookConsumerWidget {
       );
       if (next != null && next != selected && context.mounted) {
         await apply(patch(next));
+      }
+    }
+
+    final listing = useState(false);
+    String displayLabel(RemoteDisplay display) => [
+      '#${display.id}',
+      ?display.name,
+      ?display.type,
+      if (display.width != null) '${display.width}×${display.height}',
+      if (display.density != null) '${display.density} dpi',
+    ].join(' · ');
+    Future<void> chooseDisplay(BuildContext anchor) async {
+      if (listing.value) return;
+      listing.value = true;
+      try {
+        final reader = ref.read(displayReaderProvider);
+        final displays = await performAction(context, () => reader(device.id));
+        if (displays == null || !anchor.mounted || !context.mounted) return;
+        final connection = device.connectionId;
+        if (displays.isEmpty || connection == null) {
+          feedback(context, context.l10n.controlDisplayUnavailable);
+          return;
+        }
+        final selected = await showChoicePicker<RemoteDisplay>(
+          context: context,
+          anchor: anchor,
+          title: (l10n) => l10n.controlDisplayList,
+          options: displays,
+          label: (_, item) => displayLabel(item),
+          isSelected: (_) => false,
+          disabledReason: (l10n, item) =>
+              item.canPreview ? null : l10n.controlPreviewOnly,
+        );
+        if (selected == null || !selected.canPreview || !context.mounted) {
+          return;
+        }
+        await openRemoteRoute(
+          context,
+          deviceId: device.id,
+          destination: DisplayDestination.preview(selected, connection),
+          appName: displayLabel(selected),
+        );
+      } finally {
+        if (context.mounted) listing.value = false;
       }
     }
 
@@ -370,6 +416,24 @@ class ControlSettingsSection extends HookConsumerWidget {
         SectionTitle(context.l10n.controlScreenLayout),
         SettingsGroup(
           children: [
+            Builder(
+              builder: (anchor) => ActionRow(
+                icon: LucideIcons.monitor,
+                title: context.l10n.controlDisplayList,
+                onTap: listing.value ? null : () => chooseDisplay(anchor),
+              ),
+            ),
+            if ((device.apiLevel ?? 0) >= 37)
+              ActionRow(
+                icon: LucideIcons.layoutGrid,
+                title: context.l10n.controlDesktop,
+                onTap: () => openRemoteRoute(
+                  context,
+                  deviceId: device.id,
+                  destination: const DisplayDestination.desktop(),
+                  appName: context.l10n.controlDesktop,
+                ),
+              ),
             ActionRow(
               icon: LucideIcons.rectangleHorizontal,
               title: context.l10n.controlAspectRatio,
@@ -379,6 +443,24 @@ class ControlSettingsSection extends HookConsumerWidget {
             ),
           ],
         ),
+        SectionTitle(context.l10n.controlIndependentViews),
+        SettingsGroup(
+          children: [
+            toggle(
+              context.l10n.controlWindowPixels,
+              LucideIcons.maximize,
+              preferences.fitWindowPixels ?? false,
+              (next) => DevicePreferences(fitWindowPixels: next),
+            ),
+            toggle(
+              context.l10n.controlWindowIme,
+              LucideIcons.keyboard,
+              preferences.windowIme ?? false,
+              (next) => DevicePreferences(windowIme: next),
+            ),
+          ],
+        ),
+        StateNote(context.l10n.controlReopenWindow),
       ],
     );
   }

@@ -27,6 +27,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get languageSystem => '시⁠스⁠템';
 
   @override
+  String get controlDisplayList => '디⁠스⁠플⁠레⁠이';
+
+  @override
+  String get controlDisplayUnavailable => '디⁠스⁠플⁠레⁠이⁠를 다⁠시 선⁠택⁠하⁠세⁠요';
+
+  @override
+  String get controlPreviewOnly => '외⁠부 및 무⁠선 화⁠면⁠만 미⁠리 볼 수 있⁠습⁠니⁠다';
+
+  @override
+  String get controlDesktop => '휴⁠대⁠전⁠화 데⁠스⁠크⁠톱(실⁠험⁠실)';
+
+  @override
+  String get controlDesktopRequires => 'Android 17 이⁠상⁠이 필⁠요⁠합⁠니⁠다';
+
+  @override
+  String get controlReopenWindow => '창⁠을 다⁠시 열⁠면 적⁠용⁠됩⁠니⁠다';
+
+  @override
+  String get controlWindowPixels => '픽⁠셀 맞⁠춤';
+
+  @override
+  String get controlWindowIme => '휴⁠대⁠전⁠화 키⁠보⁠드';
+
+  @override
+  String get controlAudioRetry => '소⁠리 다⁠시 시⁠도';
+
+  @override
+  String get controlVideoRetry => '화⁠면 새⁠로⁠고⁠침';
+
+  @override
+  String get controlStreamInterrupted => '영⁠상⁠이 중⁠단⁠됐⁠습⁠니⁠다. 연⁠결⁠을 확⁠인⁠하⁠세⁠요.';
+
+  @override
+  String get controlIndependentViews => '독⁠립 창';
+
+  @override
   String get commonActionFailed =>
       '작⁠업⁠을 완⁠료⁠하⁠지 못⁠했⁠습⁠니⁠다. 잠⁠시 후 다⁠시 시⁠도⁠하⁠세⁠요.';
 

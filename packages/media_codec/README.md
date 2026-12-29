@@ -4,11 +4,31 @@ Flutter 原生视频解码和音频输出包：把压缩视频包解码成画面
 
 不负责：ADB、屏幕捕获、播放本地文件、编码。
 
+## 播放视频
+
+### 连接视频源
+
+把控制器保存在页面的会话对象里，打开来源后让页面显示视图。
+
 ```dart
 final controller = MediaCodecController.video();
 await controller.open(source);
-final widget = MediaCodecView.controller(controller);
-// 监听 controller.events 更新分辨率等元数据；用完后：
+final view = MediaCodecView.controller(controller);
+```
+
+### 等待首帧
+
+把 `view` 放进可见的组件树。部分平台要到光栅化时才会导入纹理，提前等待会卡住首次显示。在视图挂载后调用下列方法。
+
+```dart
+await controller.waitForPresentation();
+```
+
+### 退出会话
+
+在会话的 `finally` 中释放控制器，包括打开来源失败和等待超时的情况。若播放和释放都失败，分别记录两次错误与堆栈。释放失败时保留原控制器以便重试。
+
+```dart
 await controller.dispose();
 ```
 
@@ -17,7 +37,7 @@ await controller.dispose();
 - 来源 ID、代次和地址只在当前进程内有效。不要持久化，也不要写进日志。
 - 压缩视频包只在原生层流动，不经过 Dart。
 - "来源附着"和"播放器输出"各自有独立的生命周期，分别创建和释放。
-- `dispose()` 会等待已经接受的操作完成。销毁失败时保留同一个 controller 再次调用 `dispose()`。
+- `dispose()` 会等待已经接受的操作完成。
 - 控制 ID 在销毁时作废，不能跨动态库使用。
 
 ## 实现结构

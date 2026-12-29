@@ -68,6 +68,9 @@ final class ScrcpyOptions {
     this.vdDestroyContent = true,
     this.flexDisplay = false,
     this.vdSystemDecorations = true,
+    this.vdName,
+    this.vdDesktopMode = false,
+    this.localIme = false,
     this.repeatPreviousFrameAfterUs,
   });
 
@@ -98,6 +101,13 @@ final class ScrcpyOptions {
   final bool vdDestroyContent;
   final bool flexDisplay;
   final bool vdSystemDecorations;
+  final String? vdName;
+
+  /// Android 17 起可让系统选择桌面模式，需启用新显示器及系统装饰。
+  final bool vdDesktopMode;
+
+  /// 让 Android 输入法出现在新显示器内。
+  final bool localIme;
 
   /// 可选编码器 `repeat-previous-frame-after` 参数；null 表示不覆盖编码器默认值。
   final int? repeatPreviousFrameAfterUs;

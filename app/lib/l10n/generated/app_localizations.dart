@@ -145,6 +145,78 @@ abstract class AppLocalizations {
   /// **'系统'**
   String get languageSystem;
 
+  /// No description provided for @controlDisplayList.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示器与预览'**
+  String get controlDisplayList;
+
+  /// No description provided for @controlDisplayUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法确认显示器，请重新选择'**
+  String get controlDisplayUnavailable;
+
+  /// No description provided for @controlPreviewOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅可预览外接屏和无线屏'**
+  String get controlPreviewOnly;
+
+  /// No description provided for @controlDesktop.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机桌面（实验性）'**
+  String get controlDesktop;
+
+  /// No description provided for @controlDesktopRequires.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机桌面需要 Android 17 或更高版本'**
+  String get controlDesktopRequires;
+
+  /// No description provided for @controlReopenWindow.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新打开窗口后生效'**
+  String get controlReopenWindow;
+
+  /// No description provided for @controlWindowPixels.
+  ///
+  /// In zh, this message translates to:
+  /// **'适配窗口像素'**
+  String get controlWindowPixels;
+
+  /// No description provided for @controlWindowIme.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机输入法'**
+  String get controlWindowIme;
+
+  /// No description provided for @controlAudioRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试声音'**
+  String get controlAudioRetry;
+
+  /// No description provided for @controlVideoRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新画面'**
+  String get controlVideoRetry;
+
+  /// No description provided for @controlStreamInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'画面传输中断，请检查连接。'**
+  String get controlStreamInterrupted;
+
+  /// No description provided for @controlIndependentViews.
+  ///
+  /// In zh, this message translates to:
+  /// **'独立窗口'**
+  String get controlIndependentViews;
+
   /// No description provided for @commonActionFailed.
   ///
   /// In zh, this message translates to:

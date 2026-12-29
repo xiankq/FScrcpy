@@ -49,6 +49,7 @@ sealed class ControlAction with _$ControlAction {
     required double vertical,
     @Default(0) int buttons,
   }) = ControlScroll;
+  const factory ControlAction.refreshVideo() = ControlRefreshVideo;
   const factory ControlAction.rotate() = ControlRotate;
   const factory ControlAction.screenPower({required bool on}) =
       ControlScreenPower;
@@ -61,6 +62,7 @@ sealed class ControlAction with _$ControlAction {
     ControlPaste() ||
     ControlTouch() ||
     ControlScroll() => true,
+    ControlRefreshVideo() ||
     ControlRotate() ||
     ControlScreenPower() ||
     ControlLaunchApplication() => false,

@@ -240,7 +240,7 @@ async fn write_commands(
 }
 
 fn append_output(output: &Mutex<Output>, changed: &tokio::sync::Notify, bytes: &[u8]) {
-    // 无日志消费者时也不能阻塞监督终态；只保留有界事实尾部。
+    // 即使没人读取日志，也不能阻塞进程退出。缓冲区满时丢掉最早的字节。
     const MAX_LOG: usize = 64 * 1024;
     let mut output = output.lock().expect("进程日志");
     for byte in bytes {

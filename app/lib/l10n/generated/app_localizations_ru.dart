@@ -27,6 +27,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageSystem => 'Системный';
 
   @override
+  String get controlDisplayList => 'Экраны';
+
+  @override
+  String get controlDisplayUnavailable => 'Выберите дисплей заново';
+
+  @override
+  String get controlPreviewOnly =>
+      'Просмотр только внешних и беспроводных экранов';
+
+  @override
+  String get controlDesktop => 'Рабочий стол телефона (эксперимент)';
+
+  @override
+  String get controlDesktopRequires => 'Требуется Android 17 или новее';
+
+  @override
+  String get controlReopenWindow => 'Откройте окно заново для применения';
+
+  @override
+  String get controlWindowPixels => 'По пикселям';
+
+  @override
+  String get controlWindowIme => 'Клавиатура ОС';
+
+  @override
+  String get controlAudioRetry => 'Повторить запуск звука';
+
+  @override
+  String get controlVideoRetry => 'Обновить видео';
+
+  @override
+  String get controlStreamInterrupted =>
+      'Видео прервано. Проверьте соединение.';
+
+  @override
+  String get controlIndependentViews => 'Отдельные окна';
+
+  @override
   String get commonActionFailed =>
       'Не удалось выполнить действие. Повторите попытку позже.';
 

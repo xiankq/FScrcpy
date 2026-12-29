@@ -297,26 +297,30 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                             return Wrap(
                               children: [
                                 for (final action in [
-                                  widget.soundControl ??
-                                      RemoteToolAction(
-                                        icon: LucideIcons.volume2,
-                                        label: context.l10n.controlAudioLabel,
-                                      ),
+                                  if (!tools.readOnly)
+                                    widget.soundControl ??
+                                        RemoteToolAction(
+                                          icon: LucideIcons.volume2,
+                                          label: context.l10n.controlAudioLabel,
+                                        ),
                                   for (final tool in [
                                     tools.screenshotTool(context.l10n),
+                                    if (!tools.readOnly) ...[
+                                      tools.refreshTool(context.l10n),
 
-                                    RemoteToolItem(
-                                      icon: LucideIcons.keyboard,
-                                      label: context.l10n.controlKeyboard,
-                                      onPressed: tools.onKeyboard,
-                                    ),
-                                    tools.rotateTool(context.l10n),
-                                    RemoteToolItem(
-                                      icon: LucideIcons.gauge,
-                                      label: context.l10n.controlClarity,
-                                      onPressed: openQuality,
-                                    ),
-                                    tools.windowTool(context.l10n),
+                                      RemoteToolItem(
+                                        icon: LucideIcons.keyboard,
+                                        label: context.l10n.controlKeyboard,
+                                        onPressed: tools.onKeyboard,
+                                      ),
+                                      tools.rotateTool(context.l10n),
+                                      RemoteToolItem(
+                                        icon: LucideIcons.gauge,
+                                        label: context.l10n.controlClarity,
+                                        onPressed: openQuality,
+                                      ),
+                                      tools.windowTool(context.l10n),
+                                    ],
                                     ?tools.switchTool(context.l10n),
                                   ])
                                     RemoteToolAction(
@@ -332,8 +336,9 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                         ),
                         const Divider(),
                         for (final tool in [
-                          tools.screenOffTool(context.l10n),
-                          tools.lockTool(context.l10n),
+                          if (!tools.readOnly)
+                            tools.screenOffTool(context.l10n),
+                          if (!tools.readOnly) tools.lockTool(context.l10n),
                         ])
                           AppButton(
                             size: AppButtonSize.section,

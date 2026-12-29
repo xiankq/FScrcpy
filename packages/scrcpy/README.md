@@ -64,6 +64,10 @@ try {
 - `maxSize` 或 `maxFps` 为 `0` 表示不限制。帧率只接受整数。
 - `logLevel` 默认 `debug`。代码依赖 info 级日志时显式设置。
 - 新建虚拟显示的宽高范围为 1–65535。媒体元数据按正的 i32 解析；解码器另外检查资源上限。
+- `vdName` 可为新建的虚拟显示或镜像显示设置简短名称。显示名称和编号均可复用，窗口归属须从对应进程的显示创建记录核对。
+- `vdDesktopMode` 仅适用于 Android 17 起的新显示，必须同时开启 `vdSystemDecorations`。`localIme` 可独立指定新显示使用本地输入法策略。两项默认关闭。
+- 只读预览使用已有的 `displayId`，关闭 `control`、`audio`、`clipboardAutosync` 与 `powerOn`。拔掉源屏幕时镜像进程可能继续运行，调用方须监测源显示并关闭捕获。
+- `ScrcpyStopped.reason` 可能包含 `video_send_timeout` 或 `audio_send_timeout`，仅在本次进程明确报告超时时提供。没有新画面本身不能证明发送阻塞。
 - `ScrcpyResizeDisplay` 只调整启用了 flexDisplay 的新建显示，不改手机物理屏幕的尺寸。
 
-上游选项见[固定的 scrcpy 5.0.1](https://github.com/Genymobile/scrcpy/blob/v5.0.1/server/src/main/java/com/genymobile/scrcpy/Options.java)，产物来源见 [servers/vendor](../../servers/vendor/README.md)。
+上游选项见[固定的 scrcpy 5.2](https://github.com/Genymobile/scrcpy/blob/v5.2/server/src/main/java/com/genymobile/scrcpy/Options.java)，产物来源见 [servers/vendor](../../servers/vendor/README.md)。

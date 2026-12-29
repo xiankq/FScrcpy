@@ -1,3 +1,6 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
+import 'package:fscrcpy/core/devices/remote_display_parser.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -30,17 +33,26 @@ final class _ServerQueryJob {
 }
 
 enum _ServerQuery {
+  displays('displays', 'list_displays', 128 * 1024),
   encoders('encoders', 'list_encoders', 512 * 1024),
   installedApps('apps', 'list_apps', 4 * 1024 * 1024);
 
   const _ServerQuery(this.pathName, this.option, this.maxBytes);
   final String pathName, option;
-  String get label =>
-      this == encoders ? l10n.sysLinkQueryEncoders : l10n.sysLinkQueryApps;
+  String get label => this == displays
+      ? l10n.controlDisplayList
+      : this == encoders
+      ? l10n.sysLinkQueryEncoders
+      : l10n.sysLinkQueryApps;
   final int maxBytes;
-  String get errorCode =>
-      this == encoders ? 'encoder_probe' : 'apps_unavailable';
-  String get cleanupCode => this == encoders
+  String get errorCode => this == displays
+      ? 'displays_unavailable'
+      : this == encoders
+      ? 'encoder_probe'
+      : 'apps_unavailable';
+  String get cleanupCode => this == displays
+      ? 'displays_cleanup_unconfirmed'
+      : this == encoders
       ? 'encoder_probe_cleanup_unconfirmed'
       : 'apps_cleanup_unconfirmed';
 }
@@ -67,6 +79,22 @@ final class ScrcpyServerQueries {
   final _residueCleaning = <String, Future<int>>{};
   bool _closed = false;
   Future<void>? _closing;
+
+  Future<List<RemoteDisplay>> displays(
+    DeviceConnection connection,
+    AdbCancellation cancellation,
+  ) async {
+    final output = await _query(
+      _ServerQuery.displays,
+      connection,
+      cancellation,
+    );
+    try {
+      return parseRemoteDisplays(output);
+    } on FormatException {
+      _fail('displays_unavailable', l10n.controlDisplayUnavailable);
+    }
+  }
 
   Future<List<VideoEncoder>> encoders(
     DeviceConnection connection,
@@ -306,7 +334,7 @@ final class ScrcpyServerQueries {
       _fail(
         job.query == _ServerQuery.encoders
             ? 'shell_failed'
-            : 'apps_unavailable',
+            : job.query.errorCode,
         l10n.sysLinkQueryCommandUnconfirmed(job.query.label),
       );
     }

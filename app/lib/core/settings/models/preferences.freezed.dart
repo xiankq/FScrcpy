@@ -223,20 +223,20 @@ $DevicePreferencesCopyWith<DevicePreferences> get copyWith => _$DevicePreference
 @override
 bool operator ==(Object other) {
   final _this = this as DevicePreferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DevicePreferences&&(identical(other.clipboardSync, _this.clipboardSync) || other.clipboardSync == _this.clipboardSync)&&(identical(other.showNavigationBar, _this.showNavigationBar) || other.showNavigationBar == _this.showNavigationBar)&&(identical(other.wakeOnConnect, _this.wakeOnConnect) || other.wakeOnConnect == _this.wakeOnConnect)&&(identical(other.lockOnClose, _this.lockOnClose) || other.lockOnClose == _this.lockOnClose)&&(identical(other.stayAwake, _this.stayAwake) || other.stayAwake == _this.stayAwake)&&(identical(other.audioOnOpen, _this.audioOnOpen) || other.audioOnOpen == _this.audioOnOpen)&&(identical(other.mouseShortcuts, _this.mouseShortcuts) || other.mouseShortcuts == _this.mouseShortcuts)&&(identical(other.windowExtent, _this.windowExtent) || other.windowExtent == _this.windowExtent)&&(identical(other.remoteAspectRatio, _this.remoteAspectRatio) || other.remoteAspectRatio == _this.remoteAspectRatio)&&(identical(other.remoteCustomRatio, _this.remoteCustomRatio) || other.remoteCustomRatio == _this.remoteCustomRatio)&&const DeepCollectionEquality().equals(other.favoriteApps, _this.favoriteApps)&&const DeepCollectionEquality().equals(other.recentApps, _this.recentApps));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DevicePreferences&&(identical(other.clipboardSync, _this.clipboardSync) || other.clipboardSync == _this.clipboardSync)&&(identical(other.showNavigationBar, _this.showNavigationBar) || other.showNavigationBar == _this.showNavigationBar)&&(identical(other.wakeOnConnect, _this.wakeOnConnect) || other.wakeOnConnect == _this.wakeOnConnect)&&(identical(other.lockOnClose, _this.lockOnClose) || other.lockOnClose == _this.lockOnClose)&&(identical(other.stayAwake, _this.stayAwake) || other.stayAwake == _this.stayAwake)&&(identical(other.audioOnOpen, _this.audioOnOpen) || other.audioOnOpen == _this.audioOnOpen)&&(identical(other.mouseShortcuts, _this.mouseShortcuts) || other.mouseShortcuts == _this.mouseShortcuts)&&(identical(other.windowIme, _this.windowIme) || other.windowIme == _this.windowIme)&&(identical(other.fitWindowPixels, _this.fitWindowPixels) || other.fitWindowPixels == _this.fitWindowPixels)&&(identical(other.windowExtent, _this.windowExtent) || other.windowExtent == _this.windowExtent)&&(identical(other.remoteAspectRatio, _this.remoteAspectRatio) || other.remoteAspectRatio == _this.remoteAspectRatio)&&(identical(other.remoteCustomRatio, _this.remoteCustomRatio) || other.remoteCustomRatio == _this.remoteCustomRatio)&&const DeepCollectionEquality().equals(other.favoriteApps, _this.favoriteApps)&&const DeepCollectionEquality().equals(other.recentApps, _this.recentApps));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DevicePreferences;
-  return Object.hash(runtimeType,_this.clipboardSync,_this.showNavigationBar,_this.wakeOnConnect,_this.lockOnClose,_this.stayAwake,_this.audioOnOpen,_this.mouseShortcuts,_this.windowExtent,_this.remoteAspectRatio,_this.remoteCustomRatio,const DeepCollectionEquality().hash(_this.favoriteApps),const DeepCollectionEquality().hash(_this.recentApps));
+  return Object.hash(runtimeType,_this.clipboardSync,_this.showNavigationBar,_this.wakeOnConnect,_this.lockOnClose,_this.stayAwake,_this.audioOnOpen,_this.mouseShortcuts,_this.windowIme,_this.fitWindowPixels,_this.windowExtent,_this.remoteAspectRatio,_this.remoteCustomRatio,const DeepCollectionEquality().hash(_this.favoriteApps),const DeepCollectionEquality().hash(_this.recentApps));
 }
 
 @override
 String toString() {
   final _this = this as DevicePreferences;
-  return 'DevicePreferences(clipboardSync: ${_this.clipboardSync}, showNavigationBar: ${_this.showNavigationBar}, wakeOnConnect: ${_this.wakeOnConnect}, lockOnClose: ${_this.lockOnClose}, stayAwake: ${_this.stayAwake}, audioOnOpen: ${_this.audioOnOpen}, mouseShortcuts: ${_this.mouseShortcuts}, windowExtent: ${_this.windowExtent}, remoteAspectRatio: ${_this.remoteAspectRatio}, remoteCustomRatio: ${_this.remoteCustomRatio}, favoriteApps: ${_this.favoriteApps}, recentApps: ${_this.recentApps})';
+  return 'DevicePreferences(clipboardSync: ${_this.clipboardSync}, showNavigationBar: ${_this.showNavigationBar}, wakeOnConnect: ${_this.wakeOnConnect}, lockOnClose: ${_this.lockOnClose}, stayAwake: ${_this.stayAwake}, audioOnOpen: ${_this.audioOnOpen}, mouseShortcuts: ${_this.mouseShortcuts}, windowIme: ${_this.windowIme}, fitWindowPixels: ${_this.fitWindowPixels}, windowExtent: ${_this.windowExtent}, remoteAspectRatio: ${_this.remoteAspectRatio}, remoteCustomRatio: ${_this.remoteCustomRatio}, favoriteApps: ${_this.favoriteApps}, recentApps: ${_this.recentApps})';
 }
 
 
@@ -247,7 +247,7 @@ abstract mixin class $DevicePreferencesCopyWith<$Res>  {
   factory $DevicePreferencesCopyWith(DevicePreferences value, $Res Function(DevicePreferences) _then) = _$DevicePreferencesCopyWithImpl;
 @useResult
 $Res call({
- bool? clipboardSync, bool? showNavigationBar, bool? wakeOnConnect, bool? lockOnClose, bool? stayAwake, bool? audioOnOpen, bool? mouseShortcuts, int? windowExtent, ScreenAspectRatio? remoteAspectRatio, String? remoteCustomRatio, List<FavoriteDeviceApp>? favoriteApps, List<FavoriteDeviceApp>? recentApps
+ bool? clipboardSync, bool? showNavigationBar, bool? wakeOnConnect, bool? lockOnClose, bool? stayAwake, bool? audioOnOpen, bool? fitWindowPixels, bool? windowIme, bool? mouseShortcuts, int? windowExtent, ScreenAspectRatio? remoteAspectRatio, String? remoteCustomRatio, List<FavoriteDeviceApp>? favoriteApps, List<FavoriteDeviceApp>? recentApps
 });
 
 
@@ -264,7 +264,7 @@ class _$DevicePreferencesCopyWithImpl<$Res>
 
 /// Create a copy of DevicePreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clipboardSync = freezed,Object? showNavigationBar = freezed,Object? wakeOnConnect = freezed,Object? lockOnClose = freezed,Object? stayAwake = freezed,Object? audioOnOpen = freezed,Object? mouseShortcuts = freezed,Object? windowExtent = freezed,Object? remoteAspectRatio = freezed,Object? remoteCustomRatio = freezed,Object? favoriteApps = freezed,Object? recentApps = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clipboardSync = freezed,Object? showNavigationBar = freezed,Object? wakeOnConnect = freezed,Object? lockOnClose = freezed,Object? stayAwake = freezed,Object? audioOnOpen = freezed,Object? fitWindowPixels = freezed,Object? windowIme = freezed,Object? mouseShortcuts = freezed,Object? windowExtent = freezed,Object? remoteAspectRatio = freezed,Object? remoteCustomRatio = freezed,Object? favoriteApps = freezed,Object? recentApps = freezed,}) {
   return _then(DevicePreferences(
 clipboardSync: freezed == clipboardSync ? _self.clipboardSync : clipboardSync // ignore: cast_nullable_to_non_nullable
 as bool?,showNavigationBar: freezed == showNavigationBar ? _self.showNavigationBar : showNavigationBar // ignore: cast_nullable_to_non_nullable
@@ -272,6 +272,8 @@ as bool?,wakeOnConnect: freezed == wakeOnConnect ? _self.wakeOnConnect : wakeOnC
 as bool?,lockOnClose: freezed == lockOnClose ? _self.lockOnClose : lockOnClose // ignore: cast_nullable_to_non_nullable
 as bool?,stayAwake: freezed == stayAwake ? _self.stayAwake : stayAwake // ignore: cast_nullable_to_non_nullable
 as bool?,audioOnOpen: freezed == audioOnOpen ? _self.audioOnOpen : audioOnOpen // ignore: cast_nullable_to_non_nullable
+as bool?,fitWindowPixels: freezed == fitWindowPixels ? _self.fitWindowPixels : fitWindowPixels // ignore: cast_nullable_to_non_nullable
+as bool?,windowIme: freezed == windowIme ? _self.windowIme : windowIme // ignore: cast_nullable_to_non_nullable
 as bool?,mouseShortcuts: freezed == mouseShortcuts ? _self.mouseShortcuts : mouseShortcuts // ignore: cast_nullable_to_non_nullable
 as bool?,windowExtent: freezed == windowExtent ? _self.windowExtent : windowExtent // ignore: cast_nullable_to_non_nullable
 as int?,remoteAspectRatio: freezed == remoteAspectRatio ? _self.remoteAspectRatio : remoteAspectRatio // ignore: cast_nullable_to_non_nullable

@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "Экраны",
+  "controlDisplayUnavailable": "Выберите дисплей заново",
+  "controlPreviewOnly": "Просмотр только внешних и беспроводных экранов",
+  "controlDesktop": "Рабочий стол телефона (эксперимент)",
+  "controlDesktopRequires": "Требуется Android 17 или новее",
+  "controlReopenWindow": "Откройте окно заново для применения",
+  "controlWindowPixels": "По пикселям",
+  "controlWindowIme": "Клавиатура ОС",
+  "controlAudioRetry": "Повторить запуск звука",
+  "controlVideoRetry": "Обновить видео",
+  "controlStreamInterrupted": "Видео прервано. Проверьте соединение.",
+  "controlIndependentViews": "Отдельные окна"
+}

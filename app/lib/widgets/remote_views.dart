@@ -64,6 +64,9 @@ class RemoteViews {
 
   void reconcile() => _deviceAudio.reconcile();
 
+  bool audioRetryPending(String deviceId) =>
+      _deviceAudio.playbackRequestRevision(deviceId) != 0;
+
   Future<DeviceAudioPlayback> startAudio(String deviceId) async {
     if (_disposed || !_current()) {
       throw RequestFailure('stale_view', l10n.commonViewReleased);

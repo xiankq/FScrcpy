@@ -548,14 +548,23 @@ final class _Run {
     final windows = RemoteWindows.maybeOf(
       tester.element(find.byType(ControlPage)),
     )!;
-    final pane = windows.windowFor((deviceId: deviceId, packageName: null))!;
+    final pane = windows.windowFor((
+      destination: null,
+      deviceId: deviceId,
+      packageName: null,
+    ))!;
     final closing = Stopwatch()..start();
     // 原生和内嵌窗口都由控制页面的同一个关闭回调收尾。
     unawaited(pane.close!());
     await waitFor(
       '窗口关闭',
       () =>
-          windows.windowFor((deviceId: deviceId, packageName: null)) == null &&
+          windows.windowFor((
+                destination: null,
+                deviceId: deviceId,
+                packageName: null,
+              )) ==
+              null &&
           find.byType(ControlPage).evaluate().isEmpty,
       timeout: const Duration(seconds: 10),
     );

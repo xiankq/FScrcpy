@@ -103,6 +103,7 @@ class DiagnosticReporter {
       ControlTouch() => 'session.touch',
       ControlText() || ControlPaste() => 'session.text',
       ControlScroll() => 'session.scroll',
+      ControlRefreshVideo() => 'session.refresh_video',
       ControlRotate() => 'session.rotate',
       ControlScreenPower() => 'session.screen',
       ControlLaunchApplication() => 'session.launch',

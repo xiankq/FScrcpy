@@ -1,6 +1,6 @@
 # scrcpy server
 
-使用固定版本 [scrcpy 5.0.1](https://github.com/Genymobile/scrcpy/tree/a60891aea193d92e7e5c3942700eca63f9d19a5f)。Java 代码和协议与上游一致，唯一改动是启用 core-library desugaring，让它能在 Android API 21–23 上运行。上游 release 来源、构建输入和摘要记录在 [manifest](manifest.json)。
+使用固定版本 [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/ac19d5fc07d4fa6c14afd90c9f882952f7a5b59b)。Java 代码和协议与上游一致，构建时启用 core-library desugaring，以兼容 Android API 21–23。上游 release 来源、构建输入和摘要记录在 [manifest](manifest.json)。
 
 ## 构建
 
@@ -15,7 +15,7 @@ dart --disable-dart-dev servers/build.dart --rebuild vendor
 dart --disable-dart-dev servers/build.dart --update vendor assets
 ```
 
-重建需要 OpenJDK 21、Android SDK platform 36、build-tools 37.0.0。
+重建需要 OpenJDK 21、Android SDK Platform 37.2（修订版 2，`platforms;android-37.2`）、build-tools 37.0.0。
 
 | 选项 / 环境变量 | 作用 |
 | --- | --- |

@@ -27,6 +27,45 @@ class AppLocalizationsDe extends AppLocalizations {
   String get languageSystem => 'System';
 
   @override
+  String get controlDisplayList => 'Displays';
+
+  @override
+  String get controlDisplayUnavailable =>
+      'Display nicht verfügbar. Erneut auswählen.';
+
+  @override
+  String get controlPreviewOnly =>
+      'Vorschau nur für externe und drahtlose Displays';
+
+  @override
+  String get controlDesktop => 'Smartphone-Desktop (experimentell)';
+
+  @override
+  String get controlDesktopRequires => 'Erfordert Android 17 oder neuer';
+
+  @override
+  String get controlReopenWindow => 'Zum Anwenden Fenster erneut öffnen';
+
+  @override
+  String get controlWindowPixels => 'Pixel anpassen';
+
+  @override
+  String get controlWindowIme => 'Handytastatur';
+
+  @override
+  String get controlAudioRetry => 'Audio erneut versuchen';
+
+  @override
+  String get controlVideoRetry => 'Bild aktualisieren';
+
+  @override
+  String get controlStreamInterrupted =>
+      'Video unterbrochen. Verbindung prüfen.';
+
+  @override
+  String get controlIndependentViews => 'Separate Fenster';
+
+  @override
   String get commonActionFailed =>
       'Aktion nicht abgeschlossen. Später erneut versuchen.';
 

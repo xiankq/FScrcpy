@@ -239,6 +239,8 @@ bool _deviceSetting(Object? value) =>
         'lockOnClose' ||
         'stayAwake' ||
         'audioOnOpen' ||
+        'fitWindowPixels' ||
+        'windowIme' ||
         'mouseShortcuts' => entry.value is bool,
         'windowExtent' =>
           entry.value is int &&

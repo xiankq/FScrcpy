@@ -27,6 +27,43 @@ class AppLocalizationsTh extends AppLocalizations {
   String get languageSystem => 'ตามระบบ';
 
   @override
+  String get controlDisplayList => 'จอแสดงผล';
+
+  @override
+  String get controlDisplayUnavailable => 'เลือกจอแสดงผลอีกครั้ง';
+
+  @override
+  String get controlPreviewOnly => 'ดูได้เฉพาะจอภายนอกและจอไร้สาย';
+
+  @override
+  String get controlDesktop => 'เดสก์ท็อปโทรศัพท์ (ทดลอง)';
+
+  @override
+  String get controlDesktopRequires => 'ต้องใช้ Android 17 ขึ้นไป';
+
+  @override
+  String get controlReopenWindow => 'เปิดหน้าต่างอีกครั้งเพื่อใช้';
+
+  @override
+  String get controlWindowPixels => 'ปรับตามพิกเซล';
+
+  @override
+  String get controlWindowIme => 'แป้นพิมพ์มือถือ';
+
+  @override
+  String get controlAudioRetry => 'ลองเล่นเสียงอีกครั้ง';
+
+  @override
+  String get controlVideoRetry => 'รีเฟรชภาพ';
+
+  @override
+  String get controlStreamInterrupted =>
+      'วิดีโอหยุดชะงัก โปรดตรวจสอบการเชื่อมต่อ';
+
+  @override
+  String get controlIndependentViews => 'หน้าต่างแยก';
+
+  @override
   String get commonActionFailed =>
       'ดำเนินการไม่สำเร็จ โปรดลองอีกครั้งในภายหลัง';
 

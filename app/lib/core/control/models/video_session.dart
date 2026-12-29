@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fscrcpy/core/control/models/session_activity.dart';
 import 'package:fscrcpy/core/control/models/video_capture.dart';
@@ -61,6 +62,8 @@ abstract class VideoSessionSnapshot with _$VideoSessionSnapshot {
     @Default(false) bool capturePaused,
     @Default(false) bool audio,
     int? apiLevel,
+    DisplayDestination? destination,
+    @Default(false) bool localIme,
     @Default(false) bool displayAuto,
     int? displayWidth,
     int? displayHeight,
@@ -151,6 +154,8 @@ abstract class VideoSessionPlan with _$VideoSessionPlan {
     String? packageName,
     @Default(false) bool moveForegroundApp,
     VideoDisplaySize? displaySize,
+    DisplayDestination? destination,
+    @Default(false) bool localIme,
     @Default(false) bool displayAuto,
   }) = _VideoSessionPlan;
 }

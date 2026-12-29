@@ -27,6 +27,43 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageSystem => 'Sistema';
 
   @override
+  String get controlDisplayList => 'Pantallas';
+
+  @override
+  String get controlDisplayUnavailable => 'Vuelve a seleccionar la pantalla';
+
+  @override
+  String get controlPreviewOnly => 'Solo pantallas externas e inalámbricas';
+
+  @override
+  String get controlDesktop => 'Escritorio del móvil (experimental)';
+
+  @override
+  String get controlDesktopRequires => 'Requiere Android 17 o posterior';
+
+  @override
+  String get controlReopenWindow => 'Vuelve a abrir la ventana para aplicar';
+
+  @override
+  String get controlWindowPixels => 'Ajustar píxeles';
+
+  @override
+  String get controlWindowIme => 'Teclado móvil';
+
+  @override
+  String get controlAudioRetry => 'Reintentar audio';
+
+  @override
+  String get controlVideoRetry => 'Actualizar imagen';
+
+  @override
+  String get controlStreamInterrupted =>
+      'Vídeo interrumpido. Revisa la conexión.';
+
+  @override
+  String get controlIndependentViews => 'Ventanas separadas';
+
+  @override
   String get commonActionFailed =>
       'No se pudo completar la acción. Inténtalo de nuevo más tarde.';
 

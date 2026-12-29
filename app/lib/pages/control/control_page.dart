@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -69,6 +71,7 @@ class ControlPage extends ConsumerStatefulWidget {
   const ControlPage({
     super.key,
     required this.device,
+    this.destination,
     this.packageName,
     this.existingSession,
     this.requestKeyboard = false,
@@ -76,6 +79,7 @@ class ControlPage extends ConsumerStatefulWidget {
     this.initialAction,
   });
   final DeviceSnapshot device;
+  final DisplayDestination? destination;
   final String? packageName;
   final VideoSessionView? existingSession;
   final bool requestKeyboard;
@@ -410,7 +414,8 @@ class _ControlPageState extends ConsumerState<ControlPage>
         null || .resumed || .inactive => true,
         _ => false,
       };
-  bool get canSendInput => displaySizing.canSendInput;
+  bool get previewOnly => widget.destination?.preview != null;
+  bool get canSendInput => !previewOnly && displaySizing.canSendInput;
 
   late final RemoteInputOwner inputs;
   TextEditingController get text => inputs.text;
@@ -464,6 +469,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
     final apps = ref.read(deviceAppsProvider);
     final displays = ref.read(videoDisplayProvider);
     window = RemoteWindow(
+      destination: widget.destination,
       control: control,
       videos: _videos,
       inspection: inspection,
@@ -475,12 +481,13 @@ class _ControlPageState extends ConsumerState<ControlPage>
           .firstOrNull
           ?.connectionId,
       lockOnClose: () =>
+          widget.destination == null &&
           ref
-              .read(preferencesProvider)
-              .values
-              .deviceSettings[widget.device.id]
-              ?.lockOnClose ==
-          true,
+                  .read(preferencesProvider)
+                  .values
+                  .deviceSettings[widget.device.id]
+                  ?.lockOnClose ==
+              true,
       current: () =>
           mounted &&
           !_retired &&
@@ -537,6 +544,12 @@ class _ControlPageState extends ConsumerState<ControlPage>
       ref.read(preferencesProvider).values.deviceSettings[widget.device.id] ??
           const DevicePreferences(),
     );
+    displaySizing.pixelFit =
+        displaySettings.values.fitWindowPixels == true &&
+        (widget.destination?.desktop == true ||
+            widget.packageName != null &&
+                (displaySettings.mode == 'auto' ||
+                    displaySettings.mode == 'original'));
     sessionLifecycle = RemoteSessionLifecycle(
       window: window,
       packageName: widget.packageName,
@@ -569,12 +582,19 @@ class _ControlPageState extends ConsumerState<ControlPage>
     final opened = await sessionLifecycle.start(
       recoveringConnection: recoveringConnection,
       prepare: (current) async {
-        final viewport = displaySettings.mode == 'auto'
-            ? await displaySizing.initialViewport
-            : Size.zero;
+        final auto =
+            displaySizing.pixelFit ||
+            widget.destination == null && displaySettings.mode == 'auto';
+        final viewport = auto ? await displaySizing.initialViewport : Size.zero;
         if (!current()) return null;
-        final dimensions = displaySettings.dimensions(viewport);
+        final dimensions = displaySizing.pixelFit
+            ? RemoteDisplaySettings.windowPixels(viewport)
+            : widget.destination == null
+            ? displaySettings.dimensions(viewport)
+            : null;
+        final preview = widget.destination?.preview;
         if (_sourcesCurrent &&
+            widget.destination == null &&
             !recoveringConnection &&
             displaySettings.values.wakeOnConnect != false) {
           // 准备新窗口时消耗唤醒意图，通用重试不重放缺少回执的请求。
@@ -590,9 +610,16 @@ class _ControlPageState extends ConsumerState<ControlPage>
         return VideoSessionPlan(
           deviceId: widget.device.id,
           packageName: widget.packageName,
+          destination: widget.destination,
+          name: widget.destination == null
+              ? null
+              : preview == null
+              ? l10n.controlDesktop
+              : '#${preview.id} ${preview.name ?? l10n.controlDisplayList}',
+          localIme: displaySettings.values.windowIme == true,
           moveForegroundApp: widget.moveForegroundApp,
           displaySize: dimensions,
-          displayAuto: dimensions != null && displaySettings.mode == 'auto',
+          displayAuto: dimensions != null && auto,
         );
       },
     );
@@ -606,10 +633,10 @@ class _ControlPageState extends ConsumerState<ControlPage>
       if (_keyboardRequested) showKeyboard();
       if (sessionId.isEmpty || opened.view.textureId == null) return;
       notices.consume(opened.view.wake);
-      unawaited(screenState.refresh());
+      if (widget.destination == null) unawaited(screenState.refresh());
       if (!opened.retained) {
         focusVisibleDevice();
-        unawaited(resumeSoundPreference());
+        if (!previewOnly) unawaited(resumeSoundPreference());
       }
       if (opened.retained) {
         await resumeView();
@@ -638,6 +665,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
   }
 
   Future<void> applyPendingInitialAction() async {
+    if (widget.destination != null) return;
     final action = _initialAction;
     if (action == null ||
         !presentation.takeInitialAction(
@@ -1263,13 +1291,21 @@ class _ControlPageState extends ConsumerState<ControlPage>
     final unverified = ref.watch(
       recoveryStateProvider.select((state) => state.reconciliationPending),
     );
-    final showNavigationBar = ref.watch(
-      preferencesProvider.select(
-        (state) =>
-            state.values.deviceSettings[widget.device.id]?.showNavigationBar !=
-            false,
-      ),
-    );
+    final scale = displaySizing.pixelFit
+        ? MediaQuery.devicePixelRatioOf(context)
+        : 1.0;
+    final showNavigationBar =
+        widget.destination == null &&
+        ref.watch(
+          preferencesProvider.select(
+            (state) =>
+                state
+                    .values
+                    .deviceSettings[widget.device.id]
+                    ?.showNavigationBar !=
+                false,
+          ),
+        );
     final desktop = _pane?.desktop;
     final platform = Theme.of(context).platform;
     final display = View.of(context).display;
@@ -1339,10 +1375,13 @@ class _ControlPageState extends ConsumerState<ControlPage>
       onMoveToPhone: widget.packageName != null && canSendInput
           ? continueOnPhoneScreen
           : null,
-      onScreenOff: canSendInput ? () => unawaited(togglePhoneScreen()) : null,
-      onLock: canSendInput ? lockPhone : null,
+      onScreenOff: widget.destination == null && canSendInput
+          ? () => unawaited(togglePhoneScreen())
+          : null,
+      onLock: widget.destination == null && canSendInput ? lockPhone : null,
       onConvert:
-          canSendInput &&
+          widget.destination == null &&
+              canSendInput &&
               !converting &&
               (int.tryParse(widget.device.apiLevel?.toString() ?? '') ?? 29) >=
                   29
@@ -1351,7 +1390,19 @@ class _ControlPageState extends ConsumerState<ControlPage>
       onScreenshot: valid && view?.isCurrent == true ? screenshot : null,
       onKeyboard: canSendInput ? toggleKeyboard : null,
       onRotate: canSendInput ? () => unawaited(rotate()) : null,
-      onQuality: valid ? chooseQuality : null,
+      readOnly: previewOnly,
+      onRefresh: canSendInput
+          ? () {
+              displaySizing.reconsider(retry: true);
+              unawaited(
+                send(
+                  const ControlAction.refreshVideo(),
+                  binding: presentation.binding,
+                ),
+              );
+            }
+          : null,
+      onQuality: widget.destination == null && valid ? chooseQuality : null,
     );
     // 画面在 `viewport` 上时系统栏用亮色图形（媒体上的白色状态栏与 Home 指示条）；
     // 首帧等待回到 `page` 底，沿用主题的系统栏样式。
@@ -1403,7 +1454,7 @@ class _ControlPageState extends ConsumerState<ControlPage>
               label: context.l10n.filesDropToDownloads(
                 deviceName(currentDevice ?? widget.device),
               ),
-              onDrop: valid && currentDevice != null
+              onDrop: !previewOnly && valid && currentDevice != null
                   ? (paths) =>
                         unawaited(sendPaths(context, ref, currentDevice, paths))
                   : null,
@@ -1411,7 +1462,8 @@ class _ControlPageState extends ConsumerState<ControlPage>
                 child: RemoteStage(
                   presentation: presentation,
                   inputs: inputs,
-                  onViewport: displaySizing.observeViewport,
+                  onViewport: (size) =>
+                      displaySizing.observeViewport(size * scale),
                   deviceLabel: deviceName(widget.device),
                   independent: widget.packageName != null,
                   recovery: recovery,
@@ -1419,35 +1471,41 @@ class _ControlPageState extends ConsumerState<ControlPage>
                   sensitive: false,
                   inputFocus: inputFocus,
                   needsWake:
-                      screenState.screenOn == false ||
-                      screenState.screenLocked == true ||
-                      (screenState.screenOn == null &&
-                          screenState.screenLocked == null &&
-                          presentation.errorCode == 'device_asleep'),
+                      widget.destination == null &&
+                      (screenState.screenOn == false ||
+                          screenState.screenLocked == true ||
+                          (screenState.screenOn == null &&
+                              screenState.screenLocked == null &&
+                              presentation.errorCode == 'device_asleep')),
                   screenOff:
-                      screenState.screenOn == false ||
-                      screenState.screenOn == null &&
-                          presentation.errorCode == 'device_asleep',
-                  onWake: waking ? null : wakeScreen,
+                      widget.destination == null &&
+                      (screenState.screenOn == false ||
+                          screenState.screenOn == null &&
+                              presentation.errorCode == 'device_asleep'),
+                  onWake: widget.destination != null || waking
+                      ? null
+                      : wakeScreen,
                   onClose: presentation.exiting ? null : leave,
                   onSwitchWindow: switchWindows,
                   controls: desktop == null
                       ? ExitHandle(
                           key: const ValueKey('remote-exit-handle'),
                           tools: tools,
-                          soundControl: RemoteAudioControl(
-                            deviceId: widget.device.id,
-                          ),
+                          soundControl: previewOnly
+                              ? null
+                              : RemoteAudioControl(deviceId: widget.device.id),
                         )
                       : RemoteWindowToolbar(
                           tools: tools,
                           onTop: desktop.onTop,
                           onToggleOnTop: () =>
                               desktop.setOnTop(!desktop.onTop.value),
-                          soundControl: RemoteAudioControl(
-                            deviceId: widget.device.id,
-                            compact: true,
-                          ),
+                          soundControl: previewOnly
+                              ? null
+                              : RemoteAudioControl(
+                                  deviceId: widget.device.id,
+                                  compact: true,
+                                ),
                         ),
                 ),
               ),

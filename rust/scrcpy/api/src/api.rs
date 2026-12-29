@@ -347,6 +347,9 @@ pub struct ScrcpyOptions {
     pub vd_destroy_content: bool,
     pub flex_display: bool,
     pub vd_system_decorations: bool,
+    pub vd_name: Option<String>,
+    pub vd_desktop_mode: bool,
+    pub local_ime: bool,
     pub repeat_previous_frame_after_us: Option<u64>,
 }
 impl ScrcpyOptions {
@@ -398,6 +401,9 @@ impl ScrcpyOptions {
             vd_destroy_content: self.vd_destroy_content,
             flex_display: self.flex_display,
             vd_system_decorations: self.vd_system_decorations,
+            vd_name: self.vd_name,
+            vd_desktop_mode: self.vd_desktop_mode,
+            local_ime: self.local_ime,
             repeat_previous_frame_after_us: self.repeat_previous_frame_after_us,
             process_name_prefix: "scrcpy".into(),
         };

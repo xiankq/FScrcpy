@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'tooling.dart';
+import 'vendor/build.dart' as scrcpy;
 
 const packagedServerDirectory = 'app/assets/servers';
 const _helpers = ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'];
@@ -48,11 +49,12 @@ void packageServers(Directory root, {bool check = false}) {
     });
   }
 
+  const serverName = 'scrcpy-server-v${scrcpy.version}';
   require(
-    vendorArtifact['file'] == 'scrcpy-server-v5.0.1',
+    vendorArtifact['file'] == serverName,
     'Unexpected vendor artifact filename',
   );
-  add('scrcpy', 'servers/vendor/scrcpy-server-v5.0.1', vendorArtifact, 'bytes');
+  add('scrcpy', 'servers/vendor/$serverName', vendorArtifact, 'bytes');
   add(
     'companion',
     'servers/companion/companion.jar',

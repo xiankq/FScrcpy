@@ -27,6 +27,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String get languageSystem => 'Système';
 
   @override
+  String get controlDisplayList => 'Écrans';
+
+  @override
+  String get controlDisplayUnavailable => 'Sélectionnez à nouveau l’écran';
+
+  @override
+  String get controlPreviewOnly =>
+      'Aperçu réservé aux écrans externes et sans fil';
+
+  @override
+  String get controlDesktop => 'Bureau du téléphone (expérimental)';
+
+  @override
+  String get controlDesktopRequires => 'Nécessite Android 17 ou ultérieur';
+
+  @override
+  String get controlReopenWindow => 'Rouvrez la fenêtre pour appliquer';
+
+  @override
+  String get controlWindowPixels => 'Ajuster les pixels';
+
+  @override
+  String get controlWindowIme => 'Clavier mobile';
+
+  @override
+  String get controlAudioRetry => 'Réessayer l’audio';
+
+  @override
+  String get controlVideoRetry => 'Actualiser l’image';
+
+  @override
+  String get controlStreamInterrupted =>
+      'Vidéo interrompue. Vérifiez la connexion.';
+
+  @override
+  String get controlIndependentViews => 'Fenêtres séparées';
+
+  @override
   String get commonActionFailed =>
       'Impossible d’effectuer l’action. Réessayez plus tard.';
 

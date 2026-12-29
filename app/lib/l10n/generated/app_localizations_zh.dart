@@ -27,6 +27,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get languageSystem => '系统';
 
   @override
+  String get controlDisplayList => '显示器与预览';
+
+  @override
+  String get controlDisplayUnavailable => '无法确认显示器，请重新选择';
+
+  @override
+  String get controlPreviewOnly => '仅可预览外接屏和无线屏';
+
+  @override
+  String get controlDesktop => '手机桌面（实验性）';
+
+  @override
+  String get controlDesktopRequires => '手机桌面需要 Android 17 或更高版本';
+
+  @override
+  String get controlReopenWindow => '重新打开窗口后生效';
+
+  @override
+  String get controlWindowPixels => '适配窗口像素';
+
+  @override
+  String get controlWindowIme => '手机输入法';
+
+  @override
+  String get controlAudioRetry => '重试声音';
+
+  @override
+  String get controlVideoRetry => '刷新画面';
+
+  @override
+  String get controlStreamInterrupted => '画面传输中断，请检查连接。';
+
+  @override
+  String get controlIndependentViews => '独立窗口';
+
+  @override
   String get commonActionFailed => '操作未完成。请稍后重试。';
 
   @override
@@ -8478,6 +8514,42 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get languageSystem => '系統';
+
+  @override
+  String get controlDisplayList => '顯示器與預覽';
+
+  @override
+  String get controlDisplayUnavailable => '無法確認顯示器，請重新選擇';
+
+  @override
+  String get controlPreviewOnly => '僅可預覽外接與無線螢幕';
+
+  @override
+  String get controlDesktop => '手機桌面（實驗性）';
+
+  @override
+  String get controlDesktopRequires => '手機桌面需要 Android 17 或以上版本';
+
+  @override
+  String get controlReopenWindow => '重新開啟視窗後生效';
+
+  @override
+  String get controlWindowPixels => '配合視窗像素';
+
+  @override
+  String get controlWindowIme => '手機輸入法';
+
+  @override
+  String get controlAudioRetry => '重試音訊';
+
+  @override
+  String get controlVideoRetry => '重新整理畫面';
+
+  @override
+  String get controlStreamInterrupted => '畫面傳輸中斷，請檢查連線。';
+
+  @override
+  String get controlIndependentViews => '獨立視窗';
 
   @override
   String get commonActionFailed => '操作未完成，請稍後再試。';

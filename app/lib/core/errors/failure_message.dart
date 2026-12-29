@@ -58,6 +58,15 @@ String failureCodeMessage(String? code, {required String fallback}) =>
 
 String _codeMessage(AppLocalizations l10n, String? code, String fallback) =>
     switch (code) {
+      'display_removed' ||
+      'displays_unavailable' ||
+      'invalid_display' => l10n.controlDisplayUnavailable,
+      'desktop_unsupported' => l10n.controlDesktopRequires,
+      'restart_required' => l10n.controlReopenWindow,
+      'video_send_timeout' ||
+      'media_stall' ||
+      'renderer_timeout' ||
+      'media_decoder' => l10n.controlStreamInterrupted,
       'state_unverified' => l10n.sysDeviceStateVerifying,
       'disconnected' ||
       'device_unavailable' ||

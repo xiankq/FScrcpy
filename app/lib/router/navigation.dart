@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
+
 import 'dart:async';
 
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
@@ -22,6 +24,7 @@ Future<void> openRemoteRoute(
   BuildContext context, {
   required String deviceId,
   String? sessionId,
+  DisplayDestination? destination,
   String? packageName,
   String? appName,
   bool onPhoneScreen = false,
@@ -36,6 +39,7 @@ Future<void> openRemoteRoute(
     return;
   }
   if (MobileRemoteScope.maybeOf(context) case final client?) {
+    if (destination != null) throw StateError('显示器从工作台打开。');
     await client.open((
       deviceId: deviceId,
       sessionId: sessionId,
@@ -64,6 +68,8 @@ Future<void> openRemoteRoute(
       try {
         final existing = await resources.session(deviceId, sessionId);
         independentPackage = existing.session.packageName;
+        destination = existing.session.destination;
+        if (destination != null) appName = existing.session.name;
       } on Exception {
         if (context.mounted) {
           await const RouteErrorRoute(reason: 'missing-session')
@@ -90,7 +96,10 @@ Future<void> openRemoteRoute(
       $extra: extra,
     );
   } else {
-    extra = RemoteLaunchIntent(action: host == null ? initialAction : null);
+    extra = RemoteLaunchIntent(
+      destination: destination,
+      action: host == null ? initialAction : null,
+    );
     route = RemoteRoute(
       deviceId: deviceId,
       keyboard: requestKeyboard,
@@ -98,29 +107,41 @@ Future<void> openRemoteRoute(
     );
   }
   if (host != null) {
-    final target = (deviceId: deviceId, packageName: independentPackage);
+    final target = (
+      destination: destination,
+      deviceId: deviceId,
+      packageName: independentPackage,
+    );
     Size? screenSize;
     var navigationHeight = 0.0;
     final providers = ProviderScope.containerOf(context, listen: false);
     // 手机屏幕和独立应用的窗口都按手机屏幕比例打开。
     if (host.willCreateDesktopWindow(target) ||
         host.willCreateMobileWindow(target)) {
-      final inspection = providers.read(deviceInspectionProvider);
-      try {
-        final size = (await inspection.readScreenSize(deviceId)).value;
-        if (size != null) {
-          screenSize = Size(size.width.toDouble(), size.height.toDouble());
+      if (destination != null) {
+        final preview = destination.preview;
+        screenSize = preview == null
+            ? const Size(1600, 900)
+            : Size(preview.width!.toDouble(), preview.height!.toDouble());
+      } else {
+        final inspection = providers.read(deviceInspectionProvider);
+        try {
+          final size = (await inspection.readScreenSize(deviceId)).value;
+          if (size != null) {
+            screenSize = Size(size.width.toDouble(), size.height.toDouble());
+          }
+        } on RequestFailure {
+          // The embedded control page can show and recover the connection error.
         }
-      } on RequestFailure {
-        // The embedded control page can show and recover the connection error.
       }
       if (!context.mounted || !host.mounted) return;
-      if (providers
-              .read(preferencesProvider)
-              .values
-              .deviceSettings[deviceId]
-              ?.showNavigationBar !=
-          false) {
+      if (destination == null &&
+          providers
+                  .read(preferencesProvider)
+                  .values
+                  .deviceSettings[deviceId]
+                  ?.showNavigationBar !=
+              false) {
         navigationHeight = DesignTokens.componentRemoteNavigationHeight;
       }
     }
@@ -149,6 +170,7 @@ Future<void> openRemoteRoute(
       ),
       mobileLocation: sessionId == null ? route.location : null,
       mobileExtra: RemoteLaunchIntent(
+        destination: destination,
         action: initialAction,
         moveForegroundApp: moveForegroundApp,
       ),

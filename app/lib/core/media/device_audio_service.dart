@@ -201,7 +201,11 @@ final class DeviceAudioService {
       entry.observer = session.events.listen(
         (event) {
           if (event is ScrcpyStopped && !entry.retired) {
-            _retire(entry, reason: event.reason);
+            _retire(
+              entry,
+              error: true,
+              reason: event.reason ?? 'audio_stopped',
+            );
             _backgroundDrain(entry);
           }
         },

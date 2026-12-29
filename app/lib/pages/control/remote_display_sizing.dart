@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/control/virtual_display_policy.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueChanged, VoidCallback;
@@ -36,6 +38,23 @@ class RemoteDisplaySizing {
   ({int width, int height})? _lastGeometry;
   Timer? _timer;
   bool _auto = false;
+  bool pixelFit = false;
+  bool _virtual = false;
+  ({int width, int height})? _failedTarget;
+
+  ({int width, int height})? _dimensions(Size size) {
+    final target = pixelFit
+        ? RemoteDisplaySettings.windowPixels(size)
+        : const RemoteDisplaySettings(
+            DevicePreferences(remoteAspectRatio: ScreenAspectRatio.automatic),
+          ).dimensions(size);
+    if (target == null || !_virtual) return target;
+    return VirtualDisplayPolicy.fit(
+      target,
+      window.presentation.session?.session.quality?.maxSize ?? 0,
+    );
+  }
+
   bool _resizing = false;
   bool _waitingForIme = false;
   bool _keyboardVisible = false;
@@ -54,6 +73,12 @@ class RemoteDisplaySizing {
 
   void bind(VideoSessionView view) {
     final session = view.session;
+    cancel();
+    _failedTarget = null;
+    _requested = null;
+    _lastGeometry = null;
+    _virtual =
+        session.packageName != null || session.destination?.desktop == true;
     _auto = session.displayAuto;
     if (session.displayWidth case final width?) {
       if (session.displayHeight case final height?) {
@@ -87,7 +112,8 @@ class RemoteDisplaySizing {
     if (_imeBlocked) _timer?.cancel();
   }
 
-  void reconsider() {
+  void reconsider({bool retry = false}) {
+    if (retry) _failedTarget = null;
     if (_viewport case final size?) observeViewport(size);
   }
 
@@ -103,24 +129,27 @@ class RemoteDisplaySizing {
     if (!_auto || window.presentation.sessionId.isEmpty || !canSendInput) {
       return;
     }
-    final target = const RemoteDisplaySettings(
-      DevicePreferences(remoteAspectRatio: ScreenAspectRatio.automatic),
-    ).dimensions(size);
-    if (target == null || target == _requested) {
-      _timer?.cancel();
+    final target = _dimensions(size);
+    if (target != _failedTarget) _failedTarget = null;
+    if (target == null || target == _requested || target == _failedTarget) {
+      cancel();
       return;
     }
     final binding = window.presentation.binding;
-    // 帧重建不应无限推迟同一尺寸、同一绑定的防抖任务。
+    // 5.2 对虚拟屏在首条请求后合并 300 ms，拖动中按周期送最新值。
+    // 整机仍只在拖动结束后修改系统分辨率。
     if (_timer?.isActive == true &&
-        _scheduled == target &&
-        _scheduledBinding == binding) {
+        _scheduledBinding == binding &&
+        (_virtual || _scheduled == target)) {
+      _scheduled = target;
       return;
     }
     _timer?.cancel();
     _scheduled = target;
     _scheduledBinding = binding;
-    _timer = Timer(const Duration(milliseconds: 250), () async {
+    _timer = Timer(Duration(milliseconds: _virtual ? 80 : 250), () async {
+      final latest = _scheduled;
+      if (latest == null) return;
       if (!canSendInput ||
           binding != window.presentation.binding ||
           _imeBlocked) {
@@ -136,13 +165,18 @@ class RemoteDisplaySizing {
             _imeBlocked) {
           return;
         }
-        _requested = target;
         await displays.resizeDisplay(
-          ControlTarget(sessionId: binding.$1),
-          target,
+          ControlTarget(
+            sessionId: binding.$1,
+            captureGeneration:
+                window.presentation.session?.session.captureGeneration,
+          ),
+          latest,
         );
+        if (binding == window.presentation.binding) _requested = latest;
       } catch (failure) {
         if (!_disposed && binding == window.presentation.binding) {
+          _failedTarget = latest;
           onFailure(failure);
         }
       } finally {
@@ -156,7 +190,7 @@ class RemoteDisplaySizing {
   }
 
   void observeGeometry() {
-    if (!_auto || _viewport == null) return;
+    if (!_auto || _viewport == null || _virtual) return;
     final session = window.presentation.session;
     final width = session?.session.width;
     final height = session?.session.height;
@@ -164,9 +198,7 @@ class RemoteDisplaySizing {
     final geometry = (width: width, height: height);
     if (geometry == _lastGeometry) return;
     _lastGeometry = geometry;
-    final target = const RemoteDisplaySettings(
-      DevicePreferences(remoteAspectRatio: ScreenAspectRatio.automatic),
-    ).dimensions(_viewport!);
+    final target = _dimensions(_viewport!);
     if (target != null &&
         (width / height - target.width / target.height).abs() > .005) {
       // 手机旋转改变自然坐标映射，视口未变也要重新适配。
