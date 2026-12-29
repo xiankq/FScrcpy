@@ -34,6 +34,19 @@ abstract final class DesktopWindow {
   );
 
   static Future<void> command(String name) => channel.invokeMethod<void>(name);
+
+  /// 系统按画面比例处理边框拖动。导航栏高度和画面长边的下限均以逻辑像素计。
+  static Future<void> lockRemoteAspect(
+    int window, {
+    required double aspect,
+    required double navigationHeight,
+    required double minimumExtent,
+  }) => channel.invokeMethod<void>('lockRemoteAspect', {
+    'window': window,
+    'aspect': aspect,
+    'navigationHeight': navigationHeight,
+    'minimumExtent': minimumExtent,
+  });
 }
 
 /// Window operations behind the app-drawn title bar on Windows and Linux.

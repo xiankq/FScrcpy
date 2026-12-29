@@ -15,4 +15,7 @@ MyApplication* my_application_new();
 /** 应用显示名，按系统语言取自 localized_strings.cc 的表。 */
 const char* app_display_name();
 
+// 请求到达时窗口可能已经关闭，只在现存窗口中匹配地址。
+GtkWindow* find_desktop_window(gint64 address);
+
 #endif  // FLUTTER_MY_APPLICATION_H_
