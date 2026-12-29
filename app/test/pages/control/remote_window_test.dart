@@ -1,3 +1,9 @@
+import 'dart:ui';
+
+import 'package:fscrcpy/pages/control/remote_display_sizing.dart';
+import 'package:fscrcpy/pages/control/remote_input_owner.dart';
+import 'package:fscrcpy/core/control/video_display.dart';
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
 import 'package:fscrcpy/core/settings/app_text.dart';
 
 import 'dart:async';
@@ -68,6 +74,108 @@ void main() {
       scroll(-1),
       scroll(-1),
     ]);
+  });
+
+  testWidgets('虚拟窗口拖动只发最新尺寸，失败后不循环，明确刷新可重试同尺寸', (tester) async {
+    final fixture = _Window();
+    final view = _view().copyWith(
+      session: _view().session.copyWith(
+        displayAuto: true,
+        captureGeneration: 2,
+        generation: 1,
+      ),
+      output: const VideoOutputReceipt(
+        sessionId: 'session',
+        deviceId: 'device',
+        relayId: 'relay',
+        textureId: 1,
+        decodedWidth: 100,
+        decodedHeight: 200,
+        codec: 'h264',
+        generation: 1,
+        captureGeneration: 2,
+        paused: false,
+        frameCount: 1,
+        decodedReceipts: 1,
+        snapshotReceipts: 1,
+      ),
+    );
+    fixture.videos.starting = Future.value(view);
+    await fixture.open();
+    final input = RemoteInputOwner(
+      window: fixture.window,
+      foreground: () => true,
+      enabled: () => true,
+      onChanged: () {},
+      onUnknownLaunch: (_) {},
+    );
+    final displays = _Resizes();
+    final failures = <Object>[];
+    final sizing =
+        RemoteDisplaySizing(
+            window: fixture.window,
+            displays: displays,
+            inputs: input,
+            foreground: () => true,
+            onChanged: () {},
+            onFailure: failures.add,
+          )
+          ..pixelFit = true
+          ..bind(view);
+    addTearDown(() {
+      sizing.dispose();
+      input.dispose(afterInput: Future.value());
+    });
+    expect(sizing.canSendInput, isTrue);
+    sizing.observeViewport(const Size(400, 800));
+    await tester.pump(const Duration(milliseconds: 45));
+    sizing.observeViewport(const Size(500, 1000));
+    await tester.pump(const Duration(milliseconds: 45));
+    expect(failures, everyElement(isA<StateError>()));
+    expect(sizing.canSendInput, isTrue);
+    expect(displays.sizes, [(width: 500, height: 1000)]);
+    expect(failures, hasLength(1));
+    sizing.observeViewport(const Size(500, 1000));
+    await tester.pump(const Duration(seconds: 1));
+    expect(displays.sizes, hasLength(1));
+    sizing.reconsider(retry: true);
+    await tester.pump(const Duration(seconds: 1));
+    expect(displays.sizes, [
+      (width: 500, height: 1000),
+      (width: 500, height: 1000),
+    ]);
+    sizing.observeViewport(const Size(500, 1000));
+    await tester.pump(const Duration(seconds: 1));
+    expect(displays.sizes, hasLength(2));
+    expect(displays.generations, [2, 2]);
+  });
+
+  test('手机桌面不接续整机画面，断线也不自动启动第二个桌面', () async {
+    const desktop = DisplayDestination.desktop();
+    final fixture = _Window(destination: desktop);
+    final screen = _view().copyWith(
+      session: _view().session.copyWith(packageName: null, kind: .screen),
+    );
+    fixture.videos.listed = [screen];
+    fixture.videos.starting = Future.value(
+      screen.copyWith(
+        session: screen.session.copyWith(
+          sessionId: 'desktop',
+          destination: desktop,
+        ),
+      ),
+    );
+    final lifecycle = fixture.lifecycle(packageName: null);
+    final opened = await lifecycle.start(
+      prepare: (_) async =>
+          const VideoSessionPlan(deviceId: 'device', destination: desktop),
+    );
+    expect(opened?.view.sessionId, 'desktop');
+    expect(fixture.videos.starts, 1);
+    lifecycle.viewed();
+    lifecycle.acceptEvent(_connection(.offline));
+    lifecycle.acceptEvent(_connection(.connected));
+    expect(lifecycle.takeConnectionRecovery(), isFalse);
   });
 
   test('启动先核验原会话，命令完成仍等待权威快照，重复快照不重复协调视图', () async {
@@ -537,8 +645,26 @@ class _RecordingControl implements RemoteControl {
   }
 }
 
+class _Resizes implements VideoDisplayControl {
+  final sizes = <VideoDisplaySize>[];
+  final generations = <int?>[];
+  @override
+  Future<void> resizeDisplay(
+    ControlTarget target,
+    VideoDisplaySize size,
+  ) async {
+    generations.add(target.captureGeneration);
+    sizes.add(size);
+    if (sizes.length == 1) throw StateError('模拟首次调整失败');
+  }
+}
+
 class _Window {
-  _Window({bool lockOnClose = false, RemoteControl? control}) {
+  _Window({
+    DisplayDestination? destination,
+    bool lockOnClose = false,
+    RemoteControl? control,
+  }) {
     views = RemoteViews(
       videos: videos,
       audio: _Audio(),
@@ -551,6 +677,7 @@ class _Window {
       current: () => true,
     );
     window = RemoteWindow(
+      destination: destination,
       control: control ?? _Control(),
       videos: videos,
       inspection: _Inspection(),

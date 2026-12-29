@@ -157,6 +157,9 @@ final class FrbNativeScrcpyApi
         vdDestroyContent: options.vdDestroyContent,
         flexDisplay: options.flexDisplay,
         vdSystemDecorations: options.vdSystemDecorations,
+        vdName: options.vdName,
+        vdDesktopMode: options.vdDesktopMode,
+        localIme: options.localIme,
         repeatPreviousFrameAfterUs: options.repeatPreviousFrameAfterUs == null
             ? null
             : BigInt.from(options.repeatPreviousFrameAfterUs!),

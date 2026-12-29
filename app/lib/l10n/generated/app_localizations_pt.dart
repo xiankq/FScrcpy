@@ -27,6 +27,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageSystem => 'Sistema';
 
   @override
+  String get controlDisplayList => 'Telas';
+
+  @override
+  String get controlDisplayUnavailable => 'Selecione a tela novamente';
+
+  @override
+  String get controlPreviewOnly => 'Prévia só para telas externas e sem fio';
+
+  @override
+  String get controlDesktop => 'Área de trabalho do celular (experimental)';
+
+  @override
+  String get controlDesktopRequires => 'Requer Android 17 ou superior';
+
+  @override
+  String get controlReopenWindow => 'Reabra a janela para aplicar';
+
+  @override
+  String get controlWindowPixels => 'Ajustar pixels';
+
+  @override
+  String get controlWindowIme => 'Teclado móvel';
+
+  @override
+  String get controlAudioRetry => 'Tentar áudio novamente';
+
+  @override
+  String get controlVideoRetry => 'Atualizar imagem';
+
+  @override
+  String get controlStreamInterrupted =>
+      'Vídeo interrompido. Verifique a conexão.';
+
+  @override
+  String get controlIndependentViews => 'Janelas separadas';
+
+  @override
   String get commonActionFailed =>
       'Não foi possível concluir a ação. Tente novamente mais tarde.';
 

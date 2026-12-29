@@ -151,6 +151,7 @@ Future<void> openPhoneApp(
     if (current != null && mode == AppOpenMode.phone) {
       final windows = RemoteWindows.maybeOf(context);
       final pane = windows?.windowFor((
+        destination: null,
         deviceId: deviceId,
         packageName: package,
       ));

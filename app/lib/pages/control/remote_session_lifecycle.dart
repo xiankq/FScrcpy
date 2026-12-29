@@ -46,7 +46,7 @@ class RemoteSessionLifecycle {
       _current &&
       window.presentation.canRecoverConnection(
         foreground: foreground(),
-        phoneScreen: packageName == null,
+        phoneScreen: packageName == null && window.destination == null,
         reconciliationPending: reconciliationPending(),
         routeCurrent: routeCurrent(),
       );
@@ -107,6 +107,7 @@ class RemoteSessionLifecycle {
   void viewed() {
     if (_current &&
         packageName == null &&
+        window.destination == null &&
         !window.presentation.appLaunchUnknown) {
       _connection.viewed();
     }
@@ -129,7 +130,7 @@ class RemoteSessionLifecycle {
       event,
       deviceId: window.deviceId,
       sessionId: presentation.sessionId,
-      phoneScreen: packageName == null,
+      phoneScreen: packageName == null && window.destination == null,
     );
     if (stopped) {
       // 明确停止作废准备中的恢复，迟到连接与启动回执均不能撤销。

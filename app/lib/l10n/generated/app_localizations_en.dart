@@ -27,6 +27,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystem => 'System';
 
   @override
+  String get controlDisplayList => 'Displays';
+
+  @override
+  String get controlDisplayUnavailable =>
+      'Display unavailable. Select it again.';
+
+  @override
+  String get controlPreviewOnly =>
+      'Only external and wireless displays support preview';
+
+  @override
+  String get controlDesktop => 'Phone desktop (experimental)';
+
+  @override
+  String get controlDesktopRequires =>
+      'Phone desktop requires Android 17 or later';
+
+  @override
+  String get controlReopenWindow => 'Reopen the window to apply';
+
+  @override
+  String get controlWindowPixels => 'Fit to pixels';
+
+  @override
+  String get controlWindowIme => 'Phone keyboard';
+
+  @override
+  String get controlAudioRetry => 'Retry audio';
+
+  @override
+  String get controlVideoRetry => 'Refresh video';
+
+  @override
+  String get controlStreamInterrupted =>
+      'Video interrupted. Check the connection.';
+
+  @override
+  String get controlIndependentViews => 'Independent windows';
+
+  @override
   String get commonActionFailed =>
       'Couldn\'t complete the action. Try again later.';
 

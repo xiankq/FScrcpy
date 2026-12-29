@@ -384,6 +384,9 @@ final class AppComposition {
     remoteAudioProvider.overrideWith((ref) => _mediaOperations),
     videoQualityControlProvider.overrideWith((ref) => _mediaOperations),
     videoScreenshotsProvider.overrideWith((ref) => _mediaOperations),
+    displayReaderProvider.overrideWith(
+      (ref) => _captureResources.sessions.readDisplays,
+    ),
     videoDisplayProvider.overrideWith((ref) => _mediaOperations),
     activityManagementProvider.overrideWith((ref) => _activities),
     reconcileStateProvider.overrideWith((ref) => lifecycle.reconcileState),

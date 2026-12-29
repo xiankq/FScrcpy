@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "Màn hình",
+  "controlDisplayUnavailable": "Hãy chọn lại màn hình",
+  "controlPreviewOnly": "Chỉ xem trước màn hình ngoài và không dây",
+  "controlDesktop": "Máy tính trên điện thoại (thử nghiệm)",
+  "controlDesktopRequires": "Cần Android 17 trở lên",
+  "controlReopenWindow": "Mở lại cửa sổ để áp dụng",
+  "controlWindowPixels": "Khớp điểm ảnh",
+  "controlWindowIme": "Bàn phím máy",
+  "controlAudioRetry": "Thử lại âm thanh",
+  "controlVideoRetry": "Làm mới video",
+  "controlStreamInterrupted": "Video bị gián đoạn. Kiểm tra kết nối.",
+  "controlIndependentViews": "Cửa sổ riêng"
+}

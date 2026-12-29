@@ -88,7 +88,7 @@ final class RemoteInputQueue {
       _moves.remove(pointerKey);
     }
 
-    // 有界队列预留一半容量给释放事件，文字和按下拥塞不能阻止页面撤销准入后释放已持有输入。
+    // 给松键和抬指预留空间，否则输入拥塞时手机可能一直认为按键或手指还按着。
     final limit = action.isRelease || capacity < 16 ? capacity : capacity ~/ 2;
     if (_pending.length >= limit) {
       return Future<void>.error(

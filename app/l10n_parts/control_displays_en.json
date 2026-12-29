@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "Displays",
+  "controlDisplayUnavailable": "Display unavailable. Select it again.",
+  "controlPreviewOnly": "Only external and wireless displays support preview",
+  "controlDesktop": "Phone desktop (experimental)",
+  "controlDesktopRequires": "Phone desktop requires Android 17 or later",
+  "controlReopenWindow": "Reopen the window to apply",
+  "controlWindowPixels": "Fit to pixels",
+  "controlWindowIme": "Phone keyboard",
+  "controlAudioRetry": "Retry audio",
+  "controlVideoRetry": "Refresh video",
+  "controlStreamInterrupted": "Video interrupted. Check the connection.",
+  "controlIndependentViews": "Independent windows"
+}

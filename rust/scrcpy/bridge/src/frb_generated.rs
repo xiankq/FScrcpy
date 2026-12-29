@@ -4240,6 +4240,9 @@ const _: fn() = || {
         let _: bool = ScrcpyOptions.vd_destroy_content;
         let _: bool = ScrcpyOptions.flex_display;
         let _: bool = ScrcpyOptions.vd_system_decorations;
+        let _: Option<String> = ScrcpyOptions.vd_name;
+        let _: bool = ScrcpyOptions.vd_desktop_mode;
+        let _: bool = ScrcpyOptions.local_ime;
         let _: Option<u64> = ScrcpyOptions.repeat_previous_frame_after_us;
     }
     {
@@ -5806,6 +5809,9 @@ impl SseDecode for interop_scrcpy_api::api::ScrcpyOptions {
         let mut var_vdDestroyContent = <bool>::sse_decode(deserializer);
         let mut var_flexDisplay = <bool>::sse_decode(deserializer);
         let mut var_vdSystemDecorations = <bool>::sse_decode(deserializer);
+        let mut var_vdName = <Option<String>>::sse_decode(deserializer);
+        let mut var_vdDesktopMode = <bool>::sse_decode(deserializer);
+        let mut var_localIme = <bool>::sse_decode(deserializer);
         let mut var_repeatPreviousFrameAfterUs = <Option<u64>>::sse_decode(deserializer);
         return interop_scrcpy_api::api::ScrcpyOptions {
             log_level: var_logLevel,
@@ -5828,6 +5834,9 @@ impl SseDecode for interop_scrcpy_api::api::ScrcpyOptions {
             vd_destroy_content: var_vdDestroyContent,
             flex_display: var_flexDisplay,
             vd_system_decorations: var_vdSystemDecorations,
+            vd_name: var_vdName,
+            vd_desktop_mode: var_vdDesktopMode,
+            local_ime: var_localIme,
             repeat_previous_frame_after_us: var_repeatPreviousFrameAfterUs,
         };
     }
@@ -7885,6 +7894,9 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<interop_scrcpy_api::api::Scrcp
             self.0.vd_destroy_content.into_into_dart().into_dart(),
             self.0.flex_display.into_into_dart().into_dart(),
             self.0.vd_system_decorations.into_into_dart().into_dart(),
+            self.0.vd_name.into_into_dart().into_dart(),
+            self.0.vd_desktop_mode.into_into_dart().into_dart(),
+            self.0.local_ime.into_into_dart().into_dart(),
             self.0
                 .repeat_previous_frame_after_us
                 .into_into_dart()
@@ -9321,6 +9333,9 @@ impl SseEncode for interop_scrcpy_api::api::ScrcpyOptions {
         <bool>::sse_encode(self.vd_destroy_content, serializer);
         <bool>::sse_encode(self.flex_display, serializer);
         <bool>::sse_encode(self.vd_system_decorations, serializer);
+        <Option<String>>::sse_encode(self.vd_name, serializer);
+        <bool>::sse_encode(self.vd_desktop_mode, serializer);
+        <bool>::sse_encode(self.local_ime, serializer);
         <Option<u64>>::sse_encode(self.repeat_previous_frame_after_us, serializer);
     }
 }

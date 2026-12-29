@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "Displays",
+  "controlDisplayUnavailable": "Display nicht verfügbar. Erneut auswählen.",
+  "controlPreviewOnly": "Vorschau nur für externe und drahtlose Displays",
+  "controlDesktop": "Smartphone-Desktop (experimentell)",
+  "controlDesktopRequires": "Erfordert Android 17 oder neuer",
+  "controlReopenWindow": "Zum Anwenden Fenster erneut öffnen",
+  "controlWindowPixels": "Pixel anpassen",
+  "controlWindowIme": "Handytastatur",
+  "controlAudioRetry": "Audio erneut versuchen",
+  "controlVideoRetry": "Bild aktualisieren",
+  "controlStreamInterrupted": "Video unterbrochen. Verbindung prüfen.",
+  "controlIndependentViews": "Separate Fenster"
+}

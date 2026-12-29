@@ -329,7 +329,7 @@ extension ControlActionPatterns on ControlAction {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ControlKey value)?  key,TResult Function( ControlText value)?  text,TResult Function( ControlPaste value)?  paste,TResult Function( ControlTouch value)?  touch,TResult Function( ControlScroll value)?  scroll,TResult Function( ControlRotate value)?  rotate,TResult Function( ControlScreenPower value)?  screenPower,TResult Function( ControlLaunchApplication value)?  launchApplication,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ControlKey value)?  key,TResult Function( ControlText value)?  text,TResult Function( ControlPaste value)?  paste,TResult Function( ControlTouch value)?  touch,TResult Function( ControlScroll value)?  scroll,TResult Function( ControlRefreshVideo value)?  refreshVideo,TResult Function( ControlRotate value)?  rotate,TResult Function( ControlScreenPower value)?  screenPower,TResult Function( ControlLaunchApplication value)?  launchApplication,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case ControlKey() when key != null:
@@ -337,7 +337,8 @@ return key(_that);case ControlText() when text != null:
 return text(_that);case ControlPaste() when paste != null:
 return paste(_that);case ControlTouch() when touch != null:
 return touch(_that);case ControlScroll() when scroll != null:
-return scroll(_that);case ControlRotate() when rotate != null:
+return scroll(_that);case ControlRefreshVideo() when refreshVideo != null:
+return refreshVideo(_that);case ControlRotate() when rotate != null:
 return rotate(_that);case ControlScreenPower() when screenPower != null:
 return screenPower(_that);case ControlLaunchApplication() when launchApplication != null:
 return launchApplication(_that);case _:
@@ -358,7 +359,7 @@ return launchApplication(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ControlKey value)  key,required TResult Function( ControlText value)  text,required TResult Function( ControlPaste value)  paste,required TResult Function( ControlTouch value)  touch,required TResult Function( ControlScroll value)  scroll,required TResult Function( ControlRotate value)  rotate,required TResult Function( ControlScreenPower value)  screenPower,required TResult Function( ControlLaunchApplication value)  launchApplication,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ControlKey value)  key,required TResult Function( ControlText value)  text,required TResult Function( ControlPaste value)  paste,required TResult Function( ControlTouch value)  touch,required TResult Function( ControlScroll value)  scroll,required TResult Function( ControlRefreshVideo value)  refreshVideo,required TResult Function( ControlRotate value)  rotate,required TResult Function( ControlScreenPower value)  screenPower,required TResult Function( ControlLaunchApplication value)  launchApplication,}){
 final _that = this;
 switch (_that) {
 case ControlKey():
@@ -366,7 +367,8 @@ return key(_that);case ControlText():
 return text(_that);case ControlPaste():
 return paste(_that);case ControlTouch():
 return touch(_that);case ControlScroll():
-return scroll(_that);case ControlRotate():
+return scroll(_that);case ControlRefreshVideo():
+return refreshVideo(_that);case ControlRotate():
 return rotate(_that);case ControlScreenPower():
 return screenPower(_that);case ControlLaunchApplication():
 return launchApplication(_that);}
@@ -383,7 +385,7 @@ return launchApplication(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ControlKey value)?  key,TResult? Function( ControlText value)?  text,TResult? Function( ControlPaste value)?  paste,TResult? Function( ControlTouch value)?  touch,TResult? Function( ControlScroll value)?  scroll,TResult? Function( ControlRotate value)?  rotate,TResult? Function( ControlScreenPower value)?  screenPower,TResult? Function( ControlLaunchApplication value)?  launchApplication,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ControlKey value)?  key,TResult? Function( ControlText value)?  text,TResult? Function( ControlPaste value)?  paste,TResult? Function( ControlTouch value)?  touch,TResult? Function( ControlScroll value)?  scroll,TResult? Function( ControlRefreshVideo value)?  refreshVideo,TResult? Function( ControlRotate value)?  rotate,TResult? Function( ControlScreenPower value)?  screenPower,TResult? Function( ControlLaunchApplication value)?  launchApplication,}){
 final _that = this;
 switch (_that) {
 case ControlKey() when key != null:
@@ -391,7 +393,8 @@ return key(_that);case ControlText() when text != null:
 return text(_that);case ControlPaste() when paste != null:
 return paste(_that);case ControlTouch() when touch != null:
 return touch(_that);case ControlScroll() when scroll != null:
-return scroll(_that);case ControlRotate() when rotate != null:
+return scroll(_that);case ControlRefreshVideo() when refreshVideo != null:
+return refreshVideo(_that);case ControlRotate() when rotate != null:
 return rotate(_that);case ControlScreenPower() when screenPower != null:
 return screenPower(_that);case ControlLaunchApplication() when launchApplication != null:
 return launchApplication(_that);case _:
@@ -411,14 +414,15 @@ return launchApplication(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)?  key,TResult Function( String text)?  text,TResult Function( String text)?  paste,TResult Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)?  touch,TResult Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)?  scroll,TResult Function()?  rotate,TResult Function( bool on)?  screenPower,TResult Function( String packageName)?  launchApplication,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)?  key,TResult Function( String text)?  text,TResult Function( String text)?  paste,TResult Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)?  touch,TResult Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)?  scroll,TResult Function()?  refreshVideo,TResult Function()?  rotate,TResult Function( bool on)?  screenPower,TResult Function( String packageName)?  launchApplication,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ControlKey() when key != null:
 return key(_that.keyCode,_that.action,_that.repeat,_that.metaState);case ControlText() when text != null:
 return text(_that.text);case ControlPaste() when paste != null:
 return paste(_that.text);case ControlTouch() when touch != null:
 return touch(_that.point,_that.action,_that.pointerId,_that.pressure,_that.mouse,_that.buttons,_that.actionButton);case ControlScroll() when scroll != null:
-return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRotate() when rotate != null:
+return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRefreshVideo() when refreshVideo != null:
+return refreshVideo();case ControlRotate() when rotate != null:
 return rotate();case ControlScreenPower() when screenPower != null:
 return screenPower(_that.on);case ControlLaunchApplication() when launchApplication != null:
 return launchApplication(_that.packageName);case _:
@@ -439,14 +443,15 @@ return launchApplication(_that.packageName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)  key,required TResult Function( String text)  text,required TResult Function( String text)  paste,required TResult Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)  touch,required TResult Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)  scroll,required TResult Function()  rotate,required TResult Function( bool on)  screenPower,required TResult Function( String packageName)  launchApplication,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)  key,required TResult Function( String text)  text,required TResult Function( String text)  paste,required TResult Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)  touch,required TResult Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)  scroll,required TResult Function()  refreshVideo,required TResult Function()  rotate,required TResult Function( bool on)  screenPower,required TResult Function( String packageName)  launchApplication,}) {final _that = this;
 switch (_that) {
 case ControlKey():
 return key(_that.keyCode,_that.action,_that.repeat,_that.metaState);case ControlText():
 return text(_that.text);case ControlPaste():
 return paste(_that.text);case ControlTouch():
 return touch(_that.point,_that.action,_that.pointerId,_that.pressure,_that.mouse,_that.buttons,_that.actionButton);case ControlScroll():
-return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRotate():
+return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRefreshVideo():
+return refreshVideo();case ControlRotate():
 return rotate();case ControlScreenPower():
 return screenPower(_that.on);case ControlLaunchApplication():
 return launchApplication(_that.packageName);}
@@ -463,14 +468,15 @@ return launchApplication(_that.packageName);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)?  key,TResult? Function( String text)?  text,TResult? Function( String text)?  paste,TResult? Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)?  touch,TResult? Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)?  scroll,TResult? Function()?  rotate,TResult? Function( bool on)?  screenPower,TResult? Function( String packageName)?  launchApplication,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int keyCode,  ControlKeyAction action,  int repeat,  int metaState)?  key,TResult? Function( String text)?  text,TResult? Function( String text)?  paste,TResult? Function( ControlPoint point,  ControlTouchAction action,  int pointerId,  double? pressure,  bool mouse,  int buttons,  int actionButton)?  touch,TResult? Function( ControlPoint point,  double horizontal,  double vertical,  int buttons)?  scroll,TResult? Function()?  refreshVideo,TResult? Function()?  rotate,TResult? Function( bool on)?  screenPower,TResult? Function( String packageName)?  launchApplication,}) {final _that = this;
 switch (_that) {
 case ControlKey() when key != null:
 return key(_that.keyCode,_that.action,_that.repeat,_that.metaState);case ControlText() when text != null:
 return text(_that.text);case ControlPaste() when paste != null:
 return paste(_that.text);case ControlTouch() when touch != null:
 return touch(_that.point,_that.action,_that.pointerId,_that.pressure,_that.mouse,_that.buttons,_that.actionButton);case ControlScroll() when scroll != null:
-return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRotate() when rotate != null:
+return scroll(_that.point,_that.horizontal,_that.vertical,_that.buttons);case ControlRefreshVideo() when refreshVideo != null:
+return refreshVideo();case ControlRotate() when rotate != null:
 return rotate();case ControlScreenPower() when screenPower != null:
 return screenPower(_that.on);case ControlLaunchApplication() when launchApplication != null:
 return launchApplication(_that.packageName);case _:
@@ -844,6 +850,38 @@ as int,
 
 
 }
+
+/// @nodoc
+
+
+class ControlRefreshVideo extends ControlAction {
+  const ControlRefreshVideo(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ControlRefreshVideo);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'ControlAction.refreshVideo()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 

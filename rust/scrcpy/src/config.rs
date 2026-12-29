@@ -1,7 +1,7 @@
 //! 固定上游版本的类型化启动配置；服务器字节与部署身份由调用方提供。
 use crate::{Error, Result, shell_quote};
 
-pub const SERVER_VERSION: &str = "5.0.1";
+pub const SERVER_VERSION: &str = "5.2";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VideoCodec {
@@ -84,6 +84,9 @@ pub struct Options {
     pub vd_destroy_content: bool,
     pub flex_display: bool,
     pub vd_system_decorations: bool,
+    pub vd_name: Option<String>,
+    pub vd_desktop_mode: bool,
+    pub local_ime: bool,
     pub repeat_previous_frame_after_us: Option<u64>,
     pub process_name_prefix: String,
 }
@@ -111,6 +114,9 @@ impl Default for Options {
             vd_destroy_content: true,
             flex_display: false,
             vd_system_decorations: true,
+            vd_name: None,
+            vd_desktop_mode: false,
+            local_ime: false,
             repeat_previous_frame_after_us: None,
             process_name_prefix: "scrcpy".into(),
         }
@@ -130,6 +136,23 @@ impl Options {
             && (encoder.is_empty() || encoder.len() > 256 || encoder.chars().any(char::is_control))
         {
             return Err(Error::new("invalid_argument", "视频编码器名称无效。"));
+        }
+        if self.vd_desktop_mode && (self.display.is_none() || !self.vd_system_decorations) {
+            return Err(Error::new(
+                "invalid_argument",
+                "桌面模式需要带系统装饰的新显示器。",
+            ));
+        }
+        if self.local_ime && self.display.is_none() {
+            return Err(Error::new(
+                "invalid_argument",
+                "仅允许为新显示器设置输入法。",
+            ));
+        }
+        if self.vd_name.as_ref().is_some_and(|name| {
+            name.trim().is_empty() || name.len() > 64 || name.chars().any(char::is_control)
+        }) {
+            return Err(Error::new("invalid_argument", "虚拟显示名称无效。"));
         }
         if let Some(display) = &self.display
             && (display.size.is_some_and(|(w, h)| w == 0 || h == 0) || display.density == Some(0))
@@ -190,6 +213,50 @@ impl Options {
                 self.flex_display, self.vd_system_decorations
             ));
         }
+        if let Some(name) = &self.vd_name {
+            command.push(' ');
+            command.push_str(&shell_quote(&format!("vd_name={name}"))?);
+        }
+        if self.vd_desktop_mode {
+            command.push_str(" vd_desktop_mode=true");
+        }
+        if self.local_ime {
+            command.push_str(" display_ime_policy=local");
+        }
         Ok(command)
+    }
+}
+
+#[cfg(test)]
+mod display_tests {
+    use super::*;
+
+    #[test]
+    fn desktop_and_local_ime_are_opt_in_and_require_a_new_display() {
+        let mut options = Options::default();
+        let command = options.command("/data/local/tmp/test.jar", 1).unwrap();
+        assert!(!command.contains("vd_desktop_mode") && !command.contains("display_ime_policy"));
+        options.local_ime = true;
+        assert!(options.validate().is_err());
+        options.display = Some(DisplayOptions {
+            size: Some((1600, 900)),
+            density: Some(240),
+        });
+        options.vd_desktop_mode = true;
+        options.vd_system_decorations = false;
+        assert!(options.validate().is_err());
+        options.vd_system_decorations = true;
+        options.vd_name = Some("FS-1".into());
+        let command = options.command("/data/local/tmp/test.jar", 1).unwrap();
+        for option in [
+            "new_display=1600x900/240",
+            "vd_desktop_mode=true",
+            "display_ime_policy=local",
+            "vd_name=FS-1",
+        ] {
+            assert!(command.contains(option));
+        }
+        options.vd_name = Some("bad\nname".into());
+        assert!(options.validate().is_err());
     }
 }

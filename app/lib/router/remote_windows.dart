@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
+
 import 'dart:async';
 import 'dart:ui' show ViewFocusEvent, ViewFocusState;
 
@@ -34,7 +36,11 @@ import 'package:fscrcpy/widgets/glass/glass_overlays.dart';
 import 'package:fscrcpy/widgets/overlays.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
-typedef RemoteWindowTarget = ({String deviceId, String? packageName});
+typedef RemoteWindowTarget = ({
+  DisplayDestination? destination,
+  String deviceId,
+  String? packageName,
+});
 
 /// Keeps control navigation alive alongside the workbench in the same session.
 class RemoteWindows extends StatefulWidget {
@@ -66,8 +72,11 @@ class RemoteWindows extends StatefulWidget {
     String deviceId, [
     String? packageName,
   ]) =>
-      maybeOf(context)
-          ?.windowFor((deviceId: deviceId, packageName: packageName)) !=
+      maybeOf(context)?.windowFor((
+        destination: null,
+        deviceId: deviceId,
+        packageName: packageName,
+      )) !=
       null;
 
   static bool hasWindows(BuildContext context) =>
@@ -207,7 +216,9 @@ class RemoteWindowsState extends State<RemoteWindows>
       final created = RemoteWindowPane(
         target: target,
         workbenchLocation: workbenchLocation,
-        appName: target.packageName == null ? null : appName,
+        appName: target.packageName == null && target.destination == null
+            ? null
+            : appName,
         observer: observer,
         router: createRouter(observer),
         dispatcher: widget.router.backButtonDispatcher
@@ -274,6 +285,7 @@ class RemoteWindowsState extends State<RemoteWindows>
                 _active?.target ==
                     (
                       deviceId: request.deviceId,
+                      destination: null,
                       packageName: request.onPhoneScreen
                           ? null
                           : request.packageName,
@@ -393,14 +405,16 @@ class RemoteWindowsState extends State<RemoteWindows>
                   ?.lockOnClose ==
               true &&
           !providers.read(recoveryStateProvider).reconciliationPending;
-      if (wanted) {
+      if (wanted && target.destination == null) {
         try {
           await LastScreenSleep(
             control: providers.read(remoteControlProvider),
             videos: providers.read(videoSessionsProvider),
           ).sleepIfLast(
             target.deviceId,
-            (session) => session.packageName == target.packageName,
+            (session) =>
+                session.packageName == target.packageName &&
+                session.destination == target.destination,
           );
         } on RequestFailure catch (failure) {
           sleepFailure = failure;
@@ -753,7 +767,11 @@ Future<void> showMobileRemoteSwitcher(
   final result = await _chooseRemoteWindow(context, [
     for (final entry in windows)
       (
-        target: (deviceId: entry.deviceId, packageName: entry.packageName),
+        target: (
+          destination: null,
+          deviceId: entry.deviceId,
+          packageName: entry.packageName,
+        ),
         deviceLabel: entry.deviceName,
         appName: entry.name,
         selected: entry.windowId == client.windowId,

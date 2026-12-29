@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/media/models/device_audio_changed.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
 import 'dart:async';
@@ -47,6 +48,14 @@ class DeviceAudioViewCoordinator {
 
   void handleEvent(RuntimeEvent event) {
     if (_disposed) return;
+    // 异常结束后等待明确重试，避免会话状态更新反复启动同一设备的声音。
+    if (event.data case DeviceAudioChanged(:final snapshot)
+        when snapshot.status == .error) {
+      final device = snapshot.deviceId;
+      if (_remoteDeviceViews.containsValue(device)) {
+        _resumeRequired[device] = ++_resumeRevision;
+      }
+    }
     if (event.data case AudioResumeRequired(:final deviceId)
         when deviceId.isNotEmpty) {
       _resumeRequired[deviceId] = ++_resumeRevision;
@@ -64,6 +73,7 @@ class DeviceAudioViewCoordinator {
       return;
     }
     _resumeRequired.remove(device);
+    _audioFailures.remove(device);
     reconcile();
   }
 

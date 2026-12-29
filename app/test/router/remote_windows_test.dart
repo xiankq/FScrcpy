@@ -22,7 +22,11 @@ import '../support/fixed_state.dart';
 
 void main() {
   testWidgets('从全部应用打开的独立会话可以返回所属设备工作台', (tester) async {
-    const target = (deviceId: 'phone', packageName: 'com.example.settings');
+    const target = (
+      destination: null,
+      deviceId: 'phone',
+      packageName: 'com.example.settings',
+    );
     final workspace = WorkspaceRoute(deviceId: target.deviceId).location;
     final router = GoRouter(
       initialLocation: '/apps',
@@ -116,7 +120,7 @@ void main() {
   });
 }
 
-const _phone = (deviceId: 'phone', packageName: null);
+const _phone = (destination: null, deviceId: 'phone', packageName: null);
 
 Future<RemoteWindowsState> _pumpWindows(
   WidgetTester tester, {

@@ -8,12 +8,13 @@ import 'package:path/path.dart' as p;
 
 import '../tooling.dart';
 
-const version = '5.0.1';
-const commit = 'a60891aea193d92e7e5c3942700eca63f9d19a5f';
+const version = '5.2';
+const commit = 'ac19d5fc07d4fa6c14afd90c9f882952f7a5b59b';
 const sourceSha =
-    'a0d699fc7388b8252416c49e6293639de39ab76a03e7302ddced56c284d45200';
+    '95cdd38ee3ac07aa0edfb1e55a7e7c26dfa45aa92b0bed0cc77581b6c75a8087';
 const officialSha =
-    '764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536';
+    '24c077cb675b72adfa759e9d46a561585201a999fba172e196de85c71aae7e56';
+const agpVersion = '9.5.3';
 const gradleVersion = '9.9.1';
 const gradleSha =
     'd8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228';
@@ -28,11 +29,10 @@ const dependencies = {
       '7bc9051b3a1ec19806311dcb6aa9b9ba7ef9c22caa6f4810da55bde285fb7770',
 };
 const androidJarSha =
-    'd9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a';
+    '2507cf762abe2171a8cb3c289837fc71f2e66e598f396f1cc10bb7dc10020329';
 const buildAddition = '''
 // 仅在构建时对核心库接口执行脱糖，保留上游 Java 源码原文。
 android {
-    buildToolsVersion '37.0.0'
     compileOptions {
         coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -328,11 +328,11 @@ Future<void> build({
       (await run(javaTool('java'), ['-version'])).stderr as String;
   require(javaVersion.contains('version "21.'), 'OpenJDK 21 is required');
   final android = File(
-    p.join(sdk.path, 'platforms', 'android-36', 'android.jar'),
+    p.join(sdk.path, 'platforms', 'android-37.2', 'android.jar'),
   );
   require(
     android.existsSync() && digest(android) == androidJarSha,
-    'Install the pinned Android API 36 platform',
+    'Install the pinned Android API 37.2 platform (revision 2)',
   );
   require(
     File(
@@ -362,17 +362,11 @@ Future<void> build({
     };
     final originalSources = javaSources();
     final upstreamBuild = File(p.join(root.path, 'build.gradle'));
-    const upstreamAgp = 'com.android.tools.build:gradle:9.1.0';
+    const upstreamAgp = 'com.android.tools.build:gradle:$agpVersion';
     final upstreamBuildText = upstreamBuild.readAsStringSync();
     require(
       upstreamBuildText.contains(upstreamAgp),
       'Unexpected upstream Android Gradle plugin declaration',
-    );
-    await upstreamBuild.writeAsString(
-      upstreamBuildText.replaceAll(
-        upstreamAgp,
-        'com.android.tools.build:gradle:9.5.1',
-      ),
     );
     final buildFile = File(p.join(root.path, 'server', 'build.gradle'));
     await buildFile.writeAsString(
@@ -467,15 +461,16 @@ Future<void> build({
       'toolchain': {
         'gradle': gradleVersion,
         'gradleDistributionSha256': gradleSha,
-        'agp': '9.5.1',
+        'agp': agpVersion,
         'd8L8R8': '9.5.29',
         'jdkMajor': 21,
         'buildJdk': const LineSplitter().convert(javaVersion).first,
-        'compileSdk': 36,
+        'compileSdk': 37,
+        'compileSdkMinor': 2,
         'androidJarSha256': androidJarSha,
         'buildTools': '37.0.0',
         'minApi': 21,
-        'targetApi': 36,
+        'targetApi': 37,
         'javaSourceTarget': '1.8',
       },
       'desugaring': {

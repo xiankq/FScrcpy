@@ -70,7 +70,14 @@ class RemoteAudioControl extends HookConsumerWidget {
         query.error != null;
     final level = int.tryParse('${device?.apiLevel}');
     final unsupported = level != null && level < 30;
-    final label = uncertain
+    final retry =
+        target == null &&
+        query.error == null &&
+        (failure.value != null ||
+            RemoteViewsScope.of(context).audioRetryPending(deviceId));
+    final label = retry
+        ? context.l10n.controlAudioRetry
+        : uncertain
         ? context.l10n.controlAudioRecheck
         : cleanup != null
         ? context.l10n.controlAudioRetryCleanup
@@ -113,7 +120,7 @@ class RemoteAudioControl extends HookConsumerWidget {
         : () async {
             busy.value = true;
             try {
-              if (!uncertain) {
+              if (retry || !uncertain) {
                 final views = RemoteViewsScope.of(context);
                 final audioTarget = DeviceAudioTarget(
                   deviceId: deviceId,
@@ -161,7 +168,7 @@ class RemoteAudioControl extends HookConsumerWidget {
           )
         : RemoteToolAction(
             icon: icon,
-            label: context.l10n.controlAudioLabel,
+            label: retry ? label : context.l10n.controlAudioLabel,
             description: description,
             onPressed: onPressed,
           );

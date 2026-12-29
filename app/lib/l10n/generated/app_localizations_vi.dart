@@ -27,6 +27,43 @@ class AppLocalizationsVi extends AppLocalizations {
   String get languageSystem => 'Theo hệ thống';
 
   @override
+  String get controlDisplayList => 'Màn hình';
+
+  @override
+  String get controlDisplayUnavailable => 'Hãy chọn lại màn hình';
+
+  @override
+  String get controlPreviewOnly => 'Chỉ xem trước màn hình ngoài và không dây';
+
+  @override
+  String get controlDesktop => 'Máy tính trên điện thoại (thử nghiệm)';
+
+  @override
+  String get controlDesktopRequires => 'Cần Android 17 trở lên';
+
+  @override
+  String get controlReopenWindow => 'Mở lại cửa sổ để áp dụng';
+
+  @override
+  String get controlWindowPixels => 'Khớp điểm ảnh';
+
+  @override
+  String get controlWindowIme => 'Bàn phím máy';
+
+  @override
+  String get controlAudioRetry => 'Thử lại âm thanh';
+
+  @override
+  String get controlVideoRetry => 'Làm mới video';
+
+  @override
+  String get controlStreamInterrupted =>
+      'Video bị gián đoạn. Kiểm tra kết nối.';
+
+  @override
+  String get controlIndependentViews => 'Cửa sổ riêng';
+
+  @override
   String get commonActionFailed =>
       'Không thể hoàn tất thao tác. Hãy thử lại sau.';
 

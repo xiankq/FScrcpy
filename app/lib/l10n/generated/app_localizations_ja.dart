@@ -27,6 +27,42 @@ class AppLocalizationsJa extends AppLocalizations {
   String get languageSystem => 'システム';
 
   @override
+  String get controlDisplayList => 'ディスプレイ';
+
+  @override
+  String get controlDisplayUnavailable => 'ディスプレイを選び直してください';
+
+  @override
+  String get controlPreviewOnly => '外部・ワイヤレス画面のみプレビュー可能';
+
+  @override
+  String get controlDesktop => 'スマホのデスクトップ（試験版）';
+
+  @override
+  String get controlDesktopRequires => 'Android 17 以降が必要です';
+
+  @override
+  String get controlReopenWindow => 'ウィンドウを開き直すと適用されます';
+
+  @override
+  String get controlWindowPixels => 'ピクセル調整';
+
+  @override
+  String get controlWindowIme => '端末のIME';
+
+  @override
+  String get controlAudioRetry => '音声を再試行';
+
+  @override
+  String get controlVideoRetry => '映像を更新';
+
+  @override
+  String get controlStreamInterrupted => '映像が途切れました。接続を確認してください。';
+
+  @override
+  String get controlIndependentViews => '独立ウィンドウ';
+
+  @override
   String get commonActionFailed => '操作を完了できませんでした。しばらくしてからもう一度お試しください。';
 
   @override

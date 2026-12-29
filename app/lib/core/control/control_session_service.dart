@@ -1,3 +1,5 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -71,6 +73,7 @@ final class _LogicalSession {
   AppLaunchPermit? permit;
   DisplayLease? physicalDisplay;
   Timer? handoff;
+  Timer? displayProbe;
   bool get rebuilding => state.qualityRebuilding;
 }
 
@@ -166,6 +169,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
   bool hasAudioOwner(String deviceId) => _sessions.values.any(
     (slot) =>
         slot.deviceId == deviceId &&
+        slot.state.destination?.preview == null &&
         !slot.revoked &&
         (slot.handoff != null ||
             const [
@@ -179,6 +183,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
   Set<String> get audioEligibleDevices => Set.unmodifiable({
     for (final slot in _sessions.values)
       if (!slot.revoked &&
+          slot.state.destination?.preview == null &&
           const [
             VideoSessionStatus.streaming,
             VideoSessionStatus.paused,
@@ -194,6 +199,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
   ) => _boundary(() async {
     if (_closed) _fail('disposed', l10n.sysControlWindowOwnerClosed);
     final slot = _selectMatching(target.sessionId, target.deviceId);
+    _requireWritable(slot);
     final capture = _boundCapture(
       slot,
       target.captureRef,
@@ -336,6 +342,8 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
                 buttons: _range(buttons, 'buttons', 0, 31),
               ),
             );
+          case ControlRefreshVideo():
+            return send(const ScrcpyResetVideo());
           case ControlRotate():
             return send(const ScrcpyRotate());
           case ControlScreenPower(:final on):
@@ -365,7 +373,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         if (slot.state.textureId is! int) {
           _fail('renderer_not_ready', l10n.sysControlRendererNotReady);
         }
-        if (!paused) {
+        if (!paused && slot.state.destination?.preview == null) {
           await _native(
             slot,
             work,
@@ -506,6 +514,13 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
           },
         );
       });
+
+  Future<List<RemoteDisplay>> readDisplays(String deviceId) => _boundary(
+    () => _query(
+      deviceId,
+      (connection, stop) => _serverQueries().displays(connection, stop),
+    ),
+  );
 
   Future<VideoQualityOptions> readVideoQualityOptions(String deviceId) =>
       _boundary(
@@ -864,11 +879,18 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     }
   }
 
+  void _requireWritable(_LogicalSession slot) {
+    if (slot.state.destination?.preview != null) {
+      _fail('read_only', l10n.controlPreviewOnly);
+    }
+  }
+
   _LogicalSession _clipboardSession(WindowClipboardTarget target) {
     final slot = _sessions[target.sessionId];
     if (slot == null || slot.deviceId != target.deviceId) {
       _fail('session_not_found', l10n.sysControlWindowNotFound);
     }
+    _requireWritable(slot);
     return slot;
   }
 
@@ -1038,10 +1060,44 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     );
   }
 
+  void _watchDisplay(_LogicalSession slot, _Capture capture, int id) {
+    bool current() => !slot.revoked && identical(slot.current, capture);
+    Future<void> probe() async {
+      if (!current()) return;
+      final shell = SessionShell(slot.connection, policy.shellTimeout);
+      try {
+        final present = await _boundary(
+          () => shell.displayPresent(id, slot.initial.stop),
+        );
+        if (!current()) return;
+        if (!present) {
+          _failedCapture(slot, 'display_removed');
+          return;
+        }
+        _watchDisplay(slot, capture, id);
+      } on RequestFailure {
+        if (current()) _failedCapture(slot, 'displays_unavailable');
+      }
+    }
+
+    slot.displayProbe = Timer(
+      const Duration(seconds: 2),
+      () => unawaited(_track(slot, probe())),
+    );
+  }
+
   void _failedCapture(_LogicalSession slot, String reason) {
     slot.state = slot.state.copyWith(
       status: VideoSessionStatus.failed,
-      failureCode: 'capture_stopped',
+      failureCode: switch (reason) {
+        'display_removed' ||
+        'displays_unavailable' ||
+        'video_send_timeout' ||
+        'renderer_timeout' ||
+        'media_stall' ||
+        'media_decoder' => reason,
+        _ => 'capture_stopped',
+      },
       reason: reason,
     );
     slot.handoff?.cancel();
@@ -1063,7 +1119,8 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     final previous = _sessions[id];
     if (previous != null) {
       if (previous.deviceId != device ||
-          previous.state.packageName != plan.packageName) {
+          previous.state.packageName != plan.packageName ||
+          previous.state.destination != plan.destination) {
         _fail('session_conflict', l10n.sysControlWindowIdInUse);
       }
       return previous.starting ?? Future.value(previous.state);
@@ -1072,10 +1129,18 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       _fail('session_capacity', l10n.sysControlWindowLimit);
     }
     final package = plan.packageName;
+    final destination = plan.destination;
+    if (destination != null &&
+        (package != null || destination.preview?.canPreview == false)) {
+      _fail('invalid_display', l10n.controlDisplayUnavailable);
+    }
     if (package != null && (!_package(package))) {
       _fail('invalid_argument', l10n.sysControlInvalidPackage);
     }
-    _validateDisplaySize(plan.displaySize, minimum: package == null ? 320 : 2);
+    _validateDisplaySize(
+      plan.displaySize,
+      minimum: package == null && destination == null ? 320 : 2,
+    );
     final connection = _requireConnection(device);
     final quality = _quality(device);
     final slot = _LogicalSession(
@@ -1087,6 +1152,9 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
         deviceId: device,
         name: plan.name ?? package ?? l10n.sysControlPhoneScreen,
         packageName: package,
+        destination: destination,
+        localIme:
+            plan.localIme && (package != null || destination?.desktop == true),
         kind: package == null ? VideoSessionKind.screen : VideoSessionKind.app,
         status: VideoSessionStatus.starting,
         captureGeneration: 1,
@@ -1131,6 +1199,9 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       if (apiLevel == null || apiLevel < (package == null ? 21 : 29)) {
         _fail('unsupported', l10n.sysControlWindowAndroidUnsupported);
       }
+      if (slot.state.destination?.desktop == true && apiLevel < 37) {
+        _fail('desktop_unsupported', l10n.controlDesktopRequires);
+      }
       slot.state = slot.state.copyWith(apiLevel: apiLevel);
       // 画质重建在切换旧画面之前已经核验编码器，创建捕获时无需再次部署查询程序。
       if (package != null ||
@@ -1154,6 +1225,9 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
       slot.current = capture;
       _install(slot, capture, quality);
       _observe(slot, capture);
+      if (slot.state.destination?.preview case final preview?) {
+        _watchDisplay(slot, capture, preview.id);
+      }
       _changed(slot);
       return slot.state;
     } catch (error, stack) {
@@ -1223,16 +1297,44 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     final shell = SessionShell(slot.connection, policy.shellTimeout);
     final package = slot.state.packageName;
     ScrcpyDisplayOptions? display;
-    if (package == null && generation == 1) {
+    final destination = slot.state.destination;
+    final preview = destination?.preview;
+    final desktop = destination?.desktop == true;
+    if (preview != null) {
+      // 选择器持有的是传输连接身份，SDK 的 device.id 只标识本地登记句柄。
+      final facts = await slot.connection.client.services.connectionFacts(
+        slot.connection.device,
+      );
+      _check(slot, work);
+      if (facts.closed ||
+          facts.connectionId == null ||
+          facts.connectionId != destination!.connectionId) {
+        _fail('display_removed', l10n.controlDisplayUnavailable);
+      }
+      final available = await _serverQueries().displays(
+        slot.connection,
+        work.stop,
+      );
+      if (!available.any(
+        (item) =>
+            item.id == preview.id &&
+            item.canPreview &&
+            item.type == preview.type &&
+            item.name == preview.name,
+      )) {
+        _fail('display_removed', l10n.controlDisplayUnavailable);
+      }
+      slot.state = slot.state.copyWith(displayId: preview.id);
+    } else if (package == null && !desktop && generation == 1) {
       final dimensions = size;
       if (dimensions != null) {
         await _physicalDisplay(slot, work, dimensions.width, dimensions.height);
       }
-    } else if (package != null) {
+    } else if (package != null || desktop) {
       final metrics = await shell.metrics(work.stop);
       final fitted = VirtualDisplayPolicy.fit((
-        width: size?.width ?? metrics.width,
-        height: size?.height ?? metrics.height,
+        width: size?.width ?? (desktop ? 1600 : metrics.width),
+        height: size?.height ?? (desktop ? 900 : metrics.height),
       ), quality.maxSize);
       final width = fitted.width, height = fitted.height;
       display = ScrcpyDisplayOptions(
@@ -1262,10 +1364,17 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
           videoBitRate: quality.bitRate,
           display: display,
           powerOn: false,
-          clipboardAutosync: true,
+          control: preview == null,
+          displayId: preview?.id ?? 0,
+          clipboardAutosync: preview == null,
+          vdName: display == null && preview == null
+              ? null
+              : 'FS-${slot.id.hashCode.toRadixString(16)}-$generation',
+          vdDesktopMode: desktop,
+          localIme: slot.state.localIme,
           vdDestroyContent: false,
           flexDisplay: true,
-          vdSystemDecorations: false,
+          vdSystemDecorations: desktop,
           repeatPreviousFrameAfterUs: 100000,
         ),
       );
@@ -1280,8 +1389,12 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     slot.captureReservations.remove(generation);
     _check(slot, work);
     await _native(slot, work, capture, sdk.startControl, policy.startupTimeout);
-    if (package != null) {
+    if (display != null) {
       final displayId = await _ownedDisplay(slot, work, capture);
+      slot.state = slot.state.copyWith(displayId: displayId);
+    }
+    if (package != null) {
+      final displayId = slot.state.displayId!;
       if (retainedTask != null) {
         await shell.moveTask(retainedTask, displayId, cancellation: work.stop);
         slot.state = slot.state.copyWith(taskId: retainedTask);
@@ -1313,39 +1426,38 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
           launchOutcome: VideoLaunchOutcome.sent,
         );
       }
-      // 只接受本捕获进程日志中的显示身份，不从全局显示列表猜测。
-      capture.info = await _native(
-        slot,
-        work,
-        capture,
-        () => sdk.awaitMedia(generation: generation),
-        policy.startupTimeout,
+    }
+    capture.info = await _native(
+      slot,
+      work,
+      capture,
+      () => sdk.awaitMedia(generation: generation),
+      policy.startupTimeout,
+    );
+    _validateMedia(capture, readOnly: preview != null);
+    if (package != null) {
+      final task = await shell.confirmVisible(
+        package,
+        slot.state.displayId!,
+        work.stop,
+        expected: retainedTask,
       );
-      _validateMedia(capture);
+      _check(slot, work);
+      slot.state = slot.state.copyWith(taskId: task);
       if (retainedTask == null) {
         await _launches.finish(slot.id);
         slot.state = slot.state.copyWith(
           launchOutcome: VideoLaunchOutcome.observed,
         );
       }
-      slot.state = slot.state.copyWith(displayId: displayId);
-    } else {
-      capture.info = await _native(
-        slot,
-        work,
-        capture,
-        () => sdk.awaitMedia(generation: generation),
-        policy.startupTimeout,
-      );
-      _validateMedia(capture);
     }
     return capture;
   }
 
-  void _validateMedia(_Capture capture) {
+  void _validateMedia(_Capture capture, {required bool readOnly}) {
     final info = capture.info;
     if (info == null ||
-        !info.controlReady ||
+        (!readOnly && !info.controlReady) ||
         !info.mediaReady ||
         info.source == null ||
         info.id != capture.sdk.id ||
@@ -1437,6 +1549,7 @@ final class ControlSessionService implements RemoteClipboard, RemoteControl {
     required bool keepLaunchRecord,
   }) {
     slot.revoked = true;
+    slot.displayProbe?.cancel();
     slot.permit?.cancel();
     slot.initial.cancel();
     for (final work in slot.works.toList()) {
@@ -1714,7 +1827,8 @@ extension _SessionCommands on ControlSessionService {
     _SessionWork work,
     VideoDisplaySize size,
   ) async {
-    if (slot.state.packageName == null) {
+    _requireWritable(slot);
+    if (slot.state.packageName == null && slot.state.destination == null) {
       final dimensions = (
         width: _range(size.width, 'displayWidth', 320, 4096),
         height: _range(size.height, 'displayHeight', 320, 4096),
@@ -1910,6 +2024,9 @@ extension _SessionQuality on ControlSessionService {
           target.captureRef,
           target.captureGeneration,
         );
+        if (slot.state.destination != null) {
+          _fail('restart_required', l10n.controlReopenWindow);
+        }
         slot.qualityPreparing = preparing = true;
         // 先封存新的尺寸修改，再等已受理修改落定；失败回滚不能覆盖迟到尺寸事实。
         await slot.resizing?.then<void>(

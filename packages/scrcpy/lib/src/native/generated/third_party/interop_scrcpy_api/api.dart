@@ -363,6 +363,9 @@ class ScrcpyOptions {
   final bool vdDestroyContent;
   final bool flexDisplay;
   final bool vdSystemDecorations;
+  final String? vdName;
+  final bool vdDesktopMode;
+  final bool localIme;
   final BigInt? repeatPreviousFrameAfterUs;
 
   const ScrcpyOptions({
@@ -386,6 +389,9 @@ class ScrcpyOptions {
     required this.vdDestroyContent,
     required this.flexDisplay,
     required this.vdSystemDecorations,
+    this.vdName,
+    required this.vdDesktopMode,
+    required this.localIme,
     this.repeatPreviousFrameAfterUs,
   });
 
@@ -411,6 +417,9 @@ class ScrcpyOptions {
       vdDestroyContent.hashCode ^
       flexDisplay.hashCode ^
       vdSystemDecorations.hashCode ^
+      vdName.hashCode ^
+      vdDesktopMode.hashCode ^
+      localIme.hashCode ^
       repeatPreviousFrameAfterUs.hashCode;
 
   @override
@@ -438,6 +447,9 @@ class ScrcpyOptions {
           vdDestroyContent == other.vdDestroyContent &&
           flexDisplay == other.flexDisplay &&
           vdSystemDecorations == other.vdSystemDecorations &&
+          vdName == other.vdName &&
+          vdDesktopMode == other.vdDesktopMode &&
+          localIme == other.localIme &&
           repeatPreviousFrameAfterUs == other.repeatPreviousFrameAfterUs;
 }
 

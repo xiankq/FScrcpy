@@ -22,6 +22,8 @@ class RemoteTools {
     this.onMoveToPhone,
     this.onKeyboard,
     this.onRotate,
+    this.onRefresh,
+    this.readOnly = false,
     this.onSwitchWindow,
     this.onQuality,
   });
@@ -31,6 +33,8 @@ class RemoteTools {
   final String deviceLabel;
   final String? connectionLabel;
   final bool independent;
+  final bool readOnly;
+  final VoidCallback? onRefresh;
 
   /// 手机屏幕已由主控关闭，画面仍在播放。
   final bool phoneScreenOff;
@@ -74,6 +78,12 @@ class RemoteTools {
           label: l10n.controlConvertToAppWindow,
           onPressed: onConvert,
         );
+
+  RemoteToolItem refreshTool(AppLocalizations l10n) => RemoteToolItem(
+    icon: AppIcons.refresh,
+    label: l10n.controlVideoRetry,
+    onPressed: onRefresh,
+  );
 
   RemoteToolItem rotateTool(AppLocalizations l10n) => RemoteToolItem(
     icon: LucideIcons.rotateCw,

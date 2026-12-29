@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "顯示器與預覽",
+  "controlDisplayUnavailable": "無法確認顯示器，請重新選擇",
+  "controlPreviewOnly": "僅可預覽外接與無線螢幕",
+  "controlDesktop": "手機桌面（實驗性）",
+  "controlDesktopRequires": "手機桌面需要 Android 17 或以上版本",
+  "controlReopenWindow": "重新開啟視窗後生效",
+  "controlWindowPixels": "配合視窗像素",
+  "controlWindowIme": "手機輸入法",
+  "controlAudioRetry": "重試音訊",
+  "controlVideoRetry": "重新整理畫面",
+  "controlStreamInterrupted": "畫面傳輸中斷，請檢查連線。",
+  "controlIndependentViews": "獨立視窗"
+}

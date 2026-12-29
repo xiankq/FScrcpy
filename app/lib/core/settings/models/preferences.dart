@@ -104,6 +104,8 @@ class DevicePreferences with _$DevicePreferences {
     this.lockOnClose,
     this.stayAwake,
     this.audioOnOpen,
+    this.fitWindowPixels,
+    this.windowIme,
     this.mouseShortcuts,
     this.windowExtent,
     this.remoteAspectRatio,
@@ -123,6 +125,8 @@ class DevicePreferences with _$DevicePreferences {
 
   /// 鼠标右键返回、中键回主屏幕；关闭后原样发给手机。
   final bool? mouseShortcuts;
+  final bool? windowIme;
+  final bool? fitWindowPixels;
 
   /// 桌面远控窗口上次使用的长边（逻辑像素，不含导航栏）。
   final int? windowExtent;
@@ -140,6 +144,8 @@ class DevicePreferences with _$DevicePreferences {
     lockOnClose: patch.lockOnClose ?? lockOnClose,
     stayAwake: patch.stayAwake ?? stayAwake,
     audioOnOpen: patch.audioOnOpen ?? audioOnOpen,
+    fitWindowPixels: patch.fitWindowPixels ?? fitWindowPixels,
+    windowIme: patch.windowIme ?? windowIme,
     mouseShortcuts: patch.mouseShortcuts ?? mouseShortcuts,
     windowExtent: patch.windowExtent ?? windowExtent,
     remoteAspectRatio: patch.remoteAspectRatio ?? remoteAspectRatio,

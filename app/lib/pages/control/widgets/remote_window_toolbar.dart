@@ -104,9 +104,10 @@ class _RemoteWindowToolbarState extends State<RemoteWindowToolbar> {
             onPressed: () => quality = true,
           ),
         for (final tool in [
-          tools.windowTool(context.l10n),
+          if (!tools.readOnly) tools.windowTool(context.l10n),
+          if (!tools.readOnly) tools.refreshTool(context.l10n),
           ?tools.switchTool(context.l10n),
-          tools.lockTool(context.l10n),
+          if (!tools.readOnly) tools.lockTool(context.l10n),
         ])
           GlassMenuAction(
             label: tool.label,
@@ -205,19 +206,21 @@ class _RemoteWindowToolbarState extends State<RemoteWindowToolbar> {
                               children: [
                                 ?widget.soundControl,
                                 button(tools.screenshotTool(l10n)),
-                                button(
-                                  tools.screenOffTool(l10n),
-                                  active: tools.phoneScreenOff,
-                                ),
-                                button(
-                                  RemoteToolItem(
-                                    icon: LucideIcons.languages,
-                                    label: l10n.controlInputMethod,
-                                    onPressed: tools.onKeyboard,
+                                if (!tools.readOnly) ...[
+                                  button(
+                                    tools.screenOffTool(l10n),
+                                    active: tools.phoneScreenOff,
                                   ),
-                                  active: tools.keyboardActive,
-                                ),
-                                button(tools.rotateTool(l10n)),
+                                  button(
+                                    RemoteToolItem(
+                                      icon: LucideIcons.languages,
+                                      label: l10n.controlInputMethod,
+                                      onPressed: tools.onKeyboard,
+                                    ),
+                                    active: tools.keyboardActive,
+                                  ),
+                                  button(tools.rotateTool(l10n)),
+                                ],
                                 ValueListenableBuilder(
                                   valueListenable: widget.onTop,
                                   builder: (context, onTop, _) =>

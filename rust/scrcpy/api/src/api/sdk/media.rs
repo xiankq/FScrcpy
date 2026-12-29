@@ -41,7 +41,7 @@ pub(super) async fn prepare_video(
             capture.cancellation.clone(),
         )
         .await
-        .map_err(|error| error.to_string())
+        .map_err(|error| media_failure(&capture, error))
     };
     let result = tokio::select! {
         _ = capture.cancellation.cancelled() => Ok(()),
@@ -52,6 +52,11 @@ pub(super) async fn prepare_video(
     }
     capture.media_ready.cancel();
     capture.cancellation.cancel();
+}
+
+fn media_failure(capture: &Capture, error: interop_scrcpy::media::MediaError) -> String {
+    *capture.media_failure.lock().expect("SDK 媒体错误码") = Some(error.code);
+    error.to_string()
 }
 
 pub(super) async fn forward_audio(
@@ -65,11 +70,11 @@ pub(super) async fn forward_audio(
         source
             .wait_attached()
             .await
-            .map_err(|error| error.to_string())?;
+            .map_err(|error| media_failure(&capture, error))?;
         source
             .configure(0, 0, &[])
             .await
-            .map_err(|error| error.to_string())?;
+            .map_err(|error| media_failure(&capture, error))?;
         loop {
             let packet = interop_scrcpy::audio::read_pcm_packet(&mut audio)
                 .await
@@ -80,7 +85,7 @@ pub(super) async fn forward_audio(
             source
                 .packet_owned(packet.bytes, packet.pts_us, true)
                 .await
-                .map_err(|error| error.to_string())?;
+                .map_err(|error| media_failure(&capture, error))?;
         }
         #[allow(unreachable_code)]
         Ok::<_, String>(())

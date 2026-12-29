@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "ディスプレイ",
+  "controlDisplayUnavailable": "ディスプレイを選び直してください",
+  "controlPreviewOnly": "外部・ワイヤレス画面のみプレビュー可能",
+  "controlDesktop": "スマホのデスクトップ（試験版）",
+  "controlDesktopRequires": "Android 17 以降が必要です",
+  "controlReopenWindow": "ウィンドウを開き直すと適用されます",
+  "controlWindowPixels": "ピクセル調整",
+  "controlWindowIme": "端末のIME",
+  "controlAudioRetry": "音声を再試行",
+  "controlVideoRetry": "映像を更新",
+  "controlStreamInterrupted": "映像が途切れました。接続を確認してください。",
+  "controlIndependentViews": "独立ウィンドウ"
+}

@@ -33,9 +33,13 @@ final class ScrcpyQueryProcess {
     required this.timeout,
   }) {
     if (!RegExp(
-          r'^/data/local/tmp/interop-(?:encoders|apps)-[A-Za-z0-9-]+\.jar$',
+          r'^/data/local/tmp/interop-(?:encoders|apps|displays)-[A-Za-z0-9-]+\.jar$',
         ).hasMatch(jarPath) ||
-        !const {'list_encoders', 'list_apps'}.contains(option) ||
+        !const {
+          'list_encoders',
+          'list_apps',
+          'list_displays',
+        }.contains(option) ||
         maxBytes <= 0) {
       throw ArgumentError('清单查询参数无效。');
     }
@@ -393,7 +397,7 @@ sh -c ${_quote('''
 IFS= read -r own_stat < /proc/self/stat || exit 40
 own_pid=\${own_stat%% *}
 kill -STOP "\$own_pid" || exit 40
-CLASSPATH=${_quote(jarPath)} exec app_process / --nice-name=${_quote(_nice)} com.genymobile.scrcpy.Server 5.0.1 $option=true cleanup=false log_level=info
+CLASSPATH=${_quote(jarPath)} exec app_process / --nice-name=${_quote(_nice)} com.genymobile.scrcpy.Server 5.2 $option=true cleanup=false log_level=info
 ''')} ${_quote(_nice)} </dev/null &
 child=\$!
 while :; do

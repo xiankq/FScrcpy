@@ -173,6 +173,7 @@ void main() {
       find.descendant(
         of: find.byKey(
           ValueKey<RemoteWindowTarget>((
+            destination: null,
             deviceId: tablet.id,
             packageName: null,
           )),
@@ -209,7 +210,11 @@ void main() {
     expect(find.byType(ControlPage), findsNWidgets(2));
     expect(videos.starts, 3);
 
-    final pane = windows.windowFor((deviceId: 'device', packageName: package))!;
+    final pane = windows.windowFor((
+      destination: null,
+      deviceId: 'device',
+      packageName: package,
+    ))!;
     final closed = pane.close!();
     await tester.pumpAndSettle();
     expect(await closed, isTrue);

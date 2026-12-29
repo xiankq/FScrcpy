@@ -5169,8 +5169,8 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
   ScrcpyOptions dco_decode_scrcpy_options(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 21)
-      throw Exception('unexpected arr length: expect 21 but see ${arr.length}');
+    if (arr.length != 24)
+      throw Exception('unexpected arr length: expect 24 but see ${arr.length}');
     return ScrcpyOptions(
       logLevel: dco_decode_scrcpy_log_level(arr[0]),
       video: dco_decode_bool(arr[1]),
@@ -5192,7 +5192,10 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
       vdDestroyContent: dco_decode_bool(arr[17]),
       flexDisplay: dco_decode_bool(arr[18]),
       vdSystemDecorations: dco_decode_bool(arr[19]),
-      repeatPreviousFrameAfterUs: dco_decode_opt_box_autoadd_u_64(arr[20]),
+      vdName: dco_decode_opt_String(arr[20]),
+      vdDesktopMode: dco_decode_bool(arr[21]),
+      localIme: dco_decode_bool(arr[22]),
+      repeatPreviousFrameAfterUs: dco_decode_opt_box_autoadd_u_64(arr[23]),
     );
   }
 
@@ -6857,6 +6860,9 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
     var var_vdDestroyContent = sse_decode_bool(deserializer);
     var var_flexDisplay = sse_decode_bool(deserializer);
     var var_vdSystemDecorations = sse_decode_bool(deserializer);
+    var var_vdName = sse_decode_opt_String(deserializer);
+    var var_vdDesktopMode = sse_decode_bool(deserializer);
+    var var_localIme = sse_decode_bool(deserializer);
     var var_repeatPreviousFrameAfterUs = sse_decode_opt_box_autoadd_u_64(
       deserializer,
     );
@@ -6881,6 +6887,9 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
       vdDestroyContent: var_vdDestroyContent,
       flexDisplay: var_flexDisplay,
       vdSystemDecorations: var_vdSystemDecorations,
+      vdName: var_vdName,
+      vdDesktopMode: var_vdDesktopMode,
+      localIme: var_localIme,
       repeatPreviousFrameAfterUs: var_repeatPreviousFrameAfterUs,
     );
   }
@@ -8424,6 +8433,9 @@ class ScrcpyRustLibApiImpl extends ScrcpyRustLibApiImplPlatform
     sse_encode_bool(self.vdDestroyContent, serializer);
     sse_encode_bool(self.flexDisplay, serializer);
     sse_encode_bool(self.vdSystemDecorations, serializer);
+    sse_encode_opt_String(self.vdName, serializer);
+    sse_encode_bool(self.vdDesktopMode, serializer);
+    sse_encode_bool(self.localIme, serializer);
     sse_encode_opt_box_autoadd_u_64(
       self.repeatPreviousFrameAfterUs,
       serializer,

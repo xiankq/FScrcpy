@@ -1,3 +1,4 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
 import 'dart:async';
@@ -30,6 +31,7 @@ export 'models/remote_window_close.dart';
 /// 输入排空、可见性切换与关闭均在这里排序，页面只负责呈现和导航反馈。
 class RemoteWindow {
   RemoteWindow({
+    this.destination,
     required this.control,
     required this.videos,
     required this.inspection,
@@ -40,7 +42,9 @@ class RemoteWindow {
     required this.deviceId,
     required this.views,
   }) {
-    _releaseDeviceView = views.claimRemoteDeviceView(deviceId);
+    _releaseDeviceView = destination?.preview == null
+        ? views.claimRemoteDeviceView(deviceId)
+        : () {};
   }
 
   final RemoteControl control;
@@ -52,6 +56,7 @@ class RemoteWindow {
   final bool Function() _current;
   final RemoteViews views;
   final String deviceId;
+  final DisplayDestination? destination;
   final presentation = RemotePresentation();
   late final void Function() _releaseDeviceView;
   bool Function()? _releaseControlPage;
@@ -198,6 +203,7 @@ class RemoteWindow {
           : existing;
       if (retained != null &&
           (retained.deviceId != deviceId ||
+              retained.session.destination != destination ||
               retained.session.packageName != packageName)) {
         throw RequestFailure('stale_session', l10n.controlSessionNotThisWindow);
       }
@@ -211,6 +217,7 @@ class RemoteWindow {
           // 核验确认已结束的原会话也不再接续。
           // 接续它们只会让恢复和「检查连接」反复失败，画面一直停在暂停。
           return session.deviceId == deviceId &&
+              session.destination == destination &&
               session.packageName == packageName &&
               !session.recordOnly &&
               !((recoveringConnection || ended) &&
@@ -229,7 +236,9 @@ class RemoteWindow {
       } else {
         final plan = await prepare(() => accepts() && canProceed());
         if (plan == null || !accepts() || !canProceed()) return null;
-        if (plan.deviceId != deviceId || plan.packageName != packageName) {
+        if (plan.deviceId != deviceId ||
+            plan.destination != destination ||
+            plan.packageName != packageName) {
           throw RequestFailure(
             'invalid_argument',
             l10n.controlIntentNotThisWindow,
@@ -239,6 +248,7 @@ class RemoteWindow {
         result = await videos.startVideo(plan);
       }
       if (result.deviceId != deviceId ||
+          result.session.destination != destination ||
           result.session.packageName != packageName) {
         throw RequestFailure('stale_session', l10n.controlReceiptNotThisWindow);
       }

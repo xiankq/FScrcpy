@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "Écrans",
+  "controlDisplayUnavailable": "Sélectionnez à nouveau l’écran",
+  "controlPreviewOnly": "Aperçu réservé aux écrans externes et sans fil",
+  "controlDesktop": "Bureau du téléphone (expérimental)",
+  "controlDesktopRequires": "Nécessite Android 17 ou ultérieur",
+  "controlReopenWindow": "Rouvrez la fenêtre pour appliquer",
+  "controlWindowPixels": "Ajuster les pixels",
+  "controlWindowIme": "Clavier mobile",
+  "controlAudioRetry": "Réessayer l’audio",
+  "controlVideoRetry": "Actualiser l’image",
+  "controlStreamInterrupted": "Vidéo interrompue. Vérifiez la connexion.",
+  "controlIndependentViews": "Fenêtres séparées"
+}

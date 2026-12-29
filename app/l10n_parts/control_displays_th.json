@@ -1,0 +1,14 @@
+{
+  "controlDisplayList": "จอแสดงผล",
+  "controlDisplayUnavailable": "เลือกจอแสดงผลอีกครั้ง",
+  "controlPreviewOnly": "ดูได้เฉพาะจอภายนอกและจอไร้สาย",
+  "controlDesktop": "เดสก์ท็อปโทรศัพท์ (ทดลอง)",
+  "controlDesktopRequires": "ต้องใช้ Android 17 ขึ้นไป",
+  "controlReopenWindow": "เปิดหน้าต่างอีกครั้งเพื่อใช้",
+  "controlWindowPixels": "ปรับตามพิกเซล",
+  "controlWindowIme": "แป้นพิมพ์มือถือ",
+  "controlAudioRetry": "ลองเล่นเสียงอีกครั้ง",
+  "controlVideoRetry": "รีเฟรชภาพ",
+  "controlStreamInterrupted": "วิดีโอหยุดชะงัก โปรดตรวจสอบการเชื่อมต่อ",
+  "controlIndependentViews": "หน้าต่างแยก"
+}

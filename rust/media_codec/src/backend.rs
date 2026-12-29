@@ -20,6 +20,38 @@ pub(super) fn codec_id(codec: u32) -> ff::AVCodecID {
         _ => ff::AV_CODEC_ID_NONE,
     }
 }
+/// 每个捕获独立持有。换纹理延续原决定，收到新配置才允许重试硬件。
+struct DecoderRecovery {
+    history: GopHistory,
+    waiting_for_key: bool,
+    hardware_failed: bool,
+}
+
+impl Default for DecoderRecovery {
+    fn default() -> Self {
+        Self {
+            history: GopHistory::default(),
+            waiting_for_key: true,
+            hardware_failed: false,
+        }
+    }
+}
+
+impl DecoderRecovery {
+    fn fallback(&mut self, result: c_int, hardware: bool) -> bool {
+        if result >= 0
+            || result == ff::MC_EAGAIN
+            || result == ff::MC_ENOMEM
+            || self.hardware_failed
+            || !hardware
+        {
+            return false;
+        }
+        self.hardware_failed = true;
+        true
+    }
+}
+
 pub(super) struct Backend {
     decoder: *const Decoder,
     codec: *mut ff::AVCodecContext,
@@ -29,9 +61,7 @@ pub(super) struct Backend {
     width: u32,
     height: u32,
     extra: Vec<u8>,
-    history: GopHistory,
-    waiting_for_key: bool,
-    hardware_failed: bool,
+    recovery: DecoderRecovery,
     output_reported: bool,
     hardware_kind: c_int,
     #[cfg(target_os = "android")]
@@ -473,9 +503,7 @@ impl Backend {
             self.width = packet.width;
             self.height = packet.height;
             self.extra = data.to_vec();
-            self.history.clear();
-            self.waiting_for_key = true;
-            self.hardware_failed = false;
+            self.recovery = DecoderRecovery::default();
             #[cfg(target_os = "android")]
             if (&*self.decoder).native_window.load(Ordering::Acquire) == 0 {
                 return;
@@ -485,37 +513,31 @@ impl Backend {
         }
         #[cfg(target_os = "android")]
         if (&*self.decoder).native_window.load(Ordering::Acquire) == 0 {
-            self.history.record(&packet);
+            self.recovery.history.record(&packet);
             return;
         }
-        if self.codec.is_null() && !self.open(self.hardware_failed) {
+        if self.codec.is_null() && !self.open(self.recovery.hardware_failed) {
             return;
         }
-        if self.waiting_for_key {
+        if self.recovery.waiting_for_key {
             if packet.flags & 1 == 0 {
                 return;
             }
-            self.waiting_for_key = false;
+            self.recovery.waiting_for_key = false;
         }
         if !self.hardware.is_null() {
-            self.history.record(&packet);
+            self.recovery.history.record(&packet);
         }
         let mut result = self.decode(&packet, None);
-        if result < 0
-            && result != ff::MC_EAGAIN
-            && result != ff::MC_ENOMEM
-            && !self.hardware_failed
-            && !self.hardware.is_null()
-        {
-            self.hardware_failed = true;
+        if self.recovery.fallback(result, !self.hardware.is_null()) {
             if self.open(true) {
-                if let Some(replay) = self.history.replay() {
+                if let Some(replay) = self.recovery.history.replay() {
                     result = self.replay(replay);
                 } else if packet.flags & 1 != 0 {
                     // 超限关键帧不能留作历史，但仍可直接解码。
                     result = self.decode(&packet, None);
                 } else {
-                    self.waiting_for_key = true;
+                    self.recovery.waiting_for_key = true;
                     return;
                 }
             } else {
@@ -525,8 +547,8 @@ impl Backend {
             }
         }
         if result < 0 {
-            self.history.clear();
-            self.waiting_for_key = true;
+            self.recovery.history.clear();
+            self.recovery.waiting_for_key = true;
             error(&*self.decoder, result, "decode packet");
         }
     }
@@ -547,9 +569,7 @@ impl Backend {
             width: decoder.config.width,
             height: decoder.config.height,
             extra: Vec::new(),
-            history: GopHistory::default(),
-            waiting_for_key: true,
-            hardware_failed: false,
+            recovery: DecoderRecovery::default(),
             output_reported: false,
             hardware_kind: -1,
             #[cfg(target_os = "android")]
@@ -584,14 +604,57 @@ impl Backend {
     }
 
     pub(super) unsafe fn restore_window(&mut self) {
-        if self.open(false) {
-            self.waiting_for_key = true;
-            if let Some(replay) = self.history.replay() {
-                self.waiting_for_key = self.replay(replay) < 0;
-                if self.waiting_for_key {
-                    self.history.clear();
+        if self.open(self.recovery.hardware_failed) {
+            self.recovery.waiting_for_key = true;
+            if let Some(replay) = self.recovery.history.replay() {
+                self.recovery.waiting_for_key = self.replay(replay) < 0;
+                if self.recovery.waiting_for_key {
+                    self.recovery.history.clear();
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::packet::Storage;
+    fn packet(pts: i64, key: bool) -> Packet {
+        Packet {
+            event: 2,
+            codec: 1,
+            width: 720,
+            height: 1280,
+            flags: u32::from(key),
+            pts,
+            data: Arc::new(PacketBytes {
+                storage: Storage::Local(vec![1]),
+                length: 1,
+            }),
+        }
+    }
+
+    #[test]
+    fn fallback_and_replay_are_local_to_the_current_configuration() {
+        let mut first = DecoderRecovery::default();
+        let mut second = DecoderRecovery::default();
+        first.history.record(&packet(1, true));
+        first.history.record(&packet(2, false));
+        second.history.record(&packet(3, true));
+        assert!(!first.fallback(ff::MC_EAGAIN, true));
+        assert!(!first.fallback(ff::MC_ENOMEM, true));
+        assert!(!first.fallback(-123, false));
+        assert!(first.fallback(-123, true));
+        assert!(!first.fallback(-123, true));
+        assert!(first.hardware_failed && !second.hardware_failed);
+        assert_eq!(first.history.replay().unwrap().len(), 2);
+        first = DecoderRecovery::default();
+        assert!(first.waiting_for_key && !first.hardware_failed);
+        first.history.record(&packet(4, false));
+        assert!(first.history.replay().is_none());
+        first.history.record(&packet(5, true));
+        assert_eq!(first.history.replay().unwrap()[0].pts, 5);
+        assert_eq!(second.history.replay().unwrap()[0].pts, 3);
     }
 }
