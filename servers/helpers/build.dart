@@ -4,6 +4,8 @@ import 'package:path/path.dart' as p;
 
 import '../tooling.dart';
 
+const rustVersion = '1.101.0';
+
 const targets = <String, (String, String)>{
   'arm64-v8a': ('aarch64-linux-android', 'aarch64-linux-android21-clang'),
   'armeabi-v7a': (
@@ -33,7 +35,7 @@ void check(Directory root) {
   final manifest = readJson(File(p.join(here.path, 'manifest.json')));
   require(
     manifest['protocol'] == 1 &&
-        manifest['rust'] == '1.99.1' &&
+        manifest['rust'] == rustVersion &&
         manifest['ndk'] == '30.0.16248370' &&
         manifest['minAndroidApi'] == 21,
     'Android helper toolchain/protocol pin mismatch',
@@ -74,7 +76,7 @@ Future<void> update(Directory root, {bool compare = false}) async {
   final crate = Directory(p.join(root.path, 'rust', 'adb', 'device_fs_helper'));
   final ndk = Directory(
     Platform.environment['ANDROID_NDK_HOME'] ??
-        p.join(userHome, 'Android', 'Sdk', 'ndk', '30.0.16248370'),
+        p.join(androidSdk().path, 'ndk', '30.0.16248370'),
   );
   require(
     File(p.join(ndk.path, 'source.properties'))
@@ -87,7 +89,7 @@ Future<void> update(Directory root, {bool compare = false}) async {
     'toolchains',
     'llvm',
     'prebuilt',
-    'linux-x86_64',
+    Platform.isMacOS ? 'darwin-x86_64' : 'linux-x86_64',
     'bin',
   );
   final cargo = p.join(userHome, '.cargo', 'bin', 'cargo');
@@ -107,7 +109,7 @@ Future<void> update(Directory root, {bool compare = false}) async {
       await runBuild(
         cargo,
         [
-          '+1.99.1',
+          '+$rustVersion',
           'build',
           '--locked',
           '--release',
@@ -131,7 +133,12 @@ Future<void> update(Directory root, {bool compare = false}) async {
       final name = 'bin/${entry.key}/interop-rename';
       final temporary = File(p.join(staging.path, name));
       await temporary.parent.create(recursive: true);
-      await candidate.copy(temporary.path);
+      // NDK 的 LLD 会把宿主机的构建路径写入 .comment，去掉它才能跨宿主复现。
+      await run(p.join(toolchain, 'llvm-objcopy'), [
+        '--remove-section=.comment',
+        candidate.path,
+        temporary.path,
+      ]);
       artifacts.add({
         'abi': entry.key,
         'target': target,
@@ -159,7 +166,7 @@ Future<void> update(Directory root, {bool compare = false}) async {
     }
     writeJson(File(p.join(here.path, 'manifest.json')), {
       'protocol': 1,
-      'rust': '1.99.1',
+      'rust': rustVersion,
       'ndk': '30.0.16248370',
       'minAndroidApi': 21,
       'sources': inputs(root),

@@ -73,7 +73,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     for (const finding of report.findings.filter(item => item.severity !== 'info')) {
       console.log(`${finding.severity} ${finding.path ?? ''}: ${finding.message}`);
     }
-    console.log(`DESIGN.md lint with official 0.4.0 parser and project schema: ${report.summary.errors} errors, ${report.summary.warnings} warnings`);
+    console.log(`DESIGN.md lint with official 0.5.0 parser and project schema: ${report.summary.errors} errors, ${report.summary.warnings} warnings`);
     if (report.summary.errors || report.summary.warnings) process.exitCode = 1;
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

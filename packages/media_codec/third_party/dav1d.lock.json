@@ -1,7 +1,7 @@
 {
-  "version": "1.5.4",
-  "revision": "54706fc6bc0cdecab7e9593974a4039cc038fca7",
-  "url": "https://codeload.github.com/videolan/dav1d/tar.gz/54706fc6bc0cdecab7e9593974a4039cc038fca7",
-  "sha256": "9edb11a2108b375cc58370354e705feebc93430bb780130363815c1e1ac0c250",
+  "version": "1.6.0",
+  "revision": "fea5342874fecce9020b0580073962b1e4999b15",
+  "url": "https://codeload.github.com/videolan/dav1d/tar.gz/fea5342874fecce9020b0580073962b1e4999b15",
+  "sha256": "534a7875035178307e76eecd462bb5a0c3fb8799316fb33c8714db3dd10a0f55",
   "license": "BSD-2-Clause"
 }

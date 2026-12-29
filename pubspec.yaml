@@ -3,24 +3,24 @@ description: Repository tooling and shared dependency workspace.
 publish_to: none
 environment:
   sdk: ^3.14.0
-  flutter: ">=3.50.1"
+  flutter: ">=3.50.4"
 workspace:
   - app
   - packages/adb
   - packages/scrcpy
   - packages/media_codec
 dev_dependencies:
-  analyzer: ^14.7.0
+  analyzer: ^14.8.0
   yaml: 3.1.4
   ffi: 2.2.0
-  archive: ^4.7.1
+  archive: ^4.8.3
   args: 2.7.0
   crypto: ^3.0.8
   path: 1.9.1
-  xml: 7.1.0
+  xml: 7.4.0
   flutter:
     sdk: flutter
   flutter_lints: ^6.0.0
   riverpod_lint: ^3.2.0
   hooks_riverpod: ^3.5.0
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7

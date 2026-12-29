@@ -16,26 +16,26 @@
     {
       "id": "arm64-v8a",
       "file": "arm64-v8a.zlib",
-      "sha256": "0948d8fe5f5d6086f0baf98644a7dd69c89e38ebfbac80eb5ca7dd2feb6fe386",
-      "size": 285256
+      "sha256": "c6192baf782c545dc059611217ac945bdb99a8f805e0a9237b33cc2244f0d84a",
+      "size": 286104
     },
     {
       "id": "armeabi-v7a",
       "file": "armeabi-v7a.zlib",
-      "sha256": "2dd55fa02e0d80eba0af7f1e8a3dda979c7798671eef5bfbf43fa8f7734b4cd0",
-      "size": 214020
+      "sha256": "57bc7b8dd5ba04cb8850b831165a42a5d0335e48cb0a09bb6dde8f504e9d2e10",
+      "size": 213824
     },
     {
       "id": "x86_64",
       "file": "x86_64.zlib",
-      "sha256": "008782f29b81c09ae431e1756ec4bf2acc34ef416eed55d33233cbf19cd780d5",
-      "size": 314984
+      "sha256": "487e297974bddb32f3cebbdf9b04c73d1697c4c6fc17227a3e292a5899b59f3c",
+      "size": 314456
     },
     {
       "id": "x86",
       "file": "x86.zlib",
-      "sha256": "3be1e1d6966527a3f5536d9cd59e33d07b032f48b6f75a016abadad866271182",
-      "size": 318664
+      "sha256": "4af8edad60adbdee41b4f9c264c0a18492179d3a814eb2181d4929351b39c0a7",
+      "size": 318976
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 - 输入：视觉数值来自 [design.md](../../designs/design.md) 的 front matter；共享图标角色来自 [icons.json](../../designs/icons.json)。
 - 输出：Flutter 的 `DesignTokens` 和 `AppIcons`（`app/lib/styles/generated/`），以及给 Ardot 用的变量 JSON。
-- `generate.mjs` 和 `lint.mjs` 共用同一套校验：锁定版本的官方 `@google/design.md` linter（0.4.0）加本项目的扩展 schema。
+- `generate.mjs` 和 `lint.mjs` 共用同一套校验：锁定版本的官方 `@google/design.md` linter（0.5.0）加本项目的扩展 schema。
 
 需要 Node 18.17 及以上和仓库 workspace 的 Dart SDK。
 
@@ -24,7 +24,7 @@ node scripts/design_tokens/ardot.mjs > /tmp/fscrcpy-ardot-design-system.json
 
 - 支持哪些字段以 `generate.mjs` 的输出逻辑为准。出现未知键、未知单位，或缺少应用代码必需的 token（报 `Missing required DESIGN.md token`）时，命令失败。
 - `px` 对应 Flutter 的逻辑像素。
-- 无单位的行高写成带引号的字符串（如 `"1.4"`），因为官方 0.4.0 解析器会忽略数字形式的行高。spacing 同样不要写裸数字。
+- 无单位的行高写成带引号的字符串（如 `"1.4"`），因为官方 0.5.0 解析器会忽略数字形式的行高。spacing 同样不要写裸数字。
 - 字体族只是设计稿元数据。生成的 TextStyle 使用运行平台的系统字体。
 - 颜色名 `<角色>-dark` 是该角色的夜间值。只要基础角色被组件引用，夜间值就不算"未引用颜色"。
 
