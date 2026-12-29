@@ -119,5 +119,6 @@ target_link_libraries(media_codec_core INTERFACE mc_ffmpeg)
 find_package(Threads REQUIRED)
 target_link_libraries(media_codec_core INTERFACE Threads::Threads ${CMAKE_DL_LIBS})
 if(WIN32)
-  target_link_libraries(media_codec_core INTERFACE ws2_32 userenv ntdll advapi32)
+  # Rust 静态库用 WaitOnAddress 和 WakeByAddress*，由最终的插件 DLL 链接系统导入库。
+  target_link_libraries(media_codec_core INTERFACE ws2_32 userenv ntdll advapi32 synchronization)
 endif()
