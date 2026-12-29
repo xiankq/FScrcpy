@@ -101,7 +101,7 @@ runs:
       shell: bash
       run: |
         sdk="$GITHUB_WORKSPACE/.dart_tool/flutter-arm64"
-        test "$(git -C "$sdk" rev-parse HEAD)" = ae9b586f34a8443573f82ef57c3bf914a908cbf7
+        test "$(git -C "$sdk" rev-parse HEAD)" = fd84ba6db81a704a5cc59ea539c3ecc244c930b3
         echo "$sdk/bin" >> "$GITHUB_PATH"
         echo 'FLUTTER_HOST_ARCH=arm64' >> "$GITHUB_ENV"
     - if: runner.arch != 'ARM64' || runner.os == 'macOS'
