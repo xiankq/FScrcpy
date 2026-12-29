@@ -31,9 +31,9 @@ aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "al
 aes = { version = "0.9.4", default-features = false, features = ["zeroize"] }
 hkdf = "0.13.0"
 signature = "3.0.0"
-mdns-sd = "=0.21.7"
+mdns-sd = "=0.23.1"
 brotli = { version = "9.1.1", default-features = false, features = ["std"] }
-lz4_flex = { version = "0.14.0", default-features = false, features = ["std", "frame", "safe-encode", "safe-decode", "checked-decode"] }
+lz4_flex = { version = "1.0.1", default-features = false, features = ["std", "frame"] }
 ruzstd = { version = "0.9.1", default-features = false, features = ["std", "hash"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "android", target_os = "windows", target_os = "macos"))'.dependencies]

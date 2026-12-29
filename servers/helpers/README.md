@@ -42,7 +42,7 @@ interop-rename list PATH LIMIT
 
 ## 构建
 
-先在仓库根目录运行 `flutter pub get`。需要 Rust 1.99.1 和 NDK 30.0.16248370；NDK 默认找 `~/Android/Sdk/ndk/30.0.16248370`，可用 `ANDROID_NDK_HOME` 指定。一次构建四个 Android ABI。
+先在仓库根目录运行 `flutter pub get`。需要 Rust 1.101.0 和 NDK 30.0.16248370；优先使用 `ANDROID_NDK_HOME` 指定的 NDK，否则从 Android SDK 的 `ndk/30.0.16248370` 目录读取。在 Linux 或 macOS 上一次构建四个 Android ABI。打包前用 NDK 的 `llvm-objcopy` 移除包含宿主构建路径的 `.comment` 节，保证跨宿主比较时不受路径影响。
 
 ```sh
 # 源码变化后：更新全部产物、manifest 和共享资源
@@ -52,7 +52,7 @@ dart --disable-dart-dev servers/build.dart --check helpers
 # 临时重建并比较，不替换产物
 dart --disable-dart-dev servers/build.dart --rebuild helpers
 # 单元测试
-cargo +1.99.1 test --locked --manifest-path rust/adb/device_fs_helper/Cargo.toml
+cargo +1.101.0 test --locked --manifest-path rust/adb/device_fs_helper/Cargo.toml
 ```
 
 打包进应用的方式见[构建说明](../README.md)。

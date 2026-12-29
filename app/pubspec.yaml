@@ -13,7 +13,7 @@ dependencies:
   media_codec:
     path: ../packages/media_codec
   crypto: ^3.0.8
-  uuid: 4.6.0
+  uuid: 4.7.0
   multicast_dns: ^0.3.3+1
   open_filex: ^5.0.0
   flutter:
@@ -21,24 +21,24 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  liquid_glass_widgets: ^1.24.0
+  liquid_glass_widgets: ^1.35.0
   hooks_riverpod: ^3.5.0
   flutter_hooks: ^0.21.4
-  lucide_icons_flutter: ^4.0.3
-  path_provider: ^2.1.6
+  lucide_icons_flutter: ^4.0.5
+  path_provider: ^2.1.7
   path: 1.9.1
-  file_picker: ^13.4.1
+  file_picker: ^13.6.3
   share_plus: ^13.3.1
   url_launcher: ^6.3.3
   qr_flutter: ^4.1.0
-  go_router: ^18.1.4
+  go_router: ^18.2.1
   riverpod_annotation: ^4.0.8
-  flutter_local_notifications: ^23.0.3
+  flutter_local_notifications: ^23.2.0
   package_info_plus: 10.2.2
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
-  material_ui: ^1.11.1
-  cupertino_ui: ^1.1.7
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   cupertino_icons: ^2.0.0
   desktop_multi_window: ^0.3.1
   foldable: ^1.0.5
@@ -48,14 +48,14 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   path_provider_platform_interface: 2.1.3
-  archive: ^4.7.1
+  archive: ^4.8.3
   args: 2.7.0
-  xml: 7.1.0
+  xml: 7.4.0
   flutter_lints: ^6.0.0
-  go_router_builder: ^4.5.3
+  go_router_builder: ^4.5.5
   riverpod_generator: ^4.0.10
   riverpod_lint: ^3.2.0
-  build_runner: ^2.17.1
+  build_runner: ^2.17.2
   freezed: ^4.0.3
   json_serializable: ^6.15.2
 flutter:

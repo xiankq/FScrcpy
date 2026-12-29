@@ -8,12 +8,12 @@
 
 ## 准备开发环境
 
-基础工具：Flutter 3.50.1、按 `rust-toolchain.toml` 安装的 Rust、Node.js 22、Python 3、Meson、Ninja、NASM。运行完整检查还需要 FRB 生成器和 cargo-expand：
+基础工具：Flutter 3.50.4、按 `rust-toolchain.toml` 安装的 Rust、Node.js 26、Python 3、Meson、Ninja、NASM。运行完整检查还需要 FRB 生成器和 cargo-expand：
 
 ```sh
 export PUB_HOSTED_URL=https://pub.flutter-io.cn
 flutter pub get --enforce-lockfile
-cargo install --locked cargo-expand --version 1.0.127
+cargo install --locked cargo-expand --version 1.0.132
 cargo install --locked flutter_rust_bridge_codegen --version 2.13.0
 ```
 
