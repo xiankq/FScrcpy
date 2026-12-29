@@ -1,4 +1,5 @@
 #include "desktop_drop.h"
+#include "my_application.h"
 
 #include <string>
 #include <vector>
@@ -202,17 +203,6 @@ void attach(FlView* view, gint64 window, FlMethodChannel* channel) {
                    nullptr);
 }
 
-// 请求到达时窗口可能已经关闭，只与现有窗口比对，不直接解引用。
-FlView* find_view(gint64 window) {
-  g_autoptr(GList) windows = gtk_window_list_toplevels();
-  for (GList* link = windows; link != nullptr; link = link->next) {
-    if (reinterpret_cast<gint64>(link->data) != window) continue;
-    GtkWidget* child = gtk_bin_get_child(GTK_BIN(link->data));
-    return FL_IS_VIEW(child) ? FL_VIEW(child) : nullptr;
-  }
-  return nullptr;
-}
-
 void handle_method(FlMethodChannel* channel, FlMethodCall* call, gpointer) {
   if (!g_str_equal(fl_method_call_get_name(call), "register")) {
     fl_method_call_respond_not_implemented(call, nullptr);
@@ -228,7 +218,10 @@ void handle_method(FlMethodChannel* channel, FlMethodCall* call, gpointer) {
     return;
   }
   const gint64 handle = fl_value_get_int(window);
-  if (FlView* view = find_view(handle)) attach(view, handle, channel);
+  if (GtkWindow* target = find_desktop_window(handle)) {
+    GtkWidget* child = gtk_bin_get_child(GTK_BIN(target));
+    if (FL_IS_VIEW(child)) attach(FL_VIEW(child), handle, channel);
+  }
   fl_method_call_respond_success(call, nullptr, nullptr);
 }
 

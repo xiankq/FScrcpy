@@ -227,6 +227,19 @@ private final class DesktopWindowChrome {
       case "layout":
         result(Self.layout(of: window))
         return
+      case "lockRemoteAspect":
+        guard let data = call.arguments as? [String: Any],
+          let handle = data["window"] as? Int,
+          let aspect = data["aspect"] as? Double, aspect.isFinite, aspect > 0,
+          let navigation = data["navigationHeight"] as? Double, navigation.isFinite, navigation >= 0,
+          let minimum = data["minimumExtent"] as? Double, minimum.isFinite, minimum > 0
+        else {
+          result(FlutterError(code: "bad_args", message: "Invalid window geometry", details: nil))
+          return
+        }
+        if let child = NSApp.window(at: handle), child !== window {
+          RemoteWindowSizing.install(on: child, aspect: aspect, navigation: navigation, minimum: minimum)
+        }
       case "toggleMaximized":
         guard !window.styleMask.contains(.fullScreen) else { result(nil); return }
         switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {

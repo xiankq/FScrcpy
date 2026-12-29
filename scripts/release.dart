@@ -133,6 +133,8 @@ Future<void> main(List<String> arguments) async {
           'fscrcpy-$tag-ios-simulator-arm64.tar.gz',
       'package-ios-arm64/ios-arm64-release.tar.gz':
           'fscrcpy-$tag-iphoneos-arm64-unsigned.tar.gz',
+      'package-ios-arm64/ios-arm64-release.ipa':
+          'fscrcpy-$tag-iphoneos-arm64-unsigned.ipa',
       'release-media-source.tar.gz': 'fscrcpy-$tag-media-source.tar.gz',
     };
     log.begin('check artifact set');
@@ -155,7 +157,7 @@ Future<void> main(List<String> arguments) async {
         File(p.join(output, artifact.value)),
       );
       checksums.add('$digest  ${artifact.value}');
-      // iOS 归档和媒体源码不能用来升级当前主控。
+      // 未签名 IPA、iOS 归档和媒体源码不能用来升级当前主控。
       if (artifact.key.startsWith('package-') &&
           !artifact.key.startsWith('package-ios-')) {
         installers[artifact.value] = {
@@ -191,10 +193,10 @@ Future<void> main(List<String> arguments) async {
               return '[$label]($download/$name)';
             }).join(' · ')} |',
         '| iOS / iPadOS | 模拟器 · Apple 芯片 | [模拟器应用]($download/fscrcpy-$tag-ios-simulator-arm64.tar.gz) |',
-        '| iOS / iPadOS | 真机 · arm64 | [未签名编译归档]($download/fscrcpy-$tag-iphoneos-arm64-unsigned.tar.gz) |',
+        '| iOS / iPadOS | 真机 · arm64 | [未签名 IPA]($download/fscrcpy-$tag-iphoneos-arm64-unsigned.ipa) · [未签名编译归档]($download/fscrcpy-$tag-iphoneos-arm64-unsigned.tar.gz) |',
       ];
       File(notePath).writeAsStringSync(
-        '${preview ? '这是公开预览版。' : ''}iPhoneOS 归档需要 Apple 签名才能安装到真机。\n\n'
+        '${preview ? '这是公开预览版。' : ''}iOS 真机 IPA 和编译归档均未签名，安装前需自行签名。\n\n'
         '桌面安装包没有签名，macOS 应用未经 Apple 公证。macOS 首次打开前运行 '
         '`xattr -dr com.apple.quarantine "/Applications/FScrcpy.app"`，'
         '或在「系统设置 › 隐私与安全性」里点「仍要打开」；'

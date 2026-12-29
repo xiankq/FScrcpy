@@ -1,6 +1,8 @@
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
+#include <algorithm>
+#include <cmath>
 
 #include "background_tray.h"
 #include "desktop_drop.h"
@@ -16,6 +18,16 @@ struct _MyApplication {
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+GtkWindow* find_desktop_window(gint64 address) {
+  g_autoptr(GList) windows = gtk_window_list_toplevels();
+  for (GList* link = windows; link != nullptr; link = link->next) {
+    if (reinterpret_cast<gint64>(link->data) == address) {
+      return GTK_WINDOW(link->data);
+    }
+  }
+  return nullptr;
+}
 
 namespace {
 
@@ -207,6 +219,40 @@ gboolean desktop_window_state_changed(GtkWidget*, GdkEventWindowState* event,
   return FALSE;
 }
 
+bool lock_remote_aspect(GtkWindow* main, FlValue* args) {
+  if (fl_value_get_type(args) != FL_VALUE_TYPE_MAP) return false;
+  FlValue* handle = fl_value_lookup_string(args, "window");
+  const auto number = [args](const gchar* key) {
+    FlValue* value = fl_value_lookup_string(args, key);
+    return value && fl_value_get_type(value) == FL_VALUE_TYPE_FLOAT
+               ? fl_value_get_float(value)
+               : -1.0;
+  };
+  const double aspect = number("aspect");
+  const double navigation = number("navigationHeight");
+  const double minimum = number("minimumExtent");
+  if (!handle || fl_value_get_type(handle) != FL_VALUE_TYPE_INT ||
+      !std::isfinite(aspect) || aspect <= 0 ||
+      !std::isfinite(navigation) || navigation < 0 ||
+      !std::isfinite(minimum) || minimum <= 0) {
+    return false;
+  }
+  GtkWindow* window = find_desktop_window(fl_value_get_int(handle));
+  if (!window || window == main) return true;
+  GdkGeometry geometry{};
+  // 把导航栏作为固定基准高度，比例只约束剩余画面。
+  geometry.base_height = std::lround(navigation);
+  geometry.min_width = std::lround(minimum * std::min(1.0, aspect));
+  geometry.min_height = std::lround(minimum / std::max(1.0, aspect)) +
+                        geometry.base_height;
+  geometry.min_aspect = geometry.max_aspect = aspect;
+  gtk_window_set_geometry_hints(
+      window, nullptr, &geometry,
+      static_cast<GdkWindowHints>(GDK_HINT_ASPECT | GDK_HINT_BASE_SIZE |
+                                  GDK_HINT_MIN_SIZE));
+  return true;
+}
+
 void handle_desktop_window(FlMethodChannel*, FlMethodCall* call, gpointer data) {
   auto* self = static_cast<DesktopWindow*>(data);
   const gchar* method = fl_method_call_get_name(call);
@@ -215,7 +261,13 @@ void handle_desktop_window(FlMethodChannel*, FlMethodCall* call, gpointer data) 
     fl_method_call_respond_success(call, layout, nullptr);
     return;
   }
-  if (g_str_equal(method, "activate")) {
+  if (g_str_equal(method, "lockRemoteAspect")) {
+    if (!lock_remote_aspect(self->window, fl_method_call_get_args(call))) {
+      fl_method_call_respond_error(call, "bad_args", "Invalid window geometry",
+                                   nullptr, nullptr);
+      return;
+    }
+  } else if (g_str_equal(method, "activate")) {
     gtk_window_present(self->window);
   } else if (g_str_equal(method, "minimize")) {
     gtk_window_iconify(self->window);

@@ -16,6 +16,10 @@ case "$(uname -s)" in
     export INTEROP_OFFICIAL_ADB_BINARY="$PWD/.dart_tool/adb/linux/adb"
     ;;
   Darwin*)
+    mkdir -p build/test
+    swiftc app/macos/Runner/RemoteWindowSizing.swift test/host/remote_window_sizing_test.swift \
+      -o build/test/remote_window_sizing_test
+    build/test/remote_window_sizing_test
     dart --disable-dart-dev packages/adb/tool/prepare_adb.dart --platform macos
     export INTEROP_OFFICIAL_ADB_BINARY="$PWD/.dart_tool/adb/macos/adb"
     ;;

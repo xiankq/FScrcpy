@@ -11,6 +11,7 @@ import 'package:flutter/src/foundation/_features.dart' show isWindowingEnabled;
 import 'package:flutter/src/widgets/_window.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
+import 'package:fscrcpy/core/platform/desktop_window.dart';
 import 'package:fscrcpy/core/platform/window_environment.dart';
 import 'package:fscrcpy/router/desktop_window_level.dart';
 import 'package:fscrcpy/widgets/desktop_window_frame.dart';
@@ -41,40 +42,52 @@ final class DesktopRemoteWindow
     int? extent,
     this.extentChanged,
   }) : _aspectRatio = screenSize?.aspectRatio {
-    final portrait = _initialBounds(
-      extent == null
-          ? const Size(460, 780)
-          : Size(extent.toDouble(), extent + _navigationHeight),
-      share: extent == null ? _maxScreenShare : 1,
-    );
-    final aspect = _aspectRatio;
-    final size = aspect == null
-        ? portrait
-        : _fitScreen(
-            aspect >= 1 && extent == null ? portrait.flipped : portrait,
-          );
-    controller = WindowController(
-      size: size,
-      constraints: aspect == null
-          ? const BoxConstraints(minWidth: 320, minHeight: 320)
-          : null,
-      title: title,
-      delegate: this,
-    );
-    if (aspect != null) _watchRatio(size);
+    final dispatcher = WidgetsBinding.instance.platformDispatcher;
+    final view = dispatcher.implicitView ?? dispatcher.views.firstOrNull;
+    final display = view == null
+        ? null
+        : view.display.size / view.display.devicePixelRatio;
+    final size = _openingSize(display, extent: extent);
+    controller = WindowController(size: size, title: title, delegate: this);
+    _extent = _imageExtent(size).round();
     controller.addListener(_watchExtent);
     if (windowHandle(controller) case final handle?) {
       _detachDrops = FileDrops.attach(handle, controller.rootView.viewId);
     }
+    if (_aspectRatio != null) _lockAspect(size);
+    if (Platform.isLinux) WidgetsBinding.instance.addObserver(this);
   }
 
-  void _watchRatio(Size size) {
+  // 恢复默认大小和首次打开共用同一组边界。记住的长边不含导航栏。
+  Size _openingSize(Size? display, {int? extent}) {
+    final preferred = extent != null
+        ? Size(extent.toDouble(), extent + _navigationHeight)
+        : (_aspectRatio ?? 0) >= 1
+        ? const Size(780, 460)
+        : const Size(460, 780);
+    var bounds = preferred;
+    if (display != null && !display.isEmpty) {
+      final limit = extent == null ? display * _maxScreenShare : display;
+      bounds = Size(
+        math.min(preferred.width, limit.width),
+        math.min(preferred.height, limit.height),
+      );
+    }
+    return _aspectRatio == null ? bounds : _fitScreen(bounds);
+  }
+
+  // 拖动由系统直接约束提议尺寸。收到窗口通知后再 setSize 会与鼠标争夺边框位置。
+  void _lockAspect(Size size) {
     _lastSize = size;
-    if (Platform.isLinux) {
-      // GTK's configure signal can precede the Flutter view allocation.
-      WidgetsBinding.instance.addObserver(this);
-    } else {
-      controller.addListener(_keepScreenRatio);
+    if (windowHandle(controller) case final handle?) {
+      unawaited(
+        DesktopWindow.lockRemoteAspect(
+          handle,
+          aspect: _aspectRatio!,
+          navigationHeight: _navigationHeight,
+          minimumExtent: _minimumExtent,
+        ),
+      );
     }
   }
 
@@ -90,7 +103,7 @@ final class DesktopRemoteWindow
   Size? _lastSize;
   Timer? _linuxResize;
   Timer? _extentSettled;
-  int? _extent;
+  late int _extent;
   VoidCallback? _detachDrops;
   final onTop = ValueNotifier(false);
 
@@ -103,40 +116,46 @@ final class DesktopRemoteWindow
   static const _zoomStep = 1.15;
   static const _minimumExtent = 360.0;
 
-  /// 按画面比例放大（1）、缩小（-1），或恢复首次打开时的大小（0）。
-  void zoom(int direction) {
-    final aspect = _aspectRatio;
-    if (aspect == null || !_canResize) return;
-    final view = controller.rootView;
-    final available = view.display.size / view.display.devicePixelRatio;
-    final size = controller.contentSize;
-    final current = math.max(size.width, size.height - _navigationHeight);
-    final target = switch (direction) {
-      0 => _initialBounds(const Size(460, 780)).longestSide,
-      > 0 => current * _zoomStep,
-      _ => current / _zoomStep,
-    };
-    final extent = math.max(_minimumExtent, target);
-    controller.setSize(
-      _fitScreen(
-        Size(
-          math.min(extent, available.width),
-          math.min(extent + _navigationHeight, available.height),
-        ),
+  Size get _display {
+    final display = controller.rootView.display;
+    return display.size / display.devicePixelRatio;
+  }
+
+  double _imageExtent(Size size) =>
+      math.max(size.width, size.height - _navigationHeight);
+
+  Size _sizeForExtent(double extent) {
+    final available = _display;
+    return _fitScreen(
+      Size(
+        math.min(extent, available.width),
+        math.min(extent + _navigationHeight, available.height),
       ),
     );
   }
 
+  /// 按画面比例放大（1）、缩小（-1），或恢复首次打开时的大小（0）。
+  void zoom(int direction) {
+    if (_aspectRatio == null || !_canResize) return;
+    if (direction == 0) {
+      controller.setSize(_openingSize(_display));
+      return;
+    }
+    final current = _imageExtent(controller.contentSize);
+    if (direction < 0 && current <= _minimumExtent) return;
+    final target = direction > 0
+        ? current * _zoomStep
+        : math.max(_minimumExtent, current / _zoomStep);
+    final size = _sizeForExtent(target);
+    if (direction > 0 && _imageExtent(size) <= current) return;
+    controller.setSize(size);
+  }
+
   void _watchExtent() {
-    if (!_canResize) return;
-    final size = controller.contentSize;
-    final extent = math
-        .max(size.width, size.height - _navigationHeight)
-        .round();
+    if (extentChanged == null || !_canResize) return;
+    final extent = _imageExtent(controller.contentSize).round();
     if (extent == _extent) return;
-    final first = _extent == null;
     _extent = extent;
-    if (first) return;
     _extentSettled?.cancel();
     _extentSettled = Timer(
       const Duration(milliseconds: 600),
@@ -149,21 +168,6 @@ final class DesktopRemoteWindow
   void activate() {
     if (controller.isMinimized) controller.setMinimized(false);
     controller.activate();
-  }
-
-  /// 新窗口不能指定位置，系统会把它错开摆放；窗口最多占主窗口所在屏幕的 3/4，
-  /// 免得下沿压到任务栏或伸出屏幕。
-  static Size _initialBounds(Size preferred, {double share = _maxScreenShare}) {
-    final dispatcher = WidgetsBinding.instance.platformDispatcher;
-    final view = dispatcher.implicitView ?? dispatcher.views.firstOrNull;
-    if (view == null) return preferred;
-    final display = view.display.size / view.display.devicePixelRatio;
-    final limit = math.min(display.width, display.height) * share;
-    if (limit <= 0) return preferred;
-    return Size(
-      math.min(preferred.width, limit),
-      math.min(preferred.height, limit),
-    );
   }
 
   Size _fitScreen(Size bounds) {
@@ -184,73 +188,54 @@ final class DesktopRemoteWindow
   void updateScreenGeometry(Size screenSize, double navigationHeight) {
     final previous = _aspectRatio;
     final aspect = screenSize.aspectRatio;
-    if (previous == null) {
-      // 打开时没读到屏幕尺寸：首帧到达后按画面比例设定窗口，之后保持比例。
-      _aspectRatio = aspect;
-      _navigationHeight = navigationHeight;
-      if (!_canResize) return;
-      final size = controller.contentSize;
-      final fitted = _fitScreen(
-        aspect >= 1 && size.height > size.width + navigationHeight
-            ? size.flipped
-            : size,
-      );
-      controller.setSize(fitted);
-      _watchRatio(fitted);
+    if (controller.isDestroyed ||
+        (previous != null &&
+            (previous - aspect).abs() < .001 &&
+            _navigationHeight == navigationHeight)) {
       return;
     }
-    if ((previous - aspect).abs() < .001 &&
-        _navigationHeight == navigationHeight) {
-      return;
-    }
-    _aspectRatio = aspect;
-    final previousNavigationHeight = _navigationHeight;
-    _navigationHeight = navigationHeight;
-    if (!_canResize) return;
     final size = controller.contentSize;
-    final view = controller.rootView;
-    final available = view.display.size / view.display.devicePixelRatio;
-    final longest = math.max(
-      size.width,
-      size.height - previousNavigationHeight,
-    );
-    controller.setSize(
-      _fitScreen(
-        Size(
-          math.min(longest, available.width),
-          math.min(longest + navigationHeight, available.height),
-        ),
-      ),
-    );
+    final extent = _imageExtent(size);
+    _aspectRatio = aspect;
+    _navigationHeight = navigationHeight;
+    // 首帧补齐比例、旋转和切换导航栏都更新原生约束，包括窗口暂时全屏时。
+    final fitted = previous == null
+        ? _fitScreen(
+            aspect >= 1 && size.height > size.width + navigationHeight
+                ? size.flipped
+                : size,
+          )
+        : _sizeForExtent(extent);
+    _lockAspect(fitted);
+    if (_canResize) controller.setSize(fitted);
   }
 
+  // 部分 Linux 窗口管理器忽略 GTK 比例提示。只在分配稳定后补一次受屏幕限制的调整。
   void _keepScreenRatio() {
-    if (!_canResize) return;
+    if (!_canResize || _aspectRatio == null) return;
     final view = controller.rootView;
-    final size = Platform.isLinux
-        ? view.physicalSize / view.devicePixelRatio
-        : controller.contentSize;
+    final size = view.physicalSize / view.devicePixelRatio;
     final old = _lastSize;
-    if (size == old) return;
+    if (size == old || controller.contentSize != size) return;
     _lastSize = size;
     final aspect = _aspectRatio!;
-    final contentHeight = size.height - _navigationHeight;
-    if (contentHeight <= 0 ||
-        (size.width - contentHeight * aspect).abs() <= math.max(1, aspect)) {
+    final height = size.height - _navigationHeight;
+    if (height <= 0 ||
+        (size.width - height * aspect).abs() <= math.max(1, aspect)) {
       return;
     }
-    final widthChangedMore =
-        old == null ||
-        (size.width - old.width).abs() >
-            (size.height - old.height).abs() * aspect;
-    final corrected = widthChangedMore
-        ? Size(size.width, size.width / aspect + _navigationHeight)
-        : Size(contentHeight * aspect, size.height);
-    scheduleMicrotask(() {
-      if (_canResize && controller.contentSize == size) {
-        controller.setSize(corrected);
-      }
-    });
+    final double requestedHeight;
+    if (old != null && (old.height - size.height).abs() < 1) {
+      requestedHeight = size.width / aspect;
+    } else if (old != null && (old.width - size.width).abs() < 1) {
+      requestedHeight = height;
+    } else {
+      requestedHeight = (size.width * aspect + height) / (aspect * aspect + 1);
+    }
+    final extent = requestedHeight * math.max(1, aspect);
+    final fitted = _sizeForExtent(math.max(extent, _minimumExtent));
+    _lastSize = fitted;
+    controller.setSize(fitted);
   }
 
   @override
@@ -267,7 +252,7 @@ final class DesktopRemoteWindow
   }
 
   void dispose() {
-    if (Platform.isLinux && _aspectRatio != null) {
+    if (Platform.isLinux) {
       WidgetsBinding.instance.removeObserver(this);
       _linuxResize?.cancel();
     }

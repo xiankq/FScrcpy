@@ -30,6 +30,7 @@
 		4F0A51D32F1C3B7A00D3A001 /* DesktopDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0A51D22F1C3B7A00D3A001 /* DesktopDrop.swift */; };
 		4F0A51D32F1C3B7A00D3A002 /* DesktopTray.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0A51D22F1C3B7A00D3A002 /* DesktopTray.swift */; };
 		4F0A51D32F1C3B7A00D3A003 /* DesktopDragOut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0A51D22F1C3B7A00D3A003 /* DesktopDragOut.swift */; };
+		4F0A51D32F1C3B7A00D3A004 /* RemoteWindowSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0A51D22F1C3B7A00D3A004 /* RemoteWindowSizing.swift */; };
 		5B0B4FA038AFD644E1EA1470 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B833A25DE7916E524F356FF6 /* Pods_Runner.framework */; };
 		B8D92C7FAF50278241D41626 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BA54997F1FC1F503A0438E3B /* Localizable.strings */; };
 		FD2AA58FDB3B17B042E5025C /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = CB53DAC1D3A3AB6D5CD43323 /* InfoPlist.strings */; };
@@ -72,6 +73,7 @@
 		4F0A51D22F1C3B7A00D3A001 /* DesktopDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopDrop.swift; sourceTree = "<group>"; };
 		4F0A51D22F1C3B7A00D3A002 /* DesktopTray.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopTray.swift; sourceTree = "<group>"; };
 		4F0A51D22F1C3B7A00D3A003 /* DesktopDragOut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopDragOut.swift; sourceTree = "<group>"; };
+		4F0A51D22F1C3B7A00D3A004 /* RemoteWindowSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteWindowSizing.swift; sourceTree = "<group>"; };
 		33CEB47222A05771004F2AC0 /* Flutter-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Debug.xcconfig"; sourceTree = "<group>"; };
 		33CEB47422A05771004F2AC0 /* Flutter-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Release.xcconfig"; sourceTree = "<group>"; };
 		33CEB47722A0578A004F2AC0 /* Flutter-Generated.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Flutter-Generated.xcconfig"; path = "ephemeral/Flutter-Generated.xcconfig"; sourceTree = "<group>"; };
@@ -203,6 +205,7 @@
 				4F0A51D22F1C3B7A00D3A001 /* DesktopDrop.swift */,
 				4F0A51D22F1C3B7A00D3A002 /* DesktopTray.swift */,
 				4F0A51D22F1C3B7A00D3A003 /* DesktopDragOut.swift */,
+				4F0A51D22F1C3B7A00D3A004 /* RemoteWindowSizing.swift */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
 				33E51914231749380026EE4D /* Release.entitlements */,
 				33CC11242044D66E0003C045 /* Resources */,
@@ -422,6 +425,7 @@
 				4F0A51D32F1C3B7A00D3A001 /* DesktopDrop.swift in Sources */,
 				4F0A51D32F1C3B7A00D3A002 /* DesktopTray.swift in Sources */,
 				4F0A51D32F1C3B7A00D3A003 /* DesktopDragOut.swift in Sources */,
+				4F0A51D32F1C3B7A00D3A004 /* RemoteWindowSizing.swift in Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				B67B0C4B08A84E8099CD3F32 /* LocalNetworkPermission.swift in Sources */,
 				335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */,

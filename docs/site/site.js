@@ -44,6 +44,7 @@ const STRINGS = {
         'x86_64.apk': 'x86_64',
       },
       ios: {
+        'iphoneos-arm64-unsigned.ipa': '真机 · 未签名 IPA',
         'iphoneos-arm64-unsigned.tar.gz': '真机 · 未签名归档',
         'ios-simulator-arm64.tar.gz': 'Apple 芯片 Mac · 模拟器包',
         'ios-simulator-arm64-debug.tar.gz': 'Apple 芯片 Mac · 模拟器包',
@@ -87,6 +88,7 @@ const STRINGS = {
         'x86_64.apk': 'x86_64',
       },
       ios: {
+        'iphoneos-arm64-unsigned.ipa': 'Device · Unsigned IPA',
         'iphoneos-arm64-unsigned.tar.gz': 'Device · Unsigned archive',
         'ios-simulator-arm64.tar.gz': 'Apple silicon Mac · Simulator',
         'ios-simulator-arm64-debug.tar.gz': 'Apple silicon Mac · Simulator',
