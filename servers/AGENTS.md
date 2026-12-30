@@ -1,14 +1,5 @@
-# 被控程序维护规则
+# 被控程序维护
 
-- 改程序前读对应的 [vendor](vendor/README.md)、[companion](companion/README.md) 或 [helpers](helpers/README.md) 说明。新增能力先按[职责划分](README.md#职责划分)选择实现位置。
-- 改协议时同步更新受影响的能力包和应用调用代码。兼容性改动在目标 Android 版本上验证方法签名、类加载和运行结果。
-- 使用 `servers/build.dart` 构建。源码、`manifest.json`、已提交产物和 `app/assets/servers/` 必须一致，许可证及对应源码归档随构建输入保留。
-- 部署和清理限于本次操作创建的路径、流和进程。退出未确认时保留清理任务和后续需要的标识。
+按[职责划分](README.md#职责划分)查对应程序。改协议同步调用方，在目标 Android 版本验证。只清理本次创建的资源，未确认退出时保留标识和清理任务。
 
-在仓库根目录运行：
-
-```sh
-dart --disable-dart-dev servers/build.dart --check
-```
-
-更新产物及资源的命令见[构建说明](README.md#构建)。
+按[构建说明](README.md#构建)同步源码、清单、产物和应用资源，保留许可及对应源码。在根目录运行 `dart --disable-dart-dev servers/build.dart --check`。
