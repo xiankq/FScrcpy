@@ -9,7 +9,7 @@ dart --disable-dart-dev test/architecture_test.dart
 dart --disable-dart-dev packages/adb/test/native_hook_test.dart
 dart --disable-dart-dev packages/adb/test/official_client_test.dart
 dart --disable-dart-dev packages/media_codec/test/build_native_test.dart
-python3 -m unittest discover -s test -p 'release_publish_test.py'
+dart --disable-dart-dev test/release_publish_test.dart
 case "$(uname -s)" in
   Linux*)
     dart --disable-dart-dev packages/adb/tool/prepare_adb.dart --platform linux

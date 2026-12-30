@@ -116,7 +116,7 @@ jobs:
               fi
             fi
           fi
-          python3 scripts/release_media_source.py build/downloads/release-media-source.tar.gz
+          dart packages/media_codec/tool/release_media_source.dart build/downloads/release-media-source.tar.gz
           dart scripts/release.dart --tag "$GITHUB_REF_NAME" --repository "$GITHUB_REPOSITORY" \
             --packages build/downloads --output build/release --notes "$RUNNER_TEMP/release-notes.md" "${previous[@]}" "${cdns[@]}"
       # Anyone can check that a download was built here: gh attestation verify <file> --repo <owner>/<repo>

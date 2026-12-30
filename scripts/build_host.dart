@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import '../packages/media_codec/tool/sources.dart' show mediaNotices;
+import 'package_linux.dart';
 import 'src/packaging.dart';
 import 'src/repository_tooling.dart';
 
@@ -678,14 +679,14 @@ Future<void> main(List<String> arguments) async {
       final prefix = p.join(artifacts.absolute.path, '$target-release');
       switch (platform) {
         case 'linux':
-          await streamTool([
-            'python3',
-            p.join(root.path, 'scripts/package_linux.py'),
-            bundle.absolute.path,
+          await packageLinux(
+            bundle,
             prefix,
             arch,
             version,
-          ]);
+            linuxApplicationId,
+            log,
+          );
         case 'windows':
           final iscc = executable('ISCC');
           if (iscc == null) {
