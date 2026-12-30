@@ -458,7 +458,10 @@ Future<void> build(String prefix, Json identity, int jobs) async {
       // 交叉编译只能使用目标前缀内的元数据。
       env.remove('PKG_CONFIG_PATH');
       env.remove('PKG_CONFIG_SYSROOT_DIR');
-      env['PKG_CONFIG_LIBDIR'] = pc;
+      // MSYS2 的 pkg-config 把盘符后的冒号当作搜索路径分隔符。
+      env['PKG_CONFIG_LIBDIR'] = windows
+          ? capture(p.join(p.dirname(bash), 'cygpath.exe'), ['-u', pc])
+          : pc;
     }
     final output = Directory(p.join(work.path, 'build-ffmpeg'))..createSync();
     await run([
