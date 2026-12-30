@@ -60,22 +60,6 @@ android {
         // 版本号读取 pubspec.yaml。拆分 APK 时 Flutter 自动增加 1000 * ABI_VERSION；构建传入 -P force-version-code-ignoring-abi=true 可强制使用原版本号。参考 https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions。
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Flutter 默认筛选包含全部三个 ABI，即使 --target-platform 只指定一个。排除仅插件提供的 ABI，避免安装器选中缺少 Flutter 或 Rust 核心的架构。
-        if (providers.gradleProperty("split-per-abi").orNull != "true") {
-            val requestedPlatforms = providers.gradleProperty("target-platform")
-                .orElse("android-arm,android-arm64,android-x64").get().split(",")
-            val abis = mapOf(
-                "android-arm" to "armeabi-v7a",
-                "android-arm64" to "arm64-v8a",
-                "android-x64" to "x86_64",
-            )
-            ndk {
-                abiFilters.clear()
-                abiFilters.addAll(requestedPlatforms.map {
-                    requireNotNull(abis[it]) { "Unsupported Android target platform: $it" }
-                })
-            }
-        }
     }
 
     signingConfigs {

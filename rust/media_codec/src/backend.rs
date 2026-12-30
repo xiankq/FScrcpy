@@ -5,7 +5,7 @@ use super::mc_report_present;
 use super::packet::{GopHistory, Packet, PacketBytes};
 use super::{clear_error, error, ff, string, text, Decoder, Frame};
 use std::{
-    ffi::{c_int, c_void, CString},
+    ffi::{c_int, c_void},
     ptr,
     sync::{atomic::Ordering, Arc},
 };
@@ -221,6 +221,8 @@ impl Backend {
         }
         #[cfg(not(target_os = "android"))]
         if !software && decoder.requested_device != "none" {
+            use std::ffi::CString;
+
             let candidates = if !decoder.requested_device.is_empty() {
                 let name =
                     CString::new(decoder.requested_device.split(':').next().unwrap()).unwrap();
