@@ -42,16 +42,47 @@ List<Json> verifiedPatches(Json lock) {
   return patches;
 }
 
+/// 同时保留构建失败和清理失败，命令行仍显示最先失败的位置。
+final class SourceCleanupFailure implements Exception {
+  SourceCleanupFailure(this.operation, this.cleanup, this.cleanupStack);
+  final Object operation, cleanup;
+  final StackTrace cleanupStack;
+
+  @override
+  String toString() => '$operation\nCleanup failed: $cleanup\n$cleanupStack';
+}
+
+Future<T> withSourceCleanup<T>(
+  Future<T> Function() operation,
+  Future<void> Function() cleanup,
+) async {
+  (Object, StackTrace)? failed;
+  try {
+    return await operation();
+  } catch (error, stack) {
+    failed = (error, stack);
+    rethrow;
+  } finally {
+    try {
+      await cleanup();
+    } catch (error, stack) {
+      if (failed == null) rethrow;
+      Error.throwWithStackTrace(
+        SourceCleanupFailure(failed.$1, error, stack),
+        failed.$2,
+      );
+    }
+  }
+}
+
 Future<T> withLock<T>(String path, Future<T> Function() body) async {
   final file = File('$path.lock');
   file.parent.createSync(recursive: true);
   final handle = await file.open(mode: FileMode.append);
-  try {
+  return withSourceCleanup(() async {
     await handle.lock(FileLock.blockingExclusive);
-    return await body();
-  } finally {
-    await handle.close();
-  }
+    return body();
+  }, handle.close);
 }
 
 Future<File> verifiedArchive(String name, Json lock) {
@@ -75,20 +106,23 @@ Future<File> verifiedArchive(String name, Json lock) {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 60);
     final temp = File('${file.path}.$pid.download');
-    try {
-      final uri = Uri.parse(lock['url'] as String);
-      final response = await (await client.getUrl(uri)).close();
-      if (response.statusCode != 200) {
-        throw HttpException('HTTP ${response.statusCode}', uri: uri);
-      }
-      await response
-          .timeout(const Duration(seconds: 60))
-          .pipe(temp.openWrite());
-      await verify(temp);
-      return temp.renameSync(file.path);
-    } finally {
-      client.close(force: true);
-      if (temp.existsSync()) temp.deleteSync();
-    }
+    return withSourceCleanup(
+      () async {
+        final uri = Uri.parse(lock['url'] as String);
+        final response = await (await client.getUrl(uri)).close();
+        if (response.statusCode != 200) {
+          throw HttpException('HTTP ${response.statusCode}', uri: uri);
+        }
+        await response
+            .timeout(const Duration(seconds: 60))
+            .pipe(temp.openWrite());
+        await verify(temp);
+        return temp.renameSync(file.path);
+      },
+      () async {
+        client.close(force: true);
+        if (temp.existsSync()) temp.deleteSync();
+      },
+    );
   });
 }

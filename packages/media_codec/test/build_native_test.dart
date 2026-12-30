@@ -16,6 +16,7 @@ Future<void> main(List<String> args) async {
     await exercise(args.single);
     return;
   }
+  await checkSourceCleanup();
   final work = Directory.systemTemp.createTempSync('media codec build ');
   final root = work.resolveSymbolicLinksSync();
   try {
@@ -315,4 +316,27 @@ include(packages/media_codec/tool/cmake/ffmpeg.cmake)
   stdout.writeln(
     'PASS: Xcode link inputs, SDK isolation and pinned FFmpeg inputs',
   );
+}
+
+Future<void> checkSourceCleanup() async {
+  final primary = StateError('archive failed');
+  final secondary = FileSystemException('close failed');
+  final trace = StackTrace.current;
+  try {
+    await withSourceCleanup<void>(
+      () async => Error.throwWithStackTrace(primary, trace),
+      () async => throw secondary,
+    );
+    throw StateError('Missing source failure');
+  } on SourceCleanupFailure catch (failure, stack) {
+    check(identical(failure.operation, primary), failure);
+    check(identical(failure.cleanup, secondary), failure);
+    check(stack.toString() == trace.toString(), stack);
+  }
+  try {
+    await withSourceCleanup(() async => 1, () async => throw secondary);
+    throw StateError('Missing cleanup failure');
+  } on FileSystemException catch (error) {
+    check(identical(error, secondary), error);
+  }
 }
