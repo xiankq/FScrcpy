@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:media_codec/media_codec.dart';
@@ -12,7 +11,6 @@ import 'package:fscrcpy/core/diagnostics/diagnostic_reporter.dart';
 import 'package:fscrcpy/core/diagnostics/models/diagnostic_record.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/media/models/video_output.dart';
-import 'package:fscrcpy/core/media/models/video_pixels.dart';
 import 'package:fscrcpy/core/media/models/video_texture.dart';
 import 'package:fscrcpy/core/media/video_player.dart';
 import 'package:fscrcpy/core/media/video_screenshots.dart';
@@ -434,13 +432,13 @@ class VideoOutputService {
     entry.decodedReceipts++;
   }
 
-  Future<VideoPixels?> _pixels(_Output entry, int width, int height) async {
+  Future<MediaCodecPng?> _snapshot(_Output entry, int width, int height) async {
     _check(entry);
     if (entry.snapshotBusy) {
       throw RequestFailure('renderer_busy', l10n.coreVideoReadingFrame);
     }
     entry.snapshotBusy = true;
-    final pending = Future<VideoPixels?>.sync(
+    final pending = Future<MediaCodecPng?>.sync(
       () => entry.player.snapshot(width: width, height: height),
     );
     // 超时回读仍持有原生资源；超时不会取消原生回调，不能向同一槽位再次请求。
@@ -454,9 +452,9 @@ class VideoOutputService {
         },
       ),
     );
-    final pixels = await _await(entry, pending, operationTimeout);
-    if (pixels?.valid == true) entry.snapshotReceipts++;
-    return pixels;
+    final png = await _await(entry, pending, operationTimeout);
+    if (png != null) entry.snapshotReceipts++;
+    return png;
   }
 
   /// 调用方提供应用持有的目录；新子目录避免覆盖用户文件，结果中说明任何分辨率缩减。
@@ -487,11 +485,10 @@ class VideoOutputService {
     );
     final width = math.max(1, (size.width * factor).floor()),
         height = math.max(1, (size.height * factor).floor());
-    final pixels = await _pixels(entry, width, height);
-    if (pixels == null || !pixels.valid) {
+    final png = await _snapshot(entry, width, height);
+    if (png == null) {
       throw RequestFailure('capture_failed', l10n.coreVideoFrameReadFailed);
     }
-    final png = await _await(entry, _png(pixels), operationTimeout);
     _check(entry);
     Directory? owned;
     try {
@@ -500,7 +497,7 @@ class VideoOutputService {
       final file = File('${owned.path}${Platform.pathSeparator}frame.png');
       await _await(
         entry,
-        file.writeAsBytes(png, flush: true),
+        file.writeAsBytes(png.bytes, flush: true),
         operationTimeout,
       );
       _check(entry);
@@ -509,8 +506,8 @@ class VideoOutputService {
         deviceId: entry.device,
         generation: entry.generation,
         localPath: file.path,
-        width: pixels.width,
-        height: pixels.height,
+        width: png.width,
+        height: png.height,
         scaled: factor < 1,
         paused: entry.playback.paused,
       );
@@ -805,34 +802,5 @@ void _validateCapture(VideoCapture stream) {
 void _validateCodec(String codec) {
   if (!VideoCodec.values.any((item) => item.name == codec)) {
     throw RequestFailure('invalid_codec', l10n.coreVideoCodecUnknown);
-  }
-}
-
-Future<List<int>> _png(VideoPixels pixels) async {
-  final buffer = await ui.ImmutableBuffer.fromUint8List(pixels.rgba);
-  final descriptor = ui.ImageDescriptor.raw(
-    buffer,
-    width: pixels.width,
-    height: pixels.height,
-    pixelFormat: ui.PixelFormat.rgba8888,
-  );
-  ui.Codec? codec;
-  ui.Image? image;
-  try {
-    codec = await descriptor.instantiateCodec();
-    image = (await codec.getNextFrame()).image;
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (data == null) {
-      throw RequestFailure(
-        'capture_failed',
-        l10n.coreVideoScreenshotEncodeFailed,
-      );
-    }
-    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-  } finally {
-    image?.dispose();
-    codec?.dispose();
-    descriptor.dispose();
-    buffer.dispose();
   }
 }

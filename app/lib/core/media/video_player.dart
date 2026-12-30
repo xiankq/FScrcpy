@@ -1,5 +1,4 @@
 import 'package:media_codec/media_codec.dart';
-import 'package:fscrcpy/core/media/models/video_pixels.dart';
 import 'package:fscrcpy/core/media/models/video_texture.dart';
 
 import 'models/media_output_release.dart';
@@ -36,15 +35,8 @@ final class _NativeVideoPlayer implements VideoPlayer {
   }
 
   @override
-  Future<VideoPixels?> snapshot({
-    required int width,
-    required int height,
-  }) async {
-    final image = await _controller.snapshot(width: width, height: height);
-    return image == null
-        ? null
-        : VideoPixels(image.width, image.height, image.rgba);
-  }
+  Future<MediaCodecPng?> snapshot({required int width, required int height}) =>
+      _controller.snapshotPng(width: width, height: height);
 
   @override
   Future<MediaOutputRelease> release() async =>
@@ -63,6 +55,6 @@ abstract interface class VideoPlayer {
 
   /// 暂停本地输出，不重新启动捕获。
   Future<void> setPaused(bool paused);
-  Future<VideoPixels?> snapshot({required int width, required int height});
+  Future<MediaCodecPng?> snapshot({required int width, required int height});
   Future<MediaOutputRelease> release();
 }

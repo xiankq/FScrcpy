@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 
@@ -53,10 +54,33 @@ class MediaCodecSource {
   };
 }
 
-class MediaCodecImage {
-  const MediaCodecImage(this.width, this.height, this.rgba);
-  final int width, height;
-  final Uint8List rgba;
+/// 截图的实际尺寸取自 PNG 头，避免跨平台另传一份容易不同步的宽高。
+final class MediaCodecPng {
+  MediaCodecPng(Uint8List encoded)
+    : bytes = Uint8List.fromList(encoded).asUnmodifiableView() {
+    final header = ByteData.sublistView(bytes);
+    if (bytes.length < 33 ||
+        header.getUint64(0) != 0x89504e470d0a1a0a ||
+        header.getUint32(8) != 13 ||
+        header.getUint32(12) != 0x49484452) {
+      throw const FormatException('Invalid PNG header');
+    }
+    width = header.getUint32(16);
+    height = header.getUint32(20);
+    if (!_validSize(width, height)) {
+      throw const FormatException('Invalid PNG dimensions');
+    }
+  }
+
+  final Uint8List bytes;
+  late final int width, height;
+
+  static bool _validSize(int width, int height) =>
+      width > 0 &&
+      height > 0 &&
+      width <= 4096 &&
+      height <= 4096 &&
+      width * height <= 8 * 1024 * 1024;
 }
 
 /// 持有一个解码器及纹理，或一个 PCM 输出；捕获由生产者持有。
@@ -326,35 +350,27 @@ class MediaCodecController {
     return result;
   }
 
-  Future<MediaCodecImage?> snapshot({
+  Future<MediaCodecPng?> snapshotPng({
     required int width,
     required int height,
   }) => _run(() async {
-    if (width < 1 ||
-        height < 1 ||
-        width > 4096 ||
-        height > 4096 ||
-        width * height > 8 * 1024 * 1024) {
+    if (!MediaCodecPng._validSize(width, height)) {
       throw ArgumentError('Snapshot dimensions exceed the readback limit');
     }
-    final value = await _channel.invokeMapMethod<String, dynamic>('snapshot', {
-      'handle': _handle,
-      'width': width,
-      'height': height,
-    });
-    if (value == null) return null;
-    final w = value['width'] as int, h = value['height'] as int;
-    final rgba = value['rgba'];
-    if (rgba is! Uint8List ||
-        w < 1 ||
-        h < 1 ||
-        w > 4096 ||
-        h > 4096 ||
-        w * h > 8 * 1024 * 1024 ||
-        rgba.length != w * h * 4) {
-      throw StateError('Invalid native snapshot');
+    var bytes = await _native!.snapshotPng(width, height);
+    if (bytes == null && Platform.isAndroid) {
+      bytes = await _channel.invokeMethod<Uint8List>('snapshotSurfacePng', {
+        'handle': _handle,
+        'width': width,
+        'height': height,
+      });
     }
-    return MediaCodecImage(w, h, rgba);
+    if (bytes == null) return null;
+    final png = MediaCodecPng(bytes);
+    if (png.width > width || png.height > height) {
+      throw const FormatException('Snapshot exceeds requested dimensions');
+    }
+    return png;
   });
 
   /// 迟到的创建也必须回收；原生媒体源分离后才能返回，失败保留同一输出供重试。

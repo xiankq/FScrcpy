@@ -18,6 +18,8 @@ dev_dependencies:
   path: ^1.9.1
   flutter_lints: ^6.0.0
 flutter:
+  licenses:
+    - third_party/png-LICENSE.txt
   plugin:
     platforms:
       android:

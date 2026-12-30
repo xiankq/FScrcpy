@@ -489,27 +489,19 @@ static uint32_t MCCodec(id value) {
     else result([FlutterError errorWithCode:@"media_codec_handle" message:@"Media output is no longer available" details:nil]);
     return;
   }
+  if (![call.method isEqualToString:@"dispose"]) {
+    result(FlutterMethodNotImplemented);
+    return;
+  }
   dispatch_async(output->_worker, ^{
-    id response = nil;
-    if ([call.method isEqualToString:@"snapshot"]) {
-      mc_image image = {};
-      if (mc_copy_rgba_scaled(output->_decoder, [args[@"width"] unsignedIntValue], [args[@"height"] unsignedIntValue], &image) == 0) {
-        NSMutableData *bytes = [NSMutableData dataWithLength:image.width * image.height * 4];
-        for (uint32_t y = 0; y < image.height; ++y)
-          memcpy((uint8_t *)bytes.mutableBytes + y * image.width * 4, image.rgba + y * image.stride, image.width * 4);
-        response = @{@"width": @(image.width), @"height": @(image.height), @"rgba": [FlutterStandardTypedData typedDataWithBytes:bytes]};
-        mc_image_free(&image);
-      }
-    } else if ([call.method isEqualToString:@"dispose"]) {
-      [output close];
-    } else response = FlutterMethodNotImplemented;
+    [output close];
     dispatch_async(dispatch_get_main_queue(), ^{
       // 关闭完成前保留在注册表中，确保引擎分离时能排空每路工作队列。
-      if ([call.method isEqualToString:@"dispose"]) [self.outputs removeObjectForKey:args[@"handle"]];
-      if ([call.method isEqualToString:@"dispose"] && output.textureId >= 0) {
+      [self.outputs removeObjectForKey:args[@"handle"]];
+      if (output.textureId >= 0) {
         [self.textures unregisterTexture:output.textureId]; output.textureId = -1;
       }
-      result(response);
+      result(nil);
     });
   });
 }

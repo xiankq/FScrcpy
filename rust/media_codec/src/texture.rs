@@ -1,7 +1,7 @@
 //! 桌面纹理的 CPU 回退。光栅回调只提交最新解码帧和交换成品，
 //! 硬件回读、色彩转换和缩放上下文都归同一路后台线程所有。
 
-use super::{decoder, ff, image, mc_report_present, Conversion, Decoder, Frame};
+use super::{decoder, ff, image::Pixels, mc_report_present, Conversion, Decoder, Frame};
 use std::{ffi::c_int, mem, sync::atomic::Ordering, thread};
 
 #[derive(Default)]
@@ -10,20 +10,6 @@ pub(super) struct Texture {
     pending: Option<(u64, Frame)>,
     ready: u64,
     pixels: Pixels,
-}
-
-struct Pixels(ff::mc_image);
-
-impl Default for Pixels {
-    fn default() -> Self {
-        Self(unsafe { mem::zeroed() })
-    }
-}
-
-impl Drop for Pixels {
-    fn drop(&mut self) {
-        unsafe { image::free(&mut self.0) }
-    }
 }
 
 unsafe fn convert(decoder: &Decoder, format: ff::AVPixelFormat) {

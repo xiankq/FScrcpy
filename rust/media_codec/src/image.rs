@@ -171,3 +171,91 @@ pub(super) unsafe fn free(image: *mut ff::mc_image) {
         *image = std::mem::zeroed();
     }
 }
+
+pub(super) struct Pixels(pub(super) ff::mc_image);
+
+impl Default for Pixels {
+    fn default() -> Self {
+        Self(unsafe { std::mem::zeroed() })
+    }
+}
+
+impl Drop for Pixels {
+    fn drop(&mut self) {
+        unsafe { free(&mut self.0) }
+    }
+}
+
+pub(super) fn snapshot_png(
+    frame: Frame,
+    width: u32,
+    height: u32,
+) -> Result<Option<Vec<u8>>, String> {
+    if frame.0.is_null() {
+        return Ok(None);
+    }
+    // Android 硬解已将缓冲交给 Surface，只有 PixelCopy 能读到呈现的画面。
+    #[cfg(target_os = "android")]
+    if unsafe { (*frame.0).format == ff::AV_PIX_FMT_MEDIACODEC } {
+        return Ok(None);
+    }
+    let mut pixels = Pixels::default();
+    let result = unsafe {
+        Conversion::default().copy(frame.0, width, height, ff::AV_PIX_FMT_RGBA, &mut pixels.0)
+    };
+    drop(frame);
+    if result != 0 {
+        return Err(format!("Frame readback failed ({result})"));
+    }
+    let image = &pixels.0;
+    // Conversion::copy 输出紧密排列的 RGBA，编码完成前由 Pixels 独占。
+    let rgba = unsafe { std::slice::from_raw_parts(image.rgba, image.size) };
+    encode_png(image.width, image.height, rgba)
+        .map(Some)
+        .map_err(|e| e.to_string())
+}
+
+fn encode_png(width: u32, height: u32, rgba: &[u8]) -> Result<Vec<u8>, png::EncodingError> {
+    let mut bytes = Vec::new();
+    let mut encoder = png::Encoder::new(&mut bytes, width, height);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    // 截图与暂停、释放共享操作队列，优先缩短编码时间。
+    encoder.set_compression(png::Compression::Fast);
+    let mut writer = encoder.write_header()?;
+    writer.write_image_data(rgba)?;
+    writer.finish()?;
+    Ok(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_preserves_channels_and_scales_to_fit() {
+        let frame = Frame(unsafe { ff::av_frame_alloc() });
+        assert!(!frame.0.is_null());
+        let color = [19, 85, 211, 255];
+        unsafe {
+            (*frame.0).format = ff::AV_PIX_FMT_RGBA;
+            (*frame.0).width = 16;
+            (*frame.0).height = 8;
+            assert_eq!(ff::av_frame_get_buffer(frame.0, 32), 0);
+            for y in 0..8 {
+                let row = (*frame.0).data[0].add(y * (*frame.0).linesize[0] as usize);
+                for x in 0..16 {
+                    row.add(x * 4).copy_from_nonoverlapping(color.as_ptr(), 4);
+                }
+            }
+        }
+        let bytes = snapshot_png(frame, 8, 8).unwrap().unwrap();
+        let mut reader = png::Decoder::new(std::io::Cursor::new(bytes))
+            .read_info()
+            .unwrap();
+        let mut rgba = vec![0; reader.output_buffer_size().unwrap()];
+        let info = reader.next_frame(&mut rgba).unwrap();
+        assert_eq!((info.width, info.height), (8, 4));
+        assert_eq!(rgba, color.repeat(8 * 4));
+    }
+}

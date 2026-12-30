@@ -73,3 +73,22 @@ pub fn media_set_volume(control_id: u64, volume: f64) -> Result<(), String> {
         mc_set_volume(value as *const _ as *mut ff::mc_decoder, volume);
     })
 }
+
+/// 在 FRB 工作线程上回读和编码，解码器仅在取得独立帧引用时被借用。
+pub fn media_snapshot_png(
+    control_id: u64,
+    width: u32,
+    height: u32,
+) -> Result<Option<Vec<u8>>, String> {
+    if !(1..=4096).contains(&width)
+        || !(1..=4096).contains(&height)
+        || width * height > 8 * 1024 * 1024
+    {
+        return Err("Snapshot dimensions exceed the readback limit".into());
+    }
+    let frame = controls::with_decoder(control_id, |decoder| {
+        let shared = decoder.shared.lock().unwrap();
+        crate::Frame(unsafe { crate::clone_latest(&shared) })
+    })?;
+    crate::image::snapshot_png(frame, width, height)
+}

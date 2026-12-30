@@ -666,22 +666,6 @@ private:
       result->Success();
       return;
     }
-    if (name == "snapshot") {
-      mc_image image{};
-      if (mc_copy_rgba_scaled(
-              output->decoder, static_cast<uint32_t>(integer(args, "width")),
-              static_cast<uint32_t>(integer(args, "height")), &image) != 0) {
-        result->Success();
-        return;
-      }
-      std::vector<uint8_t> bytes(image.rgba, image.rgba + image.size);
-      Map reply{{Value("width"), Value(static_cast<int64_t>(image.width))},
-                {Value("height"), Value(static_cast<int64_t>(image.height))},
-                {Value("rgba"), Value(bytes)}};
-      mc_image_free(&image);
-      result->Success(Value(reply));
-      return;
-    }
     result->NotImplemented();
   }
   flutter::PluginRegistrarWindows *registrar_;

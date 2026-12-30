@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -9,14 +10,27 @@ import 'package:fscrcpy/core/control/models/video_capture.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
 import 'package:fscrcpy/core/media/audio_player.dart';
 import 'package:fscrcpy/core/media/models/video_output.dart';
-import 'package:fscrcpy/core/media/models/video_pixels.dart';
 import 'package:fscrcpy/core/media/models/video_texture.dart';
 import 'package:fscrcpy/core/media/video_output_service.dart';
 import 'package:fscrcpy/core/media/video_player.dart';
 import 'package:fscrcpy/core/settings/models/preferences.dart';
 
+// 两个相邻的纯红和纯绿像素，独立解码落盘结果检查通道顺序。
+Uint8List _redGreenPng() => base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEElEQVR4nGP5z8DwnxFIAAAQIQMDHl0gUAAAAABJRU5ErkJggg==',
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('截图拒绝截断的 PNG 头和超出回读上限的尺寸', () {
+    expect(
+      () => MediaCodecPng(_redGreenPng().sublist(0, 20)),
+      throwsFormatException,
+    );
+    final oversized = _redGreenPng()..[17] = 1;
+    expect(() => MediaCodecPng(oversized), throwsFormatException);
+  });
 
   test('截图回执使用实际 PNG 尺寸，只读像素不受来源改写影响', () async {
     final fixture = _Fixture(operationTimeout: const Duration(seconds: 3));
@@ -24,8 +38,8 @@ void main() {
       'video-screenshot-',
     );
     addTearDown(() => directory.delete(recursive: true));
-    final original = Uint8List.fromList([255, 0, 0, 255, 0, 255, 0, 255]);
-    fixture.player.snapshotPixels = VideoPixels(2, 1, original);
+    final original = _redGreenPng();
+    fixture.player.snapshotPng = MediaCodecPng(original);
     original.fillRange(0, original.length, 0);
     await fixture.service.start(_capture);
     final receipt = await fixture.service.screenshot(
@@ -331,7 +345,7 @@ final class _VideoPlayer implements VideoPlayer {
   );
   Completer<VideoTexture>? opening;
   Completer<MediaOutputRelease>? releasing;
-  VideoPixels? snapshotPixels;
+  MediaCodecPng? snapshotPng;
   var releases = 0;
   MediaOutputRelease releaseReceipt = const MediaOutputRelease(
     nativeDeleteConfirmed: true,
@@ -344,10 +358,10 @@ final class _VideoPlayer implements VideoPlayer {
   @override
   Future<void> setPaused(bool paused) async {}
   @override
-  Future<VideoPixels?> snapshot({
+  Future<MediaCodecPng?> snapshot({
     required int width,
     required int height,
-  }) async => snapshotPixels;
+  }) async => snapshotPng;
   @override
   Future<MediaOutputRelease> release() async {
     releases++;

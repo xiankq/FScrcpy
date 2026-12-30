@@ -50,6 +50,9 @@ abstract class MediaCodecRustLibApiImplPlatform
   MediaStatus dco_decode_media_status(dynamic raw);
 
   @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
+
+  @protected
   int dco_decode_u_32(dynamic raw);
 
   @protected
@@ -87,6 +90,9 @@ abstract class MediaCodecRustLibApiImplPlatform
 
   @protected
   MediaStatus sse_decode_media_status(SseDeserializer deserializer);
+
+  @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -129,6 +135,12 @@ abstract class MediaCodecRustLibApiImplPlatform
 
   @protected
   void sse_encode_media_status(MediaStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);

@@ -3,7 +3,6 @@ import 'dart:isolate';
 
 import 'package:media_codec/media_codec.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
-import 'package:fscrcpy/core/media/models/video_pixels.dart';
 import 'package:fscrcpy/core/media/models/video_texture.dart';
 import 'package:fscrcpy/core/media/video_player.dart';
 import 'package:fscrcpy/core/platform/window_isolate_port.dart';
@@ -28,7 +27,7 @@ final class WindowVideoPlayers {
   Future<void> setPaused(int id, bool paused) =>
       _players[id]!.$1.setPaused(paused);
 
-  Future<VideoPixels?> snapshot(int id, int width, int height) =>
+  Future<MediaCodecPng?> snapshot(int id, int width, int height) =>
       _players[id]!.$1.snapshot(width: width, height: height);
 
   Future<MediaOutputRelease> release(int id) async {
@@ -81,7 +80,7 @@ final class WindowVideoPlayer implements VideoPlayer {
   );
 
   @override
-  Future<VideoPixels?> snapshot({required int width, required int height}) =>
+  Future<MediaCodecPng?> snapshot({required int width, required int height}) =>
       _host.call(
         (owner, request) => owner.snapshot(request.$1, request.$2, request.$3),
         (_id, width, height),

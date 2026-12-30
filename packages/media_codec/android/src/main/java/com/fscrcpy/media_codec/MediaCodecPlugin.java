@@ -16,6 +16,7 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin;
 import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
 import io.flutter.view.TextureRegistry;
+import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -118,7 +119,7 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
       return;
     }
     if (call.method.equals("dispose")) { dispose(session, result); return; }
-    if (call.method.equals("snapshot")) { snapshot(session, args, result); return; }
+    if (call.method.equals("snapshotSurfacePng")) { snapshotSurfacePng(session, args, result); return; }
     result.notImplemented();
   }
 
@@ -135,44 +136,46 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
     });
   }
 
-  private void snapshot(Session session, Map<?, ?> args, MethodChannel.Result result) {
-    int maxWidth = Math.max(1, Math.min(4096, (int) number(args, "width", session.width)));
-    int maxHeight = Math.max(1, Math.min(4096, (int) number(args, "height", session.height)));
-    worker.execute(() -> {
-      Map<String, Object> image = nativeSnapshot(session.decoder, maxWidth, maxHeight);
-      main.post(() -> {
-        if (image != null) { result.success(image); return; }
-        if (session.textureId() < 0 || session.disposed || Build.VERSION.SDK_INT < 24) {
-          result.success(null); return;
+  // MediaCodec 已将帧交给 Surface。只在截图时回读，在工作线程压缩后再跨平台通道。
+  private void snapshotSurfacePng(Session session, Map<?, ?> args, MethodChannel.Result result) {
+    if (session.textureId() < 0 || session.disposed || Build.VERSION.SDK_INT < 24) {
+      result.success(null);
+      return;
+    }
+    int maxWidth = (int) number(args, "width", 0);
+    int maxHeight = (int) number(args, "height", 0);
+    if (maxWidth < 1 || maxHeight < 1 || maxWidth > 4096 || maxHeight > 4096
+        || maxWidth * maxHeight > 8 * 1024 * 1024) {
+      result.error("invalid_size", "Invalid snapshot dimensions", null);
+      return;
+    }
+    double scale = Math.min(1.0, Math.min((double) maxWidth / session.width, (double) maxHeight / session.height));
+    Bitmap bitmap = Bitmap.createBitmap(Math.max(1, (int) (session.width * scale)),
+        Math.max(1, (int) (session.height * scale)), Bitmap.Config.ARGB_8888);
+    try {
+      PixelCopy.request(session.surface, bitmap, status -> {
+        if (status != PixelCopy.SUCCESS || session.disposed) {
+          bitmap.recycle();
+          result.success(null);
+          return;
         }
-        // 播放时 MediaCodec Surface 缓冲不经过 CPU 内存；只有明确截图才回读 Android Surface。
-        double scale = Math.min(1.0, Math.min((double) maxWidth / session.width, (double) maxHeight / session.height));
-        Bitmap bitmap = Bitmap.createBitmap(Math.max(1, (int) (session.width * scale)),
-            Math.max(1, (int) (session.height * scale)), Bitmap.Config.ARGB_8888);
-        try {
-          PixelCopy.request(session.surface, bitmap, status -> {
-            if (status != PixelCopy.SUCCESS || session.disposed) {
-              bitmap.recycle(); result.success(null); return;
+        worker.execute(() -> {
+          try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            if (bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)) {
+              result.success(bytes.toByteArray());
+            } else {
+              result.error("capture_failed", "PNG encoding failed", null);
             }
-            worker.execute(() -> {
-              int[] pixels = new int[bitmap.getWidth() * bitmap.getHeight()];
-              bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, bitmap.getWidth(), bitmap.getHeight());
-              byte[] rgba = new byte[pixels.length * 4];
-              for (int i = 0; i < pixels.length; ++i) {
-                rgba[i * 4] = (byte) (pixels[i] >>> 16);
-                rgba[i * 4 + 1] = (byte) (pixels[i] >>> 8);
-                rgba[i * 4 + 2] = (byte) pixels[i];
-                rgba[i * 4 + 3] = (byte) (pixels[i] >>> 24);
-              }
-              Map<String, Object> value = new HashMap<>();
-              value.put("width", bitmap.getWidth()); value.put("height", bitmap.getHeight());
-              value.put("rgba", rgba); bitmap.recycle();
-              main.post(() -> result.success(value));
-            });
-          }, main);
-        } catch (RuntimeException error) { bitmap.recycle(); result.success(null); }
-      });
-    });
+          } finally {
+            bitmap.recycle();
+          }
+        });
+      }, main);
+    } catch (IllegalArgumentException error) {
+      bitmap.recycle();
+      result.success(null);
+    }
   }
 
   private final class Session {
@@ -368,7 +371,6 @@ public final class MediaCodecPlugin implements FlutterPlugin, MethodChannel.Meth
       int height, long generation, String sourceId, long attachAddress, long detachAddress, boolean softwareDecoding);
   private static native Map<String, Object> nativeBindings(long decoder);
   private static native void nativeSetSurface(long decoder, Surface surface);
-  private static native Map<String, Object> nativeSnapshot(long decoder, int maxWidth, int maxHeight);
   private static native void nativeSetPaused(long decoder, boolean paused);
   private static native void nativeDispose(long decoder);
 }

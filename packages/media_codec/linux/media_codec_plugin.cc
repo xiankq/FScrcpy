@@ -412,25 +412,9 @@ void method(FlMethodChannel *, FlMethodCall *call, gpointer user) {
     error(call, "unknown_handle", "Media output no longer exists");
     return;
   }
-  auto *output = found->second.get();
   if (strcmp(name, "dispose") == 0) {
     plugin->outputs.erase(found);
     respond(call, nullptr);
-    return;
-  }
-  if (strcmp(name, "snapshot") == 0) {
-    mc_image image{};
-    if (mc_copy_rgba_scaled(output->decoder, integer(args, "width"),
-                            integer(args, "height"), &image) != 0) {
-      respond(call, nullptr);
-      return;
-    }
-    g_autoptr(FlValue) result = fl_value_new_map();
-    put(result, "width", fl_value_new_int(image.width));
-    put(result, "height", fl_value_new_int(image.height));
-    put(result, "rgba", fl_value_new_uint8_list(image.rgba, image.size));
-    mc_image_free(&image);
-    respond(call, result);
     return;
   }
   g_autoptr(FlMethodResponse) response =

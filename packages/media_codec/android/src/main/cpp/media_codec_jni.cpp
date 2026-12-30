@@ -330,19 +330,6 @@ extern "C" JNIEXPORT void JNICALL JNI_METHOD(nativeSetSurface)(JNIEnv* env, jcla
   mc_set_native_window(value->decoder, next);
   if (previous) ANativeWindow_release(previous);
 }
-extern "C" JNIEXPORT jobject JNICALL JNI_METHOD(nativeSnapshot)(JNIEnv* env, jclass, jlong handle, jint max_width, jint max_height) {
-  mc_image image{};
-  if (!handle || mc_copy_rgba_scaled(output(handle)->decoder, max_width, max_height, &image) != 0) return nullptr;
-  const size_t packed = image.width * 4u;
-  if (packed * image.height > INT32_MAX) { mc_image_free(&image); return nullptr; }
-  jbyteArray bytes = env->NewByteArray(static_cast<jsize>(packed * image.height));
-  if (!bytes) { mc_image_free(&image); return nullptr; }
-  for (uint32_t y = 0; y < image.height; ++y)
-    env->SetByteArrayRegion(bytes, static_cast<jsize>(y * packed), static_cast<jsize>(packed),
-                           reinterpret_cast<jbyte*>(image.rgba + y * image.stride));
-  jobject value = map(env); integer(env, value, "width", image.width); integer(env, value, "height", image.height);
-  put(env, value, "rgba", bytes); mc_image_free(&image); return value;
-}
 extern "C" JNIEXPORT void JNICALL JNI_METHOD(nativeSetPaused)(JNIEnv*, jclass, jlong handle, jboolean paused) {
   if (handle) mc_set_paused(output(handle)->decoder, paused);
 }

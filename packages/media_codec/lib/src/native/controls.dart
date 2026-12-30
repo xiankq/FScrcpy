@@ -111,6 +111,9 @@ final class NativeControls {
     };
   }
 
+  Future<Uint8List?> snapshotPng(int width, int height) =>
+      mediaSnapshotPng(controlId: _id, width: width, height: height);
+
   void setPaused(bool paused) => mediaSetPaused(controlId: _id, paused: paused);
   void setVolume(double volume) =>
       mediaSetVolume(controlId: _id, volume: volume);

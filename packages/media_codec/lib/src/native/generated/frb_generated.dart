@@ -73,7 +73,7 @@ class MediaCodecRustLib
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 148842114;
+  int get rustContentHash => -168599487;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -88,6 +88,12 @@ abstract class MediaCodecRustLibApi extends BaseApi {
   void crateApiMediaSetPaused({required int controlId, required bool paused});
 
   void crateApiMediaSetVolume({required int controlId, required double volume});
+
+  Future<Uint8List?> crateApiMediaSnapshotPng({
+    required int controlId,
+    required int width,
+    required int height,
+  });
 
   MediaStatus crateApiMediaStatus({required int controlId});
 }
@@ -157,13 +163,49 @@ class MediaCodecRustLibApiImpl extends MediaCodecRustLibApiImplPlatform
   );
 
   @override
+  Future<Uint8List?> crateApiMediaSnapshotPng({
+    required int controlId,
+    required int width,
+    required int height,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_CastedPrimitive_u_64(controlId, serializer);
+          sse_encode_u_32(width, serializer);
+          sse_encode_u_32(height, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiMediaSnapshotPngConstMeta,
+        argValues: [controlId, width, height],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMediaSnapshotPngConstMeta => const TaskConstMeta(
+    debugName: "media_snapshot_png",
+    argNames: ["controlId", "width", "height"],
+  );
+
+  @override
   MediaStatus crateApiMediaStatus({required int controlId}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_CastedPrimitive_u_64(controlId, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_media_status,
@@ -261,6 +303,12 @@ class MediaCodecRustLibApiImpl extends MediaCodecRustLibApiImplPlatform
       decoderName: dco_decode_String(arr[20]),
       error: dco_decode_String(arr[21]),
     );
+  }
+
+  @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_prim_u_8_strict(raw);
   }
 
   @protected
@@ -391,6 +439,17 @@ class MediaCodecRustLibApiImpl extends MediaCodecRustLibApiImplPlatform
   }
 
   @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_prim_u_8_strict(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -490,6 +549,19 @@ class MediaCodecRustLibApiImpl extends MediaCodecRustLibApiImplPlatform
     sse_encode_i_32(self.errorCode, serializer);
     sse_encode_String(self.decoderName, serializer);
     sse_encode_String(self.error, serializer);
+  }
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_prim_u_8_strict(self, serializer);
+    }
   }
 
   @protected

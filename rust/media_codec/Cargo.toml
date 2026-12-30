@@ -12,6 +12,7 @@ crate-type = ["staticlib"]
 
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
+png = "0.18"
 
 [build-dependencies]
 bindgen = { version = "0.73.2", default-features = false, features = ["runtime"] }

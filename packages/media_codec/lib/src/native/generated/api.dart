@@ -22,6 +22,17 @@ void mediaSetVolume({required int controlId, required double volume}) =>
       volume: volume,
     );
 
+/// 在 FRB 工作线程上回读和编码，解码器仅在取得独立帧引用时被借用。
+Future<Uint8List?> mediaSnapshotPng({
+  required int controlId,
+  required int width,
+  required int height,
+}) => MediaCodecRustLib.instance.api.crateApiMediaSnapshotPng(
+  controlId: controlId,
+  width: width,
+  height: height,
+);
+
 class MediaStatus {
   final int width;
   final int height;

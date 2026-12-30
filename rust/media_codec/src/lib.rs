@@ -107,7 +107,6 @@ struct Decoder {
     paused: AtomicBool,
     volume: AtomicU64,
     worker: Mutex<Option<JoinHandle<()>>>,
-    conversion: Mutex<Conversion>,
     texture_worker: Mutex<Option<JoinHandle<()>>>,
     texture_wake: Condvar,
 }
@@ -572,7 +571,6 @@ pub unsafe extern "C" fn mc_create(config: *const ff::mc_config) -> *mut ff::mc_
         paused: AtomicBool::new(false),
         volume: AtomicU64::new(1.0_f64.to_bits()),
         worker: Mutex::new(None),
-        conversion: Mutex::new(Conversion::default()),
         texture_worker: Mutex::new(None),
         texture_wake: Condvar::new(),
     });
@@ -747,12 +745,6 @@ pub unsafe extern "C" fn mc_set_volume(value: *mut ff::mc_decoder, volume: f64) 
     }
 }
 /// # Safety
-/// 非空 value 必须指向存活的解码器；返回的非空帧引用归调用方，最终须由 mc_release_frame 释放。
-#[no_mangle]
-pub unsafe extern "C" fn mc_acquire_frame(value: *mut ff::mc_decoder) -> *mut ff::AVFrame {
-    mc_acquire_frame_snapshot(value, ptr::null_mut())
-}
-/// # Safety
 /// 非空 value 必须指向存活的解码器；非空 sequence 必须可写。返回的非空帧引用须由 mc_release_frame 释放。
 #[no_mangle]
 pub unsafe extern "C" fn mc_acquire_frame_snapshot(
@@ -766,6 +758,10 @@ pub unsafe extern "C" fn mc_acquire_frame_snapshot(
     if !sequence.is_null() {
         *sequence = shared.status.frame_count;
     }
+    clone_latest(&shared)
+}
+
+unsafe fn clone_latest(shared: &Shared) -> *mut ff::AVFrame {
     if shared.latest.is_null() || (*shared.latest).format < 0 {
         ptr::null_mut()
     } else {
@@ -826,29 +822,6 @@ pub unsafe extern "C" fn mc_report_present(
 #[no_mangle]
 pub unsafe extern "C" fn mc_release_frame(mut frame: *mut ff::AVFrame) {
     ff::av_frame_free(&mut frame);
-}
-/// # Safety
-/// 非空 value 必须指向存活的解码器，out 指向可写的 mc_image；out 中已有图像须先释放，成功结果须用 mc_image_free 释放。
-#[no_mangle]
-pub unsafe extern "C" fn mc_copy_rgba(value: *mut ff::mc_decoder, out: *mut ff::mc_image) -> c_int {
-    mc_copy_rgba_scaled(value, 0, 0, out)
-}
-/// # Safety
-/// 非空 value 必须指向存活的解码器，out 指向可写的 mc_image；out 中已有图像须先释放，成功结果须用 mc_image_free 释放。
-#[no_mangle]
-pub unsafe extern "C" fn mc_copy_rgba_scaled(
-    value: *mut ff::mc_decoder,
-    max_width: u32,
-    max_height: u32,
-    out: *mut ff::mc_image,
-) -> c_int {
-    if value.is_null() || out.is_null() {
-        return -1;
-    }
-    *out = std::mem::zeroed();
-    let mut conversion = decoder(value).conversion.lock().unwrap();
-    let frame = Frame(mc_acquire_frame(value));
-    conversion.copy(frame.0, max_width, max_height, ff::AV_PIX_FMT_RGBA, out)
 }
 /// # Safety
 /// image 必须为空或指向本库返回且尚未释放的 mc_image；调用期间不得与图像读取并发。

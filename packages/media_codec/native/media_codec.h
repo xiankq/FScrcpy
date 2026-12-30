@@ -110,16 +110,10 @@ MC_EXPORT void mc_set_volume(mc_decoder*, double volume);
 MC_EXPORT void mc_set_native_window(mc_decoder*, void* native_window);
 /* 统一将 AVColorSpace 转为 sws_getCoefficients 使用的矩阵编号。 */
 MC_EXPORT int32_t mc_sws_colorspace(int32_t space);
-/* 为明确截图复制最新帧，使用 mc_image_free 释放。
- * 转换按需执行；GPU adapter 使用 mc_acquire_frame。 */
-MC_EXPORT int32_t mc_copy_rgba(mc_decoder*, mc_image*);
-MC_EXPORT int32_t mc_copy_rgba_scaled(mc_decoder*, uint32_t max_width,
-                                     uint32_t max_height, mc_image*);
 MC_EXPORT void mc_image_free(mc_image*);
 /* 返回最新解码帧的 av_frame_clone，使用 mc_release_frame 释放。
  * 不透明声明避免平台 ABI 引入 FFmpeg 头文件。 */
 struct AVFrame;
-MC_EXPORT struct AVFrame* mc_acquire_frame(mc_decoder*);
 /* 在同一把锁内取得帧及序号；平台不能将一次获取的帧与另一次获取的尺寸混用。 */
 MC_EXPORT struct AVFrame* mc_acquire_frame_snapshot(mc_decoder*, uint64_t* sequence);
 /* 按到达顺序取下一帧待显示的帧，最多排队两帧；没有排队时等同 mc_acquire_frame_snapshot。
