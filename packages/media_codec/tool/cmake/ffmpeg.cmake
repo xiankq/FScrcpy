@@ -1,15 +1,9 @@
 # 只支持固定的纯解码构建，不回退到系统或完整播放器 FFmpeg，避免静默改变交付能力。
-find_package(Python3 COMPONENTS Interpreter REQUIRED)
-# CMake REALPATH 不能稳定解析 Flutter 的 Windows 目录链接。
-# 派生 workspace 前，使用与依赖构建器一致的 Python 实现解析，使各宿主复用实际包缓存。
-execute_process(COMMAND "${Python3_EXECUTABLE}" -c
-  "from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve().as_posix())"
-  "${CMAKE_CURRENT_LIST_DIR}/../.."
-  OUTPUT_VARIABLE MEDIA_CODEC_PACKAGE_ROOT OUTPUT_STRIP_TRAILING_WHITESPACE
-  RESULT_VARIABLE MEDIA_CODEC_RESOLVE_RESULT)
-if(NOT MEDIA_CODEC_RESOLVE_RESULT EQUAL 0)
-  message(FATAL_ERROR "Cannot resolve the media_codec package directory")
-endif()
+find_program(MEDIA_CODEC_DART NAMES dart dart.exe HINTS
+  "${FLUTTER_ROOT}/bin/cache/dart-sdk/bin" "$ENV{FLUTTER_ROOT}/bin/cache/dart-sdk/bin"
+  NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+# Flutter 插件目录可能是符号链接，先取实际路径再定位工作区。
+file(REAL_PATH "${CMAKE_CURRENT_LIST_DIR}/../.." MEDIA_CODEC_PACKAGE_ROOT)
 get_filename_component(MEDIA_CODEC_WORKSPACE_ROOT "${MEDIA_CODEC_PACKAGE_ROOT}/../.." ABSOLUTE)
 if(ANDROID)
   set(MEDIA_CODEC_PLATFORM android)
@@ -50,30 +44,42 @@ else()
     set(MEDIA_CODEC_ARCH x64)
   endif()
 endif()
+# FFmpeg 由配置阶段准备，依赖必须登记在执行 Dart 的这一层。
+set(MEDIA_CODEC_BUILDER "${MEDIA_CODEC_PACKAGE_ROOT}/tool/build_ffmpeg.dart")
+file(GLOB_RECURSE MEDIA_CODEC_PATCHES CONFIGURE_DEPENDS "${MEDIA_CODEC_PACKAGE_ROOT}/third_party/patches/*")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${MEDIA_CODEC_BUILDER}"
+  "${MEDIA_CODEC_PACKAGE_ROOT}/tool/sources.dart"
+  "${MEDIA_CODEC_PACKAGE_ROOT}/third_party/ffmpeg.lock.json"
+  "${MEDIA_CODEC_PACKAGE_ROOT}/third_party/dav1d.lock.json"
+  ${MEDIA_CODEC_PATCHES})
+if(MEDIA_CODEC_PLATFORM STREQUAL "linux")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${MEDIA_CODEC_PACKAGE_ROOT}/third_party/nv-codec-headers.lock.json")
+endif()
+
+set(MEDIA_CODEC_FFMPEG_ARGUMENTS --platform "${MEDIA_CODEC_PLATFORM}" --arch "${MEDIA_CODEC_ARCH}")
+if(ANDROID)
+  if(NOT ANDROID_PLATFORM_LEVEL)
+    string(REGEX REPLACE "android-" "" ANDROID_PLATFORM_LEVEL "${ANDROID_PLATFORM}")
+  endif()
+  list(APPEND MEDIA_CODEC_FFMPEG_ARGUMENTS --ndk "${ANDROID_NDK}" --api "${ANDROID_PLATFORM_LEVEL}")
+elseif(MEDIA_CODEC_PLATFORM STREQUAL "ios" AND CMAKE_OSX_SYSROOT MATCHES "simulator")
+  list(APPEND MEDIA_CODEC_FFMPEG_ARGUMENTS --sdk iphonesimulator)
+endif()
 if(NOT MEDIA_CODEC_FFMPEG_ROOT)
   set(MEDIA_CODEC_FFMPEG_ROOT "$ENV{MEDIA_CODEC_FFMPEG_ROOT}")
 endif()
-if(NOT MEDIA_CODEC_FFMPEG_ROOT)
-  set(MEDIA_CODEC_FFMPEG_ROOT "${MEDIA_CODEC_WORKSPACE_ROOT}/.dart_tool/media_codec/ffmpeg/${MEDIA_CODEC_PLATFORM}-${MEDIA_CODEC_ARCH}")
-  set(MEDIA_CODEC_FFMPEG_ARGUMENTS --platform "${MEDIA_CODEC_PLATFORM}" --arch "${MEDIA_CODEC_ARCH}" --prefix "${MEDIA_CODEC_FFMPEG_ROOT}")
-  if(ANDROID)
-    list(APPEND MEDIA_CODEC_FFMPEG_ARGUMENTS --ndk "${ANDROID_NDK}" --api "${ANDROID_PLATFORM_LEVEL}")
-  elseif(APPLE AND MEDIA_CODEC_PLATFORM STREQUAL "ios")
-    if(CMAKE_OSX_SYSROOT MATCHES "simulator")
-      list(APPEND MEDIA_CODEC_FFMPEG_ARGUMENTS --sdk iphonesimulator)
-    else()
-      list(APPEND MEDIA_CODEC_FFMPEG_ARGUMENTS --sdk iphoneos)
-    endif()
-  endif()
-  execute_process(COMMAND "${Python3_EXECUTABLE}" "${MEDIA_CODEC_PACKAGE_ROOT}/tool/build_ffmpeg.py" ${MEDIA_CODEC_FFMPEG_ARGUMENTS}
-    RESULT_VARIABLE MEDIA_CODEC_PREPARE_RESULT COMMAND_ECHO STDOUT)
-  if(NOT MEDIA_CODEC_PREPARE_RESULT EQUAL 0)
-    message(FATAL_ERROR "Trimmed FFmpeg preparation failed")
-  endif()
+if(MEDIA_CODEC_FFMPEG_ROOT)
+  list(APPEND MEDIA_CODEC_FFMPEG_ARGUMENTS --verify-prefix "${MEDIA_CODEC_FFMPEG_ROOT}")
 endif()
-if(NOT EXISTS "${MEDIA_CODEC_FFMPEG_ROOT}/media-codec-build.json")
-  message(FATAL_ERROR "FFmpeg prefix lacks the decode-only build receipt: ${MEDIA_CODEC_FFMPEG_ROOT}")
+execute_process(COMMAND "${MEDIA_CODEC_DART}" --disable-dart-dev "${MEDIA_CODEC_BUILDER}" ${MEDIA_CODEC_FFMPEG_ARGUMENTS}
+  RESULT_VARIABLE MEDIA_CODEC_PREPARE_RESULT
+  OUTPUT_VARIABLE MEDIA_CODEC_FFMPEG_ROOT OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT MEDIA_CODEC_PREPARE_RESULT EQUAL 0)
+  message(FATAL_ERROR "Trimmed FFmpeg preparation failed")
 endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${MEDIA_CODEC_FFMPEG_ROOT}/media-codec-build.json")
 add_library(mc_ffmpeg INTERFACE)
 target_include_directories(mc_ffmpeg SYSTEM INTERFACE "${MEDIA_CODEC_FFMPEG_ROOT}/include")
 foreach(component swscale avcodec dav1d avutil)

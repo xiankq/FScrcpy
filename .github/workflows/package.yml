@@ -18,12 +18,16 @@ on:
       - 'packages/adb/lib/src/adb_host.dart'
       - 'packages/adb/third_party/platform-tools.lock.json'
       - 'packages/adb/tool/**'
-      - 'packages/media_codec/darwin/build_native.sh'
+      - 'app/ios/Runner.xcodeproj/**'
+      - 'app/macos/Runner.xcodeproj/**'
+      - 'packages/media_codec/darwin/**'
       - 'packages/media_codec/native/CMakeLists.txt'
       - 'packages/media_codec/tool/**'
       - 'packages/media_codec/third_party/**'
       - 'packages/scrcpy/hook/**'
       - 'pubspec.lock'
+      - 'scripts/src/native_bridge.dart'
+      - 'scripts/src/cargo.dart'
       - 'rust-toolchain.toml'
       - 'scripts/android.dart'
       - 'scripts/apple_bundle_resources.sh'
@@ -182,7 +186,6 @@ jobs:
       - uses: ./.github/actions/setup-build
         with:
           media-profile: ${{ matrix.platform }}${{ matrix.simulator && '-simulator' || '' }}-${{ matrix.arch }}
-          media-cache-path: ${{ matrix.platform == 'macos' && 'app/build/macos/Build/Products/Release/media_codec_ffmpeg' || matrix.simulator && 'app/build/ios/Debug-iphonesimulator/media_codec_ffmpeg' || 'app/build/ios/Release-iphoneos/media_codec_ffmpeg' }}
       - name: Install Apple Rust targets
         env:
           RUST_TARGET: ${{ matrix.platform == 'ios' && (matrix.simulator && 'aarch64-apple-ios-sim' || 'aarch64-apple-ios') || (matrix.arch == 'x64' && 'x86_64-apple-darwin' || 'aarch64-apple-darwin') }}

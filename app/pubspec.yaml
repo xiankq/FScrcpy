@@ -60,8 +60,6 @@ dev_dependencies:
   json_serializable: ^6.15.2
 flutter:
   generate: true
-  config:
-    enable-swift-package-manager: false
   assets:
     - assets/device/
     - assets/servers/

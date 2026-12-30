@@ -1,6 +1,6 @@
-# Controlled FFmpeg patch
+# FFmpeg patch
 
-`ffmpeg.lock.json` pins upstream and patch SHA-256 values. `tool/build_ffmpeg.py` verifies them, builds a separate tree and records the combined identity; patch changes invalidate platform prefixes. Corresponding source must include the original archive, exact patches, lock, configuration and notices.
+`ffmpeg.lock.json` pins upstream and patch SHA-256 values. `tool/build_ffmpeg.dart` verifies both, builds in a separate tree and invalidates platform prefixes when the patch changes. Corresponding source must include the original archive, exact patches, lock, configuration and notices.
 
 `0001-remote-decode-platform-contract.patch`, against `74e4393595cf2b5857f0da925c4e0dd74ea306e5`, adds component-name inspection, NDK output-Surface switching, low-latency requests and strict VideoToolbox hardware selection under LGPL-2.1-or-later.
 

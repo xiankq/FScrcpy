@@ -6,7 +6,7 @@ publish = false
 
 [lib]
 name = "media_codec_native"
-crate-type = ["staticlib", "cdylib", "rlib"]
+crate-type = ["staticlib"]
 
 [workspace]
 
@@ -19,9 +19,13 @@ bindgen = { version = "0.73.2", default-features = false, features = ["runtime"]
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 
+# 保留本地代码的回溯行号，测试二进制不重复携带第三方依赖的调试信息。
 [profile.dev]
-debug = 1
+debug = "line-tables-only"
 incremental = false
+
+[profile.dev.package."*"]
+debug = false
 
 [profile.release]
 lto = "thin"
@@ -30,4 +34,3 @@ debug = 0
 strip = "debuginfo"
 panic = "abort"
 incremental = false
-

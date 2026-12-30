@@ -1,11 +1,22 @@
-cmake_minimum_required(VERSION 3.18)
+cmake_minimum_required(VERSION 3.19)
 project(media_codec_core LANGUAGES C CXX)
 include("${CMAKE_CURRENT_SOURCE_DIR}/../tool/cmake/ffmpeg.cmake")
 
 find_program(MEDIA_CODEC_CARGO cargo HINTS "$ENV{CARGO_HOME}/bin" "$ENV{HOME}/.cargo/bin" "$ENV{USERPROFILE}/.cargo/bin" REQUIRED)
 set(MEDIA_CODEC_RUST_ROOT "${MEDIA_CODEC_WORKSPACE_ROOT}/rust/media_codec")
-set(MEDIA_CODEC_RUST_TARGET_DIR "${MEDIA_CODEC_WORKSPACE_ROOT}/.dart_tool/media_codec/rust-target" CACHE PATH "Shared media decoder Cargo cache")
-set(MEDIA_CODEC_RUST_ENV "MEDIA_CODEC_FFMPEG_ROOT=${MEDIA_CODEC_FFMPEG_ROOT}" "CARGO_INCREMENTAL=0" "MAKEFLAGS=")
+# 直接使用当前 Cargo 工作区的输出目录，不把绝对路径保存在 CMakeCache 中。
+execute_process(
+  COMMAND "${MEDIA_CODEC_CARGO}" metadata --format-version 1 --no-deps --locked --offline
+  WORKING_DIRECTORY "${MEDIA_CODEC_RUST_ROOT}"
+  OUTPUT_VARIABLE MEDIA_CODEC_METADATA OUTPUT_STRIP_TRAILING_WHITESPACE
+  RESULT_VARIABLE MEDIA_CODEC_METADATA_RESULT)
+if(NOT MEDIA_CODEC_METADATA_RESULT EQUAL 0)
+  message(FATAL_ERROR "Cannot read the media_codec Cargo workspace")
+endif()
+string(JSON MEDIA_CODEC_TARGET_DIRECTORY GET "${MEDIA_CODEC_METADATA}" target_directory)
+# IMPORTED_LOCATION 和 BYPRODUCTS 必须使用同一个 CMake 绝对路径。
+get_filename_component(MEDIA_CODEC_CARGO_OUTPUT "${MEDIA_CODEC_TARGET_DIRECTORY}" ABSOLUTE)
+set(MEDIA_CODEC_RUST_ENV "MEDIA_CODEC_FFMPEG_ROOT=${MEDIA_CODEC_FFMPEG_ROOT}" "MAKEFLAGS=")
 
 if(ANDROID)
   if(ANDROID_ABI STREQUAL "arm64-v8a")
@@ -21,9 +32,6 @@ if(ANDROID)
     message(FATAL_ERROR "Unsupported Flutter Android ABI: ${ANDROID_ABI}")
   endif()
   get_filename_component(MEDIA_CODEC_NDK_BIN "${CMAKE_C_COMPILER}" DIRECTORY)
-  if(NOT ANDROID_PLATFORM_LEVEL)
-    string(REGEX REPLACE "android-" "" ANDROID_PLATFORM_LEVEL "${ANDROID_PLATFORM}")
-  endif()
   set(MEDIA_CODEC_RUST_LINKER "${MEDIA_CODEC_NDK_BIN}/${MEDIA_CODEC_CLANG_TARGET}${ANDROID_PLATFORM_LEVEL}-clang")
   if(CMAKE_HOST_WIN32)
     string(APPEND MEDIA_CODEC_RUST_LINKER ".cmd")
@@ -45,7 +53,7 @@ if(ANDROID)
     endif()
   endif()
 elseif(WIN32)
-  if(CMAKE_GENERATOR_PLATFORM MATCHES "ARM64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|ARM64|arm64")
+  if(MEDIA_CODEC_ARCH STREQUAL "arm64")
     set(MEDIA_CODEC_RUST_TARGET aarch64-pc-windows-msvc)
   else()
     set(MEDIA_CODEC_RUST_TARGET x86_64-pc-windows-msvc)
@@ -54,13 +62,10 @@ elseif(APPLE)
   if(CMAKE_OSX_ARCHITECTURES)
     list(LENGTH CMAKE_OSX_ARCHITECTURES MEDIA_CODEC_ARCH_COUNT)
     if(MEDIA_CODEC_ARCH_COUNT GREATER 1)
-      message(FATAL_ERROR "Build each Apple architecture separately, then combine using lipo; CocoaPods handles the universal build automatically")
+      message(FATAL_ERROR "Build each Apple architecture separately, then combine using lipo")
     endif()
-    set(MEDIA_CODEC_APPLE_ARCH "${CMAKE_OSX_ARCHITECTURES}")
-  else()
-    set(MEDIA_CODEC_APPLE_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
   endif()
-  if(MEDIA_CODEC_APPLE_ARCH MATCHES "arm64|aarch64")
+  if(MEDIA_CODEC_ARCH STREQUAL "arm64")
     set(MEDIA_CODEC_APPLE_RUST_ARCH aarch64)
   else()
     set(MEDIA_CODEC_APPLE_RUST_ARCH x86_64)
@@ -78,7 +83,7 @@ elseif(APPLE)
     list(APPEND MEDIA_CODEC_RUST_ENV "MEDIA_CODEC_SYSROOT=${CMAKE_OSX_SYSROOT}")
   endif()
 else()
-  if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+  if(MEDIA_CODEC_ARCH STREQUAL "arm64")
     set(MEDIA_CODEC_RUST_TARGET aarch64-unknown-linux-gnu)
   else()
     set(MEDIA_CODEC_RUST_TARGET x86_64-unknown-linux-gnu)
@@ -95,22 +100,20 @@ if(MEDIA_CODEC_RUST_LINKER)
 endif()
 
 if(WIN32)
-  set(MEDIA_CODEC_RUST_LIBRARY "${MEDIA_CODEC_RUST_TARGET_DIR}/${MEDIA_CODEC_RUST_TARGET}/release/media_codec_native.lib")
+  set(MEDIA_CODEC_RUST_LIBRARY "${MEDIA_CODEC_CARGO_OUTPUT}/${MEDIA_CODEC_RUST_TARGET}/release/media_codec_native.lib")
 else()
-  set(MEDIA_CODEC_RUST_LIBRARY "${MEDIA_CODEC_RUST_TARGET_DIR}/${MEDIA_CODEC_RUST_TARGET}/release/libmedia_codec_native.a")
+  set(MEDIA_CODEC_RUST_LIBRARY "${MEDIA_CODEC_CARGO_OUTPUT}/${MEDIA_CODEC_RUST_TARGET}/release/libmedia_codec_native.a")
 endif()
-file(GLOB_RECURSE MEDIA_CODEC_RUST_SOURCES CONFIGURE_DEPENDS "${MEDIA_CODEC_RUST_ROOT}/src/*.rs")
-add_custom_command(OUTPUT "${MEDIA_CODEC_RUST_LIBRARY}"
+# 由 Cargo 判定源码、环境和 build.rs 输入是否变化。Ninja 对未改变的
+# BYPRODUCTS 执行 restat，热构建不会重复链接插件。
+add_custom_target(media_codec_rust_build
+  BYPRODUCTS "${MEDIA_CODEC_RUST_LIBRARY}"
   COMMAND "${CMAKE_COMMAND}" -E time "${CMAKE_COMMAND}" -E env ${MEDIA_CODEC_RUST_ENV} "${MEDIA_CODEC_CARGO}" build
     --manifest-path "${MEDIA_CODEC_RUST_ROOT}/Cargo.toml" --release --locked --lib
-    --target "${MEDIA_CODEC_RUST_TARGET}" --target-dir "${MEDIA_CODEC_RUST_TARGET_DIR}"
-  DEPENDS ${MEDIA_CODEC_RUST_SOURCES} "${MEDIA_CODEC_RUST_ROOT}/build.rs"
-    "${MEDIA_CODEC_RUST_ROOT}/Cargo.toml" "${MEDIA_CODEC_RUST_ROOT}/Cargo.lock"
-    "${CMAKE_CURRENT_SOURCE_DIR}/media_codec.h" "${MEDIA_CODEC_FFMPEG_ROOT}/media-codec-build.json"
+    --target "${MEDIA_CODEC_RUST_TARGET}" --target-dir "${MEDIA_CODEC_CARGO_OUTPUT}"
   COMMENT "Building Rust packet decoder for ${MEDIA_CODEC_RUST_TARGET}"
   WORKING_DIRECTORY "${MEDIA_CODEC_RUST_ROOT}"
   VERBATIM)
-add_custom_target(media_codec_rust_build DEPENDS "${MEDIA_CODEC_RUST_LIBRARY}")
 add_library(media_codec_core STATIC IMPORTED GLOBAL)
 set_target_properties(media_codec_core PROPERTIES IMPORTED_LOCATION "${MEDIA_CODEC_RUST_LIBRARY}"
   INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}")

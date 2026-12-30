@@ -11,6 +11,7 @@ import 'package:args/args.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import '../packages/media_codec/tool/sources.dart' show mediaNotices;
 import 'src/packaging.dart';
 import 'src/repository_tooling.dart';
 
@@ -118,6 +119,12 @@ void verifyMedia(List<File> files) {
   for (final receipt in receipts) {
     final config =
         jsonDecode(receipt.readAsStringSync()) as Map<String, dynamic>;
+    for (final name in mediaNotices(config)) {
+      final file = File(p.join(receipt.parent.path, name));
+      if (!file.existsSync() || file.lengthSync() == 0) {
+        throw StateError('Missing media notice: ${file.path}');
+      }
+    }
     final options = (config['options'] as List).cast<String>();
     for (final required in [
       '--disable-everything',
@@ -129,6 +136,34 @@ void verifyMedia(List<File> files) {
         throw StateError('FFmpeg is missing $required');
       }
     }
+  }
+}
+
+List<String> appleArchitectures(String arch) => switch (arch) {
+  'universal' => ['arm64', 'x86_64'],
+  'x64' => ['x86_64'],
+  'arm64' => ['arm64'],
+  _ => throw ArgumentError('Unsupported Apple architecture: $arch'),
+};
+
+/// 主程序必须与发布目标完全一致，依赖库可以同时支持更多架构。
+Future<void> verifyAppleArchitectures(
+  String binary,
+  List<String> expected, {
+  bool exact = false,
+}) async {
+  final result = await runTool([
+    'xcrun',
+    'lipo',
+    '-archs',
+    binary,
+  ], quiet: true);
+  final actual = (result.stdout as String).trim().split(RegExp(r'\s+'));
+  if (!expected.every(actual.contains) ||
+      exact && actual.length != expected.length) {
+    throw StateError(
+      'Expected ${expected.join(", ")} for $binary, found ${actual.join(", ")}',
+    );
   }
 }
 
@@ -155,14 +190,7 @@ Future<void> verifyBundledAdb(
     }
   }
   if (platform == 'macos') {
-    await runTool([
-      'xcrun',
-      'lipo',
-      adb,
-      '-verify_arch',
-      if (arch != 'x64') 'arm64',
-      if (arch != 'arm64') 'x86_64',
-    ]);
+    await verifyAppleArchitectures(adb, appleArchitectures(arch));
   }
   final version = await runTool(
     [adb, 'version'],
@@ -265,11 +293,12 @@ Future<void> verifyLinux(Directory bundle, String arch) async {
 
 void installMediaNotices(Directory bundle, String platform, String arch) {
   if (platform == 'macos' || platform == 'ios') {
-    // Xcode 在签名前从对应 SDK 和架构的 CocoaPods 产物复制声明。
+    // Xcode 在签名前按 SDK 和架构复制媒体许可证和编译配置。
     return;
   }
   final prefix = Directory(
-    p.join(root.path, '.dart_tool/media_codec/ffmpeg/$platform-$arch'),
+    Platform.environment['MEDIA_CODEC_FFMPEG_ROOT'] ??
+        p.join(root.path, '.dart_tool/media_codec/ffmpeg/$platform-$arch'),
   );
   final source = Directory(p.join(prefix.path, 'share/media_codec'));
   if (!source.existsSync()) {
@@ -317,22 +346,8 @@ Future<void> verifyApple(
   final binary = platform == 'macos'
       ? p.join(contents.path, 'MacOS', name)
       : p.join(contents.path, name);
-  final slices = arch == 'universal'
-      ? ['arm64', 'x86_64']
-      : [arch == 'x64' ? 'x86_64' : arch];
-  final actual = await runTool([
-    'xcrun',
-    'lipo',
-    '-archs',
-    binary,
-  ], quiet: true);
-  final actualSlices = (actual.stdout as String).trim().split(RegExp(r'\s+'));
-  if (actualSlices.length != slices.length ||
-      !slices.every(actualSlices.contains)) {
-    throw StateError(
-      'Expected $arch for $binary, found ${actualSlices.join(", ")}',
-    );
-  }
+  final slices = appleArchitectures(arch);
+  await verifyAppleArchitectures(binary, slices, exact: true);
   if (platform == 'ios') {
     if (!simulator) {
       // --verify-only 也可能拿到本机调试或已签名的 Runner.app。
@@ -376,7 +391,7 @@ Future<void> verifyApple(
   if (engine == null) {
     throw StateError('Apple bundle lacks its Flutter engine');
   }
-  await runTool(['xcrun', 'lipo', engine.path, '-verify_arch', ...slices]);
+  await verifyAppleArchitectures(engine.path, slices);
   for (final name in ['interop_scrcpy_bridge']) {
     final rust = files
         .where(
@@ -390,7 +405,33 @@ Future<void> verifyApple(
     }
     for (final path
         in rust.map((file) => file.resolveSymbolicLinksSync()).toSet()) {
-      await runTool(['xcrun', 'lipo', path, '-verify_arch', ...slices]);
+      await verifyAppleArchitectures(path, slices);
+    }
+  }
+  // 媒体控制通过插件返回的动态库路径查找 FRB 入口，不能由另一个桥接库提供。
+  final media = p.join(
+    contents.path,
+    'Frameworks/media-codec.framework/media-codec',
+  );
+  final requiredSymbols = File(
+    p.join(root.path, 'packages/media_codec/native/frb_symbols.list'),
+  ).readAsLinesSync();
+  for (final arch in slices) {
+    final result = await runTool([
+      'xcrun',
+      'nm',
+      '-arch',
+      arch,
+      '-gjU',
+      media,
+    ], quiet: true);
+    final exports = const LineSplitter()
+        .convert(result.stdout as String)
+        .toSet();
+    for (final symbol in requiredSymbols) {
+      if (!exports.contains('_$symbol')) {
+        throw StateError('Missing $symbol in $media ($arch)');
+      }
     }
   }
   if (platform == 'macos') {
@@ -399,7 +440,7 @@ Future<void> verifyApple(
   verifyMedia(files);
 }
 
-/// 同一插件被 CocoaPods 和 SwiftPM 同时链接时，构建成功但运行时存在类冲突。
+/// 同一插件被多个二进制链接时，构建成功但运行时存在类冲突。
 Future<void> _rejectDuplicateObjectiveCClasses(
   Directory contents,
   File executable,
@@ -565,11 +606,7 @@ Future<void> main(List<String> arguments) async {
             ? null
             : File(p.join(appleConfig.path, 'Architectures.xcconfig'));
         if (config != null) {
-          final architectures = switch (arch) {
-            'universal' => 'arm64 x86_64',
-            'x64' => 'x86_64',
-            _ => 'arm64',
-          };
+          final architectures = appleArchitectures(arch).join(' ');
           config.writeAsStringSync(
             'ARCHS = $architectures\nONLY_ACTIVE_ARCH = NO\n',
           );

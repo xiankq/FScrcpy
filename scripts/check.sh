@@ -8,7 +8,7 @@ dart --disable-dart-dev scripts/check_architecture.dart
 dart --disable-dart-dev test/architecture_test.dart
 dart --disable-dart-dev packages/adb/test/native_hook_test.dart
 dart --disable-dart-dev packages/adb/test/official_client_test.dart
-python3 -m unittest discover -s packages/media_codec/test -p '*_test.py'
+dart --disable-dart-dev packages/media_codec/test/build_native_test.dart
 python3 -m unittest discover -s test -p 'release_publish_test.py'
 case "$(uname -s)" in
   Linux*)
@@ -32,18 +32,12 @@ cargo fmt --all --check
 cargo fmt --manifest-path rust/media_codec/Cargo.toml --check
 cargo clippy --workspace --lib --bins -- -D warnings
 cargo test --workspace
-# 媒体核心是独立 workspace；生成检查已要求对应宿主的固定 FFmpeg 缓存。
-media_rust_target="${CARGO_TARGET_DIR:-$PWD/.dart_tool/media_codec/rust-target}"
+# 媒体 Cargo 检查和 FRB 使用同一宿主安装目录。
 (
-  export MEDIA_CODEC_FFMPEG_ROOT="${MEDIA_CODEC_FFMPEG_ROOT:-$(python3 - <<'PY_HOST'
-import platform
-from pathlib import Path
-host = {"Linux": "linux", "Darwin": "macos", "Windows": "windows"}[platform.system()]
-arch = {"x86_64": "x64", "amd64": "x64", "aarch64": "arm64", "arm64": "arm64"}[platform.machine().lower()]
-print(Path(".dart_tool/media_codec/ffmpeg", f"{host}-{arch}").resolve())
-PY_HOST
-)}"
-  export CARGO_TARGET_DIR="$media_rust_target"
+  if [[ -z "${MEDIA_CODEC_FFMPEG_ROOT:-}" ]]; then
+    MEDIA_CODEC_FFMPEG_ROOT="$(dart --disable-dart-dev packages/media_codec/tool/build_ffmpeg.dart)"
+    export MEDIA_CODEC_FFMPEG_ROOT
+  fi
   cargo clippy --locked --manifest-path rust/media_codec/Cargo.toml --lib --bins -- -D warnings
   # 测试只覆盖与平台无关的逻辑，在能链接固定 FFmpeg 的 macOS 宿主上运行。
   if [[ "$(uname -s)" == Darwin* ]]; then

@@ -38,8 +38,6 @@ jobs:
         run: |
           cargo install --locked cargo-expand --version 1.0.132
           cargo install --locked flutter_rust_bridge_codegen --version 2.13.0
-      - name: Build pinned media dependencies
-        run: python3 packages/media_codec/tool/build_ffmpeg.py --platform linux --arch x64
       - name: Check generated files, analyze and test
         env:
           PUB_HOSTED_URL: https://pub.flutter-io.cn

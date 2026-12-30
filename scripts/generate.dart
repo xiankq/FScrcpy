@@ -2,7 +2,6 @@
 library;
 
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:args/args.dart';
@@ -192,18 +191,22 @@ Future<void> generateFrb(bool check) async {
     for (final module in frbModules) {
       final mediaEnvironment = <String, String>{};
       if (module.directory == 'packages/media_codec') {
-        final host = Abi.current().toString().replaceAll('_', '-');
-        final prefix =
-            Platform.environment['MEDIA_CODEC_FFMPEG_ROOT'] ??
-            p.join(root.path, '.dart_tool/media_codec/ffmpeg', host);
-        if (!File(p.join(prefix, 'media-codec-build.json')).existsSync()) {
-          throw StateError(
-            'Prepare the pinned host FFmpeg build before media FRB generation: '
-            'python3 packages/media_codec/tool/build_ffmpeg.py '
-            '--platform ${Platform.operatingSystem} --arch ${host.split('-').last}',
-          );
-        }
-        mediaEnvironment['MEDIA_CODEC_FFMPEG_ROOT'] = p.absolute(prefix);
+        final external = Platform.environment['MEDIA_CODEC_FFMPEG_ROOT'];
+        final prepared = await runTool(
+          [
+            dartExecutable,
+            '--disable-dart-dev',
+            p.join(root.path, 'packages/media_codec/tool/build_ffmpeg.dart'),
+            if (external != null && external.isNotEmpty) ...[
+              '--verify-prefix',
+              external,
+            ],
+          ],
+          timeout: const Duration(minutes: 30),
+          quiet: true,
+        );
+        mediaEnvironment['MEDIA_CODEC_FFMPEG_ROOT'] =
+            (prepared.stdout as String).trim();
       }
       await streamTool(
         [generator, 'generate', '--config-file', module.config],

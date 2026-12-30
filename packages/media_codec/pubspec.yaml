@@ -12,6 +12,10 @@ dependencies:
   flutter:
     sdk: flutter
 dev_dependencies:
+  args: ^2.7.0
+  collection: ^1.19.1
+  crypto: ^3.0.8
+  path: ^1.9.1
   flutter_lints: ^6.0.0
 flutter:
   plugin:
@@ -21,8 +25,10 @@ flutter:
         pluginClass: MediaCodecPlugin
       ios:
         pluginClass: MediaCodecPlugin
+        sharedDarwinSource: true
       macos:
         pluginClass: MediaCodecPlugin
+        sharedDarwinSource: true
       linux:
         pluginClass: MediaCodecPlugin
       windows:

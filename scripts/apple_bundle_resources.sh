@@ -6,7 +6,7 @@ mkdir -p "$ab_resources"
 ab_notices="$ab_resources/licenses/media_codec"
 mkdir -p "$ab_notices"
 for ab_arch in $ARCHS; do
-  ab_prefix="${MEDIA_CODEC_FFMPEG_ROOT:-${PODS_CONFIGURATION_BUILD_DIR:-$CONFIGURATION_BUILD_DIR}/media_codec_ffmpeg/$PLATFORM_NAME/$ab_arch}"
+  ab_prefix="$BUILT_PRODUCTS_DIR/media_codec_native/$ab_arch"
   if [ ! -f "$ab_prefix/media-codec-build.json" ]; then
     echo "Missing pinned media_codec provenance: $ab_prefix" >&2
     exit 1

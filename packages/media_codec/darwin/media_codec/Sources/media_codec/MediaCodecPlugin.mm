@@ -1,4 +1,4 @@
-#import "MediaCodecPlugin.h"
+#import <media_codec/MediaCodecPlugin.h>
 #import <AudioToolbox/AudioToolbox.h>
 #import <CoreVideo/CoreVideo.h>
 #import <CoreImage/CoreImage.h>
@@ -14,8 +14,8 @@
 #include <tuple>
 #include <utility>
 #include <vector>
-#include "media_codec.h"
-#include "frb_library.h"
+#include <media_codec_native/media_codec.h>
+#include <media_codec_native/frb_library.h>
 extern "C" {
 #include <libavutil/frame.h>
 #include <libavutil/pixfmt.h>
