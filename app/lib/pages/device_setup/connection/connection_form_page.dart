@@ -1,5 +1,3 @@
-import 'package:fscrcpy/widgets/device_labels.dart';
-
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,25 +7,26 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/core/devices/connection_validation.dart';
 import 'package:fscrcpy/core/devices/device_connection_control.dart';
+import 'package:fscrcpy/core/devices/device_setup.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
-import 'package:fscrcpy/core/devices/nearby_phones.dart';
 import 'package:fscrcpy/core/platform/platform_capabilities_provider.dart';
 import 'package:fscrcpy/pages/device_setup/connection/connection_attempt_notifier.dart';
-import 'package:fscrcpy/pages/device_setup/connection/connection_help_page.dart';
 import 'package:fscrcpy/pages/device_setup/connection/models/connection_attempt_request.dart';
 import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_address_fields.dart';
 import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_attempt_status.dart';
-import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_ways.dart';
-import 'package:fscrcpy/pages/device_setup/discovery/nearby_phones_section.dart';
-import 'package:fscrcpy/pages/device_setup/pairing/qr_pairing_content.dart';
-import 'package:fscrcpy/pages/device_setup/pairing/qr_pairing_notifier.dart';
+import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_mode_selector.dart';
+import 'package:fscrcpy/pages/device_setup/pairing/qr_pairing_page.dart';
 import 'package:fscrcpy/pages/device_setup/usb/usb_setup_page.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
+import 'package:fscrcpy/styles/theme.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
+import 'package:fscrcpy/widgets/content.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
+import 'package:fscrcpy/widgets/grouped_list.dart';
+import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/tab_transition.dart';
 import 'package:fscrcpy/widgets/connection_content.dart';
 import 'package:fscrcpy/widgets/page_chrome.dart';
@@ -36,7 +35,8 @@ import 'package:fscrcpy/widgets/state_note.dart';
 
 export 'package:fscrcpy/pages/device_setup/connection/widgets/connection_failure_note.dart'
     show ConnectionFailureNote;
-export 'package:fscrcpy/pages/device_setup/connection/models/add_device_mode.dart';
+export 'package:fscrcpy/pages/device_setup/connection/widgets/connection_mode_selector.dart'
+    show AddDeviceMode;
 
 class ConnectionFormPage extends HookConsumerWidget {
   const ConnectionFormPage({
@@ -65,21 +65,11 @@ class ConnectionFormPage extends HookConsumerWidget {
     final deviceManagement = ref.watch(deviceManagementProvider);
     final setup = ref.watch(deviceSetupProvider);
     final connections = ref.watch(deviceConnectionsProvider);
-    final entry =
-        initialMode ??
-        (this.pairing ? AddDeviceMode.pairing : AddDeviceMode.ip);
-    final mode = useState(entry);
+    final mode = useState(
+      initialMode ?? (this.pairing ? AddDeviceMode.pairing : AddDeviceMode.ip),
+    );
     final completingPairing = useState(false);
     final currentDeviceId = useState(deviceId);
-    final target = deviceId == null
-        ? null
-        : ref.watch(
-            deviceListProvider.select(
-              (state) => state.devices
-                  .where((device) => device.id == deviceId)
-                  .firstOrNull,
-            ),
-          );
     final identityAddress = useRef(address.trim());
     final tlsLocked = useState(transport == ConnectionTransport.tls);
     final host = useTextEditingController(text: address);
@@ -204,24 +194,6 @@ class ConnectionFormPage extends HookConsumerWidget {
       return true;
     }
 
-    Future<bool> start(ConnectionAttemptRequest request, String address) async {
-      preparing.value = true;
-      try {
-        if (!await prepareConnection(address: address) ||
-            !context.mounted ||
-            !ownsScope() ||
-            !ref.read(provider).canSubmit) {
-          return false;
-        }
-        FocusScope.of(context).unfocus();
-        attemptPage.value = true;
-        unawaited(actions.submit(request));
-        return true;
-      } finally {
-        if (context.mounted) preparing.value = false;
-      }
-    }
-
     Future<void> submit() async {
       if (preparing.value || !flow.canSubmit) return;
       final invalid = form.currentState?.validateGranularly();
@@ -251,18 +223,24 @@ class ConnectionFormPage extends HookConsumerWidget {
               deviceId: targetDeviceId(),
               configure: configuring || reauthorizing,
             );
-      if (await start(request, address)) {
+      preparing.value = true;
+      try {
+        if (!await prepareConnection(address: address) ||
+            !context.mounted ||
+            !ownsScope() ||
+            !ref.read(provider).canSubmit) {
+          return;
+        }
+        FocusScope.of(context).unfocus();
         if (pairing) code.clear();
+        attemptPage.value = true;
+        await actions.submit(request);
+      } finally {
+        if (context.mounted) preparing.value = false;
       }
     }
 
     Future<bool> selectMode(AddDeviceMode next) async {
-      if (mode.value == .qr && next != .qr) {
-        final qr = qrPairingProvider(deviceId: deviceId, scope: scope);
-        if (!await ref.read(qr.notifier).leaveMode() || !ownsScope()) {
-          return false;
-        }
-      }
       final reset = await actions.reset();
       if (!context.mounted || !ownsScope()) return false;
       if (!reset) {
@@ -292,33 +270,14 @@ class ConnectionFormPage extends HookConsumerWidget {
       attemptPage.value = false;
     }
 
-    void openHelp() => Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (context) =>
-            ConnectionHelpPage(mode: mode.value, legacyTcp: legacyTcp),
-      ),
-    );
-
-    final busy = flow.busy || preparing.value;
-    final offerCode =
-        !configuring &&
-        mode.value == .qr &&
-        ref.watch(
-          qrPairingProvider(deviceId: deviceId, scope: scope).select(
-            (state) => state.phase == .failed || state.phase == .expired,
-          ),
-        );
     final qr = useQrPairingContent(
       context,
       ref,
-      scope: scope,
       active: mode.value == .qr,
       autoGenerate: !configuring && !reauthorizing,
       prepareConnection: prepareConnection,
       deviceId: deviceId,
       onConnectionPort: completePairing,
-      onHelp: openHelp,
-      onPairingCode: offerCode && !busy ? () => selectMode(.pairing) : null,
       onPaired: (paired) {
         host.text = paired.address;
         identityAddress.value = host.text.trim();
@@ -334,58 +293,49 @@ class ConnectionFormPage extends HookConsumerWidget {
       active: mode.value == .usb,
       deviceId: targetDeviceId(),
       prepareConnection: prepareConnection,
-      autoStart: !configuring && !reauthorizing,
       onUseWireless: () => selectMode(.pairing),
     );
-    Future<void> connectNearby(NearbyPhone phone) async {
-      if (preparing.value || flow.busy) return;
-      final service = phone.service;
-      final saved = phone.saved;
-      if (saved?.status == DeviceConnectionStatus.connected &&
-          deviceId == null) {
-        WorkspaceRoute(deviceId: saved!.id).pushReplacement(context);
+    Future<void> openNearby() async {
+      final previousMode = mode.value;
+      if (mode.value == AddDeviceMode.qr || mode.value == AddDeviceMode.usb) {
+        if (!await selectMode(AddDeviceMode.pairing)) return;
+      }
+      if (!context.mounted) return;
+      final selection = await const DiscoveryRoute(selection: true)
+          .push<DiscoveredDevice>(context);
+      if (!context.mounted || !ownsScope()) return;
+      if (selection == null) {
+        await selectMode(previousMode);
         return;
       }
-      // 没配过对的加密连接连不上，和正在等配对码的手机一样先去填配对码。
-      final needsCode =
-          service.kind == .pairing || service.kind == .tls && saved == null;
       actions.clearFeedback();
+      final device = selection;
+      final endpoint = device.endpoint;
+      final isPairing = device.kind == .pairing;
       if (!await selectMode(
-        needsCode ? AddDeviceMode.pairing : AddDeviceMode.ip,
+        isPairing ? AddDeviceMode.pairing : AddDeviceMode.ip,
       )) {
         return;
       }
       if (!context.mounted || !ownsScope()) return;
-      final endpoint = service.endpoint;
-      final tls = service.kind != .tcp;
       completingPairing.value = false;
       host.text = endpoint.address;
-      portField.text = service.kind == .pairing ? '' : '${endpoint.port}';
-      pairingPort.text = service.kind == .pairing ? '${endpoint.port}' : '';
-      currentDeviceId.value = deviceId ?? saved?.id;
+      if (isPairing) portField.clear();
+      (isPairing ? pairingPort : portField).text = endpoint.port.toString();
+      currentDeviceId.value = deviceId ?? device.deviceId;
       identityAddress.value = host.text.trim();
-      tlsLocked.value = transport == ConnectionTransport.tls || tls;
-      selectedTransport.value = tls
-          ? ConnectionTransport.tls
-          : ConnectionTransport.tcp;
-      if (needsCode) return;
-      await start(
-        ConnectionAttemptRequest.connect(
-          endpoint: DeviceEndpoint(
-            address: endpoint.address,
-            port: endpoint.port,
-            transport: tls ? .tls : .tcp,
-          ),
-          deviceId: currentDeviceId.value,
-          configure: configuring || reauthorizing,
-        ),
-        endpoint.address,
-      );
+      tlsLocked.value =
+          transport == ConnectionTransport.tls || device.kind != .tcp;
+      selectedTransport.value = device.kind == .tcp
+          ? ConnectionTransport.tcp
+          : ConnectionTransport.tls;
     }
 
     final primary = switch (mode.value) {
-      .qr => null,
-      .usb => usb!.primary,
+      .qr => qr!.primary,
+      .usb =>
+        usb!.primary ??
+            const SizedBox(height: DesignTokens.componentButtonFilledHeight),
       _ => AppButton(
         role: AppButtonRole.primary,
         expand: true,
@@ -398,7 +348,7 @@ class ConnectionFormPage extends HookConsumerWidget {
       ),
     };
     final body = switch (mode.value) {
-      .qr => qr!,
+      .qr => qr!.body,
       .usb => usb!.body,
       _ => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -420,89 +370,100 @@ class ConnectionFormPage extends HookConsumerWidget {
     };
 
     return PopScope(
-      canPop: !attemptPage.value && mode.value == entry,
+      canPop: !attemptPage.value,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        if (attemptPage.value) {
-          await closeAttempt();
-        } else {
-          await selectMode(entry);
-        }
+        if (didPop || !attemptPage.value) return;
+        await closeAttempt();
       },
       child: Stack(
         children: [
           Offstage(
             offstage: attemptPage.value,
             child: PageFrame(
-              subtitle: target == null ? null : deviceName(target),
               title: configuring
                   ? context.l10n.setupConnectionSettings
                   : reauthorizing
                   ? context.l10n.setupReauthorize
-                  : switch (mode.value) {
-                      .qr => context.l10n.setupAddDevice,
-                      .usb => context.l10n.setupUsbPageTitle,
-                      .pairing => context.l10n.setupCodePageTitle,
-                      .ip => context.l10n.setupIpPageTitle,
-                    },
+                  : context.l10n.setupAddDevice,
+              bottom: primary,
               child: ConnectionContent(
                 child: CustomScrollView(
                   slivers: [
                     const PageChromeSliver(),
                     SliverPadding(
                       padding: _formPadding,
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            TabContent(
-                              child: Form(
-                                key: form,
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    body,
-                                    // 主按钮紧跟内容，不停在窗口底边：大窗口里两者离得太远。
-                                    if (primary != null) ...[
-                                      const SizedBox(
-                                        height: DesignTokens.spacingLg,
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          if (!configuring)
+                            SliverToBoxAdapter(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  SettingsGroup(
+                                    children: [
+                                      AppListRow(
+                                        leading: const Icon(
+                                          AppIcons.connectionDiscovery,
+                                          size: DesignTokens
+                                              .componentIconTileSize,
+                                          color: DesignTokens.colorAccentTeal,
+                                        ),
+                                        title: Text(
+                                          context.l10n.setupNearbyDevices,
+                                        ),
+                                        chevron: true,
+                                        onTap: flow.busy ? null : openNearby,
                                       ),
-                                      primary,
                                     ],
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(
+                                    height: DesignTokens.spacingLg,
+                                  ),
+                                  ConnectionModeSelector(
+                                    selected: mode.value,
+                                    onChanged: selectMode,
+                                  ),
+                                  const SizedBox(
+                                    height: DesignTokens.spacingLg,
+                                  ),
+                                ],
                               ),
                             ),
-                            if (mode.value != .qr)
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: TextButton(
-                                  style: helpButtonStyle(context),
-                                  onPressed: openHelp,
-                                  child: Text(switch (mode.value) {
-                                    .ip => context.l10n.setupIpHelp,
-                                    .usb => context.l10n.setupUsbHelpTitle,
-                                    _ => context.l10n.setupHelpTitle,
-                                  }),
-                                ),
+                          SliverToBoxAdapter(
+                            child: TabContent(
+                              child: Form(key: form, child: body),
+                            ),
+                          ),
+                          const SliverToBoxAdapter(
+                            child: SizedBox(height: DesignTokens.spacingXs),
+                          ),
+                          SliverToBoxAdapter(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton(
+                                style: _helpButtonStyle(context),
+                                onPressed: () =>
+                                    Navigator.of(context).push<void>(
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            _ConnectionHelpPage(
+                                              mode: mode.value,
+                                              legacyTcp: legacyTcp,
+                                            ),
+                                      ),
+                                    ),
+                                child: Text(switch (mode.value) {
+                                  .pairing => context.l10n.setupPairingHelp,
+                                  .qr => context.l10n.setupQrHelp,
+                                  .usb => context.l10n.setupUsbHelp,
+                                  .ip => context.l10n.setupIpHelp,
+                                }),
                               ),
-                            if (mode.value == .qr)
-                              NearbyPhonesSection(
-                                enabled: !busy && !attemptPage.value,
-                                onSelected: connectNearby,
-                              ),
-                            if (!configuring)
-                              ConnectionWays(
-                                showPairingCode:
-                                    !offerCode &&
-                                    !(usb?.offersPairing ?? false),
-                                current: mode.value,
-                                onSelected: busy ? null : selectMode,
-                              ),
-                            ?additionalContent,
-                          ],
-                        ),
+                            ),
+                          ),
+                          if (additionalContent != null)
+                            SliverToBoxAdapter(child: additionalContent!),
+                        ],
                       ),
                     ),
                     const PageChromeBottomSliver(),
@@ -552,3 +513,110 @@ const _formPadding = EdgeInsets.fromLTRB(
   DesignTokens.componentPagePadding,
   DesignTokens.componentPagePadding,
 );
+
+/// 帮助入口：左对齐的 `button-text`，文字与正文起点对齐，不加箭头（design.md「按钮」）。
+ButtonStyle _helpButtonStyle(BuildContext context) =>
+    AppButton.styleOf(context, role: AppButtonRole.text).copyWith(
+      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+      minimumSize: const WidgetStatePropertyAll(
+        Size(
+          DesignTokens.componentBarButtonSize,
+          DesignTokens.componentBarButtonSize,
+        ),
+      ),
+    );
+
+/// 帮助步骤卡（Ardot 帮助步骤 37:2500）的序号圆点。
+const _stepNumberSize = 28.0;
+
+class _ConnectionHelpPage extends StatelessWidget {
+  const _ConnectionHelpPage({required this.mode, required this.legacyTcp});
+  final AddDeviceMode mode;
+  final bool legacyTcp;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final type = AppTypography.of(context);
+    final (title, instructions) = switch (mode) {
+      .pairing => (
+        context.l10n.setupPairingHelpTitle,
+        [
+          context.l10n.setupPairingHelpStep1,
+          context.l10n.setupPairingHelpStep2,
+          context.l10n.setupPairingHelpStep3,
+        ],
+      ),
+      .qr => (
+        context.l10n.setupQrHelpTitle,
+        [
+          context.l10n.setupQrHelpStep1,
+          context.l10n.setupQrHelpStep2,
+          context.l10n.setupQrHelpStep3,
+        ],
+      ),
+      .usb => (
+        context.l10n.setupUsbHelp,
+        [
+          context.l10n.setupUsbHelpStep1,
+          context.l10n.setupUsbHelpStep2,
+          context.l10n.setupUsbHelpStep3,
+        ],
+      ),
+      .ip => (
+        context.l10n.setupIpHelp,
+        [
+          legacyTcp
+              ? context.l10n.setupIpHelpStep1Legacy
+              : context.l10n.setupIpHelpStep1,
+          context.l10n.setupIpHelpStep2,
+          context.l10n.setupIpHelpStep3,
+        ],
+      ),
+    };
+    return PageFrame(
+      title: title,
+      onBack: () => Navigator.pop(context),
+      child: Builder(
+        builder: (context) => ListView.separated(
+          padding: _formPadding + PageChromePadding.of(context),
+          itemCount: instructions.length,
+          separatorBuilder: (_, _) =>
+              const SizedBox(height: DesignTokens.spacingMd),
+          itemBuilder: (context, index) => ContentPanel(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  constraints: const BoxConstraints(
+                    minWidth: _stepNumberSize,
+                    minHeight: _stepNumberSize,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(
+                    color: colors.primaryContainer,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(
+                    '${index + 1}',
+                    style: type.label.copyWith(
+                      color: colors.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: DesignTokens.spacingMd),
+                Expanded(
+                  child: Padding(
+                    // 首行与 28 点序号居中对齐（subheadline 行高 20）。
+                    padding: const EdgeInsets.only(top: DesignTokens.spacingXs),
+                    child: Text(instructions[index], style: type.subheadline),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

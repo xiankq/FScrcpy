@@ -1239,10 +1239,8 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
       await tester.pump();
       expect(drain(control), [const ControlAction.paste('来自电脑')]);
-      // 第一次使用时问是否自动同步。
       await tester.pumpAndSettle();
-      await tester.tap(find.text('不同步'));
-      await tester.pumpAndSettle();
+      expect(find.text('不同步'), findsNothing);
 
       control.sent.clear();
       await tester.sendKeyEvent(LogicalKeyboardKey.keyC);

@@ -20,12 +20,23 @@ final class RemoteNotices {
   bool _disposed = false;
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _tail;
 
-  void show(String message, {FeedbackAction? action, Widget? leading}) {
+  void show(
+    String message, {
+    FeedbackAction? action,
+    FeedbackAction? secondary,
+    Widget? leading,
+  }) {
     if (_disposed) return;
     final messenger = messengerKey.currentState;
     final notice = messenger == null
         ? null
-        : showFeedback(messenger, message, action: action, leading: leading);
+        : showFeedback(
+            messenger,
+            message,
+            action: action,
+            secondary: secondary,
+            leading: leading,
+          );
     if (notice == null) return;
     _tail = notice;
     unawaited(

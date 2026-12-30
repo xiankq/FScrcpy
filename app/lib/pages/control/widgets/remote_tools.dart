@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 
-/// 画面工具的一组动作：桌面窗口的顶部工具条和手机、平板的把手面板共用。
+/// 画面工具的一组动作：桌面、手机和平板共用侧边把手。
 /// 动作为空表示当前不可用。
 @immutable
 class RemoteTools {
@@ -13,7 +13,6 @@ class RemoteTools {
     this.connectionLabel,
     this.independent = false,
     this.phoneScreenOff = false,
-    this.keyboardActive = false,
     this.onScreenOff,
     this.onWorkbench,
     this.onLock,
@@ -40,7 +39,6 @@ class RemoteTools {
   final bool phoneScreenOff;
 
   /// 正在用本机输入法。
-  final bool keyboardActive;
   final VoidCallback? onScreenOff, onLock, onScreenshot, onConvert;
   final VoidCallback? onMoveToPhone, onKeyboard, onRotate, onSwitchWindow;
 

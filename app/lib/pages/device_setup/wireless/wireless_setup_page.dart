@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/core/devices/connection_validation.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
@@ -98,7 +97,6 @@ class WirelessSetupPage extends HookConsumerWidget {
     final type = AppTypography.of(context);
     return PageFrame(
       title: context.l10n.setupSwitchToIpTitle,
-      subtitle: deviceName(device),
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

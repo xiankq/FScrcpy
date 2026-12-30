@@ -10,6 +10,9 @@ class RemoteDisplaySettings {
   final DevicePreferences values;
 
   String get mode => values.remoteAspectRatio?.wire ?? 'original';
+  bool get usesWindowPixels =>
+      values.fitWindowPixels == true && (mode == 'auto' || mode == 'original');
+
   String get label => switch (mode) {
     'auto' => l10n.sysControlRatioAuto,
     '9:16' => '9:16',

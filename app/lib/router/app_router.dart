@@ -1,3 +1,5 @@
+import 'package:fscrcpy/pages/devices/workspace/widgets/control_settings_section.dart';
+import 'package:fscrcpy/pages/settings/alerts_page.dart';
 import 'package:fscrcpy/core/media/video_sessions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,7 @@ import 'package:fscrcpy/pages/control/control_page.dart';
 import 'package:fscrcpy/pages/control/screenshot/screenshot_page.dart';
 import 'package:fscrcpy/pages/device_setup/add_device_page.dart';
 import 'package:fscrcpy/pages/device_setup/connection/connection_form_page.dart';
+import 'package:fscrcpy/pages/device_setup/discovery/device_discovery_page.dart';
 import 'package:fscrcpy/pages/device_setup/wireless/wireless_setup_page.dart';
 import 'package:fscrcpy/pages/devices/connection_settings/device_connection_settings_page.dart';
 import 'package:fscrcpy/pages/devices/details/device_details_page.dart';
@@ -444,6 +447,17 @@ class ConnectionFormRoute extends _AppPageRoute with $ConnectionFormRoute {
   }
 }
 
+@TypedGoRoute<DiscoveryRoute>(path: '/connection/discovery', name: 'discovery')
+class DiscoveryRoute extends _AppPageRoute with $DiscoveryRoute {
+  const DiscoveryRoute({this.selection = false});
+  final bool selection;
+  static GlobalKey<NavigatorState> get $parentNavigatorKey => _root;
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return DeviceDiscoveryPage(returnSelection: selection);
+  }
+}
+
 @TypedGoRoute<UsbGuideRoute>(path: '/connection/usb', name: 'usb-guide')
 class UsbGuideRoute extends _AppPageRoute with $UsbGuideRoute {
   const UsbGuideRoute({this.deviceId});
@@ -669,13 +683,14 @@ class FileSearchRoute extends _AppPageRoute with $FileSearchRoute {
 
 @TypedGoRoute<AppsRoute>(path: '/devices/:deviceId/apps', name: 'apps')
 class AppsRoute extends _AppPageRoute with $AppsRoute {
-  const AppsRoute({required this.deviceId});
+  const AppsRoute({required this.deviceId, this.search = false});
+  final bool search;
   final String deviceId;
   static GlobalKey<NavigatorState> get $parentNavigatorKey => _content;
   @override
   Widget build(BuildContext context, GoRouterState state) {
     Widget page(BuildContext _, GoRouterState state, DeviceSnapshot device) =>
-        DeviceAppsPage(device: device);
+        DeviceAppsPage(device: device, searchOnEntry: search);
     return _deviceRecord(context, state, deviceId, 'apps', page);
   }
 }
@@ -764,8 +779,13 @@ class QualityRoute extends _AppPageRoute with $QualityRoute {
   final String deviceId;
   static GlobalKey<NavigatorState> get $parentNavigatorKey => _content;
   @override
-  String redirect(BuildContext context, GoRouterState state) =>
-      DeviceManagementRoute(deviceId: deviceId).location;
+  Widget build(BuildContext context, GoRouterState state) => _deviceRecord(
+    context,
+    state,
+    deviceId,
+    'quality',
+    (_, _, device) => ControlSettingsPage(device: device),
+  );
 }
 
 @TypedGoRoute<SessionToolsRoute>(
@@ -1089,6 +1109,16 @@ class AppearanceRoute extends _AppPageRoute with $AppearanceRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return const AppearancePage();
+  }
+}
+
+@TypedGoRoute<AlertsRoute>(path: '/settings/alerts', name: 'alerts')
+class AlertsRoute extends _AppPageRoute with $AlertsRoute {
+  const AlertsRoute();
+  static GlobalKey<NavigatorState> get $parentNavigatorKey => _content;
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const AlertsPage();
   }
 }
 

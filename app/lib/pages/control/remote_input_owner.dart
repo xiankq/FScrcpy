@@ -31,7 +31,6 @@ class RemoteInputOwner {
     required this._onChanged,
     required this._onUnknownLaunch,
     this._mouseShortcuts,
-    this.onClipboardShortcut,
     this.onZoom,
   }) : _control = window.control {
     // 输入法可能只结束组合而不改文字，因此不能仅依赖控件的 onChanged。
@@ -47,9 +46,6 @@ class RemoteInputOwner {
 
   /// 鼠标右键返回、中键回主屏幕；关闭时屏蔽右键和中键。
   final bool Function()? _mouseShortcuts;
-
-  /// 用户按了复制、剪切或粘贴快捷键。
-  final VoidCallback? onClipboardShortcut;
 
   /// 放大（1）、缩小（-1）或恢复默认大小（0）当前窗口；没有桌面窗口时为空。
   final void Function(int direction)? onZoom;
@@ -653,10 +649,6 @@ class RemoteInputOwner {
       if (event is KeyDownEvent) unawaited(paste());
       return KeyEventResult.handled;
     }
-    if (event is KeyDownEvent &&
-        (key == LogicalKeyboardKey.keyC || key == LogicalKeyboardKey.keyX)) {
-      onClipboardShortcut?.call();
-    }
     if (!_apple || code == null) return null;
     // macOS 按住 ⌘ 时不上报字母键抬起，按下和抬起一起发。
     _press(code, metaState: metaState | 0x1000);
@@ -690,7 +682,6 @@ class RemoteInputOwner {
       return;
     }
     unawaited(send(ControlAction.paste(local), binding: binding));
-    onClipboardShortcut?.call();
   }
 
   Future<void> tapKey(int code) async {

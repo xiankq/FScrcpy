@@ -14,19 +14,11 @@ import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 
 import 'exit_handle.dart';
-import 'remote_window_toolbar.dart';
 
 /// 所有画面读取同一设备音源；静音只改变本机输出，不停止远端采集。
 class RemoteAudioControl extends HookConsumerWidget {
-  const RemoteAudioControl({
-    super.key,
-    required this.deviceId,
-    this.compact = false,
-  });
+  const RemoteAudioControl({super.key, required this.deviceId});
   final String deviceId;
-
-  /// 桌面工具条里的图标按钮，不带标签。
-  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -158,19 +150,11 @@ class RemoteAudioControl extends HookConsumerWidget {
               if (ownsScope()) busy.value = false;
             }
           };
-    return compact
-        ? RemoteToolbarButton(
-            icon: icon,
-            label: label,
-            description: description,
-            active: source != null && !muted && !paused,
-            onPressed: onPressed,
-          )
-        : RemoteToolAction(
-            icon: icon,
-            label: retry ? label : context.l10n.controlAudioLabel,
-            description: description,
-            onPressed: onPressed,
-          );
+    return RemoteToolAction(
+      icon: icon,
+      label: retry ? label : context.l10n.controlAudioLabel,
+      description: description,
+      onPressed: onPressed,
+    );
   }
 }

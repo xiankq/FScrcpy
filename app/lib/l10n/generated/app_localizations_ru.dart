@@ -710,9 +710,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlFrameRateLimit => 'Макс. FPS';
 
   @override
-  String get controlActiveScreens => 'Используемые экраны';
-
-  @override
   String get controlShowNavigationKeys => 'Кнопки навигации';
 
   @override
@@ -727,9 +724,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get controlStayAwake => 'Не выключать экран';
-
-  @override
-  String get controlScreenLayout => 'Макет экрана';
 
   @override
   String get controlAspectRatio => 'Формат экрана';
@@ -1023,27 +1017,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get controlKeyboard => 'Клавиатура';
 
   @override
-  String get controlInputMethod => 'Ввод через раскладку';
-
-  @override
   String get controlPinWindow => 'Поверх всех окон';
 
   @override
   String get controlUnpinWindow => 'Не держать поверх окон';
-
-  @override
-  String get controlClipboardOfferTitle =>
-      'Синхронизировать буфер обмена автоматически?';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      'Пока вы работаете с экраном телефона, скопированный текст передаётся в обе стороны, включая пароли. Это можно изменить в управлении устройством.';
-
-  @override
-  String get controlClipboardOfferAccept => 'Синхронизировать';
-
-  @override
-  String get controlClipboardOfferDecline => 'Не синхронизировать';
 
   @override
   String get controlReviewActivities => 'Открыть';
@@ -1160,6 +1137,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return 'Сейчас · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed => 'Снимок сохранён, но не скопирован';
+
+  @override
+  String get controlScreenBehavior => 'Поведение экрана';
+
+  @override
+  String get controlOtherDisplays => 'Открыть другой экран';
 
   @override
   String get coreFilesExecutorClosed =>
@@ -5809,20 +5795,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Разрешите отладку на телефоне Android, которым хотите управлять. Подтверждайте только доверенные устройства.';
 
   @override
-  String get devicesAlertsOfferTitle =>
-      'Показывать уведомления телефона на этом устройстве?';
-
-  @override
-  String get devicesAlertsOfferMessage =>
-      'После разрешения уведомлений здесь появятся выбранные оповещения.';
-
-  @override
-  String get devicesAlertsOfferAccept => 'Включить';
-
-  @override
-  String get devicesAlertsOfferDecline => 'Не нужно';
-
-  @override
   String get devicesSwitchToIp => 'Подключаться по IP';
 
   @override
@@ -5867,14 +5839,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get devicesConnectionDiagnostics => 'Диагностика связи';
 
   @override
-  String get devicesDisplayAndControl => 'Экран и управление';
-
-  @override
   String get devicesClipboardSync => 'Общий буфер обмена';
-
-  @override
-  String get devicesClipboardSyncSubtitle =>
-      'Скопированный текст синхронизируется в обе стороны, пока есть подключение';
 
   @override
   String get devicesDisconnectDevice => 'Отключить телефон';
@@ -6392,7 +6357,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get setupRegenerate => 'Создать заново';
 
   @override
-  String get setupMissingDevice => 'Сначала выберите телефон для настройки.';
+  String get setupMissingDevice =>
+      'Сначала уточните, какой телефон нужно настроить.';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6414,7 +6380,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'Телефон подключится заново новым способом. Открытые экраны и передачи могут прерваться.';
+      'Будет использован прежний ключ разрешения этого телефона, а новое подключение будет проверено. Текущее подключение и действия могут прерваться. Запись об устройстве обновится только после успешной проверки.';
 
   @override
   String get setupApplyAndConnect => 'Применить и подключить';
@@ -6433,148 +6399,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => 'Устройства поблизости';
-
-  @override
-  String get setupNearbyScanning => 'Поиск телефонов поблизости…';
-
-  @override
-  String get setupNearbyEmpty =>
-      'Пока ничего. Подключите телефон к той же сети Wi-Fi, что и это устройство, и включите «Отладка по Wi-Fi». Он появится здесь.';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return 'Новый телефон · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => 'Новый телефон';
-
-  @override
-  String get setupNearbyTapConnect => 'Уже добавлен. Нажмите, чтобы подключить';
-
-  @override
-  String get setupNearbyTapEnterCode =>
-      'На телефоне показан код подключения. Нажмите, чтобы ввести его';
-
-  @override
-  String get setupNearbyTapApprove =>
-      'Нажмите здесь, затем «Разрешить» на телефоне';
-
-  @override
-  String get setupNearbyNeedsPairing =>
-      'Отсканируйте код выше или нажмите, чтобы ввести код подключения';
-
-  @override
-  String get setupOtherWays => 'Другие способы';
-
-  @override
-  String get setupWayQrTitle => 'Сканировать QR-код';
-
-  @override
-  String get setupWayQrHint =>
-      'Сканируйте в разделе «Беспроводная отладка» на другом телефоне';
-
-  @override
-  String get setupWayUsbTitle => 'USB-кабель';
-
-  @override
-  String get setupWayUsbHint => 'Нужен USB-кабель для передачи данных';
-
-  @override
-  String get setupWayCodeTitle => 'Код из шести цифр';
-
-  @override
-  String get setupWayCodeHint => 'Если телефон не может сканировать';
-
-  @override
-  String get setupWayIpTitle => 'IP-адрес';
-
-  @override
-  String get setupWayIpHint =>
-      'Для телефона в виртуальной сети или с уже включённым подключением по IP';
-
-  @override
-  String get setupUsbPageTitle => 'Подключение по кабелю';
-
-  @override
-  String get setupCodePageTitle => 'Подключение по коду';
-
-  @override
-  String get setupIpPageTitle => 'Подключение по IP-адресу';
-
-  @override
-  String get setupUsbWaitingTitle => 'Подключите телефон кабелем';
-
-  @override
-  String get setupUsbWaitingMessage =>
-      'Подключение произойдёт автоматически. На телефоне должна быть включена «Отладка по USB».';
-
-  @override
-  String get setupQrStepOpen =>
-      'На управляемом телефоне откройте Настройки › Для разработчиков › Беспроводная отладка';
-
-  @override
-  String get setupQrStepScan =>
-      'Нажмите «Подключить устройство с помощью QR-кода» и отсканируйте этот код';
-
-  @override
-  String get setupGenerateQr => 'Показать QR-код';
-
-  @override
-  String get setupHelpEntry => 'Не можете найти «Отладка по Wi-Fi»?';
-
-  @override
-  String get setupHelpTitle => 'Включить беспроводную отладку';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      'Откройте настройки телефона, найдите «Номер сборки» и нажмите 7 раз. «Параметры разработчика» включатся.';
-
-  @override
-  String get setupHelpStepWireless =>
-      'Найдите в настройках «Беспроводная отладка» и включите её.';
-
-  @override
-  String get setupHelpStepPair =>
-      'Откройте «Отладка по Wi-Fi». Выберите «Подключить устройство с помощью QR-кода», чтобы сканировать, или «Подключить устройство с помощью кода подключения», чтобы увидеть шесть цифр.';
-
-  @override
-  String get setupHelpBrands => 'Отличия по маркам';
-
-  @override
-  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      'Нажимайте «Версия OS» или «Версия MIUI». Включите также «Отладка по USB (Настройки безопасности)», иначе экран будет виден, но без управления.';
-
-  @override
-  String get setupHelpOppo => 'OPPO, OnePlus, realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '«Номер сборки» находится в разделе «Об устройстве › Версия». Если экран виден, но не управляется, включите «Отключить мониторинг разрешений».';
-
-  @override
-  String get setupHelpVivo => 'vivo, iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      'Нажимайте «Версия ПО». Если экран виден, но не управляется, найдите в параметрах разработчика пункт об имитации нажатий по USB и включите его.';
-
-  @override
-  String get setupHelpSamsung => 'Samsung';
-
-  @override
-  String get setupHelpSamsungNote =>
-      '«Номер сборки» находится в разделе «Сведения о телефоне › Сведения о ПО».';
-
-  @override
-  String get setupHelpHuawei => 'Huawei, HONOR';
-
-  @override
-  String get setupHelpHuaweiNote =>
-      'Переключатели находятся в разделе «Система и обновления › Для разработчиков».';
 
   @override
   String get setupIpHelp => 'Справка по подключению по IP';
@@ -6615,7 +6439,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'В разделе «Беспроводная отладка» выберите сопряжение по коду. Перенесите адрес, порт и шестизначный код из окна.';
+      'На телефоне откройте «Отладка по Wi-Fi» и выберите «Подключить устройство с помощью кода подключения».';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6623,7 +6447,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'Введите адрес и порт с экрана «Беспроводная отладка». В окне кода сопряжения указан другой порт.';
+      'Используйте адрес и порт с главной страницы «Отладка по Wi-Fi» на телефоне.';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6677,10 +6501,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'На телефоне показан запрос на отладку. Нажмите «Разрешить», чтобы продолжить. Если вы нажали «Отклонить» или запроса нет, нажмите «Проверить снова».';
 
   @override
-  String get setupEndingAttempt => 'Остановка подключения';
+  String get setupEndingAttempt => 'Завершение попытки подключения';
 
   @override
-  String get setupVerifyingConnection => 'Проверяем, подключён ли телефон';
+  String get setupVerifyingConnection =>
+      'Проверка состояния подключения телефона';
 
   @override
   String get setupPairingAndLocating => 'Сопряжение и поиск адреса телефона';
@@ -6689,7 +6514,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get setupEstablishing => 'Подключение к телефону';
 
   @override
-  String get setupIdentityMismatch => 'Это другой телефон';
+  String get setupIdentityMismatch => 'Устройство не совпадает';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6773,7 +6598,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'Сверьте имя телефона и серийный номер.';
+      'Выберите устройство ниже, чтобы продолжить настройку доступа по USB.';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -6943,14 +6768,118 @@ class AppLocalizationsRu extends AppLocalizations {
   String get devicesDisconnecting => 'Отключение…';
 
   @override
-  String get setupUsbHelpTitle => 'Включить отладку по USB';
-
-  @override
-  String get setupHelpStepUsb =>
-      'В настройках разработчика включите отладку по USB. Подключите кабель и разрешите отладку на телефоне.';
-
-  @override
   String get devicesViewCall => 'К звонку';
+
+  @override
+  String get devicesWelcomeMessage =>
+      'Подключите телефон с помощью кода подключения, QR-кода, USB или IP-адреса.';
+
+  @override
+  String get devicesRunningAppsOffline =>
+      'Подключитесь, чтобы увидеть запущенные приложения.';
+
+  @override
+  String get devicesFavoritesNeedConnection =>
+      'Подключите телефон, чтобы добавить избранные приложения.';
+
+  @override
+  String get setupQrGenerateHint =>
+      'Нажмите «Создать заново», чтобы получить QR-код для сопряжения.';
+
+  @override
+  String get setupQrScanHint =>
+      'На телефоне откройте «Отладка по Wi-Fi», выберите «Подключить устройство с помощью QR-кода» и отсканируйте этот код.';
+
+  @override
+  String get setupUsePairingCode => 'По коду подключения';
+
+  @override
+  String get setupPairingHelp => 'Справка по коду подключения';
+
+  @override
+  String get setupQrHelp => 'Справка по QR-коду';
+
+  @override
+  String get setupUsbHelp => 'Справка по USB-подключению';
+
+  @override
+  String get setupPairingHelpTitle => 'Справка по коду подключения';
+
+  @override
+  String get setupPairingHelpStep1 =>
+      'На телефоне включите «Параметры разработчика» и «Отладка по Wi-Fi».';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      'Выберите «Подключить устройство с помощью кода подключения». В FScrcpy введите адрес, порт и шестизначный код подключения из окна сопряжения.';
+
+  @override
+  String get setupPairingHelpStep3 =>
+      'Оставьте оба устройства в одной доступной сети, пока подключение не завершится.';
+
+  @override
+  String get setupQrHelpTitle => 'Справка по QR-коду';
+
+  @override
+  String get setupQrHelpStep1 =>
+      'На телефоне откройте «Отладка по Wi-Fi» в разделе «Параметры разработчика».';
+
+  @override
+  String get setupQrHelpStep2 =>
+      'Выберите «Подключить устройство с помощью QR-кода» и отсканируйте код, показанный в FScrcpy.';
+
+  @override
+  String get setupQrHelpStep3 =>
+      'Не закрывайте страницу «Отладка по Wi-Fi», пока телефон не появится на панели.';
+
+  @override
+  String get setupUsbHelpStep1 =>
+      'Соедините устройства USB-кабелем с поддержкой передачи данных.';
+
+  @override
+  String get setupUsbHelpStep2 =>
+      'На телефоне включите «Параметры разработчика» и «Отладка по USB».';
+
+  @override
+  String get setupUsbHelpStep3 =>
+      'Разрешите этому устройству доступ к USB-устройствам и подтвердите разрешение на отладку на телефоне.';
+
+  @override
+  String get setupModePairingCode => 'Код';
+
+  @override
+  String get setupModeQr => 'QR-код';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => 'Поиск устройств';
+
+  @override
+  String get setupRefresh => 'Обновить';
+
+  @override
+  String get setupDiscoverUnavailable => 'Не удалось выполнить поиск устройств';
+
+  @override
+  String get setupDiscoverEmptyTitle => 'Устройства не найдены';
+
+  @override
+  String get setupDiscoverEmptyMessage =>
+      'Проверьте отладку по Wi-Fi и сеть на телефоне, затем повторите поиск.';
+
+  @override
+  String get setupNearbyAndroidDevice => 'Android-устройство поблизости';
+
+  @override
+  String get setupAwaitingPairing => 'Готово к сопряжению';
+
+  @override
+  String get setupTrusted => 'Сопряжено';
+
+  @override
+  String get setupNeedsAuthorization => 'Нужно разрешение';
 
   @override
   String get transfersBatchWarning =>
@@ -8670,9 +8599,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Показывать только телефон и приложение, от которого пришло уведомление';
 
   @override
-  String get settingsRunningSection => 'Фон и сохранение';
-
-  @override
   String get settingsSaveLocationTitle => 'Папка для сохранения';
 
   @override
@@ -8680,9 +8606,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => 'Вернуть «Загрузки»';
-
-  @override
-  String get settingsAdvancedSection => 'Дополнительно и диагностика';
 
   @override
   String get settingsBackgroundOff => 'Выключено';
@@ -8722,10 +8645,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAllowBackground => 'Разрешить работу в фоне';
 
   @override
-  String get settingsMediaCacheTitle => 'Кеш медиафайлов';
+  String get settingsMediaCacheTitle => 'Файлы и хранилище';
 
   @override
-  String get settingsDataPreferencesTitle => 'Записи об устройствах';
+  String get settingsDataPreferencesTitle => 'Данные и диагностика';
 
   @override
   String get settingsAdbIdentityTitle => 'Ключ авторизации';
@@ -9758,9 +9681,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'Поиск по имени';
-
-  @override
-  String get pagesAppsSearchResults => 'Результаты';
 
   @override
   String get pagesAppsUnreadable => 'Сейчас не удаётся получить приложения';

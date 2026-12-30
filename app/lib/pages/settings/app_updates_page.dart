@@ -460,7 +460,6 @@ class _UpdatePrompt extends HookConsumerWidget {
         ? strings.settingsUpdateRestart
         : strings.settingsUpdateInstall;
     final canCancel = stage == AppUpdateStage.downloading;
-    final canInstall = update?.file != null;
     void later() => Navigator.pop(context);
     void open() => Navigator.pop(context, 'open');
 
@@ -579,7 +578,8 @@ class _UpdatePrompt extends HookConsumerWidget {
             AppProgressBar(
               value: canCancel ? update!.received / package.bytes : null,
             ),
-          if (!running && !canInstall)
+          if (stage == AppUpdateStage.downloadFailed ||
+              stage == AppUpdateStage.verificationFailed)
             AppButton(
               role: AppButtonRole.secondaryOnGlass,
               size: AppButtonSize.section,

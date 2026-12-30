@@ -1,4 +1,4 @@
-import 'package:fscrcpy/pages/notifications/widgets/alerts_offer.dart';
+import 'package:fscrcpy/pages/notifications/widgets/alerts_link.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -295,7 +295,7 @@ class NotificationsPage extends HookConsumerWidget {
             return GroupedListView(
               padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
               children: [
-                AlertsOffer(device: device),
+                AlertsLink(device: device),
                 EmptyContent(
                   icon: LucideIcons.bell,
 
@@ -329,7 +329,7 @@ class NotificationsPage extends HookConsumerWidget {
               itemCount: notifications.length + offset,
               findChildIndexCallback: (key) => indices[key],
               itemBuilder: (context, index) {
-                if (index == 0) return AlertsOffer(device: device);
+                if (index == 0) return AlertsLink(device: device);
                 if (hasStatus && index == 1) {
                   return StateNote(
                     context.l10n.pagesNotificationsPartial,

@@ -13,8 +13,9 @@ Future<void> chooseScreenRatio(
   BuildContext context,
   WidgetRef ref,
   String deviceId,
-  DevicePreferences preferences,
-) async {
+  DevicePreferences preferences, {
+  required bool independent,
+}) async {
   final source = ref.read(settingsManagementProvider);
   bool ownsScope() =>
       context.mounted &&
@@ -28,15 +29,30 @@ Future<void> chooseScreenRatio(
     ScreenAspectRatio.landscape: '16:9',
     ScreenAspectRatio.custom: l10n.controlRatioCustom,
   };
-  final choice = await showChoicePicker<ScreenAspectRatio>(
+  // 用记录区分取消选择和按独立窗口像素适配，不增加一种整机比例。
+  final current = preferences.remoteAspectRatio ?? ScreenAspectRatio.original;
+  final selected = await showChoicePicker<({ScreenAspectRatio? ratio})>(
     context: context,
-    title: (AppLocalizations l10n) => l10n.controlAspectRatio,
-    options: ScreenAspectRatio.values,
-    label: (l10n, option) => options(l10n)[option]!,
+    title: (l10n) => l10n.controlAspectRatio,
+    options: [
+      for (final ratio in ScreenAspectRatio.values) (ratio: ratio),
+      if (independent) (ratio: null),
+    ],
+    label: (l10n, option) => option.ratio == null
+        ? '${l10n.controlIndependentViews} · ${l10n.controlWindowPixels}'
+        : options(l10n)[option.ratio]!,
     isSelected: (option) =>
-        option == (preferences.remoteAspectRatio ?? ScreenAspectRatio.original),
+        option.ratio ==
+        (independent && RemoteDisplaySettings(preferences).usesWindowPixels
+            ? null
+            : current),
   );
-  if (choice == null || (!context.mounted || !ownsScope())) return;
+  if (selected == null || !context.mounted || !ownsScope()) return;
+  final choice =
+      selected.ratio ??
+      (current == ScreenAspectRatio.automatic
+          ? current
+          : ScreenAspectRatio.original);
   String? custom;
   if (choice == ScreenAspectRatio.custom) {
     final input = await askText(
@@ -45,7 +61,7 @@ Future<void> chooseScreenRatio(
       initial: preferences.remoteCustomRatio ?? '9:16',
       label: context.l10n.controlRatioCustomLabel,
     );
-    if (input == null || (!context.mounted || !ownsScope())) return;
+    if (input == null || !context.mounted || !ownsScope()) return;
     if (RemoteDisplaySettings.parseRatio(input) == null) {
       feedback(context, context.l10n.controlRatioInvalid);
       return;
@@ -64,6 +80,7 @@ Future<void> chooseScreenRatio(
           deviceId,
           DevicePreferences(
             remoteAspectRatio: choice,
+            fitWindowPixels: independent ? selected.ratio == null : null,
             remoteCustomRatio: custom,
           ),
         );

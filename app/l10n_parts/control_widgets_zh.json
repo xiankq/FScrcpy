@@ -296,13 +296,11 @@
   "controlClarity": "清晰度",
   "controlAdvancedQuality": "高级",
   "controlFrameRateLimit": "帧率上限",
-  "controlActiveScreens": "正在使用的画面",
   "controlShowNavigationKeys": "显示导航键",
   "controlMouseShortcuts": "鼠标右键返回，中键回主屏幕",
   "controlWakeOnStart": "新画面启动时点亮屏幕",
   "controlSleepOnLastClose": "关闭最后画面时熄屏",
   "controlStayAwake": "保持手机唤醒",
-  "controlScreenLayout": "屏幕布局",
   "controlAspectRatio": "屏幕比例",
   "controlRatioOriginal": "原始比例",
   "controlRatioAutomatic": "自动适应可用空间",
@@ -446,13 +444,8 @@
   "controlBackGestureNotice": "返回会操作对方的手机。点侧边把手可返回工作台或结束画面。",
   "controlConvertToAppWindow": "弹出为窗口",
   "controlKeyboard": "键盘",
-  "controlInputMethod": "用输入法打字",
   "controlPinWindow": "窗口置顶",
   "controlUnpinWindow": "取消置顶",
-  "controlClipboardOfferTitle": "自动同步剪贴板？",
-  "controlClipboardOfferMessage": "开启后，操作画面时在两边复制的文字会自动互通，包括密码。之后可以在设备管理里更改。",
-  "controlClipboardOfferAccept": "自动同步",
-  "controlClipboardOfferDecline": "不同步",
   "controlReviewActivities": "查看",
   "controlRotate": "旋转",
   "controlRotationUnchanged": "手机画面方向暂无变化，当前应用可能限制了旋转。",
@@ -501,5 +494,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "controlScreenshotCopyFailed": "截图已保存，复制失败",
+  "controlScreenBehavior": "屏幕行为",
+  "controlOtherDisplays": "打开其他屏幕"
 }

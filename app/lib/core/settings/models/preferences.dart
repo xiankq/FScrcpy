@@ -123,7 +123,7 @@ class DevicePreferences with _$DevicePreferences {
   /// 打开画面时自动播放手机声音；跟随用户在画面工具里的最近一次选择。
   final bool? audioOnOpen;
 
-  /// 鼠标右键返回、中键回主屏幕；关闭后原样发给手机。
+  /// 鼠标右键返回、中键回主屏幕；关闭后屏蔽右键和中键。
   final bool? mouseShortcuts;
   final bool? windowIme;
   final bool? fitWindowPixels;
@@ -165,7 +165,6 @@ class Preferences with _$Preferences {
     this.notificationAlerts = false,
     this.callAlerts = false,
     this.hideAlertContent = false,
-    this.alertsOffered = false,
     this.backGestureExplained = false,
     this.previewUpdates = false,
     this.adbBurstMode = true,
@@ -195,9 +194,6 @@ class Preferences with _$Preferences {
   /// 系统提醒只写应用名，不写通知标题和正文。
   final bool hideAlertContent;
 
-  /// 已在首次连接成功后问过是否开启提醒。
-  final bool alertsOffered;
-
   /// 已说明过返回手势会发给手机，要退出画面得用侧边把手。
   final bool backGestureExplained;
 
@@ -223,7 +219,6 @@ class Preferences with _$Preferences {
     notificationAlerts: patch.notificationAlerts ?? notificationAlerts,
     callAlerts: patch.callAlerts ?? callAlerts,
     hideAlertContent: patch.hideAlertContent ?? hideAlertContent,
-    alertsOffered: patch.alertsOffered ?? alertsOffered,
     backGestureExplained: patch.backGestureExplained ?? backGestureExplained,
     previewUpdates: patch.previewUpdates ?? previewUpdates,
     adbBurstMode: patch.adbBurstMode ?? adbBurstMode,
@@ -249,7 +244,6 @@ class PreferenceChanges with _$PreferenceChanges {
     this.notificationAlerts,
     this.callAlerts,
     this.hideAlertContent,
-    this.alertsOffered,
     this.backGestureExplained,
     this.previewUpdates,
     this.adbBurstMode,
@@ -281,7 +275,6 @@ class PreferenceChanges with _$PreferenceChanges {
   final bool? notificationAlerts;
   final bool? callAlerts;
   final bool? hideAlertContent;
-  final bool? alertsOffered;
   final bool? backGestureExplained;
   final bool? previewUpdates;
   final bool? adbBurstMode;

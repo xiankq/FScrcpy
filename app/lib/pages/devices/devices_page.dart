@@ -100,16 +100,9 @@ class DevicesPage extends HookConsumerWidget {
                               .contains(needle),
                         )
                         .toList();
-                    // 正在用的各占一张卡片；没连接的合成一张，排在最后。
-                    final groups = [
-                      for (final device in devices)
-                        if (!deviceAtRest(device)) [device],
-                      if (devices.any(deviceAtRest))
-                        devices.where(deviceAtRest).toList(),
-                    ];
                     final positions = {
-                      for (final (index, group) in groups.indexed)
-                        group.first.id: index,
+                      for (final (index, device) in devices.indexed)
+                        device.id: index,
                     };
                     return SliverMainAxisGroup(
                       slivers: [
@@ -182,28 +175,26 @@ class DevicesPage extends HookConsumerWidget {
                             SliverPadding(
                               padding: contentPadding,
                               sliver: SliverList.separated(
-                                itemCount: groups.length,
+                                itemCount: devices.length,
                                 findItemIndexCallback: (key) =>
                                     positions[(key as ValueKey<String>).value],
                                 separatorBuilder: (_, _) => const SizedBox(
                                   height: DesignTokens.spacingMd,
                                 ),
                                 itemBuilder: (context, index) {
-                                  final group = groups[index];
+                                  final device = devices[index];
                                   return SettingsGroup(
-                                    key: ValueKey(group.first.id),
+                                    key: ValueKey(device.id),
                                     children: [
-                                      for (final device in group)
-                                        DeviceCard(
-                                          key: ValueKey(device.id),
-                                          device: device,
-                                          selected:
-                                              split && device.id == currentId,
-                                          onOpen: split
-                                              ? () =>
-                                                    selection.value = device.id
-                                              : null,
-                                        ),
+                                      DeviceCard(
+                                        key: ValueKey(device.id),
+                                        device: device,
+                                        selected:
+                                            split && device.id == currentId,
+                                        onOpen: split
+                                            ? () => selection.value = device.id
+                                            : null,
+                                      ),
                                     ],
                                   );
                                 },

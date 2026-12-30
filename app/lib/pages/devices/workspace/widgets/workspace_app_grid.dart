@@ -1,6 +1,7 @@
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/router/remote_windows.dart';
+import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -21,7 +22,7 @@ const _appCardIconRounded = DesignTokens.roundedMd;
 const _minColumnWidth = _appCardIconSize + 2 * DesignTokens.spacingLg;
 const _maxColumns = 4;
 
-/// 常用与搜索结果按列排列。运行中的应用每行一个，留出窗口切换提示的位置。
+/// 常用应用按列排列。运行中的应用每行一个，留出窗口切换提示的位置。
 class WorkspaceAppGrid extends StatelessWidget {
   const WorkspaceAppGrid({
     super.key,
@@ -83,13 +84,27 @@ class WorkspaceAppGrid extends StatelessWidget {
                         header: true,
                         child: Text(title, style: type.sectionTitle),
                       ),
-                      if (actionLabel case final label?)
-                        AppButton(
-                          role: AppButtonRole.text,
-                          size: AppButtonSize.section,
-                          onPressed: onAction,
-                          label: label,
-                        ),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (running)
+                            IconButton(
+                              tooltip: context.l10n.pagesAppsSearchHint,
+                              onPressed: () => AppsRoute(
+                                deviceId: device.id,
+                                search: true,
+                              ).push<void>(context),
+                              icon: const Icon(AppIcons.search),
+                            ),
+                          if (actionLabel case final label?)
+                            AppButton(
+                              role: AppButtonRole.text,
+                              size: AppButtonSize.section,
+                              onPressed: onAction,
+                              label: label,
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

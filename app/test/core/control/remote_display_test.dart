@@ -122,6 +122,18 @@ void main() {
       isNull,
     );
   });
+  test('已保存的固定和自定义比例优先于旧窗口像素开关', () {
+    for (final ratio in ScreenAspectRatio.values) {
+      final settings = RemoteDisplaySettings(
+        DevicePreferences(remoteAspectRatio: ratio, fitWindowPixels: true),
+      );
+      expect(
+        settings.usesWindowPixels,
+        ratio == ScreenAspectRatio.automatic ||
+            ratio == ScreenAspectRatio.original,
+      );
+    }
+  });
   test('窗口偏好按设备保存，旧配置沿用默认值', () {
     const original = DevicePreferences(fitWindowPixels: true, windowIme: true);
     final patch = PreferenceCodec.decodeChanges({

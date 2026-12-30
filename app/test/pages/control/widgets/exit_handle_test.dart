@@ -46,10 +46,14 @@ void main() {
           .any((opacity) => opacity.opacity == 0),
       isTrue,
     );
-    for (final action in ['设备声音', '仅关手机屏幕', '键盘']) {
+    for (final action in ['设备声音', '更多', '键盘']) {
       expect(find.text(action), findsOneWidget);
     }
 
+    expect(find.text('刷新画面'), findsNothing);
+    await tester.tap(find.text('更多'));
+    await tester.pumpAndSettle();
+    expect(find.text('刷新画面'), findsOneWidget);
     await tester.tap(find.byTooltip('收起画面工具'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));

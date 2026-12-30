@@ -92,14 +92,12 @@ final class DeviceActions
 
   @override
   Future<QrPairingSession> beginQrPairing({
-    QrPairingSession? resume,
     String? deviceId,
     String? attemptId,
     SetupIdentity? identity,
   }) => _setupAction(
     'devices.pair.qr',
     () => _setup().beginQrPairing(
-      resume: resume,
       deviceId: deviceId,
       attemptId: attemptId,
       identity: identity,

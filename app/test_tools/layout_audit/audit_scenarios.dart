@@ -76,6 +76,7 @@ List<AuditScenario> auditScenarios() {
   return [
     // ----------------------------------------------------------- settings
     const AuditScenario('settings', location: '/settings'),
+    const AuditScenario('settings · alerts', location: '/settings/alerts'),
     AuditScenario(
       'settings · language picker',
       location: '/settings',
@@ -85,7 +86,7 @@ List<AuditScenario> auditScenarios() {
     ),
     AuditScenario(
       'settings · glass picker',
-      location: '/settings',
+      location: '/settings/appearance',
       scroll: false,
       act: (tester) => tapText(tester, l10n.settingsGlassTitle),
       expectText: () => l10n.settingsGlassOff,
@@ -203,28 +204,16 @@ List<AuditScenario> auditScenarios() {
     ),
     AuditScenario('gallery', location: device(p.id, '/gallery')),
     // --------------------------------------------------------- add device
-    const AuditScenario('add device', location: '/connection/add'),
     const AuditScenario(
       'add device · pairing code',
-      location: '/connection/form?pairing=true',
+      location: '/connection/add',
     ),
+    const AuditScenario('add device · qr', location: '/connection/qr'),
     const AuditScenario('add device · usb', location: '/connection/usb'),
     const AuditScenario('add device · ip', location: '/connection/form'),
-    AuditScenario(
-      'add device · help',
-      location: '/connection/usb',
-      act: (tester) async {
-        await tapText(tester, l10n.setupUsbHelpTitle);
-        await settle(tester);
-        // The next section is built lazily when the steps fill the viewport.
-        final brands = find.text(l10n.setupHelpBrands);
-        if (brands.evaluate().isEmpty) {
-          await tester.dragUntilVisible(
-            brands, find.byType(ListView).hitTestable().last, const Offset(0, -220),
-          );
-        }
-      },
-      expectText: () => l10n.setupHelpBrands,
+    const AuditScenario(
+      'add device · discovery',
+      location: '/connection/discovery',
     ),
     AuditScenario(
       'add device · wireless for device',

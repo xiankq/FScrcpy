@@ -4,6 +4,8 @@ import 'dart:ffi' show Abi;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fscrcpy/core/platform/app_info.dart';
 import 'package:fscrcpy/core/platform/app_release.dart';
+import 'package:fscrcpy/core/platform/app_update_notifier.dart';
+import 'package:fscrcpy/core/platform/models/app_update_state.dart';
 import 'package:fscrcpy/core/platform/app_update_provider.dart';
 import 'package:fscrcpy/core/platform/app_update_target.dart';
 import 'package:fscrcpy/core/platform/models/app_update_package.dart';
@@ -25,7 +27,7 @@ void main() {
     const Size(1120, 430),
     const Size(320, 700),
   ]) {
-    testWidgets('$size 有可校验安装包时优先下载，能选择镜像并保留发布页', (tester) async {
+    testWidgets('$size 有可校验安装包时优先下载，默认自动换源并保留发布页', (tester) async {
       final url = Uri.parse(
         'https://github.com/project/app/releases/tag/v0.2.0',
       );
@@ -63,6 +65,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, '下载更新'), findsOneWidget);
       expect(find.text('前往发布页'), findsOneWidget);
+      expect(find.textContaining('下载源'), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, '下载更新'));
+      await tester.pumpAndSettle();
       final source = find.text('下载源 · 自动');
       await tester.ensureVisible(source);
       await tester.pumpAndSettle();
@@ -236,6 +241,7 @@ Future<void> _showUpdates(
           () => _RecordingPreferences(saved ?? []),
         ),
         appUpdateReaderProvider.overrideWithValue(readReleases),
+        appUpdateProvider.overrideWith(_FailedUpdate.new),
       ],
       child: MaterialApp(
         theme: ConnectTokens.theme(brightness),
@@ -249,6 +255,13 @@ Future<void> _showUpdates(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+class _FailedUpdate extends AppUpdateNotifier {
+  @override
+  Future<void> download(AppRelease release, {String? source}) async {
+    state = AppUpdateState(release, AppUpdateStage.downloadFailed);
+  }
 }
 
 class _RecordingPreferences extends FixedPreferences {

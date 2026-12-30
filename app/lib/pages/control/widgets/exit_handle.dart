@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -18,7 +20,15 @@ import 'package:fscrcpy/widgets/glass/glass_tooltip.dart';
 import 'package:fscrcpy/styles/locale.dart';
 
 class ExitHandle extends StatefulWidget {
-  const ExitHandle({super.key, required this.tools, this.soundControl});
+  const ExitHandle({
+    super.key,
+    required this.tools,
+    this.soundControl,
+    this.onTop,
+    this.onToggleOnTop,
+  });
+  final ValueListenable<bool>? onTop;
+  final VoidCallback? onToggleOnTop;
   final RemoteTools tools;
   final Widget? soundControl;
   static const initialTopFraction = 0.44;
@@ -289,65 +299,15 @@ class _ExitHandleState extends State<ExitHandle> with TickerProviderStateMixin {
                               context.l10n.controlConnectionUnverified,
                           onCollapse: closePanel,
                         ),
-                        LayoutBuilder(
-                          builder: (context, limits) {
-                            final tileWidth =
-                                limits.maxWidth /
-                                (limits.maxWidth < 192 ? 2 : 3);
-                            return Wrap(
-                              children: [
-                                for (final action in [
-                                  if (!tools.readOnly)
-                                    widget.soundControl ??
-                                        RemoteToolAction(
-                                          icon: LucideIcons.volume2,
-                                          label: context.l10n.controlAudioLabel,
-                                        ),
-                                  for (final tool in [
-                                    tools.screenshotTool(context.l10n),
-                                    if (!tools.readOnly) ...[
-                                      tools.refreshTool(context.l10n),
-
-                                      RemoteToolItem(
-                                        icon: LucideIcons.keyboard,
-                                        label: context.l10n.controlKeyboard,
-                                        onPressed: tools.onKeyboard,
-                                      ),
-                                      tools.rotateTool(context.l10n),
-                                      RemoteToolItem(
-                                        icon: LucideIcons.gauge,
-                                        label: context.l10n.controlClarity,
-                                        onPressed: openQuality,
-                                      ),
-                                      tools.windowTool(context.l10n),
-                                    ],
-                                    ?tools.switchTool(context.l10n),
-                                  ])
-                                    RemoteToolAction(
-                                      icon: tool.icon,
-                                      label: tool.label,
-                                      onPressed: closeThen(tool.onPressed),
-                                    ),
-                                ])
-                                  SizedBox(width: tileWidth, child: action),
-                              ],
-                            );
-                          },
+                        _ToolGrid(
+                          tools: tools,
+                          sound: widget.soundControl,
+                          openQuality: openQuality,
+                          closeThen: closeThen,
+                          onTop: widget.onTop,
+                          onToggleOnTop: widget.onToggleOnTop,
                         ),
                         const Divider(),
-                        for (final tool in [
-                          if (!tools.readOnly)
-                            tools.screenOffTool(context.l10n),
-                          if (!tools.readOnly) tools.lockTool(context.l10n),
-                        ])
-                          AppButton(
-                            size: AppButtonSize.section,
-                            role: AppButtonRole.secondaryOnGlass,
-                            expand: true,
-                            icon: tool.icon,
-                            label: tool.label,
-                            onPressed: closeThen(tool.onPressed),
-                          ),
                         if (tools.onWorkbench != null)
                           AppButton(
                             role: AppButtonRole.primary,
@@ -504,5 +464,99 @@ class RemoteToolAction extends StatelessWidget {
     return description == null
         ? action
         : AppTooltip(message: description!, child: action);
+  }
+}
+
+class _ToolGrid extends StatefulWidget {
+  const _ToolGrid({
+    required this.tools,
+    required this.sound,
+    required this.openQuality,
+    required this.closeThen,
+    required this.onTop,
+    required this.onToggleOnTop,
+  });
+  final RemoteTools tools;
+  final Widget? sound;
+  final VoidCallback? openQuality, onToggleOnTop;
+  final VoidCallback? Function(VoidCallback?) closeThen;
+  final ValueListenable<bool>? onTop;
+
+  @override
+  State<_ToolGrid> createState() => _ToolGridState();
+}
+
+class _ToolGridState extends State<_ToolGrid> {
+  bool more = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tools = widget.tools;
+    final strings = context.l10n;
+    Widget item(RemoteToolItem tool) => RemoteToolAction(
+      icon: tool.icon,
+      label: tool.label,
+      onPressed: widget.closeThen(tool.onPressed),
+    );
+    final extra = [
+      if (!tools.readOnly) ...[
+        item(tools.rotateTool(strings)),
+        if (tools.onScreenOff != null) item(tools.screenOffTool(strings)),
+        if (tools.onConvert != null || tools.onMoveToPhone != null)
+          item(tools.windowTool(strings)),
+        item(tools.refreshTool(strings)),
+        if (tools.onLock != null) item(tools.lockTool(strings)),
+      ],
+      if (tools.switchTool(strings) case final tool?) item(tool),
+      if (widget.onTop case final pinned?)
+        ValueListenableBuilder(
+          valueListenable: pinned,
+          builder: (_, value, _) => RemoteToolAction(
+            icon: value ? LucideIcons.pinOff : LucideIcons.pin,
+            label: value
+                ? strings.controlUnpinWindow
+                : strings.controlPinWindow,
+            onPressed: widget.closeThen(widget.onToggleOnTop),
+          ),
+        ),
+    ];
+    final actions = [
+      if (!tools.readOnly)
+        widget.sound ??
+            RemoteToolAction(
+              icon: LucideIcons.volume2,
+              label: strings.controlAudioLabel,
+            ),
+      item(tools.screenshotTool(strings)),
+      if (!tools.readOnly) ...[
+        RemoteToolAction(
+          icon: LucideIcons.keyboard,
+          label: strings.controlKeyboard,
+          onPressed: widget.closeThen(tools.onKeyboard),
+        ),
+        RemoteToolAction(
+          icon: LucideIcons.gauge,
+          label: strings.controlClarity,
+          onPressed: widget.closeThen(widget.openQuality),
+        ),
+      ],
+      if (extra.isNotEmpty && !tools.readOnly)
+        RemoteToolAction(
+          icon: more ? LucideIcons.chevronUp : LucideIcons.ellipsis,
+          label: strings.filesMore,
+          onPressed: () => setState(() => more = !more),
+        ),
+      if (more || tools.readOnly) ...extra,
+    ];
+    return LayoutBuilder(
+      builder: (_, limits) {
+        final width = limits.maxWidth / (limits.maxWidth < 192 ? 2 : 3);
+        return Wrap(
+          children: [
+            for (final action in actions) SizedBox(width: width, child: action),
+          ],
+        );
+      },
+    );
   }
 }

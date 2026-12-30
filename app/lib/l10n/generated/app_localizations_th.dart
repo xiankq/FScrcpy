@@ -699,9 +699,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get controlFrameRateLimit => 'อัตราเฟรมสูงสุด';
 
   @override
-  String get controlActiveScreens => 'หน้าจอที่ใช้อยู่';
-
-  @override
   String get controlShowNavigationKeys => 'แสดงปุ่มการนำทาง';
 
   @override
@@ -716,9 +713,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get controlStayAwake => 'เปิดหน้าจอโทรศัพท์ค้างไว้';
-
-  @override
-  String get controlScreenLayout => 'เลย์เอาต์หน้าจอ';
 
   @override
   String get controlAspectRatio => 'สัดส่วนภาพ';
@@ -1009,26 +1003,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get controlKeyboard => 'แป้นพิมพ์';
 
   @override
-  String get controlInputMethod => 'พิมพ์ด้วยวิธีป้อนข้อมูล';
-
-  @override
   String get controlPinWindow => 'ตรึงไว้บนสุด';
 
   @override
   String get controlUnpinWindow => 'เลิกตรึง';
-
-  @override
-  String get controlClipboardOfferTitle => 'ซิงค์คลิปบอร์ดอัตโนมัติไหม';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      'ขณะใช้หน้าจอโทรศัพท์ ข้อความที่คัดลอกจากฝั่งใดก็ตามจะแชร์ไปอีกฝั่ง รวมถึงรหัสผ่าน เปลี่ยนได้ในการจัดการอุปกรณ์';
-
-  @override
-  String get controlClipboardOfferAccept => 'ซิงค์อัตโนมัติ';
-
-  @override
-  String get controlClipboardOfferDecline => 'ไม่ซิงค์';
 
   @override
   String get controlReviewActivities => 'ดู';
@@ -1144,6 +1122,16 @@ class AppLocalizationsTh extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return 'ปัจจุบัน · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed =>
+      'บันทึกภาพหน้าจอแล้ว แต่คัดลอกไม่สำเร็จ';
+
+  @override
+  String get controlScreenBehavior => 'การทำงานของหน้าจอ';
+
+  @override
+  String get controlOtherDisplays => 'เปิดจออื่น';
 
   @override
   String get coreFilesExecutorClosed => 'การดำเนินการกับไฟล์หยุดรับงานใหม่แล้ว';
@@ -5657,20 +5645,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'อนุญาตการแก้ไขข้อบกพร่องในโทรศัพท์ Android ที่ต้องการควบคุม อนุญาตเฉพาะอุปกรณ์ที่เชื่อถือเท่านั้น';
 
   @override
-  String get devicesAlertsOfferTitle =>
-      'รับการแจ้งเตือนของโทรศัพท์บนอุปกรณ์นี้ไหม';
-
-  @override
-  String get devicesAlertsOfferMessage =>
-      'เมื่ออนุญาตแล้ว อุปกรณ์นี้จะแสดงการแจ้งเตือนที่เลือกด้านล่าง';
-
-  @override
-  String get devicesAlertsOfferAccept => 'เปิดการแจ้งเตือน';
-
-  @override
-  String get devicesAlertsOfferDecline => 'ไม่ต้อง';
-
-  @override
   String get devicesSwitchToIp => 'เปลี่ยนเป็นการเชื่อมต่อผ่าน IP';
 
   @override
@@ -5713,14 +5687,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get devicesConnectionDiagnostics => 'การวินิจฉัยการเชื่อมต่อ';
 
   @override
-  String get devicesDisplayAndControl => 'การแสดงผลและการควบคุม';
-
-  @override
   String get devicesClipboardSync => 'ซิงค์คลิปบอร์ดอัตโนมัติ';
-
-  @override
-  String get devicesClipboardSyncSubtitle =>
-      'ซิงค์ข้อความที่คัดลอกทั้งสองฝั่งขณะเชื่อมต่อ';
 
   @override
   String get devicesDisconnectDevice => 'ยกเลิกการเชื่อมต่อโทรศัพท์';
@@ -6236,7 +6203,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get setupRegenerate => 'สร้างใหม่';
 
   @override
-  String get setupMissingDevice => 'เลือกโทรศัพท์ที่จะตั้งค่าก่อน';
+  String get setupMissingDevice =>
+      'โปรดตรวจสอบก่อนว่าจะกำหนดค่าโทรศัพท์เครื่องใด';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6258,7 +6226,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'โทรศัพท์จะเชื่อมต่อใหม่ด้วยวิธีใหม่ หน้าจอที่เปิดอยู่และการโอนอาจหยุดชะงัก';
+      'จะใช้ข้อมูลระบุตัวตนสำหรับการให้สิทธิ์ของโทรศัพท์เครื่องนี้ซ้ำและยืนยันเป้าหมาย การเชื่อมต่อและกิจกรรมปัจจุบันอาจหยุดชะงัก ข้อมูลอุปกรณ์จะอัปเดตหลังจากยืนยันสำเร็จเท่านั้น';
 
   @override
   String get setupApplyAndConnect => 'ใช้และเชื่อมต่อ';
@@ -6277,147 +6245,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => 'อุปกรณ์ใกล้เคียง';
-
-  @override
-  String get setupNearbyScanning => 'กำลังค้นหาโทรศัพท์ใกล้เคียง…';
-
-  @override
-  String get setupNearbyEmpty =>
-      'ยังไม่พบ ให้เชื่อมต่อโทรศัพท์กับ Wi-Fi เดียวกับอุปกรณ์นี้ แล้วเปิด “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” โทรศัพท์จะปรากฏที่นี่';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return 'โทรศัพท์ใหม่ · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => 'โทรศัพท์ใหม่';
-
-  @override
-  String get setupNearbyTapConnect => 'เพิ่มแล้ว แตะเพื่อเชื่อมต่อ';
-
-  @override
-  String get setupNearbyTapEnterCode =>
-      'โทรศัพท์กำลังแสดงรหัสการจับคู่ แตะเพื่อป้อน';
-
-  @override
-  String get setupNearbyTapApprove => 'แตะที่นี่ แล้วแตะ “อนุญาต” ในโทรศัพท์';
-
-  @override
-  String get setupNearbyNeedsPairing =>
-      'สแกนโค้ดด้านบน หรือแตะที่นี่เพื่อป้อนรหัสการจับคู่';
-
-  @override
-  String get setupOtherWays => 'วิธีอื่น';
-
-  @override
-  String get setupWayQrTitle => 'สแกนคิวอาร์โค้ด';
-
-  @override
-  String get setupWayQrHint =>
-      'สแกนจากเมนูการแก้ไขข้อบกพร่องแบบไร้สายของอีกเครื่อง';
-
-  @override
-  String get setupWayUsbTitle => 'สาย USB';
-
-  @override
-  String get setupWayUsbHint => 'ใช้สาย USB ที่ถ่ายโอนข้อมูลได้';
-
-  @override
-  String get setupWayCodeTitle => 'รหัสหกหลัก';
-
-  @override
-  String get setupWayCodeHint => 'ใช้เมื่อโทรศัพท์สแกนไม่ได้';
-
-  @override
-  String get setupWayIpTitle => 'ที่อยู่ IP';
-
-  @override
-  String get setupWayIpHint =>
-      'สำหรับโทรศัพท์ในเครือข่ายเสมือน หรือเปิดการเชื่อมต่อ IP ไว้แล้ว';
-
-  @override
-  String get setupUsbPageTitle => 'เชื่อมต่อด้วยสาย';
-
-  @override
-  String get setupCodePageTitle => 'เชื่อมต่อด้วยรหัส';
-
-  @override
-  String get setupIpPageTitle => 'เชื่อมต่อด้วยที่อยู่ IP';
-
-  @override
-  String get setupUsbWaitingTitle => 'เสียบสายเข้ากับโทรศัพท์';
-
-  @override
-  String get setupUsbWaitingMessage =>
-      'จะเชื่อมต่อโดยอัตโนมัติ ต้องเปิด “การแก้ไขข้อบกพร่อง USB” ก่อน';
-
-  @override
-  String get setupQrStepOpen =>
-      'บนโทรศัพท์ที่ต้องการควบคุม เปิดการตั้งค่า › ตัวเลือกสำหรับนักพัฒนา › การแก้ไขข้อบกพร่องแบบไร้สาย';
-
-  @override
-  String get setupQrStepScan =>
-      'แตะ “จับคู่อุปกรณ์ด้วยคิวอาร์โค้ด” แล้วสแกนโค้ดนี้';
-
-  @override
-  String get setupGenerateQr => 'แสดงคิวอาร์โค้ด';
-
-  @override
-  String get setupHelpEntry => 'หา “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” ไม่เจอ?';
-
-  @override
-  String get setupHelpTitle => 'เปิดการแก้ไขข้อบกพร่องไร้สาย';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      'เปิด “การตั้งค่า” ในโทรศัพท์ ค้นหา “หมายเลขบิลด์” แล้วแตะ 7 ครั้ง “ตัวเลือกสำหรับนักพัฒนาแอป” จะเปิดขึ้น';
-
-  @override
-  String get setupHelpStepWireless =>
-      'ค้นหา “การแก้ไขข้อบกพร่องไร้สาย” ในการตั้งค่าแล้วเปิดใช้';
-
-  @override
-  String get setupHelpStepPair =>
-      'เปิด “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” เลือก “จับคู่อุปกรณ์ด้วยคิวอาร์โค้ด” เพื่อสแกน หรือ “จับคู่อุปกรณ์ด้วยรหัสการจับคู่” เพื่อดูรหัสหกหลัก';
-
-  @override
-  String get setupHelpBrands => 'ความแตกต่างของแต่ละยี่ห้อ';
-
-  @override
-  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      'ให้แตะ “เวอร์ชัน OS” หรือ “เวอร์ชัน MIUI” และเปิด “การแก้ไขข้อบกพร่อง USB (การตั้งค่าความปลอดภัย)” ด้วย ไม่เช่นนั้นจะดูได้อย่างเดียวแต่ควบคุมไม่ได้';
-
-  @override
-  String get setupHelpOppo => 'OPPO, OnePlus, realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '“หมายเลขบิลด์” อยู่ใน เกี่ยวกับอุปกรณ์ › เวอร์ชัน หากเห็นภาพแต่ควบคุมไม่ได้ ให้เปิด “ปิดใช้การตรวจสอบสิทธิ์”';
-
-  @override
-  String get setupHelpVivo => 'vivo, iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      'ให้แตะ “เวอร์ชันซอฟต์แวร์” หากเห็นภาพแต่ควบคุมไม่ได้ ให้มองหาตัวเลือกจำลองการแตะผ่าน USB ในตัวเลือกสำหรับนักพัฒนาแอปแล้วเปิด';
-
-  @override
-  String get setupHelpSamsung => 'Samsung';
-
-  @override
-  String get setupHelpSamsungNote =>
-      '“หมายเลขบิลด์” อยู่ใน เกี่ยวกับโทรศัพท์ › ข้อมูลซอฟต์แวร์';
-
-  @override
-  String get setupHelpHuawei => 'Huawei, HONOR';
-
-  @override
-  String get setupHelpHuaweiNote =>
-      'สวิตช์อยู่ใน ระบบและการอัปเดต › ตัวเลือกนักพัฒนา';
 
   @override
   String get setupIpHelp => 'ความช่วยเหลือเรื่องการเชื่อมต่อผ่าน IP';
@@ -6458,7 +6285,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'เลือกจับคู่ด้วยรหัสในการแก้ไขข้อบกพร่องแบบไร้สาย แล้วกรอกที่อยู่ พอร์ต และรหัส 6 หลักที่แสดง';
+      'ในโทรศัพท์ ให้เปิด “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” แล้วเลือก “จับคู่อุปกรณ์ด้วยรหัสการจับคู่”';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6466,7 +6293,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'ใช้ที่อยู่และพอร์ตจากหน้าการแก้ไขข้อบกพร่องแบบไร้สาย พอร์ตในหน้าต่างรหัสการจับคู่เป็นคนละพอร์ต';
+      'ใช้ที่อยู่และพอร์ตจากหน้าหลักของ “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” ในโทรศัพท์';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6520,11 +6347,11 @@ class AppLocalizationsTh extends AppLocalizations {
       'โทรศัพท์กำลังแสดงข้อความขอสิทธิ์แก้ไขข้อบกพร่อง แตะ “อนุญาต” เพื่อดำเนินการต่อ หากแตะ “ปฏิเสธ” ไปแล้วหรือไม่เห็นข้อความ ให้แตะ “ตรวจสอบอีกครั้ง”';
 
   @override
-  String get setupEndingAttempt => 'กำลังหยุดการเชื่อมต่อ';
+  String get setupEndingAttempt => 'กำลังสิ้นสุดการพยายามเชื่อมต่อนี้';
 
   @override
   String get setupVerifyingConnection =>
-      'กำลังตรวจสอบว่าโทรศัพท์เชื่อมต่อแล้วหรือยัง';
+      'กำลังตรวจสอบสถานะการเชื่อมต่อของโทรศัพท์';
 
   @override
   String get setupPairingAndLocating => 'กำลังจับคู่และค้นหาที่อยู่ของโทรศัพท์';
@@ -6533,7 +6360,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get setupEstablishing => 'กำลังเชื่อมต่อกับโทรศัพท์';
 
   @override
-  String get setupIdentityMismatch => 'ไม่ใช่โทรศัพท์เครื่องเดิม';
+  String get setupIdentityMismatch => 'ข้อมูลระบุตัวตนของอุปกรณ์ไม่ตรงกัน';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6616,7 +6443,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'ตรวจสอบชื่อและหมายเลขซีเรียลของโทรศัพท์';
+      'เลือกอุปกรณ์ด้านล่างเพื่อให้สิทธิ์ USB ต่อ';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -6785,14 +6612,117 @@ class AppLocalizationsTh extends AppLocalizations {
   String get devicesDisconnecting => 'กำลังตัดการเชื่อมต่อ…';
 
   @override
-  String get setupUsbHelpTitle => 'เปิดการแก้ไขข้อบกพร่อง USB';
-
-  @override
-  String get setupHelpStepUsb =>
-      'เปิดการแก้ไขข้อบกพร่อง USB ในตัวเลือกสำหรับนักพัฒนา ต่อสายแล้วอนุญาตบนโทรศัพท์';
-
-  @override
   String get devicesViewCall => 'ดูสายเรียกเข้า';
+
+  @override
+  String get devicesWelcomeMessage =>
+      'เชื่อมต่อโทรศัพท์ด้วยรหัสการจับคู่ คิวอาร์โค้ด USB หรือที่อยู่ IP';
+
+  @override
+  String get devicesRunningAppsOffline => 'เชื่อมต่อเพื่อดูแอปที่ทำงานอยู่';
+
+  @override
+  String get devicesFavoritesNeedConnection =>
+      'เชื่อมต่อโทรศัพท์เพื่อเพิ่มแอปโปรด';
+
+  @override
+  String get setupQrGenerateHint =>
+      'แตะ “สร้างใหม่” เพื่อรับคิวอาร์โค้ดสำหรับจับคู่';
+
+  @override
+  String get setupQrScanHint =>
+      'ในโทรศัพท์ ให้เปิด “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” เลือก “จับคู่อุปกรณ์ด้วยคิวอาร์โค้ด” แล้วสแกนรหัสนี้';
+
+  @override
+  String get setupUsePairingCode => 'ใช้รหัสการจับคู่';
+
+  @override
+  String get setupPairingHelp => 'ความช่วยเหลือเรื่องรหัสการจับคู่';
+
+  @override
+  String get setupQrHelp => 'ความช่วยเหลือเรื่องคิวอาร์โค้ด';
+
+  @override
+  String get setupUsbHelp => 'ความช่วยเหลือเรื่องการเชื่อมต่อ USB';
+
+  @override
+  String get setupPairingHelpTitle => 'ความช่วยเหลือเรื่องรหัสการจับคู่';
+
+  @override
+  String get setupPairingHelpStep1 =>
+      'ในโทรศัพท์ ให้เปิด “ตัวเลือกสำหรับนักพัฒนาแอป” และ “การแก้ไขข้อบกพร่องผ่าน Wi-Fi”';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      'เลือก “จับคู่อุปกรณ์ด้วยรหัสการจับคู่” แล้วป้อนที่อยู่ พอร์ต และรหัสการจับคู่ 6 หลักที่แสดงในหน้าต่างการจับคู่ลงใน FScrcpy';
+
+  @override
+  String get setupPairingHelpStep3 =>
+      'ให้ทั้งสองอุปกรณ์อยู่ในเครือข่ายเดียวกันที่เข้าถึงกันได้จนกว่าการเชื่อมต่อจะเสร็จ';
+
+  @override
+  String get setupQrHelpTitle => 'ความช่วยเหลือเรื่องคิวอาร์โค้ด';
+
+  @override
+  String get setupQrHelpStep1 =>
+      'ในโทรศัพท์ ให้เปิด “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” ใน “ตัวเลือกสำหรับนักพัฒนาแอป”';
+
+  @override
+  String get setupQrHelpStep2 =>
+      'เลือก “จับคู่อุปกรณ์ด้วยคิวอาร์โค้ด” แล้วสแกนรหัสที่แสดงใน FScrcpy';
+
+  @override
+  String get setupQrHelpStep3 =>
+      'เปิดหน้า “การแก้ไขข้อบกพร่องผ่าน Wi-Fi” ค้างไว้จนกว่าโทรศัพท์จะปรากฏในหน้าหลักอุปกรณ์';
+
+  @override
+  String get setupUsbHelpStep1 =>
+      'เชื่อมต่ออุปกรณ์ด้วยสาย USB ที่รองรับการรับส่งข้อมูล';
+
+  @override
+  String get setupUsbHelpStep2 =>
+      'ในโทรศัพท์ ให้เปิด “ตัวเลือกสำหรับนักพัฒนาแอป” และ “การแก้ไขข้อบกพร่อง USB”';
+
+  @override
+  String get setupUsbHelpStep3 =>
+      'อนุญาตให้อุปกรณ์นี้เข้าถึงอุปกรณ์ USB และยืนยันการให้สิทธิ์แก้ไขข้อบกพร่องในโทรศัพท์';
+
+  @override
+  String get setupModePairingCode => 'รหัส';
+
+  @override
+  String get setupModeQr => 'คิวอาร์โค้ด';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => 'ค้นหาอุปกรณ์';
+
+  @override
+  String get setupRefresh => 'รีเฟรช';
+
+  @override
+  String get setupDiscoverUnavailable => 'ค้นหาอุปกรณ์ไม่ได้';
+
+  @override
+  String get setupDiscoverEmptyTitle => 'ไม่พบอุปกรณ์';
+
+  @override
+  String get setupDiscoverEmptyMessage =>
+      'ตรวจสอบการแก้ไขข้อบกพร่องผ่าน Wi-Fi และเครือข่ายในโทรศัพท์ แล้วค้นหาอีกครั้ง';
+
+  @override
+  String get setupNearbyAndroidDevice => 'อุปกรณ์ Android ใกล้เคียง';
+
+  @override
+  String get setupAwaitingPairing => 'พร้อมจับคู่';
+
+  @override
+  String get setupTrusted => 'จับคู่แล้ว';
+
+  @override
+  String get setupNeedsAuthorization => 'ต้องให้สิทธิ์';
 
   @override
   String get transfersBatchWarning =>
@@ -8431,9 +8361,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'แสดงเฉพาะโทรศัพท์และแอปที่มีการแจ้งเตือนใหม่';
 
   @override
-  String get settingsRunningSection => 'พื้นหลังและการบันทึก';
-
-  @override
   String get settingsSaveLocationTitle => 'ตำแหน่งที่บันทึก';
 
   @override
@@ -8441,9 +8368,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => 'กลับไปใช้ “ดาวน์โหลด”';
-
-  @override
-  String get settingsAdvancedSection => 'ขั้นสูงและการแก้ปัญหา';
 
   @override
   String get settingsBackgroundOff => 'ปิดอยู่';
@@ -8483,10 +8407,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsAllowBackground => 'อนุญาตให้ทำงานเบื้องหลัง';
 
   @override
-  String get settingsMediaCacheTitle => 'แคชสื่อ';
+  String get settingsMediaCacheTitle => 'ไฟล์และพื้นที่จัดเก็บ';
 
   @override
-  String get settingsDataPreferencesTitle => 'ข้อมูลและการกู้คืน';
+  String get settingsDataPreferencesTitle => 'ข้อมูลและการแก้ปัญหา';
 
   @override
   String get settingsAdbIdentityTitle => 'คีย์การให้สิทธิ์';
@@ -9500,9 +9424,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'ค้นหาแอป';
-
-  @override
-  String get pagesAppsSearchResults => 'ผลการค้นหา';
 
   @override
   String get pagesAppsUnreadable => 'อ่านแอปไม่ได้ในขณะนี้';

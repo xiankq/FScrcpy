@@ -1,3 +1,4 @@
+import 'package:fscrcpy/router/app_router.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -87,6 +88,21 @@ class DataPreferencesPage extends HookConsumerWidget {
             ],
           ),
           SectionFooter(context.l10n.settingsRecordsFooter),
+          const SizedBox(height: DesignTokens.componentListSectionGap),
+          SettingsGroup(
+            children: [
+              SettingsRow(
+                icon: LucideIcons.keyRound,
+                title: context.l10n.settingsAdbIdentityTitle,
+                onTap: () => const AdbIdentityRoute().push<void>(context),
+              ),
+              SettingsRow(
+                icon: LucideIcons.scrollText,
+                title: context.l10n.settingsRuntimeLogsTitle,
+                onTap: () => const RuntimeLogsRoute().push<void>(context),
+              ),
+            ],
+          ),
         ],
       ),
     );

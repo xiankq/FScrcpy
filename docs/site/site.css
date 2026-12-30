@@ -510,15 +510,13 @@ main:focus { outline: none; }
 .ui-btn.tonal { background: var(--block); }
 
 .ui-card { margin-top: 12px; padding: 16px; border-radius: var(--r-xl); background: var(--card); }
-.ui-quick { background: transparent; display: grid; grid-template-columns: repeat(3, 1fr); }
+.ui-quick { display: grid; grid-template-columns: repeat(4, 1fr); }
 .ui-quick span { display: grid; justify-items: center; gap: 6px; }
 .ui-quick .tile { width: 52px; height: 52px; border-radius: 16px; }
 .ui-quick em, .ui-app-row em { font-style: normal; font-size: 13px; }
 .ui-card-head { display: flex; justify-content: space-between; font-size: 15px; }
 .ui-link { color: var(--primary); font-size: 14px; font-weight: 600; }
 .ui-online { color: var(--success); }
-.ui-search { display: flex; gap: 8px; align-items: center; border-radius: 99px; padding: 5px 12px; background: var(--block); color: var(--text-secondary); font-size: 14px; }
-.ui-search .i { width: 16px; height: 16px; }
 .ui-app-row { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 8px; }
 .ui-app-row span { display: grid; justify-items: center; gap: 6px; }
 .ui-app-row img { width: 40px; height: 40px; }
@@ -528,11 +526,9 @@ main:focus { outline: none; }
 .ui-running-app .ui-link { margin-left: auto; font-weight: 400; }
 @media (width > 640px) {
   .win-main .page-bar { height: 50px; }
-  .ui-hero-card { grid-template-columns: auto 1fr auto; gap: 16px; padding: 16px; align-items: center; }
-  .ui-phone-outline { grid-area: 1 / 1; width: 66px; height: 120px; }
-  .ui-hero-actions { grid-column: 3; grid-template-columns: 178px; }
-  .ui-quick { padding: 4px 0 14px; }
-  .ui-quick .tile { opacity: .88; }
+  .ui-hero-card { gap: 12px; padding: 16px; align-items: center; }
+  .ui-phone-outline { width: 66px; height: 120px; }
+  .ui-quick { padding: 12px; }
   .ui-apps { padding-block: 12px; }
 }
 
@@ -1177,7 +1173,7 @@ details[open] > summary .disclosure { transform: rotate(180deg); }
   .hero-stage-wrap { margin-top: 24px; }
   .hero-stage { zoom: .6; width: 550px; height: 756px; }
   .win-main { width: 380px; top: 12px; height: 706px; border-radius: 30px; }
-  .win-main .rail, .win-main .win-bar, .win-main .ui-apps, .win-main .ui-search { display: none; }
+  .win-main .rail, .win-main .win-bar, .win-main .ui-apps { display: none; }
   .win-main .app-page { padding: 13px; }
   .win-main .app-shell { height: 100%; }
   .hero-lede span { display: block; }
@@ -1186,7 +1182,7 @@ details[open] > summary .disclosure { transform: rotate(180deg); }
   .ui-hero-actions { display: flex; flex-direction: column; align-items: flex-start; }
   .ui-hero-actions span { width: 180px; }
   .ui-hero-info .ui-meta:last-child { display: none; }
-  .hero .ui-quick { display: flex; flex-direction: column; width: 109px; gap: 14px; }
+  .hero .ui-quick { display: flex; flex-direction: column; width: 120px; gap: 10px; padding: 12px; }
 
   .bento { grid-template-columns: 1fr; gap: 12px; }
   .bento-card { min-height: 0; padding: 22px; border-radius: var(--r-xl); }

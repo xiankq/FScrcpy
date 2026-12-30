@@ -1,3 +1,8 @@
+import 'package:fscrcpy/core/devices/models/remote_display.dart';
+import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
+import 'package:fscrcpy/widgets/choice_picker.dart';
+import 'package:fscrcpy/widgets/dialogs.dart';
+
 import 'dart:async';
 
 import 'package:fscrcpy/core/settings/locale_format.dart';
@@ -36,13 +41,6 @@ const _rowChromeWidth =
     2 * deviceRowGap +
     2 * DesignTokens.componentChipPadding;
 
-/// 单行设备除名称、说明和按钮文字外的宽度，另留一点余量给字形取整。
-const _restRowChromeWidth =
-    2 * DesignTokens.componentListRowPadding +
-    2 * DesignTokens.componentListRowGap +
-    2 * DesignTokens.componentChipPadding +
-    DesignTokens.spacingLg;
-
 double _textWidth(
   BuildContext context,
   String text,
@@ -60,10 +58,6 @@ double _textWidth(
   return width;
 }
 
-/// 用户没有要求连接、也没有在连接的设备；列表里收成单行，排在后面。
-bool deviceAtRest(DeviceSnapshot device) =>
-    device.status == .offline && !hasDeviceConnectionIntent(device);
-
 /// 设备列表行（Ardot 列表行「前导=设备 · 按钮」37:841）：52 点设备块、设备名、
 /// 状态 · 连接方式，行尾为区块尺寸次要按钮。放在设备分组卡片内，分屏选中时铺 `primary-container`。
 class DeviceCard extends HookConsumerWidget implements GroupedRow {
@@ -80,9 +74,7 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
   final VoidCallback? onOpen;
 
   @override
-  double get separatorIndent => deviceAtRest(device)
-      ? DesignTokens.componentListRowPadding
-      : deviceRowSeparatorIndent;
+  double get separatorIndent => deviceRowSeparatorIndent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -130,6 +122,48 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
         if (context.mounted) stopping.value = null;
       }
     });
+    void otherDisplays() => run(() async {
+      final connection = current.connectionId;
+      if (connection == null) return;
+      final reader = ref.read(displayReaderProvider);
+      final displays = await performAction(context, () => reader(current.id));
+      if (!context.mounted || displays == null) return;
+      final targets = [
+        if ((current.apiLevel ?? 0) >= 37) const DisplayDestination.desktop(),
+        for (final display in displays)
+          if (display.canPreview)
+            DisplayDestination.preview(display, connection),
+      ];
+      if (targets.isEmpty) {
+        feedback(context, context.l10n.controlDisplayUnavailable);
+        return;
+      }
+      String label(AppLocalizations strings, DisplayDestination target) =>
+          switch (target.preview) {
+            final display? =>
+              '${display.name ?? strings.controlDisplayList} #${display.id}',
+            null => strings.controlDesktop,
+          };
+      final selected = await showChoicePicker<DisplayDestination>(
+        context: context,
+        title: (strings) => strings.controlOtherDisplays,
+        options: targets,
+        label: label,
+        isSelected: (_) => false,
+      );
+      if (selected == null ||
+          !context.mounted ||
+          ref.read(deviceListProvider).device(current.id)?.connectionId !=
+              connection) {
+        return;
+      }
+      await openRemoteRoute(
+        context,
+        deviceId: current.id,
+        destination: selected,
+        appName: label(context.l10n, selected),
+      );
+    });
     void configure() =>
         DeviceConnectionRoute(deviceId: device.id).push<void>(context);
     void remove() => run(() async {
@@ -156,6 +190,8 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
         AppIcons.deviceManagement,
         configure,
       ),
+      if (connected)
+        (context.l10n.controlOtherDisplays, LucideIcons.monitor, otherDisplays),
       (removeLabel, AppIcons.delete, remove),
     ];
 
@@ -236,54 +272,6 @@ class DeviceCard extends HookConsumerWidget implements GroupedRow {
     );
 
     // 没连上的设备只占一行，把位置留给正在用的。
-    if (deviceAtRest(current) && !starting.value && !pending.value) {
-      return Semantics(
-        selected: selected,
-        customSemanticsActions: {
-          CustomSemanticsAction(label: context.l10n.devicesActionsSemantics):
-              openMenu,
-        },
-        child: GestureDetector(
-          onSecondaryTapUp: (details) => openMenu(details.globalPosition),
-          child: Material(
-            color: selected
-                ? colors.primaryContainer
-                : colors.card.withAlpha(0),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // 设备名放得下才在同一行右侧写说明，否则说明移到名称下面。
-                final value = (current.lastSeen ?? 0) > 0 && detail != null
-                    ? '$status · $detail'
-                    : status;
-                final scaler = MediaQuery.textScalerOf(context);
-                final type = AppTypography.of(context);
-                final inline =
-                    _textWidth(context, name, type.body, scaler) +
-                        _textWidth(context, value, type.subheadline, scaler) +
-                        _textWidth(context, actionLabel, type.label, scaler) <=
-                    constraints.maxWidth - _restRowChromeWidth;
-                return AppListRow(
-                  selected: selected,
-                  title: Text(name),
-                  titleMaxLines: inline ? 1 : 2,
-                  value: inline ? value : null,
-                  subtitleMaxLines: null,
-                  subtitle: inline ? null : Text(value),
-                  trailing: action,
-                  onTap:
-                      onOpen ??
-                      () =>
-                          WorkspaceRoute(deviceId: device.id)
-                              .push<void>(context),
-                  onLongPress: openMenu,
-                );
-              },
-            ),
-          ),
-        ),
-      );
-    }
-
     return FileDropRegion(
       label: context.l10n.filesDropToDownloads(name),
       onDrop: connected

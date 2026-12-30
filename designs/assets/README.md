@@ -3,7 +3,7 @@
 ## 原创素材
 
 - [应用图标](app-icon.svg)和[官网壁纸](../../docs/site/img/wallpaper.svg)由项目绘制。官网使用 Lucide、[Simple Icons 的 Linux 标记](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/linux.svg)（CC0）和自绘平台标记。
-- README 封面左侧为示例数据截图，右侧为远控示意。[Ardot 插画](https://ardot.tencent.com/file/749360133997361?node_id=45%3A34)按 0.625 倍导出 JPEG 至 `docs/assets/readme/`。
+- README 和官网共用 [界面截图和操作示意图](../../docs/assets/readme/)。[Ardot 插画](https://ardot.tencent.com/file/749360133997361?node_id=45%3A34)按 0.625 倍导出为 JPEG，放在同一目录。
 - `app/assets/device/` 来自[首次添加](https://ardot.tencent.com/file/749360133997361?node_id=37%3A1942)和[连接等待](https://ardot.tencent.com/file/749360133997361?node_id=37%3A2487)。[MiSans](fonts/misans/README.md) 仅供设计稿。
 
 ## 示例照片

@@ -675,9 +675,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get controlFrameRateLimit => '最大フレームレート';
 
   @override
-  String get controlActiveScreens => '使用中の画面';
-
-  @override
   String get controlShowNavigationKeys => 'ナビゲーションバー';
 
   @override
@@ -691,9 +688,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get controlStayAwake => 'スリープしない';
-
-  @override
-  String get controlScreenLayout => '画面レイアウト';
 
   @override
   String get controlAspectRatio => 'アスペクト比';
@@ -975,26 +969,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get controlKeyboard => 'キーボード';
 
   @override
-  String get controlInputMethod => '入力方式で入力';
-
-  @override
   String get controlPinWindow => '常に手前に表示';
 
   @override
   String get controlUnpinWindow => '手前に固定を解除';
-
-  @override
-  String get controlClipboardOfferTitle => 'クリップボードを自動で同期しますか？';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      '画面の操作中、どちらかでコピーした文字がもう一方にも共有されます（パスワードを含む）。デバイス管理でいつでも変更できます。';
-
-  @override
-  String get controlClipboardOfferAccept => '自動で同期';
-
-  @override
-  String get controlClipboardOfferDecline => '同期しない';
 
   @override
   String get controlReviewActivities => '確認';
@@ -1102,6 +1080,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return '現在 · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed => '保存しましたがコピーできませんでした';
+
+  @override
+  String get controlScreenBehavior => '画面の動作';
+
+  @override
+  String get controlOtherDisplays => '別の画面を開く';
 
   @override
   String get coreFilesExecutorClosed => 'ファイル操作は新しい処理を受け付けなくなりました。';
@@ -5223,18 +5210,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '操作したい Android スマートフォンでデバッグを許可します。信頼できる端末だけを許可してください。';
 
   @override
-  String get devicesAlertsOfferTitle => 'スマートフォンの通知をこのデバイスでも受け取りますか？';
-
-  @override
-  String get devicesAlertsOfferMessage => '通知を許可すると、以下で選んだ通知がこの端末に届きます。';
-
-  @override
-  String get devicesAlertsOfferAccept => '通知をオンにする';
-
-  @override
-  String get devicesAlertsOfferDecline => '今はしない';
-
-  @override
   String get devicesSwitchToIp => 'IP 接続に切り替え';
 
   @override
@@ -5275,13 +5250,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get devicesConnectionDiagnostics => '接続の診断';
 
   @override
-  String get devicesDisplayAndControl => '表示と操作';
-
-  @override
   String get devicesClipboardSync => 'クリップボードの同期';
-
-  @override
-  String get devicesClipboardSyncSubtitle => '接続中、コピーしたテキストを双方向に同期';
 
   @override
   String get devicesDisconnectDevice => '接続を解除';
@@ -5787,7 +5756,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setupRegenerate => '再生成';
 
   @override
-  String get setupMissingDevice => '設定するスマートフォンを先に選んでください。';
+  String get setupMissingDevice => '先に設定するスマートフォンを確認してください。';
 
   @override
   String get setupConfigurationUnverified =>
@@ -5808,7 +5777,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      '新しい方法でこのスマートフォンに接続し直します。開いている画面や転送が中断することがあります。';
+      'このスマートフォンの認証 ID を引き続き使用し、接続先を確認します。現在の接続とアクティビティは中断されることがあります。デバイスの記録は確認に成功した後にのみ更新されます。';
 
   @override
   String get setupApplyAndConnect => '適用して接続';
@@ -5827,138 +5796,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => '付近のデバイス';
-
-  @override
-  String get setupNearbyScanning => '付近のスマートフォンを探しています…';
-
-  @override
-  String get setupNearbyEmpty =>
-      'まだ見つかりません。スマートフォンをこのデバイスと同じ Wi-Fi に接続し、「ワイヤレス デバッグ」をオンにすると、ここに表示されます。';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return '新しいスマートフォン · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => '新しいスマートフォン';
-
-  @override
-  String get setupNearbyTapConnect => '追加済み。タップして接続';
-
-  @override
-  String get setupNearbyTapEnterCode => 'スマートフォンにペア設定コードが表示されています。タップして入力';
-
-  @override
-  String get setupNearbyTapApprove => 'タップしてから、スマートフォンで「許可」をタップ';
-
-  @override
-  String get setupNearbyNeedsPairing => '上の QR コードをスキャンするか、ここをタップしてペア設定コードを入力';
-
-  @override
-  String get setupOtherWays => 'その他の方法';
-
-  @override
-  String get setupWayQrTitle => 'QR コードをスキャン';
-
-  @override
-  String get setupWayQrHint => '操作する端末の「ワイヤレス デバッグ」でスキャン';
-
-  @override
-  String get setupWayUsbTitle => 'USB ケーブル';
-
-  @override
-  String get setupWayUsbHint => 'データ転送用の USB ケーブルが必要です';
-
-  @override
-  String get setupWayCodeTitle => '6 桁のペア設定コード';
-
-  @override
-  String get setupWayCodeHint => 'スキャンできないときに';
-
-  @override
-  String get setupWayIpTitle => 'IP アドレス';
-
-  @override
-  String get setupWayIpHint => '仮想ネットワーク上、または IP 接続を設定済みのスマートフォン向け';
-
-  @override
-  String get setupUsbPageTitle => 'ケーブルで接続';
-
-  @override
-  String get setupCodePageTitle => 'ペア設定コードで接続';
-
-  @override
-  String get setupIpPageTitle => 'IP アドレスで接続';
-
-  @override
-  String get setupUsbWaitingTitle => 'スマートフォンをケーブルでつないでください';
-
-  @override
-  String get setupUsbWaitingMessage =>
-      'つなぐと自動で接続します。スマートフォンの「USB デバッグ」をオンにしておいてください。';
-
-  @override
-  String get setupQrStepOpen => '操作したいスマホで「設定 › 開発者向けオプション › ワイヤレス デバッグ」を開く';
-
-  @override
-  String get setupQrStepScan => '「QR コードによるデバイスのペア設定」をタップして、このコードをスキャンします';
-
-  @override
-  String get setupGenerateQr => 'QR コードを表示';
-
-  @override
-  String get setupHelpEntry => '「ワイヤレス デバッグ」が見つからない場合';
-
-  @override
-  String get setupHelpTitle => 'ワイヤレス デバッグを有効にする';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      'スマートフォンの「設定」で「ビルド番号」を検索し、7 回タップすると「開発者向けオプション」がオンになります。';
-
-  @override
-  String get setupHelpStepWireless => '設定で「ワイヤレス デバッグ」を検索してオンにします。';
-
-  @override
-  String get setupHelpStepPair =>
-      '「ワイヤレス デバッグ」を開き、「QR コードによるデバイスのペア設定」でスキャンするか、「ペア設定コードによるデバイスのペア設定」で 6 桁のコードを確認します。';
-
-  @override
-  String get setupHelpBrands => 'メーカーごとの違い';
-
-  @override
-  String get setupHelpXiaomi => 'Xiaomi、Redmi、POCO';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      'タップするのは「OS バージョン」または「MIUI バージョン」です。「USB デバッグ（セキュリティ設定）」もオンにしないと、画面は見られても操作できません。';
-
-  @override
-  String get setupHelpOppo => 'OPPO、OnePlus、realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '「ビルド番号」は「デバイス情報 › バージョン」にあります。画面は見えるのに操作できないときは、「権限の監視を無効化」をオンにします。';
-
-  @override
-  String get setupHelpVivo => 'vivo、iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      'タップするのは「ソフトウェア バージョン」です。画面は見えるのに操作できないときは、開発者向けオプションに USB 経由のタップを許可する項目があればオンにします。';
-
-  @override
-  String get setupHelpSamsung => 'Samsung';
-
-  @override
-  String get setupHelpSamsungNote => '「ビルド番号」は「端末情報 › ソフトウェア情報」にあります。';
-
-  @override
-  String get setupHelpHuawei => 'Huawei、HONOR';
-
-  @override
-  String get setupHelpHuaweiNote => 'スイッチは「システムと更新 › 開発者向けオプション」にあります。';
 
   @override
   String get setupIpHelp => 'IP 接続のヘルプ';
@@ -5997,7 +5834,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      '「ワイヤレス デバッグ」でペア設定コードを選び、表示されたアドレス、ポート、6 桁のコードを入力します。';
+      'スマートフォンで「ワイヤレス デバッグ」を開き、「ペア設定コードによるデバイスのペア設定」を選択してください。';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6005,7 +5842,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      '「ワイヤレス デバッグ」のトップにあるアドレスとポートを入力します。ペア設定コード画面のポートとは異なります。';
+      'スマートフォンの「ワイヤレス デバッグ」のメイン画面に表示されるアドレスとポートを使用します。';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6058,10 +5895,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'スマートフォンにデバッグの許可を求めるダイアログが表示されています。「許可」をタップして続行してください。「許可しない」をタップした場合やダイアログが表示されない場合は、「再確認」をタップしてください。';
 
   @override
-  String get setupEndingAttempt => '接続を止めています';
+  String get setupEndingAttempt => 'この接続の試行を終了しています';
 
   @override
-  String get setupVerifyingConnection => 'スマートフォンにつながったか確認しています';
+  String get setupVerifyingConnection => 'スマートフォンの接続状態を確認しています';
 
   @override
   String get setupPairingAndLocating => 'ペア設定してスマートフォンのアドレスを検索しています';
@@ -6070,7 +5907,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setupEstablishing => 'スマートフォンに接続しています';
 
   @override
-  String get setupIdentityMismatch => '別のスマートフォンです';
+  String get setupIdentityMismatch => 'デバイスの ID が一致しません';
 
   @override
   String get setupConnectedUnconfirmed => 'スマートフォンが接続されているか確認できませんでした。';
@@ -6147,7 +5984,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get setupUsbDeniedMessage => '再確認すると、スマートフォンに許可を求めるダイアログがもう一度表示されます。';
 
   @override
-  String get setupUsbDetectedMessage => '端末名とシリアル番号を確認してください。';
+  String get setupUsbDetectedMessage => '下のデバイスを選択して、USB での許可を続けてください。';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -6311,14 +6148,113 @@ class AppLocalizationsJa extends AppLocalizations {
   String get devicesDisconnecting => '切断中…';
 
   @override
-  String get setupUsbHelpTitle => 'USB デバッグを有効にする';
-
-  @override
-  String get setupHelpStepUsb =>
-      '開発者向けオプションで「USB デバッグ」をオンにし、ケーブルをつないでスマホで許可します。';
-
-  @override
   String get devicesViewCall => '着信を表示';
+
+  @override
+  String get devicesWelcomeMessage =>
+      'ペア設定コード、QR コード、USB、IP アドレスでスマートフォンを接続できます。';
+
+  @override
+  String get devicesRunningAppsOffline => '接続すると実行中のアプリを表示できます。';
+
+  @override
+  String get devicesFavoritesNeedConnection =>
+      'よく使うアプリを追加するには、スマートフォンを接続してください。';
+
+  @override
+  String get setupQrGenerateHint => '「再生成」をタップすると、ペア設定用の QR コードを取得できます。';
+
+  @override
+  String get setupQrScanHint =>
+      'スマートフォンで「ワイヤレス デバッグ」を開き、「QR コードによるデバイスのペア設定」を選択して、このコードをスキャンしてください。';
+
+  @override
+  String get setupUsePairingCode => 'ペア設定コードを使用';
+
+  @override
+  String get setupPairingHelp => 'ペア設定コードのヘルプ';
+
+  @override
+  String get setupQrHelp => 'QR コードのヘルプ';
+
+  @override
+  String get setupUsbHelp => 'USB 接続のヘルプ';
+
+  @override
+  String get setupPairingHelpTitle => 'ペア設定コードのヘルプ';
+
+  @override
+  String get setupPairingHelpStep1 =>
+      'スマートフォンで「開発者向けオプション」と「ワイヤレス デバッグ」をオンにします。';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      '「ペア設定コードによるデバイスのペア設定」を選択します。FScrcpy で、ペア設定画面に表示されたアドレス、ポート、6 桁のペア設定コードを入力します。';
+
+  @override
+  String get setupPairingHelpStep3 =>
+      '接続が完了するまで、両方のデバイスを互いに到達できる同じネットワークに接続しておきます。';
+
+  @override
+  String get setupQrHelpTitle => 'QR コードのヘルプ';
+
+  @override
+  String get setupQrHelpStep1 => 'スマートフォンの「開発者向けオプション」で「ワイヤレス デバッグ」を開きます。';
+
+  @override
+  String get setupQrHelpStep2 =>
+      '「QR コードによるデバイスのペア設定」を選択し、FScrcpy に表示されたコードをスキャンします。';
+
+  @override
+  String get setupQrHelpStep3 =>
+      'スマートフォンがデバイスホームに表示されるまで、「ワイヤレス デバッグ」の画面を開いたままにします。';
+
+  @override
+  String get setupUsbHelpStep1 => 'データ転送に対応した USB ケーブルでデバイスを接続します。';
+
+  @override
+  String get setupUsbHelpStep2 => 'スマートフォンで「開発者向けオプション」と「USB デバッグ」をオンにします。';
+
+  @override
+  String get setupUsbHelpStep3 =>
+      'このデバイスに USB デバイスへのアクセスを許可し、スマートフォンでデバッグを許可します。';
+
+  @override
+  String get setupModePairingCode => 'コード';
+
+  @override
+  String get setupModeQr => 'QR コード';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => 'デバイスを検索';
+
+  @override
+  String get setupRefresh => '更新';
+
+  @override
+  String get setupDiscoverUnavailable => 'デバイスを検索できませんでした';
+
+  @override
+  String get setupDiscoverEmptyTitle => 'デバイスが見つかりません';
+
+  @override
+  String get setupDiscoverEmptyMessage =>
+      'スマートフォンの「ワイヤレス デバッグ」とネットワークを確認してから、もう一度検索してください。';
+
+  @override
+  String get setupNearbyAndroidDevice => '付近の Android デバイス';
+
+  @override
+  String get setupAwaitingPairing => 'ペア可能';
+
+  @override
+  String get setupTrusted => 'ペア済み';
+
+  @override
+  String get setupNeedsAuthorization => '許可が必要';
 
   @override
   String get transfersBatchWarning => 'この転送で以後同名のファイルも上書きされます。元に戻せません。';
@@ -7795,9 +7731,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsHideAlertContentHint => 'どのスマートフォンのどのアプリに通知が届いたかだけを表示します';
 
   @override
-  String get settingsRunningSection => 'バックグラウンドと保存先';
-
-  @override
   String get settingsSaveLocationTitle => '保存先';
 
   @override
@@ -7805,9 +7738,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => '「ダウンロード」に戻す';
-
-  @override
-  String get settingsAdvancedSection => '詳細設定とトラブルシューティング';
 
   @override
   String get settingsBackgroundOff => 'オフ';
@@ -7846,10 +7776,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAllowBackground => 'バックグラウンド動作を許可';
 
   @override
-  String get settingsMediaCacheTitle => 'メディアキャッシュ';
+  String get settingsMediaCacheTitle => 'ファイルとストレージ';
 
   @override
-  String get settingsDataPreferencesTitle => '記録と復元';
+  String get settingsDataPreferencesTitle => 'データとトラブルシューティング';
 
   @override
   String get settingsAdbIdentityTitle => '認証キー';
@@ -8831,9 +8761,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'アプリを検索';
-
-  @override
-  String get pagesAppsSearchResults => '検索結果';
 
   @override
   String get pagesAppsUnreadable => '現在、アプリを読み取れません';

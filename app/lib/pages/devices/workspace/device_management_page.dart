@@ -1,3 +1,4 @@
+import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/widgets/buttons.dart';
@@ -7,14 +8,10 @@ import 'package:fscrcpy/core/errors/failure_message.dart';
 import 'package:fscrcpy/core/devices/device_list_notifier.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
-import 'package:fscrcpy/core/settings/settings_capabilities_provider.dart';
-import 'package:fscrcpy/core/settings/models/preferences.dart';
-import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/widgets/action_row.dart';
-import 'package:fscrcpy/pages/devices/workspace/widgets/control_settings_section.dart';
 import 'package:fscrcpy/widgets/device_labels.dart';
 import 'package:fscrcpy/widgets/devices/device_access.dart';
 import 'package:fscrcpy/widgets/dialogs.dart';
@@ -37,45 +34,6 @@ class DeviceManagementPage extends ConsumerWidget {
     final id = current.id;
     final online = current.status == DeviceConnectionStatus.connected;
     final canStop = hasDeviceConnectionIntent(current);
-    final settingsOwner = ref.watch(settingsManagementProvider);
-    final preferences =
-        ref.watch(
-          preferencesProvider.select(
-            (state) => state.values.deviceSettings[id],
-          ),
-        ) ??
-        const DevicePreferences();
-    Future<void> saveClipboard(bool next) async {
-      try {
-        if (next &&
-            !await confirm(
-              context,
-              (l10n) => l10n.devicesClipboardSyncConfirmTitle,
-              (l10n) => l10n.devicesClipboardSyncConfirmMessage,
-              action: (l10n) => l10n.devicesClipboardSyncConfirmAction,
-            )) {
-          return;
-        }
-        if (!context.mounted ||
-            !identical(ref.read(settingsManagementProvider), settingsOwner)) {
-          return;
-        }
-        await ref
-            .read(preferencesProvider.notifier)
-            .updateDevice(id, DevicePreferences(clipboardSync: next));
-      } catch (error) {
-        if (context.mounted) {
-          feedback(
-            context,
-            failureMessage(
-              error,
-              fallback: context.l10n.devicesClipboardSyncFailed,
-            ),
-          );
-        }
-      }
-    }
-
     return PageFrame(
       title: context.l10n.devicesManagement,
       subtitle: deviceName(current),
@@ -127,20 +85,8 @@ class DeviceManagementPage extends ConsumerWidget {
                 },
               ),
               ActionRow(
-                icon: LucideIcons.info,
-                title: context.l10n.devicesDetailsTitle,
-                onTap: () =>
-                    DeviceDetailsRoute(deviceId: id).push<void>(context),
-              ),
-              ActionRow(
-                icon: AppIcons.calls,
-                title: context.l10n.devicesFeatureCalls,
-                onTap: online
-                    ? () => CallsRoute(deviceId: id).push<void>(context)
-                    : () => offerDeviceConnection(context, ref, current),
-              ),
-              ActionRow(
                 icon: LucideIcons.link,
+                color: FunctionTone.connection,
                 title: context.l10n.devicesConnectionSettings,
                 value: current.transport == null
                     ? null
@@ -149,7 +95,14 @@ class DeviceManagementPage extends ConsumerWidget {
                     DeviceConnectionRoute(deviceId: id).push<void>(context),
               ),
               ActionRow(
+                icon: LucideIcons.monitor,
+                color: FunctionTone.device,
+                title: context.l10n.controlSettingsTitle,
+                onTap: () => QualityRoute(deviceId: id).push<void>(context),
+              ),
+              ActionRow(
                 icon: LucideIcons.activity,
+                color: FunctionTone.archive,
                 title: context.l10n.pagesActivitiesTitle,
                 onTap: () =>
                     DeviceActivitiesRoute(deviceId: id).push<void>(context),
@@ -162,21 +115,8 @@ class DeviceManagementPage extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: DesignTokens.componentListSectionGap),
-          SettingsGroup(
-            children: [
-              ConnectSwitchRow(
-                title: Text(context.l10n.devicesClipboardSync),
-                icon: LucideIcons.clipboard,
-                value: preferences.clipboardSync ?? false,
-                onChanged: saveClipboard,
-              ),
-            ],
-          ),
-          ControlSettingsSection(device: current),
-          const SizedBox(height: DesignTokens.componentListSectionGap),
-          // 危险动作：页面上的通栏胶囊，图形在前、文字居中（design.md「按钮」）。
           AppButton(
-            role: AppButtonRole.destructiveOnPage,
+            role: AppButtonRole.secondaryOnPage,
             expand: true,
             icon: LucideIcons.unplug,
             label: online

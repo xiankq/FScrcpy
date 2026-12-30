@@ -51,7 +51,7 @@ const STRINGS = {
       },
     },
     gallery: [
-      ['workbench', '使用示例数据的工作台截图与 Pixel 8 Pro 远控示意'],
+      ['workbench', '设备工作台与远控画面'],
       ['screen', '整机画面、远控工具面板和多个独立应用窗口'],
       ['files', '手机文件、按日期排列的相册和传输进度'],
       ['connect', '附近设备、扫码配对和设备列表'],
@@ -95,7 +95,7 @@ const STRINGS = {
       },
     },
     gallery: [
-      ['workbench', 'Workbench screenshot with sample data and an illustration of the Pixel 8 Pro screen'],
+      ['workbench', 'Workbench and remote phone screen'],
       ['screen', 'Full phone screen, the remote tool panel and several standalone app windows'],
       ['files', 'Phone files, photos grouped by date and transfer progress'],
       ['connect', 'Nearby devices, QR pairing and the device list'],

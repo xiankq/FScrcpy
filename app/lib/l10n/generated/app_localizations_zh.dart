@@ -641,9 +641,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlFrameRateLimit => '帧率上限';
 
   @override
-  String get controlActiveScreens => '正在使用的画面';
-
-  @override
   String get controlShowNavigationKeys => '显示导航键';
 
   @override
@@ -657,9 +654,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get controlStayAwake => '保持手机唤醒';
-
-  @override
-  String get controlScreenLayout => '屏幕布局';
 
   @override
   String get controlAspectRatio => '屏幕比例';
@@ -931,26 +925,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controlKeyboard => '键盘';
 
   @override
-  String get controlInputMethod => '用输入法打字';
-
-  @override
   String get controlPinWindow => '窗口置顶';
 
   @override
   String get controlUnpinWindow => '取消置顶';
-
-  @override
-  String get controlClipboardOfferTitle => '自动同步剪贴板？';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      '开启后，操作画面时在两边复制的文字会自动互通，包括密码。之后可以在设备管理里更改。';
-
-  @override
-  String get controlClipboardOfferAccept => '自动同步';
-
-  @override
-  String get controlClipboardOfferDecline => '不同步';
 
   @override
   String get controlReviewActivities => '查看';
@@ -1051,6 +1029,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return '当前 · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed => '截图已保存，复制失败';
+
+  @override
+  String get controlScreenBehavior => '屏幕行为';
+
+  @override
+  String get controlOtherDisplays => '打开其他屏幕';
 
   @override
   String get coreFilesExecutorClosed => '文件执行器已经关闭准入。';
@@ -4819,18 +4806,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '准备好要控制的 Android 手机。首次连接要在那台手机上允许调试，只授权可信设备。';
 
   @override
-  String get devicesAlertsOfferTitle => '手机来通知时，在这台设备上提醒你？';
-
-  @override
-  String get devicesAlertsOfferMessage => '允许系统提醒后，本机会按以下选择提醒你。';
-
-  @override
-  String get devicesAlertsOfferAccept => '开启提醒';
-
-  @override
-  String get devicesAlertsOfferDecline => '不用';
-
-  @override
   String get devicesSwitchToIp => '转为 IP 连接';
 
   @override
@@ -4871,13 +4846,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicesConnectionDiagnostics => '连接诊断';
 
   @override
-  String get devicesDisplayAndControl => '画面与控制';
-
-  @override
   String get devicesClipboardSync => '自动同步剪贴板';
-
-  @override
-  String get devicesClipboardSyncSubtitle => '连接时同步两端复制的文字';
 
   @override
   String get devicesDisconnectDevice => '断开设备连接';
@@ -5369,7 +5338,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupRegenerate => '重新生成';
 
   @override
-  String get setupMissingDevice => '请先选择要设置的手机。';
+  String get setupMissingDevice => '请先核对需要配置的设备。';
 
   @override
   String get setupConfigurationUnverified => '尚未核验原设备的连接配置，请重新检查。';
@@ -5387,7 +5356,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupApplyConfigTitle => '应用连接配置？';
 
   @override
-  String get setupApplyConfigMessage => '会用新方式重新连接这台手机，打开中的画面和传输可能中断。';
+  String get setupApplyConfigMessage =>
+      '将沿用此设备的授权身份并核验目标。当前连接及活动可能中断；验证成功后才更新原设备记录。';
 
   @override
   String get setupApplyAndConnect => '应用并连接';
@@ -5406,133 +5376,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => '附近设备';
-
-  @override
-  String get setupNearbyScanning => '正在查找附近的手机…';
-
-  @override
-  String get setupNearbyEmpty => '还没找到。让手机和这台设备连同一个 Wi-Fi，打开「无线调试」，手机就会出现在这里。';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return '新手机 · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => '新手机';
-
-  @override
-  String get setupNearbyTapConnect => '已添加过，点一下连接';
-
-  @override
-  String get setupNearbyTapEnterCode => '手机正在显示配对码，点一下输入';
-
-  @override
-  String get setupNearbyTapApprove => '点一下，再到手机上点「允许」';
-
-  @override
-  String get setupNearbyNeedsPairing => '扫上面的二维码，或点这里输入配对码';
-
-  @override
-  String get setupOtherWays => '其他方式';
-
-  @override
-  String get setupWayQrTitle => '扫二维码';
-
-  @override
-  String get setupWayQrHint => '用被控手机的「无线调试」扫码';
-
-  @override
-  String get setupWayUsbTitle => '数据线';
-
-  @override
-  String get setupWayUsbHint => '需要支持数据传输的 USB 线';
-
-  @override
-  String get setupWayCodeTitle => '六位配对码';
-
-  @override
-  String get setupWayCodeHint => '手机不方便扫码时用';
-
-  @override
-  String get setupWayIpTitle => 'IP 地址';
-
-  @override
-  String get setupWayIpHint => '手机在虚拟网络里，或已经开过 IP 连接';
-
-  @override
-  String get setupUsbPageTitle => '用数据线连接';
-
-  @override
-  String get setupCodePageTitle => '用配对码连接';
-
-  @override
-  String get setupIpPageTitle => '用 IP 地址连接';
-
-  @override
-  String get setupUsbWaitingTitle => '插上手机的数据线';
-
-  @override
-  String get setupUsbWaitingMessage => '插好后会自动连接。手机要先打开「USB 调试」。';
-
-  @override
-  String get setupQrStepOpen => '在要控制的手机上打开「设置 › 开发者选项 › 无线调试」';
-
-  @override
-  String get setupQrStepScan => '点「使用二维码配对设备」，扫这个二维码';
-
-  @override
-  String get setupGenerateQr => '生成二维码';
-
-  @override
-  String get setupHelpEntry => '手机上找不到「无线调试」？';
-
-  @override
-  String get setupHelpTitle => '打开无线调试';
-
-  @override
-  String get setupHelpStepDeveloper => '打开手机「设置」，搜「版本号」，找到后连点 7 次，「开发者选项」就打开了。';
-
-  @override
-  String get setupHelpStepWireless => '在设置中搜索「无线调试」并打开。';
-
-  @override
-  String get setupHelpStepPair => '点进「无线调试」，选「使用二维码配对设备」扫码，或选「使用配对码配对设备」抄下六位码。';
-
-  @override
-  String get setupHelpBrands => '各品牌不一样的地方';
-
-  @override
-  String get setupHelpXiaomi => '小米、红米';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      '连点的是「OS 版本」或「MIUI 版本」。还要打开「USB 调试（安全设置）」，否则只能看画面，不能操作。';
-
-  @override
-  String get setupHelpOppo => 'OPPO、一加、真我';
-
-  @override
-  String get setupHelpOppoNote => '「版本号」在「关于本机 › 版本信息」里。如果能看画面却点不动，打开「禁止权限监控」。';
-
-  @override
-  String get setupHelpVivo => 'vivo、iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      '连点的是「软件版本号」。如果能看画面却点不动，看看开发者选项里有没有「USB 模拟点击」，有就打开。';
-
-  @override
-  String get setupHelpSamsung => '三星';
-
-  @override
-  String get setupHelpSamsungNote => '连点的是「编译编号」，在「关于手机 › 软件信息」里。';
-
-  @override
-  String get setupHelpHuawei => '华为、荣耀';
-
-  @override
-  String get setupHelpHuaweiNote => '调试开关在「系统和更新 › 开发人员选项」里。';
 
   @override
   String get setupIpHelp => 'IP 连接帮助';
@@ -5568,13 +5411,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupPairingCodeInvalid => '请输入手机上显示的 6 位配对码';
 
   @override
-  String get setupPairingCodeHint => '在手机的「无线调试」里选「使用配对码配对设备」。地址、端口和六位码都在弹窗里。';
+  String get setupPairingCodeHint => '在手机的无线调试中选择「使用配对码配对」。';
 
   @override
   String get setupLegacyTcpHint => '仅连接已授权的手机。请输入当前连接地址，并在可信网络使用。';
 
   @override
-  String get setupWirelessHint => '填「无线调试」主页的连接地址和端口，别用配对码窗口里的端口。';
+  String get setupWirelessHint => '使用手机无线调试主页面的连接地址和端口。';
 
   @override
   String get setupAuthRejectedLegacy => '手机上没有允许本机调试。点「重试连接」，再在手机弹窗里点「允许」。';
@@ -5620,10 +5463,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '手机正在显示调试授权提示。点「允许」后继续连接；点了拒绝或没看到提示时，点「重新检查」。';
 
   @override
-  String get setupEndingAttempt => '正在停止连接';
+  String get setupEndingAttempt => '正在结束本次连接尝试';
 
   @override
-  String get setupVerifyingConnection => '正在确认手机是否连上';
+  String get setupVerifyingConnection => '正在核对手机的连接状态';
 
   @override
   String get setupPairingAndLocating => '正在配对并查找手机的连接地址';
@@ -5632,7 +5475,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupEstablishing => '正在与手机建立连接';
 
   @override
-  String get setupIdentityMismatch => '这不是原来那台手机';
+  String get setupIdentityMismatch => '设备身份不一致';
 
   @override
   String get setupConnectedUnconfirmed => '暂时无法确认手机是否已连接。';
@@ -5708,7 +5551,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setupUsbDeniedMessage => '重新检查后，手机会再次弹出授权提示。';
 
   @override
-  String get setupUsbDetectedMessage => '请按设备名称和序列号核对手机。';
+  String get setupUsbDetectedMessage => '选择下方设备，继续 USB 授权。';
 
   @override
   String get setupUsbNotDetectedMessage => '检查数据线和手机的 USB 调试，再重新检查。';
@@ -5857,13 +5700,104 @@ class AppLocalizationsZh extends AppLocalizations {
   String get devicesDisconnecting => '正在断开…';
 
   @override
-  String get setupUsbHelpTitle => '打开 USB 调试';
-
-  @override
-  String get setupHelpStepUsb => '在「开发者选项」中打开「USB 调试」。插好数据线，在手机上允许调试。';
-
-  @override
   String get devicesViewCall => '查看来电';
+
+  @override
+  String get devicesWelcomeMessage => '用配对码、扫码、USB 或 IP 连接手机。';
+
+  @override
+  String get devicesRunningAppsOffline => '连接后查看正在运行的应用。';
+
+  @override
+  String get devicesFavoritesNeedConnection => '连接设备后可添加常用应用。';
+
+  @override
+  String get setupQrGenerateHint => '点击重新生成以获取配对二维码。';
+
+  @override
+  String get setupQrScanHint => '在手机的无线调试中选择「使用二维码配对设备」，扫描此二维码。';
+
+  @override
+  String get setupUsePairingCode => '使用配对码';
+
+  @override
+  String get setupPairingHelp => '配对码帮助';
+
+  @override
+  String get setupQrHelp => '扫码帮助';
+
+  @override
+  String get setupUsbHelp => 'USB 连接帮助';
+
+  @override
+  String get setupPairingHelpTitle => '配对码连接帮助';
+
+  @override
+  String get setupPairingHelpStep1 => '在手机上开启开发者选项和无线调试。';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      '选择「使用配对码配对设备」。在 FScrcpy 填写配对窗口中的地址、端口和六位配对码。';
+
+  @override
+  String get setupPairingHelpStep3 => '保持两台设备在同一可达网络，直到连接完成。';
+
+  @override
+  String get setupQrHelpTitle => '扫码连接帮助';
+
+  @override
+  String get setupQrHelpStep1 => '在手机上打开开发者选项里的无线调试。';
+
+  @override
+  String get setupQrHelpStep2 => '选择「使用二维码配对设备」，扫描 FScrcpy 显示的二维码。';
+
+  @override
+  String get setupQrHelpStep3 => '保持无线调试页面打开，直到设备出现在工作台。';
+
+  @override
+  String get setupUsbHelpStep1 => '请使用支持数据传输的 USB 数据线连接两台设备。';
+
+  @override
+  String get setupUsbHelpStep2 => '打开被控手机的开发者选项和 USB 调试。';
+
+  @override
+  String get setupUsbHelpStep3 => '允许本机访问 USB 设备，并在被控手机上确认调试授权。';
+
+  @override
+  String get setupModePairingCode => '配对码';
+
+  @override
+  String get setupModeQr => '扫码';
+
+  @override
+  String get setupModeIp => 'IP 连接';
+
+  @override
+  String get setupDiscoverTitle => '发现设备';
+
+  @override
+  String get setupRefresh => '刷新';
+
+  @override
+  String get setupDiscoverUnavailable => '暂时无法发现设备';
+
+  @override
+  String get setupDiscoverEmptyTitle => '未发现设备';
+
+  @override
+  String get setupDiscoverEmptyMessage => '检查手机无线调试与网络后重新查找。';
+
+  @override
+  String get setupNearbyAndroidDevice => '附近 Android 设备';
+
+  @override
+  String get setupAwaitingPairing => '等待配对';
+
+  @override
+  String get setupTrusted => '已有配对信任';
+
+  @override
+  String get setupNeedsAuthorization => '需确认授权';
 
   @override
   String get transfersBatchWarning => '本批后续遇到的同名文件也会被替换，无法恢复。';
@@ -7302,9 +7236,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHideAlertContentHint => '只显示哪台手机的哪个应用有新通知';
 
   @override
-  String get settingsRunningSection => '后台与保存';
-
-  @override
   String get settingsSaveLocationTitle => '保存位置';
 
   @override
@@ -7312,9 +7243,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => '恢复为「下载」';
-
-  @override
-  String get settingsAdvancedSection => '高级与排错';
 
   @override
   String get settingsBackgroundOff => '已关闭';
@@ -7353,10 +7281,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAllowBackground => '允许后台运行';
 
   @override
-  String get settingsMediaCacheTitle => '媒体暂存';
+  String get settingsMediaCacheTitle => '文件与存储';
 
   @override
-  String get settingsDataPreferencesTitle => '设备记录与恢复';
+  String get settingsDataPreferencesTitle => '数据与排错';
 
   @override
   String get settingsAdbIdentityTitle => '授权密钥';
@@ -8277,9 +8205,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pagesAppsSearchHint => '搜索应用';
 
   @override
-  String get pagesAppsSearchResults => '搜索结果';
-
-  @override
   String get pagesAppsUnreadable => '暂时无法读取应用';
 
   @override
@@ -9135,9 +9060,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlFrameRateLimit => '幀率上限';
 
   @override
-  String get controlActiveScreens => '使用中的畫面';
-
-  @override
   String get controlShowNavigationKeys => '顯示導覽按鈕';
 
   @override
@@ -9151,9 +9073,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get controlStayAwake => '保持手機螢幕開啟';
-
-  @override
-  String get controlScreenLayout => '螢幕版面配置';
 
   @override
   String get controlAspectRatio => '畫面比例';
@@ -9425,26 +9344,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get controlKeyboard => '鍵盤';
 
   @override
-  String get controlInputMethod => '用輸入法打字';
-
-  @override
   String get controlPinWindow => '視窗置頂';
 
   @override
   String get controlUnpinWindow => '取消置頂';
-
-  @override
-  String get controlClipboardOfferTitle => '自動同步剪貼簿？';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      '開啟後，操作畫面時在兩邊複製的文字會自動互通，包括密碼。之後可以在裝置管理裡更改。';
-
-  @override
-  String get controlClipboardOfferAccept => '自動同步';
-
-  @override
-  String get controlClipboardOfferDecline => '不同步';
 
   @override
   String get controlReviewActivities => '查看';
@@ -9545,6 +9448,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String controlCurrentClarity(String quality) {
     return '目前 · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed => '截圖已儲存，複製失敗';
+
+  @override
+  String get controlScreenBehavior => '螢幕行為';
+
+  @override
+  String get controlOtherDisplays => '開啟其他螢幕';
 
   @override
   String get coreFilesExecutorClosed => '檔案操作已停止接受新工作。';
@@ -13325,18 +13237,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '準備好要控制的 Android 手機。首次連線時，請在那台手機上允許偵錯，只授權信任的裝置。';
 
   @override
-  String get devicesAlertsOfferTitle => '手機收到通知時，在這部裝置上提醒你？';
-
-  @override
-  String get devicesAlertsOfferMessage => '允許系統通知後，本機會依照以下選項提醒你。';
-
-  @override
-  String get devicesAlertsOfferAccept => '開啟提醒';
-
-  @override
-  String get devicesAlertsOfferDecline => '不用';
-
-  @override
   String get devicesSwitchToIp => '切換為 IP 連線';
 
   @override
@@ -13377,13 +13277,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get devicesConnectionDiagnostics => '連線診斷';
 
   @override
-  String get devicesDisplayAndControl => '畫面與控制';
-
-  @override
   String get devicesClipboardSync => '自動同步剪貼簿';
-
-  @override
-  String get devicesClipboardSyncSubtitle => '連線時雙向同步複製的文字';
 
   @override
   String get devicesDisconnectDevice => '中斷手機連線';
@@ -13875,7 +13769,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupRegenerate => '重新產生';
 
   @override
-  String get setupMissingDevice => '請先選擇要設定的手機。';
+  String get setupMissingDevice => '請先確認要設定哪部手機。';
 
   @override
   String get setupConfigurationUnverified => '尚未驗證原本手機的連線設定，請重新檢查。';
@@ -13893,7 +13787,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupApplyConfigTitle => '要套用連線設定嗎？';
 
   @override
-  String get setupApplyConfigMessage => '會以新方式重新連線這部手機，開啟中的畫面和傳送可能中斷。';
+  String get setupApplyConfigMessage =>
+      '將沿用這部手機的授權身分並驗證目標。目前的連線和活動可能會中斷。驗證成功後才會更新裝置記錄。';
 
   @override
   String get setupApplyAndConnect => '套用並連線';
@@ -13912,137 +13807,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get setupNearbyDevices => '附近的裝置';
-
-  @override
-  String get setupNearbyScanning => '正在尋找附近的手機…';
-
-  @override
-  String get setupNearbyEmpty =>
-      '還沒找到。讓手機和這部裝置連上同一個 Wi-Fi，並開啟「無線偵錯」，手機就會出現在這裡。';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return '新手機 · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => '新手機';
-
-  @override
-  String get setupNearbyTapConnect => '已新增過，點一下連線';
-
-  @override
-  String get setupNearbyTapEnterCode => '手機正在顯示配對碼，點一下輸入';
-
-  @override
-  String get setupNearbyTapApprove => '點一下，再到手機上點「允許」';
-
-  @override
-  String get setupNearbyNeedsPairing => '掃描上方的 QR 碼，或點這裡輸入配對碼';
-
-  @override
-  String get setupOtherWays => '其他方式';
-
-  @override
-  String get setupWayQrTitle => '掃描 QR 碼';
-
-  @override
-  String get setupWayQrHint => '用被控手機的「無線偵錯」掃碼';
-
-  @override
-  String get setupWayUsbTitle => '傳輸線';
-
-  @override
-  String get setupWayUsbHint => '需要可傳輸資料的 USB 線';
-
-  @override
-  String get setupWayCodeTitle => '六位數配對碼';
-
-  @override
-  String get setupWayCodeHint => '手機不方便掃描時使用';
-
-  @override
-  String get setupWayIpTitle => 'IP 位址';
-
-  @override
-  String get setupWayIpHint => '手機在虛擬網路中，或已經開啟過 IP 連線';
-
-  @override
-  String get setupUsbPageTitle => '用傳輸線連線';
-
-  @override
-  String get setupCodePageTitle => '用配對碼連線';
-
-  @override
-  String get setupIpPageTitle => '用 IP 位址連線';
-
-  @override
-  String get setupUsbWaitingTitle => '插上手機的傳輸線';
-
-  @override
-  String get setupUsbWaitingMessage => '插好後會自動連線。手機要先開啟「USB 偵錯」。';
-
-  @override
-  String get setupQrStepOpen => '在要控制的手機開啟「設定 › 開發人員選項 › 無線偵錯」';
-
-  @override
-  String get setupQrStepScan => '點「使用 QR 碼配對裝置」，掃描這個 QR 碼';
-
-  @override
-  String get setupGenerateQr => '產生 QR 碼';
-
-  @override
-  String get setupHelpEntry => '手機上找不到「無線偵錯」？';
-
-  @override
-  String get setupHelpTitle => '開啟無線偵錯';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      '開啟手機「設定」，搜尋「版本號碼」，找到後連點 7 次，「開發人員選項」就開啟了。';
-
-  @override
-  String get setupHelpStepWireless => '在設定中搜尋「無線偵錯」並開啟。';
-
-  @override
-  String get setupHelpStepPair =>
-      '點進「無線偵錯」，選「使用 QR 碼配對裝置」來掃描，或選「使用配對碼配對裝置」查看六位數配對碼。';
-
-  @override
-  String get setupHelpBrands => '各品牌不一樣的地方';
-
-  @override
-  String get setupHelpXiaomi => '小米、紅米';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      '連點的是「OS 版本」或「MIUI 版本」。還要開啟「USB 偵錯（安全性設定）」，否則只能看畫面，不能操作。';
-
-  @override
-  String get setupHelpOppo => 'OPPO、一加、realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '「版本號碼」在「關於本機 › 版本資訊」中。如果看得到畫面卻無法操作，請開啟「停用權限監控」。';
-
-  @override
-  String get setupHelpVivo => 'vivo、iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      '連點的是「軟體版本號」。如果看得到畫面卻無法操作，看看開發人員選項中有沒有「USB 模擬點擊」，有就開啟。';
-
-  @override
-  String get setupHelpSamsung => '三星';
-
-  @override
-  String get setupHelpSamsungNote => '「版本號碼」在「關於手機 › 軟體資訊」中。';
-
-  @override
-  String get setupHelpHuawei => '華為、榮耀';
-
-  @override
-  String get setupHelpHuaweiNote => '偵錯開關在「系統和更新 › 開發人員選項」中。';
 
   @override
   String get setupIpHelp => 'IP 連線說明';
@@ -14078,14 +13842,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupPairingCodeInvalid => '請輸入手機上顯示的 6 位數配對碼';
 
   @override
-  String get setupPairingCodeHint =>
-      '在手機的「無線偵錯」選「使用配對碼配對裝置」。彈出視窗會顯示位址、連接埠和六位數配對碼。';
+  String get setupPairingCodeHint => '在手機上開啟「無線偵錯」，然後選擇「使用配對碼配對裝置」。';
 
   @override
   String get setupLegacyTcpHint => '僅能連線到已授權的手機。請輸入目前的地址，並僅在可信任的網路中使用。';
 
   @override
-  String get setupWirelessHint => '填入「無線偵錯」主頁的連線位址和連接埠，勿使用配對碼視窗的連接埠。';
+  String get setupWirelessHint => '請使用手機「無線偵錯」主頁面上的地址和連接埠。';
 
   @override
   String get setupAuthRejectedLegacy => '手機未允許偵錯。請點按「重試」，然後在手機的提示中點按「允許」。';
@@ -14131,10 +13894,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '手機正在顯示偵錯授權提示，點按「允許」即可繼續。如果你點按了「拒絕」或沒看到提示，請點按「重新檢查」。';
 
   @override
-  String get setupEndingAttempt => '正在停止連線';
+  String get setupEndingAttempt => '正在結束這次連線嘗試';
 
   @override
-  String get setupVerifyingConnection => '正在確認手機是否已連線';
+  String get setupVerifyingConnection => '正在檢查手機的連線狀態';
 
   @override
   String get setupPairingAndLocating => '正在配對並尋找手機的地址';
@@ -14143,7 +13906,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupEstablishing => '正在連線到手機';
 
   @override
-  String get setupIdentityMismatch => '這不是原來那部手機';
+  String get setupIdentityMismatch => '裝置身分不符';
 
   @override
   String get setupConnectedUnconfirmed => '無法確認手機是否已連線。';
@@ -14219,7 +13982,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get setupUsbDeniedMessage => '重新檢查後，手機會再次顯示授權提示。';
 
   @override
-  String get setupUsbDetectedMessage => '請核對手機名稱和序號。';
+  String get setupUsbDetectedMessage => '選擇下方的裝置以繼續 USB 授權。';
 
   @override
   String get setupUsbNotDetectedMessage => '請檢查 USB 線和手機上的「USB 偵錯」，然後重新檢查。';
@@ -14368,13 +14131,104 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get devicesDisconnecting => '正在中斷…';
 
   @override
-  String get setupUsbHelpTitle => '開啟 USB 偵錯';
-
-  @override
-  String get setupHelpStepUsb => '在「開發人員選項」開啟「USB 偵錯」。接上傳輸線，在手機上允許偵錯。';
-
-  @override
   String get devicesViewCall => '查看來電';
+
+  @override
+  String get devicesWelcomeMessage => '使用配對碼、QR 碼、USB 或 IP 地址連線手機。';
+
+  @override
+  String get devicesRunningAppsOffline => '連線後即可查看執行中的應用程式。';
+
+  @override
+  String get devicesFavoritesNeedConnection => '連線手機後即可新增常用應用程式。';
+
+  @override
+  String get setupQrGenerateHint => '點按「重新產生」以取得配對 QR 碼。';
+
+  @override
+  String get setupQrScanHint => '在手機上開啟「無線偵錯」，選擇「使用 QR 碼配對裝置」，然後掃描這個 QR 碼。';
+
+  @override
+  String get setupUsePairingCode => '使用配對碼';
+
+  @override
+  String get setupPairingHelp => '配對碼說明';
+
+  @override
+  String get setupQrHelp => 'QR 碼說明';
+
+  @override
+  String get setupUsbHelp => 'USB 連線說明';
+
+  @override
+  String get setupPairingHelpTitle => '配對碼說明';
+
+  @override
+  String get setupPairingHelpStep1 => '在手機上開啟「開發人員選項」和「無線偵錯」。';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      '選擇「使用配對碼配對裝置」，然後在 FScrcpy 中輸入配對視窗顯示的地址、連接埠和 6 位數配對碼。';
+
+  @override
+  String get setupPairingHelpStep3 => '在連線完成前，請讓兩部裝置保持在同一個可互通的網路中。';
+
+  @override
+  String get setupQrHelpTitle => 'QR 碼說明';
+
+  @override
+  String get setupQrHelpStep1 => '在手機上開啟「開發人員選項」中的「無線偵錯」。';
+
+  @override
+  String get setupQrHelpStep2 => '選擇「使用 QR 碼配對裝置」，然後掃描 FScrcpy 顯示的 QR 碼。';
+
+  @override
+  String get setupQrHelpStep3 => '請保持「無線偵錯」頁面開啟，直到手機出現在工作台中。';
+
+  @override
+  String get setupUsbHelpStep1 => '使用支援資料傳輸的 USB 線連接兩部裝置。';
+
+  @override
+  String get setupUsbHelpStep2 => '在手機上開啟「開發人員選項」和「USB 偵錯」。';
+
+  @override
+  String get setupUsbHelpStep3 => '允許本機存取 USB 裝置，並在手機上確認偵錯授權。';
+
+  @override
+  String get setupModePairingCode => '配對碼';
+
+  @override
+  String get setupModeQr => 'QR 碼';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => '尋找裝置';
+
+  @override
+  String get setupRefresh => '重新整理';
+
+  @override
+  String get setupDiscoverUnavailable => '無法搜尋裝置';
+
+  @override
+  String get setupDiscoverEmptyTitle => '找不到裝置';
+
+  @override
+  String get setupDiscoverEmptyMessage => '請檢查手機上的「無線偵錯」和網路，然後重新搜尋。';
+
+  @override
+  String get setupNearbyAndroidDevice => '附近的 Android 裝置';
+
+  @override
+  String get setupAwaitingPairing => '可配對';
+
+  @override
+  String get setupTrusted => '已配對';
+
+  @override
+  String get setupNeedsAuthorization => '需要授權';
 
   @override
   String get transfersBatchWarning => '本批後續遇到的同名檔案也會被取代，無法復原。';
@@ -15902,9 +15756,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsHideAlertContentHint => '只顯示哪部手機的哪個 App 有新通知';
 
   @override
-  String get settingsRunningSection => '背景與儲存';
-
-  @override
   String get settingsSaveLocationTitle => '儲存位置';
 
   @override
@@ -15912,9 +15763,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsSaveLocationReset => '恢復為「下載項目」';
-
-  @override
-  String get settingsAdvancedSection => '進階與疑難排解';
 
   @override
   String get settingsBackgroundOff => '已關閉';
@@ -15953,10 +15801,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsAllowBackground => '允許背景執行';
 
   @override
-  String get settingsMediaCacheTitle => '媒體快取';
+  String get settingsMediaCacheTitle => '檔案與儲存空間';
 
   @override
-  String get settingsDataPreferencesTitle => '裝置記錄與還原';
+  String get settingsDataPreferencesTitle => '資料與疑難排解';
 
   @override
   String get settingsAdbIdentityTitle => '授權密鑰';
@@ -16898,9 +16746,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pagesAppsSearchHint => '搜尋應用程式';
-
-  @override
-  String get pagesAppsSearchResults => '搜尋結果';
 
   @override
   String get pagesAppsUnreadable => '目前無法讀取應用程式';

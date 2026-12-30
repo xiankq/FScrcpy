@@ -22,6 +22,7 @@ import 'package:fscrcpy/core/devices/models/device_list_state.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/media/audio_error_notifier.dart';
 import 'package:fscrcpy/core/recovery/recovery_state_notifier.dart';
+import 'package:fscrcpy/core/settings/models/preferences.dart';
 import 'package:fscrcpy/core/settings/preferences_notifier.dart';
 import 'package:fscrcpy/pages/device_setup/connection/widgets/connection_attempt_status.dart';
 import 'package:fscrcpy/pages/devices/devices_page.dart';
@@ -361,6 +362,31 @@ void main() {
     expect(find.byIcon(LucideIcons.batteryCharging), findsNothing);
   });
 
+  testWidgets('常用只显示固定应用，离线和在线都不混入托盘最近项', (tester) async {
+    for (final phone in [_phone, _offline]) {
+      await _show(
+        tester,
+        DeviceWorkspacePage(device: phone, manageButton: null),
+        devices: [phone],
+        preferences: Preferences(
+          deviceSettings: {
+            phone.id: const DevicePreferences(
+              favoriteApps: [
+                (name: '我的笔记', packageName: 'org.test.notes', userId: null),
+              ],
+              recentApps: [
+                (name: '最近打开', packageName: 'org.test.recent', userId: null),
+              ],
+            ),
+          },
+        ),
+      );
+      expect(find.text('我的笔记'), findsOneWidget);
+      expect(find.text('最近打开'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   testWidgets('工作台空态可进入全部应用和常用应用选择', (tester) async {
     await _show(
       tester,
@@ -376,6 +402,11 @@ void main() {
         ),
       ),
     );
+    for (final label in ['文件', '相册', '通知', '电话', '设备详情']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('发送文件'), findsNothing);
+    expect(find.byType(EditableText), findsNothing);
     expect(find.text('当前没有正在运行的应用'), findsOneWidget);
     expect(find.text('全部应用').hitTestable(), findsOneWidget);
     await tester.tap(find.text('添加常用应用'));
@@ -519,6 +550,7 @@ Future<void> _show(
   Widget page, {
   List<DeviceSnapshot> devices = const [],
   _Connections? connections,
+  Preferences? preferences,
   DeviceInspection? inspection,
   DeviceManagement? management,
   bool reducedMotion = true,
@@ -546,7 +578,7 @@ Future<void> _show(
           deviceManagementProvider.overrideWithValue(management),
         runtimeEventsProvider.overrideWithValue(const Stream.empty()),
         recoveryStateProvider.overrideWith(FixedRecovery.new),
-        preferencesProvider.overrideWith(FixedPreferences.new),
+        preferencesProvider.overrideWith(() => FixedPreferences(preferences)),
         audioErrorProvider.overrideWith(_Audio.new),
         deviceCallsSnapshotProvider(_phone.id).overrideWith(
           (_) async => const DeviceCallsSnapshot(deviceId: 'pixel'),

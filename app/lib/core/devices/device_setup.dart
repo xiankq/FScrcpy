@@ -19,7 +19,6 @@ abstract interface class DeviceSetup {
     SetupIdentity? identity,
   });
   Future<QrPairingSession> beginQrPairing({
-    QrPairingSession? resume,
     String? deviceId,
     String? attemptId,
     SetupIdentity? identity,
@@ -45,7 +44,7 @@ abstract interface class DeviceSetup {
 }
 
 /// 本次二维码的完成句柄；结果可以先于页面取得句柄完成，无须额外缓存全局事件。
-base class QrPairingSession {
+final class QrPairingSession {
   const QrPairingSession({
     required this.attemptId,
     required this.payload,

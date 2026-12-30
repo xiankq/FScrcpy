@@ -706,9 +706,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlFrameRateLimit => 'Max frame rate';
 
   @override
-  String get controlActiveScreens => 'Screens in use';
-
-  @override
   String get controlShowNavigationKeys => 'Show navigation bar';
 
   @override
@@ -723,9 +720,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get controlStayAwake => 'Keep phone awake';
-
-  @override
-  String get controlScreenLayout => 'Screen layout';
 
   @override
   String get controlAspectRatio => 'Aspect ratio';
@@ -1018,26 +1012,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlKeyboard => 'Keyboard';
 
   @override
-  String get controlInputMethod => 'Type with input method';
-
-  @override
   String get controlPinWindow => 'Keep on top';
 
   @override
   String get controlUnpinWindow => 'Stop keeping on top';
-
-  @override
-  String get controlClipboardOfferTitle => 'Sync clipboard automatically?';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      'While you’re using the phone screen, text copied on either side is shared, including passwords. You can change this in device settings.';
-
-  @override
-  String get controlClipboardOfferAccept => 'Sync automatically';
-
-  @override
-  String get controlClipboardOfferDecline => 'Don’t sync';
 
   @override
   String get controlReviewActivities => 'View';
@@ -1154,6 +1132,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return 'Current · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed =>
+      'Screenshot saved. Couldn’t copy it.';
+
+  @override
+  String get controlScreenBehavior => 'Screen behavior';
+
+  @override
+  String get controlOtherDisplays => 'Open another display';
 
   @override
   String get coreFilesExecutorClosed =>
@@ -5751,20 +5739,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow debugging on the Android phone you want to control. Only approve devices you trust.';
 
   @override
-  String get devicesAlertsOfferTitle =>
-      'Get phone notifications on this device?';
-
-  @override
-  String get devicesAlertsOfferMessage =>
-      'Once you allow notifications, this device will show the alerts you select below.';
-
-  @override
-  String get devicesAlertsOfferAccept => 'Turn on alerts';
-
-  @override
-  String get devicesAlertsOfferDecline => 'No thanks';
-
-  @override
   String get devicesSwitchToIp => 'Switch to IP connection';
 
   @override
@@ -5808,14 +5782,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesConnectionDiagnostics => 'Connection diagnostics';
 
   @override
-  String get devicesDisplayAndControl => 'Display and control';
-
-  @override
   String get devicesClipboardSync => 'Auto-sync clipboard';
-
-  @override
-  String get devicesClipboardSyncSubtitle =>
-      'Sync copied text both ways while connected';
 
   @override
   String get devicesDisconnectDevice => 'Disconnect phone';
@@ -6333,7 +6300,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupRegenerate => 'Regenerate';
 
   @override
-  String get setupMissingDevice => 'Choose the phone to set up first.';
+  String get setupMissingDevice => 'Check which phone to configure first.';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6355,7 +6322,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'The phone reconnects the new way. Open screens and transfers may be interrupted.';
+      'This phone\'s authorization identity is reused and the target is verified. The current connection and activities may be interrupted. The device record is updated only after verification succeeds.';
 
   @override
   String get setupApplyAndConnect => 'Apply and connect';
@@ -6374,147 +6341,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => 'Nearby devices';
-
-  @override
-  String get setupNearbyScanning => 'Looking for phones nearby…';
-
-  @override
-  String get setupNearbyEmpty =>
-      'Nothing yet. Put the phone on the same Wi-Fi as this device and turn on Wireless debugging. It will appear here.';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return 'New phone · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => 'New phone';
-
-  @override
-  String get setupNearbyTapConnect => 'Already added. Tap to connect';
-
-  @override
-  String get setupNearbyTapEnterCode =>
-      'The phone is showing a pairing code. Tap to enter it';
-
-  @override
-  String get setupNearbyTapApprove => 'Tap here, then tap Allow on the phone';
-
-  @override
-  String get setupNearbyNeedsPairing =>
-      'Scan the code above, or tap here to enter a pairing code';
-
-  @override
-  String get setupOtherWays => 'Other ways';
-
-  @override
-  String get setupWayQrTitle => 'Scan a QR code';
-
-  @override
-  String get setupWayQrHint =>
-      'Scan from Wireless debugging on the other phone';
-
-  @override
-  String get setupWayUsbTitle => 'USB cable';
-
-  @override
-  String get setupWayUsbHint => 'Use a USB data cable';
-
-  @override
-  String get setupWayCodeTitle => 'Six-digit code';
-
-  @override
-  String get setupWayCodeHint => 'When the phone can\'t scan';
-
-  @override
-  String get setupWayIpTitle => 'IP address';
-
-  @override
-  String get setupWayIpHint =>
-      'For phones on a virtual network or with IP connection already on';
-
-  @override
-  String get setupUsbPageTitle => 'Connect with a cable';
-
-  @override
-  String get setupCodePageTitle => 'Connect with a code';
-
-  @override
-  String get setupIpPageTitle => 'Connect by IP address';
-
-  @override
-  String get setupUsbWaitingTitle => 'Plug in the phone';
-
-  @override
-  String get setupUsbWaitingMessage =>
-      'It connects automatically. USB debugging must be on.';
-
-  @override
-  String get setupQrStepOpen =>
-      'On the phone you want to control, open Settings › Developer options › Wireless debugging';
-
-  @override
-  String get setupQrStepScan =>
-      'Tap \"Pair device with QR code\" and scan this code';
-
-  @override
-  String get setupGenerateQr => 'Show QR code';
-
-  @override
-  String get setupHelpEntry => 'Can\'t find Wireless debugging?';
-
-  @override
-  String get setupHelpTitle => 'Turn on wireless debugging';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      'Open Settings on the phone, search for \"Build number\", and tap it 7 times. Developer options is now on.';
-
-  @override
-  String get setupHelpStepWireless =>
-      'Search Settings for “Wireless debugging” and turn it on.';
-
-  @override
-  String get setupHelpStepPair =>
-      'Open Wireless debugging. Choose \"Pair device with QR code\" to scan, or \"Pair device with pairing code\" to see a six-digit code.';
-
-  @override
-  String get setupHelpBrands => 'What differs by brand';
-
-  @override
-  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      'Tap \"OS version\" or \"MIUI version\" instead. Also turn on \"USB debugging (Security settings)\", or you can only watch, not control.';
-
-  @override
-  String get setupHelpOppo => 'OPPO, OnePlus, realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '\"Build number\" is in About device › Version. If you can see the screen but can\'t control it, turn on \"Disable permission monitoring\".';
-
-  @override
-  String get setupHelpVivo => 'vivo, iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      'Tap \"Software version\" instead. If you can see the screen but can\'t control it, look for an option about simulated USB taps in Developer options and turn it on.';
-
-  @override
-  String get setupHelpSamsung => 'Samsung';
-
-  @override
-  String get setupHelpSamsungNote =>
-      '\"Build number\" is in About phone › Software information.';
-
-  @override
-  String get setupHelpHuawei => 'Huawei, HONOR';
-
-  @override
-  String get setupHelpHuaweiNote =>
-      'The switches are in System & updates › Developer options.';
 
   @override
   String get setupIpHelp => 'IP connection help';
@@ -6555,7 +6381,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'In Wireless debugging, tap Pair device with pairing code. Copy the address, port and six-digit code from that dialog.';
+      'On the phone, open Wireless debugging and choose \"Pair device with pairing code\".';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6563,7 +6389,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'Enter the address and port from the Wireless debugging screen. The pairing code dialog uses a different port.';
+      'Use the address and port from the phone\'s main Wireless debugging page.';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6617,11 +6443,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The phone is showing a debugging authorization prompt. Tap Allow to continue. If you tapped Deny or don\'t see the prompt, tap Check again.';
 
   @override
-  String get setupEndingAttempt => 'Stopping';
+  String get setupEndingAttempt => 'Ending this connection attempt';
 
   @override
   String get setupVerifyingConnection =>
-      'Checking whether the phone is connected';
+      'Checking the phone\'s connection status';
 
   @override
   String get setupPairingAndLocating =>
@@ -6631,7 +6457,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupEstablishing => 'Connecting to the phone';
 
   @override
-  String get setupIdentityMismatch => 'This isn\'t the same phone';
+  String get setupIdentityMismatch => 'Device identity doesn\'t match';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6713,7 +6539,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'Check the phone name and serial number.';
+      'Choose a device below to continue USB authorization.';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -6882,14 +6708,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devicesDisconnecting => 'Disconnecting…';
 
   @override
-  String get setupUsbHelpTitle => 'Turn on USB debugging';
-
-  @override
-  String get setupHelpStepUsb =>
-      'In Developer options, turn on USB debugging. Connect the cable and allow debugging on the phone.';
-
-  @override
   String get devicesViewCall => 'View call';
+
+  @override
+  String get devicesWelcomeMessage =>
+      'Connect a phone with a pairing code, QR code, USB, or IP address.';
+
+  @override
+  String get devicesRunningAppsOffline => 'Connect to see running apps.';
+
+  @override
+  String get devicesFavoritesNeedConnection =>
+      'Connect the phone to add favorite apps.';
+
+  @override
+  String get setupQrGenerateHint => 'Tap Regenerate to get a pairing QR code.';
+
+  @override
+  String get setupQrScanHint =>
+      'On the phone, open Wireless debugging, choose \"Pair device with QR code\", and scan this code.';
+
+  @override
+  String get setupUsePairingCode => 'Use pairing code';
+
+  @override
+  String get setupPairingHelp => 'Pairing code help';
+
+  @override
+  String get setupQrHelp => 'QR code help';
+
+  @override
+  String get setupUsbHelp => 'USB connection help';
+
+  @override
+  String get setupPairingHelpTitle => 'Pairing code help';
+
+  @override
+  String get setupPairingHelpStep1 =>
+      'On the phone, turn on Developer options and Wireless debugging.';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      'Choose \"Pair device with pairing code\". In FScrcpy, enter the address, port, and six-digit pairing code shown in the pairing window.';
+
+  @override
+  String get setupPairingHelpStep3 =>
+      'Keep both devices on the same reachable network until the connection completes.';
+
+  @override
+  String get setupQrHelpTitle => 'QR code help';
+
+  @override
+  String get setupQrHelpStep1 =>
+      'On the phone, open Wireless debugging in Developer options.';
+
+  @override
+  String get setupQrHelpStep2 =>
+      'Choose \"Pair device with QR code\" and scan the code shown in FScrcpy.';
+
+  @override
+  String get setupQrHelpStep3 =>
+      'Keep the Wireless debugging page open until the phone appears in the workbench.';
+
+  @override
+  String get setupUsbHelpStep1 =>
+      'Connect the devices with a USB cable that supports data.';
+
+  @override
+  String get setupUsbHelpStep2 =>
+      'On the phone, turn on Developer options and USB debugging.';
+
+  @override
+  String get setupUsbHelpStep3 =>
+      'Allow this device to access USB devices, and confirm debugging authorization on the phone.';
+
+  @override
+  String get setupModePairingCode => 'Code';
+
+  @override
+  String get setupModeQr => 'QR code';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => 'Find devices';
+
+  @override
+  String get setupRefresh => 'Refresh';
+
+  @override
+  String get setupDiscoverUnavailable => 'Couldn\'t search for devices';
+
+  @override
+  String get setupDiscoverEmptyTitle => 'No devices found';
+
+  @override
+  String get setupDiscoverEmptyMessage =>
+      'Check Wireless debugging and the network on the phone, then search again.';
+
+  @override
+  String get setupNearbyAndroidDevice => 'Nearby Android device';
+
+  @override
+  String get setupAwaitingPairing => 'Ready to pair';
+
+  @override
+  String get setupTrusted => 'Paired';
+
+  @override
+  String get setupNeedsAuthorization => 'Needs authorization';
 
   @override
   String get transfersBatchWarning =>
@@ -8572,9 +8500,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show only which phone and app has a new notification';
 
   @override
-  String get settingsRunningSection => 'Background and saving';
-
-  @override
   String get settingsSaveLocationTitle => 'Save to';
 
   @override
@@ -8582,9 +8507,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => 'Use Downloads';
-
-  @override
-  String get settingsAdvancedSection => 'Advanced and troubleshooting';
 
   @override
   String get settingsBackgroundOff => 'Off';
@@ -8624,10 +8546,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAllowBackground => 'Allow background activity';
 
   @override
-  String get settingsMediaCacheTitle => 'Media cache';
+  String get settingsMediaCacheTitle => 'Files and storage';
 
   @override
-  String get settingsDataPreferencesTitle => 'Records and restore';
+  String get settingsDataPreferencesTitle => 'Data and troubleshooting';
 
   @override
   String get settingsAdbIdentityTitle => 'Authorization key';
@@ -9645,9 +9567,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'Search apps';
-
-  @override
-  String get pagesAppsSearchResults => 'Results';
 
   @override
   String get pagesAppsUnreadable => 'Can\'t read apps right now';

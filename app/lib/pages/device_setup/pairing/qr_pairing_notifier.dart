@@ -39,29 +39,7 @@ class QrPairingNotifier extends _$QrPairingNotifier {
   bool _accepts(_QrPairingOwner owner, _QrAttempt attempt) =>
       _current(owner) && identical(owner.attempt, attempt) && attempt.accepting;
 
-  Future<bool> leaveMode() async {
-    final owner = _owner;
-    final session = owner.attempt?.session;
-    if (!await cancel() || !_current(owner)) return false;
-    owner.paused = session;
-    return true;
-  }
-
-  Future<void> resume() async {
-    if (state.phase != .idle && state.phase != .cancelled) return;
-    final previous = _owner.paused;
-    if (previous != null && !previous.expiresAt.isAfter(DateTime.now())) {
-      _owner.paused = null;
-      state = QrPairingState(
-        phase: .expired,
-        message: AppText('setupQrExpired', (l10n) => l10n.setupQrExpired),
-      );
-      return;
-    }
-    await generate(resume: previous);
-  }
-
-  Future<void> generate({QrPairingSession? resume}) async {
+  Future<void> generate() async {
     final owner = _owner;
     if (!_current(owner) || state.busy) return;
     if (owner.attempt != null && !await cancel()) return;
@@ -69,18 +47,15 @@ class QrPairingNotifier extends _$QrPairingNotifier {
     final attempt = owner.attempt = _QrAttempt(
       'qr-${DateTime.now().microsecondsSinceEpoch}-${identityHashCode(owner)}-${owner.next++}',
     );
-    owner.paused = null;
     state = const QrPairingState(phase: .generating);
     try {
       final session = await owner.setup.beginQrPairing(
-        resume: resume,
         deviceId: deviceId,
         attemptId: attempt.id,
       );
       // 无论页面是否还在，都观察完成句柄，避免迟到的失败成为未处理异常。
       unawaited(_receive(owner, attempt, session));
       if (!_accepts(owner, attempt)) return;
-      attempt.session = session;
       state = QrPairingState(
         phase: .waiting,
         payload: session.payload,
@@ -280,7 +255,6 @@ final class _QrPairingOwner {
   final DeviceSetup setup;
   final DeviceManagement management;
   _QrAttempt? attempt;
-  QrPairingSession? paused;
   int next = 0;
   bool disposed = false;
 
@@ -299,7 +273,6 @@ final class _QrPairingOwner {
 final class _QrAttempt {
   _QrAttempt(this.id);
   final String id;
-  QrPairingSession? session;
   bool accepting = true;
   Timer? expiry;
   Future<bool>? cancellation;

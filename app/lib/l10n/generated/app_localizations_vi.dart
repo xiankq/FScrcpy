@@ -703,9 +703,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get controlFrameRateLimit => 'FPS tối đa';
 
   @override
-  String get controlActiveScreens => 'Màn hình đang dùng';
-
-  @override
   String get controlShowNavigationKeys => 'Hiện nút điều hướng';
 
   @override
@@ -720,9 +717,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get controlStayAwake => 'Luôn sáng màn hình';
-
-  @override
-  String get controlScreenLayout => 'Bố cục màn hình';
 
   @override
   String get controlAspectRatio => 'Tỷ lệ khung hình';
@@ -1017,26 +1011,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get controlKeyboard => 'Bàn phím';
 
   @override
-  String get controlInputMethod => 'Gõ bằng bộ gõ';
-
-  @override
   String get controlPinWindow => 'Ghim lên trên';
 
   @override
   String get controlUnpinWindow => 'Bỏ ghim';
-
-  @override
-  String get controlClipboardOfferTitle => 'Tự động đồng bộ bảng nhớ tạm?';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      'Khi bạn dùng màn hình điện thoại, văn bản sao chép ở một bên sẽ được chia sẻ sang bên kia, kể cả mật khẩu. Có thể đổi trong phần quản lý thiết bị.';
-
-  @override
-  String get controlClipboardOfferAccept => 'Tự động đồng bộ';
-
-  @override
-  String get controlClipboardOfferDecline => 'Không đồng bộ';
 
   @override
   String get controlReviewActivities => 'Xem';
@@ -1153,6 +1131,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return 'Hiện tại · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed =>
+      'Đã lưu ảnh chụp nhưng không thể sao chép';
+
+  @override
+  String get controlScreenBehavior => 'Hoạt động màn hình';
+
+  @override
+  String get controlOtherDisplays => 'Mở màn hình khác';
 
   @override
   String get coreFilesExecutorClosed =>
@@ -5771,20 +5759,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Cho phép gỡ lỗi trên điện thoại Android bạn muốn điều khiển. Chỉ cấp quyền cho thiết bị đáng tin cậy.';
 
   @override
-  String get devicesAlertsOfferTitle =>
-      'Nhận thông báo của điện thoại trên thiết bị này?';
-
-  @override
-  String get devicesAlertsOfferMessage =>
-      'Sau khi cấp quyền, thiết bị này sẽ hiện các thông báo bạn chọn bên dưới.';
-
-  @override
-  String get devicesAlertsOfferAccept => 'Bật thông báo';
-
-  @override
-  String get devicesAlertsOfferDecline => 'Không, cảm ơn';
-
-  @override
   String get devicesSwitchToIp => 'Chuyển sang kết nối IP';
 
   @override
@@ -5827,14 +5801,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesConnectionDiagnostics => 'Chẩn đoán kết nối';
 
   @override
-  String get devicesDisplayAndControl => 'Hiển thị và điều khiển';
-
-  @override
   String get devicesClipboardSync => 'Đồng bộ bảng nhớ tạm';
-
-  @override
-  String get devicesClipboardSyncSubtitle =>
-      'Đồng bộ hai chiều văn bản đã sao chép khi đang kết nối';
 
   @override
   String get devicesDisconnectDevice => 'Ngắt kết nối điện thoại';
@@ -6349,7 +6316,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get setupRegenerate => 'Tạo lại';
 
   @override
-  String get setupMissingDevice => 'Hãy chọn điện thoại cần thiết lập trước.';
+  String get setupMissingDevice =>
+      'Hãy kiểm tra điện thoại cần định cấu hình trước.';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6371,7 +6339,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'Điện thoại sẽ kết nối lại theo cách mới. Màn hình đang mở và việc truyền có thể bị gián đoạn.';
+      'Danh tính ủy quyền của điện thoại này sẽ được dùng lại và mục tiêu sẽ được xác minh. Kết nối và các hoạt động hiện tại có thể bị gián đoạn. Bản ghi thiết bị chỉ được cập nhật sau khi xác minh thành công.';
 
   @override
   String get setupApplyAndConnect => 'Áp dụng và kết nối';
@@ -6390,148 +6358,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => 'Thiết bị lân cận';
-
-  @override
-  String get setupNearbyScanning => 'Đang tìm điện thoại ở gần…';
-
-  @override
-  String get setupNearbyEmpty =>
-      'Chưa thấy. Hãy kết nối điện thoại cùng Wi-Fi với thiết bị này và bật Gỡ lỗi không dây. Điện thoại sẽ hiện ở đây.';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return 'Điện thoại mới · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => 'Điện thoại mới';
-
-  @override
-  String get setupNearbyTapConnect => 'Đã thêm. Chạm để kết nối';
-
-  @override
-  String get setupNearbyTapEnterCode =>
-      'Điện thoại đang hiện mã ghép nối. Chạm để nhập';
-
-  @override
-  String get setupNearbyTapApprove =>
-      'Chạm vào đây, rồi nhấn Cho phép trên điện thoại';
-
-  @override
-  String get setupNearbyNeedsPairing =>
-      'Quét mã ở trên hoặc chạm vào đây để nhập mã ghép nối';
-
-  @override
-  String get setupOtherWays => 'Cách khác';
-
-  @override
-  String get setupWayQrTitle => 'Quét mã QR';
-
-  @override
-  String get setupWayQrHint =>
-      'Quét trong mục Gỡ lỗi không dây trên điện thoại kia';
-
-  @override
-  String get setupWayUsbTitle => 'Cáp USB';
-
-  @override
-  String get setupWayUsbHint => 'Dùng cáp USB truyền dữ liệu';
-
-  @override
-  String get setupWayCodeTitle => 'Mã sáu chữ số';
-
-  @override
-  String get setupWayCodeHint => 'Khi điện thoại không quét được';
-
-  @override
-  String get setupWayIpTitle => 'Địa chỉ IP';
-
-  @override
-  String get setupWayIpHint =>
-      'Cho điện thoại trong mạng ảo hoặc đã bật kết nối IP';
-
-  @override
-  String get setupUsbPageTitle => 'Kết nối bằng cáp';
-
-  @override
-  String get setupCodePageTitle => 'Kết nối bằng mã';
-
-  @override
-  String get setupIpPageTitle => 'Kết nối bằng địa chỉ IP';
-
-  @override
-  String get setupUsbWaitingTitle => 'Cắm cáp vào điện thoại';
-
-  @override
-  String get setupUsbWaitingMessage =>
-      'Điện thoại sẽ tự kết nối. Cần bật Gỡ lỗi qua USB trước.';
-
-  @override
-  String get setupQrStepOpen =>
-      'Trên điện thoại cần điều khiển, vào Cài đặt › Tùy chọn nhà phát triển › Gỡ lỗi không dây';
-
-  @override
-  String get setupQrStepScan =>
-      'Nhấn “Ghép nối thiết bị bằng mã QR” rồi quét mã này';
-
-  @override
-  String get setupGenerateQr => 'Hiện mã QR';
-
-  @override
-  String get setupHelpEntry => 'Không tìm thấy Gỡ lỗi không dây?';
-
-  @override
-  String get setupHelpTitle => 'Bật gỡ lỗi không dây';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      'Mở Cài đặt trên điện thoại, tìm “Số bản dựng” rồi nhấn 7 lần. Tùy chọn cho nhà phát triển sẽ được bật.';
-
-  @override
-  String get setupHelpStepWireless =>
-      'Tìm và bật “Gỡ lỗi không dây” trong Cài đặt.';
-
-  @override
-  String get setupHelpStepPair =>
-      'Mở Gỡ lỗi không dây. Chọn “Ghép nối thiết bị bằng mã QR” để quét, hoặc “Ghép nối thiết bị bằng mã ghép nối” để xem mã sáu chữ số.';
-
-  @override
-  String get setupHelpBrands => 'Khác biệt theo hãng';
-
-  @override
-  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      'Nhấn “Phiên bản OS” hoặc “Phiên bản MIUI”. Bật thêm “Gỡ lỗi USB (Cài đặt bảo mật)”, nếu không chỉ xem được, không điều khiển được.';
-
-  @override
-  String get setupHelpOppo => 'OPPO, OnePlus, realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '“Số bản dựng” nằm trong Giới thiệu thiết bị › Phiên bản. Nếu xem được mà không điều khiển được, hãy bật “Tắt giám sát quyền”.';
-
-  @override
-  String get setupHelpVivo => 'vivo, iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      'Nhấn “Phiên bản phần mềm”. Nếu xem được mà không điều khiển được, hãy tìm mục mô phỏng thao tác chạm qua USB trong Tùy chọn cho nhà phát triển và bật lên.';
-
-  @override
-  String get setupHelpSamsung => 'Samsung';
-
-  @override
-  String get setupHelpSamsungNote =>
-      '“Số hiệu bản tạo” nằm trong Thông tin điện thoại › Thông tin phần mềm.';
-
-  @override
-  String get setupHelpHuawei => 'Huawei, HONOR';
-
-  @override
-  String get setupHelpHuaweiNote =>
-      'Các công tắc nằm trong Hệ thống và cập nhật › Tùy chọn nhà phát triển.';
 
   @override
   String get setupIpHelp => 'Trợ giúp về kết nối IP';
@@ -6573,7 +6399,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'Trong Gỡ lỗi không dây, chọn ghép nối bằng mã. Nhập địa chỉ, cổng và mã 6 chữ số trong hộp thoại.';
+      'Trên điện thoại, mở Gỡ lỗi không dây và chọn “Ghép nối thiết bị bằng mã ghép nối”.';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6581,7 +6407,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'Nhập địa chỉ và cổng ở màn hình Gỡ lỗi không dây. Hộp thoại mã ghép nối dùng cổng khác.';
+      'Dùng địa chỉ và cổng trên trang chính của Gỡ lỗi không dây trên điện thoại.';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6635,11 +6461,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Điện thoại đang hiển thị lời nhắc ủy quyền gỡ lỗi. Nhấn Cho phép để tiếp tục. Nếu bạn đã nhấn Từ chối hoặc không thấy lời nhắc, hãy nhấn Kiểm tra lại.';
 
   @override
-  String get setupEndingAttempt => 'Đang dừng kết nối';
+  String get setupEndingAttempt => 'Đang kết thúc lần thử kết nối này';
 
   @override
   String get setupVerifyingConnection =>
-      'Đang kiểm tra điện thoại đã kết nối chưa';
+      'Đang kiểm tra trạng thái kết nối của điện thoại';
 
   @override
   String get setupPairingAndLocating =>
@@ -6649,7 +6475,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get setupEstablishing => 'Đang kết nối với điện thoại';
 
   @override
-  String get setupIdentityMismatch => 'Đây không phải điện thoại ban đầu';
+  String get setupIdentityMismatch => 'Danh tính thiết bị không khớp';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6732,7 +6558,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'Kiểm tra tên và số sê-ri của điện thoại.';
+      'Chọn một thiết bị bên dưới để tiếp tục ủy quyền USB.';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -6901,14 +6727,117 @@ class AppLocalizationsVi extends AppLocalizations {
   String get devicesDisconnecting => 'Đang ngắt kết nối…';
 
   @override
-  String get setupUsbHelpTitle => 'Bật gỡ lỗi USB';
-
-  @override
-  String get setupHelpStepUsb =>
-      'Bật Gỡ lỗi USB trong Tùy chọn nhà phát triển. Cắm cáp rồi cho phép gỡ lỗi trên điện thoại.';
-
-  @override
   String get devicesViewCall => 'Xem cuộc gọi';
+
+  @override
+  String get devicesWelcomeMessage =>
+      'Kết nối điện thoại bằng mã ghép nối, mã QR, USB hoặc địa chỉ IP.';
+
+  @override
+  String get devicesRunningAppsOffline =>
+      'Hãy kết nối để xem ứng dụng đang chạy.';
+
+  @override
+  String get devicesFavoritesNeedConnection =>
+      'Hãy kết nối điện thoại để thêm ứng dụng yêu thích.';
+
+  @override
+  String get setupQrGenerateHint => 'Nhấn Tạo lại để lấy mã QR ghép nối.';
+
+  @override
+  String get setupQrScanHint =>
+      'Trên điện thoại, mở Gỡ lỗi không dây, chọn “Ghép nối thiết bị bằng mã QR” rồi quét mã này.';
+
+  @override
+  String get setupUsePairingCode => 'Dùng mã ghép nối';
+
+  @override
+  String get setupPairingHelp => 'Trợ giúp về mã ghép nối';
+
+  @override
+  String get setupQrHelp => 'Trợ giúp về mã QR';
+
+  @override
+  String get setupUsbHelp => 'Trợ giúp về kết nối USB';
+
+  @override
+  String get setupPairingHelpTitle => 'Trợ giúp về mã ghép nối';
+
+  @override
+  String get setupPairingHelpStep1 =>
+      'Trên điện thoại, bật Tùy chọn cho nhà phát triển và Gỡ lỗi không dây.';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      'Chọn “Ghép nối thiết bị bằng mã ghép nối”. Trong FScrcpy, nhập địa chỉ, cổng và mã ghép nối gồm 6 chữ số hiển thị trong cửa sổ ghép nối.';
+
+  @override
+  String get setupPairingHelpStep3 =>
+      'Giữ cả hai thiết bị trên cùng một mạng truy cập được cho đến khi kết nối xong.';
+
+  @override
+  String get setupQrHelpTitle => 'Trợ giúp về mã QR';
+
+  @override
+  String get setupQrHelpStep1 =>
+      'Trên điện thoại, mở Gỡ lỗi không dây trong Tùy chọn cho nhà phát triển.';
+
+  @override
+  String get setupQrHelpStep2 =>
+      'Chọn “Ghép nối thiết bị bằng mã QR” rồi quét mã hiển thị trong FScrcpy.';
+
+  @override
+  String get setupQrHelpStep3 =>
+      'Giữ trang Gỡ lỗi không dây mở cho đến khi điện thoại xuất hiện trong trang tổng quan.';
+
+  @override
+  String get setupUsbHelpStep1 =>
+      'Kết nối các thiết bị bằng cáp USB hỗ trợ truyền dữ liệu.';
+
+  @override
+  String get setupUsbHelpStep2 =>
+      'Trên điện thoại, bật Tùy chọn cho nhà phát triển và Gỡ lỗi qua USB.';
+
+  @override
+  String get setupUsbHelpStep3 =>
+      'Cho phép thiết bị này truy cập thiết bị USB và xác nhận ủy quyền gỡ lỗi trên điện thoại.';
+
+  @override
+  String get setupModePairingCode => 'Mã';
+
+  @override
+  String get setupModeQr => 'Mã QR';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => 'Tìm thiết bị';
+
+  @override
+  String get setupRefresh => 'Làm mới';
+
+  @override
+  String get setupDiscoverUnavailable => 'Không tìm kiếm được thiết bị';
+
+  @override
+  String get setupDiscoverEmptyTitle => 'Không tìm thấy thiết bị';
+
+  @override
+  String get setupDiscoverEmptyMessage =>
+      'Hãy kiểm tra Gỡ lỗi không dây và mạng trên điện thoại rồi tìm lại.';
+
+  @override
+  String get setupNearbyAndroidDevice => 'Thiết bị Android lân cận';
+
+  @override
+  String get setupAwaitingPairing => 'Sẵn sàng ghép nối';
+
+  @override
+  String get setupTrusted => 'Đã ghép';
+
+  @override
+  String get setupNeedsAuthorization => 'Cần ủy quyền';
 
   @override
   String get transfersBatchWarning =>
@@ -8527,9 +8456,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chỉ hiện điện thoại và ứng dụng có thông báo mới';
 
   @override
-  String get settingsRunningSection => 'Chạy nền và lưu';
-
-  @override
   String get settingsSaveLocationTitle => 'Vị trí lưu';
 
   @override
@@ -8537,9 +8463,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => 'Dùng lại Tải xuống';
-
-  @override
-  String get settingsAdvancedSection => 'Nâng cao và khắc phục sự cố';
 
   @override
   String get settingsBackgroundOff => 'Đã tắt';
@@ -8579,10 +8502,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsAllowBackground => 'Cho phép chạy trong nền';
 
   @override
-  String get settingsMediaCacheTitle => 'Bộ đệm nghe nhìn';
+  String get settingsMediaCacheTitle => 'Tệp và bộ nhớ';
 
   @override
-  String get settingsDataPreferencesTitle => 'Bản ghi và khôi phục';
+  String get settingsDataPreferencesTitle => 'Dữ liệu và khắc phục sự cố';
 
   @override
   String get settingsAdbIdentityTitle => 'Khóa ủy quyền';
@@ -9599,9 +9522,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'Tìm ứng dụng';
-
-  @override
-  String get pagesAppsSearchResults => 'Kết quả';
 
   @override
   String get pagesAppsUnreadable => 'Hiện không đọc được ứng dụng';

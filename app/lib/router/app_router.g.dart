@@ -17,6 +17,7 @@ List<RouteBase> get $appRoutes => [
   $addDeviceRoute,
   $wirelessGuideRoute,
   $connectionFormRoute,
+  $discoveryRoute,
   $usbGuideRoute,
   $qrPairRoute,
   $workspaceRoute,
@@ -49,6 +50,7 @@ List<RouteBase> get $appRoutes => [
   $shareDirectoryRoute,
   $appUpdatesRoute,
   $appearanceRoute,
+  $alertsRoute,
   $backgroundRoute,
   $activitiesRoute,
   $dataPreferencesRoute,
@@ -441,6 +443,49 @@ bool _$boolConverter(String value) {
 extension<T extends Enum> on Map<T, String> {
   T? _$fromName(String? value) =>
       entries.where((element) => element.value == value).firstOrNull?.key;
+}
+
+RouteBase get $discoveryRoute => GoRouteData.$route(
+  path: '/connection/discovery',
+  name: 'discovery',
+  hasOverriddenOnExit: false,
+  parentNavigatorKey: DiscoveryRoute.$parentNavigatorKey,
+  factory: $DiscoveryRoute._fromState,
+);
+
+mixin $DiscoveryRoute on GoRouteData {
+  static DiscoveryRoute _fromState(GoRouterState state) => DiscoveryRoute(
+    selection:
+        _$convertMapValue(
+          'selection',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ) ??
+        false,
+  );
+
+  DiscoveryRoute get _self => this as DiscoveryRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/connection/discovery',
+    queryParams: {
+      if (_self.selection != false) 'selection': _self.selection.toString(),
+    },
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
 }
 
 RouteBase get $usbGuideRoute => GoRouteData.$route(
@@ -856,14 +901,23 @@ RouteBase get $appsRoute => GoRouteData.$route(
 );
 
 mixin $AppsRoute on GoRouteData {
-  static AppsRoute _fromState(GoRouterState state) =>
-      AppsRoute(deviceId: state.pathParameters['deviceId']!);
+  static AppsRoute _fromState(GoRouterState state) => AppsRoute(
+    deviceId: state.pathParameters['deviceId']!,
+    search:
+        _$convertMapValue(
+          'search',
+          state.uri.queryParameters,
+          _$boolConverter,
+        ) ??
+        false,
+  );
 
   AppsRoute get _self => this as AppsRoute;
 
   @override
   String get location => GoRouteData.$location(
     '/devices/${Uri.encodeComponent(_self.deviceId)}/apps',
+    queryParams: {if (_self.search != false) 'search': _self.search.toString()},
   );
 
   @override
@@ -1577,6 +1631,34 @@ mixin $AppearanceRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/settings/appearance');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $alertsRoute => GoRouteData.$route(
+  path: '/settings/alerts',
+  name: 'alerts',
+  hasOverriddenOnExit: false,
+  parentNavigatorKey: AlertsRoute.$parentNavigatorKey,
+  factory: $AlertsRoute._fromState,
+);
+
+mixin $AlertsRoute on GoRouteData {
+  static AlertsRoute _fromState(GoRouterState state) => const AlertsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/settings/alerts');
 
   @override
   void go(BuildContext context) => context.go(location);

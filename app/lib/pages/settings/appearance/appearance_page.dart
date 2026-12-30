@@ -1,3 +1,9 @@
+import 'package:fscrcpy/core/errors/failure_message.dart';
+import 'package:fscrcpy/widgets/glass/glass_preferences.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+
+import '../widgets/settings_row.dart';
+
 import 'package:fscrcpy/styles/locale.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,19 +26,23 @@ class AppearancePage extends HookConsumerWidget {
     final appSettings = ref.watch(
       preferencesProvider.select((state) => state.values),
     );
-    Future<void> save(Appearance setting) async {
+    Future<void> save(PreferenceChanges changes) async {
       try {
-        await ref
-            .read(preferencesProvider.notifier)
-            .update(PreferenceChanges(appearance: setting));
+        await ref.read(preferencesProvider.notifier).update(changes);
       } catch (e) {
         if (context.mounted &&
             identical(ref.read(settingsManagementProvider), source)) {
-          feedback(context, '$e');
+          feedback(
+            context,
+            failureMessage(e, fallback: context.l10n.settingsSaveFailed),
+          );
         }
       }
     }
 
+    final effectiveGlass = appSettings.glassEffects == GlassEffects.automatic
+        ? platformGlassEffects(Theme.of(context).platform)
+        : appSettings.glassEffects;
     return PageFrame(
       title: context.l10n.settingsAppearanceTitle,
       child: GroupedListView(
@@ -63,8 +73,36 @@ class AppearancePage extends HookConsumerWidget {
                   title: Text(option.$2),
                   value: option.$1,
                   selected: appSettings.appearance == option.$1,
-                  onChanged: save,
+                  onChanged: (mode) =>
+                      save(PreferenceChanges(appearance: mode)),
                 ),
+            ],
+          ),
+          const SizedBox(height: DesignTokens.componentListSectionGap),
+          SettingsGroup(
+            children: [
+              GlassMenuButton.custom(
+                tooltip: context.l10n.settingsGlassTitle,
+                triggerBuilder: (context, toggle) => SettingsRow(
+                  icon: LucideIcons.droplet,
+                  title: context.l10n.settingsGlassTitle,
+                  value: _glassEffectsLabel(effectiveGlass),
+                  onTap: toggle,
+                ),
+                actions: [
+                  for (final mode in [
+                    GlassEffects.premium,
+                    GlassEffects.standard,
+                    GlassEffects.off,
+                  ])
+                    GlassMenuAction(
+                      label: _glassEffectsLabel(mode),
+                      selected: mode == effectiveGlass,
+                      onPressed: () =>
+                          save(PreferenceChanges(glassEffects: mode)),
+                    ),
+                ],
+              ),
             ],
           ),
         ],
@@ -72,3 +110,9 @@ class AppearancePage extends HookConsumerWidget {
     );
   }
 }
+
+String _glassEffectsLabel(GlassEffects mode) => switch (mode) {
+  GlassEffects.automatic || GlassEffects.premium => l10n.settingsGlassPremium,
+  GlassEffects.standard => l10n.settingsGlassStandard,
+  GlassEffects.off => l10n.settingsGlassOff,
+};

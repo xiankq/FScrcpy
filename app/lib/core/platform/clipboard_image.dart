@@ -10,6 +10,7 @@ import 'package:fscrcpy/core/platform/desktop_window.dart';
 ///
 /// Flutter 的剪贴板只支持文字。返回是否成功；手机和平板不支持，返回假。
 Future<bool> copyImageToClipboard(String path) async {
+  if (Platform.isLinux) return _copyLinux(path);
   final png = await File(path).readAsBytes();
   if (Platform.isMacOS) return _copyMacOS(png);
   if (Platform.isWindows) {
@@ -20,7 +21,6 @@ Future<bool> copyImageToClipboard(String path) async {
     if (handle == null || handle == 0) return false;
     return _copyWindows(png, dib, Pointer<Void>.fromAddress(handle));
   }
-  if (Platform.isLinux) return _copyLinux(path);
   return false;
 }
 
@@ -112,32 +112,35 @@ const _gmemMoveable = 0x2;
 /// BITMAPINFOHEADER 加自下而上的 BGRA 像素。
 Future<Uint8List> _dib(Uint8List png) async {
   final codec = await ui.instantiateImageCodec(png);
-  final image = (await codec.getNextFrame()).image;
   try {
-    final rgba = (await image.toByteData())!;
-    final width = image.width, height = image.height;
-    const header = 40;
-    final out = ByteData(header + width * height * 4)
-      ..setUint32(0, header, Endian.little)
-      ..setInt32(4, width, Endian.little)
-      ..setInt32(8, height, Endian.little)
-      ..setUint16(12, 1, Endian.little)
-      ..setUint16(14, 32, Endian.little)
-      ..setUint32(20, width * height * 4, Endian.little);
-    for (var y = 0; y < height; y++) {
-      final target = header + (height - 1 - y) * width * 4;
-      for (var x = 0; x < width; x++) {
-        final from = (y * width + x) * 4, to = target + x * 4;
-        out
-          ..setUint8(to, rgba.getUint8(from + 2))
-          ..setUint8(to + 1, rgba.getUint8(from + 1))
-          ..setUint8(to + 2, rgba.getUint8(from))
-          ..setUint8(to + 3, 0xff);
+    final image = (await codec.getNextFrame()).image;
+    try {
+      final rgba = (await image.toByteData())!;
+      final width = image.width, height = image.height;
+      const header = 40;
+      final out = ByteData(header + width * height * 4)
+        ..setUint32(0, header, Endian.little)
+        ..setInt32(4, width, Endian.little)
+        ..setInt32(8, height, Endian.little)
+        ..setUint16(12, 1, Endian.little)
+        ..setUint16(14, 32, Endian.little)
+        ..setUint32(20, width * height * 4, Endian.little);
+      for (var y = 0; y < height; y++) {
+        final target = header + (height - 1 - y) * width * 4;
+        for (var x = 0; x < width; x++) {
+          final from = (y * width + x) * 4, to = target + x * 4;
+          out
+            ..setUint8(to, rgba.getUint8(from + 2))
+            ..setUint8(to + 1, rgba.getUint8(from + 1))
+            ..setUint8(to + 2, rgba.getUint8(from))
+            ..setUint8(to + 3, 0xff);
+        }
       }
+      return out.buffer.asUint8List();
+    } finally {
+      image.dispose();
     }
-    return out.buffer.asUint8List();
   } finally {
-    image.dispose();
     codec.dispose();
   }
 }

@@ -4,9 +4,7 @@
 
 用电脑、平板或手机控制已授权的 Android 设备，浏览相册、双向传文件，也可在支持的设备上单独打开应用窗口。被控设备无需安装应用。
 
-![设备工作台与 Pixel 8 Pro 远控画面](docs/assets/readme/workbench-zh.jpg)
-
-*左侧为使用示例数据的工作台截图，右侧为手机画面示意。*
+![设备工作台与远控画面](docs/assets/readme/workbench-zh.jpg)
 
 [下载 FScrcpy](https://github.com/xiankq/FScrcpy/releases) · [项目官网](https://xiankq.github.io/FScrcpy/) · [变更记录](CHANGELOG.md)
 
@@ -14,7 +12,7 @@
 
 按平台[选择并校验安装包](docs/releasing.md#怎么选下载包)。Windows 安装器未签名，macOS 应用未经公证，iPhone 和 iPad 真机需自行签名。
 
-1. 两台设备连入同一 Wi-Fi，在 FScrcpy 点「添加设备」。
+1. 两台设备连入同一 Wi-Fi，在 FScrcpy 点「添加设备 › 扫码」。
 2. 在被控手机打开「开发者选项 › 无线调试 › 使用二维码配对设备」，扫描 FScrcpy 显示的码。
 3. 核对主控设备后允许调试，在工作台点「打开手机屏幕」。
 
@@ -27,7 +25,7 @@
 
 ![文件、相册和传输进度](docs/assets/readme/files-zh.jpg)
 
-![扫码与附近设备、六位配对码和设备列表](docs/assets/readme/connect-zh.jpg)
+![附近设备、扫码配对和设备列表](docs/assets/readme/connect-zh.jpg)
 
 </details>
 

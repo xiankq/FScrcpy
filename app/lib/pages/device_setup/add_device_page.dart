@@ -7,7 +7,7 @@ class AddDevicePage extends StatelessWidget {
   const AddDevicePage({
     super.key,
     this.initialDevice,
-    this.initialMode = AddDeviceMode.qr,
+    this.initialMode = AddDeviceMode.pairing,
     this.address = '',
     this.port = '',
     this.transport,

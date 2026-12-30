@@ -714,9 +714,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlFrameRateLimit => 'Max. Bildrate';
 
   @override
-  String get controlActiveScreens => 'Aktive Bildschirme';
-
-  @override
   String get controlShowNavigationKeys => 'Navigationsleiste';
 
   @override
@@ -732,9 +729,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get controlStayAwake => 'Aktiv lassen';
-
-  @override
-  String get controlScreenLayout => 'Bildschirmlayout';
 
   @override
   String get controlAspectRatio => 'Bildformat';
@@ -1032,27 +1026,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlKeyboard => 'Tastatur';
 
   @override
-  String get controlInputMethod => 'Mit Eingabemethode tippen';
-
-  @override
   String get controlPinWindow => 'Im Vordergrund halten';
 
   @override
   String get controlUnpinWindow => 'Nicht mehr im Vordergrund';
-
-  @override
-  String get controlClipboardOfferTitle =>
-      'Zwischenablage automatisch synchronisieren?';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      'Während du den Smartphone-Bildschirm nutzt, wird kopierter Text auf beiden Seiten geteilt, auch Passwörter. Das lässt sich in der Geräteverwaltung ändern.';
-
-  @override
-  String get controlClipboardOfferAccept => 'Synchronisieren';
-
-  @override
-  String get controlClipboardOfferDecline => 'Nicht synchronisieren';
 
   @override
   String get controlReviewActivities => 'Ansehen';
@@ -1171,6 +1148,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return 'Aktuell · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed =>
+      'Screenshot gespeichert. Kopieren fehlgeschlagen.';
+
+  @override
+  String get controlScreenBehavior => 'Bildschirmverhalten';
+
+  @override
+  String get controlOtherDisplays => 'Anderen Bildschirm öffnen';
 
   @override
   String get coreFilesExecutorClosed =>
@@ -5867,20 +5854,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erlaube das Debugging auf dem Android-Smartphone, das du steuern möchtest. Bestätige nur vertrauenswürdige Geräte.';
 
   @override
-  String get devicesAlertsOfferTitle =>
-      'Smartphone-Benachrichtigungen auf diesem Gerät anzeigen?';
-
-  @override
-  String get devicesAlertsOfferMessage =>
-      'Nach der Freigabe erhältst du hier die unten gewählten Hinweise.';
-
-  @override
-  String get devicesAlertsOfferAccept => 'Hinweise aktivieren';
-
-  @override
-  String get devicesAlertsOfferDecline => 'Nein danke';
-
-  @override
   String get devicesSwitchToIp => 'Per IP verbinden';
 
   @override
@@ -5925,14 +5898,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get devicesConnectionDiagnostics => 'Verbindungsdiagnose';
 
   @override
-  String get devicesDisplayAndControl => 'Anzeige & Steuerung';
-
-  @override
   String get devicesClipboardSync => 'Zwischenablage syncen';
-
-  @override
-  String get devicesClipboardSyncSubtitle =>
-      'Kopierten Text bei Verbindung in beide Richtungen syncen';
 
   @override
   String get devicesDisconnectDevice => 'Smartphone trennen';
@@ -6454,7 +6420,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupMissingDevice =>
-      'Zuerst das einzurichtende Smartphone auswählen.';
+      'Zuerst prüfen, welches Smartphone eingerichtet werden soll.';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6476,7 +6442,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'Das Smartphone wird auf dem neuen Weg verbunden. Offene Bildschirme und Übertragungen können abbrechen.';
+      'Die Autorisierungsidentität dieses Smartphones wird weiterverwendet und das Ziel geprüft. Aktuelle Verbindung und Aktivitäten können unterbrochen werden. Der Geräteeintrag wird erst nach erfolgreicher Prüfung aktualisiert.';
 
   @override
   String get setupApplyAndConnect => 'Anwenden und verbinden';
@@ -6495,149 +6461,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => 'Geräte in der Nähe';
-
-  @override
-  String get setupNearbyScanning => 'Smartphones in der Nähe werden gesucht …';
-
-  @override
-  String get setupNearbyEmpty =>
-      'Noch nichts gefunden. Smartphone mit demselben WLAN wie dieses Gerät verbinden und „Debugging über WLAN“ aktivieren. Es erscheint dann hier.';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return 'Neues Smartphone · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => 'Neues Smartphone';
-
-  @override
-  String get setupNearbyTapConnect =>
-      'Bereits hinzugefügt. Zum Verbinden tippen';
-
-  @override
-  String get setupNearbyTapEnterCode =>
-      'Das Smartphone zeigt einen Kopplungscode. Zum Eingeben tippen';
-
-  @override
-  String get setupNearbyTapApprove =>
-      'Hier tippen, dann auf dem Smartphone „Zulassen“';
-
-  @override
-  String get setupNearbyNeedsPairing =>
-      'Code oben scannen oder hier tippen, um einen Kopplungscode einzugeben';
-
-  @override
-  String get setupOtherWays => 'Andere Wege';
-
-  @override
-  String get setupWayQrTitle => 'QR-Code scannen';
-
-  @override
-  String get setupWayQrHint =>
-      'Unter „Drahtloses Debugging“ auf dem anderen Gerät scannen';
-
-  @override
-  String get setupWayUsbTitle => 'USB-Kabel';
-
-  @override
-  String get setupWayUsbHint => 'USB-Datenkabel erforderlich';
-
-  @override
-  String get setupWayCodeTitle => 'Sechsstelliger Code';
-
-  @override
-  String get setupWayCodeHint => 'Wenn das Smartphone nicht scannen kann';
-
-  @override
-  String get setupWayIpTitle => 'IP-Adresse';
-
-  @override
-  String get setupWayIpHint =>
-      'Für Smartphones im virtuellen Netz oder mit bereits aktiver IP-Verbindung';
-
-  @override
-  String get setupUsbPageTitle => 'Per Kabel verbinden';
-
-  @override
-  String get setupCodePageTitle => 'Per Code verbinden';
-
-  @override
-  String get setupIpPageTitle => 'Per IP-Adresse verbinden';
-
-  @override
-  String get setupUsbWaitingTitle => 'Smartphone per Kabel anschließen';
-
-  @override
-  String get setupUsbWaitingMessage =>
-      'Die Verbindung wird automatisch hergestellt. USB-Debugging muss aktiviert sein.';
-
-  @override
-  String get setupQrStepOpen =>
-      'Auf dem zu steuernden Smartphone Einstellungen › Entwickleroptionen › Debugging über WLAN öffnen';
-
-  @override
-  String get setupQrStepScan =>
-      '„Gerät über QR-Code koppeln“ antippen und diesen Code scannen';
-
-  @override
-  String get setupGenerateQr => 'QR-Code anzeigen';
-
-  @override
-  String get setupHelpEntry => '„Debugging über WLAN“ nicht gefunden?';
-
-  @override
-  String get setupHelpTitle => 'WLAN-Debugging aktivieren';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      'In den Einstellungen des Smartphones nach „Build-Nummer“ suchen und 7-mal antippen. Die Entwickleroptionen sind dann aktiv.';
-
-  @override
-  String get setupHelpStepWireless =>
-      'Suche in den Einstellungen nach „WLAN-Debugging“ und aktiviere es.';
-
-  @override
-  String get setupHelpStepPair =>
-      '„Debugging über WLAN“ öffnen. „Gerät über QR-Code koppeln“ zum Scannen oder „Gerät mit Kopplungscode koppeln“ für einen sechsstelligen Code wählen.';
-
-  @override
-  String get setupHelpBrands => 'Unterschiede je nach Marke';
-
-  @override
-  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      'Stattdessen „OS-Version“ oder „MIUI-Version“ antippen. Auch „USB-Debugging (Sicherheitseinstellungen)“ aktivieren, sonst ist nur Zusehen möglich.';
-
-  @override
-  String get setupHelpOppo => 'OPPO, OnePlus, realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '„Build-Nummer“ steht unter Über das Gerät › Version. Ist der Bildschirm sichtbar, aber nicht bedienbar, „Berechtigungs­überwachung deaktivieren“ einschalten.';
-
-  @override
-  String get setupHelpVivo => 'vivo, iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      'Stattdessen „Softwareversion“ antippen. Ist der Bildschirm sichtbar, aber nicht bedienbar, in den Entwickleroptionen eine Option für simuliertes Tippen per USB suchen und aktivieren.';
-
-  @override
-  String get setupHelpSamsung => 'Samsung';
-
-  @override
-  String get setupHelpSamsungNote =>
-      '„Buildnummer“ steht unter Telefoninfo › Softwareinformationen.';
-
-  @override
-  String get setupHelpHuawei => 'Huawei, HONOR';
-
-  @override
-  String get setupHelpHuaweiNote =>
-      'Die Schalter stehen unter System & Updates › Entwickleroptionen.';
 
   @override
   String get setupIpHelp => 'Hilfe zur IP-Verbindung';
@@ -6679,7 +6502,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'Wähle unter „Drahtloses Debugging“ die Kopplung per Code. Übernimm Adresse, Port und sechsstelligen Code aus dem Dialog.';
+      'Auf dem Smartphone „Debugging über WLAN“ öffnen und „Gerät mit Kopplungscode koppeln“ wählen.';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6687,7 +6510,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'Adresse und Port stehen unter „Drahtloses Debugging“. Der Kopplungsdialog zeigt einen anderen Port.';
+      'Adresse und Port von der Hauptseite „Debugging über WLAN“ des Smartphones verwenden.';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6741,11 +6564,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf dem Smartphone wird eine Abfrage zur Debugging-Autorisierung angezeigt. Zum Fortfahren „Zulassen“ antippen. Bei „Ablehnen“ oder fehlender Abfrage „Erneut prüfen“ antippen.';
 
   @override
-  String get setupEndingAttempt => 'Verbindung wird beendet';
+  String get setupEndingAttempt => 'Verbindungsversuch wird beendet';
 
   @override
   String get setupVerifyingConnection =>
-      'Verbindung zum Smartphone wird geprüft';
+      'Verbindungsstatus des Smartphones wird geprüft';
 
   @override
   String get setupPairingAndLocating =>
@@ -6755,7 +6578,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setupEstablishing => 'Verbindung zum Smartphone wird hergestellt';
 
   @override
-  String get setupIdentityMismatch => 'Das ist nicht dasselbe Smartphone';
+  String get setupIdentityMismatch => 'Geräteidentität stimmt nicht überein';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6839,7 +6662,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nach erneutem Prüfen zeigt das Smartphone die Autorisierungsabfrage wieder an.';
 
   @override
-  String get setupUsbDetectedMessage => 'Prüfe Gerätenamen und Seriennummer.';
+  String get setupUsbDetectedMessage =>
+      'Unten ein Gerät wählen, um mit der USB-Autorisierung fortzufahren.';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -7009,14 +6833,117 @@ class AppLocalizationsDe extends AppLocalizations {
   String get devicesDisconnecting => 'Wird getrennt…';
 
   @override
-  String get setupUsbHelpTitle => 'USB-Debugging aktivieren';
-
-  @override
-  String get setupHelpStepUsb =>
-      'Aktiviere USB-Debugging in den Entwickleroptionen. Schließe das Kabel an und erlaube das Debugging auf dem Handy.';
-
-  @override
   String get devicesViewCall => 'Anruf ansehen';
+
+  @override
+  String get devicesWelcomeMessage =>
+      'Smartphone per Kopplungscode, QR-Code, USB oder IP-Adresse verbinden.';
+
+  @override
+  String get devicesRunningAppsOffline => 'Verbinden, um aktive Apps zu sehen.';
+
+  @override
+  String get devicesFavoritesNeedConnection =>
+      'Smartphone verbinden, um Lieblings-Apps hinzuzufügen.';
+
+  @override
+  String get setupQrGenerateHint =>
+      '„Neu erstellen“ antippen, um einen QR-Code zum Koppeln zu erhalten.';
+
+  @override
+  String get setupQrScanHint =>
+      'Auf dem Smartphone „Debugging über WLAN“ öffnen, „Gerät über QR-Code koppeln“ wählen und diesen Code scannen.';
+
+  @override
+  String get setupUsePairingCode => 'Kopplungscode verwenden';
+
+  @override
+  String get setupPairingHelp => 'Hilfe zum Kopplungscode';
+
+  @override
+  String get setupQrHelp => 'Hilfe zum QR-Code';
+
+  @override
+  String get setupUsbHelp => 'Hilfe zu USB';
+
+  @override
+  String get setupPairingHelpTitle => 'Hilfe zum Kopplungscode';
+
+  @override
+  String get setupPairingHelpStep1 =>
+      'Auf dem Smartphone die Entwickleroptionen und „Debugging über WLAN“ aktivieren.';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      '„Gerät mit Kopplungscode koppeln“ wählen. In FScrcpy die im Kopplungsfenster angezeigte Adresse, den Port und den sechsstelligen Kopplungscode eingeben.';
+
+  @override
+  String get setupPairingHelpStep3 =>
+      'Beide Geräte bis zum Abschluss der Verbindung im selben erreichbaren Netzwerk lassen.';
+
+  @override
+  String get setupQrHelpTitle => 'Hilfe zum QR-Code';
+
+  @override
+  String get setupQrHelpStep1 =>
+      'Auf dem Smartphone in den Entwickleroptionen „Debugging über WLAN“ öffnen.';
+
+  @override
+  String get setupQrHelpStep2 =>
+      '„Gerät über QR-Code koppeln“ wählen und den in FScrcpy angezeigten Code scannen.';
+
+  @override
+  String get setupQrHelpStep3 =>
+      'Die Seite „Debugging über WLAN“ geöffnet lassen, bis das Smartphone in der Übersicht erscheint.';
+
+  @override
+  String get setupUsbHelpStep1 =>
+      'Die Geräte mit einem datenfähigen USB-Kabel verbinden.';
+
+  @override
+  String get setupUsbHelpStep2 =>
+      'Auf dem Smartphone die Entwickleroptionen und USB-Debugging aktivieren.';
+
+  @override
+  String get setupUsbHelpStep3 =>
+      'Diesem Gerät den Zugriff auf USB-Geräte erlauben und die Debugging-Autorisierung auf dem Smartphone bestätigen.';
+
+  @override
+  String get setupModePairingCode => 'Code';
+
+  @override
+  String get setupModeQr => 'QR-Code';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => 'Geräte suchen';
+
+  @override
+  String get setupRefresh => 'Aktualisieren';
+
+  @override
+  String get setupDiscoverUnavailable => 'Gerätesuche nicht möglich';
+
+  @override
+  String get setupDiscoverEmptyTitle => 'Keine Geräte gefunden';
+
+  @override
+  String get setupDiscoverEmptyMessage =>
+      '„Debugging über WLAN“ und Netzwerk auf dem Smartphone prüfen und erneut suchen.';
+
+  @override
+  String get setupNearbyAndroidDevice => 'Android-Gerät in der Nähe';
+
+  @override
+  String get setupAwaitingPairing => 'Bereit zum Koppeln';
+
+  @override
+  String get setupTrusted => 'Gekoppelt';
+
+  @override
+  String get setupNeedsAuthorization => 'Autorisierung nötig';
 
   @override
   String get transfersBatchWarning =>
@@ -8706,9 +8633,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur anzeigen, welches Smartphone und welche App betroffen sind';
 
   @override
-  String get settingsRunningSection => 'Hintergrund und Speichern';
-
-  @override
   String get settingsSaveLocationTitle => 'Speicherort';
 
   @override
@@ -8716,9 +8640,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => 'Auf „Downloads“ zurücksetzen';
-
-  @override
-  String get settingsAdvancedSection => 'Erweitert und Fehlerbehebung';
 
   @override
   String get settingsBackgroundOff => 'Aus';
@@ -8758,10 +8679,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAllowBackground => 'Hintergrundaktivität erlauben';
 
   @override
-  String get settingsMediaCacheTitle => 'Medien-Cache';
+  String get settingsMediaCacheTitle => 'Dateien und Speicher';
 
   @override
-  String get settingsDataPreferencesTitle => 'Einträge & Backup';
+  String get settingsDataPreferencesTitle => 'Daten und Fehlerbehebung';
 
   @override
   String get settingsAdbIdentityTitle => 'ADB-Schlüssel';
@@ -9792,9 +9713,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'Apps suchen';
-
-  @override
-  String get pagesAppsSearchResults => 'Ergebnisse';
 
   @override
   String get pagesAppsUnreadable => 'Apps derzeit nicht lesbar';

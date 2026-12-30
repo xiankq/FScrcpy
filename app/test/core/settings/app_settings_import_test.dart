@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +18,36 @@ const _old = '00000000-0000-4000-8000-000000000001';
 const _kept = '00000000-0000-4000-8000-000000000002';
 
 void main() {
+  test('忽略旧提醒邀请标记，保留隐私和设备设置，再保存不写回标记', () async {
+    final fixture = await _Fixture.open();
+    await fixture.settings.update(
+      PreferenceChanges(
+        hideAlertContent: true,
+        deviceSettings: const {_kept: DevicePreferences(clipboardSync: true)},
+      ),
+    );
+    final file = File('${fixture.directory.path}/preferences.json');
+    final document = jsonDecode(await file.readAsString()) as Map;
+    (document['settings'] as Map)['alertsOffered'] = true;
+    await file.writeAsString(jsonEncode(document));
+    final reopened = await AppSettings.prepare(fixture.directory);
+    expect(reopened.current.values.hideAlertContent, isTrue);
+    expect(reopened.current.values.notificationAlerts, isFalse);
+    expect(
+      reopened.current.values.deviceSettings[_kept]!.clipboardSync,
+      isTrue,
+    );
+    await fixture.settings.update(PreferenceChanges(callAlerts: true));
+    expect(await file.readAsString(), isNot(contains('alertsOffered')));
+    expect(
+      (await AppSettings.prepare(fixture.directory))
+          .current
+          .values
+          .hideAlertContent,
+      isTrue,
+    );
+  });
+
   test('同一手机的记录合并时把旧记录的偏好并入保留的记录，保留记录已设置的项优先', () async {
     final fixture = await _Fixture.open();
     await fixture.settings.update(

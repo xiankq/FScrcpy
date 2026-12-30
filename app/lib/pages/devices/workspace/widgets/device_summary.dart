@@ -1,3 +1,4 @@
+import 'package:fscrcpy/widgets/devices/device_status.dart';
 import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,13 +19,11 @@ class DeviceSummary extends StatelessWidget {
     this.battery,
     this.onOpen,
     required this.openLabel,
-    required this.leading,
     this.connecting = false,
   });
   final DeviceSnapshot device;
   final VoidCallback? onOpen;
   final String openLabel;
-  final bool leading;
   final DeviceBattery? battery;
   final bool connecting;
 
@@ -77,12 +76,9 @@ class DeviceSummary extends StatelessWidget {
       ],
     );
 
-    final transportLabel = switch (transport) {
-      .usb => context.l10n.devicesUsbDebugging,
-      .tcp => context.l10n.devicesTransportIp,
-      .tls || .wireless => context.l10n.devicesTransportWirelessDebugging,
-      null => null,
-    };
+    final transportLabel = device.transport == null
+        ? null
+        : deviceTransportLabel(device);
     final identity = DeviceIdentity(device: displayedDevice, showcase: true);
     final statusText = device.status == .paired && !connecting
         ? context.l10n.commonStatusPaired
@@ -96,8 +92,7 @@ class DeviceSummary extends StatelessWidget {
       _ => colors.textSecondary,
     };
     // 大字下把空间留给名称和连接状态，打开画面仍可用下方的主按钮。
-    final showPhone =
-        leading || MediaQuery.textScalerOf(context).scale(1) <= 1.5;
+    final showPhone = MediaQuery.textScalerOf(context).scale(1) <= 1.5;
     final phone = onOpen == null
         ? identity
         : AppTooltip(
@@ -113,87 +108,104 @@ class DeviceSummary extends StatelessWidget {
               ),
             ),
           );
-    return Row(
+    final hasMetrics = transportLabel != null || level != null;
+    final metrics = Wrap(
+      spacing: DesignTokens.spacingMd,
+      runSpacing: DesignTokens.spacingSm,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (leading) ...[phone, const SizedBox(width: DesignTokens.spacingXl)],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: AppTooltip(
-                  message: name,
-                  excludeFromSemantics: true,
-                  child: Text(
-                    name,
-                    style: type.title1,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+        if (transportLabel != null)
+          metric(
+            transport == .usb ? LucideIcons.usb : LucideIcons.wifi,
+            transportLabel,
+          ),
+        if (level != null)
+          metric(
+            batteryIcon,
+            percent(level),
+            emphasized: true,
+            accessibilityLabel: statusLabel == null
+                ? levelLabel
+                : context.l10n.devicesBatteryAccessibility(
+                    levelLabel,
+                    statusLabel,
                   ),
-                ),
-              ),
-              const SizedBox(height: DesignTokens.spacingXs),
-              Wrap(
-                spacing: DesignTokens.spacingSm,
-                runSpacing: DesignTokens.spacingXs,
-                crossAxisAlignment: WrapCrossAlignment.center,
+            iconColor: charging ? colors.success : null,
+          ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final below =
+            showPhone &&
+            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(260);
+        final header = Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      statusText,
-                      style: type.subheadline.copyWith(
-                        color: statusColor,
-                        fontWeight: FontWeight.w600,
+                    header: true,
+                    child: AppTooltip(
+                      message: name,
+                      excludeFromSemantics: true,
+                      child: Text(
+                        name,
+                        style: type.title1,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
-                  if (version != null)
-                    Text(
-                      'Android $version',
-                      style: type.subheadline.copyWith(
-                        color: colors.textSecondary,
+                  const SizedBox(height: DesignTokens.spacingXs),
+                  Wrap(
+                    spacing: DesignTokens.spacingSm,
+                    runSpacing: DesignTokens.spacingXs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          statusText,
+                          style: type.subheadline.copyWith(
+                            color: statusColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (version != null)
+                        Text(
+                          'Android $version',
+                          style: type.subheadline.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (hasMetrics && !below) ...[
+                    const SizedBox(height: DesignTokens.spacingLg),
+                    metrics,
+                  ],
                 ],
               ),
-              if (transportLabel != null || level != null) ...[
-                const SizedBox(height: DesignTokens.spacingLg),
-                Wrap(
-                  spacing: DesignTokens.spacingMd,
-                  runSpacing: DesignTokens.spacingSm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (transportLabel != null)
-                      metric(
-                        transport == .usb ? LucideIcons.usb : LucideIcons.wifi,
-                        transportLabel,
-                      ),
-                    if (level != null)
-                      metric(
-                        batteryIcon,
-                        percent(level),
-                        emphasized: true,
-                        accessibilityLabel: statusLabel == null
-                            ? levelLabel
-                            : context.l10n.devicesBatteryAccessibility(
-                                levelLabel,
-                                statusLabel,
-                              ),
-                        iconColor: charging ? colors.success : null,
-                      ),
-                  ],
-                ),
-              ],
+            ),
+            if (showPhone) ...[
+              const SizedBox(width: DesignTokens.spacingLg),
+              phone,
             ],
-          ),
-        ),
-        if (!leading && showPhone) ...[
-          const SizedBox(width: DesignTokens.spacingLg),
-          phone,
-        ],
-      ],
+          ],
+        );
+        if (!below || !hasMetrics) return header;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            header,
+            const SizedBox(height: DesignTokens.spacingMd),
+            metrics,
+          ],
+        );
+      },
     );
   }
 }

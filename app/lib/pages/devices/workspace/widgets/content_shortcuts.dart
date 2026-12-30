@@ -15,7 +15,7 @@ import 'package:fscrcpy/widgets/list_icon_badge.dart';
 /// 快捷入口色块边长（Ardot 快捷入口 37:1761「色块」52，圆角 16）。
 const _tileSize = DesignTokens.componentDeviceTileSize;
 
-/// 三个入口按实际标签宽度排列，放不下时用紧凑图文行。
+/// 四个入口按实际标签宽度排列，放不下时用紧凑图文行。
 class ContentShortcuts extends ConsumerWidget {
   const ContentShortcuts({
     super.key,
@@ -63,14 +63,25 @@ class ContentShortcuts extends ConsumerWidget {
         FunctionTone.notification,
         () => NotificationsRoute(deviceId: deviceId).push<void>(context),
       ),
+      (
+        context.l10n.devicesFeatureCalls,
+        AppIcons.calls,
+        FunctionTone.connection,
+        () => CallsRoute(deviceId: deviceId).push<void>(context),
+      ),
     ];
     String description(IconData icon, String label) => icon == AppIcons.gallery
         ? context.l10n.devicesBrowsePhotos(deviceName(device))
         : label;
     return Material(
-      type: MaterialType.transparency,
+      color: colors.card,
+      shape: const RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.all(
+          Radius.circular(DesignTokens.componentListGroupRounded),
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: DesignTokens.spacingXs),
+        padding: const EdgeInsets.all(DesignTokens.spacingLg),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final columns =
@@ -133,9 +144,7 @@ class ContentShortcuts extends ConsumerWidget {
                                         icon == AppIcons.notifications,
                                     child: FeatureIcon(
                                       icon,
-                                      color: enabled
-                                          ? tone.withValues(alpha: .88)
-                                          : tone,
+                                      color: tone,
                                       size: _tileSize,
                                     ),
                                   ),

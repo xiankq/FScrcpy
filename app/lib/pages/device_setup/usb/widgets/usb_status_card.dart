@@ -70,10 +70,10 @@ class UsbStatusCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                const Icon(
                   AppIcons.connectionUsb,
                   size: glyph,
-                  color: colors.textSecondary,
+                  color: DesignTokens.colorAccentOrange,
                 ),
                 const SizedBox(width: DesignTokens.spacingSm),
                 line(),

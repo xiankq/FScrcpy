@@ -706,9 +706,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get controlFrameRateLimit => 'FPS máximo';
 
   @override
-  String get controlActiveScreens => 'Ecrãs em uso';
-
-  @override
   String get controlShowNavigationKeys => 'Mostrar botões de navegação';
 
   @override
@@ -724,9 +721,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get controlStayAwake => 'Manter telefone ativo';
-
-  @override
-  String get controlScreenLayout => 'Disposição do ecrã';
 
   @override
   String get controlAspectRatio => 'Proporção';
@@ -1022,27 +1016,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get controlKeyboard => 'Teclado';
 
   @override
-  String get controlInputMethod => 'Escrever com método de introdução';
-
-  @override
   String get controlPinWindow => 'Manter por cima';
 
   @override
   String get controlUnpinWindow => 'Não manter por cima';
-
-  @override
-  String get controlClipboardOfferTitle =>
-      'Sincronizar a área de transferência automaticamente?';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      'Enquanto usa o ecrã do telefone, o texto copiado num lado é partilhado com o outro, incluindo palavras-passe. Pode alterar isto na gestão do dispositivo.';
-
-  @override
-  String get controlClipboardOfferAccept => 'Sincronizar';
-
-  @override
-  String get controlClipboardOfferDecline => 'Não sincronizar';
 
   @override
   String get controlReviewActivities => 'Ver';
@@ -1159,6 +1136,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return 'Atual · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed => 'Captura salva. Falha ao copiar.';
+
+  @override
+  String get controlScreenBehavior => 'Comportamento da tela';
+
+  @override
+  String get controlOtherDisplays => 'Abrir outra tela';
 
   @override
   String get coreFilesExecutorClosed =>
@@ -5861,20 +5847,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Permita a depuração no celular Android que deseja controlar. Autorize apenas dispositivos confiáveis.';
 
   @override
-  String get devicesAlertsOfferTitle =>
-      'Receber as notificações do telefone neste dispositivo?';
-
-  @override
-  String get devicesAlertsOfferMessage =>
-      'Após a autorização, este aparelho exibirá os alertas selecionados.';
-
-  @override
-  String get devicesAlertsOfferAccept => 'Ativar avisos';
-
-  @override
-  String get devicesAlertsOfferDecline => 'Não, obrigado';
-
-  @override
   String get devicesSwitchToIp => 'Conectar por IP';
 
   @override
@@ -5919,14 +5891,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get devicesConnectionDiagnostics => 'Diagnóstico da conexão';
 
   @override
-  String get devicesDisplayAndControl => 'Ecrã e controlo';
-
-  @override
   String get devicesClipboardSync => 'Sincronizar área de transferência';
-
-  @override
-  String get devicesClipboardSyncSubtitle =>
-      'Sincroniza o texto copiado nos dois sentidos durante a conexão';
 
   @override
   String get devicesDisconnectDevice => 'Desconectar telefone';
@@ -6473,7 +6438,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'O telefone volta a conectar-se da nova forma. Ecrãs abertos e transferências podem ser interrompidos.';
+      'A identidade de autorização deste telefone é reutilizada e o destino é verificado. A conexão e as atividades atuais podem ser interrompidas. O registo do dispositivo só é atualizado depois de a verificação ser bem-sucedida.';
 
   @override
   String get setupApplyAndConnect => 'Aplicar e conectar';
@@ -6492,147 +6457,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => 'Dispositivos próximos';
-
-  @override
-  String get setupNearbyScanning => 'A procurar telefones próximos…';
-
-  @override
-  String get setupNearbyEmpty =>
-      'Ainda nada. Ligue o telefone à mesma rede Wi-Fi que este dispositivo e ative a Depuração sem fios. Aparecerá aqui.';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return 'Telefone novo · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => 'Telefone novo';
-
-  @override
-  String get setupNearbyTapConnect => 'Já adicionado. Toque para conectar';
-
-  @override
-  String get setupNearbyTapEnterCode =>
-      'O telefone mostra um código de sincronização. Toque para o introduzir';
-
-  @override
-  String get setupNearbyTapApprove =>
-      'Toque aqui e depois em Permitir no telefone';
-
-  @override
-  String get setupNearbyNeedsPairing =>
-      'Leia o código acima ou toque aqui para introduzir um código';
-
-  @override
-  String get setupOtherWays => 'Outras formas';
-
-  @override
-  String get setupWayQrTitle => 'Ler um código QR';
-
-  @override
-  String get setupWayQrHint => 'Leia em Depuração sem fio no outro celular';
-
-  @override
-  String get setupWayUsbTitle => 'Cabo USB';
-
-  @override
-  String get setupWayUsbHint => 'Use um cabo USB de dados';
-
-  @override
-  String get setupWayCodeTitle => 'Código de seis dígitos';
-
-  @override
-  String get setupWayCodeHint => 'Quando o telefone não consegue ler o código';
-
-  @override
-  String get setupWayIpTitle => 'Endereço IP';
-
-  @override
-  String get setupWayIpHint =>
-      'Para telefones numa rede virtual ou com a conexão IP já ativa';
-
-  @override
-  String get setupUsbPageTitle => 'Conectar com cabo';
-
-  @override
-  String get setupCodePageTitle => 'Conectar com um código';
-
-  @override
-  String get setupIpPageTitle => 'Conectar por endereço IP';
-
-  @override
-  String get setupUsbWaitingTitle => 'Ligue o telefone com o cabo';
-
-  @override
-  String get setupUsbWaitingMessage =>
-      'A conexão é automática. A Depuração USB tem de estar ativa.';
-
-  @override
-  String get setupQrStepOpen =>
-      'No celular a controlar, abra Configurações › Opções do desenvolvedor › Depuração sem fio';
-
-  @override
-  String get setupQrStepScan =>
-      'Toque em “Sincronize o dispositivo com o código QR” e leia este código';
-
-  @override
-  String get setupGenerateQr => 'Mostrar código QR';
-
-  @override
-  String get setupHelpEntry => 'Não encontra a Depuração sem fios?';
-
-  @override
-  String get setupHelpTitle => 'Ativar depuração sem fio';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      'Abra as Definições do telefone, procure “Número da compilação” e toque 7 vezes. As Opções de programador ficam ativas.';
-
-  @override
-  String get setupHelpStepWireless =>
-      'Busque “Depuração sem fio” nas configurações e ative-a.';
-
-  @override
-  String get setupHelpStepPair =>
-      'Abra a Depuração sem fios. Escolha “Sincronize o dispositivo com o código QR” para ler o código ou “Sincronize dispositivo com código de sincronização” para ver seis dígitos.';
-
-  @override
-  String get setupHelpBrands => 'Diferenças por marca';
-
-  @override
-  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      'Toque em “Versão do OS” ou “Versão MIUI”. Ative também “Depuração USB (Definições de segurança)”; caso contrário, só poderá ver, não controlar.';
-
-  @override
-  String get setupHelpOppo => 'OPPO, OnePlus, realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '“Número da compilação” está em Acerca do dispositivo › Versão. Se vê o ecrã mas não o controla, ative “Desativar monitorização de permissões”.';
-
-  @override
-  String get setupHelpVivo => 'vivo, iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      'Toque em “Versão do software”. Se vê o ecrã mas não o controla, procure nas Opções de programador uma opção de toques simulados por USB e ative-a.';
-
-  @override
-  String get setupHelpSamsung => 'Samsung';
-
-  @override
-  String get setupHelpSamsungNote =>
-      '“Número de compilação” está em Acerca do telefone › Informações do software.';
-
-  @override
-  String get setupHelpHuawei => 'Huawei, HONOR';
-
-  @override
-  String get setupHelpHuaweiNote =>
-      'Os interruptores estão em Sistema e atualizações › Opções de programador.';
 
   @override
   String get setupIpHelp => 'Ajuda com a conexão por IP';
@@ -6674,7 +6498,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'Em Depuração sem fio, escolha parear com código. Copie o endereço, a porta e o código de seis dígitos da janela.';
+      'No telefone, abra a Depuração sem fios e escolha “Sincronize dispositivo com código de sincronização”.';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6682,7 +6506,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'Use o endereço e a porta da tela Depuração sem fio. A janela do código usa outra porta.';
+      'Use o endereço e a porta da página principal da Depuração sem fios do telefone.';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6736,11 +6560,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'O telefone mostra uma mensagem de autorização de depuração. Toque em Permitir para continuar. Se tocou em Recusar ou não vê a mensagem, toque em Verificar de novo.';
 
   @override
-  String get setupEndingAttempt => 'A parar a conexão';
+  String get setupEndingAttempt => 'A terminar esta tentativa de conexão';
 
   @override
   String get setupVerifyingConnection =>
-      'A verificar se o telefone está conectado';
+      'A verificar o estado da conexão do telefone';
 
   @override
   String get setupPairingAndLocating =>
@@ -6750,7 +6574,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get setupEstablishing => 'A conectar ao telefone';
 
   @override
-  String get setupIdentityMismatch => 'Não é o mesmo telefone';
+  String get setupIdentityMismatch =>
+      'A identidade do dispositivo não corresponde';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6834,7 +6659,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'Confira o nome e o número de série do celular.';
+      'Escolha um dispositivo abaixo para continuar a autorização USB.';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -7004,14 +6829,119 @@ class AppLocalizationsPt extends AppLocalizations {
   String get devicesDisconnecting => 'A desligar…';
 
   @override
-  String get setupUsbHelpTitle => 'Ativar depuração USB';
-
-  @override
-  String get setupHelpStepUsb =>
-      'Ative a depuração USB nas opções do desenvolvedor. Conecte o cabo e autorize a depuração no celular.';
-
-  @override
   String get devicesViewCall => 'Ver chamada';
+
+  @override
+  String get devicesWelcomeMessage =>
+      'Conecte um telefone com código de sincronização, código QR, USB ou endereço IP.';
+
+  @override
+  String get devicesRunningAppsOffline =>
+      'Conecte para ver as apps em execução.';
+
+  @override
+  String get devicesFavoritesNeedConnection =>
+      'Conecte o telefone para adicionar apps favoritas.';
+
+  @override
+  String get setupQrGenerateHint =>
+      'Toque em Gerar novamente para obter um código QR de sincronização.';
+
+  @override
+  String get setupQrScanHint =>
+      'No telefone, abra a Depuração sem fios, escolha “Sincronize o dispositivo com o código QR” e leia este código.';
+
+  @override
+  String get setupUsePairingCode => 'Usar código';
+
+  @override
+  String get setupPairingHelp => 'Ajuda com o código';
+
+  @override
+  String get setupQrHelp => 'Ajuda com o código QR';
+
+  @override
+  String get setupUsbHelp => 'Ajuda com a conexão USB';
+
+  @override
+  String get setupPairingHelpTitle => 'Ajuda com o código de sincronização';
+
+  @override
+  String get setupPairingHelpStep1 =>
+      'No telefone, ative as Opções de programador e a Depuração sem fios.';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      'Escolha “Sincronize dispositivo com código de sincronização”. No FScrcpy, insira o endereço, a porta e o código de sincronização de seis dígitos apresentados na janela de sincronização.';
+
+  @override
+  String get setupPairingHelpStep3 =>
+      'Mantenha ambos os dispositivos na mesma rede acessível até a conexão estar concluída.';
+
+  @override
+  String get setupQrHelpTitle => 'Ajuda com o código QR';
+
+  @override
+  String get setupQrHelpStep1 =>
+      'No telefone, abra a Depuração sem fios nas Opções de programador.';
+
+  @override
+  String get setupQrHelpStep2 =>
+      'Escolha “Sincronize o dispositivo com o código QR” e leia o código apresentado no FScrcpy.';
+
+  @override
+  String get setupQrHelpStep3 =>
+      'Mantenha a página Depuração sem fios aberta até o telefone aparecer no painel.';
+
+  @override
+  String get setupUsbHelpStep1 =>
+      'Conecte os dispositivos com um cabo USB que suporte dados.';
+
+  @override
+  String get setupUsbHelpStep2 =>
+      'No telefone, ative as Opções de programador e a Depuração USB.';
+
+  @override
+  String get setupUsbHelpStep3 =>
+      'Permita o acesso deste dispositivo a dispositivos USB e confirme a autorização de depuração no telefone.';
+
+  @override
+  String get setupModePairingCode => 'Código';
+
+  @override
+  String get setupModeQr => 'Código QR';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => 'Buscar aparelhos';
+
+  @override
+  String get setupRefresh => 'Atualizar';
+
+  @override
+  String get setupDiscoverUnavailable =>
+      'Não foi possível procurar dispositivos';
+
+  @override
+  String get setupDiscoverEmptyTitle => 'Nenhum dispositivo encontrado';
+
+  @override
+  String get setupDiscoverEmptyMessage =>
+      'Verifique a Depuração sem fios e a rede no telefone e procure novamente.';
+
+  @override
+  String get setupNearbyAndroidDevice => 'Dispositivo Android próximo';
+
+  @override
+  String get setupAwaitingPairing => 'Pronto para sincronizar';
+
+  @override
+  String get setupTrusted => 'De confiança';
+
+  @override
+  String get setupNeedsAuthorization => 'Requer autorização';
 
   @override
   String get transfersBatchWarning =>
@@ -8705,9 +8635,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrar apenas que telefone e que app têm uma notificação nova';
 
   @override
-  String get settingsRunningSection => 'Segundo plano e gravação';
-
-  @override
   String get settingsSaveLocationTitle => 'Guardar em';
 
   @override
@@ -8715,9 +8642,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => 'Voltar a Transferências';
-
-  @override
-  String get settingsAdvancedSection => 'Avançado e resolução de problemas';
 
   @override
   String get settingsBackgroundOff => 'Desativado';
@@ -8757,10 +8681,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAllowBackground => 'Permitir atividade em segundo plano';
 
   @override
-  String get settingsMediaCacheTitle => 'Cache multimédia';
+  String get settingsMediaCacheTitle => 'Arquivos e armazenamento';
 
   @override
-  String get settingsDataPreferencesTitle => 'Registos e restauro';
+  String get settingsDataPreferencesTitle => 'Dados e solução de problemas';
 
   @override
   String get settingsAdbIdentityTitle => 'Chave de autorização';
@@ -9796,9 +9720,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'Pesquisar apps';
-
-  @override
-  String get pagesAppsSearchResults => 'Resultados';
 
   @override
   String get pagesAppsUnreadable => 'Não é possível ler as apps neste momento';

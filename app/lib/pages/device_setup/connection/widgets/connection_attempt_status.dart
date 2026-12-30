@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/locale.dart';
@@ -347,13 +346,7 @@ class _ConnectionDiagram extends StatelessWidget {
                   ),
                 ),
                 child: Icon(
-                  switch (defaultTargetPlatform) {
-                    .android || .iOS =>
-                      MediaQuery.sizeOf(context).shortestSide >= 600
-                          ? LucideIcons.tablet
-                          : LucideIcons.smartphone,
-                    _ => LucideIcons.monitor,
-                  },
+                  LucideIcons.monitor,
                   size: _hostGlyphSize,
                   color: colors.text,
                 ),

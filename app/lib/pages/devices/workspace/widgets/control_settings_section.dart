@@ -1,6 +1,6 @@
-import 'package:fscrcpy/core/devices/models/remote_display.dart';
-import 'package:fscrcpy/router/navigation.dart';
-import 'package:flutter/foundation.dart';
+import 'package:fscrcpy/widgets/page_frame.dart';
+import 'package:fscrcpy/widgets/device_labels.dart';
+import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -55,10 +55,20 @@ String _codecLabel(VideoCodec codec) => switch (codec) {
 };
 
 /// 电脑和平板才可能接鼠标，手机上不列这一项。
-bool _hasMouse(BuildContext context) => switch (defaultTargetPlatform) {
-  .macOS || .windows || .linux => true,
-  _ => MediaQuery.sizeOf(context).shortestSide >= 600,
-};
+class ControlSettingsPage extends StatelessWidget {
+  const ControlSettingsPage({super.key, required this.device});
+  final DeviceSnapshot device;
+
+  @override
+  Widget build(BuildContext context) => PageFrame(
+    title: context.l10n.controlSettingsTitle,
+    subtitle: deviceName(device),
+    child: GroupedListView(
+      padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
+      children: [ControlSettingsSection(device: device)],
+    ),
+  );
+}
 
 class ControlSettingsSection extends HookConsumerWidget {
   const ControlSettingsSection({super.key, required this.device});
@@ -143,47 +153,37 @@ class ControlSettingsSection extends HookConsumerWidget {
       }
     }
 
-    final listing = useState(false);
-    String displayLabel(RemoteDisplay display) => [
-      '#${display.id}',
-      ?display.name,
-      ?display.type,
-      if (display.width != null) '${display.width}×${display.height}',
-      if (display.density != null) '${display.density} dpi',
-    ].join(' · ');
-    Future<void> chooseDisplay(BuildContext anchor) async {
-      if (listing.value) return;
-      listing.value = true;
+    final behavior = useState(false);
+    final mouse = useListenable(RendererBinding.instance.mouseTracker);
+    final independent = (device.apiLevel ?? 0) >= 29;
+    Future<void> saveClipboard(bool next) async {
       try {
-        final reader = ref.read(displayReaderProvider);
-        final displays = await performAction(context, () => reader(device.id));
-        if (displays == null || !anchor.mounted || !context.mounted) return;
-        final connection = device.connectionId;
-        if (displays.isEmpty || connection == null) {
-          feedback(context, context.l10n.controlDisplayUnavailable);
+        if (next &&
+            !await confirm(
+              context,
+              (l10n) => l10n.devicesClipboardSyncConfirmTitle,
+              (l10n) => l10n.devicesClipboardSyncConfirmMessage,
+              action: (l10n) => l10n.devicesClipboardSyncConfirmAction,
+            )) {
           return;
         }
-        final selected = await showChoicePicker<RemoteDisplay>(
-          context: context,
-          anchor: anchor,
-          title: (l10n) => l10n.controlDisplayList,
-          options: displays,
-          label: (_, item) => displayLabel(item),
-          isSelected: (_) => false,
-          disabledReason: (l10n, item) =>
-              item.canPreview ? null : l10n.controlPreviewOnly,
-        );
-        if (selected == null || !selected.canPreview || !context.mounted) {
+        if (!context.mounted ||
+            !identical(ref.read(settingsManagementProvider), settingsOwner)) {
           return;
         }
-        await openRemoteRoute(
-          context,
-          deviceId: device.id,
-          destination: DisplayDestination.preview(selected, connection),
-          appName: displayLabel(selected),
-        );
-      } finally {
-        if (context.mounted) listing.value = false;
+        await ref
+            .read(preferencesProvider.notifier)
+            .updateDevice(device.id, DevicePreferences(clipboardSync: next));
+      } catch (error) {
+        if (context.mounted) {
+          feedback(
+            context,
+            failureMessage(
+              error,
+              fallback: context.l10n.devicesClipboardSyncFailed,
+            ),
+          );
+        }
       }
     }
 
@@ -367,100 +367,95 @@ class ControlSettingsSection extends HookConsumerWidget {
         if (deviceOptions != null)
           if (_codecReason(context.l10n, codec) case final reason?)
             StateNote(reason),
-        if (deviceOptions?.activeSessions case final sessions?
-            when sessions.isNotEmpty) ...[
-          SectionTitle(context.l10n.controlActiveScreens),
-          SettingsGroup(
-            children: [
-              for (final stream in sessions)
-                ActionRow(icon: LucideIcons.monitor, title: stream.name),
-            ],
-          ),
-        ],
-        SectionTitle(context.l10n.controlSettingsTitle),
+        const SizedBox(height: DesignTokens.componentListSectionGap),
         SettingsGroup(
           children: [
-            toggle(
-              context.l10n.controlShowNavigationKeys,
-              LucideIcons.panelBottom,
-              preferences.showNavigationBar ?? true,
-              (next) => DevicePreferences(showNavigationBar: next),
-            ),
-            if (_hasMouse(context))
-              toggle(
-                context.l10n.controlMouseShortcuts,
-                LucideIcons.mouse,
-                preferences.mouseShortcuts ?? true,
-                (next) => DevicePreferences(mouseShortcuts: next),
-              ),
-            toggle(
-              context.l10n.controlWakeOnStart,
-              LucideIcons.sun,
-              preferences.wakeOnConnect ?? true,
-              (next) => DevicePreferences(wakeOnConnect: next),
-            ),
-            toggle(
-              context.l10n.controlSleepOnLastClose,
-              LucideIcons.moon,
-              preferences.lockOnClose ?? false,
-              (next) => DevicePreferences(lockOnClose: next),
-            ),
-            toggle(
-              context.l10n.controlStayAwake,
-              LucideIcons.coffee,
-              preferences.stayAwake ?? false,
-              (next) => DevicePreferences(stayAwake: next),
-            ),
-          ],
-        ),
-        SectionTitle(context.l10n.controlScreenLayout),
-        SettingsGroup(
-          children: [
-            Builder(
-              builder: (anchor) => ActionRow(
-                icon: LucideIcons.monitor,
-                title: context.l10n.controlDisplayList,
-                onTap: listing.value ? null : () => chooseDisplay(anchor),
-              ),
-            ),
-            if ((device.apiLevel ?? 0) >= 37)
-              ActionRow(
-                icon: LucideIcons.layoutGrid,
-                title: context.l10n.controlDesktop,
-                onTap: () => openRemoteRoute(
-                  context,
-                  deviceId: device.id,
-                  destination: const DisplayDestination.desktop(),
-                  appName: context.l10n.controlDesktop,
-                ),
-              ),
             ActionRow(
               icon: LucideIcons.rectangleHorizontal,
               title: context.l10n.controlAspectRatio,
-              value: RemoteDisplaySettings(preferences).label,
-              onTap: () =>
-                  chooseScreenRatio(context, ref, device.id, preferences),
+              value:
+                  independent &&
+                      RemoteDisplaySettings(preferences).usesWindowPixels
+                  ? context.l10n.controlWindowPixels
+                  : RemoteDisplaySettings(preferences).label,
+              onTap: () => chooseScreenRatio(
+                context,
+                ref,
+                device.id,
+                preferences,
+                independent: independent,
+              ),
             ),
+            ConnectSwitchRow(
+              title: Text(context.l10n.devicesClipboardSync),
+              icon: LucideIcons.clipboard,
+              value: preferences.clipboardSync ?? false,
+              onChanged: saveClipboard,
+            ),
+            ActionRow(
+              icon: LucideIcons.smartphone,
+              title: context.l10n.controlScreenBehavior,
+              trailing: Icon(
+                behavior.value
+                    ? LucideIcons.chevronUp
+                    : LucideIcons.chevronDown,
+                size: DesignTokens.componentChevronSize,
+              ),
+              onTap: () => behavior.value = !behavior.value,
+            ),
+            if (behavior.value) ...[
+              toggle(
+                context.l10n.controlShowNavigationKeys,
+                LucideIcons.panelBottom,
+                preferences.showNavigationBar ?? true,
+                (next) => DevicePreferences(showNavigationBar: next),
+              ),
+              if (independent)
+                ConnectSwitchRow(
+                  title: Text(
+                    '${context.l10n.controlIndependentViews} · ${context.l10n.controlWindowIme}',
+                  ),
+                  subtitle: Text(context.l10n.controlReopenWindow),
+                  icon: LucideIcons.keyboard,
+                  value: preferences.windowIme ?? false,
+                  onChanged: (next) => performAction(
+                    context,
+                    () => ref
+                        .read(preferencesProvider.notifier)
+                        .updateDevice(
+                          device.id,
+                          DevicePreferences(windowIme: next),
+                        ),
+                  ),
+                ),
+              if (mouse.mouseIsConnected)
+                toggle(
+                  context.l10n.controlMouseShortcuts,
+                  LucideIcons.mouse,
+                  preferences.mouseShortcuts ?? true,
+                  (next) => DevicePreferences(mouseShortcuts: next),
+                ),
+              toggle(
+                context.l10n.controlWakeOnStart,
+                LucideIcons.sun,
+                preferences.wakeOnConnect ?? true,
+                (next) => DevicePreferences(wakeOnConnect: next),
+              ),
+              toggle(
+                context.l10n.controlSleepOnLastClose,
+                LucideIcons.moon,
+                preferences.lockOnClose ?? false,
+                (next) => DevicePreferences(lockOnClose: next),
+              ),
+              toggle(
+                context.l10n.controlStayAwake,
+                LucideIcons.coffee,
+                preferences.stayAwake ?? false,
+                (next) => DevicePreferences(stayAwake: next),
+              ),
+            ],
           ],
         ),
-        SectionTitle(context.l10n.controlIndependentViews),
-        SettingsGroup(
-          children: [
-            toggle(
-              context.l10n.controlWindowPixels,
-              LucideIcons.maximize,
-              preferences.fitWindowPixels ?? false,
-              (next) => DevicePreferences(fitWindowPixels: next),
-            ),
-            toggle(
-              context.l10n.controlWindowIme,
-              LucideIcons.keyboard,
-              preferences.windowIme ?? false,
-              (next) => DevicePreferences(windowIme: next),
-            ),
-          ],
-        ),
-        StateNote(context.l10n.controlReopenWindow),
       ],
     );
   }

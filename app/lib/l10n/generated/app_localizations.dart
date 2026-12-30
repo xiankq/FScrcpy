@@ -1309,12 +1309,6 @@ abstract class AppLocalizations {
   /// **'帧率上限'**
   String get controlFrameRateLimit;
 
-  /// No description provided for @controlActiveScreens.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在使用的画面'**
-  String get controlActiveScreens;
-
   /// No description provided for @controlShowNavigationKeys.
   ///
   /// In zh, this message translates to:
@@ -1344,12 +1338,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'保持手机唤醒'**
   String get controlStayAwake;
-
-  /// No description provided for @controlScreenLayout.
-  ///
-  /// In zh, this message translates to:
-  /// **'屏幕布局'**
-  String get controlScreenLayout;
 
   /// No description provided for @controlAspectRatio.
   ///
@@ -1861,12 +1849,6 @@ abstract class AppLocalizations {
   /// **'键盘'**
   String get controlKeyboard;
 
-  /// No description provided for @controlInputMethod.
-  ///
-  /// In zh, this message translates to:
-  /// **'用输入法打字'**
-  String get controlInputMethod;
-
   /// No description provided for @controlPinWindow.
   ///
   /// In zh, this message translates to:
@@ -1878,30 +1860,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'取消置顶'**
   String get controlUnpinWindow;
-
-  /// No description provided for @controlClipboardOfferTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动同步剪贴板？'**
-  String get controlClipboardOfferTitle;
-
-  /// No description provided for @controlClipboardOfferMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'开启后，操作画面时在两边复制的文字会自动互通，包括密码。之后可以在设备管理里更改。'**
-  String get controlClipboardOfferMessage;
-
-  /// No description provided for @controlClipboardOfferAccept.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动同步'**
-  String get controlClipboardOfferAccept;
-
-  /// No description provided for @controlClipboardOfferDecline.
-  ///
-  /// In zh, this message translates to:
-  /// **'不同步'**
-  String get controlClipboardOfferDecline;
 
   /// No description provided for @controlReviewActivities.
   ///
@@ -2094,6 +2052,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'当前 · {quality}'**
   String controlCurrentClarity(String quality);
+
+  /// No description provided for @controlScreenshotCopyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'截图已保存，复制失败'**
+  String get controlScreenshotCopyFailed;
+
+  /// No description provided for @controlScreenBehavior.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏幕行为'**
+  String get controlScreenBehavior;
+
+  /// No description provided for @controlOtherDisplays.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开其他屏幕'**
+  String get controlOtherDisplays;
 
   /// No description provided for @coreFilesExecutorClosed.
   ///
@@ -9325,30 +9301,6 @@ abstract class AppLocalizations {
   /// **'准备好要控制的 Android 手机。首次连接要在那台手机上允许调试，只授权可信设备。'**
   String get devicesWelcomeSteps;
 
-  /// No description provided for @devicesAlertsOfferTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机来通知时，在这台设备上提醒你？'**
-  String get devicesAlertsOfferTitle;
-
-  /// No description provided for @devicesAlertsOfferMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许系统提醒后，本机会按以下选择提醒你。'**
-  String get devicesAlertsOfferMessage;
-
-  /// No description provided for @devicesAlertsOfferAccept.
-  ///
-  /// In zh, this message translates to:
-  /// **'开启提醒'**
-  String get devicesAlertsOfferAccept;
-
-  /// No description provided for @devicesAlertsOfferDecline.
-  ///
-  /// In zh, this message translates to:
-  /// **'不用'**
-  String get devicesAlertsOfferDecline;
-
   /// No description provided for @devicesSwitchToIp.
   ///
   /// In zh, this message translates to:
@@ -9427,23 +9379,11 @@ abstract class AppLocalizations {
   /// **'连接诊断'**
   String get devicesConnectionDiagnostics;
 
-  /// No description provided for @devicesDisplayAndControl.
-  ///
-  /// In zh, this message translates to:
-  /// **'画面与控制'**
-  String get devicesDisplayAndControl;
-
   /// No description provided for @devicesClipboardSync.
   ///
   /// In zh, this message translates to:
   /// **'自动同步剪贴板'**
   String get devicesClipboardSync;
-
-  /// No description provided for @devicesClipboardSyncSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接时同步两端复制的文字'**
-  String get devicesClipboardSyncSubtitle;
 
   /// No description provided for @devicesDisconnectDevice.
   ///
@@ -10372,7 +10312,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupMissingDevice.
   ///
   /// In zh, this message translates to:
-  /// **'请先选择要设置的手机。'**
+  /// **'请先核对需要配置的设备。'**
   String get setupMissingDevice;
 
   /// No description provided for @setupConfigurationUnverified.
@@ -10408,7 +10348,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupApplyConfigMessage.
   ///
   /// In zh, this message translates to:
-  /// **'会用新方式重新连接这台手机，打开中的画面和传输可能中断。'**
+  /// **'将沿用此设备的授权身份并核验目标。当前连接及活动可能中断；验证成功后才更新原设备记录。'**
   String get setupApplyConfigMessage;
 
   /// No description provided for @setupApplyAndConnect.
@@ -10446,252 +10386,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'附近设备'**
   String get setupNearbyDevices;
-
-  /// No description provided for @setupNearbyScanning.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在查找附近的手机…'**
-  String get setupNearbyScanning;
-
-  /// No description provided for @setupNearbyEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没找到。让手机和这台设备连同一个 Wi-Fi，打开「无线调试」，手机就会出现在这里。'**
-  String get setupNearbyEmpty;
-
-  /// No description provided for @setupNearbyNewPhone.
-  ///
-  /// In zh, this message translates to:
-  /// **'新手机 · {tail}'**
-  String setupNearbyNewPhone(String tail);
-
-  /// No description provided for @setupNearbyNewPhoneUnnamed.
-  ///
-  /// In zh, this message translates to:
-  /// **'新手机'**
-  String get setupNearbyNewPhoneUnnamed;
-
-  /// No description provided for @setupNearbyTapConnect.
-  ///
-  /// In zh, this message translates to:
-  /// **'已添加过，点一下连接'**
-  String get setupNearbyTapConnect;
-
-  /// No description provided for @setupNearbyTapEnterCode.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机正在显示配对码，点一下输入'**
-  String get setupNearbyTapEnterCode;
-
-  /// No description provided for @setupNearbyTapApprove.
-  ///
-  /// In zh, this message translates to:
-  /// **'点一下，再到手机上点「允许」'**
-  String get setupNearbyTapApprove;
-
-  /// No description provided for @setupNearbyNeedsPairing.
-  ///
-  /// In zh, this message translates to:
-  /// **'扫上面的二维码，或点这里输入配对码'**
-  String get setupNearbyNeedsPairing;
-
-  /// No description provided for @setupOtherWays.
-  ///
-  /// In zh, this message translates to:
-  /// **'其他方式'**
-  String get setupOtherWays;
-
-  /// No description provided for @setupWayQrTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'扫二维码'**
-  String get setupWayQrTitle;
-
-  /// No description provided for @setupWayQrHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'用被控手机的「无线调试」扫码'**
-  String get setupWayQrHint;
-
-  /// No description provided for @setupWayUsbTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'数据线'**
-  String get setupWayUsbTitle;
-
-  /// No description provided for @setupWayUsbHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'需要支持数据传输的 USB 线'**
-  String get setupWayUsbHint;
-
-  /// No description provided for @setupWayCodeTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'六位配对码'**
-  String get setupWayCodeTitle;
-
-  /// No description provided for @setupWayCodeHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机不方便扫码时用'**
-  String get setupWayCodeHint;
-
-  /// No description provided for @setupWayIpTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'IP 地址'**
-  String get setupWayIpTitle;
-
-  /// No description provided for @setupWayIpHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机在虚拟网络里，或已经开过 IP 连接'**
-  String get setupWayIpHint;
-
-  /// No description provided for @setupUsbPageTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'用数据线连接'**
-  String get setupUsbPageTitle;
-
-  /// No description provided for @setupCodePageTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'用配对码连接'**
-  String get setupCodePageTitle;
-
-  /// No description provided for @setupIpPageTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'用 IP 地址连接'**
-  String get setupIpPageTitle;
-
-  /// No description provided for @setupUsbWaitingTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'插上手机的数据线'**
-  String get setupUsbWaitingTitle;
-
-  /// No description provided for @setupUsbWaitingMessage.
-  ///
-  /// In zh, this message translates to:
-  /// **'插好后会自动连接。手机要先打开「USB 调试」。'**
-  String get setupUsbWaitingMessage;
-
-  /// No description provided for @setupQrStepOpen.
-  ///
-  /// In zh, this message translates to:
-  /// **'在要控制的手机上打开「设置 › 开发者选项 › 无线调试」'**
-  String get setupQrStepOpen;
-
-  /// No description provided for @setupQrStepScan.
-  ///
-  /// In zh, this message translates to:
-  /// **'点「使用二维码配对设备」，扫这个二维码'**
-  String get setupQrStepScan;
-
-  /// No description provided for @setupGenerateQr.
-  ///
-  /// In zh, this message translates to:
-  /// **'生成二维码'**
-  String get setupGenerateQr;
-
-  /// No description provided for @setupHelpEntry.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机上找不到「无线调试」？'**
-  String get setupHelpEntry;
-
-  /// No description provided for @setupHelpTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开无线调试'**
-  String get setupHelpTitle;
-
-  /// No description provided for @setupHelpStepDeveloper.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开手机「设置」，搜「版本号」，找到后连点 7 次，「开发者选项」就打开了。'**
-  String get setupHelpStepDeveloper;
-
-  /// No description provided for @setupHelpStepWireless.
-  ///
-  /// In zh, this message translates to:
-  /// **'在设置中搜索「无线调试」并打开。'**
-  String get setupHelpStepWireless;
-
-  /// No description provided for @setupHelpStepPair.
-  ///
-  /// In zh, this message translates to:
-  /// **'点进「无线调试」，选「使用二维码配对设备」扫码，或选「使用配对码配对设备」抄下六位码。'**
-  String get setupHelpStepPair;
-
-  /// No description provided for @setupHelpBrands.
-  ///
-  /// In zh, this message translates to:
-  /// **'各品牌不一样的地方'**
-  String get setupHelpBrands;
-
-  /// No description provided for @setupHelpXiaomi.
-  ///
-  /// In zh, this message translates to:
-  /// **'小米、红米'**
-  String get setupHelpXiaomi;
-
-  /// No description provided for @setupHelpXiaomiNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'连点的是「OS 版本」或「MIUI 版本」。还要打开「USB 调试（安全设置）」，否则只能看画面，不能操作。'**
-  String get setupHelpXiaomiNote;
-
-  /// No description provided for @setupHelpOppo.
-  ///
-  /// In zh, this message translates to:
-  /// **'OPPO、一加、真我'**
-  String get setupHelpOppo;
-
-  /// No description provided for @setupHelpOppoNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'「版本号」在「关于本机 › 版本信息」里。如果能看画面却点不动，打开「禁止权限监控」。'**
-  String get setupHelpOppoNote;
-
-  /// No description provided for @setupHelpVivo.
-  ///
-  /// In zh, this message translates to:
-  /// **'vivo、iQOO'**
-  String get setupHelpVivo;
-
-  /// No description provided for @setupHelpVivoNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'连点的是「软件版本号」。如果能看画面却点不动，看看开发者选项里有没有「USB 模拟点击」，有就打开。'**
-  String get setupHelpVivoNote;
-
-  /// No description provided for @setupHelpSamsung.
-  ///
-  /// In zh, this message translates to:
-  /// **'三星'**
-  String get setupHelpSamsung;
-
-  /// No description provided for @setupHelpSamsungNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'连点的是「编译编号」，在「关于手机 › 软件信息」里。'**
-  String get setupHelpSamsungNote;
-
-  /// No description provided for @setupHelpHuawei.
-  ///
-  /// In zh, this message translates to:
-  /// **'华为、荣耀'**
-  String get setupHelpHuawei;
-
-  /// No description provided for @setupHelpHuaweiNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'调试开关在「系统和更新 › 开发人员选项」里。'**
-  String get setupHelpHuaweiNote;
 
   /// No description provided for @setupIpHelp.
   ///
@@ -10762,7 +10456,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupPairingCodeHint.
   ///
   /// In zh, this message translates to:
-  /// **'在手机的「无线调试」里选「使用配对码配对设备」。地址、端口和六位码都在弹窗里。'**
+  /// **'在手机的无线调试中选择「使用配对码配对」。'**
   String get setupPairingCodeHint;
 
   /// No description provided for @setupLegacyTcpHint.
@@ -10774,7 +10468,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupWirelessHint.
   ///
   /// In zh, this message translates to:
-  /// **'填「无线调试」主页的连接地址和端口，别用配对码窗口里的端口。'**
+  /// **'使用手机无线调试主页面的连接地址和端口。'**
   String get setupWirelessHint;
 
   /// No description provided for @setupAuthRejectedLegacy.
@@ -10864,13 +10558,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupEndingAttempt.
   ///
   /// In zh, this message translates to:
-  /// **'正在停止连接'**
+  /// **'正在结束本次连接尝试'**
   String get setupEndingAttempt;
 
   /// No description provided for @setupVerifyingConnection.
   ///
   /// In zh, this message translates to:
-  /// **'正在确认手机是否连上'**
+  /// **'正在核对手机的连接状态'**
   String get setupVerifyingConnection;
 
   /// No description provided for @setupPairingAndLocating.
@@ -10888,7 +10582,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupIdentityMismatch.
   ///
   /// In zh, this message translates to:
-  /// **'这不是原来那台手机'**
+  /// **'设备身份不一致'**
   String get setupIdentityMismatch;
 
   /// No description provided for @setupConnectedUnconfirmed.
@@ -11038,7 +10732,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupUsbDetectedMessage.
   ///
   /// In zh, this message translates to:
-  /// **'请按设备名称和序列号核对手机。'**
+  /// **'选择下方设备，继续 USB 授权。'**
   String get setupUsbDetectedMessage;
 
   /// No description provided for @setupUsbNotDetectedMessage.
@@ -11323,23 +11017,203 @@ abstract class AppLocalizations {
   /// **'正在断开…'**
   String get devicesDisconnecting;
 
-  /// No description provided for @setupUsbHelpTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开 USB 调试'**
-  String get setupUsbHelpTitle;
-
-  /// No description provided for @setupHelpStepUsb.
-  ///
-  /// In zh, this message translates to:
-  /// **'在「开发者选项」中打开「USB 调试」。插好数据线，在手机上允许调试。'**
-  String get setupHelpStepUsb;
-
   /// No description provided for @devicesViewCall.
   ///
   /// In zh, this message translates to:
   /// **'查看来电'**
   String get devicesViewCall;
+
+  /// No description provided for @devicesWelcomeMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'用配对码、扫码、USB 或 IP 连接手机。'**
+  String get devicesWelcomeMessage;
+
+  /// No description provided for @devicesRunningAppsOffline.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接后查看正在运行的应用。'**
+  String get devicesRunningAppsOffline;
+
+  /// No description provided for @devicesFavoritesNeedConnection.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接设备后可添加常用应用。'**
+  String get devicesFavoritesNeedConnection;
+
+  /// No description provided for @setupQrGenerateHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击重新生成以获取配对二维码。'**
+  String get setupQrGenerateHint;
+
+  /// No description provided for @setupQrScanHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在手机的无线调试中选择「使用二维码配对设备」，扫描此二维码。'**
+  String get setupQrScanHint;
+
+  /// No description provided for @setupUsePairingCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用配对码'**
+  String get setupUsePairingCode;
+
+  /// No description provided for @setupPairingHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'配对码帮助'**
+  String get setupPairingHelp;
+
+  /// No description provided for @setupQrHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫码帮助'**
+  String get setupQrHelp;
+
+  /// No description provided for @setupUsbHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'USB 连接帮助'**
+  String get setupUsbHelp;
+
+  /// No description provided for @setupPairingHelpTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'配对码连接帮助'**
+  String get setupPairingHelpTitle;
+
+  /// No description provided for @setupPairingHelpStep1.
+  ///
+  /// In zh, this message translates to:
+  /// **'在手机上开启开发者选项和无线调试。'**
+  String get setupPairingHelpStep1;
+
+  /// No description provided for @setupPairingHelpStep2.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择「使用配对码配对设备」。在 FScrcpy 填写配对窗口中的地址、端口和六位配对码。'**
+  String get setupPairingHelpStep2;
+
+  /// No description provided for @setupPairingHelpStep3.
+  ///
+  /// In zh, this message translates to:
+  /// **'保持两台设备在同一可达网络，直到连接完成。'**
+  String get setupPairingHelpStep3;
+
+  /// No description provided for @setupQrHelpTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫码连接帮助'**
+  String get setupQrHelpTitle;
+
+  /// No description provided for @setupQrHelpStep1.
+  ///
+  /// In zh, this message translates to:
+  /// **'在手机上打开开发者选项里的无线调试。'**
+  String get setupQrHelpStep1;
+
+  /// No description provided for @setupQrHelpStep2.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择「使用二维码配对设备」，扫描 FScrcpy 显示的二维码。'**
+  String get setupQrHelpStep2;
+
+  /// No description provided for @setupQrHelpStep3.
+  ///
+  /// In zh, this message translates to:
+  /// **'保持无线调试页面打开，直到设备出现在工作台。'**
+  String get setupQrHelpStep3;
+
+  /// No description provided for @setupUsbHelpStep1.
+  ///
+  /// In zh, this message translates to:
+  /// **'请使用支持数据传输的 USB 数据线连接两台设备。'**
+  String get setupUsbHelpStep1;
+
+  /// No description provided for @setupUsbHelpStep2.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开被控手机的开发者选项和 USB 调试。'**
+  String get setupUsbHelpStep2;
+
+  /// No description provided for @setupUsbHelpStep3.
+  ///
+  /// In zh, this message translates to:
+  /// **'允许本机访问 USB 设备，并在被控手机上确认调试授权。'**
+  String get setupUsbHelpStep3;
+
+  /// No description provided for @setupModePairingCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'配对码'**
+  String get setupModePairingCode;
+
+  /// No description provided for @setupModeQr.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫码'**
+  String get setupModeQr;
+
+  /// No description provided for @setupModeIp.
+  ///
+  /// In zh, this message translates to:
+  /// **'IP 连接'**
+  String get setupModeIp;
+
+  /// No description provided for @setupDiscoverTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现设备'**
+  String get setupDiscoverTitle;
+
+  /// No description provided for @setupRefresh.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新'**
+  String get setupRefresh;
+
+  /// No description provided for @setupDiscoverUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法发现设备'**
+  String get setupDiscoverUnavailable;
+
+  /// No description provided for @setupDiscoverEmptyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'未发现设备'**
+  String get setupDiscoverEmptyTitle;
+
+  /// No description provided for @setupDiscoverEmptyMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查手机无线调试与网络后重新查找。'**
+  String get setupDiscoverEmptyMessage;
+
+  /// No description provided for @setupNearbyAndroidDevice.
+  ///
+  /// In zh, this message translates to:
+  /// **'附近 Android 设备'**
+  String get setupNearbyAndroidDevice;
+
+  /// No description provided for @setupAwaitingPairing.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待配对'**
+  String get setupAwaitingPairing;
+
+  /// No description provided for @setupTrusted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已有配对信任'**
+  String get setupTrusted;
+
+  /// No description provided for @setupNeedsAuthorization.
+  ///
+  /// In zh, this message translates to:
+  /// **'需确认授权'**
+  String get setupNeedsAuthorization;
 
   /// No description provided for @transfersBatchWarning.
   ///
@@ -13932,12 +13806,6 @@ abstract class AppLocalizations {
   /// **'只显示哪台手机的哪个应用有新通知'**
   String get settingsHideAlertContentHint;
 
-  /// No description provided for @settingsRunningSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'后台与保存'**
-  String get settingsRunningSection;
-
   /// No description provided for @settingsSaveLocationTitle.
   ///
   /// In zh, this message translates to:
@@ -13955,12 +13823,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'恢复为「下载」'**
   String get settingsSaveLocationReset;
-
-  /// No description provided for @settingsAdvancedSection.
-  ///
-  /// In zh, this message translates to:
-  /// **'高级与排错'**
-  String get settingsAdvancedSection;
 
   /// No description provided for @settingsBackgroundOff.
   ///
@@ -14037,13 +13899,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMediaCacheTitle.
   ///
   /// In zh, this message translates to:
-  /// **'媒体暂存'**
+  /// **'文件与存储'**
   String get settingsMediaCacheTitle;
 
   /// No description provided for @settingsDataPreferencesTitle.
   ///
   /// In zh, this message translates to:
-  /// **'设备记录与恢复'**
+  /// **'数据与排错'**
   String get settingsDataPreferencesTitle;
 
   /// No description provided for @settingsAdbIdentityTitle.
@@ -15767,12 +15629,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'搜索应用'**
   String get pagesAppsSearchHint;
-
-  /// No description provided for @pagesAppsSearchResults.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索结果'**
-  String get pagesAppsSearchResults;
 
   /// No description provided for @pagesAppsUnreadable.
   ///

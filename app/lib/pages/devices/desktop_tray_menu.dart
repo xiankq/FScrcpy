@@ -37,8 +37,6 @@ class DesktopTrayMenu extends HookConsumerWidget {
   final GlobalKey<NavigatorState> navigator;
   final Widget child;
 
-  static const _recentApps = 3;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!DesktopTray.supported) return child;
@@ -73,7 +71,7 @@ class DesktopTrayMenu extends HookConsumerWidget {
                 in (settings[device.id]?.recentApps ??
                         settings[device.id]?.favoriteApps ??
                         const [])
-                    .take(_recentApps))
+                    .take(recentAppLimit))
               (id: id(device.id, .app, app), title: app.name),
             (id: '', title: '-'),
             (id: id(device.id, .send), title: l10n.filesSendFiles),

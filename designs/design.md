@@ -11,9 +11,9 @@ colors:
   primary-container-dark: '#19438F'
   on-primary-container: '#19438F'
   on-primary-container-dark: '#D9E2FF'
-  page: '#EDEAEF'
+  page: '#F0EDF0'
   page-dark: '#131315'
-  card: '#FFFFFF'
+  card: '#FCF8F9'
   card-dark: '#252628'
   block: '#F0EDF0'
   block-dark: '#323235'
@@ -74,6 +74,8 @@ colors:
   media-scrim: '#00000099'
   on-media: '#FFFFFF'
   viewport: '#000000'
+  accent-blue: '{colors.primary}'
+  accent-orange: '#F57529'
   accent-green: '#16A34A'
   accent-indigo: '#596FF1'
   accent-teal: '#0097AB'
@@ -161,61 +163,6 @@ typography:
     fontSize: 11px
     fontWeight: 500
     lineHeight: 14px
-  large-title-desktop:
-    fontFamily: MiSans
-    fontSize: 28px
-    fontWeight: 700
-    lineHeight: 34px
-  title1-desktop:
-    fontFamily: MiSans
-    fontSize: 22px
-    fontWeight: 700
-    lineHeight: 28px
-  page-title-desktop:
-    fontFamily: MiSans
-    fontSize: 20px
-    fontWeight: 600
-    lineHeight: 26px
-  title3-desktop:
-    fontFamily: MiSans
-    fontSize: 17px
-    fontWeight: 600
-    lineHeight: 22px
-  headline-desktop:
-    fontFamily: MiSans
-    fontSize: 15px
-    fontWeight: 600
-    lineHeight: 20px
-  body-desktop:
-    fontFamily: MiSans
-    fontSize: 15px
-    fontWeight: 400
-    lineHeight: 20px
-  subheadline-desktop:
-    fontFamily: MiSans
-    fontSize: 13px
-    fontWeight: 400
-    lineHeight: 18px
-  section-title-desktop:
-    fontFamily: MiSans
-    fontSize: 13px
-    fontWeight: 600
-    lineHeight: 18px
-  label-desktop:
-    fontFamily: MiSans
-    fontSize: 13px
-    fontWeight: 600
-    lineHeight: 18px
-  control-desktop:
-    fontFamily: MiSans
-    fontSize: 13px
-    fontWeight: 400
-    lineHeight: 18px
-  footnote-desktop:
-    fontFamily: MiSans
-    fontSize: 12px
-    fontWeight: 400
-    lineHeight: 16px
 rounded:
   xs: 4px
   sm: 8px
@@ -288,7 +235,7 @@ components:
     textColor: '{colors.on-primary}'
     typography: '{typography.label}'
   button-filled-desktop:
-    height: 40px
+    height: 48px
     maxWidth: 320px
   button-tonal:
     height: 48px
@@ -326,8 +273,8 @@ components:
     gap: 16px
     typography: '{typography.body}'
   list-row-desktop:
-    height: 44px
-    verticalPadding: 6px
+    height: 56px
+    verticalPadding: 10px
   list-row-pressed:
     backgroundColor: '{colors.pressed}'
   list-row-subtitle:
@@ -355,14 +302,24 @@ components:
     textColor: '{colors.on-media}'
   icon-tile-glyph:
     size: 18px
+  icon-tile-device:
+    backgroundColor: '{colors.accent-blue}'
   icon-tile-connection:
     backgroundColor: '{colors.accent-green}'
   icon-tile-file:
     backgroundColor: '{colors.accent-indigo}'
   icon-tile-media:
     backgroundColor: '{colors.accent-teal}'
+  icon-tile-transfer:
+    backgroundColor: '{colors.accent-orange}'
   icon-tile-notification:
     backgroundColor: '{colors.accent-red}'
+  icon-tile-display:
+    backgroundColor: '{colors.accent-amber}'
+  icon-tile-archive:
+    backgroundColor: '{colors.accent-purple}'
+  icon-tile-utility:
+    backgroundColor: '{colors.accent-gray}'
   file-kind-folder:
     backgroundColor: '{colors.accent-amber}'
   file-kind-pdf:
@@ -642,14 +599,14 @@ components:
 | 用途 | 规则 |
 | --- | --- |
 | 表面层级 | 页面 `page`，卡片 `card`，次级控件 `block`，输入区 `inset` |
-| 功能色 | 设置用单色图标，功能色块配白色图形，文件类型用 `file-kind-*` |
+| 功能色 | 设置用功能色块配白色图形，连接方式用彩色线形图标，文件类型用 `file-kind-*` |
 | 文字与状态 | 状态色用于图形，文字说明原因。正文对比度至少 4.5∶1，图形至少 3∶1 |
 | 玻璃配方 | 工具用 `regular`，弹层用 `overlay`，媒体用 `clear` 加 `media-protection`，次级填充用 `glass-on-glass` |
 | 实体回退 | 关闭玻璃、未就绪、降低透明度或提高对比度时用浅色 `card` 或深色 `block`。高对比度加描边，保留位置和焦点 |
 
 ## 文字
 
-应用用系统字体，设计稿用 [MiSans](assets/fonts/misans/README.md)。单行标签最小缩至 85%，读屏保留全名。文件名和设备名按词换行，行尾值放不下时移到标题下。
+普通页面正文 17 点、页标题 24 点。常规列表行最小高 56 点，主按钮高 48 点。应用用系统字体，设计稿用 [MiSans](assets/fonts/misans/README.md)。单行标签最小缩至 85%，读屏保留全名。文件名和设备名按词换行，行尾值放不下时移到标题下。
 
 ## 控件
 
@@ -666,11 +623,12 @@ components:
 
 - 底部导航和固定动作避开安全区，正文末项能滚出遮挡区。桌面窗口标题栏保留系统拖动和缩放操作。
 - [设备与工作台 · 首次添加、添加设备与连接](assets/README.md#原创素材)使用项目插画。文件与相册突出当前目录或选择范围，传输卡保留缩略图。
-- 手机屏幕与应用共用远控工具，移动端由把手展开，桌面用顶部工具条。
+- 设备列表按保存顺序独立成卡。工作台左侧列设备信息，右侧手机轮廓可点击，下方放主操作和设备详情。文件、相册、通知、电话共用一张卡。应用区用搜索按钮。
+- 添加设备的四种方式横排，窄窗或大字下改两列。手机屏幕与应用共用侧边把手，常用工具直接显示，其余收进「更多」。
 
 ## 自适应窗口与形态
 
-扣除系统保留区，铰链两侧分别测量。按[窗口阈值](../app/lib/widgets/adaptive_window.dart)切换底栏、图标栏和双栏。重排保留详情、草稿、选择、焦点和滚动位置。
+扣除系统保留区，铰链两侧分别测量。按[窗口阈值](../app/lib/widgets/adaptive_window.dart)切换导航。普通窗口 600 点起显示侧栏，1080 点起分栏，保留手动收起侧栏的选择。重排保留详情、草稿、选择、焦点和滚动位置。
 
 ## 应用图标
 

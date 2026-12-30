@@ -8,7 +8,6 @@ import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/devices/device_query_provider.dart';
 import 'package:fscrcpy/core/devices/device_capabilities_provider.dart';
 import 'package:fscrcpy/pages/devices/workspace/widgets/device_summary.dart';
-import 'package:fscrcpy/pages/files/file_actions.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/remote_windows.dart';
@@ -110,13 +109,9 @@ class DeviceHero extends HookConsumerWidget {
           ? context.l10n.devicesRetry
           : context.l10n.devicesConnect,
     );
-    // 设备详情放在设备管理里；这里留给最常用的第二件事。
-    final send = AppButton(
-      icon: AppIcons.send,
-      onPressed: online
-          ? () => unawaited(pickAndSend(context, ref, device))
-          : null,
-      label: context.l10n.filesSendFiles,
+    final details = AppButton(
+      onPressed: () => DeviceDetailsRoute(deviceId: id).push<void>(context),
+      label: context.l10n.devicesDetailsTitle,
     );
     // 工作台概览（Ardot 37:1626）：hero-card，内距 20，概览与按钮间距 20，按钮间距 12。
     return Material(
@@ -128,80 +123,52 @@ class DeviceHero extends HookConsumerWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(DesignTokens.componentHeroCardPadding),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide =
-                constraints.maxWidth >=
-                520 * MediaQuery.textScalerOf(context).scale(1);
-            final info = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DeviceSummary(
-                  leading: wide,
-                  device: device,
-                  battery: battery?.hasError == false
-                      ? battery?.value?.value
-                      : null,
-                  connecting: busy.value,
-                  onOpen: online && !connecting
-                      ? () => unawaited(openRemoteRoute(context, deviceId: id))
-                      : null,
-                  openLabel: hasScreen
-                      ? context.l10n.devicesResumeScreen
-                      : context.l10n.devicesOpenPhoneScreen,
-                ),
-                if (device.status == .failed || unauthorized) ...[
-                  const SizedBox(height: DesignTokens.spacingSm),
-                  Text(
-                    device.transport == .usb
-                        ? unauthorized
-                              ? context.l10n.devicesAllowUsb
-                              : context.l10n.devicesCheckUsbMessage
-                        : unauthorized
-                        ? context.l10n.setupHelpStepPair
-                        : device.transport == .tcp && device.guid == null
-                        ? context.l10n.setupLegacyTcpHint
-                        : context.l10n.setupConnectFailed,
-                    style: AppTypography.of(context).subheadline,
-                  ),
-                ],
-              ],
-            );
-            final actions = AdaptiveButtonRow(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DeviceSummary(
+              device: device,
+              battery: battery?.hasError == false
+                  ? battery?.value?.value
+                  : null,
+              connecting: busy.value,
+              onOpen: online && !connecting
+                  ? () => unawaited(openRemoteRoute(context, deviceId: id))
+                  : null,
+              openLabel: hasScreen
+                  ? context.l10n.devicesResumeScreen
+                  : context.l10n.devicesOpenPhoneScreen,
+            ),
+            if (device.status == .failed || unauthorized) ...[
+              const SizedBox(height: DesignTokens.spacingSm),
+              Text(
+                device.transport == .usb
+                    ? unauthorized
+                          ? context.l10n.devicesAllowUsb
+                          : context.l10n.devicesCheckUsbMessage
+                    : unauthorized
+                    ? context.l10n.setupPairingHelpStep2
+                    : device.transport == .tcp && device.guid == null
+                    ? context.l10n.setupLegacyTcpHint
+                    : context.l10n.setupConnectFailed,
+                style: AppTypography.of(context).subheadline,
+              ),
+            ],
+            const SizedBox(height: DesignTokens.spacingXl),
+            AdaptiveButtonRow(
               spacing: DesignTokens.spacingMd,
               children: [
                 mainAction,
-                if (online)
-                  send
-                else if (device.status == .failed || unauthorized)
+                details,
+                if (device.status == .failed || unauthorized)
                   AppButton(
                     label: context.l10n.devicesConnectionDiagnostics,
                     onPressed: () =>
                         DiagnosticsRoute(deviceId: id).push<void>(context),
                   ),
               ],
-            );
-            if (wide) {
-              return Row(
-                children: [
-                  Expanded(child: info),
-                  const SizedBox(width: DesignTokens.spacingXl),
-                  SizedBox(
-                    width: constraints.maxWidth.clamp(520, 680) * .33,
-                    child: actions,
-                  ),
-                ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                info,
-                const SizedBox(height: DesignTokens.spacingXl),
-                actions,
-              ],
-            );
-          },
+            ),
+          ],
         ),
       ),
     );

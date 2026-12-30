@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fscrcpy/core/platform/desktop_tray.dart';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/core/errors/failure_message.dart';
@@ -22,8 +24,8 @@ import 'package:fscrcpy/widgets/adaptive_window.dart';
 import 'package:fscrcpy/widgets/dialogs.dart' show feedback, performAction;
 import 'package:fscrcpy/widgets/glass/glass_menu.dart';
 
-/// 常用应用一栏最多补到这么多，更早的不再留。
-const recentAppLimit = 8;
+/// 托盘里每台设备最多显示三个最近打开的应用。
+const recentAppLimit = 3;
 
 /// 第一次打开一个应用时用的方式：大屏上开独立窗口，不占手机屏幕；手机上开手机屏幕。
 AppOpenMode defaultAppOpenMode(BuildContext context) =>
@@ -221,6 +223,7 @@ Future<void> _pin(
 
 /// 记住最近打开的应用，最新的排在前面。
 Future<void> _remember(WidgetRef ref, String deviceId, DeviceApp app) {
+  if (!DesktopTray.supported) return Future.value();
   final recent = _settings(ref, deviceId)?.recentApps ?? const [];
   if (recent.firstOrNull case final latest? when _same(latest, app)) {
     return Future.value();

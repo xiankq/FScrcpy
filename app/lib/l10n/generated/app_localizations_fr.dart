@@ -712,9 +712,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get controlFrameRateLimit => 'Images/s max.';
 
   @override
-  String get controlActiveScreens => 'Écrans utilisés';
-
-  @override
   String get controlShowNavigationKeys => 'Boutons de navigation';
 
   @override
@@ -731,9 +728,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get controlStayAwake => 'Empêcher la veille';
-
-  @override
-  String get controlScreenLayout => 'Disposition de l’écran';
 
   @override
   String get controlAspectRatio => 'Format';
@@ -1029,27 +1023,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get controlKeyboard => 'Clavier';
 
   @override
-  String get controlInputMethod => 'Saisir avec la méthode d’entrée';
-
-  @override
   String get controlPinWindow => 'Garder au premier plan';
 
   @override
   String get controlUnpinWindow => 'Ne plus garder au premier plan';
-
-  @override
-  String get controlClipboardOfferTitle =>
-      'Synchroniser le presse-papiers automatiquement ?';
-
-  @override
-  String get controlClipboardOfferMessage =>
-      'Pendant l’utilisation de l’écran du téléphone, le texte copié d’un côté est partagé avec l’autre, mots de passe compris. Vous pouvez modifier ce choix dans la gestion de l’appareil.';
-
-  @override
-  String get controlClipboardOfferAccept => 'Synchroniser';
-
-  @override
-  String get controlClipboardOfferDecline => 'Ne pas synchroniser';
 
   @override
   String get controlReviewActivities => 'Voir';
@@ -1166,6 +1143,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String controlCurrentClarity(String quality) {
     return 'Réglage actuel · $quality';
   }
+
+  @override
+  String get controlScreenshotCopyFailed =>
+      'Capture enregistrée. Échec de la copie.';
+
+  @override
+  String get controlScreenBehavior => 'Comportement de l’écran';
+
+  @override
+  String get controlOtherDisplays => 'Ouvrir un autre écran';
 
   @override
   String get coreFilesExecutorClosed =>
@@ -5869,20 +5856,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Autorisez le débogage sur le téléphone Android à contrôler. Acceptez uniquement les appareils de confiance.';
 
   @override
-  String get devicesAlertsOfferTitle =>
-      'Recevoir les notifications du téléphone sur cet appareil ?';
-
-  @override
-  String get devicesAlertsOfferMessage =>
-      'Après autorisation, cet appareil affichera les alertes sélectionnées.';
-
-  @override
-  String get devicesAlertsOfferAccept => 'Activer les alertes';
-
-  @override
-  String get devicesAlertsOfferDecline => 'Non merci';
-
-  @override
   String get devicesSwitchToIp => 'Passer en connexion IP';
 
   @override
@@ -5927,14 +5900,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesConnectionDiagnostics => 'Diagnostic de connexion';
 
   @override
-  String get devicesDisplayAndControl => 'Affichage et contrôle';
-
-  @override
   String get devicesClipboardSync => 'Synchroniser le presse-papiers';
-
-  @override
-  String get devicesClipboardSyncSubtitle =>
-      'Synchronise le texte copié dans les deux sens une fois connecté';
 
   @override
   String get devicesDisconnectDevice => 'Déconnecter le téléphone';
@@ -6462,7 +6428,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupMissingDevice =>
-      'Choisissez d’abord le téléphone à configurer.';
+      'Vérifiez d’abord le téléphone à configurer.';
 
   @override
   String get setupConfigurationUnverified =>
@@ -6484,7 +6450,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupApplyConfigMessage =>
-      'Le téléphone sera reconnecté de la nouvelle façon. Les écrans ouverts et les transferts peuvent être interrompus.';
+      'L’identité d’autorisation de ce téléphone est réutilisée et la cible est vérifiée. La connexion et les activités en cours peuvent être interrompues. L’enregistrement de l’appareil n’est mis à jour qu’une fois la vérification réussie.';
 
   @override
   String get setupApplyAndConnect => 'Appliquer et connecter';
@@ -6503,148 +6469,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupNearbyDevices => 'Appareils à proximité';
-
-  @override
-  String get setupNearbyScanning => 'Recherche de téléphones à proximité…';
-
-  @override
-  String get setupNearbyEmpty =>
-      'Rien pour l’instant. Connectez le téléphone au même Wi-Fi que cet appareil et activez le Débogage sans fil. Il apparaîtra ici.';
-
-  @override
-  String setupNearbyNewPhone(String tail) {
-    return 'Nouveau téléphone · $tail';
-  }
-
-  @override
-  String get setupNearbyNewPhoneUnnamed => 'Nouveau téléphone';
-
-  @override
-  String get setupNearbyTapConnect => 'Déjà ajouté. Touchez pour connecter';
-
-  @override
-  String get setupNearbyTapEnterCode =>
-      'Le téléphone affiche un code d’association. Touchez pour le saisir';
-
-  @override
-  String get setupNearbyTapApprove =>
-      'Touchez ici, puis Autoriser sur le téléphone';
-
-  @override
-  String get setupNearbyNeedsPairing =>
-      'Scannez le code ci-dessus ou touchez ici pour saisir un code';
-
-  @override
-  String get setupOtherWays => 'Autres méthodes';
-
-  @override
-  String get setupWayQrTitle => 'Scanner un code QR';
-
-  @override
-  String get setupWayQrHint =>
-      'Scannez depuis Débogage sans fil sur l’autre téléphone';
-
-  @override
-  String get setupWayUsbTitle => 'Câble USB';
-
-  @override
-  String get setupWayUsbHint => 'Utilisez un câble USB de données';
-
-  @override
-  String get setupWayCodeTitle => 'Code à six chiffres';
-
-  @override
-  String get setupWayCodeHint => 'Si le téléphone ne peut pas scanner';
-
-  @override
-  String get setupWayIpTitle => 'Adresse IP';
-
-  @override
-  String get setupWayIpHint =>
-      'Pour un téléphone sur un réseau virtuel ou déjà en connexion IP';
-
-  @override
-  String get setupUsbPageTitle => 'Connexion par câble';
-
-  @override
-  String get setupCodePageTitle => 'Connexion avec un code';
-
-  @override
-  String get setupIpPageTitle => 'Connexion par adresse IP';
-
-  @override
-  String get setupUsbWaitingTitle => 'Branchez le téléphone';
-
-  @override
-  String get setupUsbWaitingMessage =>
-      'La connexion est automatique. Le Débogage USB doit être activé.';
-
-  @override
-  String get setupQrStepOpen =>
-      'Sur le téléphone à contrôler, ouvrez Paramètres › Options pour les développeurs › Débogage sans fil';
-
-  @override
-  String get setupQrStepScan =>
-      'Touchez « Associer l’appareil avec un code QR » et scannez ce code';
-
-  @override
-  String get setupGenerateQr => 'Afficher le code QR';
-
-  @override
-  String get setupHelpEntry => 'Vous ne trouvez pas Débogage sans fil ?';
-
-  @override
-  String get setupHelpTitle => 'Activer le débogage sans fil';
-
-  @override
-  String get setupHelpStepDeveloper =>
-      'Dans les Paramètres du téléphone, cherchez « Numéro de build » et touchez-le 7 fois. Les Options pour les développeurs sont activées.';
-
-  @override
-  String get setupHelpStepWireless =>
-      'Cherchez « Débogage sans fil » dans les réglages et activez-le.';
-
-  @override
-  String get setupHelpStepPair =>
-      'Ouvrez Débogage sans fil. Choisissez « Associer l’appareil avec un code QR » pour scanner, ou « Associer l’appareil avec un code d’association » pour voir six chiffres.';
-
-  @override
-  String get setupHelpBrands => 'Différences selon la marque';
-
-  @override
-  String get setupHelpXiaomi => 'Xiaomi, Redmi, POCO';
-
-  @override
-  String get setupHelpXiaomiNote =>
-      'Touchez « Version OS » ou « Version MIUI ». Activez aussi « Débogage USB (Paramètres de sécurité) », sinon vous verrez l’écran sans pouvoir le contrôler.';
-
-  @override
-  String get setupHelpOppo => 'OPPO, OnePlus, realme';
-
-  @override
-  String get setupHelpOppoNote =>
-      '« Numéro de build » se trouve dans À propos de l’appareil › Version. Si l’écran s’affiche sans pouvoir être contrôlé, activez « Désactiver la surveillance des autorisations ».';
-
-  @override
-  String get setupHelpVivo => 'vivo, iQOO';
-
-  @override
-  String get setupHelpVivoNote =>
-      'Touchez « Version du logiciel ». Si l’écran s’affiche sans pouvoir être contrôlé, cherchez dans les Options pour les développeurs une option d’appuis simulés par USB et activez-la.';
-
-  @override
-  String get setupHelpSamsung => 'Samsung';
-
-  @override
-  String get setupHelpSamsungNote =>
-      '« Numéro de build » se trouve dans À propos du téléphone › Informations sur le logiciel.';
-
-  @override
-  String get setupHelpHuawei => 'Huawei, HONOR';
-
-  @override
-  String get setupHelpHuaweiNote =>
-      'Les options se trouvent dans Système et mises à jour › Options pour les développeurs.';
 
   @override
   String get setupIpHelp => 'Aide sur la connexion IP';
@@ -6686,7 +6510,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupPairingCodeHint =>
-      'Dans Débogage sans fil, choisissez l’association par code. Recopiez l’adresse, le port et le code à six chiffres affichés.';
+      'Sur le téléphone, ouvrez Débogage sans fil et choisissez « Associer l’appareil avec un code d’association ».';
 
   @override
   String get setupLegacyTcpHint =>
@@ -6694,7 +6518,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupWirelessHint =>
-      'Utilisez l’adresse et le port de l’écran Débogage sans fil. La fenêtre d’association indique un autre port.';
+      'Utilisez l’adresse et le port affichés sur la page principale Débogage sans fil du téléphone.';
 
   @override
   String get setupAuthRejectedLegacy =>
@@ -6748,11 +6572,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le téléphone affiche une demande d’autorisation de débogage. Appuyez sur Autoriser pour continuer. Si vous avez appuyé sur Refuser ou ne voyez pas la demande, appuyez sur Revérifier.';
 
   @override
-  String get setupEndingAttempt => 'Arrêt de la connexion';
+  String get setupEndingAttempt => 'Fin de cette tentative de connexion';
 
   @override
   String get setupVerifyingConnection =>
-      'Vérification de la connexion du téléphone';
+      'Vérification de l’état de connexion du téléphone';
 
   @override
   String get setupPairingAndLocating =>
@@ -6762,7 +6586,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get setupEstablishing => 'Connexion au téléphone';
 
   @override
-  String get setupIdentityMismatch => 'Ce n’est pas le même téléphone';
+  String get setupIdentityMismatch =>
+      'L’identité de l’appareil ne correspond pas';
 
   @override
   String get setupConnectedUnconfirmed =>
@@ -6846,7 +6671,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupUsbDetectedMessage =>
-      'Vérifiez le nom et le numéro de série du téléphone.';
+      'Choisissez un appareil ci-dessous pour poursuivre l’autorisation USB.';
 
   @override
   String get setupUsbNotDetectedMessage =>
@@ -7016,14 +6841,119 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesDisconnecting => 'Déconnexion…';
 
   @override
-  String get setupUsbHelpTitle => 'Activer le débogage USB';
-
-  @override
-  String get setupHelpStepUsb =>
-      'Activez le débogage USB dans les options pour les développeurs. Branchez le câble et autorisez le débogage sur le téléphone.';
-
-  @override
   String get devicesViewCall => 'Voir l’appel';
+
+  @override
+  String get devicesWelcomeMessage =>
+      'Connectez un téléphone avec un code d’association, un code QR, en USB ou par adresse IP.';
+
+  @override
+  String get devicesRunningAppsOffline =>
+      'Connectez-vous pour voir les apps en cours.';
+
+  @override
+  String get devicesFavoritesNeedConnection =>
+      'Connectez le téléphone pour ajouter des apps favorites.';
+
+  @override
+  String get setupQrGenerateHint =>
+      'Appuyez sur Régénérer pour obtenir un code QR d’association.';
+
+  @override
+  String get setupQrScanHint =>
+      'Sur le téléphone, ouvrez Débogage sans fil, choisissez « Associer l’appareil avec un code QR » et scannez ce code.';
+
+  @override
+  String get setupUsePairingCode => 'Utiliser un code d’association';
+
+  @override
+  String get setupPairingHelp => 'Aide sur le code d’association';
+
+  @override
+  String get setupQrHelp => 'Aide sur le code QR';
+
+  @override
+  String get setupUsbHelp => 'Aide sur la connexion USB';
+
+  @override
+  String get setupPairingHelpTitle => 'Aide sur le code d’association';
+
+  @override
+  String get setupPairingHelpStep1 =>
+      'Sur le téléphone, activez les Options pour les développeurs et le Débogage sans fil.';
+
+  @override
+  String get setupPairingHelpStep2 =>
+      'Choisissez « Associer l’appareil avec un code d’association ». Dans FScrcpy, saisissez l’adresse, le port et le code d’association à six chiffres affichés dans la fenêtre d’association.';
+
+  @override
+  String get setupPairingHelpStep3 =>
+      'Gardez les deux appareils sur le même réseau accessible jusqu’à la fin de la connexion.';
+
+  @override
+  String get setupQrHelpTitle => 'Aide sur le code QR';
+
+  @override
+  String get setupQrHelpStep1 =>
+      'Sur le téléphone, ouvrez Débogage sans fil dans les Options pour les développeurs.';
+
+  @override
+  String get setupQrHelpStep2 =>
+      'Choisissez « Associer l’appareil avec un code QR » et scannez le code affiché dans FScrcpy.';
+
+  @override
+  String get setupQrHelpStep3 =>
+      'Gardez la page Débogage sans fil ouverte jusqu’à ce que le téléphone apparaisse dans le tableau de bord.';
+
+  @override
+  String get setupUsbHelpStep1 =>
+      'Reliez les appareils avec un câble USB compatible avec les données.';
+
+  @override
+  String get setupUsbHelpStep2 =>
+      'Sur le téléphone, activez les Options pour les développeurs et le Débogage USB.';
+
+  @override
+  String get setupUsbHelpStep3 =>
+      'Autorisez cet appareil à accéder aux appareils USB, puis confirmez l’autorisation de débogage sur le téléphone.';
+
+  @override
+  String get setupModePairingCode => 'Code';
+
+  @override
+  String get setupModeQr => 'Code QR';
+
+  @override
+  String get setupModeIp => 'IP';
+
+  @override
+  String get setupDiscoverTitle => 'Recherche';
+
+  @override
+  String get setupRefresh => 'Actualiser';
+
+  @override
+  String get setupDiscoverUnavailable =>
+      'Impossible de rechercher des appareils';
+
+  @override
+  String get setupDiscoverEmptyTitle => 'Aucun appareil trouvé';
+
+  @override
+  String get setupDiscoverEmptyMessage =>
+      'Vérifiez le débogage sans fil et le réseau du téléphone, puis relancez la recherche.';
+
+  @override
+  String get setupNearbyAndroidDevice => 'Appareil Android à proximité';
+
+  @override
+  String get setupAwaitingPairing => 'À associer';
+
+  @override
+  String get setupTrusted => 'Associé';
+
+  @override
+  String get setupNeedsAuthorization => 'Autorisation requise';
 
   @override
   String get transfersBatchWarning =>
@@ -8757,9 +8687,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher seulement le téléphone et l’app concernés';
 
   @override
-  String get settingsRunningSection => 'Arrière-plan et enregistrement';
-
-  @override
   String get settingsSaveLocationTitle => 'Enregistrer dans';
 
   @override
@@ -8767,9 +8694,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSaveLocationReset => 'Revenir à Téléchargements';
-
-  @override
-  String get settingsAdvancedSection => 'Avancé et dépannage';
 
   @override
   String get settingsBackgroundOff => 'Désactivé';
@@ -8809,10 +8733,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAllowBackground => 'Autoriser l’activité en arrière-plan';
 
   @override
-  String get settingsMediaCacheTitle => 'Cache média';
+  String get settingsMediaCacheTitle => 'Fichiers et stockage';
 
   @override
-  String get settingsDataPreferencesTitle => 'Appareils et restauration';
+  String get settingsDataPreferencesTitle => 'Données et dépannage';
 
   @override
   String get settingsAdbIdentityTitle => 'Clé d’autorisation';
@@ -9846,9 +9770,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pagesAppsSearchHint => 'Trouver une app';
-
-  @override
-  String get pagesAppsSearchResults => 'Résultats';
 
   @override
   String get pagesAppsUnreadable =>

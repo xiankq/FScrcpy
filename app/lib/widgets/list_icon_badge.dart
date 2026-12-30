@@ -2,21 +2,36 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/styles/theme.dart';
 
-/// designs/design.md「功能色」：内容类型和通话的色块底色，明暗主题相同。
+/// designs/design.md「功能色」：功能入口色块的底色，明暗主题相同。
 abstract final class FunctionTone {
-  /// 连接、通话。
+  /// 设备、远控、窗口比例、导航键。
+  static const device = DesignTokens.componentIconTileDeviceBackgroundColor;
+
+  /// 连接、授权、电话。
   static const connection =
       DesignTokens.componentIconTileConnectionBackgroundColor;
 
   /// 文件与目录。
   static const file = DesignTokens.componentIconTileFileBackgroundColor;
 
-  /// 照片和视频。
+  /// 照片、视频、清晰度、帧率。
   static const media = DesignTokens.componentIconTileMediaBackgroundColor;
 
-  /// 通知，以及危险动作的入口。
+  /// 传输与交付。
+  static const transfer = DesignTokens.componentIconTileTransferBackgroundColor;
+
+  /// 通知、清空与重置类入口。
   static const notification =
       DesignTokens.componentIconTileNotificationBackgroundColor;
+
+  /// 显示、外观、点亮与熄屏。
+  static const display = DesignTokens.componentIconTileDisplayBackgroundColor;
+
+  /// 归档、记录与恢复。
+  static const archive = DesignTokens.componentIconTileArchiveBackgroundColor;
+
+  /// 通用设置、日志、诊断、关于、保持唤醒。
+  static const utility = DesignTokens.componentIconTileUtilityBackgroundColor;
 }
 
 /// 紧凑色块用于宫格入口（Ardot「文件类型入口」37:2267），尺寸取不超过列表色块的档位。

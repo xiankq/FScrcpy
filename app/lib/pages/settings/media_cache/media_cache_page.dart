@@ -1,3 +1,12 @@
+import 'package:fscrcpy/core/files/saved_copies.dart';
+import 'package:path/path.dart' as p;
+import 'package:fscrcpy/core/settings/models/preferences.dart';
+import 'package:fscrcpy/core/settings/preferences_notifier.dart';
+import 'package:fscrcpy/widgets/documents/document_picker.dart';
+import 'package:fscrcpy/widgets/glass/glass_menu.dart';
+
+import '../widgets/settings_row.dart';
+
 import 'package:fscrcpy/core/settings/locale_format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -126,6 +135,10 @@ class MediaCachePage extends HookConsumerWidget {
           return GroupedListView(
             padding: const EdgeInsets.all(DesignTokens.componentPagePadding),
             children: [
+              if (SavedCopies.direct) ...[
+                const SettingsGroup(children: [_SaveLocationRow()]),
+                const SizedBox(height: DesignTokens.componentListSectionGap),
+              ],
               SettingsGroup(
                 children: [
                   for (final (label, detail, amount) in [
@@ -308,3 +321,49 @@ String _cacheSourceLabel(
   DeviceSnapshot? device,
   ProtectedCacheItem item,
 ) => device == null ? context.text(item.sourceLabel) : deviceName(device);
+
+/// 取回和截图存到哪里；只影响桌面，手机和平板固定交给系统的「下载」。
+class _SaveLocationRow extends ConsumerWidget {
+  const _SaveLocationRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chosen = ref.watch(
+      preferencesProvider.select((state) => state.values.saveDirectory),
+    );
+    Future<void> save(Future<String?> Function() pick) =>
+        performAction(context, () async {
+          final path = await pick();
+          if (path == null || !context.mounted) return;
+          await ref
+              .read(preferencesProvider.notifier)
+              .update(PreferenceChanges(saveDirectory: path));
+        });
+    return GlassMenuButton.custom(
+      tooltip: context.l10n.settingsSaveLocationTitle,
+      triggerBuilder: (context, toggle) => SettingsRow(
+        icon: LucideIcons.folderDown,
+        title: context.l10n.settingsSaveLocationTitle,
+        value: chosen == null
+            ? context.l10n.filesDownloads
+            : p.basename(chosen),
+        onTap: toggle,
+      ),
+      actions: [
+        GlassMenuAction(
+          label: context.l10n.settingsSaveLocationChoose,
+          onPressed: () => save(
+            () => DocumentPicker.pickLocalDirectory(
+              dialogTitle: context.l10n.filesChooseSaveLocation,
+            ),
+          ),
+        ),
+        if (chosen != null)
+          GlassMenuAction(
+            label: context.l10n.settingsSaveLocationReset,
+            onPressed: () => save(SavedCopies.directory),
+          ),
+      ],
+    );
+  }
+}

@@ -20,9 +20,7 @@ final class DeviceDiscovery {
     RawDatagramSocketFactory? socketFactory,
     DateTime Function()? now,
     Future<List<NetworkInterface>> Function()? listInterfaces,
-    bool? hostIsAndroid,
-  }) : _hostIsAndroid = hostIsAndroid ?? Platform.isAndroid,
-       _clientFactory = clientFactory ?? _defaultClient,
+  }) : _clientFactory = clientFactory ?? _defaultClient,
        _socketFactory = socketFactory ?? RawDatagramSocket.bind,
        _now = now ?? DateTime.now,
        _listInterfaces = listInterfaces ?? _ipv4Interfaces {
@@ -40,7 +38,6 @@ final class DeviceDiscovery {
 
   final Duration timeout;
   final int maxServices, maxEndpoints, maxConcurrentResolutions;
-  final bool _hostIsAndroid;
   final MDnsClient Function(RawDatagramSocketFactory) _clientFactory;
   final RawDatagramSocketFactory _socketFactory;
   final DateTime Function() _now;
@@ -359,15 +356,8 @@ final class DeviceDiscovery {
       _endpoints
         ..clear()
         ..addAll(retained);
-      // 主控自己也是 Android 且开着无线调试时会搜到本机；连接本机一定被拒绝，不列出来。
-      final own = {
-        if (_hostIsAndroid)
-          for (final interface in interfaces)
-            for (final address in interface.addresses) address.address,
-      };
       return List.unmodifiable(
         _endpoints.values
-            .where((item) => !own.contains(item.address))
             .where(
               (item) =>
                   pairingInstance == null ||

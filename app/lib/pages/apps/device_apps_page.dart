@@ -36,7 +36,12 @@ const _gridPadding = EdgeInsets.symmetric(
 const _rowGap = DesignTokens.spacingMd;
 
 class DeviceAppsPage extends HookConsumerWidget {
-  const DeviceAppsPage({super.key, required this.device});
+  const DeviceAppsPage({
+    super.key,
+    required this.device,
+    this.searchOnEntry = false,
+  });
+  final bool searchOnEntry;
   final DeviceSnapshot device;
 
   @override
@@ -50,6 +55,7 @@ class DeviceAppsPage extends HookConsumerWidget {
       wide: true,
       title: context.l10n.pagesAppsTitle,
       subtitle: deviceName(device),
+      searchOnEntry: searchOnEntry,
       onSearchSubmitted: (_) {
         // 回车直接打开第一个结果，不用再把手移到鼠标上。
         final first = matchingApps(

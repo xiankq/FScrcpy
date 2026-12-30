@@ -190,8 +190,9 @@ void main() {
       expect(find.byType(DeviceWorkspacePage), findsNothing);
       await resize(840);
       expect(tester.getSize(find.byKey(sidebar)).width, 72);
-      expect(find.byType(DeviceWorkspacePage), findsOneWidget);
+      expect(find.byType(DeviceWorkspacePage), findsNothing);
       await resize(1079);
+      expect(find.byType(DeviceWorkspacePage), findsNothing);
       expect(tester.getSize(find.byKey(sidebar)).width, 72);
 
       await resize(1080);

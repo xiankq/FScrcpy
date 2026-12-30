@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -41,24 +39,15 @@ class FavoriteApps extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (saved, recent) = ref.watch(
-      preferencesProvider.select((state) {
-        final settings = state.values.deviceSettings[device.id];
-        return (settings?.favoriteApps, settings?.recentApps);
-      }),
-    );
-    final favorites = saved ?? const <FavoriteDeviceApp>[];
+    final favorites =
+        ref.watch(
+          preferencesProvider.select(
+            (state) => state.values.deviceSettings[device.id]?.favoriteApps,
+          ),
+        ) ??
+        const <FavoriteDeviceApp>[];
     final online = device.status == .connected;
     if (!online && favorites.isEmpty) return const SizedBox.shrink();
-    final shown = [
-      ...favorites,
-      for (final app in recent ?? const <FavoriteDeviceApp>[])
-        if (!favorites.any(
-          (item) =>
-              item.packageName == app.packageName && item.userId == app.userId,
-        ))
-          app,
-    ].take(math.max(favorites.length, recentAppLimit)).toList();
     Future<void> edit() async {
       final next = await Navigator.of(context).push<List<FavoriteDeviceApp>>(
         MaterialPageRoute(
@@ -76,7 +65,7 @@ class FavoriteApps extends ConsumerWidget {
       );
     }
 
-    if (shown.isEmpty) {
+    if (favorites.isEmpty) {
       return AppButton(
         role: AppButtonRole.text,
         expand: true,
@@ -89,7 +78,7 @@ class FavoriteApps extends ConsumerWidget {
       title: context.l10n.devicesFavoriteApps,
       device: device,
       apps: [
-        for (final app in shown)
+        for (final app in favorites)
           DeviceApp(
             packageName: app.packageName,
             name: app.name,

@@ -1,7 +1,7 @@
+import 'package:fscrcpy/pages/control/screenshot/save_screenshot.dart';
 import 'package:fscrcpy/core/devices/models/remote_display.dart';
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:fscrcpy/styles/generated/design_tokens.g.dart';
 import 'package:fscrcpy/core/events/models/app_event.dart';
@@ -15,12 +15,6 @@ import 'package:fscrcpy/core/control/remote_control.dart';
 import 'package:fscrcpy/core/control/remote_display_settings.dart';
 import 'package:fscrcpy/core/devices/models/device_snapshot.dart';
 import 'package:fscrcpy/core/errors/request_failure.dart';
-import 'package:fscrcpy/core/content/content_capabilities_provider.dart';
-import 'package:fscrcpy/core/files/saved_copies.dart';
-import 'package:fscrcpy/core/media/video_screenshots.dart';
-import 'package:fscrcpy/core/platform/clipboard_image.dart';
-import 'package:fscrcpy/widgets/documents/open_prepared_file.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:fscrcpy/core/clipboard/clipboard_focus_notifier.dart';
 import 'package:fscrcpy/core/control/control_capabilities_provider.dart';
 import 'package:fscrcpy/core/devices/current_device_notifier.dart';
@@ -50,7 +44,6 @@ import 'package:fscrcpy/pages/control/widgets/remote_quality_menu.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_recovery_panel.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_surface.dart';
 import 'package:fscrcpy/pages/control/widgets/remote_tools.dart';
-import 'package:fscrcpy/pages/control/widgets/remote_window_toolbar.dart';
 import 'package:fscrcpy/router/app_router.dart';
 import 'package:fscrcpy/router/navigation.dart';
 import 'package:fscrcpy/router/mobile_remote_capabilities.dart';
@@ -183,7 +176,13 @@ class _ControlPageState extends ConsumerState<ControlPage>
           !identical(screenshots, ref.read(videoScreenshotsProvider))) {
         return;
       }
-      await keepScreenshot(result);
+      await saveScreenshot(
+        context,
+        result,
+        deviceId: widget.device.id,
+        notices: notices,
+        directory: ref.read(preferencesProvider).values.saveDirectory,
+      );
     } catch (failure) {
       if (mounted) {
         notices.show(
@@ -191,63 +190,6 @@ class _ControlPageState extends ConsumerState<ControlPage>
         );
       }
     }
-  }
-
-  /// 截图立即存好，不打断操作：桌面放进保存目录并复制，手机和平板放进系统相册能看到的位置。
-  Future<void> keepScreenshot(VideoScreenshot capture) async {
-    final name =
-        '${l10n.controlScreenshotFileName(DateFormat('yyyyMMdd-HHmmss').format(DateTime.now()))}.png';
-    void review() => unawaited(
-      ScreenshotRoute(
-        deviceId: widget.device.id,
-        $extra: capture,
-      ).push<void>(context),
-    );
-    String? saved;
-    var copied = false;
-    try {
-      if (SavedCopies.direct) {
-        saved = await SavedCopies.copyInto(
-          capture.localPath,
-          await SavedCopies.directory(
-            ref.read(preferencesProvider).values.saveDirectory,
-          ),
-          name,
-        );
-        copied = await copyImageToClipboard(capture.localPath)
-            .onError((_, _) => false);
-      } else {
-        await SavedCopies.publish(capture.localPath, name, image: true);
-      }
-    } catch (_) {
-      // 存不进系统位置时仍可以在预览页里分享或另选位置。
-      if (mounted) review();
-      return;
-    }
-    if (!mounted) return;
-    final file = saved;
-    notices.show(
-      copied ? l10n.controlScreenshotSavedCopied : l10n.controlScreenshotSaved,
-      leading: ClipRSuperellipse(
-        borderRadius: BorderRadius.circular(DesignTokens.roundedSm),
-        child: Image.file(
-          File(capture.localPath),
-          width: DesignTokens.componentBarButtonSize,
-          height: DesignTokens.componentBarButtonSize,
-          cacheWidth: DesignTokens.componentBarButtonSize.toInt() * 3,
-          fit: BoxFit.cover,
-        ),
-      ),
-      action: (
-        label: l10n.controlReviewActivities,
-        onPressed: file == null
-            ? review
-            : () => openLocalFile(
-                ref.read(contentCacheControlProvider),
-                file,
-              ).ignore(),
-      ),
-    );
   }
 
   Future<void> convertToIndependent() async {
@@ -331,38 +273,6 @@ class _ControlPageState extends ConsumerState<ControlPage>
           remoteFailure(failure, fallback: l10n.controlSettingsSaveFailed),
         );
       }
-    }
-  }
-
-  bool _clipboardAsking = false;
-
-  /// 第一次在画面里复制或粘贴时问一次是否自动同步；选过之后不再问。
-  Future<void> offerClipboardSync() async {
-    final device = widget.device.id;
-    DevicePreferences? settings() =>
-        ref.read(preferencesProvider).values.deviceSettings[device];
-    if (_clipboardAsking || settings()?.clipboardSync != null) return;
-    _clipboardAsking = true;
-    try {
-      final enabled = await confirm(
-        context,
-        (l10n) => l10n.controlClipboardOfferTitle,
-        (l10n) => l10n.controlClipboardOfferMessage,
-        action: (l10n) => l10n.controlClipboardOfferAccept,
-        dismiss: (l10n) => l10n.controlClipboardOfferDecline,
-      );
-      if (!mounted) return;
-      await ref
-          .read(preferencesProvider.notifier)
-          .updateDevice(device, DevicePreferences(clipboardSync: enabled));
-    } catch (failure) {
-      if (mounted) {
-        notices.show(
-          remoteFailure(failure, fallback: l10n.controlSettingsSaveFailed),
-        );
-      }
-    } finally {
-      _clipboardAsking = false;
     }
   }
 
@@ -515,7 +425,6 @@ class _ControlPageState extends ConsumerState<ControlPage>
               .deviceSettings[widget.device.id]
               ?.mouseShortcuts !=
           false,
-      onClipboardShortcut: () => unawaited(offerClipboardSync()),
       onZoom: (direction) => _pane?.desktop?.zoom(direction),
     );
     displaySizing = RemoteDisplaySizing(
@@ -545,11 +454,8 @@ class _ControlPageState extends ConsumerState<ControlPage>
           const DevicePreferences(),
     );
     displaySizing.pixelFit =
-        displaySettings.values.fitWindowPixels == true &&
-        (widget.destination?.desktop == true ||
-            widget.packageName != null &&
-                (displaySettings.mode == 'auto' ||
-                    displaySettings.mode == 'original'));
+        displaySettings.usesWindowPixels &&
+        (widget.destination?.desktop == true || widget.packageName != null);
     sessionLifecycle = RemoteSessionLifecycle(
       window: window,
       packageName: widget.packageName,
@@ -1370,7 +1276,6 @@ class _ControlPageState extends ConsumerState<ControlPage>
           : deviceStatusText(currentDevice),
       independent: widget.packageName != null,
       phoneScreenOff: phoneScreenOff,
-      keyboardActive: ime,
       onSwitchWindow: switchWindows,
       onMoveToPhone: widget.packageName != null && canSendInput
           ? continueOnPhoneScreen
@@ -1487,26 +1392,17 @@ class _ControlPageState extends ConsumerState<ControlPage>
                       : wakeScreen,
                   onClose: presentation.exiting ? null : leave,
                   onSwitchWindow: switchWindows,
-                  controls: desktop == null
-                      ? ExitHandle(
-                          key: const ValueKey('remote-exit-handle'),
-                          tools: tools,
-                          soundControl: previewOnly
-                              ? null
-                              : RemoteAudioControl(deviceId: widget.device.id),
-                        )
-                      : RemoteWindowToolbar(
-                          tools: tools,
-                          onTop: desktop.onTop,
-                          onToggleOnTop: () =>
-                              desktop.setOnTop(!desktop.onTop.value),
-                          soundControl: previewOnly
-                              ? null
-                              : RemoteAudioControl(
-                                  deviceId: widget.device.id,
-                                  compact: true,
-                                ),
-                        ),
+                  controls: ExitHandle(
+                    key: const ValueKey('remote-exit-handle'),
+                    tools: tools,
+                    onTop: desktop?.onTop,
+                    onToggleOnTop: desktop == null
+                        ? null
+                        : () => desktop.setOnTop(!desktop.onTop.value),
+                    soundControl: previewOnly
+                        ? null
+                        : RemoteAudioControl(deviceId: widget.device.id),
+                  ),
                 ),
               ),
             ),

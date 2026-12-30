@@ -12,7 +12,6 @@ final preferenceDefaults = Map<String, Object?>.unmodifiable({
   'notificationAlerts': _defaultPreferences.notificationAlerts,
   'callAlerts': _defaultPreferences.callAlerts,
   'hideAlertContent': _defaultPreferences.hideAlertContent,
-  'alertsOffered': _defaultPreferences.alertsOffered,
   'backGestureExplained': _defaultPreferences.backGestureExplained,
   'previewUpdates': _defaultPreferences.previewUpdates,
   'adbBurstMode': _defaultPreferences.adbBurstMode,
@@ -39,6 +38,7 @@ const _retired = {
   'reduceTransparency',
   'reduceMotion',
   'audioMode',
+  'alertsOffered',
   'audioDevices',
   'clipboardEnabled',
   'clipboardTarget',
@@ -68,7 +68,8 @@ final class PreferenceSchema {
     if (value is! Map || value.keys.any((key) => key is! String)) {
       throw PreferenceFailure('invalid_argument', l10n.sysSettingsMustBeObject);
     }
-    final values = Map<String, Object?>.from(value);
+    // 已有偏好文件也可能含有不再使用的提醒邀请标记。
+    final values = Map<String, Object?>.from(value)..remove('alertsOffered');
     for (final entry in values.entries) {
       final key = entry.key, value = entry.value;
       final valid = switch (key) {
@@ -79,7 +80,6 @@ final class PreferenceSchema {
         'notificationAlerts' ||
         'callAlerts' ||
         'hideAlertContent' ||
-        'alertsOffered' ||
         'backGestureExplained' ||
         'previewUpdates' ||
         'adbBurstMode' ||
@@ -167,7 +167,6 @@ final class PreferenceSchema {
       'appOpenModes',
       // 只对原来那台主控有意义。
       'saveDirectory',
-      'alertsOffered',
       'backGestureExplained',
     }) {
       imported.remove(key);

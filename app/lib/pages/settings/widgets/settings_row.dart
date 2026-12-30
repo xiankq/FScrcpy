@@ -4,7 +4,7 @@ import 'package:fscrcpy/widgets/list_icon_badge.dart';
 import 'package:fscrcpy/widgets/list_row.dart';
 import 'package:fscrcpy/widgets/single_line_text.dart';
 
-/// 设置行（Ardot 列表行「前导=色块」）：单色图标块 + 标题，可带副标题、行尾值与控件。
+/// 设置行（Ardot 列表行「前导=色块」）：功能图标块 + 标题，可带副标题、行尾值与控件。
 ///
 /// 有 [onTap] 且没有 [trailing] 时是导航行，行尾显示箭头。危险动作不用列表行，
 /// 用页面上的通栏危险胶囊（design.md「列表」）。
@@ -13,6 +13,7 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
     super.key,
     required this.icon,
     required this.title,
+    this.color,
     this.subtitle,
     this.value,
     this.trailing,
@@ -22,6 +23,7 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
   });
 
   final IconData icon;
+  final Color? color;
 
   final String title;
   final String? subtitle, value;
@@ -42,7 +44,9 @@ class SettingsRow extends StatelessWidget implements GroupedRow {
     leading: ListIconBadge(
       icon: icon,
       enabled: enabled,
-      iconColor: Theme.of(context).brightness == Brightness.dark
+      backgroundColor: color,
+      iconColor:
+          color == null && Theme.of(context).brightness == Brightness.dark
           ? AppColors.of(context).textSecondary
           : null,
     ),
