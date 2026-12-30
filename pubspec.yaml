@@ -10,6 +10,8 @@ workspace:
   - packages/scrcpy
   - packages/media_codec
 dev_dependencies:
+  code_assets: ^2.2.0
+  flutter_rust_bridge_hooks: 2.13.0
   analyzer: ^14.8.0
   yaml: 3.1.4
   ffi: 2.2.0

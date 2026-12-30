@@ -1,9 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-import 'repository_tooling.dart';
+import 'cargo.dart';
 
 const _nativePackageDependencies = <String, Set<String>>{
   'adb': {},
@@ -13,32 +12,13 @@ const _nativePackageDependencies = <String, Set<String>>{
 
 /// 读取 Cargo 的实际路径依赖，包含带 target 条件的依赖声明。
 Future<List<String>> checkNativeArchitecture(Directory root) async {
-  final cargo =
-      executable('cargo') ?? p.join(userHome, '.cargo', 'bin', 'cargo');
   final packages = <String, Map<String, dynamic>>{};
   for (final manifest in [
     'Cargo.toml',
     'rust/media_codec/Cargo.toml',
     'rust/adb/device_fs_helper/Cargo.toml',
   ]) {
-    final metadata = jsonDecode(
-      (await runTool(
-            [
-              cargo,
-              'metadata',
-              '--offline',
-              '--locked',
-              '--no-deps',
-              '--format-version',
-              '1',
-              '--manifest-path',
-              manifest,
-            ],
-            cwd: root,
-            quiet: true,
-          )).stdout
-          as String,
-    ) as Map<String, dynamic>;
+    final metadata = await cargoMetadata(root, manifest);
     for (final package
         in (metadata['packages'] as List).cast<Map<String, dynamic>>()) {
       packages[package['manifest_path'] as String] = package;

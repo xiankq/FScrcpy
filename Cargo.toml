@@ -10,11 +10,13 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
 
-# 测试二进制会链接完整核心；行号表保留 panic 位置，
-# 避免每个测试目标重复写入类型和变量调试信息。
+# 保留本地代码的回溯行号，测试二进制不重复携带第三方依赖的调试信息。
 [profile.dev]
-debug = 1
+debug = "line-tables-only"
 incremental = false
+
+[profile.dev.package."*"]
+debug = false
 
 [profile.release]
 lto = "thin"

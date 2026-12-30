@@ -2,7 +2,7 @@ import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:record_use/record_use.dart';
 
-import 'native_adb.dart';
+import '../../../scripts/src/native_bridge.dart';
 
 void main(List<String> args) async {
   await link(args, (input, output) async {
@@ -38,8 +38,6 @@ void main(List<String> args) async {
         ),
       );
     buildInput.config.setupBuild(linkingEnabled: false);
-    final built = await buildNativeAdb(buildInput.build());
-    output.assets.code.addAll(built.assets);
-    output.dependencies.addAll(built.dependencies);
+    await buildNativeBridge(buildInput.build(), output);
   });
 }
