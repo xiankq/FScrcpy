@@ -1,28 +1,23 @@
-# 仓库脚本
+# 构建脚本
 
-在仓库根目录运行，格式为 `dart --disable-dart-dev scripts/<脚本>.dart`。各脚本加 `--help` 查看全部参数。`src/` 里是脚本共用的实现，不要直接运行。
+按[开发环境](../CONTRIBUTING.md#准备开发环境)准备依赖。在仓库根目录运行，参数见各脚本的 `--help`。
 
 ## 常用命令
 
-| 要做的事 | 命令 |
-| --- | --- |
-| 构建 Android APK | `android.dart build`。`--abi all` 构建三个 ABI 包和一个通用包，构建号相同；`--abi universal` 只构建通用包 |
-| 校验已构建的 APK | `android.dart verify <APK> [--abis ...]`，检查签名、ABI、manifest 和共享资源，和 `build` 结束时的检查相同 |
-| 构建桌面安装包 | `build_host.dart <平台> --arch <架构> --installers` |
-| 构建 iOS | `build_host.dart ios` 同时生成未签名真机 IPA 和编译归档，`build_host.dart ios --simulator` 只生成模拟器包 |
-| 更新生成文件和共享资源 | `generate.dart`；只检查是否过期：`generate.dart --check` |
-| 完整检查（提交前） | `./scripts/check.sh`；加 `--android` 额外构建并校验一个调试 APK（默认 arm64，用环境变量 `ANDROID_TARGET_PLATFORM` 换 ABI） |
-| 更新设计 token | 见 [design_tokens](design_tokens/README.md) |
-| 导出应用图标 | `npm run generate --prefix scripts/app_icons`；检查：`npm run check --prefix scripts/app_icons` |
+```sh
+dart scripts/generate.dart --check             # 去掉 --check 更新生成文件
+dart scripts/android.dart build --abi all
+dart scripts/build_host.dart ios              # 模拟器加 --simulator
+./scripts/check.sh                            # 加 --android 验证调试 APK
+```
 
-- 构建命令结束时会自动校验最终产物。
-- Flutter 文案片段另用 `l10n_parts/merge.py` 生成，命令和平台资源同步方式见[界面本地化](../app/README.md#界面本地化)。
-- 被控手机上的程序（scrcpy server、companion、helpers）不在这里构建，统一用 `servers/build.dart`，见[被控程序构建](../servers/README.md)。
-- 测试的选择和运行见[测试说明](../test/README.md)。
+- 桌面安装包用 `dart scripts/build_host.dart <平台> --arch <架构> --installers`。Windows 需 Inno Setup，Linux 打包依赖见 [Packages](../.github/workflows/package.yml)。
+- Android 本地签名用 `dart scripts/android.dart init-signing` 配置。构建与 `verify` 可传 `--signer-sha256` 核对指纹。
+- [设计 token](design_tokens/README.md) · [本地化](../app/README.md#界面本地化) · [被控程序](../servers/README.md) · [发布](../docs/releasing.md)
 
 ## 应用图标
 
-图标从 [SVG 主稿](../designs/assets/app-icon.svg)导出。改了主稿后，用 Node 20.9 及以上运行：
+修改 [SVG](../designs/assets/app-icon.svg) 后运行以下命令。
 
 ```sh
 npm ci --ignore-scripts --prefix scripts/app_icons
@@ -30,39 +25,10 @@ npm run generate --prefix scripts/app_icons
 npm run check --prefix scripts/app_icons
 ```
 
-平台构建直接使用已提交的图标文件，不会重新导出。
+## 原生构建
 
-## 打包选项
+- ADB 和 scrcpy 由 [Dart hooks](src/native_bridge.dart) 构建动态库。[媒体工作区](../rust/media_codec/Cargo.toml)独立生成 Release 静态库，同一目标的各构建模式共用产物。
+- [FFmpeg](../packages/media_codec/tool/build_ffmpeg.dart) 按目标缓存到 `.dart_tool/media_codec/ffmpeg/`，真机和模拟器分开。修改 `CARGO_TARGET_DIR` 用绝对路径并重新配置 CMake。
+- Apple 用 `rustup target add` 安装目标。Mac、iOS 真机、模拟器分别用 `aarch64-apple-darwin`、`aarch64-apple-ios`、`aarch64-apple-ios-sim`。通用 Mac 包另需 `x86_64-apple-darwin`。用 Flutter 或 Xcode 的 `Runner.xcworkspace` 构建。
 
-- 更新渠道：Android 和桌面构建都接受 `--update-feed <HTTPS 地址>`，写入应用检查更新时使用的地址。
-- 签名指纹：`android.dart build` 和 `verify` 都接受 `--signer-sha256 <证书指纹>`，签名证书不符时失败，防止用错密钥。
-- 本地 Android 签名读取 `app/android/key.properties`（可用 `android.dart init-signing` 生成）。CI 改用四个环境变量：`ANDROID_SIGNING_STORE_FILE`、`ANDROID_SIGNING_STORE_PASSWORD`、`ANDROID_SIGNING_KEY_ALIAS`、`ANDROID_SIGNING_KEY_PASSWORD`，必须四个都设置。
-- 桌面打包加 `--verify-only` 时不重新构建，直接校验并打包已构建好的同架构应用。
-- iOS 真机包输出到 `build/verified/ios-arm64-release.ipa` 和同名的 `.tar.gz`。已有未签名的 Release 版 `Runner.app` 时，可用 `build_host.dart ios --verify-only` 重新校验和打包。
-- Linux 打包需要 `dpkg-deb`、`rpmbuild`、`file`、`desktop-file-validate`、`appstreamcli` 和 `squashfs-tools`。
-- Windows 安装器由 Inno Setup 的 `ISCC.exe` 生成。
-- macOS 试打包直接生成 DMG。
-- 排查编译慢：`build_host.dart windows --verbose` 输出 Flutter、CMake、FFmpeg 和媒体 Rust 的原生构建日志。
-
-## 发布
-
-- `release.dart`：读取应用版本和 [CHANGELOG](../CHANGELOG.md)，检查标签，把通过校验的包整理成 GitHub Release 附件。
-- `release_media_source.py`：收集按锁文件校验过的媒体库源码、补丁和构建工具，生成媒体源码归档。
-- CI、试打包和正式发布流程见[发布说明](../docs/releasing.md)。
-
-## 清理构建缓存
-
-下面的目录不会自动清理，磁盘紧张时可以直接删除。代价是下次构建要从头编译 Rust 和 Flutter，耗时明显变长；不影响源码和已提交的文件。
-
-| 目录 | 内容 |
-| --- | --- |
-| `target/` | Rust（Cargo）编译产物。`packages/adb` 和 `packages/scrcpy` 的构建钩子把 `CARGO_TARGET_DIR` 设为这里，所有构建配置共用一份 |
-| `app/build/` | Flutter 构建输出（APK、桌面包等） |
-| `.dart_tool/hooks_runner/` | Dart 原生资产钩子的工作目录 |
-| `app/.dart_tool/flutter_build/` | Flutter 的增量构建缓存 |
-
-```sh
-rm -rf target app/build .dart_tool/hooks_runner app/.dart_tool/flutter_build
-```
-
-不要顺手删除 `.dart_tool/media_codec/`：里面是编译好的 FFmpeg 和源码归档，重建很慢。
+清理前停止构建并保存报告。在 `app/` 内运行 `flutter clean`，回根目录恢复依赖。保留根目录 `build/verified/` 和 `.dart_tool/`。Cargo 清理前用 `cargo clean --dry-run` 核对范围。

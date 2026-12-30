@@ -1,58 +1,17 @@
 # Android 文件助手
 
-`interop-rename` 是一个在被控手机上以 shell 用户身份运行的 Rust 小程序，用来做 ADB 自身做不到的安全文件操作。源码在 `rust/adb/device_fs_helper`。
+[助手](../../rust/adb/device_fs_helper/) 以 shell 身份执行。[主控](../../rust/adb/api/src/file_helper.rs)在本次私有目录内核验并从同一描述符执行。路径按原始字节传递，JSON 中的 `nameHex` 为文件名十六进制。
 
-## 命令
+## 文件身份与恢复
 
-```text
-interop-rename rename-no-replace SOURCE DESTINATION
-interop-rename rename-expected:IDENTITY SOURCE DESTINATION
-interop-rename delete-expected:IDENTITY SOURCE UNUSED
-interop-rename publish-replace SOURCE DESTINATION
-interop-rename stat PATH UNUSED
-interop-rename lstat PATH UNUSED
-interop-rename list PATH LIMIT
-```
-
-- 路径参数按原始字节传递，不做编码转换。
-- 输出是限定大小的 JSON，写到 stdout。输出里一般不含路径；文件名放在 `nameHex`（原始字节的十六进制）。
-- `lstat` 和 `list` 不跟随路径末尾的符号链接。`list` 读取出错时报告错误，不返回一个看起来完整的列表。
-
-## 对象身份
-
-`stat`/`lstat`/`list` 返回的 `identity` 由设备号、inode 和 ctime（秒和纳秒）组成，调用方当作不透明值使用。
-
-- 删除和重命名必须带上用户选中对象时拿到的 `identity`。缺少身份的旧 SYNC 数据不能用来授权修改。
-- 执行时助手先用 `O_PATH | O_NOFOLLOW` 打开并固定该对象，核对身份，再把它原子移进本次独占创建的同目录隔离目录 `.interop-mutation-*`。
-- 移入后再比较隔离对象的设备号和 inode 是否与固定的文件描述符一致，一致才删除或发布到目标名。这里不比较 ctime，因为重命名本身会改 ctime。
-- 原路径已被换成同名的其他对象时返回 `ESTALE`。
-
-## 重命名和删除
-
-- 重命名只用原子系统调用，失败时不会退回"复制后删除"。
-- 源和目标的父目录都先打开并固定。递归删除基于已打开的目录进行，子项是符号链接时不会删到目录树外面。
-- 删除的是执行时选中目录里的内容，没有快照：执行期间在原名称处新建的目录不会被删。
-- 失败时助手只用"不覆盖"方式把对象改回原名，绝不覆盖新出现的对象。改回也失败时，对象留在隔离目录，助手在 `recoveryPathHex` 里返回它的原始路径字节；主控向用户显示这个位置，不自动重试。
-- 递归删除中途中断时，选中目录可能已被删掉一部分。主控应刷新目录让用户核对。
-- 手机断开可能留下 `.interop-mutation-*` 隔离目录。不要按名称批量清理它们，里面可能是用户还没恢复的文件。
-
-## 主控如何执行
-
-[file_helper.rs](../../rust/adb/api/src/file_helper.rs) 每次执行都新建一个私有目录，核对已打开的可执行文件的字节后，从同一个文件描述符执行它。执行结果未知时不自动重放；清理时只删本次创建的目录。
+- 删除和重命名使用选中时的 `identity`。先固定父目录和对象，再核验身份并原子移入同目录隔离区。再次比较设备号和 inode，重命名会改变 ctime。目标已被调换时返回 `ESTALE`。
+- 递归删除不跟随符号链接，中断可能只完成一部分。重命名失败不退回复制删除。
+- 失败只允许无覆盖恢复。恢复失败时向用户展示 `recoveryPathHex` 对应路径。禁止批量清理 `.interop-mutation-*`，其中可能有用户文件。结果未知先刷新核对。
 
 ## 构建
 
-先在仓库根目录运行 `flutter pub get`。需要 Rust 1.101.0 和 NDK 30.0.16248370；优先使用 `ANDROID_NDK_HOME` 指定的 NDK，否则从 Android SDK 的 `ndk/30.0.16248370` 目录读取。在 Linux 或 macOS 上一次构建四个 Android ABI。打包前用 NDK 的 `llvm-objcopy` 移除包含宿主构建路径的 `.comment` 节，保证跨宿主比较时不受路径影响。
+Linux 或 macOS 使用 [manifest](manifest.json) 中的 Rust 和 NDK。优先读取 `ANDROID_NDK_HOME`。[统一构建](../README.md#构建)后运行以下测试。
 
 ```sh
-# 源码变化后：更新全部产物、manifest 和共享资源
-dart --disable-dart-dev servers/build.dart --update helpers assets
-# 离线核对
-dart --disable-dart-dev servers/build.dart --check helpers
-# 临时重建并比较，不替换产物
-dart --disable-dart-dev servers/build.dart --rebuild helpers
-# 单元测试
 cargo +1.101.0 test --locked --manifest-path rust/adb/device_fs_helper/Cargo.toml
 ```
-
-打包进应用的方式见[构建说明](../README.md)。

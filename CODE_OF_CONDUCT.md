@@ -2,12 +2,12 @@
 
 ## 中文
 
-本准则适用于 FScrcpy 的 Issues、PR 和项目讨论。请尊重不同经验和背景的参与者。争论时讨论具体问题和证据，给对方解释和纠正的空间。未经同意，请勿披露他人的个人信息。人身攻击、骚扰、歧视和威胁会受到处理。
+在 Issues、PR 和讨论中尊重不同背景和经验的参与者。围绕事实讨论，给对方解释和纠正的机会。未经同意不得披露他人个人信息。禁止人身攻击、骚扰、歧视和威胁。
 
-可以使用 GitHub 的举报功能，或在可以私下联系维护者时向维护者提供相关链接和情况。请保护当事人的隐私。维护者可要求修改或移除内容、锁定讨论，或限制反复或严重违反准则的参与者。
+请通过 GitHub 举报或私下向维护者提供链接和情况，保护当事人隐私。维护者可要求修改或移除内容、锁定讨论，或限制严重或反复违规者参与。
 
 ## English
 
-This code applies to FScrcpy issues, pull requests and project discussions. Treat people of different backgrounds and experience levels with respect. Discuss the specific problem and the evidence, and give others room to explain and correct mistakes. Get consent before sharing someone else's personal information. Harassment, personal attacks, discrimination and threats violate this code.
+In issues, pull requests and discussions, respect people of all backgrounds and experience levels. Discuss evidence and allow corrections. Get consent before sharing personal information. Personal attacks, harassment, discrimination and threats are prohibited.
 
-Use GitHub's reporting tools or share links and context with a maintainer through a private contact if available. Respect the privacy of those involved. Maintainers may request edits, remove content, lock discussions or restrict participation after repeated or serious violations.
+Report violations through GitHub or privately to a maintainer. Include links and protect participants’ privacy. Maintainers may request edits, remove content, lock discussions or restrict participation for serious or repeated violations.

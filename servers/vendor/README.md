@@ -1,28 +1,8 @@
 # scrcpy server
 
-使用固定版本 [scrcpy 5.2](https://github.com/Genymobile/scrcpy/tree/ac19d5fc07d4fa6c14afd90c9f882952f7a5b59b)。Java 代码和协议与上游一致，构建时启用 core-library desugaring，以兼容 Android API 21–23。上游 release 来源、构建输入和摘要记录在 [manifest](manifest.json)。
+[manifest](manifest.json) 固定上游版本、构建输入和摘要。为兼容 API 21–23 启用 core-library desugaring，Java 和协议保持上游版本。
 
-## 构建
-
-先在仓库根目录运行 `flutter pub get`。
-
-```sh
-# 离线核对已提交产物与 manifest
-dart --disable-dart-dev servers/build.dart --check vendor
-# 在临时目录重新编译并比较，不替换产物
-dart --disable-dart-dev servers/build.dart --rebuild vendor
-# 更新已提交的产物和共享资源
-dart --disable-dart-dev servers/build.dart --update vendor assets
-```
-
-重建需要 OpenJDK 21、Android SDK Platform 37.2（修订版 2，`platforms;android-37.2`）、build-tools 37.0.0。
-
-| 选项 / 环境变量 | 作用 |
-| --- | --- |
-| `JAVA_HOME`、`ANDROID_HOME` | 指定 JDK 和 Android SDK |
-| `--source <归档>` | 使用本地的上游源码归档，摘要必须与 manifest 一致 |
-| `--gradle <路径>` | 使用指定的 Gradle 可执行文件，版本须与 manifest 一致 |
-| `--offline` | 只用本地依赖缓存，不联网 |
+按[统一流程](../README.md#构建)重建 `vendor`。需 OpenJDK 21、Android SDK Platform 37.2 修订版 2 和 Build Tools 37.0.0。离线构建用 `--offline`，本地归档和 Gradle 版本须匹配清单。
 
 ## 许可证与对应源码
 

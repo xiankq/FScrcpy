@@ -1,73 +1,20 @@
 # scrcpy
 
-提供类型化的视频/PCM 捕获、控制消息和原生媒体源。
-
-不负责：选择设备、逻辑窗口、画质选择、重连、音频路由。这些由应用负责。
+[公开接口](lib/scrcpy.dart)提供捕获、控制和原生媒体源。窗口、重连与音频路由由应用管理。
 
 ## 创建
 
-- `createNativeScrcpyHost` 接收 server JAR 字节、身份文件路径和数据目录，返回同一动态库里的 `host.adb` 和 `host.scrcpy`。
-- 已经有本库配套的 ADB 时，用 `createNativeScrcpy(serverBytes: ...)`。
-- **独立 adb 包的动态库创建的句柄不能传给本库。** 第一次成功加载后不能更换动态库。
-
-```dart
-final scrcpy = ScrcpyClient(nativeApi);
-final session = await scrcpy.createSession(
-  device,
-  options: const ScrcpyOptions(maxSize: 1280, maxFps: 30),
-);
-try {
-  final info = await session.start(cancellation: cancellation);
-  // 把 info.source 交给本机解码器；没有视频时为 null。
-  await session.sendControl(
-    const ScrcpyKey(action: ScrcpyKeyAction.down, keycode: 4),
-  );
-} finally {
-  await session.close();
-}
-```
-
-需要先打开某个应用、再等媒体流时，依次调用 `startControl()`、`sendControl(...)`、`awaitMedia()`。
-
-`sendControl` 的回执只说明消息被接受、已写出、剪贴板已确认。被控应用是否真的执行了操作，要从对应的观测结果读取。
+1. 将 [server JAR](../../servers/vendor/README.md) 字节、身份路径和数据目录传给 `createNativeScrcpyHost`。`host.adb` 与 `host.scrcpy` 必须来自同一动态库，禁止混用独立 adb 句柄。
+2. 用 `ScrcpyClient.createSession` 创建会话，调用 `start()`，将 `info.source` 交给[播放器](../media_codec/README.md)。先启动应用时依次调用 `startControl()`、`sendControl()`、`awaitMedia()`。
+3. 控制回执只表示对应的提交、写出或剪贴板确认。应用执行结果另行核对。
 
 ## 资源归属
 
-| 谁 | 负责什么 |
-| --- | --- |
-| `createSession` 创建的 session | 拥有捕获，只有它能停止捕获。 |
-| `attach(captureRef, generation: ...)` | 读取已有的捕获；关闭时只解除自己的观察，不停止捕获。 |
-| 渲染器 | 自己附着和分离来源，并记录解码、显示和播放结果。 |
-| `sourceStatus` | 记录流的状态和已接收计数。 |
+- 创建者拥有捕获。`attach` 只观察，关闭只解除自身订阅。渲染器独立附着和释放媒体源。流结束但没有终止回执时结果未知。
+- 在 `finally` 中等待 `session.close()`，失败时保留原对象重试。创建取消且清理失败时从 `ScrcpyCreationCleanupFailure.session` 取回对象。
+- 断线后关闭只确认本机释放。核实新连接属于同一设备后用 `cleanConnectionResidue` 清理旧进程和部署文件。屏幕设置恢复单独核验。
+- isolate 重启后用当前 lease 调用 `restoreNativeScrcpyHost`，按 [ADB 规则](../adb/README.md#isolate-重启后接管)认领连接，等待 `drainConnection` 后恢复业务。
 
-- `session.events` 第一次被监听时才创建一个独立的原生观察者。取消订阅失败时，可以通过关闭 session 重试。EOF 时没有收到终止结果，结果为 `result_unknown`。
-- 捕获和观察者分别确认释放。`close()` 失败时保留同一个 session 再次调用。
-- 创建过程中被取消、清理又失败时，`ScrcpyCreationCleanupFailure.session` 交回这个 session，它是唯一能关闭该 session 的对象。
-- 捕获的所有者调用 `close()` 时，会等本机收尾完成、并等受监督的 scrcpy 主进程退出。上游清理子进程和恢复屏幕设置是两件事，分别核验。
-- 身份或终止结果未确认时，保留清理任务和手机上的部署文件，留待之后核验。
-- 捕获所用的连接已经关闭时，`close()` 在本机释放完成后就返回：死连接上清理不了手机，手机上的部署文件和未证实退出的主进程转为残留。调用方核验后继连接是同一台手机后，用 `cleanConnectionResidue(旧连接 id, 新连接)` 清理；失败的残留保留，可再次调用。
+## 显示与媒体
 
-## isolate 重启后恢复
-
-1. 用 `listNativeScrcpyServers` 和当前 lease（授权凭证）调用 `restoreNativeScrcpyHost`。
-2. 通过配套的 ADB 能力分别认领各条连接。
-3. 先用 `drainConnection(device)` 等旧捕获处理完，再恢复业务。
-
-- 地址端口和 PID 不能当作权限；旧句柄不能关闭新的继任者。
-- 关闭顺序：先关捕获和设备上的活动，再关宿主。
-- 其余规则同 [ADB 包](../adb/README.md)。
-
-`createNativeScrcpyLocalFiles()` 提供同一动态库里、不需要设备连接的本机文件能力，规则同 ADB 包的[本机文件](../adb/README.md#本机文件)。
-
-## 配置
-
-- `maxSize` 或 `maxFps` 为 `0` 表示不限制。帧率只接受整数。
-- `logLevel` 默认 `debug`。代码依赖 info 级日志时显式设置。
-- 新建虚拟显示的宽高范围为 1–65535。媒体元数据按正的 i32 解析；解码器另外检查资源上限。
-- `vdName` 可为新建的虚拟显示或镜像显示设置简短名称。显示名称和编号均可复用，窗口归属须从对应进程的显示创建记录核对。
-- `vdDesktopMode` 仅适用于 Android 17 起的新显示，必须同时开启 `vdSystemDecorations`。`localIme` 可独立指定新显示使用本地输入法策略。两项默认关闭。
-- 只读预览使用已有的 `displayId`，关闭 `control`、`audio`、`clipboardAutosync` 与 `powerOn`。拔掉源屏幕时镜像进程可能继续运行，调用方须监测源显示并关闭捕获。
-- `ScrcpyStopped.reason` 可能包含 `video_send_timeout` 或 `audio_send_timeout`，仅在本次进程明确报告超时时提供。没有新画面本身不能证明发送阻塞。
-- `ScrcpyResizeDisplay` 只调整启用了 flexDisplay 的新建显示，不改手机物理屏幕的尺寸。
-
-上游选项见[固定的 scrcpy 5.2](https://github.com/Genymobile/scrcpy/blob/v5.2/server/src/main/java/com/genymobile/scrcpy/Options.java)，产物来源见 [servers/vendor](../../servers/vendor/README.md)。
+按进程创建记录确认显示器归属，编号和名称均可复用。桌面模式要求 Android 17 和系统装饰。只读预览关闭控制、声音、剪贴板和上电，源屏消失时主动关闭捕获。仅当服务端明确报告时判定发送超时。
